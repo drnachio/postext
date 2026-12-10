@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuració: exercicis',
   sidebarTitle: "Paràmetres d'exercicis",
-  description: "Els estils d'exercici (exerciseStyles) i els paràmetres d'exercicis del llibre (exercises): el número, la lletra de l'enunciat, les etiquetes i les caselles de les opcions, els buits, les respostes de vertader o fals, les parelles per relacionar, els bancs de paraules, els espais per escriure, les graelles, la divisió, les marques de dificultat, les icones, el color de les respostes, on s'imprimeixen les solucions, l'edició del professorat i les edicions en pantalla",
+  description: "Com configurar els estils d'exercici (exerciseStyles) i els paràmetres globals d'exercicis (exercises): numeració, enunciats, opcions, buits, vertader o fals, parelles, bancs de paraules, pautes d'escriptura, graelles, operacions, dificultat, icones, solucions, edició del professorat i edicions interactives",
   lang: 'ca',
   lastUpdated: '2026-10-25',
   readingTime: '12 min',
   order: 17,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina recull tots els paràmetres de l'aspecte dels exercicis. Un estil d'exercici decideix com s'imprimeix el número, com s'etiqueten les opcions, quin aspecte té un buit per omplir, quina pauta tenen les línies per escriure i com es dibuixen les graelles i les operacions. Els paràmetres del llibre decideixen on s'imprimeixen les solucions i si el llibre és l'edició de l'alumne o la del professorat. També decideixen com responen els lectors els exercicis en pantalla. La pàgina Exercicis explica com s'escriuen els exercicis.",
+  plainSummary: "Aquesta pàgina recull tots els paràmetres per dissenyar i controlar els exercicis del teu llibre. Amb els estils d'exercici defineixes com es numera cada activitat, quin aspecte tenen les opcions i els buits per omplir, quines pautes d'escriptura s'imprimeixen i com es dibuixen les graelles o les operacions en columna. Els paràmetres globals decideixen si generes l'edició de l'alumne o la del professorat, on apareixen les solucions i com funcionen els exercicis interactius en pantalla. Si vols aprendre a redactar els exercicis en Markdown, consulta la guia Exercicis.",
 };
 
 # Configuració: exercicis
 
+<Illustration name="ExercisesVariants" data='{"title":"Com canvia la sortida segons la variant d’edició configurada","desc":"Un ajust a la configuració decideix si els exercicis surten en blanc per a l’alumnat o resolts per al professorat.","caption":"Canvia un sol ajust d’edició per passar del llibre de l’alumne al del professor.","sourceTitle":"Mateix manuscrit","sourceSub":"exercicis.md","studentTitle":"Mode alumne","studentLines":["• Espais d’escriptura i caselles buides","• Sopa de lletres i encreuats sense resoldre","• Net per a fotocòpia, impremta o pantalla"],"teacherTitle":"Mode professor","teacherLines":["• Solucions destacades sobre cada buit","• Claus de correcció visibles a l’instant","• Zero risc de desincronitzar les dues versions"]}' />
 
 ## Estils d'exercici
 
-La propietat `exerciseStyles` declara els estils amb nom que un exercici tria amb `:::exercise{style="…"}`. Un estil és la forma d'una família d'exercicis; les preguntes i les respostes es queden al Markdown (vegeu [Exercicis](/ca/docs/exercises)). Per defecte s'inclou un estil, `exercise`, de manera que el bloc funciona sense cap configuració; si declares `exerciseStyles`, el substitueixes, i el primer estil declarat és el que pren un exercici sense `style`. Tots els camps són opcionals, i els valors per defecte segueixen la llengua del document allà on les escoles fan les coses de manera diferent: les etiquetes de les opcions, les lletres de vertader o fals, la manera de disposar la divisió i les paraules que s'imprimeixen.
+La propietat `exerciseStyles` defineix els estils amb nom que després pots assignar a cada activitat amb `:::exercise{style="…"}`. Així separes clarament el contingut de la forma: les preguntes i les respostes viuen al Markdown (consulta [Exercicis](/ca/docs/exercises)), mentre que el disseny visual de cada família d'exercicis es controla aquí.
+
+De sèrie, Postext inclou un estil anomenat `exercise`, de manera que els blocs funcionen de seguida sense cap configuració. Si declares `exerciseStyles`, el substitueixes, i el primer estil de la llista passa a ser l'estil per defecte per a qualsevol exercici que no indiqui `style`. Tots els camps són opcionals, i allà on les convencions escolars varien segons el país —etiquetes d'opcions, sigles de vertader o fals, disposició de la divisió o títols generats—, els valors per defecte s'adapten automàticament a la llengua del document.
 
 ```ts
 const config: PostextConfig = {
@@ -48,34 +51,34 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Identificador que tria <code>:::exercise&#123;style="…"&#125;</code>. Un id desconegut fa servir el primer estil i genera un avís (<code>exerciseUnknownStyle</code>).</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Nom llegible (només per a la interfície de l'editor).</td></tr>
-    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>L'id de l'estil en què es basa aquest. Cada grup (<code>number</code>, <code>options</code>, <code>blank</code>…) es fusiona camp per camp, i <code>icons</code>, per id.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>Un id de <a href="/ca/docs/configuration-callouts#estils-de-requadre"><code>calloutStyles</code></a> per al marc de l'exercici: fons, vora, franja, marges interiors, col·locació i partició. Si no s'indica, l'exercici es compon dins del text corregut, sense marc, i es manté sencer en una sola pàgina.</td></tr>
-    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Com s'imprimeix el número. Vegeu <a href="#número">Número</a>.</td></tr>
-    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>La lletra de l'enunciat. Vegeu <a href="#enunciat">Enunciat</a>.</td></tr>
-    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>Les opcions d'una pregunta d'opció múltiple. Vegeu <a href="#opcions">Opcions</a>.</td></tr>
-    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Com s'imprimeix un <code>[[…]]</code>. Vegeu <a href="#buits">Buits</a>.</td></tr>
-    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>Les respostes d'una afirmació de vertader o fals. Vegeu <a href="#vertader-o-fals">Vertader o fals</a>.</td></tr>
-    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Dues columnes per relacionar. Vegeu <a href="#relacionar">Relacionar</a>.</td></tr>
-    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>El banc de paraules. Vegeu <a href="#banc-de-paraules">Banc de paraules</a>.</td></tr>
-    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Els espais per escriure. Vegeu <a href="#espai-per-escriure">Espai per escriure</a>.</td></tr>
-    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>Les caselles de les sopes de lletres, els mots encreuats i les operacions. Vegeu <a href="#graelles">Graelles</a>.</td></tr>
-    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Les operacions en columna. Vegeu <a href="#operacions">Operacions</a>.</td></tr>
-    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Les marques de dificultat. Vegeu <a href="#dificultat">Dificultat</a>.</td></tr>
-    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Icones d'activitat per id, que un bloc anomena amb <code>icon</code>. Vegeu <a href="#icones">Icones</a>.</td></tr>
-    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Com s'imprimeixen les respostes en una edició del professorat, en un element model i a les solucions. Vegeu <a href="#respostes">Respostes</a>.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Les <a href="#solucions"><code>exercises.solutions</code></a> del llibre per als exercicis d'aquest estil: només canvien els camps que s'hi indiquen.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Els colors de les edicions en pantalla. Vegeu <a href="#colors-a-la-pantalla">Colors a la pantalla</a>.</td></tr>
-    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espai per sobre d'un exercici sense <code>box</code>.</td></tr>
-    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espai per sota d'un exercici sense <code>box</code>.</td></tr>
-    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Espai entre dos elements: opcions, preguntes, afirmacions, parelles.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Identificador que selecciones amb <code>:::exercise&#123;style="…"&#125;</code>. Si poses un <code>id</code> desconegut, s'aplica el primer estil i la maquetació emet l'avís <code>exerciseUnknownStyle</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Nom llegible pensat només per a la interfície de l'editor.</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>Identificador d'un altre estil del qual hereta aquest. Cada grup (<code>number</code>, <code>options</code>, <code>blank</code>…) es fusiona camp per camp, i <code>icons</code> es fusiona per identificador.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>Identificador de <a href="/ca/docs/configuration-callouts#estils-de-requadre"><code>calloutStyles</code></a> per emmarcar l'exercici (fons, vora, franja, marges interiors, col·locació i salts de pàgina). Si l'omets, l'exercici flueix integrat dins del cos de text sense marc i es manté sencer en una mateixa pàgina.</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Aspecte i numeració de l'exercici. Consulta <a href="#número">Número</a>.</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>Tipografia de l'enunciat. Consulta <a href="#enunciat">Enunciat</a>.</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>Format de les opcions d'opció múltiple. Consulta <a href="#opcions">Opcions</a>.</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Aspecte dels buits <code>[[…]]</code> per omplir. Consulta <a href="#buits">Buits</a>.</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>Etiquetes i caselles de vertader o fals. Consulta <a href="#vertader-o-fals">Vertader o fals</a>.</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Columnes per relacionar parelles. Consulta <a href="#relacionar">Relacionar</a>.</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>Caixa del banc de paraules. Consulta <a href="#banc-de-paraules">Banc de paraules</a>.</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Pautes i espais per escriure. Consulta <a href="#espai-per-escriure">Espai per escriure</a>.</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>Caselles de sopes de lletres, mots encreuats i operacions. Consulta <a href="#graelles">Graelles</a>.</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Disposició de les operacions en columna. Consulta <a href="#operacions">Operacions</a>.</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Indicadors de dificultat. Consulta <a href="#dificultat">Dificultat</a>.</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Catàleg d'icones d'activitat per identificador, invocables al bloc amb <code>icon</code>. Consulta <a href="#icones">Icones</a>.</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Estil visual de les respostes a l'edició del professorat, als exemples model i a les solucions. Consulta <a href="#respostes">Respostes</a>.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Ajustos locals de <a href="#solucions"><code>exercises.solutions</code></a> per als exercicis d'aquest estil: només se sobreescriuen els camps que hi defineixis.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Colors de correcció i límits d'avaluació en pantalla. Consulta <a href="#colors-a-la-pantalla">Colors a la pantalla</a>.</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espai superior d'un exercici sense <code>box</code>.</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espai inferior d'un exercici sense <code>box</code>.</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Separació vertical entre elements interns (opcions, preguntes, afirmacions o parelles).</td></tr>
   </tbody>
 </table>
 
 ### Número
 
-`number` defineix el número de l'exercici. Un número sol va en negreta, en el color principal, seguit d'un punt; un número dins d'una forma és una xifra blanca sobre un cercle, un quadrat o un quadrat arrodonit del color principal, sense res al darrere.
+`number` controla com es mostra i s'incrementa el número de l'exercici. Sense forma de fons, s'imprimeix en negreta amb el color principal i seguit d'un punt; dins d'una forma (`disc`, `square` o `rounded`), es dibuixa en blanc sobre un cercle, un quadrat o un quadrat arrodonit del color principal, sense cap sufix al darrere.
 
 <table>
   <thead>
@@ -87,25 +90,25 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprimeix el número. El compte avança igualment.</td></tr>
-    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Una paraula davant del número: <code>true</code> pren la paraula de la llengua del document (Exercici, Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…); una cadena és la paraula mateixa (<code>'Activitat'</code>).</td></tr>
-    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>La forma on va el número.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>blanc sobre una forma; si no, el color principal</td><td>El color del número.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>el color principal</td><td>El fons de la forma.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text que l'envolta</td><td>La família del número.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>La mida del número; un em és el de l'enunciat.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>A partir de 600 es compon en negreta.</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>; cap sobre una forma</td><td>El que s'imprimeix després d'un número sol i de la seva paraula: <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
-    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>El text del número: <code>&#123;n&#125;</code> és el compte de l'exercici, i <code>&#123;h1&#125;</code> i <code>&#123;h2&#125;</code>, els números del capítol i de la secció (<code>'&#123;h1&#125;.&#123;n&#125;'</code> imprimeix 3.4).</td></tr>
-    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>El nivell d'encapçalament que fa tornar a començar el compte; <code>'never'</code> compta per tot el llibre.</td></tr>
-    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>El comptador que fa avançar l'estil. Els estils que anomenen el mateix comptador el comparteixen; un estil amb un comptador propi (<code>'review'</code>) numera els seus exercicis a part.</td></tr>
-    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Els numerals de <code>&#123;n&#125;</code>, com en un comptador de recursos: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Mostra o amaga el número imprès. Encara que el posis a <code>false</code>, el comptador continua avançant.</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Afegeix una etiqueta abans del número: <code>true</code> fa servir la paraula pròpia de la llengua del document (Exercici, Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…); una cadena de text hi escriu la paraula que vulguis (<code>'Activitat'</code>).</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>Forma geomètrica que emmarca el número.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>blanc sobre una forma; si no, el color principal</td><td>Color del número.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>el color principal</td><td>Color de fons de la forma.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text que l'envolta</td><td>Família tipogràfica del número.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Mida del número, relativa al cos de l'enunciat.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>Pes tipogràfic; a partir de 600 es compon en negreta.</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>; cap sobre una forma</td><td>Signe imprès darrere del número (i de la seva etiqueta) quan no porta forma: <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>Plantilla del número: <code>&#123;n&#125;</code> és el número de l'exercici, i <code>&#123;h1&#125;</code> i <code>&#123;h2&#125;</code> corresponen al capítol i a la secció (per exemple, <code>'&#123;h1&#125;.&#123;n&#125;'</code> imprimeix 3.4).</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>Nivell d'encapçalament que reinicia el comptador; amb <code>'never'</code>, la numeració és correlativa al llarg de tot el llibre.</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>Nom del comptador que incrementa l'estil. Els estils que comparteixen nom segueixen una única sèrie; si en crees un de propi (<code>'review'</code>), aquells exercicis es numeren a banda.</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Sistema de numeració de <code>&#123;n&#125;</code>, igual que als comptadors de recursos: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
   </tbody>
 </table>
 
 ### Enunciat
 
-`instruction` defineix els paràgrafs inicials de l'exercici. Els camps sense valor prenen el del text.
+`instruction` estilitza els paràgrafs introductoris de l'exercici. Qualsevol propietat que deixis buida hereta el valor del cos de text.
 
 <table>
   <thead>
@@ -118,16 +121,16 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Compon l'enunciat en negreta.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>El compon en cursiva. El número de l'exercici queda en rodona.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el del text</td><td>El color, també el dels trossos en negreta.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text</td><td>La família: als llibres de text és habitual un enunciat de pal sec sobre un text amb gràcies.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>la del text</td><td>La mida.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compon l'enunciat en cursiva, mantenint sempre en rodona el número de l'exercici.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el del text</td><td>Color de l'enunciat, inclosos els fragments en negreta.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text</td><td>Família tipogràfica: en llibres de text és un recurs molt efectiu combinar un enunciat de pal sec sobre un cos amb gràcies.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>la del text</td><td>Cos tipogràfic de l'enunciat.</td></tr>
   </tbody>
 </table>
 
 ### Opcions
 
-`options` defineix les opcions d'una pregunta d'opció múltiple (<code>- [ ] …</code>).
+`options` configura la presentació de les preguntes d'opció múltiple (<code>- [ ] …</code>), des de les etiquetes i caselles fins a la distribució en columnes o el barrejat aleatori.
 
 <table>
   <thead>
@@ -139,21 +142,21 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>segons la llengua</td><td>Com es compten les opcions: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> en xinès (A, B, C), <code>'katakana'</code> en japonès (ア, イ, ウ), <code>'abjad'</code> en àrab (أ, ب, ج). També <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>… Amb <code>'none'</code> no s'imprimeix cap etiqueta.</td></tr>
-    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Davant de l'etiqueta: <code>'('</code> per a (a).</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>; <code>'.'</code> en xinès, cap en japonès</td><td>Després de l'etiqueta.</td></tr>
-    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Una casella o un cercle davant de cada opció, per marcar. Amb <code>'none'</code> el lector encercla l'etiqueta.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>: una opció per línia, amb les línies que continuen alineades sota el seu text. <code>'row'</code>: les opcions una al costat de l'altra. El <code>columns=n</code> d'un bloc també les posa en files.</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td>totes</td><td>Opcions per fila amb la disposició <code>'row'</code> (fins a 6).</td></tr>
-    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Imprimeix les opcions barrejades, en el mateix ordre a totes les sortides i a la clau.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>El sagnat de les opcions respecte a la vora del text, per a una pregunta sense enunciat propi.</td></tr>
-    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Un parèntesi <code>（　）</code> al final de cada pregunta per escriure-hi la lletra, com als exàmens xinesos i japonesos. Una edició del professorat hi escriu la lletra.</td></tr>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>segons la llengua</td><td>Estil d'etiquetatge de les opcions: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> en xinès (A, B, C), <code>'katakana'</code> en japonès (ア, イ, ウ) o <code>'abjad'</code> en àrab (أ, ب, ج). També admet <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>… Amb <code>'none'</code> s'ometen les etiquetes.</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Text anterior a l'etiqueta, com <code>'('</code> per obtenir (a).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>; <code>'.'</code> en xinès, cap en japonès</td><td>Text posterior a l'etiqueta.</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Dibuixa una casella o un cercle per marcar davant de cada opció. Amb <code>'none'</code>, l'alumne encercla directament l'etiqueta.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code> situa una opció per línia amb les continuacions alineades sota el seu text; <code>'row'</code> col·loca les opcions una al costat de l'altra. L'atribut <code>columns=n</code> d'un bloc també activa la disposició en files.</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>totes</td><td>Nombre d'opcions per fila quan <code>layout</code> és <code>'row'</code> (fins a 6).</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Barreja l'ordre de les opcions de manera determinista, mantenint la coherència entre totes les sortides i la clau de respostes.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Sagnat de les opcions respecte al marge del text en preguntes sense enunciat propi.</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Afegeix un parèntesi <code>（　）</code> al final de cada pregunta per escriure-hi la lletra triada, a l'estil dels exàmens xinesos i japonesos. A l'edició del professorat, la lletra correcta s'hi imprimeix a dins.</td></tr>
   </tbody>
 </table>
 
 ### Buits
 
-`blank` defineix com s'imprimeix un `[[…]]` al text de l'alumne: un espai de la mida de la resposta amb una línia, punts o una caixa, sense pintar la resposta.
+`blank` controla l'aspecte dels buits `[[…]]` a l'edició de l'alumne: reserva l'espai adequat per escriure-hi la resposta —amb línia, punts o caixa— sense revelar-ne el contingut.
 
 <table>
   <thead>
@@ -165,18 +168,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Una línia per escriure-hi, una línia de punts, una caixa o un espai buit.</td></tr>
-    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>: tots els buits de l'exercici fan l'amplada de la resposta més llarga, perquè cap buit no delati la resposta. <code>'answer'</code>: cada buit fa l'amplada de la seva resposta. Una longitud: aquesta amplada per a tots. El <code>&#123;width=N&#125;</code> d'un buit té prioritat.</td></tr>
-    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Espai que s'afegeix a l'amplada de la resposta, en em sencers.</td></tr>
-    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>L'amplada mínima d'un buit.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>negre</td><td>El color de la línia, dels punts o de la caixa. Si s'indica, també pinta les caselles i els cercles per marcar i els marcs de les paraules del banc, que, si no, van en el color principal.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>El gruix de la línia.</td></tr>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Estil visual del buit: línia contínua, línia de punts, caixa rectangular o espai en blanc.</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code> dona a tots els buits de l'exercici l'amplada de la resposta més llarga, perquè la mida no doni pistes; <code>'answer'</code> ajusta cada buit a la seva pròpia resposta; una dimensió fixa una amplada única per a tots. L'atribut local <code>&#123;width=N&#125;</code> d'un buit sempre té prioritat.</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Marge addicional que se suma a l'amplada de la resposta (en quadratins sencers) perquè l'escriptura a mà hi càpiga còmodament.</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>Amplada mínima garantida per a qualsevol buit.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>negre</td><td>Color de la línia, dels punts o de la caixa. Si el defineixes, també s'aplica a les caselles i cercles d'opció i als marcs del banc de paraules (que altrament prenen el color principal).</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Gruix del traç.</td></tr>
   </tbody>
 </table>
 
 ### Vertader o fals
 
-`trueFalse` defineix les respostes d'una afirmació, al final o al davant.
+`trueFalse` configura les marques de resposta de les afirmacions de vertader o fals, tant si van al final de la frase com al davant.
 
 <table>
   <thead>
@@ -188,15 +191,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>segons la llengua</td><td>Les dues respostes: <code>['V', 'F']</code> en català, castellà, francès, italià i portuguès; T F en anglès; R F en alemany; √ × en xinès; ○ × en japonès; صح خطأ en àrab; Σ Λ en grec; В Н en rus, i les seves en les altres llengües eslaves escrites en ciríl·lic.</td></tr>
-    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>: cada lletra amb una casella per marcar, al final de la línia. <code>'bracket'</code>: un sol buit per escriure-hi la resposta.</td></tr>
-    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>On van les caselles o el parèntesi: <code>'end'</code>, al final de la línia; <code>'start'</code>, abans de l'afirmació, com imprimeixen els llibres brasilers <code>( ) frase</code>.</td></tr>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>segons la llengua</td><td>Parella d'etiquetes: <code>['V', 'F']</code> en català, castellà, francès, italià i portuguès; T F en anglès; R F en alemany; √ × en xinès; ○ × en japonès; صح خطأ en àrab; Σ Λ en grec; В Н en rus, i les equivalents en la resta de llengües eslaves en ciríl·lic.</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code> mostra cada etiqueta amb la seva casella per marcar; <code>'bracket'</code> dibuixa un sol buit per escriure-hi la resposta.</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>Ubicació respecte a l'afirmació: <code>'end'</code> la situa al final de la línia; <code>'start'</code> al començament, com als quaderns brasilers (<code>( ) frase</code>).</td></tr>
   </tbody>
 </table>
 
 ### Relacionar
 
-`match` defineix un exercici de parelles.
+`match` controla la geometria i l'estil dels exercicis d'aparellar dues columnes.
 
 <table>
   <thead>
@@ -208,16 +211,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>: dues columnes amb un punt al costat de cada element, per unir-los amb una línia. <code>'letters'</code>: la columna de la dreta amb lletres, i un buit al costat de cada element de l'esquerra per escriure-hi la lletra.</td></tr>
-    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Espai entre les dues columnes.</td></tr>
-    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>El diàmetre dels punts.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el color principal</td><td>Els punts i el marc del banc de paraules.</td></tr>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code> dibuixa un punt al costat de cada element de les dues columnes per unir-los amb fletxes o línies; <code>'letters'</code> etiqueta la columna dreta amb lletres i situa un buit a l'esquerra per anotar-hi la lletra corresponent.</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Separació horitzontal entre les dues columnes.</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>Diàmetre dels punts d'unió.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el color principal</td><td>Color dels punts i del marc per defecte del banc de paraules.</td></tr>
   </tbody>
 </table>
 
 ### Banc de paraules
 
-`bank` defineix la caixa de paraules d'un exercici de buits amb `bank` o <code>::bank[…]</code>, i de tots els exercicis de classificar. La caixa va on és escrita la línia `::bank`; sense línia, sota l'enunciat.
+`bank` defineix la caixa que agrupa les paraules disponibles en exercicis de buits amb `bank` o <code>::bank[…]</code>, i en tots els exercicis de classificar. Es col·loca exactament allà on escriguis `::bank`, o directament sota l'enunciat si no inclous aquesta línia.
 
 <table>
   <thead>
@@ -229,15 +232,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>un marc del color de <code>match</code></td><td>Un id de <code>calloutStyles</code> per a la caixa del banc.</td></tr>
-    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>Les paraules barrejades (amb llavor), en ordre alfabètic segons la llengua del document, o tal com s'han escrit.</td></tr>
-    <tr><td><code>separator</code></td><td><code>string</code></td><td>un espai d'em</td><td>Entre dues paraules. Cada paraula es compon en un xip amb un marc fi.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>un marc del color de <code>match</code></td><td>Identificador de <code>calloutStyles</code> per personalitzar la caixa del banc.</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>Ordre de presentació: barrejades de manera determinista (amb la llavor del llibre), ordenades alfabèticament segons la llengua del document o en l'ordre en què les has escrit.</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>un espai d'em</td><td>Separació entre paraules. Cada mot es presenta dins d'una pastilla amb marc fi.</td></tr>
   </tbody>
 </table>
 
 ### Espai per escriure
 
-`area` defineix l'espai que hi ha sota una pregunta oberta, sota una frase desordenada i a les columnes d'un exercici de classificar.
+`area` configura les zones d'escriptura manuscrita que apareixen sota preguntes obertes, sota frases per ordenar i dins de les columnes dels exercicis de classificació.
 
 <table>
   <thead>
@@ -249,17 +252,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Línies pautades, una filera de punts, paper quadriculat, la pauta Seyès francesa, quadrats 田字格, un marc buit o espai en blanc. L'<code>area</code> d'un bloc té prioritat.</td></tr>
-    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Quantes línies d'alçada. Les <code>lines</code> d'un bloc tenen prioritat.</td></tr>
-    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1,35 vegades l'interlineat del text (1,2 per a les quadrícules)</td><td>La distància entre dues línies.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>un gris clar</td><td>El color de la pauta.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>El gruix de la pauta.</td></tr>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Tipus de pauta: línies pautades, punts, quadrícula, pauta Seyès francesa, caselles 田字格, caixa buida o espai en blanc. L'atribut <code>area</code> indicat al bloc té prioritat.</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Nombre de línies d'alçada. L'atribut <code>lines</code> del bloc té prioritat.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1,35 vegades l'interlineat del text (1,2 per a les quadrícules)</td><td>Separació vertical entre línies de pauta.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>un gris clar</td><td>Color de les línies o quadrícules de la pauta.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>Gruix del traç de la pauta.</td></tr>
   </tbody>
 </table>
 
 ### Graelles
 
-`grid` defineix les caselles de les sopes de lletres, els mots encreuats i les operacions en columna.
+`grid` defineix les mides, la tipografia i el dibuix de les caselles en sopes de lletres, mots encreuats i operacions en columna.
 
 <table>
   <thead>
@@ -271,20 +274,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>El costat d'una casella. Les caselles de les operacions en columna en fan 0,8.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text</td><td>La família de les lletres i les xifres. També la dels elements d'un aparellament amb punts.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0,58 del costat de la casella</td><td>La mida de les lletres i les xifres; un em és el del text.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el del text</td><td>El color de les lletres i les xifres.</td></tr>
-    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>un gris mitjà</td><td>Les línies de les caselles.</td></tr>
-    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>El seu gruix.</td></tr>
-    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>L'emplenament de les caselles dels mots encreuats que no ocupa cap paraula. Sense, la graella només imprimeix les caselles de les paraules.</td></tr>
-    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Compon en majúscules les lletres de les sopes de lletres i dels mots encreuats, amb les regles de majúscules de la llengua del document.</td></tr>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>Mida del costat de cada casella. Les operacions en columna utilitzen automàticament un 80 % d'aquest valor.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text</td><td>Família tipogràfica de lletres i xifres (s'aplica també als elements d'un aparellament amb punts).</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0,58 del costat de la casella</td><td>Cos de les lletres i xifres; els valors en <code>em</code> es mesuren respecte al cos del text.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el del text</td><td>Color de les lletres i les xifres.</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>un gris mitjà</td><td>Color dels filets de les caselles.</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Gruix dels filets.</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>Color de fons per a les caselles buides dels mots encreuats. Si no el defineixes, només es dibuixen les caselles que contenen lletres.</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Passa a majúscules les lletres de sopes de lletres i mots encreuats aplicant les regles ortogràfiques de la llengua del document.</td></tr>
   </tbody>
 </table>
 
 ### Operacions
 
-`arithmetic` defineix les operacions en columna.
+`arithmetic` adapta la notació i la disposició de les operacions en columna a la tradició escolar del teu país.
 
 <table>
   <thead>
@@ -296,16 +299,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>segons la llengua</td><td>La divisió. <code>'potence'</code>: el divisor a la dreta del dividend, dins d'un angle en forma de L, i el quocient sota el divisor (català, castellà, francès, italià, portuguès). <code>'bracket'</code>: el divisor a l'esquerra del dividend, una clau per sobre del dividend i el quocient a dalt (anglès, xinès, japonès, àrab i qualsevol llengua sense una disposició pròpia). <code>'inline'</code>: <code>864 : 4 =</code> amb el quocient a la mateixa línia i els passos a sota (alemany).</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Operacions per fila, menys si la columna és massa estreta.</td></tr>
-    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Una multiplicació per un nombre de dues xifres o més imprimeix una fila per cada producte parcial, un per cada xifra del multiplicador que no és zero i cadascun un lloc més a l'esquerra, i el resultat sota una segona ratlla. <code>false</code> deixa només el resultat.</td></tr>
-    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>segons la llengua</td><td>Les files que es deixen sota una divisió per als càlculs. <code>'products'</code>: el producte de cada pas i el que queda, dues files per pas. <code>'remainders'</code>: només el que queda, la resta feta de cap, una fila per pas (català, castellà i italià). Un pas amb la xifra del quocient 0 no ocupa cap fila.</td></tr>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>segons la llengua</td><td>Estil gràfic de la divisió. <code>'potence'</code> situa el divisor a la dreta del dividend dins d'un angle en forma d'L i el quocient a sota (català, castellà, francès, italià i portuguès); <code>'bracket'</code> posa el divisor a l'esquerra amb una clau sobre el dividend i el quocient a dalt (anglès, xinès, japonès, àrab i llengües sense format específic); <code>'inline'</code> compon <code>864 : 4 =</code> amb el quocient en línia i els passos a sota (alemany).</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Nombre màxim d'operacions per fila; es redueix automàticament si la caixa és estreta.</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>En multiplicacions per nombres de dues xifres o més, reserva una fila per a cada producte parcial (un per cada xifra no nul·la del multiplicador, desplaçat una posició a l'esquerra) i mostra el resultat final sota una segona ratlla. Amb <code>false</code> només deixa espai per al resultat.</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>segons la llengua</td><td>Files de càlcul previstes sota una divisió: <code>'products'</code> reserva dues files per pas (producte i resta); <code>'remainders'</code> en reserva una per pas per a la resta mental (català, castellà i italià). Els passos amb xifra de quocient 0 no ocupen fila.</td></tr>
   </tbody>
 </table>
 
 ### Dificultat
 
-`level` defineix les marques que el <code>level</code> d'un bloc imprimeix després del número, en una mida més petita.
+`level` configura els símbols de dificultat que imprimeix l'atribut <code>level</code> d'un bloc just després del número, en una mida més discreta.
 
 <table>
   <thead>
@@ -317,16 +320,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Un nivell assolit: <code>'★'</code>, <code>'■'</code>.</td></tr>
-    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Un nivell no assolit; amb <code>''</code> no se n'imprimeix cap.</td></tr>
-    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>El nivell més alt: <code>level=2</code> amb <code>max: 3</code> imprimeix ●●○.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el color principal</td><td>El color de les marques.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Símbol per a cada nivell actiu, com <code>'★'</code> o <code>'■'</code>.</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Símbol per als nivells inactius; passa <code>''</code> si no vols dibuixar-ne cap.</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>Escala màxima: amb <code>max: 3</code>, un bloc amb <code>level=2</code> imprimeix ●●○.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el color principal</td><td>Color dels símbols de dificultat.</td></tr>
   </tbody>
 </table>
 
 ### Icones
 
-`icons` associa un id a una icona d'activitat (oral, escrita, en parella, d'escoltar, amb calculadora), que s'imprimeix després del número quan un bloc l'anomena: `icon="pair"`.
+`icons` crea un diccionari d'icones d'activitat (expressió oral, redacció, treball en parella, comprensió auditiva, ús de calculadora…) que pots afegir al costat del número mitjançant l'atribut `icon="pair"` al bloc.
 
 <table>
   <thead>
@@ -338,20 +341,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Un caràcter per imprimir: <code>'✎'</code>, <code>'🎧'</code>, un glif d'una font d'icones.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>La família d'una font d'icones.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>El color de la icona.</td></tr>
-    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>Un recurs de mapa de bits o SVG per a la icona.</td></tr>
-    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>El que representa la icona, per als lectors de pantalla i el PDF etiquetat.</td></tr>
-    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>L'alçada de la icona en em de l'enunciat: per defecte, la d'una majúscula. Al costat d'un número dins d'una forma (<code>number.shape</code>), la icona fa el mateix que la forma i n'ocupa la mateixa franja; si té una mida pròpia, s'hi centra.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Caràcter o símbol que s'imprimeix (<code>'✎'</code>, <code>'🎧'</code> o un glif d'una font d'icones).</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>Família de la font d'icones.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>Color del símbol.</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>Identificador d'una imatge de mapa de bits o SVG per fer servir en comptes d'un glif.</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>Descripció breu del significat de la icona per a lectors de pantalla i PDF etiquetat.</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>Alçada de la icona en <code>em</code> de l'enunciat (per defecte equival a l'alçada d'una majúscula). Si el número porta una forma (<code>number.shape</code>), la icona n'iguala automàticament l'alçada i ocupa la mateixa franja; si li dones una mida pròpia, queda centrada verticalment dins la franja.</td></tr>
   </tbody>
 </table>
 
-Una icona s'imprimeix com un símbol en línia després del número: la imatge de `resourceId` si n'anomena una, i si no el `glyph` en `fontFamily` i en `color` (el del text si no s'indica). Recolza en la línia de base de l'enunciat, fa `size` em d'alçada i el seu `alt` es llegeix al seu lloc.
+La icona es compon en línia just darrere del número: fa servir la imatge de `resourceId` si n'has indicat una, o bé dibuixa `glyph` amb la `fontFamily` i el `color` especificats (o el color del text si no l'indiques). Recolza sobre la línia de base de l'enunciat amb una alçada de `size` em, i el text d'`alt` en garanteix l'accessibilitat.
 
 ### Respostes
 
-`answers` defineix les respostes allà on es mostren: una edició del professorat, l'element model d'un exercici amb `example`, els cercles i les caselles plenes, les línies entre parelles, les lletres i les xifres de les graelles.
+`answers` defineix l'aspecte de les respostes allà on surten resoltes: a l'edició del professorat, a l'element model d'un exercici amb `example`, als cercles i caselles marcats, a les línies d'aparellament i a les lletres o xifres dins de graelles.
 
 <table>
   <thead>
@@ -363,15 +366,15 @@ Una icona s'imprimeix com un símbol en línia després del número: la imatge d
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>, un vermell magenta</td><td>El color de les respostes, com les sobreimprimeix un llibre del professorat.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text</td><td>Una lletra per a les respostes: sovint és una lletra manuscrita.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compon en cursiva les respostes dels buits.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>, un vermell magenta</td><td>Color amb què se sobreimprimeixen les respostes, a la manera dels solucionaris del professorat.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>la del text</td><td>Família tipogràfica de les respostes (sovint s'hi tria una lletra manuscrita per distingir-les visualment de l'enunciat).</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compon en cursiva les respostes dins dels buits.</td></tr>
   </tbody>
 </table>
 
 ### Colors a la pantalla
 
-`digital` defineix com mostren una resposta comprovada el visor HTML, els llibres EPUB i els paquets SCORM, i els límits d'un intent per als exercicis de l'estil, que passen per davant dels del llibre (vegeu [Avaluació](#avaluació)).
+`digital` controla com el visor HTML, els llibres EPUB i els paquets SCORM senyalen les respostes comprovades i permet ajustar límits d'avaluació específics per a aquest estil, que tenen prioritat sobre els globals del llibre (consulta [Avaluació](#avaluació)).
 
 <table>
   <thead>
@@ -383,15 +386,15 @@ Una icona s'imprimeix com un símbol en línia després del número: la imatge d
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>un verd (<code>#1e8e3e</code>)</td><td>Una resposta correcta.</td></tr>
-    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>un vermell (<code>#c5221f</code>)</td><td>Una resposta incorrecta.</td></tr>
-    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>els del llibre</td><td>Els límits d'un intent per als exercicis de l'estil: per exemple, un estil per a un examen al costat de la pràctica del llibre. Vegeu <a href="#avaluació">Avaluació</a>.</td></tr>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>un verd (<code>#1e8e3e</code>)</td><td>Color de destacat per a una resposta encertada.</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>un vermell (<code>#c5221f</code>)</td><td>Color de destacat per a una resposta errònia.</td></tr>
+    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>els del llibre</td><td>Límits d'intent propis d'aquest estil: molt útil per combinar, en un mateix llibre, exercicis de pràctica lliure amb proves d'examen. Consulta <a href="#avaluació">Avaluació</a>.</td></tr>
   </tbody>
 </table>
 
 ## Paràmetres del llibre
 
-La propietat `exercises` conté els paràmetres de tot el llibre: l'edició, on s'imprimeixen les solucions, la llavor de totes les barreges i les edicions en pantalla. Un llibre que no fixa ni `exercises` ni `exerciseStyles` es compon i dona el mateix hash que abans.
+La propietat `exercises` agrupa les decisions que afecten tota l'obra: quina edició generes (alumne o professorat), on s'imprimeixen les solucions, quina llavor governa les barreges i com es comporten les edicions interactives. Si un projecte no defineix ni `exercises` ni `exerciseStyles`, la maquetació i el hash del document no canvien gens.
 
 ```ts
 const config: PostextConfig = {
@@ -414,16 +417,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code> imprimeix cada resposta al seu lloc en el color d'<code>answers</code>: un llibre del professorat a partir del text de l'alumne.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>On i com s'imprimeixen les solucions. Vegeu <a href="#solucions">Solucions</a>.</td></tr>
-    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>La llavor de totes les barreges: opcions, columnes de la dreta, elements per ordenar, paraules desordenades, bancs, lletres de farciment de les sopes de lletres. Canvia-la per obtenir una altra versió d'un examen; la impressió, la pantalla i la clau continuen coincidint.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>El visor HTML i els llibres EPUB. Vegeu <a href="#edicions-en-pantalla">Edicions en pantalla</a>.</td></tr>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td>Canviar-lo a <code>'teacher'</code> imprimeix cada resposta al seu lloc amb l'estil d'<code>answers</code>, generant l'edició del professorat directament des del mateix manuscrit.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Ubicació i format del solucionari imprès. Consulta <a href="#solucions">Solucions</a>.</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>Llavor determinista per a totes les barreges (opcions, parelles, elements per ordenar, paraules desordenades, bancs i lletres de farciment de sopes de lletres). Canvia-la per produir versions alternatives d'un examen mantenint sincronitzats el paper, la pantalla i la clau.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Comportament interactiu al visor HTML, EPUB i SCORM. Consulta <a href="#edicions-en-pantalla">Edicions en pantalla</a>.</td></tr>
   </tbody>
 </table>
 
 ### Solucions
 
-`exercises.solutions` val per a tot el llibre; el `solutions` d'un estil hi canvia el que calgui per als exercicis d'aquell estil.
+`exercises.solutions` estableix el comportament general del solucionari per a tot el llibre; el camp `solutions` d'un estil concret pot sobreescriure puntualment les propietats que calgui.
 
 <table>
   <thead>
@@ -435,16 +438,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>: cap solució impresa. <code>'after'</code>: després de cada exercici, amb un cos més petit. <code>'inverted'</code>: després de cada exercici, capgirada. <code>'chapterEnd'</code>: al final del capítol, sota <code>heading</code>. <code>'directive'</code>: allà on hi ha una línia <code>:::solutions</code>.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>un requadre sense marc amb un cos més petit</td><td>Un id de <code>calloutStyles</code> per al requadre d'una solució i per a la llista de solucions d'un capítol.</td></tr>
-    <tr><td><code>heading</code></td><td><code>string</code></td><td>la paraula de la llengua del document</td><td>El títol de les solucions al final d'un capítol: Solucions, Solutions, Soluciones, Corrigés, Lösungen, Soluzioni, Gabarito, 参考答案, 解答, الحلول. Una línia <code>:::solutions&#123;title="…"&#125;</code> en fixa un de propi.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>: només les respostes (1 b · 2 aigua). <code>'full'</code>: la clau i, a continuació, el <code>:::solution</code> de l'exercici.</td></tr>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td>On s'imprimeixen les solucions: <code>'none'</code> no n'imprimeix cap; <code>'after'</code> les posa tot seguit en cos més petit; <code>'inverted'</code> les posa tot seguit però capgirades; <code>'chapterEnd'</code> les agrupa al final de cada capítol sota <code>heading</code>; <code>'directive'</code> les col·loca allà on escriguis <code>:::solutions</code>.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>un requadre sense marc amb un cos més petit</td><td>Identificador de <code>calloutStyles</code> per al bloc de cada solució o del solucionari del capítol.</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>la paraula de la llengua del document</td><td>Títol de l'apartat de solucions a final de capítol (Solucions, Solutions, Soluciones, Corrigés, Lösungen, Soluzioni, Gabarito, 参考答案, 解答, الحلول). Una directiva <code>:::solutions&#123;title="…"&#125;</code> pot fixar un títol propi.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code> mostra únicament la clau breu (1 b · 2 aigua); <code>'full'</code> imprimeix la clau seguida del bloc explicatiu <code>:::solution</code> de l'exercici.</td></tr>
   </tbody>
 </table>
 
 ### Edicions en pantalla
 
-`exercises.digital` defineix com es comporten els exercicis al visor HTML, als llibres EPUB i als paquets SCORM.
+`exercises.digital` defineix com interactua el lector amb els exercicis dins del visor HTML, dels llibres EPUB i dels paquets SCORM.
 
 <table>
   <thead>
@@ -456,18 +459,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exercicis que el lector pot respondre. Amb <code>false</code> es mostren com els impresos.</td></tr>
-    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Desa les respostes del lector al navegador, per a cada llibre.</td></tr>
-    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>: les respostes es comproven quan el lector ho demana. <code>'instant'</code>: cada resposta es comprova en el moment d'escriure-la.</td></tr>
-    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Vegades que es pot prémer Comprova en un intent. <code>0</code>: sense límit. Vegeu <a href="#avaluació">Avaluació</a>.</td></tr>
-    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Ofereix Torna a començar, que esborra les respostes i obre un intent nou.</td></tr>
-    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Vegades que es pot fer servir Torna a començar. <code>0</code>: sense límit.</td></tr>
-    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>Quan la barra ofereix la solució.</td></tr>
-    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>El percentatge de respostes qualificades correctes amb què s'aprova; un paquet SCORM informa d'aprovat o suspès segons aquesta nota. <code>0</code>: cap.</td></tr>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Activa els controls perquè el lector pugui respondre en pantalla. Amb <code>false</code>, els exercicis es mostren estàtics, igual que en paper.</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Desa les respostes del lector al navegador, separades per llibre.</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code> corregeix les respostes quan el lector prem el botó; <code>'instant'</code> valida cada resposta a mesura que s'escriu.</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Límit de vegades que es pot prémer Comprova dins d'un mateix intent (<code>0</code> vol dir sense límit). Consulta <a href="#avaluació">Avaluació</a>.</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Mostra el botó Torna a començar per esborrar les respostes i iniciar un intent nou.</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Nombre màxim de reinicis permesos (<code>0</code> vol dir sense límit).</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>En quin moment s'habilita el botó per consultar la solució.</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>Percentatge mínim de respostes qualificades correctes per aprovar; els paquets SCORM notifiquen aprovat o suspès segons aquest llindar (<code>0</code> el desactiva).</td></tr>
   </tbody>
 </table>
 
-La pantalla pot tenir uns paràmetres d'exercicis propis: `htmlViewer.overrides` també accepta `exercises` i `exerciseStyles`, que es fusionen amb els del llibre abans que el visor HTML faci la maquetació. Així, la impressió pot mantenir les solucions al final del capítol mentre la pantalla les amaga, o la pantalla pot prescindir dels espais per escriure, que en pantalla no fan cap servei.
+Si necessites que l'edició digital es comporti diferent de la impresa, `htmlViewer.overrides` accepta tant `exercises` com `exerciseStyles`, que es fusionen amb la configuració del llibre abans que el visor HTML maqueti les pàgines. Així pots imprimir el solucionari a final de capítol en paper però amagar-lo en pantalla, o treure les pautes d'escriptura a mà quan el lector respon directament al navegador:
 
 ```ts
 const config: PostextConfig = {
@@ -482,7 +485,7 @@ const config: PostextConfig = {
 
 ### Avaluació
 
-Per defecte, un exercici és de pràctica: el lector comprova tantes vegades com vol, torna a començar i mira la solució. Quatre paràmetres el converteixen en un examen, per al llibre a `exercises.digital` i per a un estil al seu `digital`, que mana sobre els exercicis d'aquest estil:
+Per defecte, tots els exercicis funcionen en mode de pràctica: l'alumne pot comprovar tantes vegades com vulgui, reiniciar l'exercici i consultar la solució quan li calgui. Quatre paràmetres et permeten transformar-los en activitats d'avaluació, ja sigui per a tot el llibre (dins `exercises.digital`) o només per a un estil concret (dins el seu propi `digital`, que preval per als exercicis d'aquell estil):
 
 ```ts
 const config: PostextConfig = {
@@ -494,9 +497,9 @@ const config: PostextConfig = {
 };
 ```
 
-- **`maxChecks`** compta les vegades que es prem Comprova en un intent. El botó diu quantes en queden («Comprova (en queden 2)»); quan s'acaben hi posa «Sense més comprovacions», les respostes queden bloquejades i la puntuació es manté a la barra.
-- **`reset`** i **`maxResets`**: Torna a començar esborra les respostes i obre un intent nou, amb les comprovacions disponibles de nou. `maxResets: 1` permet tornar a començar una vegada, dos intents en total, i el botó diu quantes vegades en queden; `reset: false` treu el botó.
-- **`showSolution`**: `'always'`, sempre; `'afterCheck'`, un cop comprovat l'intent; `'noChecksLeft'`, quan se n'han esgotat les comprovacions o totes les respostes són correctes; `'never'`, mai. Mentre les comprovacions són limitades, veure la solució tanca l'intent.
-- **`passingScore`** és la nota segons la qual un paquet SCORM informa d'aprovat o suspès (vegeu [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm)).
+- **`maxChecks`**: limita quantes vegades es pot prémer **Comprova** dins d'un intent. El botó indica quantes comprovacions queden («Comprova (en queden 2)»); un cop exhaurides, passa a mostrar «Sense més comprovacions», bloqueja les respostes i deixa visible la puntuació a la barra.
+- **`reset`** i **`maxResets`**: el botó **Torna a començar** neteja les respostes i obre un intent nou amb totes les comprovacions restaurades. Amb `maxResets: 1` hi ha un reinici disponible (dos intents en total) i el botó indica quants en resten; amb `reset: false`, el botó desapareix.
+- **`showSolution`**: decideix quan es pot veure la solució —`'always'` en qualsevol moment, `'afterCheck'` després de comprovar l'intent, `'noChecksLeft'` només quan s'esgoten les comprovacions o totes les respostes són correctes, i `'never'` mai. Sempre que les comprovacions estiguin limitades, consultar la solució tanca automàticament l'intent en curs.
+- **`passingScore`**: fixa la nota de tall a partir de la qual un paquet SCORM informa d'aprovat o suspès (consulta [Paquets SCORM](/ca/docs/configuration-html-folio-epub#paquets-scorm-postext-scorm)).
 
-Les paraules dels botons segueixen la llengua del document. Amb `check: 'instant'` no hi ha botó Comprova, de manera que `maxChecks` no s'aplica; els altres paràmetres, sí. Les comprovacions i els reinicis gastats es desen amb les respostes: en un LMS, un paquet SCORM els desa al mateix LMS, i per això valen en qualsevol dispositiu; en una pàgina HTML o en un llibre EPUB es queden al navegador del lector, i qui n'esborra les dades torna a començar de zero.
+Totes les etiquetes dels botons s'adapten a la llengua del document. Si fas servir `check: 'instant'`, el botó Comprova no existeix i `maxChecks` no s'aplica, però la resta de regles continuen vigents. El recompte de comprovacions i reinicis consumits es desa juntament amb les respostes: dins d'un LMS, un paquet SCORM guarda aquest estat al mateix LMS i per tant es manté entre dispositius; en una pàgina HTML o un EPUB es desa al navegador del lector, de manera que esborrar les dades del navegador reinicia l'estat des de zero.

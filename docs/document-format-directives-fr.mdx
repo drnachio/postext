@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Format du document : directives',
   sidebarTitle: 'Directives',
-  description: 'Les directives ::: pour les conteneurs, les colonnes, le papier, les sauts de page, la numérotation, l’espace, les vers, la table des matières et l’index, les sauts de ligne, et le balisage des planches de bande dessinée',
+  description: 'Toutes les directives ::: de Postext : conteneurs, colonnes, papier, sauts de page, numérotation, espace, vers, table des matières, index, sauts de ligne, bandes dessinées et pages composées.',
   lang: 'fr',
   lastUpdated: '2026-12-08',
   readingTime: '39 min',
   order: 27,
   parent: 'document-format',
-  plainSummary: "Une directive est un bloc qui commence par trois deux-points, comme :::callout ou :::columns. Cette page liste chaque directive et ce qu’elle fait. Certaines mettent le texte dans un encadré, le composent en colonnes ou l’impriment sur un autre papier. D’autres commencent une nouvelle page, changent la numérotation, ajoutent de l’espace, composent un poème vers par vers, ou impriment la table des matières et l’index. La dernière section traite des marques pour les planches de bande dessinée, les cases et les paroles des personnages.",
+  plainSummary: "Les directives sont des repères commençant par trois deux-points, comme :::callout ou :::columns, qui pilotent la composition typographique sans alourdir votre texte. Ce guide présente chaque directive disponible et explique son rôle dans la mise en page. Certaines habillent un passage dans un encadré, le disposent en colonnes ou le basculent sur un autre papier. D’autres déclenchent un saut de page, réinitialisent le foliotage, ouvrent un blanc, composent un poème vers par vers ou insèrent automatiquement la table des matières et l’index. La fin de la page détaille également le balisage des planches de bande dessinée et des pages composées sur gabarit.",
 };
 
 # Format du document : directives
 
+<Illustration name="DirectivesOverview" data='{"title":"Les trois types de directives dans Postext Markdown","desc":"Directives conteneurs à trois deux-points pour les blocs longs, directives feuille à deux deux-points pour les insertions et directives en ligne à un deux-points.","caption":"Trois niveaux clairs — bloc, insertion et en ligne — couvrent toutes les pièces d’un livre sans alourdir le texte.","containerTitle":"Conteneurs (blocs)","containerSyntax":":::type{attributs} … :::","containerItems":["Encadrés (:::callout)","Colonnes (:::columns)","Figures et cadres (:::figure)","Tables et index (:::toc)"],"leafTitle":"Insertions (une ligne)","leafSyntax":"::type{attributs}","leafItems":["Ressources et images (::resource)","Sauts de page (::pagebreak)","Vidéos et partitions","Repères structurels"],"inlineTitle":"En ligne (dans le texte)","inlineSyntax":":type[texte]{attributs}","inlineItems":["Renvois croisés (:ref)","Pastilles et étiquettes (:chip)","Styles de caractère (:span)","Trous d’exercice (:gap)"]}' />
 
 ## Directives
 
-Les directives sont des balises de contrôle d’une seule ligne, écrites `:::name` ou `:::name{attrs}` sur une ligne à part. La plupart ne produisent rien de visible et pilotent le placement et la numérotation ; `:::toc`, `:::index` et `:::bibliography` impriment la table des matières, l’index et la bibliographie là où ils se trouvent.
+Dans Postext Markdown, votre prose reste pure et lisible, tandis que la structure éditoriale s’exprime par des **directives** écrites sur une ligne isolée sous la forme `:::name` ou `:::name{attrs}`. La plupart agissent en coulisses pour orchestrer les sauts, les blancs ou la numérotation ; d’autres, comme `:::toc`, `:::index` et `:::bibliography`, génèrent automatiquement à leur emplacement la table des matières, l’index ou la bibliographie du livre.
 
 <table>
   <thead>
@@ -29,78 +30,78 @@ Les directives sont des balises de contrôle d’une seule ligne, écrites `:::n
   <tbody>
     <tr>
       <td><code>:::pagebreak</code></td>
-      <td>Force le bloc suivant à s’ouvrir sur une nouvelle page.</td>
+      <td>Ouvre le bloc suivant sur une nouvelle page.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="odd"&#125;</code></td>
-      <td>Idem, en garantissant en plus que la nouvelle page est impaire (belle page, à droite). Insère une page blanche de remplissage si nécessaire.</td>
+      <td>Ouvre le bloc suivant en belle page (page impaire, à droite), en insérant une page blanche de remplissage si besoin.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="even"&#125;</code></td>
-      <td>Idem, mais en visant une page paire (à gauche).</td>
+      <td>Idem, mais force l’ouverture sur une fausse page (page paire, à gauche).</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-odd"&#125;</code></td>
-      <td>Garantit au moins une page blanche de séparation obligatoire avant d’arriver sur une page impaire. La page blanche de séparation appartient au contenu qui précède ; toute page de remplissage supplémentaire due à la parité appartient à ce qui suit. Utile quand chaque chapitre doit commencer sur une nouvelle double page.</td>
+      <td>Garantit au moins une page blanche de séparation avant d’atteindre une belle page. La page de séparation appartient au contenu qui précède ; l’éventuelle page de parité supplémentaire appartient à ce qui suit. Idéal pour ouvrir chaque chapitre sur une double page vierge.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-even"&#125;</code></td>
-      <td>Idem, mais en visant une page paire.</td>
+      <td>Idem, en visant une page paire.</td>
     </tr>
     <tr>
       <td><code>:::numbering&#123;format="decimal" startAt=1&#125;</code></td>
-      <td>À la prochaine limite de page, change la séquence de numérotation des pages. Les deux attributs sont facultatifs : omettez <code>format</code> pour garder le format, omettez <code>startAt</code> pour poursuivre le compteur.</td>
+      <td>Modifie le foliotage à partir de la prochaine limite de page. Les deux attributs sont facultatifs : omettez <code>format</code> pour conserver le style actuel, omettez <code>startAt</code> pour poursuivre la numérotation.</td>
     </tr>
     <tr>
       <td><code>:::columnbreak</code></td>
-      <td>Termine ici la colonne en cours : le bloc suivant s’ouvre dans la colonne suivante de la même page (ou sur une nouvelle page quand la directive tombe dans la dernière colonne). Sans effet dans une colonne vide, elle ne produit donc jamais de colonne ni de page blanche. La colonne qu’elle termine garde son blanc en pied : l’équilibrage des colonnes ne l’étire pas. Dans le texte d’un cadre de page composée qui se poursuit dans un autre (le cadre suivant de sa chaîne, ou une autre page), ce qui suit la directive ouvre ce cadre, même s’il tenait dans le premier (postext 1.78) ; un cadre qui ne peut pas se poursuivre compose son texte d’un seul tenant.</td>
+      <td>Interrompt la colonne en cours pour passer à la suivante (ou à la page suivante s’il s’agit de la dernière colonne). Sans effet en tête d’une colonne vide, elle ne crée jamais de colonne ni de page blanche parasite. La colonne interrompue conserve son blanc en pied et n’est pas étirée par l’équilibrage. Dans un cadre de page composée qui se déverse dans un autre (cadre suivant de la chaîne ou nouvelle page), le contenu qui suit ouvre ce cadre suivant même s’il tenait encore dans le premier (postext 1.78) ; dans un cadre autonome, le texte reste composé d’un seul tenant.</td>
     </tr>
     <tr>
       <td><code>:::space</code></td>
-      <td>Laisse ici une ligne vide de texte courant : la manière explicite d’aérer un peu entre deux blocs. <code>:::space&#123;lines=2&#125;</code> en laisse deux (les fractions comme <code>0.5</code> fonctionnent aussi). L’espace s’ajoute à la marge entre les blocs et disparaît en haut d’une colonne ou d’une page. Voir <a href="#space">plus bas</a>.</td>
+      <td>Insère une ligne blanche de texte courant entre deux blocs. <code>:::space&#123;lines=2&#125;</code> en insère deux (les fractions comme <code>0.5</code> sont acceptées). Ce blanc s’additionne aux marges existantes et disparaît en haut de colonne ou de page. Voir <a href="#space">plus bas</a>.</td>
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Imprime ici la table des matières : une entrée par titre des niveaux listés (titre, numéro, numéro de page, éventuellement les auteurs du chapitre) et une ligne par page de partie, composées selon la configuration <code>toc</code>. Les entrées suivent le document : renommez, déplacez ou renumérotez un chapitre, et la table des matières suit.</td>
+      <td>Imprime la table des matières à cet emplacement : titres des niveaux retenus (avec numéro, folio et éventuellement auteurs du chapitre) et pages de partie, mis en forme selon les réglages <code>toc</code>. Renommer, déplacer ou renuméroter un chapitre met aussitôt la table à jour.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
-      <td>Imprime ici l’index : chaque terme marqué avec <code>:index</code> dans le livre, trié et groupé par lettre, avec les pages où il apparaît, composé selon la configuration <code>index</code>. <code>:::index&#123;index="names"&#125;</code> imprime un index nommé. Voir <a href="/fr/docs/document-format-notes-references#index">Index</a>.</td>
+      <td>Imprime l’index du livre à cet emplacement : tous les termes marqués par <code>:index</code>, triés, regroupés par lettre et accompagnés de leurs folios, selon les réglages <code>index</code>. <code>:::index&#123;index="names"&#125;</code> affiche un index nommé. Voir <a href="/fr/docs/document-format-notes-references#index">Index</a>.</td>
     </tr>
     <tr>
       <td><code>:::bibliography</code></td>
-      <td>Imprime ici la liste des ouvrages cités, dans le style de citation. <code>title</code> en change le titre et <code>scope</code> ce qu’elle contient. Voir <a href="/fr/docs/document-format-notes-references#la-bibliographie">La bibliographie</a>.</td>
+      <td>Imprime ici la liste des références citées selon le style bibliographique actif. <code>title</code> en personnalise le titre et <code>scope</code> en filtre le périmètre. Voir <a href="/fr/docs/document-format-notes-references#la-bibliographie">La bibliographie</a>.</td>
     </tr>
     <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Une planche de bande dessinée : ses lignes <code>::panel</code> et les lignes de script qui les suivent, mises en page sous forme de cases et de bulles lettrées sur une page à part. Voir <a href="#bandes-dessinées">Bande dessinée</a>.</td>
+      <td>Compose une planche de bande dessinée complète à partir de ses lignes <code>::panel</code> et de son script lettré en cases et en bulles, sur une page dédiée. Voir <a href="#bandes-dessinées">Bande dessinée</a>.</td>
     </tr>
     <tr>
       <td><code>:::strip&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Un strip de bande dessinée dans le flux du texte, de la largeur d’une colonne ou de la page. Voir <a href="#strip"><code>:::strip</code></a>.</td>
+      <td>Insère un strip de bande dessinée directement dans le flux du texte, sur la largeur d’une colonne ou de la page entière. Voir <a href="#strip"><code>:::strip</code></a>.</td>
     </tr>
     <tr>
       <td><code>:::verse</code> … <code>:::</code></td>
-      <td>Un poème, composé vers par vers tel qu’il est écrit (chaque ligne est un vers, des lignes vides entre les strophes, des espaces en début de ligne pour un retrait), ou dans la disposition arabe classique quand ses vers séparent leurs hémistiches par <code>||</code>. Voir <a href="#verse">plus bas</a>.</td>
+      <td>Compose un poème vers par vers tel qu’il est saisi (un vers par ligne, lignes vides entre les strophes, espaces en début de ligne pour les retraits), ou en disposition arabe classique lorsque les hémistiches sont séparés par <code>||</code>. Voir <a href="#verse">plus bas</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Les valeurs d’attribut peuvent être entre guillemets doubles (<code>"…"</code>), entre guillemets simples (<code>'…'</code>) ou nues (<code>startAt=17</code>). Une clé seule sans `=` est traitée comme un attribut sans valeur, présent mais vide.
+Les valeurs d’attribut acceptent les guillemets doubles (<code>"…"</code>), les guillemets simples (<code>'…'</code>) ou une écriture nue sans guillemets (<code>startAt=17</code>). Une clé écrite seule sans signe `=` est interprétée comme un attribut présent à valeur vide.
 
-Seules `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` et `bibliography` sont reconnues aujourd’hui comme directives d’une ligne (et `references`, `verse`, `page`, `strip` et `figure` comme blocs délimités) : toute autre ligne `:::name` qui n’est pas un conteneur (voir plus bas) est analysée comme un paragraphe et déclenche un avertissement **Directive inconnue** dans le Sandbox. Le moteur l’enregistre aussi, sous forme d’une entrée `unknownDirective` dans les `contentWarnings` du document (voir [Configuration › Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
+Aujourd’hui, seules `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` et `bibliography` sont reconnues comme directives d’une ligne (auxquelles s’ajoutent les blocs délimités `references`, `verse`, `page`, `strip` et `figure`). Toute autre ligne `:::name` qui ne correspond pas à un conteneur (voir ci-après) est traitée comme un simple paragraphe et déclenche un avertissement **Directive inconnue** dans le Sandbox. Le moteur la consigne également sous forme d’entrée `unknownDirective` dans les `contentWarnings` du document (voir [Configuration › Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
 
 ### Valeurs d’attribut
 
-La même syntaxe `key="value"` est lue par les attributs de titre, les délimiteurs de directive et de conteneur (`:::name{…}`), les renvois en ligne (`:ref{…}`), les pastilles (`:chip[…]{…}`), les pastilles de couleur (`:swatch{…}`) et les marques d’index (`:index[…]{…}`). Ses règles :
+La même grammaire `key="value"` s’applique partout où des attributs sont attendus : titres, directives et conteneurs (`:::name{…}`), renvois en ligne (`:ref{…}`), pastilles (`:chip[…]{…}`), échantillons de couleur (`:swatch{…}`) et entrées d’index (`:index[…]{…}`). Voici ses règles :
 
-- **Clés.** Elles commencent par une lettre ASCII ou `_` et se poursuivent par des lettres ASCII, des chiffres, `_` ou `-`. Les espaces autour de `=` sont admises, le `＝` pleine chasse que tape une méthode de saisie chinoise vaut `=`, une clé répétée garde sa dernière valeur, et une clé sans `=` est un attribut sans valeur (sa valeur est vide). Une clé dans une autre écriture (`作者=曹雪芹`) n’est pas lue et déclenche un avertissement `attributeKeyInvalid` ; les autres clés du bloc s’appliquent quand même. Les valeurs peuvent être dans n’importe quelle écriture.
-- **Valeurs entre guillemets.** Une valeur entre guillemets doubles peut contenir n’importe quoi sauf `"`, y compris des guillemets simples ; une valeur entre guillemets simples, n’importe quoi sauf `'`. Une valeur qui contient des guillemets doubles se place donc entre guillemets simples : `lead='He said "hi"'`. Il n’y a pas d’échappement (une barre oblique inverse est un caractère ordinaire) : une valeur qui a besoin des deux guillemets ASCII prend des guillemets typographiques (`“…”`, `’`). Une valeur peut aussi s’ouvrir par le guillemet courbe `“` ou le crochet d’angle `「` que tape une méthode de saisie chinoise, et court alors jusqu’au `”` ou au `」` correspondant, espaces comprises : `title=“甲戌本 眉批”`, `title=「脂批」`.
-- **Valeurs nues** (`startAt=17`, `year=1998`). Elles courent jusqu’à l’espace suivante : `title=Hello world` équivaut à `title="Hello"` plus un attribut sans valeur `world`.
-- **Pas d’accolades.** `{` et `}` ne vont jamais dans une valeur. La première `}` termine le bloc : un délimiteur dont la valeur en contient une n’est plus une directive mais un paragraphe, et en ligne le reste de la valeur déborde dans le texte. Dans un titre, une accolade dans une valeur laisse tout le bloc dans le titre : `# Title {note="a {b"}` est composé tel qu’il est écrit. (Jusqu’à postext 1.8, une `{` après une espace faisait recommencer le bloc et `b` était lu comme un attribut sans valeur.)
-- **Les signes dollar sont du texte simple.** Les attributs sont lus avant les formules en ligne : `lead="from $5 to $6"` n’est donc que du texte.
-- **Une seule ligne.** Un bloc d’attributs ne s’étend jamais sur plusieurs lignes.
-- **Identifiants.** `#key-idea`, l’abréviation de Pandoc, équivaut à `id="key-idea"` : `{#sec-method}` sur un titre, `:::callout{#box-safety}` sur un délimiteur. Il nomme le bloc pour les [renvois](/fr/docs/document-format-notes-references#renvois-et-ancres).
+- **Clés.** Elles commencent par une lettre ASCII ou `_`, suivie de lettres ASCII, chiffres, `_` ou `-`. Les espaces autour du `=` sont tolérées, et le signe `＝` pleine chasse saisi par une méthode d’entrée chinoise équivaut à `=`. Si une même clé revient deux fois, la dernière valeur l’emporte ; une clé sans `=` reste un attribut sans valeur (chaîne vide). Une clé rédigée dans un autre système d’écriture (`作者=曹雪芹`) est ignorée et déclenche un avertissement `attributeKeyInvalid`, sans empêcher les autres clés du bloc de s’appliquer. Les valeurs, elles, acceptent toutes les écritures.
+- **Valeurs entre guillemets.** Une valeur entre guillemets doubles accepte tout sauf `"` (y compris des guillemets simples), et inversement entre guillemets simples. Pour inclure des guillemets doubles, entourez la valeur de guillemets simples : `lead='He said "hi"'`. Aucun échappement n’est interprété (la barre oblique inverse est un caractère ordinaire) : si vous avez besoin des deux types de guillemets ASCII, préférez des guillemets typographiques (`“…”`, `’`). Une valeur peut aussi s’ouvrir avec le guillemet courbe `“` ou le crochet d’angle `「` d’une saisie chinoise, et court jusqu’au `”` ou `」` correspondant, espaces incluses : `title=“甲戌本 眉批”`, `title=「脂批」`.
+- **Valeurs nues** (`startAt=17`, `year=1998`). Elles s’arrêtent à la première espace : `title=Hello world` est donc lu comme `title="Hello"` suivi d’un attribut sans valeur `world`.
+- **Pas d’accolades.** Les caractères `{` et `}` ne doivent jamais apparaître dans une valeur. La première `}` referme immédiatement le bloc : dans une directive, le bloc redevient un simple paragraphe ; en ligne, le surplus déborde dans le texte. Dans un titre, une accolade interne annule l’interprétation de tout le bloc, si bien que `# Title {note="a {b"}` s’imprime littéralement. (Jusqu’à postext 1.8, une `{` précédée d’une espace faisait redémarrer le bloc et `b` devenait un attribut sans valeur.)
+- **Les signes dollar sont du texte brut.** Comme les attributs sont analysés avant les formules mathématiques en ligne, `lead="from $5 to $6"` reste du texte ordinaire.
+- **Une seule ligne.** Un bloc d’attributs ne peut jamais s’étendre sur plusieurs lignes.
+- **Identifiants.** Le raccourci hérité de Pandoc `#key-idea` équivaut à `id="key-idea"` — par exemple `{#sec-method}` sur un titre ou `:::callout{#box-safety}` sur un conteneur — et crée une cible pour les [renvois](/fr/docs/document-format-notes-references#renvois-et-ancres).
 
 ```markdown
 # The Long Road {lead='A "road novel", they said' price="$18"}
@@ -110,11 +111,11 @@ La même syntaxe `key="value"` est lue par les attributs de titre, les délimite
 :::
 ```
 
-`::resource{id="…"}` est plus strict : l’identifiant entre guillemets doubles et aucun autre attribut (voir [Ressources](/fr/docs/document-format-resources#ressources)). Dans une page composée, il accepte aussi `slot="…"` (voir [Pages composées](#pages-composées)).
+Notez que `::resource{id="…"}` est plus strict : son identifiant exige des guillemets doubles et n’admet aucun autre attribut (voir [Ressources](/fr/docs/document-format-resources#ressources)), hormis `slot="…"` au sein d’une page composée (voir [Pages composées](#pages-composées)).
 
 ### Conteneurs
 
-Un conteneur enveloppe une suite de blocs entre deux délimiteurs : une ligne d’ouverture `:::name` ou `:::name{attrs}`, puis n’importe quel contenu ordinaire (paragraphes, titres, listes, citations, formules, et même d’autres directives), et une ligne de fermeture contenant un `:::` seul. Les conteneurs peuvent s’imbriquer ; chaque `:::` de fermeture ferme le conteneur ouvert le plus intérieur.
+Lorsqu’un traitement typographique s’applique à plusieurs blocs d’affilée — un encadré pédagogique, une composition en colonnes, une ouverture de partie ou un changement de papier —, vous les regroupez dans un **conteneur**. Celui-ci s’ouvre par `:::name` ou `:::name{attrs}`, accueille tout contenu Markdown (paragraphes, titres, listes, citations, formules et même d’autres directives) et se referme par une ligne ne contenant que `:::`. Les conteneurs peuvent s’imbriquer librement : chaque `:::` fermant clôt le conteneur ouvert le plus profond.
 
 ```
 :::callout{type="note"}
@@ -125,7 +126,7 @@ Keep the lantern lit **every** night.
 :::
 ```
 
-Cinq noms de conteneur sont reconnus dans le flux du texte ; `:::frame` et `:::module` renferment le contenu d’un bloc et d’un module dans une [page composée](#pages-composées), et `:::figure` et `:::label` une figure et une étiquette de plusieurs lignes. Ce que chacun produit se règle dans sa propre section de la configuration :
+Six conteneurs sont disponibles dans le flux principal du texte, auxquels s’ajoutent `:::frame` et `:::module` pour les blocs et modules d’une [page composée](#pages-composées), ainsi que `:::figure` et `:::label` pour les figures annotées. Chacun tire son habillage de sa propre section de configuration :
 
 <table>
   <thead>
@@ -137,32 +138,32 @@ Cinq noms de conteneur sont reconnus dans le flux du texte ; `:::frame` et `::
   <tbody>
     <tr>
       <td><code>:::callout&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Contenu encadré : une note, une astuce ou un avertissement séparé du texte courant dans une boîte bordée ou teintée.</td>
+      <td>Contenu encadré : isole une note, une astuce ou un avertissement dans une boîte teintée ou bordée d’un filet.</td>
     </tr>
     <tr>
       <td><code>:::paragraphs&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Une suite de paragraphes composés avec un style de paragraphe nommé (un chapeau, une épigraphe, une série de notes en petit corps) au lieu du style du texte courant. <code>align</code>, <code>indent</code> et <code>endIndent</code> règlent l’alignement et les retraits, avec ou sans style : <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> place une date à un caractère de la fin de la ligne (地から1字上げ). <code>dropcap</code> règle une <a href="/fr/docs/document-format#lettrines">lettrine</a> sur son premier paragraphe.</td>
+      <td>Applique à une suite de paragraphes un style nommé (chapeau, épigraphe, bloc de notes en petit corps) au lieu du style courant. <code>align</code>, <code>indent</code> et <code>endIndent</code> ajustent l’alignement et les retraits, avec ou sans style : <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> place par exemple une date à un caractère de la fin de ligne (地から1字上げ). <code>dropcap</code> déclenche une <a href="/fr/docs/document-format#lettrines">lettrine</a> sur le premier paragraphe.</td>
     </tr>
     <tr>
       <td><code>:::part&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Une ouverture de partie ou de section : le titre et le texte qu’il contient forment la page d’ouverture d’une grande division.</td>
+      <td>Page de grande division : compose le titre et le texte contenu sur une page d’ouverture dédiée.</td>
     </tr>
     <tr>
       <td><code>:::paper&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Une suite de pages imprimées sur un autre papier, comme un cahier de planches sur couché brillant dans un livre sur papier mat. Seule la visionneuse Folio l’affiche.</td>
+      <td>Bascule une suite de pages sur un autre papier (par exemple un cahier hors-texte sur couché brillant dans un livre sur vélin mat). Rendu uniquement dans la visionneuse Folio.</td>
     </tr>
     <tr>
       <td><code>:::diecut&#123;die=…&#125;</code> … <code>:::</code></td>
-      <td>Une suite de pages découpées par une forme de la configuration : une fenêtre, un trou à travers plusieurs feuillets. Voir <a href="#diecut"><code>:::diecut</code></a> plus bas.</td>
+      <td>Applique une forme de découpe de la configuration à la suite de pages concernée (fenêtre ou évidement traversant plusieurs feuillets). Voir <a href="#diecut"><code>:::diecut</code></a> plus bas.</td>
     </tr>
     <tr>
       <td><code>:::columns&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Des blocs composés dans plusieurs colonnes qui leur sont propres : dans un encadré, dans la colonne de texte, ou sur toute la largeur d’une page à plusieurs colonnes. Voir <a href="#columns"><code>:::columns</code></a> plus bas.</td>
+      <td>Compose les blocs qu’il renferme sur plusieurs colonnes locales, au sein d’un encadré, d’une colonne de texte ou sur toute la largeur de l’empagement. Voir <a href="#columns"><code>:::columns</code></a> plus bas.</td>
     </tr>
   </tbody>
 </table>
 
-Les attributs acceptés par chaque conteneur, et la façon dont il est stylé, sont documentés dans la [Configuration](/fr/docs/configuration). Les valeurs d’attribut suivent la même grammaire que celles des directives. Un délimiteur `:::callout` accepte `type` (l’identifiant d’un style d’encadré configuré ; un type inconnu ou absent se rabat sur le premier style), `title` (remplace le titre par défaut du style) et `span` / `placement` (`column`, `page` ou `side` ; `here`, `top`, `bottom` ou `fixed`) pour remplacer l’étendue et la position du style pour cet encadré :
+Les attributs de chaque conteneur et leurs options de mise en forme sont détaillés dans la [Configuration](/fr/docs/configuration), selon la même grammaire que les directives. Un bloc `:::callout` accepte notamment `type` (l’identifiant du style d’encadré — un type inconnu ou omis retombe sur le premier style), `title` (qui remplace le titre par défaut du style) ainsi que `span` (`column`, `page` ou `side`) et `placement` (`here`, `top`, `bottom` ou `fixed`) pour déroger localement à l’étendue et au placement du style :
 
 ```
 :::callout{type="objectives" title="What you will learn" span="page" placement="top"}
@@ -171,13 +172,21 @@ Les attributs acceptés par chaque conteneur, et la façon dont il est stylé, s
 :::
 ```
 
-Un encadré flottant (`placement` `auto`, `top` ou `bottom`) accepte aussi `columns`, le nombre de colonnes adjacentes qu’il couvre sur une page à plusieurs colonnes, comme dans `:::callout{placement="top" columns="2"}` (depuis postext 1.18).
+Un encadré flottant (`placement` à `auto`, `top` ou `bottom`) accepte également `columns` pour préciser combien de colonnes adjacentes il occupe sur une page multicolonne, comme dans `:::callout{placement="top" columns="2"}` (depuis postext 1.18).
 
-Un encadré peut aussi faire couler à côté de lui le texte qui le suit : `wrap` (`left`, `right`, `start` ou `end`), `width` (sa part de la colonne, de 0 à 1 ; `layout.wrap.defaultWidth` si non défini) et `wrapGap` (une longueur, comme `6pt`), comme dans `:::callout{wrap="right" width=0.4}` (voir [Habillage](/fr/docs/document-format-resources#habillage-du-texte) ; depuis postext 1.24).
+Un encadré peut aussi faire habiller le texte qui le suit le long de ses flancs grâce à `wrap` (`left`, `right`, `start` ou `end`), `width` (fraction de la colonne entre 0 et 1, ou `layout.wrap.defaultWidth` par défaut) et `wrapGap` (une longueur, par exemple `6pt`), comme dans `:::callout{wrap="right" width=0.4}` (voir [Habillage](/fr/docs/document-format-resources#habillage-du-texte) ; depuis postext 1.24).
 
-Un encadré est mis en page comme une boîte : un titre facultatif, puis son contenu composé avec la typographie de texte et de liste propre au style. Par défaut, il reste d’un seul tenant et passe entier à la colonne ou à la page suivante quand il n’y tient pas (un encadré plus haut qu’une colonne entière est quand même coupé, plutôt que de déborder) ; un style avec `keepTogether: false` permet de le couper entre ses blocs, ou entre deux lignes, en laissant au moins `splitMinLines` lignes de texte (ou une figure, un tableau, une formule hors texte ou un encadré imbriqué) de chaque côté de la coupure (une coupure à l’intérieur d’un paragraphe ou d’un élément de liste laisse aussi au moins `layout.boxChildSplitMinLines` de ses lignes de chaque côté : deux par défaut, `splitMinLines` quand cette valeur est plus petite ; les livres enregistrés avant la 1.5 dont les chapitres contiennent un encadré sont lus avec 1, la coupure de la 1.4). Chaque partie après la première s’ouvre sans l’icône, même si son texte garde la colonne de l’icône, et sans le titre, sauf si le style le répète (`repeatTitle` : « Key points (cont.) ») ; un style peut aussi placer une mention « Suite » sous chaque partie qui continue (`continuesMarkerEnabled`) : voir [Marques sur un encadré coupé](/fr/docs/configuration-callouts#marques-sur-un-encadré-coupé). Les encadrés sur toute la largeur (`span="page"`) découpent la page en bandes de colonnes ; les encadrés `span="side"` quittent le flux pour la colonne latérale réservée aux flottants d’une mise en page à colonne et demie (`layout.sideColumnRole: 'floats'`), empilés à côté du texte qu’ils interrompent, et se composent comme des encadrés de colonne là où cette colonne n’existe pas ; les encadrés `placement="fixed"` quittent le flux et sont fixés à des coordonnées de la page (par exemple un badge d’auto-évaluation dans le coin inférieur gauche de la dernière page d’un chapitre), les colonnes qu’ils recouvrent cédant cette zone ; les encadrés flottants (`placement="top"` / `"bottom"`) quittent le flux là où ils apparaissent et prennent la première bande libre après cette position (le pied de la page, ou la tête ou le pied de la suivante), tandis que le texte qui les suit remplit la page qu’ils ont quittée. Un style avec `floatBarrier: true` (typiquement l’encadré « points clés » qui clôt un chapitre) fait de l’encadré une **barrière de flottants** : chaque figure ou tableau référencé avant lui est placé avant lui (dans les emplacements libres de la page, ou sur des pages ouvertes avant l’encadré) : aucun flottant ne s’échappe donc au-delà de la fin de son chapitre. Un délimiteur `:::name` inconnu n’est pas un conteneur : la ligne est traitée comme du texte, exactement comme une directive inconnue.
+**Comportement d’un encadré dans la page.** Un `:::callout` se compose comme une boîte autonome, dotée d’un titre facultatif et de sa propre typographie de texte et de liste :
 
-Un délimiteur `:::part` accepte `number` (tel que vous voulez le voir imprimé : `"I"`, `"IV"`, `"3"` ; il est aussi analysé pour que la maquette puisse le reformater) et `title` ; les deux sont facultatifs. Un troisième attribut, `palette="band=#hex"` (plusieurs paires `id=#hex` séparées par des virgules), recolore chaque couleur de la maquette liée à ces identifiants de palette (titres courants, bandeau d’ouverture, maquettes de partie) ainsi que les couleurs du flux de texte qui partagent leur valeur de base (titres, gras, renvois, puces, légendes, tableaux, encadrés, pastilles) pour la partie et les chapitres qui la suivent, jusqu’à la partie suivante ; voir [Configuration › Parties](/fr/docs/configuration-styles#parties). Le conteneur ouvre toujours une page à part : un saut de page de la parité configurée avant lui, une seule colonne de texte aux marges `parts.margins`, la maquette d’ouverture sur toute la page, et un autre saut de page après le délimiteur de fermeture. Le contenu (en général la liste des chapitres que regroupe la partie, ou rien du tout) est composé avec `parts.bodyStyle` :
+- **Bloc insécable ou coupé.** Par défaut, l’encadré reste d’un seul tenant et passe entier à la colonne ou à la page suivante s’il manque de place (à moins d’être plus haut qu’une colonne entière, auquel cas il est coupé pour éviter tout débordement). Si son style définit `keepTogether: false`, il peut se scinder entre deux blocs ou entre deux lignes, en conservant au moins `splitMinLines` lignes (ou une figure, un tableau, une formule hors texte ou un encadré imbriqué) de part et d’autre. Lorsqu’une coupure intervient au cœur d’un paragraphe ou d’un élément de liste, `layout.boxChildSplitMinLines` garantit au moins deux lignes de chaque côté (ou `splitMinLines` s’il est inférieur ; les livres antérieurs à la version 1.5 contenant un encadré conservent le seuil de `1` hérité de la 1.4). Les fragments suivants perdent l’icône (tout en gardant son alignement en marge) et le titre, sauf si `repeatTitle` est activé (« Key points (cont.) »). Le style peut également afficher une mention « Suite » en pied des fragments qui se poursuivent (`continuesMarkerEnabled`) : voir [Marques sur un encadré coupé](/fr/docs/configuration-callouts#marques-sur-un-encadré-coupé).
+- **Étendue et placement.** Un encadré sur toute la largeur (`span="page"`) découpe la page en bandes de colonnes. Un encadré `span="side"` quitte le flux pour rejoindre la colonne latérale dédiée aux flottants dans une maquette à colonne et demie (`layout.sideColumnRole: 'floats'`), s’empilant en regard du texte qu’il accompagne (et redevient un encadré de colonne si cette colonne latérale n’existe pas). Avec `placement="fixed"`, l’encadré sort du flux pour se figer à des coordonnées exactes de la page — par exemple un badge d’auto-évaluation en bas à gauche de la dernière page d’un chapitre — en repoussant les colonnes qu’il recouvre. Les encadrés flottants (`placement="top"` ou `"bottom"`) quittent leur point d’appel pour occuper la première bande disponible (pied de page courante, ou tête/pied de la page suivante), tandis que le texte suivant comble la page laissée libre.
+- **Barrière de flottants.** Activer `floatBarrier: true` sur un style (typiquement l’encadré « points clés » en fin de chapitre) bloque tous les flottants antérieurs : chaque figure ou tableau appelé avant lui est impérativement posé au plus tard juste au-dessus, empêchant tout flottant de déborder sur le chapitre suivant.
+
+Comme pour les directives simples, tout délimiteur `:::name` inconnu est ignoré en tant que conteneur et imprimé comme du texte ordinaire.
+
+**Ouvertures de partie (`:::part`).** Le conteneur `:::part` accepte `number` (tel qu’il doit être imprimé : `"I"`, `"IV"`, `"3"` — également analysé si la maquette souhaite le reformater) et `title`, tous deux facultatifs. Un troisième attribut, `palette="band=#hex"` (acceptant plusieurs paires `id=#hex` séparées par des virgules), recolore localement les teintes de la maquette associées à ces identifiants (titres courants, bandeau d’ouverture, gabarits de partie) ainsi que les éléments du flux partageant la même valeur de base (titres, gras, renvois, puces, légendes, tableaux, encadrés, pastilles) pour cette partie et tous les chapitres suivants jusqu’à la partie suivante (voir [Configuration › Parties](/fr/docs/configuration-styles#parties)).
+
+Une partie ouvre toujours une page à part : saut de page selon la parité configurée avant le bloc, colonne unique aux marges `parts.margins`, gabarit d’ouverture pleine page, puis nouveau saut de page après la fermeture `:::`. Le contenu intérieur (souvent un sommaire des chapitres de la partie, ou laissé vide) adopte le style `parts.bodyStyle` :
 
 ```
 :::part{number="I" title="Foundations"}
@@ -188,13 +197,17 @@ Un délimiteur `:::part` accepte `number` (tel que vous voulez le voir imprimé�
 # The lantern and its parts
 ```
 
-Avec les réglages de titre par défaut, on obtient la séquence classique : page de partie sur une belle page, page de gauche blanche, chapitre sur la belle page suivante. La page est signalée avec `role: 'part'` pour que les en-têtes et pieds de page puissent l’ignorer, et `{partTitle}` / `{partNumber}` renvoient à la partie en cours sur toutes les pages suivantes. Voir [Parties](/fr/docs/configuration-styles#parties) dans la référence de configuration.
+Avec les réglages par défaut, on obtient la séquence éditoriale classique : page de partie en belle page, fausse page blanche au verso, puis ouverture du premier chapitre sur la belle page suivante. La page porte `role: 'part'` afin que les titres courants et folios puissent l’ignorer, et les variables `{partTitle}` et `{partNumber}` reflètent la partie active sur toutes les pages suivantes. Voir [Parties](/fr/docs/configuration-styles#parties) dans la référence de configuration.
 
-Un délimiteur n’a pas besoin d’une ligne vide avant lui : un délimiteur d’ouverture ou de fermeture collé juste sous un paragraphe, une liste ou une citation termine ce bloc. Un conteneur resté ouvert à la fin du document y est fermé automatiquement, et le Sandbox signale un avertissement **Conteneur non fermé** qui pointe vers la ligne d’ouverture. Un `:::` isolé sans conteneur ouvert reste dans le texte sous forme de paragraphe visible au lieu d’être supprimé en silence.
+Un délimiteur n’exige aucune ligne vide avant lui : placé directement sous un paragraphe, une liste ou une citation, il clôt ce bloc proprement. Si un conteneur reste ouvert jusqu’à la fin du fichier, le moteur le referme automatiquement et le Sandbox lève un avertissement **Conteneur non fermé** pointant vers la ligne d’ouverture. À l’inverse, un `:::` isolé sans conteneur correspondant demeure visible comme un simple paragraphe plutôt que de disparaître silencieusement.
 
 ### `:::columns`
 
-Un groupe `:::columns{count=2}` … `:::` compose les blocs placés entre ses délimiteurs en `count` colonnes de même largeur (de 2 à 6), le texte qui le suit reprenant toute la largeur. Dans un `:::callout`, les colonnes se partagent la largeur intérieure de l’encadré, séparées par le `columnGap` du style, dans la typographie de texte et de liste de l’encadré, et l’encadré grandit jusqu’à la colonne la plus haute. Dans le texte courant (depuis postext 1.25), elles se partagent la colonne de texte, séparées d’une ligne de texte courant, et les blocs gardent la typographie propre au texte ; avec `span="page"`, sur une page à plusieurs colonnes, le groupe découpe la page en une bande comme le fait un encadré sur toute la largeur : les colonnes au-dessus de lui se terminent à la même hauteur, le groupe est composé sur toute la largeur du contenu (séparé par la gouttière) et le texte reprend dans chaque colonne sous lui. Sur une page à une colonne, `span="page"` le compose dans la colonne. Les titres placés dans un groupe gardent leur style, leur numéro et leur entrée dans la table des matières, une note de bas de page appelée dans le groupe va au pied de la colonne de texte, et les figures qu’il cite flottent comme d’habitude.
+Un bloc `:::columns{count=2}` … `:::` dispose les éléments qu’il contient sur `count` colonnes égales (de 2 à 6), avant de rendre toute la largeur au texte qui suit.
+
+Dans un `:::callout`, ces colonnes se partagent la justification intérieure de l’encadré, séparées par le `columnGap` du style, avec la typographie propre à l’encadré qui s’adapte à la colonne la plus haute. Dans le flux courant (depuis postext 1.25), elles divisent la colonne active avec une gouttière égale à une ligne de texte courant et conservent les styles du texte principal.
+
+Sur une page à plusieurs colonnes, ajouter `span="page"` découpe la page en une bande horizontale à la manière d’un encadré pleine largeur : les colonnes supérieures s’équilibrent à la même hauteur au-dessus du groupe, celui-ci s’étend sur toute la largeur de l’empagement (séparé par `layout.gutterWidth`), puis les colonnes normales reprennent en dessous. Sur une page à colonne unique, `span="page"` occupe simplement la colonne. Les titres insérés dans `:::columns` conservent leur style, leur numérotation et leur entrée en table des matières ; les appels de note placés à l’intérieur renvoient normalement en pied de colonne, et les figures citées flottent comme d’habitude.
 
 <table>
   <thead>
@@ -206,23 +219,23 @@ Un groupe `:::columns{count=2}` … `:::` compose les blocs placés entre ses d�
   <tbody>
     <tr>
       <td><code>count</code></td>
-      <td>Le nombre de colonnes, de 2 à 6. Par défaut 2.</td>
+      <td>Nombre de colonnes, de 2 à 6 (<code>2</code> par défaut).</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
-      <td>L’espace entre les colonnes, une longueur (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Par défaut : le <code>columnGap</code> du style d’encadré dans un encadré, une ligne de texte courant dans la colonne de texte, <code>layout.gutterWidth</code> sur toute la largeur de la page.</td>
+      <td>Gouttière entre colonnes, exprimée en longueur (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Par défaut : <code>columnGap</code> dans un encadré, une ligne de texte courant dans le flux, ou <code>layout.gutterWidth</code> avec <code>span="page"</code>.</td>
     </tr>
     <tr>
       <td><code>rule</code></td>
-      <td>Trace un filet dans chaque espace entre colonnes, dans la couleur et l’épaisseur de <code>layout.columnRule</code> : <code>:::columns&#123;count=3 rule&#125;</code>.</td>
+      <td>Trace un filet vertical dans chaque gouttière selon la couleur et la graisse de <code>layout.columnRule</code> : <code>:::columns&#123;count=3 rule&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>breaks</code></td>
-      <td>Les blocs qui ouvrent chaque colonne après la première, au lieu de l’équilibrage : <code>breaks="4"</code> ouvre la deuxième colonne au quatrième bloc du groupe (une liste séparée par des virgules pour plus de colonnes). Voir plus bas comment il compte.</td>
+      <td>Désigne les numéros des blocs ouvrant chaque colonne après la première au lieu de laisser le moteur équilibrer : <code>breaks="4"</code> place le quatrième bloc en tête de deuxième colonne (séparez par des virgules pour plusieurs coupures). Voir le décompte plus bas.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
-      <td>Comment se poursuit un groupe qui ne tient pas : <code>snake</code> (par défaut sans <code>breaks</code>) ou <code>parallel</code> (par défaut avec <code>breaks</code>). Voir <a href="#couper-un-groupe">Couper un groupe</a>.</td>
+      <td>Mode de suite si le groupe déborde : <code>snake</code> (par défaut sans <code>breaks</code>) ou <code>parallel</code> (par défaut avec <code>breaks</code>). Voir <a href="#couper-un-groupe">Couper un groupe</a>.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
@@ -230,18 +243,18 @@ Un groupe `:::columns{count=2}` … `:::` compose les blocs placés entre ses d�
     </tr>
     <tr>
       <td><code>marginTop</code></td>
-      <td>L’espace au-dessus du groupe, une longueur comme celle qu’accepte <code>gap</code>. Il se fond avec l’espace en attente au-dessus du groupe ; aucun en tête de colonne, ni quand le groupe ouvre son encadré. Depuis postext 1.28.</td>
+      <td>Blanc au-dessus du groupe (toute longueur acceptée par <code>gap</code>). Il fusionne avec le blanc qui précède et disparaît en tête de colonne ou en ouverture d’encadré. Depuis postext 1.28.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
-      <td>L’espace sous le groupe, une longueur ; <code>0</code> n’en demande aucun. Dans le texte courant, il remplace l’espacement entre paragraphes du texte courant ; dans un encadré, c’est l’espace avant le bloc suivant. Depuis postext 1.28.</td>
+      <td>Blanc sous le groupe (<code>0</code> pour n’en laisser aucun). Dans le texte courant, il remplace l’espacement normal entre paragraphes ; dans un encadré, il règle l’écart avant le bloc suivant. Depuis postext 1.28.</td>
     </tr>
   </tbody>
 </table>
 
-Un groupe composé en entier est coupé là où ses colonnes s’équilibrent le mieux (entre deux blocs, ou entre les lignes d’un paragraphe ou d’un élément de liste, dont la fin reprend en tête de la colonne suivante sans sa puce), sauf si `breaks` fixe le début des colonnes, sans coupure à l’intérieur d’un paragraphe : une colonne de texte à côté d’une colonne de figures. Une coupure à l’intérieur d’un paragraphe ou d’un élément de liste laisse au moins `bodyText.widowMinLines` de ses lignes au pied de la colonne et `bodyText.orphanMinLines` en tête de la suivante (deux de chaque par défaut ; une quand `avoidWidows` ou `avoidOrphans` est désactivé), et l’espace avant un bloc disparaît en tête de colonne. Parmi les coupures que ces règles permettent, le groupe retient celle dont la colonne la plus haute est la plus basse : deux paragraphes de six et cinq lignes se placent 6 | 5, jamais 5 | 1 + 5 (depuis postext 1.39).
+Lorsque le groupe tient en entier, le moteur choisit les points de coupure qui équilibrent au mieux les colonnes — entre blocs, ou au sein d’un paragraphe ou d’un élément de liste (la suite reprend alors en tête de colonne suivante sans répéter sa puce). Si `breaks` est défini, il fixe au contraire les têtes de colonne sans couper les paragraphes, ce qui permet par exemple de placer une colonne de texte face à une colonne d’illustrations. Toute coupure à l’intérieur d’un paragraphe ou d’une liste respecte au moins `bodyText.widowMinLines` lignes en pied et `bodyText.orphanMinLines` lignes en tête (2 par défaut, ou 1 si `avoidWidows` / `avoidOrphans` est désactivé), et les blancs supérieurs d’un bloc s’effacent en tête de colonne. Parmi toutes les répartitions valides, Postext retient celle dont la colonne la plus haute reste la plus courte : deux paragraphes de six et cinq lignes se composent ainsi en `6 | 5`, jamais en `5 | 1 + 5` (depuis postext 1.39).
 
-**L’espace autour d’un groupe.** Dans le texte courant, un groupe est suivi de l’espacement entre paragraphes du texte courant (une ligne avec `bodyText.paragraphSpacing`, rien sans lui), et dans un encadré d’aucun espace propre. `marginTop` et `marginBottom` sur le délimiteur le règlent : `:::columns{count=3 span="page" marginBottom="0.75em"}`. Chacun est un minimum qui se fond avec l’espace que le bloc voisin réserve pour lui-même, comme le font les marges d’un encadré. Dans le texte courant, le flux revient sur la grille de ligne de base sous le groupe, l’espace se compte donc en lignes entières, et un groupe réparti entre plusieurs colonnes ou pages garde la marge du haut pour sa première partie et celle du bas pour sa dernière. Un `em` correspond à la taille du texte dans lequel se trouve le groupe ; une valeur qui n’est pas une longueur, ou une valeur négative, est ignorée.
+**Blancs autour d’un groupe.** Dans le texte courant, un groupe est suivi de l’espacement standard des paragraphes (une ligne si `bodyText.paragraphSpacing` est actif, aucun sinon), et dans un encadré d’aucun blanc supplémentaire. `marginTop` et `marginBottom` surchargent ce comportement : `:::columns{count=3 span="page" marginBottom="0.75em"}`. Chaque marge agit comme un seuil minimal qui fusionne avec la marge adjacente, exactement comme les marges d’un encadré. Dans le texte courant, le flux retrouve ensuite la grille de ligne de base, de sorte que les espacements s’arrondissent en lignes entières. Si le groupe est scindé entre colonnes ou pages, `marginTop` s’applique uniquement à sa première fraction et `marginBottom` uniquement à la dernière. L’unité `em` se rapporte au corps du contexte environnant, et toute valeur négative ou invalide est ignorée.
 
 ```md
 :::callout{type="summary"}
@@ -253,7 +266,7 @@ Un groupe composé en entier est coupé là où ses colonnes s’équilibrent le
 :::
 ```
 
-**Comment compte `breaks`.** `breaks` numérote dans l’ordre les blocs du groupe (paragraphes, éléments de liste, un bloc chacun, formules hors texte, figures et tableaux), et un `:::callout` imbriqué compte pour un bloc, quel que soit son contenu. Les directives ne sont pas des blocs : un `:::space` entre deux strophes ne décale pas le compte. Un numéro inférieur à 2, au-delà du dernier bloc du groupe ou qui ne suit pas la coupure précédente est ignoré. Dans un groupe, `:::space` sépare deux blocs comme partout ailleurs dans un encadré, et disparaît en haut du groupe et en tête de chacune de ses colonnes (une position `breaks` ou une coupure d’équilibrage) : pour faire commencer le groupe plus bas, placez l’espace avant le délimiteur `:::columns`. Deux colonnes qui contiennent les mêmes espacements s’alignent donc strophe par strophe :
+**Comment `breaks` compte les blocs.** L’attribut `breaks` numérote dans l’ordre chaque bloc du groupe (paragraphe, élément de liste compté individuellement, formule hors texte, figure, tableau) ; un `:::callout` imbriqué compte pour un bloc unique, quel que soit son contenu. Les directives comme `:::space` ne sont pas des blocs et n’incrémentent pas ce compteur. Tout numéro inférieur à 2, supérieur au nombre total de blocs ou inférieur au jalon précédent est ignoré. À l’intérieur d’un groupe, `:::space` sépare deux blocs comme partout ailleurs et s’efface en haut du groupe comme en tête de chaque colonne (qu’elle soit issue de `breaks` ou de l’équilibrage) : pour décaler le groupe entier vers le bas, placez `:::space` avant `:::columns`. Deux colonnes bilingues comportant les mêmes séparations restent ainsi alignées strophe par strophe :
 
 ```md
 :::callout{type="verse"}
@@ -277,16 +290,16 @@ El farero duerme de día.
 :::
 ```
 
-Ici, le quatrième bloc, « La lámpara… », ouvre la deuxième colonne ; les deux lignes `:::space` ne sont pas comptées et laissent le même blanc dans les deux colonnes.
+Ici, le quatrième bloc (« La lámpara… ») ouvre la seconde colonne ; les deux directives `:::space` ne faussent pas le compte et maintiennent un blanc identique dans les deux colonnes.
 
 #### Couper un groupe
 
-Depuis postext 1.25, un groupe qui ne tient pas dans la place dont il dispose (le reste de sa colonne dans le texte courant, ou la partie d’un encadré qui se coupe, avec `keepTogether: false` ou un encadré plus haut qu’une colonne) est coupé entre ses colonnes et se poursuit dans la colonne ou la page suivante, dans un encadré à part pour un groupe placé dans un encadré :
+Depuis postext 1.25, un groupe qui excède la hauteur disponible — reste de colonne dans le texte courant, ou fraction d’un encadré sécable (`keepTogether: false` ou plus haut qu’une colonne) — se scinde en tranches et se poursuit dans la colonne ou la page suivante (dans un encadré distinct s’il provient d’un `:::callout`) :
 
-- **`flow="snake"`**, par défaut sans `breaks` : les blocs du groupe courent comme une seule galée, à la manière du texte d’un article de journal. Une partie qui continue remplit ses colonnes l’une après l’autre, aussi équilibrées que les coupures le permettent, en coupant entre deux blocs ou entre les lignes d’un paragraphe ou d’un élément de liste (au moins `layout.boxChildSplitMinLines` de ses lignes de chaque côté, deux par défaut) ; la dernière partie est équilibrée comme l’est un groupe entier.
-- **`flow="parallel"`**, par défaut avec `breaks` : chaque suite que commencent les coupures est un flux qui garde sa propre colonne. Une partie remplit chaque flux jusqu’à la place dont elle dispose, et chacun reprend dans la même colonne de la partie suivante : un poème et sa traduction placés côte à côte restent ainsi alignés strophe par strophe. Un groupe parallèle sans `breaks` se poursuit comme un groupe en serpent.
+- **`flow="snake"`** (par défaut en l’absence de `breaks`) : les blocs coulent en serpentin comme une seule galée de journal. Chaque tranche intermédiaire remplit ses colonnes successivement aussi régulièrement que possible, en coupant entre blocs ou entre lignes (avec au moins `layout.boxChildSplitMinLines` lignes de chaque côté, 2 par défaut), et la dernière tranche s’équilibre comme un groupe complet.
+- **`flow="parallel"`** (par défaut avec `breaks`) : chaque suite ouverte par `breaks` constitue un flux indépendant qui conserve sa propre colonne d’une tranche à l’autre. Un poème et sa traduction côte à côte restent ainsi toujours alignés strophe par strophe. Sans `breaks`, un groupe parallèle bascule sur le mode serpentin.
 
-Un encadré imbriqué dans un groupe reste entier et passe à la partie suivante, et un groupe placé dans un encadré imbriqué n’est jamais coupé. Un groupe qui tient est composé exactement comme avant. `layout.flowColumns: false` garde les règles de postext 1.24 : un délimiteur hors d’un encadré est ignoré et un groupe n’est jamais coupé ; les livres enregistrés avant la 1.25 qui contiennent un groupe `:::columns` sont lus de cette façon. Le Sandbox signale un `flow` qu’il ne connaît pas (**Flux de colonnes inconnu**) et les colonnes plus étroites que six cadratins de leur texte (**Colonnes trop étroites**).
+Un encadré imbriqué dans un groupe passe entier à la tranche suivante, et un groupe placé à l’intérieur d’un encadré imbriqué n’est jamais scindé. Un groupe qui tient d’un bloc suit exactement le comportement antérieur. L’option `layout.flowColumns: false` rétablit les règles de postext 1.24 (groupes hors encadré ignorés et aucune coupure) — comportement conservé à l’ouverture des livres enregistrés avant la 1.25. Le Sandbox signale toute valeur `flow` invalide (**Flux de colonnes inconnu**) ainsi que toute colonne plus étroite que six cadratins de son corps (**Colonnes trop étroites**).
 
 ```md
 ## Briefs
@@ -300,9 +313,9 @@ Un encadré imbriqué dans un groupe reste entier et passe à la partie suivante
 :::
 ```
 
-Un délimiteur `:::callout` accepte aussi `label="…"` : le texte qu’un style doté d’un onglet `label` imprime dans le coin supérieur de l’encadré (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`). Tout autre attribut du délimiteur est lu par la maquette du style, s’il en a une : `:::callout{type="card" kicker="Note"}` donne à ses textes `{attr.kicker}`, et `{boxText}` imprime le contenu de l’encadré lui-même (voir [Configuration › Maquettes d’encadré](/fr/docs/configuration-callouts#maquettes-dencadré)).
+**Onglets et encadrés imbriqués.** Un `:::callout` accepte également `label="…"` pour afficher une étiquette dans son angle supérieur (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`), ainsi que tout attribut personnalisé consommé par sa maquette (`:::callout{type="card" kicker="Note"}` expose `{attr.kicker}` tandis que `{boxText}` reçoit le corps de l’encadré ; voir [Configuration › Maquettes d’encadré](/fr/docs/configuration-callouts#maquettes-dencadré)).
 
-Un `:::callout` placé dans un autre est un encadré à part entière : une fiche d’exercice contenant des cases de réponse, par exemple. Il prend son propre style (fond, bordure, rayon, marge intérieure, titre, icône) sur toute la largeur intérieure de l’encadré extérieur et s’empile parmi ses autres blocs ; son `span` et son `placement` sont ignorés, puisqu’un encadré imbriqué coule toujours à l’intérieur de son parent. Chaque délimiteur ferme l’encadré le plus intérieur encore ouvert :
+Un `:::callout` imbriqué dans un autre fonctionne comme un encadré à part entière — très pratique pour une fiche d’exercice incluant des cases de réponse. Il adopte son propre style (fond, filet, arrondi, marge intérieure, titre, icône) sur toute la largeur intérieure de son parent et s’empile avec les autres blocs ; ses attributs `span` et `placement` sont alors ignorés, puisqu’il reste contenu dans son parent. Chaque ligne `:::` ferme l’encadré ouvert le plus proche :
 
 ```md
 :::callout{type="card"}
@@ -318,11 +331,11 @@ A second answer box.
 :::
 ```
 
-Quand l’encadré extérieur se coupe sur plusieurs colonnes ou pages (`keepTogether: false`, ou plus haut qu’une colonne), un encadré imbriqué passe entier au fragment suivant, sauf si son propre style l’autorise à se couper lui aussi ; chaque fragment redessine les cadres qu’il contient, et un encadré imbriqué qui continue perd son icône, ainsi que son titre sauf si son style le répète (`repeatTitle`).
+Si l’encadré extérieur se scinde entre colonnes ou pages (`keepTogether: false` ou hauteur supérieure à une colonne), un encadré imbriqué bascule entier vers le fragment suivant, sauf si son propre style autorise lui aussi la coupure. Chaque fragment redessine alors ses propres bordures, et tout encadré imbriqué scindé perd son icône (ainsi que son titre si `repeatTitle` n’est pas activé).
 
 ### `:::paper`
 
-Un livre peut changer de papier pour une suite de pages : un cahier de planches sur couché brillant dans un livre imprimé sur un papier vélin non couché, un encart cartonné, quelques feuillets de papier teinté. Enveloppez ce contenu dans un conteneur `:::paper` :
+Un ouvrage peut changer localement de support pour un cahier ou un encart : cahier de planches sur couché brillant au milieu d’un roman sur vélin non couché, feuillet cartonné ou quelques pages sur papier teinté. Encadrez le passage dans un conteneur `:::paper` :
 
 ```md
 :::paper{type=coatedGloss grammage=130}
@@ -332,9 +345,9 @@ Un livre peut changer de papier pour une suite de pages : un cahier de planches
 :::
 ```
 
-Un papier couvre des feuilles entières : le contenu placé entre les délimiteurs commence donc sur une nouvelle page, et ce qui suit le `:::` de fermeture commence aussi sur une nouvelle page. Une suite qui termine le document ne laisse aucune page blanche après elle. Les figures et tableaux cités dans la suite sont placés avant qu’elle ne se ferme. Chaque page composée avec du contenu issu du conteneur enregistre le papier dans la mise en page (`VDTPage.paper`, avec les attributs tels que les écrit le délimiteur) ; les pages hors du conteneur n’ont rien. La visionneuse Folio le lit et dessine ces feuillets avec la couleur, la surface, l’épaisseur et la rigidité du papier. Les sorties canvas, PDF et HTML l’ignorent : les pages sont composées et imprimées comme les autres.
+Comme un changement de papier concerne des feuillets entiers, le conteneur s’ouvre et se ferme toujours par un saut de page (sans laisser de page blanche superflue s’il clôt le document), et les figures ou tableaux qu’il appelle sont placés avant sa fermeture. Chaque page concernée conserve ces réglages dans `VDTPage.paper` avec les attributs fournis, tandis que les autres pages n’ont aucune surcharge. La visionneuse Folio exploite ces propriétés pour restituer la teinte, le grain, l’épaisseur et la souplesse de chaque feuillet, tandis que les sorties canvas, PDF et HTML les ignorent et composent ces pages comme le reste du livre.
 
-Les attributs sont ceux des réglages `folio.paper`, et tous sont facultatifs. Un attribut que le délimiteur omet suit le papier du document, et à défaut les valeurs par défaut du papier :
+Tous les attributs correspondent aux réglages `folio.paper` et sont facultatifs ; tout attribut omis hérite du papier du document ou des valeurs par défaut :
 
 <table>
   <thead>
@@ -346,44 +359,44 @@ Les attributs sont ceux des réglages `folio.paper`, et tous sont facultatifs. U
   <tbody>
     <tr>
       <td><code>type</code></td>
-      <td>Le papier : <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code>, <code>board</code>. Il fixe les valeurs par défaut des attributs ci-dessous.</td>
+      <td>Qualité du papier : <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code>, <code>board</code>. Détermine les valeurs par défaut des propriétés suivantes.</td>
     </tr>
     <tr>
       <td><code>grammage</code></td>
-      <td>Le grammage en g/m², un nombre supérieur à 0. Un papier plus lourd est plus épais, plus rigide et plus opaque.</td>
+      <td>Grammage en g/m² (nombre strictement positif). Plus il est élevé, plus le feuillet gagne en épaisseur, rigidité et opacité.</td>
     </tr>
     <tr>
       <td><code>bulk</code></td>
-      <td>La main (épaisseur par unité de grammage) en cm³/g, un nombre supérieur à 0 (épaisseur en µm = grammage × main).</td>
+      <td>Main du papier en cm³/g (nombre strictement positif ; épaisseur en µm = grammage × main).</td>
     </tr>
     <tr>
       <td><code>finish</code></td>
-      <td>La surface : <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code>, <code>gloss</code>.</td>
+      <td>État de surface : <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code>, <code>gloss</code>.</td>
     </tr>
     <tr>
       <td><code>texture</code></td>
-      <td>Le relief de la surface : <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code>, <code>felt</code>.</td>
+      <td>Grain du papier : <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code>, <code>felt</code>.</td>
     </tr>
     <tr>
       <td><code>textureStrength</code></td>
-      <td>L’intensité de la texture, de 0 à 2.</td>
+      <td>Relief de la texture, compris entre <code>0</code> et <code>2</code>.</td>
     </tr>
     <tr>
       <td><code>shade</code></td>
-      <td>La couleur du papier : <code>#rgb</code>, <code>#rrggbb</code> ou l’identifiant d’une entrée de <code>colorPalette</code>.</td>
+      <td>Teinte du papier : code <code>#rgb</code>, <code>#rrggbb</code> ou identifiant de <code>colorPalette</code>.</td>
     </tr>
     <tr>
       <td><code>showThrough</code></td>
-      <td><code>true</code> ou <code>false</code> : si la page du verso transparaît légèrement. Un <code>showThrough</code> seul vaut <code>true</code>.</td>
+      <td><code>true</code> ou <code>false</code> : simule la transparence légère du verso (écrire <code>showThrough</code> seul équivaut à <code>true</code>).</td>
     </tr>
   </tbody>
 </table>
 
-Un `:::paper` placé dans un autre ne remplace que les attributs qu’il définit, et il commence et se termine lui aussi par un saut de page. Dans un `:::callout`, les délimiteurs sont ignorés. Une valeur que le moteur ne sait pas lire est écartée, et le Sandbox la signale par un avertissement **Attribut de papier non valide** (`paperAttributeInvalid` dans les `contentWarnings` du document).
+Un `:::paper` imbriqué dans un autre ne surcharge que les attributs qu’il précise et déclenche lui aussi un saut de page à l’ouverture et à la fermeture. À l’intérieur d’un `:::callout`, ces délimiteurs sont ignorés. Toute valeur incomprise est écartée avec un avertissement **Attribut de papier non valide** dans le Sandbox (`paperAttributeInvalid` dans les `contentWarnings`).
 
 ### `:::diecut`
 
-Une découpe relève de la mise en forme du livre : sa forme, sa taille et sa position sur la page sont une forme de découpe de la configuration (`dieCuts.shapes`, voir [Encres spéciales et découpes](/fr/docs/special-inks-die-cuts#formes-de-découpe)). Quand c’est le contenu qui décide quelles pages sont découpées, enveloppez-le dans un conteneur `:::diecut` qui nomme la forme :
+Les formes de découpe se définissent au niveau du livre dans la configuration (`dieCuts.shapes`, voir [Encres spéciales et découpes](/fr/docs/special-inks-die-cuts#formes-de-découpe)). Mais lorsque c’est le contenu lui-même qui détermine quelles pages doivent être ajourées ou façonnées, enveloppez-le dans `:::diecut` en nommant la forme :
 
 ```md
 :::diecut{die=window}
@@ -392,13 +405,16 @@ Par la fenêtre, le jardin de la page suivante.
 :::
 ```
 
-Chaque page composée avec du contenu issu du conteneur est découpée par la forme, de même que l’autre face de chaque feuillet où tombe ce contenu, en miroir. Comme avec `:::paper`, le contenu commence sur une nouvelle page et ce qui suit le `:::` de fermeture commence aussi sur une nouvelle page. Un `:::diecut` placé dans un autre découpe la forme du conteneur intérieur. `die` est le seul attribut. Une forme absente de `dieCuts.shapes` ne découpe rien : les pages sont quand même composées à part, et le Sandbox signale un avertissement **Forme de découpe inconnue** (`dieCutUnknown` dans les `contentWarnings` du document). Pour découper des pages par numéro, utilisez plutôt `dieCuts.pages`.
+Chaque page contenant ce passage — ainsi que son verso sur le même feuillet, en miroir — reçoit cette découpe. Comme pour `:::paper`, le conteneur ouvre et clôt des pages entières par un saut de page, et un `:::diecut` imbriqué applique la forme du conteneur intérieur. `die` est son unique attribut. Si la forme est absente de `dieCuts.shapes`, les pages restent composées à part sans découpe et le Sandbox émet un avertissement **Forme de découpe inconnue** (`dieCutUnknown` dans `contentWarnings`). Pour cibler des pages par leur numéro fixe, passez plutôt par `dieCuts.pages`.
 
 ### `:::pagebreak`
 
-La directive n’impose pas de parité à elle seule : elle n’agit que sur la mise en page du bloc suivant. Utilisez-la pour terminer une préface, placer une dédicace seule sur sa page, ou marquer la fin d’une section. Quand on veut à la fois un saut de page et une remise à zéro de la numérotation au même endroit, enchaînez `:::pagebreak` puis `:::numbering` : le changement de numérotation s’applique à la nouvelle page que `:::pagebreak` vient de créer.
+Employée seule, `:::pagebreak` n’impose aucune parité : elle ouvre simplement le bloc suivant sur une nouvelle page. C’est l’outil idéal pour clore une préface, isoler une dédicace sur son propre feuillet ou marquer une fin de section. Pour changer simultanément de page et de foliotage, enchaînez `:::pagebreak` suivi de `:::numbering` : la nouvelle séquence prendra effet sur la page tout juste ouverte.
 
-Un saut de page sur une page encore vide ne fait rien : il n’ajoute donc jamais de page blanche. Il ne remplace pas non plus le `breakBefore` d’un titre qui le suit immédiatement (le niveau 1 en a un par défaut) : le titre applique quand même sa parité, ce qui peut ajouter une page blanche après celle qu’a ouverte la directive. Pour faire commencer un titre exactement là, désactivez son saut (voir **Configuration → Styles de titre**). Après un titre de couverture qui remplit sa page, le saut est facultatif : la couverture occupe déjà le reste de sa page, en mise en page à une ou à plusieurs colonnes, et un `:::pagebreak` juste après ne fait pas de mal. Il n’est nécessaire qu’après une couverture dont la maquette s’arrête avant le pied de la page, quand le texte doit malgré tout commencer à la page suivante (voir **Configuration → Hauteur réservée**).
+Gardez deux cas particuliers à l’esprit :
+
+- **Page vide et titres.** Déclenché sur une page encore vierge, `:::pagebreak` reste sans effet afin d’éviter toute page blanche parasite. Par ailleurs, il ne neutralise pas le `breakBefore` du titre qui le suit immédiatement (le niveau 1 en possède un par défaut) : ce titre appliquera sa propre contrainte de parité, au risque d’insérer une page blanche supplémentaire. Pour que le titre s’ouvre exactement sur la page créée par la directive, désactivez son saut dans **Configuration → Styles de titre**.
+- **Après une couverture.** Si votre titre de couverture remplit déjà toute la hauteur de la page, un `:::pagebreak` suivant est facultatif (même en multicolonne) et sans danger. Il n’est indispensable que si la maquette de couverture s’arrête avant le bas de la page et que le texte courant doit malgré tout attendre la page suivante (voir **Configuration → Hauteur réservée**).
 
 ```md
 The old chapter ends here.
@@ -408,7 +424,7 @@ The old chapter ends here.
 # A new chapter
 ```
 
-L’attribut `center` (`:::pagebreak{center}`, désactivé avec `center=false`) centre le texte de la page qu’ouvre le saut entre la tête et le pied du bloc de texte, et dans la largeur de la page en texte vertical : le ページの左右中央 d’un titre de partie ou d’une dédicace japonaise. Les flottants, les notes et les titres courants restent à leur place, et une page déjà pleine n’est pas touchée. Cet attribut ne termine pas la page : fermez-la avec un autre `:::pagebreak`.
+L’attribut `center` (`:::pagebreak{center}`, désactivable avec `center=false`) centre verticalement le contenu dans l’empagement de la page ouverte (ou horizontalement dans la largeur de la page en composition verticale, à la manière du ページの左右中央 des dédicaces et faux-titres japonais). Flottants, notes et titres courants demeurent à leur place, et une page déjà remplie reste inchangée. Comme `center` ne referme pas la page tout seul, terminez-la par un second `:::pagebreak`.
 
 ```md
 :::pagebreak{center}
@@ -420,28 +436,28 @@ L’attribut `center` (`:::pagebreak{center}`, désactivé avec `center=false`) 
 
 #### Attribut de parité
 
-L’attribut `parity` accepte les cinq mêmes valeurs que `headings.levels[*].breakBefore.parity` :
+L’attribut `parity` accepte exactement les cinq valeurs de `headings.levels[*].breakBefore.parity` :
 
-- `'any'` : la valeur par défaut, sans contrainte de parité ; le saut ouvre simplement une nouvelle page.
-- `'odd'` / `'even'` : la nouvelle page s’ouvre du côté demandé de la double page ; une seule page blanche n’est insérée que lorsque la page suivante naturelle tombe du mauvais côté.
-- `'always-odd'` / `'always-even'` : garantit au moins une page blanche de séparation obligatoire entre le contenu précédent et la nouvelle page, puis impose la parité. La page blanche de séparation appartient au chapitre **précédent** ; toute page de remplissage supplémentaire due à la parité appartient à ce qui suit.
+- `'any'` : valeur par défaut, sans contrainte de côté ; ouvre simplement une nouvelle page.
+- `'odd'` / `'even'` : vise une belle page (impaire, à droite) ou une fausse page (paire, à gauche), en n’insérant une page blanche de remplissage que si le feuillet naturel tombe du mauvais côté.
+- `'always-odd'` / `'always-even'` : force d’abord au moins une page blanche de séparation entre ce qui précède et ce qui suit, puis ajuste la parité demandée. La page blanche de séparation appartient au chapitre **précédent** ; toute page de parité supplémentaire appartient au chapitre **suivant**.
 
 #### À qui appartient la page blanche
 
-Les deux sortes de pages blanches que `:::pagebreak` (et `breakBefore`) peuvent introduire sont distinguées dans le modèle `VDTPage` :
+Le modèle `VDTPage` distingue clairement les deux natures de pages blanches que `:::pagebreak` (et `breakBefore`) peuvent générer :
 
-- `blankForParity: true` : insérée pour satisfaire une contrainte de parité. Dans les en-têtes `{chapterTitle}`, cette page affiche le titre du chapitre **à venir**, car la page blanche n’existe que pour placer ce chapitre sur la bonne parité.
-- `blankForForce: true` : la page de séparation obligatoire d’un mode `'always-*'`. Elle appartient au chapitre **précédent** : une respiration voulue en fin de chapitre, pas un remplissage de parité pour le chapitre suivant.
+- `blankForParity: true` : page ajoutée pour respecter une parité. Dans les en-têtes `{chapterTitle}`, elle porte le titre du chapitre **à venir**, car elle n’existe que pour amener ce chapitre sur la bonne face.
+- `blankForForce: true` : page de séparation obligatoire introduite par `'always-*'`. Elle reste rattachée au chapitre **précédent**, offrant une respiration délibérée en fin de chapitre plutôt qu’un simple remplissage.
 
-Ces deux mêmes règles donnent à une page blanche les titres courants et la palette d’une section stylée : voir [Configuration › Styles de titre](/fr/docs/configuration-styles#styles-de-titre).
+Ces mêmes règles régissent les titres courants et la palette d’une section stylée : voir [Configuration › Styles de titre](/fr/docs/configuration-styles#styles-de-titre).
 
 #### Exception en début de document
 
-Quand `:::pagebreak` est la toute première construction d’un document (ou qu’un titre avec `breakBefore` en ajouterait un), la parité n’est pas imposée tant que la première page est encore vide. Le bloc suivant tombe en page 1 tel qu’il est écrit, quelle que soit la parité demandée : pas de page blanche parasite au début.
+Lorsque `:::pagebreak` apparaît tout au début d’un document (ou qu’un titre initial doté de `breakBefore` en provoquerait un), la contrainte de parité est ignorée tant que la première page reste vide. Le premier bloc tombe ainsi toujours en page 1, sans page blanche inaugurale parasite.
 
 ### `:::numbering`
 
-`:::numbering` est la façon de relancer le compteur de pages en cours de document. L’exemple de livre classique :
+`:::numbering` permet de modifier le format ou de relancer le compteur de pages en cours d’ouvrage. Voici le schéma éditorial classique séparant les pages liminaires du corps du livre :
 
 ```md
 ---
@@ -458,13 +474,13 @@ title: "A Book With Front Matter"
 # Chapter 1
 ```
 
-Les pages de la préface sont numérotées `i`, `ii`, `iii`, … ; le premier chapitre s’ouvre sur une belle page numérotée `1`.
+La préface est ainsi foliotée en romains bas de casse (`i`, `ii`, `iii`…), tandis que le chapitre 1 s’ouvre sur une belle page numérotée `1`.
 
-Les changements de format seuls (sans `startAt`) laissent le compteur continuer : utile, par exemple, pour passer de `lower-alpha` à `upper-alpha` sans remise à zéro.
+Modifier uniquement `format` (sans `startAt`) fait évoluer l’affichage sans interrompre la progression du compteur — pratique par exemple pour passer de `lower-alpha` à `upper-alpha` en conservant le rang courant.
 
-`format` accepte n’importe quelle graphie d’un format de numérotation : `roman-lower` et `i` fonctionnent aussi bien que `lower-roman`, `arabic` aussi bien que `decimal`, `一` et `あ` aussi bien que `japanese-informal` et `hiragana` (voir [Configuration › Graphies des formats de numérotation](/fr/docs/configuration-page-layout#graphies-des-formats-de-numérotation)). Une valeur qui n’est aucune d’elles laisse le format inchangé, et le Sandbox la signale.
+L’attribut `format` reconnaît toutes les variantes de notation d’un format de foliotage : `roman-lower` et `i` équivalent à `lower-roman`, `arabic` à `decimal`, `一` et `あ` à `japanese-informal` et `hiragana` (voir [Configuration › Graphies des formats de numérotation](/fr/docs/configuration-page-layout#graphies-des-formats-de-numérotation)). Toute valeur inconnue laisse le format inchangé et déclenche un avertissement dans le Sandbox.
 
-`lines` relance le compte des [numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne), pas le compteur de pages : la ligne comptée suivante prend le numéro donné, quelle que soit la valeur de `lineNumbers.restart`. Une valeur qui n’est pas un nombre entier supérieur ou égal à 0 est ignorée.
+Quant à `lines`, il réinitialise le compteur des [numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne) et non celui des pages : la prochaine ligne numérotée prend exactement la valeur donnée, quel que soit le réglage `lineNumbers.restart`. Toute valeur qui n’est pas un entier supérieur ou égal à `0` est ignorée.
 
 ```md
 ## Act II
@@ -474,7 +490,7 @@ Les changements de format seuls (sans `startAt`) laissent le compteur continuer�
 
 ### `:::space`
 
-`:::space` laisse un espace vertical entre deux blocs : pour détacher une ligne de conclusion du texte qui la précède, pour descendre un peu une épigraphe ou une signature, ou pour ouvrir un *blanc de séparation* entre deux parties d’un texte. Les lignes vides supplémentaires dans le Markdown ne le font pas : comme dans tout Markdown, une suite de lignes vides n’est qu’un séparateur de paragraphes, ce qui évite qu’un document change de mise en page quand un éditeur ou un formateur ajoute ou retire des blancs.
+`:::space` insère un blanc vertical explicite entre deux blocs — pour détacher une signature ou une formule de clôture, abaisser légèrement une épigraphe ou ménager un *blanc de séparation* entre deux scènes. Contrairement à certains éditeurs visuels, accumuler des lignes vides dans votre source Markdown n’ajoute aucun espace : comme dans tout Markdown standard, plusieurs lignes vides ne forment qu’un séparateur de paragraphe, garantissant que le reformatage automatique d’un fichier ne bouleverse jamais votre mise en page.
 
 ```md
 The last paragraph of the scene.
@@ -488,14 +504,14 @@ A new scene begins one line lower.
 Two lines lower still.
 ```
 
-- **`lines`** : la quantité d’espace, en lignes de texte courant (la grille de ligne de base). Par défaut `1`. Les nombres entiers gardent chaque ligne de texte sur la grille, de sorte que les colonnes restent alignées d’un bout à l’autre de la page ; une fraction (`lines=0.5`) est respectée exactement, au prix de cet alignement jusqu’au prochain bloc qui se cale sur la grille. Une valeur qui n’est pas un nombre supérieur à 0 et inférieur ou égal à 20 revient à une ligne, et le Sandbox la signale (**Taille d’espace non valide**).
-- **Il s’additionne.** L’espace s’ajoute à la marge qui sépare déjà les deux blocs (la marge haute d’un titre, la marge basse d’une liste) au lieu de se fondre avec elle. Deux lignes `:::space` d’affilée ajoutent deux lignes.
-- **Il disparaît à une coupure**, comme le `\vspace` de LaTeX : en haut d’une colonne ou d’une page il s’efface : une page ne s’ouvre donc jamais sur un trou ; et quand il ne tient pas au pied d’une colonne, il termine simplement cette colonne, sans reporter le reste.
-- **Le paragraphe qui le suit est composé sans retrait.** Quand `bodyText.indentAfterHeading` est désactivé, un paragraphe qui suit immédiatement `:::space` perd son retrait de première ligne, comme après un titre : la convention habituelle pour un texte qui reprend après une ligne blanche.
-- **Dans un encadré** (ou un groupe `:::columns`), il sépare de la même façon les enfants de l’encadré, mesuré en lignes du texte propre à l’encadré. Avant le premier bloc de l’encadré, il disparaît, comme en haut d’une colonne (la marge intérieure détache déjà le contenu du cadre), sauf dans deux cas où il ouvre cette place : juste sous le titre de l’encadré, et dans un encadré qui ne contient rien d’autre (une case de réponse, un espace pour écrire, dimensionné en lignes). Il disparaît toujours en haut d’un groupe `:::columns`, en tête de chacune de ses colonnes, et en haut de la partie d’un encadré coupé qui continue dans la colonne ou la page suivante. Dans un conteneur `:::paragraphs`, il fonctionne comme entre deux paragraphes du texte courant.
-- **Garder avec le suivant** en tient compte : un titre suivi de `:::space` passe plus loin quand l’espace et les premières lignes de son texte ne tiennent pas sous lui.
+- **`lines`** : hauteur du blanc, exprimée en lignes de texte courant (grille de ligne de base) ; vaut `1` par défaut. Les valeurs entières maintiennent tout le texte calé sur la grille pour garder les colonnes alignées de face et de revers ; une fraction (`lines=0.5`) est respectée au demi-interligne près, quitte à quitter momentanément la grille jusqu’au prochain bloc qui s’y recale. Toute valeur qui n’est pas un nombre strictement positif et inférieur ou égal à `20` retombe à `1` et soulève un avertissement dans le Sandbox (**Taille d’espace non valide**).
+- **Cumul avec les marges.** Ce blanc s’ajoute aux marges déjà prévues autour des blocs voisins (marge haute d’un titre, marge basse d’une liste) au lieu de fusionner avec elles. Deux `:::space` consécutifs ajoutent donc deux lignes.
+- **Effacement aux coupures.** À la manière du `\vspace` de LaTeX, le blanc disparaît en tête de colonne ou de page afin qu’aucune page ne s’ouvre sur un creux parasite. S’il ne tient pas au pied d’une colonne, il clôt simplement celle-ci sans reporter de reliquat.
+- **Suppression du retrait.** Lorsque `bodyText.indentAfterHeading` est désactivé, le paragraphe qui suit immédiatement `:::space` perd son retrait de première ligne, exactement comme après un titre — respectant l’usage typographique classique après un blanc de coupure.
+- **Dans un encadré ou un groupe `:::columns`.** `:::space` sépare les blocs intérieurs à l’échelle de l’interlignage de l’encadré. Placé avant le premier bloc d’un encadré, il disparaît comme en tête de colonne (la marge intérieure suffit déjà), à deux exceptions près où il reste visible : juste sous le titre de l’encadré, ou dans un encadré qui ne contient rien d’autre (idéal pour calibrer en lignes une case de réponse vierge). Il disparaît systématiquement au sommet d’un `:::columns`, en tête de chaque colonne ainsi qu’en tête de chaque fragment d’un encadré scindé. Dans `:::paragraphs`, il se comporte exactement comme dans le flux courant.
+- **Interaction avec « Garder avec le suivant ».** Si un titre est suivi de `:::space`, le bloc de titre vérifie que le blanc *et* les premières lignes suivantes tiennent ensemble avant de passer éventuellement à la colonne ou page suivante.
 
-La case de réponse d’une fiche d’exercice est un encadré dont le seul contenu est de l’espace : la question dans son titre, quatre lignes de place en dessous.
+Voici comment composer une case de réponse calibrée sur quatre lignes sous une question d’exercice :
 
 ```md
 :::callout{type="answer" title="1. Name the three parts of the lantern."}
@@ -503,16 +519,16 @@ La case de réponse d’une fiche d’exercice est un encadré dont le seul cont
 :::
 ```
 
-Pour une coupure fixe plutôt qu’un espace, utilisez `:::columnbreak` ou `:::pagebreak`.
+Pour imposer une coupure franche plutôt qu’un blanc souple, préférez `:::columnbreak` ou `:::pagebreak`.
 
 
 ### `:::verse`
 
-Un poème. `:::verse` le compose selon l’une de deux dispositions : **vers par vers**, comme on imprime la plupart des poèmes, ou dans la **disposition arabe classique** d’une qaṣīda, chaque bayt en deux hémistiches côte à côte. Un poème dont les vers contiennent un séparateur d’hémistiches (`||`, ou un `\\` entouré d’espaces) prend la disposition arabe, et tout autre la disposition vers par vers ; `layout=lines` ou `layout=bayt` sur le délimiteur en impose une.
+La directive `:::verse` compose la poésie selon deux traditions typographiques : **vers par vers** (la présentation classique en strophes) ou en **disposition arabe classique** (*qaṣīda*, où chaque *bayt* répartit ses deux hémistiches de part et d’autre d’un blanc central). Dès qu’au moins un vers contient un séparateur d’hémistiches (`||`, ou `\\` encadré d’espaces), la disposition arabe s’active automatiquement ; vous pouvez toujours imposer l’un ou l’autre mode avec `layout=lines` ou `layout=bayt`.
 
 #### Vers par vers
 
-Écrivez le poème tel qu’il s’imprime : un vers par ligne de Markdown, une ligne vide entre les strophes, et des espaces avant un vers pour le mettre en retrait.
+Saisissez le poème exactement tel qu’il doit être imprimé : un vers par ligne source, une ligne vide entre les strophes et des espaces en début de ligne pour marquer les retraits.
 
 ```md
 :::verse
@@ -526,15 +542,15 @@ To stop without a farmhouse near
 :::
 ```
 
-- **Vers.** Chaque ligne non vide est un vers, lu à part comme du Markdown en ligne : l’italique, les petites capitales, les notes et les renvois fonctionnent tous. Une suite de lignes vides forme un seul changement de strophe.
-- **Retraits.** Chaque espace en début de ligne mesure `indentStep`, 0,5 cadratin par défaut : deux espaces mettent donc un vers en retrait d’un cadratin ; une tabulation compte pour quatre espaces et une espace idéographique (U+3000) pour deux.
-- **Rejets.** Un vers un peu plus large que la justification resserre d’abord ses espaces entre mots, jusqu’à `bodyText.minWordSpacing` de leur largeur naturelle (la limite jusqu’à laquelle se resserre le texte justifié), et reste sur une ligne ; `tighten=false` sur le délimiteur, ou `bodyText.verse.tighten: false`, le fait plutôt passer à la ligne. Un vers encore plus large passe à la ligne à une espace entre mots. Avec `turnover=hang` (par défaut), la suite pend sur la ligne suivante, en retrait de `hang` par rapport au début du vers : le `hangingIndent` du style de paragraphe du poème, à défaut 2 cadratins (`bodyText.verse.hang`). Avec `turnover=right`, elle est alignée sur la fin de la justification derrière un crochet ouvrant (`turnoverMark`, `[` par défaut), l’usage des éditions anglaises et espagnoles. Les vers ne sont pas coupés par la césure, sauf si leur style de paragraphe définit lui-même `hyphenation: true`. Un vers et son rejet ne sont jamais séparés par une coupure de colonne ou de page.
-- **Strophes.** L’espace entre deux strophes vaut une ligne de l’interlignage du poème ; `stanzaSpace=0.5` le réduit à une demi-ligne, et une longueur (`stanzaSpace=6pt`) le fixe exactement. Sur la grille de ligne de base, il se compte en lignes entières de la grille. Les colonnes et les pages se coupent d’abord entre les strophes ; à l’intérieur d’une strophe, elles se coupent selon les règles des orphelines et des veuves, qui comptent alors les vers de la strophe. `keepStanzas=N` garde entière toute strophe de N vers ou moins : un haïku prend `keepStanzas=3`, un tanka `keepStanzas=5`.
-- **Placement.** Le poème est centré dans la justification sur son vers le plus long, tous les vers alignés sur le début du poème (`align=center`, le réglage habituel pour un poème cité dans de la prose) ; `align=start` l’aligne sur le début de la justification, ce qui est le réglage par défaut en texte vertical. Le paragraphe qui introduit le poème garde sa dernière ligne avec les premiers vers.
-- **Vers en escalier.** Un vers écrit `+ …` commence là où s’arrêtait le vers du dessus, une espace entre mots plus loin, comme un vers de théâtre partagé entre deux personnages. Écrivez `\+` pour un vers qui commence par un signe plus.
-- **Lignes vides.** Une ligne qui ne porte qu’une barre oblique inverse (`\`) est une ligne vide de sa strophe : elle garde la place d’une ligne, ne prend pas de numéro de ligne et, dans la [mise en page d’édition](/fr/docs/integration-editing#lignes-vides-dun-poème), reçoit un curseur. Une seule barre oblique inverse en fin de vers le termine et ne s’imprime pas (jusqu’à postext 1.114, elle s’imprimait) ; deux ou plus sont du texte. Une ligne blanche termine toujours une strophe.
-- **Césures.** Avec `keepSpaces` sur le délimiteur, une suite de deux espaces ou plus à l’intérieur d’un vers garde sa largeur ; sans lui, les espaces se réduisent comme dans n’importe quel paragraphe.
-- **Caractère et sens d’écriture.** `style` désigne un style de paragraphe, qui donne le caractère, le corps, l’interlignage, `indent`, et l’espace au-dessus et au-dessous du poème. `dir` et `lang` règlent son sens d’écriture et sa langue : un poème latin dans un livre arabe (`dir=ltr`) est mis en retrait depuis son propre côté de début. En texte vertical, chaque vers est une colonne, en retrait depuis la tête.
+- **Vers.** Chaque ligne non vide forme un vers à part entière et accepte le Markdown en ligne (italique, petites capitales, notes, renvois). Plusieurs lignes vides consécutives comptent comme un unique changement de strophe.
+- **Retraits.** Chaque espace initiale vaut `indentStep` (`0,5` cadratin par défaut) : deux espaces donnent donc un retrait d’un cadratin ; une tabulation équivaut à quatre espaces et une espace idéographique (`U+3000`) à deux.
+- **Rejets.** Si un vers dépasse légèrement la justification, Postext resserre d’abord les blancs entre mots jusqu’à `bodyText.minWordSpacing` (le seuil du texte justifié) afin de le garder sur une ligne ; passez `tighten=false` sur la directive (ou `bodyText.verse.tighten: false`) pour le renvoyer aussitôt à la ligne. Au-delà, le vers se replie sur une espace. Avec `turnover=hang` (par défaut), la suite forme un retrait pendant de `hang` par rapport au début du vers (`hangingIndent` du style, ou `2` cadratins par défaut via `bodyText.verse.hang`). Avec `turnover=right`, elle se cale à la fin de la justification précédée d’un crochet ouvrant (`turnoverMark`, `[` par défaut), selon la tradition éditoriale anglo-saxonne et espagnole. La césure des mots est désactivée en poésie, sauf si le style de paragraphe définit explicitement `hyphenation: true`. Un vers et son rejet sont toujours insécables entre colonnes ou pages.
+- **Strophes.** L’interstrophe vaut par défaut une ligne de l’interlignage du poème (`stanzaSpace=0.5` le ramène à une demi-ligne, et une longueur comme `stanzaSpace=6pt` le fige exactement, arrondi en lignes entières si la grille de ligne de base est active). Les coupures de colonne ou de page privilégient l’interstrophe ; au sein d’une strophe, les règles de veuves et d’orphelines s’appliquent au nombre de vers. Utilisez `keepStanzas=N` pour rendre insécable toute strophe d’au plus `N` vers (`keepStanzas=3` pour un haïku, `keepStanzas=5` pour un tanka).
+- **Placement.** Par défaut, le poème est centré dans la justification d’après son vers le plus long, tous les vers demeurant alignés au fer sur le début du poème (`align=center`, l’usage pour les citations poétiques en prose). `align=start` le cale contre le début de la justification (comportement par défaut en composition verticale). La dernière ligne du paragraphe qui introduit le poème reste solidaire des premiers vers.
+- **Vers en escalier.** Un vers commençant par `+ ` démarre là où s’achève le vers précédent (une espace plus loin), comme une réplique de théâtre partagée entre deux personnages. Échappez `\+` si un vers commence réellement par un signe plus.
+- **Lignes blanches conservées.** Une ligne contenant uniquement `\` réserve une ligne blanche au sein de la strophe sans recevoir de numéro de ligne, et accepte un curseur dans la [mise en page d’édition](/fr/docs/integration-editing#lignes-vides-dun-poème). Une barre oblique inverse isolée en fin de vers termine le vers sans s’imprimer (jusqu’à postext 1.114, elle restait visible) ; deux barres ou plus s’impriment littéralement. Une vraie ligne vide clôt toujours la strophe.
+- **Césures (espaces internes).** Ajoutez `keepSpaces` pour préserver les séries de deux espaces ou plus à l’intérieur d’un vers ; sans cet attribut, les blancs multiples se réduisent à une espace simple comme en prose.
+- **Typographie et direction.** `style` désigne un style de paragraphe (police, corps, interlignage, `indent`, blancs avant et après). `dir` et `lang` définissent le sens d’écriture et la langue : un poème latin cité dans un ouvrage arabe (`dir=ltr`) prend ainsi son retrait depuis la gauche. En composition verticale, chaque vers forme une colonne alignée depuis la tête.
 
 <table>
   <thead>
@@ -545,26 +561,26 @@ To stop without a farmhouse near
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code> ou <code>auto</code> : la disposition en bayt quand un vers contient un séparateur.</td></tr>
-    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Largeur d’une espace en début de ligne.</td></tr>
-    <tr><td><code>turnover</code></td><td><code>hang</code></td><td><code>hang</code> ou <code>right</code>.</td></tr>
-    <tr><td><code>hang</code></td><td>le <code>hangingIndent</code> du style, à défaut <code>2em</code></td><td>Retrait d’un rejet pendant par rapport au début de son vers.</td></tr>
-    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>Le signe placé devant un rejet aligné à droite.</td></tr>
-    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Espace entre les strophes : un nombre seul compte en lignes de l’interlignage du poème, une longueur vaut cette longueur.</td></tr>
-    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Garde entières les strophes de ce nombre de vers ou moins ; 0 désactive.</td></tr>
-    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Resserre les espaces entre mots d’un vers un peu trop large, jusqu’à <code>bodyText.minWordSpacing</code>, avant de le faire passer à la ligne.</td></tr>
-    <tr><td><code>keepSpaces</code></td><td>désactivé</td><td>Garde les suites de deux espaces ou plus à l’intérieur d’un vers.</td></tr>
-    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> en texte vertical)</td><td>Centre le poème sur son vers le plus long, ou l’aligne sur le début.</td></tr>
+    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code> ou <code>auto</code> (bascule en <code>bayt</code> dès qu’un vers contient un séparateur).</td></tr>
+    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Retrait produit par chaque espace en début de ligne.</td></tr>
+    <tr><td><code>turnover</code></td><td><code>hang</code></td><td><code>hang</code> (retrait pendant) ou <code>right</code> (calé à droite avec crochet).</td></tr>
+    <tr><td><code>hang</code></td><td><code>hangingIndent</code> du style, sinon <code>2em</code></td><td>Retrait du rejet par rapport au début du vers.</td></tr>
+    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>Signe précédant un rejet aligné sur la fin de ligne.</td></tr>
+    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Interstrophe : un nombre nu compte en lignes d’interlignage du poème, une longueur s’applique telle quelle.</td></tr>
+    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Empêche de couper les strophes comptant jusqu’à ce nombre de vers (<code>0</code> désactive).</td></tr>
+    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Resserre les espaces entre mots jusqu’à <code>bodyText.minWordSpacing</code> avant de rejeter un vers légèrement trop long.</td></tr>
+    <tr><td><code>keepSpaces</code></td><td>désactivé</td><td>Préserve les suites de deux espaces ou plus au cœur d’un vers.</td></tr>
+    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> en vertical)</td><td>Centre le bloc poétique sur son vers le plus long ou le cale au début de la justification.</td></tr>
     <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Style de paragraphe, sens d’écriture et langue du poème.</td></tr>
-    <tr><td><code>numbered</code></td><td><code>true</code></td><td><code>false</code> exclut le poème de la numérotation des lignes : ses vers ne sont pas comptés.</td></tr>
-    <tr><td><code>lineStart</code></td><td>—</td><td>Le numéro de ligne du premier vers du poème. Le compte repart de là, quelle que soit la valeur de <code>lineNumbers.restart</code>.</td></tr>
-    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>L’intervalle propre au poème : imprime le numéro d’un vers sur N.</td></tr>
+    <tr><td><code>numbered</code></td><td><code>true</code></td><td><code>false</code> exclut le poème de la numérotation des lignes.</td></tr>
+    <tr><td><code>lineStart</code></td><td>—</td><td>Numéro attribué au premier vers, relançant le compteur indépendamment de <code>lineNumbers.restart</code>.</td></tr>
+    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>Pas d’affichage des numéros propre au poème (un vers sur <code>N</code>).</td></tr>
   </tbody>
 </table>
 
-`bodyText.verse` fixe les valeurs par défaut pour tous les poèmes (voir [Configuration › Vers](/fr/docs/configuration-text#vers)). Le texte brut garde le poème tel qu’il est écrit, un saut de ligne entre les vers et une ligne vide entre les strophes, de sorte qu’un passage copié ou une recherche le lisent vers par vers ; l’EPUB recomposable fait de chaque strophe un élément dont les vers font pendre leurs rejets, et le PDF balisé balise chaque strophe comme un paragraphe.
+Les valeurs par défaut globales se règlent sous `bodyText.verse` (voir [Configuration › Vers](/fr/docs/configuration-text#vers)). En texte brut, le poème conserve un saut de ligne par vers et une ligne vide par strophe pour préserver les recherches et le copier-coller ; l’EPUB recomposable génère une strophe par élément avec rejets pendants, et le PDF balisé marque chaque strophe comme un paragraphe.
 
-**Numéros de ligne.** Avec `lineNumbers` activé, les vers d’un poème sont comptés (voir [Configuration › Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)). Chaque vers compte une fois : un rejet ne prend pas de numéro, et l’espace entre les strophes n’est pas compté. Par défaut, un vers sur cinq imprime son numéro dans la marge extérieure, et le compte repart à chaque poème. Un poème en disposition arabe classique compte une ligne par bayt. Le délimiteur règle un poème en particulier : `lineStart=N` donne un numéro à son premier vers, `interval=N` son propre intervalle, et `numbered=false` l’exclut.
+**Numéros de ligne.** Lorsque `lineNumbers` est actif, les vers sont comptés automatiquement (voir [Configuration › Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)) : chaque vers compte pour un (les rejets et les interstrophes sont ignorés), et chaque *bayt* compte pour une ligne en disposition arabe classique. Par défaut, le numéro s’imprime tous les cinq vers dans la marge extérieure et le compteur repart à zéro à chaque poème. Les attributs `lineStart=N`, `interval=N` et `numbered=false` permettent d’ajuster localement chaque poème.
 
 ```md
 :::verse{lineStart=37}
@@ -572,11 +588,11 @@ To stop without a farmhouse near
 :::
 ```
 
-Avec l’intervalle par défaut de 5, ce poème imprime 40, 45 et ainsi de suite à côté de ses vers.
+Avec l’intervalle par défaut de 5, ce poème affichera 40, 45, et ainsi de suite dans la marge.
 
 #### Disposition arabe classique
 
-Un poème en disposition arabe classique (une qaṣīda, une qiṭʿa) : chaque vers, le *bayt*, sur une ligne en deux moitiés, le *ṣadr* du côté du début (à droite en arabe) et le *ʿajuz* du côté de la fin, avec un blanc entre eux. Écrivez un bayt par ligne, ses hémistiches séparés par `||` (un `\\` entouré d’une espace de chaque côté, comme dans les textes de Wikisource, fonctionne aussi). Une ligne sans séparateur est un hémistiche seul, centré sur le poème.
+Dans la tradition arabe classique (*qaṣīda*, *qiṭʿa*), chaque vers (*bayt*) occupe une ligne scindée en deux hémistiches égaux séparés par un blanc médian : le *ṣadr* côté début (à droite en arabe) et le *ʿajuz* côté fin. Saisissez un *bayt* par ligne avec `||` entre les deux hémistiches (ou `\\` entouré d’espaces, comme sur Wikisource). Une ligne sans séparateur est traitée comme un hémistiche isolé centré sur le poème.
 
 ```md
 فأنشد يقول:
@@ -587,19 +603,21 @@ Un poème en disposition arabe classique (une qaṣīda, une qiṭʿa) : chaque
 :::
 ```
 
-- **Une seule largeur.** Chaque hémistiche du poème est composé à la même largeur : chaque ṣadr commence donc sur la même verticale et chaque ʿajuz finit sur une autre, et les lettres de la rime s’alignent tout au long du poème. Cette largeur est celle de l’hémistiche le plus large, au plus la moitié de la justification moins le blanc ; `width` la fixe (`width=55mm`). Chaque hémistiche y est amené d’abord par des kashidas (les vers s’allongent plus que la prose : deux fois `bodyText.kashidaMaxLength`), puis par ses espaces entre mots ; un hémistiche d’un seul mot qui ne peut pas la remplir laisse le reste dans le blanc.
-- **Le blanc** mesure 2 cadratins par défaut ; `gap` le fixe (`gap=3em`, un nombre seul s’exprime en cadratins). `ornament` imprime un signe en son milieu (`ornament="٭"`), qui ne fait pas partie du texte.
-- **Trop large.** Un hémistiche plus large que la largeur commune resserre d’abord ses espaces entre mots jusqu’à `bodyText.minWordSpacing`. S’il ne tient toujours pas, son bayt est composé en décalé : le ṣadr aligné sur le côté du début, sur sa propre ligne, le ʿajuz aligné sur le côté de la fin, sur la suivante.
-- **Placement.** Le poème est centré dans la colonne ; `align=start` l’aligne sur le côté du début. Un bayt n’est jamais coupé entre deux colonnes ou deux pages, et le poème suit les règles des orphelines et des veuves des paragraphes (un poème de trois bayts ou moins reste entier). Le paragraphe qui précède le poème et l’introduit (« فأنشد يقول: ») garde sa dernière ligne avec les premiers bayts.
-- **Caractère.** Le poème prend le caractère, le corps et l’interlignage du texte courant ; `style` lui attribue un style de paragraphe (`style="verse"`), ce qui permet de donner à un poème vocalisé l’interlignage supplémentaire dont ses harakat ont besoin. `dir=ltr` ou `dir=rtl` règle son sens d’écriture comme pour n’importe quel bloc ; un poème en écriture latine dans un livre de gauche à droite a son ṣadr à gauche.
+- **Largeur uniforme des hémistiches.** Tous les hémistiches partagent une même largeur — celle du plus long, plafonnée à la moitié de la justification moins le blanc médian (ou fixée par `width=55mm`). Chaque *ṣadr* s’ouvre ainsi sur une même verticale et chaque *ʿajuz* s’achève sur une même ligne, alignant parfaitement la rime (*qāfiya*) du début à la fin du poème. Chaque hémistiche est justifié d’abord par élongation en *kashida* (jusqu’à deux fois `bodyText.kashidaMaxLength`), puis par l’élargissement des blancs entre mots ; un hémistiche d’un seul mot qui ne peut atteindre cette chasse laisse le surplus en blanc.
+- **Blanc médian.** Il mesure `2` cadratins par défaut et se règle avec `gap` (`gap=3em`, un nombre nu s’exprimant en cadratins). `ornament` permet d’y centrer un motif séparateur (`ornament="٭"`), ignoré lors de la copie du texte.
+- **Débordement.** Si un hémistiche dépasse la largeur commune, le moteur resserre d’abord ses espaces jusqu’à `bodyText.minWordSpacing`. Si cela ne suffit pas, le *bayt* passe en disposition décalée : le *ṣadr* calé côté début sur une ligne, le *ʿajuz* calé côté fin sur la suivante.
+- **Placement et coupures.** Le poème est centré dans la colonne (ou calé au début avec `align=start`). Aucun *bayt* n’est jamais coupé entre deux colonnes ou pages, et l’ensemble suit les règles des veuves et orphelines (un poème de trois *bayt*s ou moins reste indivisible). Le paragraphe introductif (« فأنشد يقول: ») garde sa dernière ligne liée aux premiers *bayt*s.
+- **Typographie.** Le poème hérite par défaut du caractère, du corps et de l’interlignage du texte courant ; attribuez-lui un style via `style="verse"` pour offrir davantage d’interlignage aux voyelles (*ḥarakāt*) d’un texte vocalisé. `dir=ltr` ou `dir=rtl` fixe explicitement son sens d’écriture : un poème latin en disposition *bayt* dans un ouvrage de gauche à droite place ainsi son *ṣadr* à gauche.
 
-Le texte brut du poème garde les hémistiches et les bayts séparés (une tabulation et un saut de ligne), de sorte qu’une recherche ou un passage copié le lisent tel qu’il est écrit ; les kashidas et l’ornement sont omis.
+En texte brut, les hémistiches restent séparés par une tabulation et les *bayt*s par un saut de ligne (sans *kashida* ni ornement), assurant des recherches et des copies propres.
 
 ### `:::toc`
 
-`:::toc` imprime la table des matières là où il se trouve. Il se développe en blocs ordinaires (un par titre des niveaux que liste `toc.levels`, le niveau 1 par défaut, et un par `:::part`) : la table des matières coule donc à travers les colonnes et les pages comme n’importe quel autre texte, et un clic sur une entrée mène à la ligne de la directive. Une entrée affiche le numéro du titre (la sortie de son `numberingTemplate`, à défaut le rang du chapitre), son titre, des points de conduite et le numéro de la page où il commence, et, quand `toc.subtitle` est activé, une deuxième ligne avec un attribut du titre, comme le `{author="…"}` du chapitre. Une partie a sa propre ligne, dessinée par `toc.parts.design` et colorée avec la `palette` propre à la partie. Les titres dont le style indique `numbered: false` sont listés sans numéro ; `{toc="false"}` sur un titre l’exclut (typiquement le titre de la table des matières elle-même).
+`:::toc` insère la table des matières exactement là où vous la placez. Elle se déploie en blocs ordinaires — une entrée pour chaque titre des niveaux listés dans `toc.levels` (niveau 1 par défaut) et une ligne par `:::part` — et coule donc naturellement d’une colonne ou d’une page à l’autre ; cliquer sur une entrée dans l’aperçu renvoie d’ailleurs directement vers la directive.
 
-Dans une page composée, un bloc avec `takes: "toc"`, ou un `:::frame` qui contient la directive, compose la table avec ses lignes de partie, ses points de conduite et `keep` (voir [Pages composées](/fr/docs/composed-pages)).
+Chaque entrée affiche le numéro issu de `numberingTemplate` (ou le rang du chapitre), le libellé du titre, des points de conduite et le folio exact, complétés si `toc.subtitle` est activé par une seconde ligne tirée d’un attribut du titre (comme `{author="…"}`). Chaque partie profite de sa propre présentation via `toc.parts.design`, teintée selon sa `palette`. Les titres dont le style porte `numbered: false` s’affichent sans numéro, et l’attribut `{toc="false"}` exclut un titre précis (comme le titre de la table des matières elle-même).
+
+Sur une page composée, un bloc configuré avec `takes: "toc"` (ou un `:::frame` contenant la directive) génère la table avec ses lignes de partie, ses points de conduite et son regroupement `keep` (voir [Pages composées](/fr/docs/composed-pages)).
 
 ```md
 # Contents {style="front-matter" toc="false"}
@@ -607,7 +625,10 @@ Dans une page composée, un bloc avec `takes: "toc"`, ou un `:::frame` qui conti
 :::toc
 ```
 
-Deux attributs changent ce qu’imprime une table des matières donnée, quelle que soit la configuration. `levels` liste les niveaux de titre qu’elle reprend : une plage (`levels="1-2"`), un seul niveau (`levels="2"`) ou une liste (`levels="1,3"`) ; un niveau auquel `toc.levels` ne donne pas de style prend celui du niveau le plus proche au-dessus de lui. `keep` garde chaque bloc de la table sur une seule colonne et une seule page, comme le fait [`toc.groups.keepTogether`](/fr/docs/configuration-notes-references#table-des-matières) : `keep="part"` garde une ligne de partie avec ses chapitres, `keep="1"` (jusqu’à `"6"`) un titre de ce niveau avec les entrées placées sous lui, et `keep="none"` désactive le regroupement configuré. Un bloc qui ne tient pas passe entier à la colonne ou à la page suivante ; un bloc plus haut qu’une colonne est coupé, et la colonne où il se poursuit s’ouvre de nouveau sur sa tête, suivie d’une marque de continuation comme *(suite)*.
+Deux attributs permettent d’adapter localement une table sans toucher à la configuration globale :
+
+- **`levels`** sélectionne les niveaux de titres à inclure, sous forme de plage (`levels="1-2"`), de niveau unique (`levels="2"`) ou de liste (`levels="1,3"`). Tout niveau sans style propre dans `toc.levels` emprunte celui du niveau supérieur le plus proche.
+- **`keep`** empêche la coupure d’un bloc entre colonnes ou pages, à la manière de [`toc.groups.keepTogether`](/fr/docs/configuration-notes-references#table-des-matières) : `keep="part"` maintient une partie solidaire de ses chapitres, `keep="1"` (jusqu’à `"6"`) garde un titre avec ses sous-entrées, et `keep="none"` désactive tout regroupement. Si un bloc dépasse la hauteur restante, il passe entier à la colonne ou page suivante ; s’il excède une colonne complète, il est scindé et la colonne suivante rappelle son en-tête suivi d’une marque de continuation comme *(suite)*.
 
 ```md
 # Contents {style="front-matter" toc="false"}
@@ -615,11 +636,11 @@ Deux attributs changent ce qu’imprime une table des matières donnée, quelle 
 :::toc{keep="part" levels="1-2"}
 ```
 
-Les numéros de page sont ceux que le document imprime réellement. Un document mis en page seul est remis en page avec les numéros de la passe précédente jusqu’à ce qu’ils ne bougent plus : avec une numérotation qui repart après les pages liminaires (la recette `:::numbering` ci-dessus), une passe supplémentaire suffit. Un chapitre mis en page seul (les aperçus du Sandbox) reçoit à la place le plan du livre entier de son hôte. Voir [Table des matières](/fr/docs/configuration-notes-references#table-des-matières) dans la référence de configuration.
+Les folios affichés reflètent toujours la pagination réelle. Lorsqu’un document autonome change de foliotage en cours de route (comme avec `:::numbering` après les liminaires), le moteur effectue automatiquement une passe supplémentaire jusqu’à stabilisation des numéros. Dans les aperçus par chapitre du Sandbox, la directive récupère quant à elle le sommaire complet du livre hôte. Voir [Table des matières](/fr/docs/configuration-notes-references#table-des-matières) dans la référence de configuration.
 
 ### `:::index`
 
-`:::index` imprime l’index là où il se trouve : les termes marqués avec `:index[…]` ou `:index{term="…"}` dans tout le livre, avec leurs pages, qui suivent le texte quand il se déplace. Il est décrit avec les marques dans [Index](/fr/docs/document-format-notes-references#index). Une colonne ne se termine jamais après la première entrée d’un groupe, ni avant sa dernière : deux entrées du groupe restent et deux passent plus loin, ou le groupe passe entier (`index.groups.splitMinEntries`).
+`:::index` génère l’index à son emplacement exact en rassemblant tous les termes marqués par `:index[…]` ou `:index{term="…"}` dans le livre, avec des folios automatiquement recalculés dès que le texte bouge. Son fonctionnement détaillé figure dans [Index](/fr/docs/document-format-notes-references#index). Pour éviter les entrées isolées en pied ou en tête de colonne, une colonne ne coupe jamais juste après la première entrée ni juste avant la dernière d’un groupe alphabétique : soit deux entrées au moins restent de chaque côté, soit le groupe bascule entier (`index.groups.splitMinEntries`).
 
 ```md
 # Index {style="index"}
@@ -629,7 +650,7 @@ Les numéros de page sont ceux que le document imprime réellement. Un document 
 
 ### Sauts de ligne
 
-Les lignes d’un paragraphe sont jointes par une espace. Pour terminer une ligne à l’intérieur d’un paragraphe sans en commencer un nouveau (une adresse, la formule d’appel d’une lettre, une dédicace), terminez la ligne source par une barre oblique inverse, le saut forcé de CommonMark, ou écrivez `\\` suivi d’une espace :
+Dans un paragraphe ordinaire, les retours à la ligne du fichier source sont fusionnés en une espace simple. Pour provoquer un retour à la ligne forcé sans ouvrir un nouveau paragraphe — par exemple pour une adresse postale, une formule d’appel ou une dédicace —, terminez la ligne source par une barre oblique inverse (`\`, le saut forcé de CommonMark) ou écrivez `\\` suivi d’une espace :
 
 ```md
 To the keeper of the lighthouse,\
@@ -638,19 +659,21 @@ at the end of the northern pier.
 Ana Ruiz \\ Calle Mayor 4 \\ 28013 Madrid
 ```
 
-- La ligne qui précède un saut est composée à sa largeur naturelle, comme la dernière ligne d’un paragraphe, jamais étirée jusqu’à la justification. Le texte qui le suit ouvre une nouvelle ligne du même paragraphe, sans retrait de première ligne ni espace au-dessus ; sous un retrait suspendu, elle pend comme toute ligne après la première.
-- Les paragraphes, les citations (`> First line\` au-dessus de `> second line`), les notes de bas de page et les éléments de liste l’acceptent. Un élément de liste occupe une seule ligne de source : il se coupe donc avec `\\`.
-- Une barre oblique inverse qui termine le paragraphe s’imprime, comme dans CommonMark, et deux sauts d’affilée n’en font qu’un : pour une ligne vide, commencez un nouveau paragraphe ou ajoutez un [`:::space`](#space).
-- Un `\\` collé au caractère suivant n’est pas un saut : `C:\\Temp` imprime les deux barres obliques inverses. Devant un caractère que la barre échappe, les deux en valent une : `\\*mot*` est une barre et le mot en italique (jusqu’à postext 1.105, une barre et les astérisques). Dans le code en ligne et dans une formule, les barres obliques inverses appartiennent au code et à la formule.
-- Deux espaces en fin de ligne, l’autre saut forcé de CommonMark, n’en sont pas un : elles sont invisibles dans un éditeur, et beaucoup d’éditeurs les laissent traîner, elles couperaient donc des lignes sans que personne ne l’ait voulu.
-- Le texte copié depuis la visionneuse HTML contient un saut de ligne à cet endroit, l’EPUB recomposable un `<br/>`, le texte du PDF une fin de ligne, et un export Word un saut de ligne manuel (Maj+Entrée), que l’import Word relit comme un saut.
-- Un poème garde ses vers, ses retraits et ses strophes dans un bloc [`:::verse`](#verse), sans barre oblique inverse à chaque ligne.
+- La ligne précédant le saut est composée au fer (à sa largeur naturelle, comme la fin d’un paragraphe) sans jamais être étirée par la justification. La ligne suivante démarre sans retrait de première ligne ni blanc vertical supplémentaire, tout en conservant un éventuel retrait suspendu.
+- Les paragraphes, citations (`> First line\` au-dessus de `> second line`), notes de bas de page et éléments de liste prennent tous en charge ces sauts (un élément de liste tenant sur une ligne unique, utilisez `\\`).
+- Une barre oblique inverse isolée à la fin d’un paragraphe s’imprime telle quelle (conformément à CommonMark), et deux sauts consécutifs n’en créent qu’un seul : pour aérer verticalement, ouvrez un nouveau paragraphe ou insérez [`:::space`](#space).
+- Un `\\` collé au mot suivant ne déclenche pas de saut (`C:\\Temp` imprime bien deux barres obliques inverses). Devant un caractère échappable, la paire compte pour une seule barre suivie du marquage : `\\*mot*` affiche une barre oblique inverse suivie de *mot* en italique (jusqu’à postext 1.105, les astérisques restaient littéraux). À l’intérieur du code en ligne et des formules mathématiques, les barres obliques inverses gardent leur sens technique.
+- Deux espaces en fin de ligne ne déclenchent volontairement aucun saut forcé : invisibles à l’écran et souvent laissées par les éditeurs de texte, elles couperaient vos lignes à votre insu.
+- L’export reste fidèle partout : copier depuis la visionneuse HTML conserve un saut de ligne, l’EPUB recomposable insère `<br/>`, le PDF émet une fin de ligne, et l’export Word crée un saut de ligne manuel (`Maj+Entrée`), relu à l’identique lors d’un réimport Word.
+- Pour la poésie, utilisez plutôt un bloc [`:::verse`](#verse), qui gère vers, strophes et retraits sans nécessiter de barre oblique inverse.
 
-Jusqu’à postext 1.22, la barre oblique inverse s’imprimait et les lignes étaient jointes par une espace. Un livre enregistré à cette époque dont le texte termine une ligne par une barre oblique inverse, ou place `\\` devant une espace, garde cette lecture (`bodyText.hardLineBreaks: false`, voir [Configuration › Paquets écrits par postext 1.4 ou antérieur](/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur)).
+Jusqu’à postext 1.22, la barre oblique inverse finale s’imprimait littéralement et les lignes restaient jointes par une espace. Les ouvrages enregistrés à cette époque contenant une barre oblique finale ou `\\ ` conservent automatiquement cette lecture (`bodyText.hardLineBreaks: false`, voir [Configuration › Paquets écrits par postext 1.4 ou antérieur](/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur)).
 
 ### Sauts de ligne dans les titres
 
-Écrivez `\\` dans un titre (ou dans l’attribut `title` d’une partie) pour forcer un saut de ligne là où le titre est affiché comme un titre : le titre dans la colonne continue de couler et y montre une espace, tandis que le `{titleText}` d’une maquette d’ouverture coupe la ligne à cet endroit (dans chaque mode `overflow` de l’élément de texte). Les titres courants, `{chapterTitle}`, `{partTitle}` et les signets du PDF affichent toujours le titre sur une seule ligne. En chinois ou en japonais, le saut se lit comme une espace idéographique entre deux caractères de cette écriture (un titre en distique) ; là où l’un d’eux touche un chiffre ou du texte latin (`关于举办 \\ 2026年…`), la page place l’espace entre han et latin, et les signets du PDF et le titre du document joignent les deux moitiés sans rien, comme s’écrit le chinois courant.
+Insérez `\\` dans un titre (ou dans l’attribut `title` d’une partie) pour introduire un retour à la ligne intentionnel là où le titre est mis en page comme un bloc d’ouverture : le `{titleText}` d’une maquette d’ouverture se coupe alors à cet endroit (quel que soit le mode `overflow` configuré), tandis qu’un titre courant dans une colonne continue de couler avec une simple espace. Les titres courants en haut de page, `{chapterTitle}`, `{partTitle}` et les signets du PDF rassemblent toujours le titre sur une seule ligne.
+
+En chinois ou en japonais, ce séparateur devient une espace idéographique entre deux sinogrammes (utile pour les titres en distique) ; s’il jouxte un chiffre ou du texte latin (`关于举办 \\ 2026年…`), la page conserve l’espacement CJK–latin approprié, tandis que les signets PDF et le titre du document accolent les deux segments sans espace, selon l’usage typographique chinois courant.
 
 ```md
 # Concepts of health and illness. \\ Community health {author="I. Zango Martín"}
@@ -659,7 +682,7 @@ Jusqu’à postext 1.22, la barre oblique inverse s’imprimait et les lignes é
 
 ## Bandes dessinées
 
-Les planches, les strips et les doubles pages de bande dessinée s’écrivent dans deux blocs délimités dont le moteur lit lui-même le contenu, ligne par ligne : `:::page` et `:::strip`. À l’intérieur, les lignes `::panel` ouvrent les cases et les lignes de script les lettrent. Le guide, avec les règles de mise en page, le lettrage et les sorties, est [Bandes dessinées](/fr/docs/comics) ; les réglages se trouvent dans [Configuration › Bandes dessinées](/fr/docs/configuration-comics#bande-dessinée).
+Les planches, strips et doubles pages de bande dessinée reposent sur deux conteneurs dédiés dont le moteur analyse directement le contenu ligne par ligne : `:::page` et `:::strip`. À l’intérieur, chaque ligne `::panel` ouvre une case, et les lignes de script qui suivent assurent le lettrage des bulles et récitatifs. Pour approfondir la mise en page des cases, le lettrage et les formats d’export, consultez le guide [Bandes dessinées](/fr/docs/comics) et la référence [Configuration › Bandes dessinées](/fr/docs/configuration-comics#bande-dessinée).
 
 ### `:::page`
 
@@ -677,11 +700,16 @@ sfx{rotate=-8}: KRAK
 :::
 ```
 
-Un bloc `:::page` est une planche : il ouvre une nouvelle page, l’occupe tout entière, et le texte qui suit son `:::` de fermeture commence sur la page suivante. Ses attributs sont `split` (la découpe de la page en cellules : des tailles en pourcentage séparées par `/` pour les bandes et par `|` pour les cases côte à côte, une liste entre crochets pour redécouper une cellule, `*` pour le reste, `a~b` pour un trait oblique), `gutter` (une longueur, ou deux : entre les bandes et entre les cases ; un nombre seul s’entend en millimètres), `style` (un style de case nommé), `bleed`, `direction` (`ltr` ou `rtl`, aussi écrit `dir`) et `spread` (voir [Doubles pages](#doubles-pages)). Sans `split`, les cases s’empilent en bandes égales. Les blocs Markdown, les conteneurs et les directives ne sont pas lus dans le bloc ; les `<!-- comments -->` le sont.
+Un bloc `:::page` compose une planche autonome : il s’ouvre sur une nouvelle page qu’il occupe intégralement, et le contenu suivant reprend sur la page d’après. À l’intérieur d’une planche, les blocs Markdown classiques, conteneurs et directives sont ignorés, seuls les `<!-- comments -->` restant lus.
+
+Ses attributs pilotent le découpage et l’orientation de la planche :
+- `split` décrit la grille en pourcentages : `/` sépare les bandes horizontales, `|` sépare les cases côte à côte, les crochets `[…]` subdivisent une cellule, `*` absorbe l’espace restant et `a~b` trace une coupe oblique (sans `split`, les cases s’empilent en bandes égales).
+- `gutter` règle les gouttières (une longueur, ou deux pour distinguer l’espace entre bandes de l’espace entre cases ; un nombre nu s’entend en millimètres).
+- `style` applique un style de case nommé, `bleed` active les bords perdus, `direction` (ou `dir`) choisit `ltr` ou `rtl`, et `spread` étend la planche sur une double page (voir [Doubles pages](#doubles-pages)).
 
 ### Cases
 
-Une ligne `::panel{…}` ouvre une case, qui remplit la cellule suivante dans l’ordre de lecture et s’étend jusqu’à la ligne `::panel` suivante ou jusqu’au délimiteur de fermeture du bloc :
+Chaque ligne `::panel{…}` ouvre une nouvelle case, placée dans la cellule suivante selon le sens de lecture, qui rassemble tout le script jusqu’au prochain `::panel` ou jusqu’au `:::` final :
 
 <table>
   <thead>
@@ -691,23 +719,23 @@ Une ligne `::panel{…}` ouvre une case, qui remplit la cellule suivante dans l�
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>art=&lt;id&gt;</code></td><td>L’image : une ressource bitmap ou SVG. Sans elle, la case est vide.</td></tr>
-    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Recadrer l’image pour remplir la cellule (jamais dans sa zone de sécurité), ou la montrer entière.</td></tr>
-    <tr><td><code>focus="x% y%"</code></td><td>Le point à garder centré là où la zone de sécurité laisse de la marge.</td></tr>
-    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Un style de case nommé, la bordure, le fond (une couleur, un id de palette ou <code>none</code>).</td></tr>
-    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Prolonger les côtés qui touchent le cadre jusqu’à la coupe et au fond perdu.</td></tr>
-    <tr><td><code>pad="…"</code></td><td>Rendre la case plus petite que sa cellule : une à quatre longueurs ou pourcentages (haut, fin, bas, début).</td></tr>
-    <tr><td><code>inset="x y w h"</code></td><td>Poser la case sur la précédente, dans ce cadre exprimé en pourcentages de celle-ci, au lieu de lui donner une cellule.</td></tr>
-    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Fait de la case une case de texte : son contenu est du Markdown composé dans le cadre de la case (<code>valign</code> le place), et non un script ; <code>box</code> habille la case d’un style d’encadré. Voir <a href="/fr/docs/comics#cases-de-texte">Bande dessinée › Cases de texte</a>.</td></tr>
-    <tr><td><code>pop=&lt;id&gt;</code></td><td>Une découpe transparente dessinée par-dessus la bordure avec le recadrage de l’image (une bordure brisée).</td></tr>
-    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Retourner l’image, ou la garder telle qu’elle est dessinée sur une page en miroir.</td></tr>
-    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>Le texte de remplacement (sinon l’<code>altText</code> de la ressource) et un identifiant d’ancre.</td></tr>
+    <tr><td><code>art=&lt;id&gt;</code></td><td>Identifiant de l’illustration (ressource bitmap ou SVG). Sans lui, la case reste blanche.</td></tr>
+    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Recadre le dessin pour remplir toute la case (en protégeant sa zone de sécurité), ou l’affiche entier sans rognage.</td></tr>
+    <tr><td><code>focus="x% y%"</code></td><td>Point focal à maintenir centré lorsque la zone de sécurité autorise un recadrage.</td></tr>
+    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Style de case nommé, épaisseur de filet (ou <code>none</code>) et couleur de fond (code hexadécimal, identifiant de palette ou <code>none</code>).</td></tr>
+    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Prolonge les côtés touchant le bord du bloc de texte jusqu’à la coupe et au fond perdu.</td></tr>
+    <tr><td><code>pad="…"</code></td><td>Réduit la case à l’intérieur de sa cellule avec une à quatre longueurs ou pourcentages (haut, fin, bas, début).</td></tr>
+    <tr><td><code>inset="x y w h"</code></td><td>Incruste la case par-dessus la précédente aux coordonnées exprimées en pourcentages de celle-ci, au lieu de consommer une cellule.</td></tr>
+    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Transforme la case en case de texte composé en Markdown normal (positionné par <code>valign</code>) plutôt qu’en script de bulles ; <code>box</code> lui applique un style d’encadré. Voir <a href="/fr/docs/comics#cases-de-texte">Bande dessinée › Cases de texte</a>.</td></tr>
+    <tr><td><code>pop=&lt;id&gt;</code></td><td>Superpose une découpe détourée par-dessus le filet de la case selon le même cadrage (effet de bordure débordante).</td></tr>
+    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Retourne l’image horizontalement, ou empêche son retournement sur une page en miroir.</td></tr>
+    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>Texte de remplacement (prioritaire sur l’<code>altText</code> de la ressource) et identifiant d’ancre pour les renvois.</td></tr>
   </tbody>
 </table>
 
 ### Lignes de script
 
-Chaque ligne d’une case est une bulle, un récitatif ou une onomatopée, écrite `key{attributes}: text` :
+Chaque ligne placée sous une case décrit une bulle, un récitatif ou une onomatopée selon la syntaxe `key{attributes}: text` :
 
 ```md
 maya: Grandpa! I'm here!
@@ -721,12 +749,13 @@ maya: This line goes on
   and breaks here.
 ```
 
-- La **clé** est un id de personnage (lettres, chiffres, `_`, `.`, `-`), le même dans toutes les traductions ; `caption`, `sfx` et `note` sont réservés. Les deux-points peuvent être le `：` pleine chasse.
-- Un mot seul entre les accolades est un **style de bulle** (`thought`, `whisper`, `shout`, `radio`, `inner` ou l’un de `comics.balloonStyles`) ; `style=` a le même effet.
-- `at` fixe la bulle : un point en pourcentages de l’image de la case (`at="62% 40%"`), ou un coin ou un bord (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` dirige la queue vers un point de l’image ; `tail=none` la supprime et `tail=top|bottom|start|end|left|right` la dirige hors de la case. `join` et `join=false` rattachent la bulle à la précédente du même personnage ou la tiennent à part ; `break` la laisse franchir la bordure, et ce franchissement n’est pas signalé comme un débordement. `rotate` (en degrés), `skew` (une inclinaison en degrés, pour un texte sur un objet vu en perspective), `size` (un facteur d’échelle, pour les onomatopées), `color` et `font` modifient son lettrage.
-- `vertical` et `horizontal` (ou `mode=vertical`, `mode=horizontal`) fixent le sens d’écriture de la ligne, au-dessus de celui du livre : un `ドン` non traduit composé en colonne dans une édition horizontale, une enseigne écrite en travers composée en ligne dans une édition verticale. Une colonne dans un livre d’une autre langue suit les règles de son propre texte (avec des kana, celles du japonais). Dans un livre vertical, une ligne sans caractères chinois ni japonais est de toute façon composée en ligne.
-- Une ligne en retrait de deux espaces ou d’une tabulation prolonge la bulle du dessus ; une barre oblique inverse en fin de ligne y coupe le texte. Les lignes vides sont ignorées.
-- Le texte est du Markdown en ligne : mise en relief (lettrée en gras italique), `:tcy`, `:ruby` (sa lecture composée au-dessus de la base, sauf au-dessus d’une base de droite à gauche), `:ltr` et `:rtl` (un passage maintenu dans son propre sens). Les notes de bas de page et les marques `:ref` ne sont pas lues.
+- **Clé.** C’est l’identifiant du personnage (lettres, chiffres, `_`, `.`, `-`), conservé d’une langue à l’autre ; `caption`, `sfx` et `note` sont des clés réservées. Le signe deux-points pleine chasse `：` est également accepté.
+- **Style de bulle.** Un mot seul entre accolades sélectionne un style de bulle (`thought`, `whisper`, `shout`, `radio`, `inner`, ou tout identifiant défini dans `comics.balloonStyles`), tout comme `style=…`.
+- **Positionnement et queue.** `at` place la bulle soit sur un point précis de l’image (`at="62% 40%"`), soit contre un bord ou un angle (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` oriente la queue vers un point précis de l’image ; `tail=none` la supprime et `tail=top|bottom|start|end|left|right` la dirige vers l’extérieur de la case. `join` et `join=false` lient ou séparent une bulle de la précédente du même personnage, tandis que `break` l’autorise à chevaucher le filet de la case sans déclencher d’alerte de débordement.
+- **Lettrage et effets.** `rotate` (en degrés), `skew` (inclinaison en degrés pour épouser une perspective), `size` (facteur d’échelle pour les onomatopées), `color` et `font` personnalisent le tracé du texte.
+- **Sens d’écriture local.** `vertical` et `horizontal` (ou `mode=vertical`, `mode=horizontal`) surchargent l’orientation générale du livre — pratique pour composer verticalement un `ドン` non traduit dans une édition horizontale, ou horizontalement une enseigne dans un manga vertical. Une bulle verticale suit les règles de sa propre langue (japonais si elle comporte des kana) ; à l’inverse, dans un ouvrage vertical, toute réplique dépourvue de caractères CJK bascule d’office à l’horizontale.
+- **Suites et retours forcés.** Une ligne indentée de deux espaces ou d’une tabulation prolonge la bulle précédente ; une barre oblique inverse en fin de ligne force un retour à la ligne. Les lignes vides sont ignorées.
+- **Mise en forme interne.** Le texte accepte le Markdown en ligne (l’italique/emphase étant lettré en gras italique de bande dessinée), `:tcy`, `:ruby` (la glose se place au-dessus du mot de base, sauf sur texte de droite à gauche), `:ltr` et `:rtl` pour les passages mixtes. En revanche, les notes de bas de page et `:ref` ne sont pas interprétés ici.
 
 ### `:::strip`
 
@@ -740,20 +769,22 @@ otto: Is it?
 :::
 ```
 
-Un `:::strip` a le même contenu qu’une planche, mais se place dans le texte comme un seul bloc insécable, découpé en cases : `span` (`column`, la valeur par défaut, ou `page`), `placement` (`here`, la valeur par défaut, là où il est écrit ; ou `top`, `bottom`, `auto`, flottant comme une figure), et sa taille, soit `height` (une longueur ; un nombre seul s’entend en millimètres), soit `aspect` (largeur sur hauteur : `3`, `4/1`, `4:1` ; par défaut, les proportions qui rendent ses cases carrées). Un strip sur toute la largeur de la page placé `here` sur une page de plusieurs colonnes coupe les colonnes à l’endroit où il se trouve, comme le fait un bloc sur toute la largeur de la page. `width` le rend plus étroit que la justification qu’il couvre (`60%` de celle-ci, ou une longueur) et `align` le place au `start`, au `center` (par défaut) ou à l’`end` de cette justification, dans le sens du texte. `caption="…"` compose une légende en dessous dans le style des légendes ; avec `type=figure` (un type de ressource), la légende prend le libellé et le numéro du type et le strip compte dans la séquence de ce type, et avec `id=…` un `:ref` le désigne. Sans `split`, les cases sont côte à côte. Les strips ne sont lus qu’au premier niveau d’un chapitre.
+Un bloc `:::strip` reprend la syntaxe d’une planche mais s’insère directement dans le flux du texte comme un bloc insécable découpé en cases (côte à côte par défaut sans `split`). `span` choisit entre `column` (par défaut) et `page`, tandis que `placement` règle sa pose sur `here` (à l’endroit du texte, par défaut), `top`, `bottom` ou `auto` (flottant à la manière d’une figure). Sur une page multicolonne, un strip `span=page` posé `here` coupe les colonnes à sa hauteur exactement comme tout autre bloc pleine largeur.
+
+Sa hauteur est dictée par `height` (longueur, ou nombre nu en millimètres) ou par `aspect` (rapport largeur/hauteur tel que `3`, `4/1` ou `4:1` ; par défaut, les proportions qui donnent des cases carrées). `width` peut le rétrécir par rapport à sa justification (`60%` ou une longueur) avec `align` réglé sur `start`, `center` (par défaut) ou `end`. Enfin, `caption="…"` lui ajoute une légende, `type=figure` (ou tout autre type de ressource) l’intègre à la numérotation séquentielle correspondante, et `id=…` permet de le viser via `:ref`. Les strips ne sont reconnus qu’au premier niveau d’un chapitre.
 
 ### Doubles pages
 
-`:::page{spread}` étend une planche sur deux pages en regard : la découpe couvre les deux blocs de texte réunis au dos, sans leurs marges intérieures, et une case peut franchir le pli. La double page s’ouvre sur une page paire, après une page blanche si nécessaire. Voir [Bandes dessinées › Doubles pages](/fr/docs/comics#doubles-pages).
+`:::page{spread}` déploie une planche sur deux pages en regard : la grille couvre d’un seul tenant les deux empagements réunis au dos (sans marges intérieures), autorisant les cases à enjamber la pliure centrale. La double page démarre toujours sur une fausse page (paire, à gauche), précédée d’une page blanche si besoin. Voir [Bandes dessinées › Doubles pages](/fr/docs/comics#doubles-pages).
 
 ## Pages composées
 
-Une page composée est mise en page d’après un gabarit de page de la configuration (`pageTemplates`), et son contenu est réparti, par nom, entre les blocs du gabarit. Le guide, avec les avertissements, est [Pages composées](/fr/docs/composed-pages).
+Une page composée adopte la structure d’un gabarit défini dans la configuration (`pageTemplates`), en distribuant nommément chaque morceau de contenu dans ses blocs cibles. Le guide complet et ses alertes sont détaillés dans [Pages composées](/fr/docs/composed-pages).
 
-- `::::page{template="…"}` … `::::` est la page : quatre deux-points ou plus, fermés par une ligne qui n’en contient que le même nombre. Les délimiteurs à trois deux-points qu’elle renferme (`:::frame`, `:::callout`, `:::figure`…) fonctionnent comme partout, et un `:::` seul ne ferme jamais la page. Un `:::page` à trois deux-points reste une planche de bande dessinée.
-- `:::frame{slot="…" label="…"}` … `:::` renferme le contenu du bloc de ce nom : n’importe quel Markdown.
-- `slot="…"` sur un titre (`## Retos {slot="retos-titulo"}`), sur `::resource{id="…" slot="…"}`, sur un délimiteur de code ou sur un conteneur `:::` envoie ce seul élément. Le contenu sans emplacement (attribut `slot`) va dans le bloc de flux du gabarit.
-- `:::figure{resource="…" slot="…"}` … `:::` place une ressource avec ses lignes `::label[TEXT]{at="…" style="…"}`, `at` étant une ancre de l’image ou un point `"x% y%"`. Une figure fonctionne aussi dans le texte courant. Ses `alt`, `caption` et `note`, en attributs du délimiteur ou en lignes `::alt[…]`, `::caption[…]` et `::note[…]`, remplacent les textes de la ressource pour ce chapitre (voir [Pages composées › Les textes d’une figure](/fr/docs/composed-pages-figures#les-textes-dune-figure)).
-- `leader` sur un `::label` trace une ligne de l’étiquette jusqu’au point de son ancre, et `leader="none"` la retire. `:::label{at="…" style="…"}` … `:::`, dans une figure, écrit une étiquette ligne par ligne, comme le demande la légende d’une carte ; `:icon[alt]{glyph="…"}`, `{resource="…"}` ou `{line="dashed"}` place un symbole dans une étiquette, une légende, une note ou une cellule de tableau (voir [Pages composées › Traits de rappel, légendes de carte et symboles](/fr/docs/composed-pages-figures#traits-de-rappel-légendes-de-carte-et-symboles)). Depuis postext 1.48.
-- Dans une page dont le gabarit répète une carte dans une grille, chaque `:::frame{slot="<card>"}` est une carte, et un élément qui, à l’intérieur, désigne un autre bloc de la carte va dans ce bloc de la même carte (voir [Pages composées › Emplacements répétés](/fr/docs/composed-pages#emplacements-répétés)). Depuis postext 1.48.
-- `:::module{template="…" name="…"}` … `:::` renferme le contenu d’un module de la page, un bloc dessiné par un gabarit de module et empilé dans le groupe de modules de la page ; les emplacements qu’il contient sont ceux du module (voir [Pages composées › Modules dans une page](/fr/docs/composed-pages#modules-dans-une-page)). Depuis postext 1.48.
+- `::::page{template="…"}` … `::::` ouvre et referme la page composée à l’aide d’au moins quatre deux-points (le même nombre de part et d’autre). Les blocs à trois deux-points placés à l’intérieur (`:::frame`, `:::callout`, `:::figure`…) conservent leur fonctionnement habituel sans jamais fermer la page, tandis qu’un bloc `:::page` à trois deux-points reste réservé aux planches de bande dessinée.
+- `:::frame{slot="…" label="…"}` … `:::` dirige librement n’importe quel contenu Markdown vers le bloc du gabarit portant ce nom.
+- `slot="…"` peut aussi s’appliquer directement à un seul élément — titre (`## Retos {slot="retos-titulo"}`), `::resource{id="…" slot="…"}`, bloc de code ou conteneur `:::` — pour l’aiguiller vers son emplacement. Tout contenu dépourvu d’attribut `slot` rejoint automatiquement le bloc de flux principal du gabarit.
+- `:::figure{resource="…" slot="…"}` … `:::` (utilisable aussi bien dans le texte courant) insère une ressource accompagnée d’annotations `::label[TEXT]{at="…" style="…"}`, où `at` désigne un point d’ancrage déclaré sur l’image ou une coordonnée `"x% y%"`. Ses attributs `alt`, `caption` et `note` — ou les lignes `::alt[…]`, `::caption[…]` et `::note[…]` — surchargent localement les métadonnées de la ressource pour ce chapitre (voir [Pages composées › Les textes d’une figure](/fr/docs/composed-pages-figures#les-textes-dune-figure)).
+- Sur une annotation `::label`, `leader` trace un trait de rappel vers l’ancre et `leader="none"` le masque. `:::label{at="…" style="…"}` … `:::` écrit une étiquette multiligne (pour une légende de carte, par exemple), et `:icon[alt]{glyph="…"}`, `{resource="…"}` ou `{line="dashed"}` insère un symbole dans une étiquette, une légende, une note ou une cellule de tableau (voir [Pages composées › Traits de rappel, légendes de carte et symboles](/fr/docs/composed-pages-figures#traits-de-rappel-légendes-de-carte-et-symboles)). Depuis postext 1.48.
+- Dans un gabarit répétant des cartes en grille, chaque `:::frame{slot="<card>"}` instancie une carte, et tout sous-élément désignant un emplacement interne cible automatiquement le bloc correspondant au sein de cette même carte (voir [Pages composées › Emplacements répétés](/fr/docs/composed-pages#emplacements-répétés)). Depuis postext 1.48.
+- `:::module{template="…" name="…"}` … `:::` alimente un module empilé dans le groupe de modules de la page selon un gabarit de module dédié, en distribuant son contenu dans les emplacements internes de ce module (voir [Pages composées › Modules dans une page](/fr/docs/composed-pages#modules-dans-une-page)). Depuis postext 1.48.

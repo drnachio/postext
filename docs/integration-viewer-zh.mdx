@@ -3,20 +3,20 @@
 export const metadata = {
   title: '集成：页面查看器',
   sidebarTitle: '页面查看器',
-  description: 'postext-viewer使用指南：在宿主页面中调用createViewer，在宿主系统的布局中确定它的尺寸，绘制窗口及其内存，主要的选项和事件，用setDocument显示新的排版结果，对页，由宿主系统掌管的选区，宿主系统的图层，键盘与读屏软件，样式，React组件和其他框架',
+  description: 'postext-viewer 集成指南：在宿主页面中调用 createViewer、容器尺寸与滚动布局、虚拟化绘制窗口与内存控制、常用选项与事件、使用 setDocument 增量更新排版、对页显示、宿主接管选区、自定义图层、无障碍与键盘支持、样式定制以及 React 等框架的接入方式。',
   lang: 'zh',
   lastUpdated: '2026-12-08',
   readingTime: '13分钟',
   order: 62,
   parent: 'integration',
-  plainSummary: "本页写给开发者。它介绍一个现成的查看器，只要一次调用，就能把一本书的页面放进网页。用户可以滚动、缩放和选中文字，系统会知道他们选的是原文中的哪些字。系统可以在页面上画自己的标记，也可以在页面上方放自己的按钮。查看器也支持键盘操作和读屏软件。",
+  plainSummary: "本页写给需要在网页应用中展示图书页面的开发者。它介绍一个开箱即用的页面查看器，只需一次调用，就能把排好版的书页放进指定容器。读者可以在页面上滚动、缩放和选中文字，而你的应用会实时收到选区在原稿中的精确位置。你还可以直接在书页上叠加批注标记或交互控件，同时查看器原生支持键盘操作与读屏软件。",
 };
 
 # 页面查看器
 
-**`postext-viewer`显示排好的文档的页面，并用Markdown范围报告一切：选中了什么，按了什么，标记放在哪里。**
+**`postext-viewer` 负责把排好版的页面呈现在网页中，并将读者选中文字、点击页面或触发批注等一切交互，精确换算为 Markdown 字符范围回传给宿主应用。**
 
-本页是使用指南：怎样把查看器放进宿主页面，以及它的各个部分怎样工作。[查看器参考](/zh/docs/integration-viewer-reference)列出了每个选项、事件、方法和类型。要从一个空项目开始，请按照[快速上手](/zh/docs/integration-quick-start)去做。
+本页是一份集成指南，带你了解如何把查看器嵌入宿主页面，以及各个模块如何协同工作。全部选项、事件、方法与类型定义请查阅[查看器参考](/zh/docs/integration-viewer-reference)；如果你打算从零搭建一个新项目，建议先跟随[快速上手](/zh/docs/integration-quick-start)走一遍流程。
 
 ```sh
 npm install postext postext-viewer
@@ -34,128 +34,134 @@ viewer.on('select', ({ range, text }) => {
 });
 ```
 
-`createViewer(container, options)`在容器中添加一个元素，并立即返回查看器的句柄。最初几页在下一个动画帧绘制，所以紧接着添加的处理函数能收到第一次`render`、`zoomchange`和`pagechange`。
+调用 `createViewer(container, options)` 时，查看器会向 `container` 中追加一个根元素，并立即返回查看器实例句柄。首批页面会在下一个动画帧开始绘制，因此紧随其后绑定的事件监听器也能完整收到首次的 `render`、`zoomchange` 和 `pagechange` 事件。
 
-查看器用`postext`中的`renderPageToCanvas`绘制。和任何绘制一样，在查看器绘制之前，先加载文档用到的字体并注册图片（`document.fonts.load`、`registerResourceImage`，文件包则用`loadBundleFonts`和`registerBundleImages`）。之后才到的图片或字体用`viewer.repaint()`绘制。[加载图书](/zh/docs/integration-books#字体与图片)介绍了这一步。
+查看器底层使用 `postext` 提供的 `renderPageToCanvas` 完成页面绘制。与直接手写 canvas 绘制一样，请务必先加载文档用到的字体并注册图片（使用 `document.fonts.load`、`registerResourceImage`，若是文件包则调用 `loadBundleFonts` 和 `registerBundleImages`）；后续异步到达的图片或字体，只需再调用 `viewer.repaint()` 即可重绘。完整流程见[加载图书](/zh/docs/integration-books#字体与图片)。
 
-查看器不保存任何记录。它画的标记、它显示的选区、排出页面的文字，都由宿主系统给出；一个选区或一次点按意味着什么，也由宿主系统决定。
+在设计上，查看器本身不保存任何业务状态。它呈现的正文、绘制的批注以及当前选区都由宿主应用提供；读者选中一段文字或点击某处意味着什么，也完全由宿主应用自行决定。
 
 <CodePenExample name="viewer-basics" title="Postext · 可嵌入的页面查看器" description="用postext-viewer在页面上选中文字，添加高亮或附注，并列出它们。" height={640} />
 
 ## 尺寸与位置
 
-查看器会填满它的容器。它的元素（`.postext-viewer`）设有`width: 100%`和`height: 100%`，页面在其中滚动，所以容器需要从宿主系统的布局中得到高度。高度只来自内容的容器根本没有高度，查看器什么也显示不出来。
+查看器会自动撑满你交给它的容器。它的根元素（`.postext-viewer`）默认采用 `width: 100%` 与 `height: 100%`，并在内部滚动页面——因此容器本身必须从宿主页面的布局中获得明确的高度约束。如果容器高度完全依赖内容撑开，它会塌缩为 `0`，页面也就无从显示。
 
-三种常见的布局：
+以下是三种最常见的布局写法：
 
 ```css
-/* 页面中一块固定的区域 */
+/* 视口中一块固定高度的区域 */
 #pages { height: 80vh; }
 
-/* 页面上方有一个工具栏，页面占满窗口的其余部分 */
+/* 顶部是工具栏，页面查看器占满剩余高度 */
 .proofs { display: flex; flex-direction: column; height: 100vh; }
 .proofs > .toolbar { flex: none; }
 .proofs > #pages { flex: 1; min-height: 0; }
 
-/* 网格中页面旁边的侧栏 */
+/* CSS Grid 布局中的主栏与侧边栏 */
 .desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
 .desk > #pages { min-height: 0; }
 ```
 
-在flex纵列和网格中，`min-height: 0`很重要：没有它，这一项会随内容增高，查看器自己的滚动永远不会开始。
+在 Flex 纵列和 CSS Grid 中，`min-height: 0` 至关重要：少了这一句，容器会随内部元素无限增高，查看器自身的滚动条就永远不会触发。
 
-查看器会关注自己外框的尺寸。设为`zoom: 'fit-width'`（默认）或`'fit-page'`时，外框改变尺寸，页面也随之变化：缩放改变，`zoomchange`以`source: 'resize'`触发，视图顶部的文字保持在原处。数字缩放让页面保持原来的大小，比外框宽的页面可以横向滚动。`'fit-width'`按最宽的页面适应，减去两侧各一个`gap`（默认16 CSS px）；`'fit-page'`还要让最高的页面整页可见。
+查看器会持续监听外层容器的尺寸变化。当 `zoom` 设为 `'fit-width'`（默认值）或 `'fit-page'` 时，容器尺寸一变，缩放比例就会自动重算并触发 `zoomchange`（`source: 'resize'`），同时稳稳锚定视口顶部当前阅读的那行文字。若使用固定数字缩放比例，页面则保持原大小，宽度超出容器时允许横向滚动。其中，`'fit-width'` 会按最宽页的宽度（减去两侧各一个 `gap`，默认为 `16` CSS px）来适配；`'fit-page'` 则确保最高的一页也能完整纳入视口。
 
-页面在查看器内部滚动，而不是在宿主页面中滚动：`viewer.scrollElement`就是负责滚动的那个元素。它滚到两端时，滚动不会传给宿主页面（`overscroll-behavior: contain`）。`scroll`事件和`scrollPosition`说明视图在哪里（见[参考](/zh/docs/integration-viewer-reference#方法和属性)）。
+页面滚动发生在查看器内部（即 `viewer.scrollElement` 元素），而非宿主文档本身；滚动抵达两端时不会穿透带动外层页面滚动（`overscroll-behavior: contain`）。你可以通过 `scroll` 事件和 `scrollPosition` 读取或恢复当前的视口滚动位置（见[参考](/zh/docs/integration-viewer-reference#方法和属性)）。
 
-给查看器一个专用的容器：查看器把它的元素加在容器已有内容的后面。`viewer.destroy()`移除这个元素并释放每个canvas；从页面中移除容器的宿主系统，要先调用它。
+请为查看器单独准备一个专属容器——它会在容器已有子节点之后追加自己的根元素。当宿主应用准备从 DOM 中移除该容器时，请先调用 `viewer.destroy()`，以便彻底移除节点并释放所有后台 canvas。
 
 ## 绘制窗口
 
-如果每一页都绘制出来，一本长书占用的内存会超过浏览器给一个标签页的限度。查看器只绘制视图附近的页面：可见的页面，以及两侧各`overscan`页（默认2）。离开这个窗口的页面交还它的canvas，以及宿主系统的图层挂载在上面的东西。一本600页的书占用的canvas内存，和一章6页的一样多。
+如果把一本长书的所有页面一口气全部画进画布，很快就会耗尽浏览器标签页的内存上限。为此，查看器采用虚拟化窗口渲染：它只绘制当前视口可见的页面，以及前后各 `overscan` 页（默认为 `2` 页）。一旦页面滚出这个窗口，查看器就会释放它占用的 canvas，并卸载挂载在该页上的宿主 DOM 图层。正因如此，一本 600 页的厚书在内存里占用的 canvas 空间，和一章只有 6 页的小册子几乎没有差别。
 
-每个已绘制的页面持有两个canvas，大小是它的显示尺寸乘以屏幕的像素比：一个是画好的页面，一个是标记、选区和宿主系统的`paint`图层。canvas每个设备像素占4字节。在像素比为2的屏幕上显示为800 CSS px宽、1,130 CSS px高的页面，有两个1,600 × 2,260设备px的canvas，每个约14.5 MB。两页可见、`overscan: 2`时，绘制六页：约170 MB。放大时，它随缩放比例的平方增长。
+每个处于绘制状态的页面都持有两张 canvas，尺寸为页面显示宽高乘以屏幕设备像素比（DPR）：一张用于绘制页面正文与插图，另一张用于叠加批注标记、选区高亮以及宿主系统的 `paint` 图层。Canvas 按每设备像素 4 字节计算内存。在 DPR 为 2 的屏幕上，一页显示为 800 × 1,130 CSS px 的页面，需要两张 1,600 × 2,260 设备像素的画布，单张约占 14.5 MB；当同时有两页可见且 `overscan: 2` 时，内存中会维持 6 个已绘页面，总计约 170 MB。如果继续放大视图，内存开销还会随缩放倍数的平方增长。
 
-要少花一些：
+如果希望进一步压缩内存占用，可以采取以下措施：
 
-- `overscan: 1`或`0`在视图之外少绘制几页。这样，滚动进入视图的页面在到达时才绘制，快速滚动时可能会看到一帧空白页。
-- 在窄的外框中使用`zoom: 'fit-width'`可以让canvas保持较小；提供高倍缩放的宿主系统可以调低`maxZoom`（默认8）。
-- `setOptions({ overscan })`在正在运行的查看器上改变窗口。
+- 将 `overscan` 设为 `1` 或 `0`，减少屏幕外预渲染的页数。这样页面只会在即将进入视口时才绘制，极快滚动时可能会短暂出现一帧空白。
+- 在较窄的窗格中使用 `zoom: 'fit-width'` 可以让 canvas 尺寸保持小巧；若允许用户深度放大，也可以适当调低 `maxZoom`（默认为 `8`）。
+- 运行时可随时调用 `setOptions({ overscan })` 动态调整窗口大小。
 
-绘制的顺序跟着人看到的东西走。每一帧先绘制可见的页面（选区终点所在的那一页在它们之前），然后在这一帧约8 ms的时间内绘制视图之外的页面；其余的等后面几帧。缩放之后，可见的页面立即按新尺寸绘制，其他页面在后面几帧绘制。在本仓库的测量中（Chrome 158，Apple M4），一章27页中一个有变化的页面用1.1 ms绘制完成；其他数据列在[耗时](/zh/docs/integration-page-editor#耗时)中。
+绘制顺序严格以读者眼前的阅读焦点为先。每一动画帧都会优先绘制当前可见的页面（存在选区时，选区终点所在的那一页排在最前面），随后在剩余约 8 ms 的帧预算内绘制窗口内的预渲染页，其余页面则顺延到后续帧完成。缩放改变后，可见页面会立即按新比例重绘，屏幕外的页面则在接下来的几帧陆续跟上。在仓库实测中（Chrome 158，Apple M4），一章 27 页中发生变动的一页重绘仅需 1.1 ms；更多性能数据列在[耗时](/zh/docs/integration-page-editor#耗时)中。
 
 ## 选项
 
-`createViewer`接受一个选项对象。宿主系统最常设置的是：
+`createViewer` 接收一个选项对象。宿主应用最常配置的属性包括：
 
-- `document`和`markdown`：排好的文档，以及排出它的Markdown。没有Markdown时，查看器仍然显示页面，但双击选不中词，事件带的`text`为空，复制时剪贴板里什么也没有。
-- `annotations`：要画的标记，来自`postext/annotate`（见[批注标记](/zh/docs/integration-marks)）。
-- `zoom`（`'fit-width'`、`'fit-page'`，或每页面px对应的CSS px数）、`minZoom`和`maxZoom`（0.1和8）、`gap`（16）以及`trim`（显示裁切后的页面，不带出血和裁切线；坐标仍按纸面计算）。
-- `spread: 'facing'`，按书的跨页显示（见[对页](#对页)）。
-- `selectable`（true）、`caret`（false）、`controlledSelection`（false）：拖动、点击和按键对选区做什么。
-- `editable`：页面接收文字，以`edit`事件报告（见[在页面上编辑](/zh/docs/integration-editing)）。
-- `layers`：宿主系统在每页上方的图层（见[宿主系统的图层](#宿主系统的图层)）。
-- `labels`：查看器命名和朗读所用的文字，用宿主系统的语言。
-- `render`、`marks`和`geometry`：传给`renderPageToCanvas`、`layoutAnnotations`和几何调用的选项。`geometry: { ownChapter }`用于书中某一章，这一章的页面上有前后各章的文字（见[书的各章](/zh/docs/integration-books#书的各章)）。
-- `injectStyles`和`nonce`：样式表怎样进入页面（见[外观](#外观)）。
+- `document` 与 `markdown`：排好版的 `VDTDocument` 文档对象，以及排版所用的 Markdown 源文本。省略 `markdown` 依然可以正常浏览页面，但双击无法自动选中词组，事件载荷里的 `text` 会为空字符串，复制时剪贴板也不会写入内容。
+- `annotations`：需要绘制在页面上的批注标记数组，通常由 `postext/annotate` 生成（见[批注标记](/zh/docs/integration-marks)）。
+- `zoom`（`'fit-width'`、`'fit-page'`，或代表“每页面像素对应多少 CSS 像素”的数值）、`minZoom` 与 `maxZoom`（默认 `0.1` 和 `8`）、`gap`（默认 `16`），以及 `trim`（视觉上裁掉出血区与裁切线，但所有坐标依然沿用完整纸面坐标系）。
+- `spread: 'facing'`：按图书跨页对开模式展示（见[对页](#对页)）。
+- `selectable`（默认 `true`）、`caret`（默认 `false`）、`controlledSelection`（默认 `false`）：控制指针拖选、点击和键盘方向键如何处理选区。
+- `editable`：允许读者直接在页面上输入编辑，并通过 `edit` 事件回传改动（见[在页面上编辑](/zh/docs/integration-editing)）。
+- `layers`：宿主系统叠加在每一页上方的自定义 canvas 或 DOM 图层（见[宿主系统的图层](#宿主系统的图层)）。
+- `labels`：用于 ARIA 名称和读屏软件播报的本地化文案。
+- `render`、`marks` 与 `geometry`：透传给 `renderPageToCanvas`、`layoutAnnotations` 和几何查询接口的配置包。查看整书中的单章时，如果该章首尾页与前后章节共用同一页纸面，请传入 `geometry: { ownChapter }`（见[书的各章](/zh/docs/integration-books#书的各章)）。
+- `injectStyles` 与 `nonce`：控制查看器内置样式表的注入方式（见[外观](#外观)）。
 
-大多数选项可以用`viewer.setOptions(options)`在正在运行的查看器上修改，它只重做这次修改需要的部分：`render`、`paintPage`和`paintsPage`重新绘制页面，`trim`、`gap`、`minZoom`、`maxZoom`和`spread`重新排布页面并保持眼前的位置，`geometry`和`marks`重新排布标记和选区。给出的值与现有值相同的选项不起作用；`render`、`labels`、`geometry`和`marks`按内容比较，所以宿主系统每次都可以传入新对象。文档、Markdown、标记、缩放和图层有各自的方法（`setDocument`、`setMarkdown`、`setAnnotations`、`setZoom`、`addLayer`）。`inputSurface`、`injectStyles`和`nonce`只在创建查看器时读取一次。
+绝大多数选项都可以在查看器运行期间通过 `viewer.setOptions(options)` 动态修改，查看器只会按最小代价重做受影响的部分：
 
-[参考](/zh/docs/integration-viewer-reference#选项)给出了每个选项的类型、默认值，以及`setOptions`是否接受它。
+- 修改 `render`、`paintPage` 或 `paintsPage` 会重绘当前已渲染的页面。
+- 修改 `trim`、`gap`、`minZoom`、`maxZoom` 或 `spread` 会重新排布页面网格，同时保持当前阅读位置不变。
+- 修改 `geometry` 或 `marks` 会重新排布批注与当前选区。
+
+传入与当前完全相同的值不会触发任何多余操作；`render`、`labels`、`geometry` 和 `marks` 均按内容深比较，因此宿主系统每次直接传入新的字面量对象也完全安全。文档、Markdown、批注、缩放与图层还拥有各自独立的更新方法（`setDocument`、`setMarkdown`、`setAnnotations`、`setZoom`、`addLayer`）。只有 `inputSurface`、`injectStyles` 和 `nonce` 三个选项仅在创建查看器时读取一次。
+
+每个选项的完整类型、默认值以及是否支持 `setOptions`，请查阅[参考](/zh/docs/integration-viewer-reference#选项)。
 
 ## 事件
 
-`viewer.on(type, handler)`添加一个处理函数，并返回一个用来移除它的函数。宿主系统最常监听的事件：
+通过 `viewer.on(type, handler)` 订阅事件，该方法会返回一个用于取消订阅的函数。宿主系统最常监听的事件有：
 
-- `select`：完成了一次选择（松开指针、双击一个词、Shift加方向键），或清除了选区。它带有`range`（或`null`）、`text`、页面上的`rects`、`anchor`和`focus`，以及`source`：`'pointer'`、`'keyboard'`，由宿主系统自己的`setSelection`引起时为`'api'`。
-- `selectionchange`：选区的每次变化，拖动过程中也会触发。
-- `click`和`hover`：在`clickDistance`（4 CSS px）以内松开的一次按下，以及指针移到另一个块或另一些标记上。两者都带有页面、以页面px表示的点、点下面的Markdown `offset`、`blockId`、点下面各标记的id，以及用于不在文字上的点的`nearestOffset`。
-- `annotationclick`：用指针，或在标记的键盘停靠点上按Enter或空格，按下了一个标记。它带有标记的`id`和标记本身。
-- `pagechange`和`zoomchange`：供工具栏的页码计数器和缩放框使用。
-- `documentchange`：一次`setDocument`对每一页做了什么。
-- `error`：某一页的绘制或某个图层抛出了错误。这一页留白，其他页面和图层照常工作，`repaint(pageIndex)`会再试一次。
+- `select`：在一次选取动作完成（松开鼠标/指针、双击选词、Shift 加方向键）或选区被清空时触发。载荷包含 `range`（或 `null`）、`text`、页内矩形 `rects`、`anchor` 与 `focus`，以及触发来源 `source`（`'pointer'`、`'keyboard'`，或由宿主调用 `setSelection` 触发的 `'api'`）。
+- `selectionchange`：只要选区发生变化就会触发，包括指针拖动过程中的连续更新。
+- `click` 与 `hover`：当指针在 `clickDistance`（`4` CSS px）范围内按下并抬起，或指针移动跨入不同的文本块或批注集合时触发。两者都会携带目标 `page`、以页面像素表示的坐标点、点正下方的 Markdown `offset`、`blockId`、点下命中的所有批注 `id`，以及当点击落在空白处时距离最近的 `nearestOffset`。
+- `annotationclick`：用指针点击某条批注，或在键盘聚焦该批注的停靠点时按下 Enter / 空格键后触发。载荷包含批注的 `id` 与完整的标记对象。
+- `pagechange` 与 `zoomchange`：用于同步工具栏上的页码计数器与缩放比例控件。
+- `documentchange`：报告调用 `setDocument` 后每一页的具体更新情况。
+- `error`：当绘制某页或运行某个宿主图层抛出异常时触发。出问题的那一页会保持空白，其余页面与图层不受影响，随后可调用 `repaint(pageIndex)` 重试。
 
-把选区变成一条评论，宿主系统这边的全部代码：
+下面这段宿主代码展示了如何将读者在页面上的文字选区直接保存为一条持久化的评论：
 
 ```js
 import { textAnchor } from 'postext/annotate';
 
 viewer.on('select', async ({ range, source }) => {
-  if (!range || source === 'api') return; // 什么都没选中，或者是宿主系统自己的调用
+  if (!range || source === 'api') return; // 未选中任何内容，或由宿主自己调用 setSelection 触发
   const body = prompt('评论');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
-  const saved = await api.createComment({ chapter, anchor, body }); // 宿主系统自己的API
+  const saved = await api.createComment({ chapter, anchor, body }); // 调用宿主系统自己的 API
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id)); // 宿主系统自己的面板
+viewer.on('annotationclick', ({ id }) => openThread(id)); // 打开宿主自己的评论面板
 ```
 
-`viewer.setSelection(null)`会再次触发`select`，带有`range: null`和`source: 'api'`；处理函数的第一行让它直接通过。
+留意第一行的守卫判断：调用 `viewer.setSelection(null)` 会再次触发一次 `select` 事件，此时 `range` 为 `null` 且 `source` 为 `'api'`，这行判断能干净地将其过滤掉。
 
-[参考](/zh/docs/integration-viewer-reference#事件)列出了每个事件及其载荷中的每个字段，并说明哪些可以用`preventDefault()`拒绝。
+[参考](/zh/docs/integration-viewer-reference#事件)中列出了全部事件的完整载荷结构，以及哪些事件可以通过 `preventDefault()` 拦截。
 
 ## 新的排版结果
 
-修改之后，宿主系统把文字重新排一遍，把文档交过来。查看器把它和正在显示的那份逐页比较：
+每当正文编辑、配置调整或主题切换后，宿主系统重新排出一份新文档并交给 `setDocument` 时，查看器会将其与当前屏幕上的文档逐页对比：
 
 ```js
 viewer.setDocument(doc, {
-  markdown,          // 排出这份文档的文字
-  caret: 418,        // 或selection: { start, end }；不给时，偏移量不变
-  annotations,       // 不给时，标记不变
-  reveal: 'caret',   // 'keep'（默认）、'page'或'caret'
+  markdown,          // 排出这份文档的 Markdown 原文
+  caret: 418,        // 或 selection: { start, end }；省略则保留原有偏移量
+  annotations,       // 省略则保留现有批注标记
+  reveal: 'caret',   // 'keep'（默认）、'page' 或 'caret'
 });
 ```
 
-没有变化的页面保留它的框、画好的画面、标记，以及宿主系统的图层挂载在上面的东西。有变化的页面画在一个单独的canvas上再换上去，所以新画面准备好之前一直显示旧画面，没有一帧是空白的。随文档一起给出的Markdown、选区和标记在同一趟里应用，只绘制一次。
+未发生任何变化的页面会直接沿用原有的排版框、已绘 canvas、批注标记以及宿主挂载的 DOM 图层。发生变化的页面则会先在另一张离屏 canvas 上画好再原子替换上来，因此在全新画面就绪前旧画面始终稳稳停在原位，绝不会闪现哪怕一帧空白。随文档一同传入的 `markdown`、选区和 `annotations` 会在同一趟更新中合并生效，只绘制一次。
 
-滚动位置留在原处：同一页的同一点仍在同一个像素下面；视图上方增减了页面时，原来在视图顶部的文字仍在顶部。之后`reveal: 'caret'`只滚动刚好露出光标所在行的距离；`'page'`回到可见面积最大的那一页的顶部，0.3之前的查看器就是这样做的。
+滚动位置同样保持稳定：同一页上的同一点依然停留在屏幕的同一像素下方；即使视口上方增减了页面，原来位于视口顶端的文字也依然锚定在顶端。随后，若指定了 `reveal: 'caret'`，查看器只会滚动刚好能让光标所在行露出的最小距离；而 `reveal: 'page'` 则会跳到可见面积最大那一页的顶部（这正是查看器 0.3 之前的默认行为）。
 
-带`tapesKey`的worker构建，对修改没有碰到的页面返回同样的页面对象，查看器不看里面的内容就保留它们（见[在worker中排版](/zh/docs/integration-books#在worker中排版)）。每次都构建整份文档的宿主系统，靠比较内容得到同样的结果，在同一组耗时数据中27页用3.0 ms。`keep: 'same'`跳过这次比较，`keep: 'none'`把每一页都重画一遍。`documentchange`说明每一页的去向。用`createLayoutAhead`先行排版一个段落的宿主系统，把它给出的区域作为`paint`传入：这些区域所在的页面只在区域内重画，其余页面不经比较就保留。
+如果使用带 `tapesKey` 的 Web Worker 执行排版，对于未受修改波及的页面，Worker 会直接返回同一个页面对象引用，查看器甚至无需比对内容就能直接复用（见[在worker中排版](/zh/docs/integration-books#在worker中排版)）。即便宿主每次都整本重新构建，查看器也会通过结构内容比对得出同样结果——在同一套基准测试中，对比 27 页仅耗时 3.0 ms。你也可以显式传入 `keep: 'same'` 跳过内容比对，或传入 `keep: 'none'` 强制全部重绘；监听 `documentchange` 即可得知每一页是被复用还是重绘。如果宿主结合 `createLayoutAhead` 提前预排了某个编辑中的段落，只需把返回的脏区域列表作为 `paint` 传入，查看器就会只重绘这些区域所在的局部，其余页面免检保留。
 
-旧的调用方式`setDocument(doc, markdown)`照旧可用。给它查看器已经在显示的那份文档时，它会重画每一页。
+旧式的双参数写法 `setDocument(doc, markdown)` 依然兼容；向其传入查看器正在显示的同一份文档引用，则会强制重绘所有页面。
 
 ## 对页
 
@@ -163,41 +169,43 @@ viewer.setDocument(doc, {
 createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
 ```
 
-`spread: 'facing'`按书的跨页显示，相对的两页并排，书脊处不留空隙。第一页按书的装订方式单独排在它那一侧：在右侧装订的书里（阿拉伯文、日文竖排），奇数页（recto）是左页。从书中间开始的文档（`pageIndexOffset`）按书本身的方式给页面配对，没有配对的最后一页单独排。`'fit-width'`和`'fit-page'`按一个跨页来适应，Page Up和Page Down按跨页翻，每一页的元素都带有`data-side`（`left`或`right`）。设了`trim`时，裁切后的页面在书脊处相接；不设时，是整张纸面相接。选区、光标、`goToPage`、各个reveal调用和坐标都按页工作，和纵列中一样。`viewer.setOptions({ spread })`在正在运行的查看器上切换它，眼前的位置保持不变。
+设置 `spread: 'facing'` 后，查看器会按实体书的跨页对开方式排布页面，左右两页在书脊处无缝相接。第一页按图书的装订方向独立成单页：在右侧装订的书里（如阿拉伯文或日文竖排图书），奇数页（recto）会放在左侧。从全书中间某处开始的独立章节（设置了 `pageIndexOffset`）也会依照整本书的奇偶规律配对，末尾若余下单页则单独摆放在一侧。
+
+在对页模式下，`'fit-width'` 和 `'fit-page'` 会按整个双页跨页来适配窗口，Page Up 与 Page Down 按整组跨页翻动，每个页面元素上都会带有 `data-side` 属性（`left` 或 `right`）。开启 `trim` 时，两页裁切后的版面边缘在书脊处对接；未开启时则是整张纸面边缘相接。选区、光标、`goToPage`、各类 `reveal` 定位与坐标换算依旧按单页精确工作，与单列模式毫无二致。运行中随时调用 `viewer.setOptions({ spread })` 即可切换单页/对页视图，同时保持当前阅读位置不变。
 
 ## 选区由宿主系统掌管
 
-指针和按键要求的东西，宿主系统可以拒绝，也可以自己接管。选区的每次变化都先是一个`selectionrequest`，带有所要求的`anchor`、`focus`和`range`；`preventDefault()`拒绝它。设了`controlledSelection: true`，查看器自己从不改变选区，由宿主系统答复每个请求：
+当宿主应用希望拦截、过滤或完全接管指针与键盘产生的选区时，可以主动介入这一流程。查看器每次准备变更选区之前，都会先派发一个 `selectionrequest` 事件，携带请求的目标 `anchor`、`focus` 和 `range`；在监听器中调用 `preventDefault()` 即可否决本次变更。若将 `controlledSelection` 设为 `true`，查看器自身将绝不擅自改动选区，而是把每一次选区请求都交给宿主监听函数裁决：
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // 宿主系统自己的规则：什么也不选
+  if (isLocked(e.focus)) return;      // 宿主系统自己的规则：锁定区域内禁止选中
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
-`pointerdown`和`dblclick`在查看器处理一次按下之前到来。对`pointerdown`调用`preventDefault()`，这次按下就只归宿主系统处理：查看器不开始选取，也不放置光标。对`dblclick`调用它，选区保持原样，不选取那个词。`setSelection(range, { silent: true })`放回宿主系统自己的选区，不发出事件。
+更底层的 `pointerdown` 和 `dblclick` 事件会在查看器响应指针手势之前触发。对 `pointerdown` 调用 `preventDefault()` 会把这次按下手势完全让渡给宿主处理：查看器既不会启动拖拽选区，也不会移动光标；对 `dblclick` 调用它，则会阻止查看器自动选中鼠标下的词组。当你需要在代码里恢复选区、却又不希望触发 `select` 监听器时，调用 `setSelection(range, { silent: true })` 即可静默生效。
 
 ## 宿主系统的图层
 
-图层在页面上方画出属于宿主系统的东西：评论图钉、协作者的光标、翻译记忆匹配项的方框。
+宿主图层允许你在书页之上直接绘制或挂载属于自己应用的视觉元素与交互界面——比如评论图钉、协作者实时光标，或者翻译记忆匹配的高亮框：
 
 ```jsx
 import { createRoot } from 'react-dom/client';
 
 viewer.addLayer({
   id: 'pins',
-  // 画在canvas上，单位为页面px，位于标记之上
+  // 绘制在页面上方的 canvas 上，单位为页面 px，层级高于批注标记
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) { // 宿主系统自己的数据
+    for (const c of commentsOn(pageIndex)) { // 读取宿主系统自己的数据
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
       ctx.fill();
     }
   },
-  // 页面上方的DOM；其中的CSS px就是页面px
+  // 叠在页面上方的 DOM 挂载点；其中的 CSS px 即页面 px
   mount(el, { pageIndex }) {
     const root = createRoot(el);
     root.render(<Avatars page={pageIndex} />);
@@ -206,20 +214,22 @@ viewer.addLayer({
 });
 ```
 
-`mount`在页面进入绘制窗口时运行，它返回的函数在页面离开时运行，所以再长的书，宿主系统的DOM也只有几页。宿主系统的数据变化后，`refreshLayers()`重新绘制并挂载图层。`addLayer`返回一个移除这个图层的函数；以另一个图层的`id`添加的图层会替换它。
+`mount` 会在页面进入绘制窗口时执行，而它返回的清理函数会在页面离开窗口时调用。因此即使整本书长达数百页，宿主在 DOM 中实际挂载的页面节点也始终只有寥寥数页。当宿主的业务数据更新后，调用 `refreshLayers()` 即可重绘并刷新图层。`addLayer` 会返回一个用于移除该图层的函数；若以已有的 `id` 再次添加图层，新图层会自动替换旧图层。
 
-带有`update(element, info)`函数的图层，每页只挂载一次：在查看器本来要重新挂载它的时候（页面有变化、有了新标记、`refreshLayers()`、缩放），它改为用同一个元素调用`update`，图层在那里建好的东西保留状态和键盘焦点。`space: 'screen'`给出一个CSS px就是屏幕px的挂载点，用于固定大小的标记；用`info.zoom`和`info.inset`在其中摆放东西。按在图层挂载的东西上，这次按下归图层自己，查看器不会由此开始选取，除非图层设了`passPointer: true`。
+如果图层同时提供了 `update(element, info)` 回调，查看器在每页进入窗口时只会执行一次 `mount`：之后每当页面内容变化、批注更新、调用 `refreshLayers()` 或缩放比例改变，查看器都会转而把同一个 DOM 元素传给 `update`，从而完整保留组件内部状态和键盘焦点。若希望浮标、徽章等控件保持屏幕上的固定视觉尺寸、不随页面放大缩小，可设置 `space: 'screen'`——此时挂载点的 CSS px 就是屏幕像素，你可以借助 `info.zoom` 和 `info.inset` 计算摆放位置。落在已挂载图层内的指针按下默认归该图层自己处理，查看器不会由此触发文本选区，除非图层显式配置了 `passPointer: true`。
 
 ## 键盘与读屏软件
 
-- 查看器是一个可获得焦点的区域，名称取自`labels.viewer`；每一页的名称形如“Page 3 of 41”。
-- Page Up和Page Down向前、向后翻一页（对页显示时翻一个跨页），Home和End跳到第一页和最后一页；Ctrl或⌘加+和−按1.25倍放大、按0.8倍缩小（`zoomKeys`）。
-- 设了`caret`或`editable`，按键像在文本框里那样移动光标；见[在页面上编辑](/zh/docs/integration-editing#光标和它的按键)。
-- Escape把选区收拢到它的终点；Shift + ←和→把选区的终点移动一个字符。
-- 每个标记都是覆盖在它所指文字上的按钮，有“Replacement: young bees”这样的名称，并在Tab键顺序中；Enter或空格触发`annotationclick`。
-- 选区会在实时区域中朗读出来（“13 characters selected”）。
+无障碍与键盘导航能力已深度集成在查看器的 DOM 结构与交互逻辑中：
 
-`labels`可以翻译这一切：
+- 查看器暴露了一个可获得焦点的地标区域，名称取自 `labels.viewer`；每一页则依次带有形如 `“Page 3 of 41”` 的读屏标签。
+- 按 **Page Up** 和 **Page Down** 向前、向后翻动一页（对页模式下每次翻动一个跨页）；**Home** 和 **End** 分别直达首页与末页；**Ctrl**/**⌘** 加 **+** 和 **−** 按 1.25 倍放大、0.8 倍缩小（可通过 `zoomKeys` 控制）。
+- 启用 `caret` 或 `editable` 后，方向键与导航键会像在原生文本框中一样移动光标（详见[在页面上编辑](/zh/docs/integration-editing#光标和它的按键)）。
+- 按 **Escape** 会将当前选区收拢至终点位置；**Shift** + **←** / **→** 则以单个字符为单位微调选区终点。
+- 每一条批注都会渲染为一个覆盖在对应文字上的可聚焦按钮，向读屏软件播报类型与内容（例如 `“Replacement: young bees”`），并纳入 Tab 键焦点顺序；按下 **Enter** 或空格键即可触发 `annotationclick`。
+- 选区发生变化时，会在 ARIA 实时区域（live region）中礼貌播报选中情况（例如 `“13 characters selected”`）。
+
+通过 `labels` 选项即可把上述所有提示与 ARIA 标签翻译为任意语言：
 
 ```js
 createViewer(el, {
@@ -235,11 +245,11 @@ createViewer(el, {
 });
 ```
 
-把查看器放进自己的地标区域的宿主系统设`landmark: false`，有自己焦点顺序的宿主系统设`focusable: false`：按下时查看器仍会获得焦点，标记也仍是Tab键的停靠点。`zoomKeys: false`把Ctrl或⌘加+和−留给浏览器；`zoomWheel: true`用Ctrl或⌘加滚轮，或者触控板上的双指捏合，以指针为中心缩放。[生产环境](/zh/docs/integration-production#无障碍)给出了针对整个宿主页面的检查清单。
+如果宿主页面已经用自己的语义化地标区域包裹了查看器，可以传入 `landmark: false`；如果由宿主自己接管焦点顺序，可以传入 `focusable: false`——此时点击页面依然会聚焦查看器，且各条批注仍可通过 Tab 键顺序访问。设置 `zoomKeys: false` 可将 **Ctrl**/**⌘** + **+** / **−** 交还给浏览器原生缩放；设置 `zoomWheel: true` 则支持按住 **Ctrl**/**⌘** 滚动滚轮，或在触控板上双指捏合以指针位置为中心平滑缩放。宿主页面的整套无障碍核查清单见[生产环境](/zh/docs/integration-production#无障碍)。
 
 ## 外观
 
-查看器会添加一个小样式表。在容器或任意祖先元素上设置以下自定义属性：
+查看器自带一份精简的默认样式表。你可以在容器或任意祖先元素上覆盖以下 CSS 自定义属性来定制配色：
 
 <table>
   <thead>
@@ -276,9 +286,9 @@ createViewer(el, {
   </tbody>
 </table>
 
-在一个页面中第一次创建查看器时，样式表以`<style>`元素的形式进入页面。内容安全策略要求样式带nonce的页面，把它作为`nonce`传入。自己加载样式的宿主系统设`injectStyles: false`，并导入`postext-viewer/styles.css`，或者添加`viewerStyles`导出项中的同样文字。查看器加在它的元素上的类和属性（`pv-page`、`data-side`、不绘制的光标上的`pv-off`）列在[样式](/zh/docs/integration-viewer-reference#样式)中。
+同一文档中首次创建查看器时，内置样式会自动以单个 `<style>` 元素的形式注入页面。若站点启用了要求样式带 nonce 的内容安全策略（CSP），只需通过 `nonce` 选项传入即可。如果更希望由宿主自己打包样式，可以设置 `injectStyles: false`，然后直接导入 `postext-viewer/styles.css`（或手动注入导出项 `viewerStyles` 中的 CSS 字符串）。查看器设置在 DOM 元素上的类名与数据属性（例如 `pv-page`、`data-side`，以及未绘制的光标上挂载的 `pv-off`）均收录在[样式](/zh/docs/integration-viewer-reference#样式)中。
 
-`pageAttributes(page, index)`为某一页的元素加上宿主系统的类和属性，更换文档后仍保留，用于宿主系统自己设定样式的页面（锁定待审的页面、有评论的页面）。
+借助 `pageAttributes(page, index)` 回调，你还可以为特定页面动态添加自定义类名与属性（例如把已锁定待审的页面变暗，或高亮标记含有未解决评论的页面）；这些属性在更换文档后依然会妥善保留。
 
 ## React
 
@@ -287,7 +297,7 @@ import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null); // 查看器的句柄，带有所有方法
+  const viewer = useRef(null); // 命令式查看器句柄，暴露全部实例方法
   return (
     <PostextViewer
       ref={viewer}
@@ -302,15 +312,17 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-属性与选项和事件一一对应（`select`对应`onSelect`，`dblclick`对应`onDoubleClick`，依此类推）。新的`document`属性与同一次渲染中的`markdown`、`annotations`和`selection`属性一起，在一次`setDocument`中交给查看器。`setOptions`接受的其他选项变化时会应用；`zoom`和`layers`也一样。处理函数在每次渲染时都可以是新的函数。让`paintPage`和`layers`数组保持稳定：新的函数会重画页面，新的数组会重新挂载图层。只读取一次的选项（`inputSurface`、`injectStyles`、`nonce`）取第一次渲染时的值。页面编辑器的组件是`postext-viewer/editor/react`中的`<PageEditor>`（见[页面编辑器](/zh/docs/integration-page-editor#react)）。
+组件属性与查看器的选项及事件一一对应（`select` 对应 `onSelect`，`dblclick` 对应 `onDoubleClick`，依此类推）。当 `document` 属性更新时，封装组件会在单次 `setDocument` 调用中把同一次渲染里的 `markdown`、`annotations` 与 `selection` 一并同步给查看器；其他支持 `setOptions` 的属性以及 `zoom`、`layers` 也会在变动时自动同步。
+
+事件处理函数可以放心在每次渲染时内联创建；但请保持 `paintPage` 函数与 `layers` 数组的引用稳定（例如借助 `useCallback` 和 `useMemo`），因为传入新的 `paintPage` 会触发当前页面重绘，传入新的 `layers` 数组则会重新挂载全部图层。仅在初始化时读取一次的选项（`inputSurface`、`injectStyles`、`nonce`）取首次渲染时的值。若需要在 React 中实现完整的页上直接编辑功能，请使用 `postext-viewer/editor/react` 中的 `<PageEditor>` 组件（见[页面编辑器](/zh/docs/integration-page-editor#react)）。
 
 ## 其他框架
 
-查看器是纯DOM，所以任何框架都用同样的方式挂载它：在容器进入页面之后运行的那个钩子里创建它，把框架状态中的新文档和标记交给它，并在卸载时运行的那个钩子里调用`destroy()`。[快速上手](/zh/docs/integration-quick-start#其他框架)给出了Vue、Svelte和Angular中的写法。
+由于 `postext-viewer` 完全基于标准 DOM API 构建，接入任何其他前端框架都遵循同一套模式：在容器挂载进 DOM 之后的生命周期钩子里实例化查看器，在响应式状态更新时把新的文档和批注传给它，并在组件卸载时的清理钩子里调用 `viewer.destroy()`。[快速上手](/zh/docs/integration-quick-start#其他框架)中提供了完整的 Vue、Svelte 与 Angular 示例。
 
 ## 不用查看器
 
-有自己的页面显示方式的宿主系统（已经在画的canvas、页面图像、3D书本）不需要查看器：[页面上的文字](/zh/docs/integration-geometry)和[批注标记](/zh/docs/integration-marks)以调用的形式提供同样的几何信息和标记，[阅读应用和其他查看器](/zh/docs/integration-readers#在自己的查看器中)演示了在应用自己的查看器中显示它们。
+如果宿主应用已经拥有自己的页面呈现管线——例如自研的 canvas 绘制流程、预渲染好的页面图片，或是 3D 翻书效果——你完全可以不引入 `postext-viewer`。[页面上的文字](/zh/docs/integration-geometry)与[批注标记](/zh/docs/integration-marks)以独立函数形式提供了完全相同的几何位置与批注布局原语，[阅读应用和其他查看器](/zh/docs/integration-readers#在自己的查看器中)则演示了如何将它们接入应用自建的页面视图中。
 
 ## 排版食谱中的示例
 
@@ -318,25 +330,25 @@ function Proofs({ doc, markdown, marks, onComment }) {
   <thead>
     <tr>
       <th>食谱</th>
-      <th>演示</th>
+      <th>演示内容</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><a href="/zh/cookbook/book-in-a-page-viewer">页面查看器中的一本书：页面、缩放、导航</a></td>
-      <td>宿主系统的工具栏，带缩放和页码计数器，由<code>zoomchange</code>和<code>pagechange</code>驱动，标签有两种语言</td>
+      <td>由 <code>zoomchange</code> 与 <code>pagechange</code> 驱动的宿主工具栏（含缩放与页码计数器），支持双语界面标签</td>
     </tr>
     <tr>
       <td><a href="/zh/cookbook/selection-as-markdown-range">在页面上选中文字，读出Markdown范围和文字</a></td>
-      <td><code>select</code>给出什么，与Markdown文件对照显示</td>
+      <td>查看 <code>select</code> 事件返回的数据，并与左侧 Markdown 原文实时对照</td>
     </tr>
     <tr>
       <td><a href="/zh/cookbook/margin-notes-with-popovers">页边附注，以及按页面坐标放置的弹出框</a></td>
-      <td>附注标记，以及用<code>rangeRects</code>和<code>pageToClient</code>放置的卡片</td>
+      <td>页边附注标记，以及结合 <code>rangeRects</code> 与 <code>pageToClient</code> 定位的浮动卡片</td>
     </tr>
     <tr>
       <td><a href="/zh/cookbook/two-carets-on-one-page">同一页上的两个光标</a></td>
-      <td>由宿主系统的图层画出的另一位写作者的光标</td>
+      <td>利用自定义宿主图层绘制另一位协作者的实时光标</td>
     </tr>
   </tbody>
 </table>

@@ -3,160 +3,162 @@
 export const metadata = {
   title: 'Separación silábica y justificación',
   sidebarTitle: 'Separación silábica y justificación',
-  description: 'Cómo corta Postext las líneas, cómo justifica el texto y cómo controla el espacio entre palabras con el algoritmo de Knuth-Plass.',
+  description: 'Cómo corta Postext las líneas, cómo justifica los párrafos y cómo controla el espacio entre palabras mediante el algoritmo de Knuth-Plass.',
   lang: 'es',
   lastUpdated: '2026-10-19',
   readingTime: '45 min',
   order: 25,
-  plainSummary: "Esta página explica cómo reparte Postext las palabras a lo largo de cada línea. Cuando los dos bordes de un párrafo van rectos, los espacios entre palabras pueden abrirse demasiado y quedar feos. Postext mira el párrafo entero antes de decidir dónde acaba cada línea, y así los espacios quedan parejos. También sabe partir las palabras largas con un guion en el sitio correcto. Puedes fijar cuánto pueden abrirse los espacios y marcar las líneas que aún quedan flojas. La página enseña además cómo consigue Postext que las columnas acaben a la misma altura.",
+  plainSummary: "Esta página explica cómo reparte Postext las palabras en cada línea para que los párrafos se lean con comodidad. Cuando un texto va justificado a ambos márgenes, los espacios entre palabras pueden abrirse demasiado y dejar huecos feos si se corta línea a línea. Postext evalúa el párrafo entero antes de decidir cada salto, y sabe dividir las palabras largas con guion siguiendo las reglas de cada idioma. También te permite acotar cuánto pueden abrirse los espacios y localizar al instante las líneas que aún quedan flojas. Al final verás cómo iguala además la altura de las columnas para que cada página termine limpia.",
 };
 
 # Separación silábica y justificación
 
-**La diferencia entre una composición de aficionado y una profesional está en los espacios entre palabras.**
+**Lo que distingue una composición de aficionado de una edición profesional está en los espacios entre palabras.**
 
-Abre cualquier novela de bolsillo. El texto está justificado: los dos bordes de todos los párrafos están perfectamente alineados. Pero fíjate bien. Los espacios entre palabras son casi uniformes, línea tras línea. No hay ríos de blanco que bajen por la página. No hay líneas con dos palabras perdidas a ambos lados de un océano de blanco. Conseguirlo es mucho más difícil de lo que parece, y es el problema que más esfuerzo de ingeniería tipográfica ha consumido.
+Abre cualquier novela de bolsillo bien impresa. El texto está justificado: ambos márgenes de cada párrafo forman dos líneas verticales limpias. Ahora acércate un poco más. Los espacios entre palabras mantienen un ritmo casi uniforme de arriba abajo. No aparecen ríos de blanco serpenteando por la página ni renglones con dos palabras aisladas en medio de un desierto vacío. Conseguir esa regularidad es mucho más difícil de lo que parece y representa uno de los retos clásicos de la ingeniería tipográfica.
 
-Postext lo resuelve con el mismo algoritmo que usa TeX desde 1981: **el corte óptimo de líneas de Knuth-Plass**. Con patrones de separación silábica de la calidad de TeX, límites configurables para el espacio entre palabras y un sistema visual de depuración para localizar las líneas problemáticas, el motor produce texto justificado con calidad de edición profesional.
+Postext resuelve este problema con el mismo algoritmo que hace brillar a TeX desde 1981: **el corte óptimo de líneas de Knuth-Plass**. Combinado con patrones de separación silábica de calidad TeX, límites configurables para el espacio entre palabras y herramientas visuales para detectar líneas flojas, permite componer texto justificado con calidad de imprenta directamente en la web.
 
 <YouTubeVideo film="justification" />
 
 ## El problema
 
-Cuando el texto se compone con `textAlign: 'justify'`, todas las líneas salvo la última deben estirarse o comprimirse para llenar exactamente el ancho de la columna. El motor reparte entre los espacios de cada línea la diferencia entre el ancho natural de su contenido y el ancho de la columna. (La última línea se deja en bandera, con su ancho natural, salvo una excepción que se explica en [La última línea](#la-última-línea)).
+Cuando compones un párrafo con `textAlign: 'justify'`, todas las líneas excepto la última deben estirarse o comprimirse para coincidir al píxel con el ancho de la columna. El motor reparte entre los espacios de cada línea la diferencia entre su ancho natural y la medida de la columna. (La última línea se deja en bandera con su ancho natural, salvo una excepción que veremos en [La última línea](#la-última-línea)).
 
-Si una línea tiene muchas palabras, cada espacio absorbe un ajuste mínimo, invisible para el lector. Pero si tiene pocas (porque una palabra larga ha obligado a cortar antes de tiempo), cada espacio tiene que estirarse muchísimo. El resultado es una **línea floja**: una línea con un espacio entre palabras tan grande que rompe el ritmo de lectura y deja huecos feos.
+Si una línea contiene bastantes palabras, cada espacio absorbe una fracción minúscula que pasa inadvertida al ojo. En cambio, cuando contiene pocas —por ejemplo, porque una palabra larga obligó a cortar antes de tiempo—, cada espacio tiene que estirarse de forma desproporcionada. El resultado es una **línea floja**: un renglón lleno de agujeros que rompe el ritmo de lectura.
 
-También existe el problema contrario. Si el motor mete demasiadas palabras en una línea, los espacios se comprimen por debajo de su ancho natural y la línea queda **apretada**, con las palabras amontonadas.
+El extremo opuesto resulta igual de molesto: si se intentan encajar demasiadas palabras en la misma medida, los espacios se comprimen por debajo de su ancho natural y la línea queda **apretada**, con las palabras casi pegadas entre sí.
 
-Un algoritmo de corte de líneas ingenuo, como el que usa CSS, decide línea a línea: llena la línea en curso con todas las palabras que caben, corta y sigue. Este método **voraz** (cada línea se corta en el primer punto que sirve) tiene un punto débil fundamental: no ve el futuro. Una decisión que parece óptima para la línea 5 puede obligar a cortar la línea 6 de una forma pésima. Cuando el algoritmo llega a la línea 6, ya es tarde: la línea 5 está decidida.
+Un algoritmo ingenuo, como el que emplea CSS, toma decisiones línea a línea: mete todas las palabras que quepan en el renglón actual, corta y pasa al siguiente. Este enfoque **voraz** adolece de un defecto estructural: no mira hacia delante. Una decisión aparentemente inocente en la línea 5 puede condenar a la línea 6 a un espaciado desastroso, y para cuando el motor llega a ella ya es demasiado tarde para corregir la línea anterior.
 
 
 ## Knuth-Plass: ver el párrafo completo
 
-El algoritmo de Knuth-Plass, publicado por Donald Knuth y Michael Plass en 1981, adopta un enfoque radicalmente distinto. En lugar de cortar una línea cada vez, considera **todas las formas posibles de cortar el párrafo entero** y elige la combinación que minimiza la «fealdad» total de todas las líneas. Es el algoritmo en el que se basa TeX, y la razón por la que los documentos compuestos con TeX son la referencia del texto justificado desde hace más de cuatro décadas.
+El algoritmo que Donald Knuth y Michael Plass publicaron en 1981 cambia por completo las reglas del juego. En lugar de cortar una línea tras otra sin mirar adelante, examina **todas las combinaciones viables de cortes para el párrafo entero** y elige la que minimiza la «fealdad» global. Es el motor sobre el que descansa TeX y la razón por la que su texto justificado sigue siendo la referencia más de cuatro décadas después.
 
 ### Cajas, pegamento y penalizaciones
 
-Knuth-Plass no piensa en palabras y espacios: modela el texto como una secuencia de tres elementos básicos:
+Para trabajar de forma general, Knuth-Plass abstrae el texto en una secuencia de tres primitivas muy sencillas:
 
 <table>
   <thead>
     <tr>
       <th>Primitiva</th>
-      <th>Representa</th>
-      <th>Comportamiento</th>
+      <th>Qué representa</th>
+      <th>Cómo se comporta</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong>Caja (Box)</strong></td>
-      <td>Una palabra o fragmento de texto</td>
-      <td>Tiene un ancho fijo. No se puede estirar, comprimir ni partir.</td>
+      <td>Una palabra o un fragmento de palabra</td>
+      <td>Tiene ancho fijo: no se estira, no se comprime y no se parte.</td>
     </tr>
     <tr>
-      <td><strong>Pegamento (glue)</strong></td>
-      <td>Espacio entre palabras</td>
-      <td>Tiene un ancho <em>natural</em>, una capacidad de <em>estiramiento</em> y una capacidad de <em>compresión</em>. El motor puede ajustar el pegamento dentro de esos límites para llenar la línea.</td>
+      <td><strong>Pegamento (Glue)</strong></td>
+      <td>Un espacio entre palabras</td>
+      <td>Tiene un ancho <em>natural</em>, un margen de <em>estiramiento</em> y un margen de <em>compresión</em>. El motor puede ajustarlo dentro de esos límites para llenar la medida.</td>
     </tr>
     <tr>
       <td><strong>Penalización (Penalty)</strong></td>
       <td>Un posible punto de corte</td>
-      <td>Tiene un coste: una penalización baja es un corte barato, y una alta, un corte caro. Una penalización <em>marcada</em> (flagged) indica un punto de separación silábica (si se usa, añade un guion visible).</td>
+      <td>Lleva un coste numérico: cuanto más bajo, más barato resulta cortar ahí. Una penalización <em>marcada</em> (<em>flagged</em>) señala un corte silábico que añade un guion visible si se elige.</td>
     </tr>
   </tbody>
 </table>
 
-Un párrafo se convierte en una secuencia como:
+Así, un párrafo normal se traduce en una lista como esta:
 
 ```
-[caja "El"] [cola] [caja "rápido"] [cola] [caja "zorro"] [cola] [caja "marrón"]
-[penalización -∞]  ← corte forzado al final del párrafo
+[caja "El"] [pegamento] [caja "rápido"] [pegamento] [caja "zorro"] [pegamento] [caja "marrón"]
+[penalización -∞]  ← corte obligatorio al final del párrafo
 ```
 
-Cuando la separación silábica está activada, las palabras largas se dividen en fragmentos separados por penalizaciones:
+Con la separación silábica activa, las palabras largas se descomponen en cajas más pequeñas enlazadas por penalizaciones:
 
 ```
 [caja "ti"] [penalización 50, marcada] [caja "po"] [penalización 50, marcada] [caja "grafía"]
 ```
 
-Cada penalización marcada tiene un coste de 50: no es gratis, pero sale más barato que una línea floja.
+Cada penalización marcada cuesta 50: no sale gratis, pero cuesta mucho menos que deformar una línea entera.
 
 <Illustration name="BoxGluePenalty" data='{"title": "Cajas, pegamento y penalizaciones", "desc": "Leyenda de las tres primitivas: la caja es un fragmento de palabra; el pegamento, el espacio entre palabras, y la penalización, un posible punto de corte. El párrafo de ejemplo muestra cómo un punto de separación silábica se convierte en una penalización marcada.", "caption": "Cada párrafo se convierte en una secuencia de cajas, pegamentos y penalizaciones.", "box": "Caja", "glue": "Pegamento", "penalty": "Penalización", "boxDesc": "palabra fija", "glueDesc": "espacio elástico", "penaltyDesc": "posible corte", "exampleLabel": "Ejemplo: “El arte de la tipografía es antiguo.”"}' />
 
 ### Cómo encuentra el óptimo
 
-El algoritmo usa programación dinámica. Mantiene un conjunto de **nodos activos** (posibles puntos de corte en los que podría empezar una línea nueva) y evalúa todos los cortes viables desde cada nodo activo. Para cada corte candidato, calcula:
+El algoritmo se apoya en programación dinámica. A medida que recorre el párrafo, mantiene un conjunto de **nodos activos** (cortes previos desde los que todavía podría arrancar una línea nueva) y evalúa todos los cortes viables desde cada uno. Para cada línea candidata calcula cuatro magnitudes:
 
-1. **Proporción de ajuste (r)**: cuánto tiene que estirarse o comprimirse el pegamento de la línea. `r = 0` significa que la línea encaja perfectamente; `r > 0`, que se estira (floja), y `r < 0`, que se comprime (apretada).
+1. **Proporción de ajuste (`r`):** indica cuánto tiene que estirarse o comprimirse el pegamento de esa línea. Si `r = 0`, encaja al ancho natural; si `r > 0`, los espacios se estiran (línea floja); si `r < 0`, se comprimen (línea apretada).
 
-2. **Fealdad (*badness*)**: una medida de lo desigual que es el espaciado, que se calcula como `100 × |r|³`. Al crecer con el cubo, una línea un poco floja es tolerable, pero una muy floja se penaliza mucho. Una línea con `r = 2` tiene una fealdad de 800; una con `r = 0.5`, de 12.
+2. **Fealdad (*badness*):** cuantifica la irregularidad del espaciado mediante la fórmula `100 × |r|³`. Al crecer al cubo, un pequeño ajuste apenas penaliza, pero un estiramiento exagerado se dispara: una línea con `r = 0,5` solo suma 12 de fealdad, mientras que una con `r = 2` alcanza 800.
 
-3. **Clase de ajuste (*fitness class*)**: cada línea se clasifica como apretada (`r < -0.5`), normal (`-0.5 ≤ r < 0.5`), floja (`0.5 ≤ r < 1.0`) o muy floja (`r ≥ 1.0`). Si una línea apretada está junto a una muy floja, el contraste resulta chocante, así que se penalizan las líneas contiguas cuyas clases distan más de un paso.
+3. **Clase de ajuste (*fitness class*):** agrupa las líneas en cuatro bandas —apretada (`r < -0.5`), normal (`-0.5 ≤ r < 0.5`), floja (`0.5 ≤ r < 1.0`) y muy floja (`r ≥ 1.0`)—. Cuando una línea apretada queda justo junto a otra muy floja, el contraste salta a la vista, así que las líneas vecinas separadas por más de una clase reciben una penalización extra.
 
-4. **Deméritos (*demerits*)**: el coste total de cortar en ese punto. Como en TeX, la fealdad y la penalización del punto de corte se combinan en una fórmula cuadrática: `deméritos = (1 + fealdad + penalización)²` cuando la penalización no es negativa; una penalización negativa (un corte *deseable*) resta, en cambio, su cuadrado: `(1 + fealdad)² − penalización²`. Después se suman dos deméritos fijos:
-   - **Demérito por guiones consecutivos** (3000 por defecto): penaliza dos líneas seguidas terminadas en guion, porque los guiones apilados distraen la vista.
-   - **Demérito por clase de ajuste** (100 por defecto): se suma cuando la clase de ajuste de la línea dista más de un paso de la de la línea anterior.
+4. **Deméritos (*demerits*):** resumen el coste total de elegir ese corte. Igual que en TeX, fealdad y penalización se combinan en una expresión cuadrática: `deméritos = (1 + fealdad + penalización)²` cuando la penalización no es negativa, o `(1 + fealdad)² − penalización²` si la penalización es negativa (un corte deseable). A eso se suman dos costes fijos:
+   - **Demérito por guiones consecutivos** (3000 por defecto): disuade de terminar dos líneas seguidas con guion, un patrón que distrae al ojo.
+   - **Demérito por salto de clase de ajuste** (100 por defecto): se añade cuando la clase de ajuste salta más de un escalón respecto a la línea anterior.
 
-   La penalización por línea corta que se describe más abajo también entra en esta fórmula, como fealdad adicional; las penalizaciones de huérfanas y viudas actúan en una etapa posterior, cuando un párrafo se reparte entre columnas.
+   La penalización por línea corta que veremos enseguida también entra en esta misma fórmula en forma de fealdad adicional; las de huérfanas y viudas actúan más tarde, cuando un párrafo se reparte entre dos columnas.
 
-El algoritmo elige la secuencia de cortes con menos deméritos en total en todo el párrafo: esa es toda su ventaja sobre el método voraz.
+Al final, el algoritmo escoge la combinación de cortes cuya suma total de deméritos sea mínima en todo el párrafo: ahí reside toda su superioridad frente al corte voraz.
 
 <Illustration name="BadnessCurve" data='{"title": "La fealdad según la proporción de ajuste", "desc": "La fealdad es 100 por el valor absoluto de r al cubo. Estirar o comprimir un poco sale barato, pero los extremos salen carísimos, y por eso el algoritmo los evita.", "caption": "La fealdad crece con el cubo de r: un poco de irregularidad se tolera; mucha se castiga con dureza.", "xAxis": "r", "yAxis": "fealdad", "zero": "0", "tight": "apretada (r < 0)", "loose": "floja (r > 0)", "formula": "badness(r) = 100 · |r|³"}' />
 
 <Illustration name="FitnessClasses" data='{"title": "Clases de ajuste", "desc": "Cada línea se clasifica como apretada, normal, floja o muy floja según su proporción de ajuste. Se penalizan las líneas contiguas cuyas clases se separan más de un paso.", "caption": "Dos líneas contiguas a más de una clase de distancia suman el demérito por clase de ajuste.", "classes": [{"name": "Apretada", "range": "r < -0.5", "example": "comprimida"}, {"name": "Normal", "range": "-0.5 ≤ r < 0.5", "example": "en su punto"}, {"name": "Floja", "range": "0.5 ≤ r < 1.0", "example": "algo aireada"}, {"name": "Muy floja", "range": "r ≥ 1.0", "example": "muy aireada"}], "adjacentNote": "El demérito por clase de ajuste se aplica si dos líneas vecinas distan más de una clase."}' />
 
-El algoritmo recorre hacia atrás los nodos activos para encontrar el camino con menos deméritos en total: el conjunto de puntos de corte óptimo para todo el párrafo.
+Recorriendo los nodos activos hacia atrás desde el final del párrafo, el motor reconstruye el camino de mínimo coste: la partición óptima de líneas.
 
 #### Penalizaciones de huérfanas, viudas y líneas cortas
 
-Postext amplía el modelo de costes habitual con tres penalizaciones editoriales, que apartan al motor de las maquetaciones con finales de párrafo y de columna poco afortunados:
+Postext amplía el modelo clásico con tres penalizaciones editoriales pensadas para evitar finales torpes de párrafo y de columna:
 
-- La **penalización por huérfana** se aplica cuando una partición candidata dejaría menos de `orphanMinLines` líneas al principio de la columna siguiente. El valor por defecto de `orphanPenalty` es `1000`.
-- La **penalización por viuda** se aplica cuando la partición dejaría menos de `widowMinLines` líneas al pie de la columna en curso. El valor por defecto de `widowPenalty` es `1000`.
-- La **penalización por línea corta** (el *runt* de la tipografía inglesa) se aplica cuando la última línea del párrafo mediría menos de unos `runtMinCharacters × normalSpaceWidth` píxeles, una cuenta en espacios entre palabras, no en letras: el valor por defecto, 20, equivale a una última línea de unas 8 a 12 letras. El valor por defecto de `runtPenalty` es `1000`, el mismo para todas las líneas cortas; con `gradedRuntPenalty`, se gradúa según lo que le falta a la línea, `runtPenalty × (1 − ancho / umbral)`, de modo que un final de dos palabras cuesta menos que uno de una y gana cuando una línea de arriba puede ceder una palabra. A diferencia de las de huérfanas y viudas (que se suman linealmente al demérito de la partición), la penalización por línea corta se introduce como fealdad equivalente dentro de la fórmula cuadrática de Knuth–Plass, de modo que compite en la misma escala que la fealdad de las líneas (que se satura en 10000), en lugar de quedar eclipsada por ella.
+- **Penalización por huérfana:** se aplica cuando una partición entre columnas dejaría menos de `orphanMinLines` líneas en lo alto de la columna siguiente (`orphanPenalty` vale `1000` por defecto).
+- **Penalización por viuda:** se aplica cuando quedarían menos de `widowMinLines` líneas al pie de la columna actual (`widowPenalty` vale `1000` por defecto).
+- **Penalización por línea corta (*runt*):** se activa si la última línea del párrafo mediría menos de `runtMinCharacters × normalSpaceWidth` píxeles. Fíjate en que el umbral se mide en anchos de espacio, no en caracteres exactos: el valor por defecto, `20`, corresponde aproximadamente a una última línea de entre 8 y 12 letras. Por defecto, `runtPenalty` aplica un coste plano de `1000`; si activas `gradedRuntPenalty`, el coste escala según cuánto le falte a la línea (`runtPenalty × (1 − ancho / umbral)`), de modo que un final de dos palabras cuesta menos que una sola sílaba y resulta preferible si la línea anterior puede ceder una palabra. A diferencia de huérfanas y viudas (que se suman linealmente al puntuar particiones de columna), la penalización por línea corta entra como fealdad equivalente dentro de la fórmula cuadrática de Knuth-Plass para competir de tú a tú con la fealdad de las líneas (saturada en 10000).
 
-Cuando la penalización pierde de todos modos, porque ningún corte alternativo es viable, el motor recurre a lo que haría un cajista a mano: compone el párrafo con una línea menos (`tightenRunts`). Los espacios de todas las líneas se estrechan, nunca por debajo de `minWordSpacing`, y si con eso no basta para subir las palabras sueltas, se reduce además un poco el espaciado entre letras, en el paso más pequeño que funcione y nunca más de `maxRuntTracking` milésimas de em. La composición más corta también tiene que respetar `maxWordSpacing`. Meter las palabras en una línea menos estrecha casi todas las líneas, pero puede desplazar un corte de modo que otra línea tenga que estirarse mucho. Si una composición estira una línea más allá de `maxWordSpacing` (o, si el párrafo ya tiene una línea más abierta, más que esa línea), no sirve como arreglo, y la línea corta se queda. Solo cuentan las líneas que siguen justificadas: una línea que el párrafo compone en bandera porque pasaría de 3 veces el espacio normal (véase [Líneas que el algoritmo no puede llenar](#líneas-que-el-algoritmo-no-puede-llenar)) no sube el listón, y la composición más corta no puede dejar en bandera más líneas de las que tenía el párrafo. Tampoco cambia una línea en bandera por líneas justificadas que pasen de ese listón: el párrafo conserva su línea en bandera y su línea corta. El equilibrado de columnas sigue la misma regla en el sentido contrario: si un párrafo que iba a alargar una línea para llenar una columna corta acabaría en una línea corta, se deja como estaba; llenar una columna no justifica dejar sola una sílaba.
+¿Y si ningún conjunto de cortes evita la línea corta? Entonces el motor hace exactamente lo que haría un cajista experimentado: intenta componer el párrafo en una línea menos (`tightenRunts`). Primero estrecha los espacios entre palabras —sin bajar nunca de `minWordSpacing`— y, si aún faltan unos píxeles para recoger la palabra suelta, aplica el mínimo espaciado negativo entre letras necesario, sin rebasar jamás `maxRuntTracking` milésimas de em.
 
-Un bloque que se ha compuesto así, con una línea menos, lo indica: `VDTBlock.runtFix` contiene `{ tracking }`, el espaciado negativo entre letras que se ha usado, en milésimas de em (0 si han bastado los espacios entre palabras). Ningún renderizador lo lee; está ahí para quien ajusta el texto, porque un párrafo en el límite se ve apretado junto a sus vecinos, y con unas pocas palabras menos se habría compuesto sin tocar el espaciado entre letras.
+Eso sí, el remedio nunca puede ser peor que la enfermedad: al recoger el párrafo en una línea menos, el desplazamiento de cortes podría estirar otra línea en exceso. Si la versión más corta empuja alguna línea por encima de `maxWordSpacing` (o más allá de la línea más abierta que ya tuviera el párrafo), se descarta y se conserva la línea corta. En esta comparación solo cuentan las líneas justificadas: una línea compuesta en bandera porque excedía 3 veces el espacio normal (véase [Líneas que el algoritmo no puede llenar](#líneas-que-el-algoritmo-no-puede-llenar)) no eleva el listón, ni se permite generar más líneas en bandera de las que ya había, ni sustituir una línea en bandera por otras justificadas que superen ese umbral. El equilibrado de columnas respeta la misma regla en sentido inverso: si alargar un párrafo una línea para cerrar una columna corta creara una línea corta, el motor desiste —rellenar una columna no justifica dejar colgada una sílaba—.
 
-La penalización por línea corta se suma a los deméritos del nodo candidato dentro del algoritmo de corte de líneas, así que este puede sacrificar una línea algo más floja a cambio de una línea final más larga, pero solo dentro de `maxWordSpacing`: una línea estirada más allá de ese límite lleva una fealdad adicional mayor que cualquier penalización por línea corta o por guion, de modo que el algoritmo prefiere una última línea corta, o una última palabra partida, antes que un espacio entre palabras que supere el límite. Las penalizaciones de huérfanas y viudas entran en una optimización aparte, que se ejecuta cuando un párrafo pasa de una columna a otra: se puntúa cada partición candidata (sumando los deméritos de holgura, de huérfana y de viuda) y gana la más barata, así que el motor prefiere de forma natural las particiones que evitan las dos siempre que es posible. Para equilibrar unas reglas con otras, ajusta `orphanPenalty`, `widowPenalty` o `runtPenalty`; si pones cualquiera de ellas a `0`, desactivas esa regla, y `avoidOrphans`, `avoidWidows` y `avoidRunts` (todas `true` por defecto) apagan una regla entera. Los elementos de lista se incluyen mediante `avoidOrphansInLists`, `avoidWidowsInLists` y `avoidRuntsInLists` (todos, `true` por defecto). Esas reglas mantienen juntas las líneas de un mismo elemento; `shortListSplit` mantiene juntos los elementos de una lista corta (desactivado por defecto; véase [Texto base](/es/docs/configuration-text#texto-base)).
+Cuando `tightenRunts` entra en acción, el bloque lo deja anotado en `VDTBlock.runtFix` con `{ tracking }`, indicando las milésimas de em negativas aplicadas (`0` si bastó con ajustar los espacios entre palabras). Ningún renderizador lo necesita, pero resulta muy útil al revisar galeradas: un párrafo ajustado al límite puede verse algo más denso que sus vecinos, y a veces basta retocar un par de palabras para evitar tocar el *tracking*.
+
+En conjunto, la penalización por línea corta permite a Knuth-Plass aceptar una línea ligeramente más holgada a cambio de alargar el final, pero siempre respetando `maxWordSpacing`: superar ese límite impone una fealdad adicional mayor que cualquier penalización por línea corta o por guion, de modo que el motor prefiere una línea final breve o un guion antes que abrir huecos prohibidos. Las penalizaciones de huérfanas y viudas operan en una optimización separada al saltar de columna, sumando costes de holgura, huérfana y viuda para escoger la partición más limpia. Puedes ajustar los pesos con `orphanPenalty`, `widowPenalty` y `runtPenalty` (poner cualquiera a `0` la desactiva), o apagar cada regla entera con `avoidOrphans`, `avoidWidows` y `avoidRunts` (todas en `true` por defecto). Los elementos de lista siguen las mismas reglas mediante `avoidOrphansInLists`, `avoidWidowsInLists` y `avoidRuntsInLists` (también en `true` por defecto) para mantener unidas sus líneas; si además quieres mantener juntos los ítems de una lista breve, dispones de `shortListSplit` (desactivado por defecto; véase [Texto base](/es/docs/configuration-text#texto-base)).
 
 ### Por qué importa
 
 <Illustration name="GreedyVsKnuthPlass" data='{"title": "Primer ajuste voraz frente a Knuth-Plass óptimo", "desc": "Los dos métodos, uno junto al otro: el algoritmo voraz se queda con la primera línea que cabe y estropea las siguientes, así que los párrafos salen con un espaciado irregular. Knuth-Plass evalúa el párrafo entero de una vez y consigue líneas parejas.", "caption": "Donde una decisión voraz y local pierde, un plan óptimo para todo el párrafo gana.", "greedyTitle": "Primer ajuste voraz", "greedyLead": "Decide línea a línea, sin mirar adelante", "greedyCons": ["Un mal corte estropea la línea siguiente", "Espaciado desigual en el párrafo", "Ríos de espacio en blanco", "Sin modelo de costes entre líneas contiguas"], "greedyEquals": "= Lo que hace CSS", "kpTitle": "Knuth-Plass óptimo", "kpLead": "Evalúa cada conjunto de cortes posible", "kpPros": ["Mínimos deméritos en total", "Espaciado parejo en todo el párrafo", "Demérito por guiones consecutivos", "Clases de ajuste sin saltos"], "kpEquals": "= Lo que hace Postext"}' />
 
-La diferencia se ve en la práctica. En una composición voraz, encontrarás párrafos en los que una línea está claramente más floja que sus vecinas, y si te fijas bien, verás que ocurre porque la línea *anterior* se quedó con una palabra de más. Knuth-Plass lo evita aceptando una línea en curso algo peor a cambio de una siguiente mucho mejor, porque puede ver las consecuencias.
+La diferencia salta a la vista en cualquier página real. En un texto compuesto de forma voraz verás a menudo un renglón visiblemente más flojo que sus vecinos, y casi siempre descubrirás que la culpa la tuvo la línea *anterior* por acaparar una palabra de más. Knuth-Plass evita esa trampa aceptando una línea actual apenas menos perfecta si con ello salva a la siguiente, porque ve el párrafo de una sola vez.
 
 ### Implementación de Postext
 
-Postext implementa el algoritmo de Knuth-Plass completo en el módulo `knuthPlass/` del paquete principal: un núcleo de programación dinámica (nodos activos, deméritos, recorrido hacia atrás) y dos adaptadores que convierten el texto al modelo de cajas, pegamento y penalizaciones:
+Postext implementa el algoritmo completo dentro del módulo `knuthPlass/` del paquete principal: un núcleo de programación dinámica (nodos activos, cálculo de deméritos y reconstrucción hacia atrás) más dos adaptadores encargados de traducir el texto a cajas, pegamento y penalizaciones:
 
-- **Texto sin formato**: usa `@chenglou/pretext` para medir el texto sin DOM. Pretext da los anchos de los segmentos y de los guiones opcionales, y Postext los convierte en elementos de Knuth-Plass.
-- **Texto con formato**: trata los tramos en negrita y en cursiva midiéndolos con Canvas. Cada fragmento con estilo se convierte en una o más cajas, y los puntos de separación silábica se insertan como penalizaciones.
+- **Texto sin formato:** utiliza `@chenglou/pretext` para medir fuera del DOM. Pretext entrega los anchos de cada segmento y de los posibles cortes, y Postext construye con ellos la secuencia de Knuth-Plass.
+- **Texto con formato:** mide mediante Canvas los tramos en negrita, cursiva y demás estilos en línea. Cada fragmento estilado se convierte en una o varias cajas y los puntos de división silábica se insertan como penalizaciones.
 
-El núcleo de programación dinámica existe dos veces y las dos versiones eligen los mismos cortes: en TypeScript y, desde postext 1.33, en Rust compilado a WebAssembly, que responde por defecto y es más rápido. El de TypeScript responde hasta que el módulo está compilado y allí donde WebAssembly no está disponible, así que cuál de los dos compuso un párrafo nunca cambia la maquetación (véase [El corte de líneas (WebAssembly)](/es/docs/configuration-programmatic-usage#el-corte-de-líneas-webassembly)).
+El núcleo de programación dinámica existe por duplicado y ambas versiones producen exactamente los mismos cortes: una en TypeScript y, desde postext 1.33, otra en Rust compilada a WebAssembly que se usa por defecto por ser más rápida. La versión en TypeScript cubre el breve instante mientras se compila el módulo y cualquier entorno sin WebAssembly, garantizando que el resultado visual nunca cambie según qué implementación se ejecutó (véase [El corte de líneas (WebAssembly)](/es/docs/configuration-programmatic-usage#el-corte-de-líneas-webassembly)).
 
-Los dos adaptadores calculan el `justifiedSpaceRatio` de cada línea: el ancho con el que se pinta cada espacio de la línea, dividido entre el espacio de la redonda. Todos los espacios de una línea se pintan igual, sea cual sea su estilo. Los límites, en cambio, acotan algo un poco distinto: el cambio de cada espacio respecto a su propio ancho, contado en espacios de redonda. Un espacio en cursiva o en negrita es más estrecho o más ancho que el de la redonda, así que una línea que contiene alguno se pinta un poco por debajo de `minWordSpacing` o por encima de `maxWordSpacing`, aunque se haya cortado dentro de esos límites. Una línea así incluye además `justifiedSpaceLimitRatio`, el número que acotan los límites: 1 más la holgura de la línea dividida entre sus espacios, cada uno con su propio ancho. `lineWordSpacing(line)` devuelve ese número, o `justifiedSpaceRatio` en una línea cuyos espacios son todos de redonda, en la que los dos coinciden. Este valor alimenta el sistema de depuración de líneas flojas que se describe más abajo; la maquetación en sí (el paso a bandera, el arreglo de las líneas cortas, la palanca de los párrafos aflojados) sigue usando la proporción pintada. Las proporciones solo se calculan en las líneas que no son la última; cómo se compone la última línea se explica en [La última línea](#la-última-línea).
+Ambos adaptadores calculan el `justifiedSpaceRatio` de cada línea: el ancho con el que se pintan sus espacios dividido entre el ancho del espacio en redonda. Al pintar, todos los espacios de una misma línea tienen idéntico ancho sin importar su estilo. Sin embargo, los límites (`minWordSpacing` y `maxWordSpacing`) miden algo ligeramente diferente: cuánto cambia cada espacio respecto a su *propio* ancho natural, expresado en múltiplos del espacio de redonda. Como un espacio en cursiva o en negrita puede ser algo más estrecho o más ancho que el de redonda, una línea que mezcla estilos puede pintarse unas centésimas por debajo de `minWordSpacing` o por encima de `maxWordSpacing` aunque el algoritmo haya respetado estrictamente los límites. Para distinguir ambos casos, esa línea guarda también `justifiedSpaceLimitRatio` (1 más la holgura de la línea repartida entre sus espacios, cada uno con su ancho natural). La utilidad `lineWordSpacing(line)` devuelve `justifiedSpaceLimitRatio` si existe, o `justifiedSpaceRatio` cuando todos los espacios son de redonda (donde ambos coinciden). El resaltado de líneas flojas consulta este valor; en cambio, las decisiones internas de composición —pasar a bandera, corregir líneas cortas o aflojar párrafos— siguen mirando la proporción pintada. Ambas proporciones se calculan solo en las líneas que no son la última (véase [La última línea](#la-última-línea)).
 
-En torno al algoritmo de corte de líneas, la medición del texto está en el módulo `measure/` (la medición del texto sin formato y con formato, las métricas de los glifos con Canvas y el tratamiento de las cadenas de fuente), detrás de una caché de medición explícita. Cuando llegan o desaparecen estilos de una familia, el motor descarta lo que había medido en esa familia, tanto en sus cachés de anchos como en la caché de medición que mantenga la aplicación, de modo que las mediciones siguen siendo exactas cuando terminan de cargarse las fuentes web, sin que la aplicación tenga que vaciar nada (véase [Cargar las fuentes antes de componer](/es/docs/configuration-programmatic-usage#cargar-las-fuentes-antes-de-componer)). El análisis, la etapa que convierte el texto de origen en bloques y tramos en línea, está en el módulo `parse/`. Consulta la página [Arquitectura](/es/docs/architecture) para ver cómo se organizan los archivos de estos módulos.
+Alrededor del algoritmo de corte, toda la medición vive en el módulo `measure/` (texto plano y enriquecido, métricas de glifos con Canvas y gestión de fuentes) respaldada por una caché explícita. Cuando se cargan o cambian los estilos de una familia tipográfica, el motor invalida automáticamente sus cachés de anchos y la caché de medición de la aplicación, de modo que las medidas siempre reflejan las fuentes web reales sin necesidad de vaciados manuales (véase [Cargar las fuentes antes de componer](/es/docs/configuration-programmatic-usage#cargar-las-fuentes-antes-de-componer)). El análisis sintáctico que transforma el manuscrito en bloques y tramos en línea reside en `parse/`. En [Arquitectura](/es/docs/architecture) puedes ver cómo encajan todas estas piezas.
 
-El corte de líneas también interactúa con los tipos de contenido más recientes. Los recursos flotantes ocupan la banda superior o inferior de una columna o de una página y acortan la altura de las columnas, a la que reaccionan las penalizaciones de huérfanas, viudas y holgura. Los pies y las celdas de las tablas se miden como tramos de texto con formato partidos en líneas, con las fuentes de los pies y de las tablas. Las líneas de las fórmulas en bloque se centran y son indivisibles: nunca se justifican ni se cortan. Para más detalles, consulta [Formato de documento › Recursos](/es/docs/document-format-resources#recursos) y [Configuración › Estilo de tablas](/es/docs/configuration-resources#estilo-de-tablas) / [Estilo de pies de recurso](/es/docs/configuration-resources#estilo-de-pies-de-recurso).
+El corte de líneas coopera además con los demás bloques del documento: los recursos flotantes reducen la altura útil de las columnas (lo que a su vez activa las reglas de huérfanas, viudas y holgura), los pies de figura y las celdas de tabla se miden como tramos de texto con formato con sus propias fuentes, y las fórmulas en bloque se centran como piezas indivisibles que nunca se justifican ni se parten. Tienes más detalles en [Formato de documento › Recursos](/es/docs/document-format-resources#recursos) y en [Configuración › Estilo de tablas](/es/docs/configuration-resources#estilo-de-tablas) y [Estilo de pies de recurso](/es/docs/configuration-resources#estilo-de-pies-de-recurso).
 
-**Solución de reserva**: si Knuth-Plass no encuentra ningún conjunto de cortes válido (algo que puede ocurrir con columnas extremadamente estrechas o con palabras muy largas), el motor recurre al corte voraz de Pretext, `layoutNextLine()`. Así, la maquetación siempre se completa.
+**Red de seguridad:** si en un caso extremo Knuth-Plass no encuentra ningún camino válido (por ejemplo, una columna diminuta o una palabra más ancha que la medida), el motor recurre automáticamente al corte voraz de Pretext (`layoutNextLine()`). La composición siempre llega a buen puerto.
 
 
 ## Separación silábica
 
-La separación silábica y la justificación son inseparables. Sin separación silábica, la única forma que tiene el motor de evitar una línea floja es pasar una palabra a la línea siguiente, lo que muchas veces solo desplaza el problema. La separación silábica le da muchos más puntos de corte entre los que elegir, y mejora enormemente la calidad del texto justificado.
+Separación silábica y justificación van de la mano. Sin guiones de división, la única salida ante una línea floja es empujar una palabra entera a la línea siguiente, lo que casi siempre traslada el agujero un renglón más abajo. Dividir palabras en sílabas multiplica las opciones de corte y transforma por completo la uniformidad del párrafo justificado.
 
 <Illustration name="HyphenationExample" data='{"title": "Texto justificado con y sin separación silábica", "desc": "La columna izquierda no usa separación silábica: los anchos de línea varían mucho porque el motor solo puede mover palabras completas. La columna derecha usa separación: los anchos son casi uniformes y una palabra se parte con guion.", "caption": "La separación silábica reduce mucho la irregularidad del espaciado en el texto justificado.", "withoutTitle": "Sin separación silábica", "withTitle": "Con separación silábica", "withoutCaption": "Líneas desiguales, huecos largos, ríos visibles.", "withCaption": "Líneas parejas, un guion absorbe la variación."}' />
 
 ### Patrones de calidad TeX
 
-Postext usa **Hypher** (`hypher` v0.2.5) para la separación silábica, con **patrones de separación de TeX/Liang**. Son los mismos patrones que usa TeX desde 1983: una representación compacta de las reglas de división en sílabas, obtenida con el algoritmo de generación de patrones de Frank Liang a partir de grandes corpus de palabras.
+Postext utiliza **Hypher** (`hypher` v0.2.5) junto con los **patrones de separación silábica de TeX/Liang**. Son los mismos patrones que emplea TeX desde 1983: una representación extraordinariamente compacta de las reglas silábicas de cada lengua, obtenida con el algoritmo de Frank Liang a partir de grandes diccionarios.
 
-Los patrones codifican un conjunto de reglas numeradas que, superpuestas a una palabra, indican dónde se permite cortar (números impares) y dónde no (números pares). Los parámetros `leftmin` y `rightmin` del archivo de patrones de cada idioma garantizan un número mínimo de caracteres antes y después de cualquier punto de corte. En inglés (`en-us`), suelen ser 2 y 3, respectivamente: una palabra debe tener al menos 2 caracteres antes del guion y 3 después.
+Cada patrón asigna pesos numéricos a secuencias de letras: al superponer todos los patrones que coinciden sobre una palabra, el número más alto en cada posición indica si se permite cortar (impar) o si queda prohibido (par). Además, los parámetros `leftmin` y `rightmin` de cada idioma garantizan un mínimo de letras antes y después del guion; en inglés (`en-us`), por ejemplo, son 2 y 3, así que nunca quedan menos de dos letras antes del corte ni menos de tres después.
 
 ### Idiomas admitidos
 
@@ -193,20 +195,20 @@ Los patrones codifican un conjunto de reglas numeradas que, superpuestas a una p
   </tbody>
 </table>
 
-Cada idioma carga su propio conjunto de patrones. Las instancias de Hypher se crean cuando se necesitan y se guardan en caché: la primera llamada para un idioma paga el coste de inicialización, y las siguientes son instantáneas. Un idioma con etiqueta de región usa los patrones de su lengua (`'es-ES'` se divide con `'es'`, y `'en-GB'`, con `'en-us'`). Un idioma sin patrones recurre a `en-us`, y el motor lo avisa una vez en la consola (véase [Separación silábica](/es/docs/configuration-language#separación-silábica) en la referencia de la configuración). El chino, el japonés y el coreano son la excepción: se componen sin separación silábica y sin aviso, y sus líneas se cortan entre caracteres (véase [Chino, japonés y coreano](#chino-japonés-y-coreano), más abajo).
+Cada idioma carga su propio juego de patrones bajo demanda y guarda en caché su instancia de Hypher: solo pagas la inicialización la primera vez, y a partir de ahí las consultas son instantáneas. Las etiquetas con región heredan los patrones de su idioma base (`'es-ES'` usa `'es'` y `'en-GB'` usa `'en-us'`). Si indicas un idioma sin patrones disponibles, el motor recurre a `en-us` y emite un aviso único en consola (véase [Separación silábica](/es/docs/configuration-language#separación-silábica)). El chino, el japonés y el coreano son la excepción lógica: se componen sin división silábica ni aviso, cortando directamente entre caracteres (véase [Chino, japonés y coreano](#chino-japonés-y-coreano)).
 
-**El catalán** sigue las normas del Institut d'Estudis Catalans (*Llibre d'estil*, capítulo VI). Se aplican desde postext 1.14:
+**Reglas específicas del catalán.** Desde postext 1.14, el catalán sigue la normativa del Institut d'Estudis Catalans (*Llibre d'estil*, capítulo VI):
 
-- Cada corte deja al menos dos letras a cada lado (`ter-ra`, `cai-xa`, `plu-ja`).
-- La *ela geminada* se corta entre sus dos *l*, y el guion ocupa el lugar del punto volado: *il·lusió* queda `il-` | `lusió`. La línea se mide sin el punto, así que la justificación y Knuth–Plass ven su anchura real.
-- Dos vocales en hiato no se separan (`cièn-cia`, `ca-mions`). Una *i* o una *u* entre vocales cuenta como consonante y abre su sílaba (`fe-ia`, `ve-ient`).
-- No se corta justo después de un apóstrofo (`s'ha-via`, y nunca `s'-havia`). El inglés, el francés y el italiano tienen sus propias reglas para el apóstrofo (véase [Separación silábica](/es/docs/configuration-language#separación-silábica)).
-- Las palabras más comunes que llevan prefijo se cortan por el prefijo (`vos-altres`, `cel-obert`, `ben-estar`).
-- Para que las palabras con pronombres enclíticos solo se corten por su propio guion (`portar-` | `lo`), como prefiere el IEC, fija [`hyphenation.compounds`](/es/docs/configuration-language#separación-silábica) en `false`.
+- Todo corte conserva al menos dos letras a cada lado (`ter-ra`, `cai-xa`, `plu-ja`).
+- La *ela geminada* se divide entre las dos *l*, sustituyendo el punto volado por el guion: *il·lusió* se corta `il-` | `lusió`. La línea se mide ya sin el punto volado para que Knuth-Plass y la justificación trabajen con el ancho real.
+- No se separan vocales en hiato (`cièn-cia`, `ca-mions`), y una *i* o una *u* entre vocales funciona como consonante abriendo sílaba (`fe-ia`, `ve-ient`).
+- Nunca se corta justo detrás de un apóstrofo (`s'ha-via`, jamás `s'-havia`). Inglés, francés e italiano aplican también sus propias reglas para el apóstrofo (véase [Separación silábica](/es/docs/configuration-language#separación-silábica)).
+- Los compuestos con prefijo más habituales se dividen por el prefijo (`vos-altres`, `cel-obert`, `ben-estar`).
+- Si deseas que las formas con pronombres enclíticos se corten únicamente por su propio guion (`portar-` | `lo`), como recomienda el IEC, configura [`hyphenation.compounds`](/es/docs/configuration-language#separación-silábica) en `false`.
 
 ### Por qué Hypher (y no un algoritmo propio)
 
-El sistema de separación silábica original de Postext usaba una **heurística propia basada en las vocales**: detectaba los límites entre sílabas buscando grupos de vocales, prefijos comunes (`over-`, `under-`, `inter-`) y sufijos comunes (`-tion`, `-ment`, `-sion`). Era sencilla y rápida, pero tenía limitaciones de fondo:
+Las primeras versiones de Postext utilizaban una **heurística propia basada en vocales** que buscaba grupos vocálicos junto a prefijos (`over-`, `under-`, `inter-`) y sufijos (`-tion`, `-ment`, `-sion`). Era ligera y rápida, pero mostraba límites difíciles de salvar:
 
 <table>
   <thead>
@@ -219,84 +221,85 @@ El sistema de separación silábica original de Postext usaba una **heurística 
   <tbody>
     <tr>
       <td><strong>Precisión</strong></td>
-      <td>Buena para palabras comunes, poco fiable para las inusuales. La detección por vocales omite muchos puntos de corte válidos y crea otros inválidos.</td>
-      <td>Casi perfecta. Los patrones se generan a partir de grandes corpus y se han refinado durante más de 40 años.</td>
+      <td>Aceptable en palabras corrientes, poco fiable en términos menos comunes: dejaba escapar cortes válidos e introducía otros incorrectos.</td>
+      <td>Casi perfecta: patrones generados sobre grandes corpus y pulidos durante más de 40 años.</td>
     </tr>
     <tr>
-      <td><strong>Cobertura idiomática</strong></td>
-      <td>Había que definir manualmente conjuntos de vocales, prefijos y sufijos para cada idioma — tedioso y propenso a errores.</td>
-      <td>Existen archivos de patrones para más de 50 idiomas, mantenidos por la comunidad de TeX. Añadir un idioma es añadir una importación.</td>
+      <td><strong>Idiomas</strong></td>
+      <td>Exigía mantener a mano listas de vocales, prefijos y sufijos para cada lengua, algo tedioso y propenso a errores.</td>
+      <td>Existen patrones mantenidos por la comunidad TeX para más de 50 idiomas; sumar uno nuevo es añadir una importación.</td>
     </tr>
     <tr>
-      <td><strong>Estándar de la industria</strong></td>
-      <td>No es un estándar reconocido. No hay herramientas ni una comunidad que la respalde.</td>
-      <td>Los mismos patrones usados por TeX, LibreOffice, Firefox, Chrome y prácticamente todos los sistemas de composición profesional.</td>
+      <td><strong>Estándar</strong></td>
+      <td>Solución a medida sin ecosistema ni respaldo externo.</td>
+      <td>Los mismos patrones en los que confían TeX, LibreOffice, Firefox, Chrome y casi todo el software editorial profesional.</td>
     </tr>
     <tr>
       <td><strong>Mantenimiento</strong></td>
-      <td>Cada caso especial es un error que hay que corregir a mano.</td>
-      <td>Archivos de patrones mantenidos por la comunidad. Las correcciones llegan del proyecto original.</td>
+      <td>Cada excepción requería una corrección manual en el código.</td>
+      <td>Patrones mantenidos por la comunidad; las mejoras llegan directamente del origen.</td>
     </tr>
     <tr>
-      <td><strong>Tamaño del paquete</strong></td>
-      <td>~170 líneas, sin dependencias.</td>
-      <td>El núcleo de Hypher ocupa unos 3 KB. Cada archivo de patrones de un idioma añade de 20 a 80 KB (comprimido con gzip, de 5 a 20 KB). Los nueve idiomas incluidos (diez archivos de patrones) suman unos 300 KB (comprimidos con gzip, unos 80 KB).</td>
+      <td><strong>Tamaño</strong></td>
+      <td>Unas 170 líneas sin dependencias.</td>
+      <td>El núcleo de Hypher pesa alrededor de 3 KB. Cada idioma suma entre 20 y 80 KB (5–20 KB con gzip); los nueve idiomas incluidos (diez archivos de patrones) ocupan unos 300 KB (alrededor de 80 KB con gzip).</td>
     </tr>
     <tr>
       <td><strong>Rendimiento</strong></td>
-      <td>Muy rápida (un simple recorrido de las cadenas).</td>
-      <td>Rápida (una búsqueda en un trie por carácter). Despreciable en la práctica: la separación silábica nunca es el cuello de botella.</td>
+      <td>Muy rápida (un barrido directo de caracteres).</td>
+      <td>Rápida (una búsqueda en un <em>trie</em> por carácter). En la práctica su coste es despreciable y nunca supone un cuello de botella.</td>
     </tr>
   </tbody>
 </table>
 
-La elección es clara: un paquete más grande a cambio de una corrección muchísimo mayor y de ningún trabajo de mantenimiento. En un motor de maquetación orientado a la calidad editorial, gana la corrección. Una sola separación silábica incorrecta en un libro impreso sale más cara que unos cuantos kilobytes más de patrones.
+El intercambio no deja dudas: un poco más de peso en el paquete a cambio de una precisión muy superior y cero mantenimiento artesanal. En un motor orientado a la calidad editorial, la exactitud siempre pesa más; una sola palabra mal partida en un libro salta mucho más a la vista que unos kilobytes de patrones.
 
 ### Cómo se integra la separación silábica con Knuth-Plass
 
-Antes de que el texto entre en el algoritmo de Knuth-Plass, el motor lo procesa con Hypher, que inserta **guiones blandos** (`\u00AD` de Unicode) en todos los puntos de corte válidos. Después, estos caracteres invisibles se convierten en **penalizaciones** de Knuth-Plass con un coste de 50 y `flagged: true`.
+Antes de pasar el texto a Knuth-Plass, Postext lo procesa con Hypher para insertar **guiones blandos** (`\u00AD` en Unicode) en cada corte silábico válido. Esos marcadores invisibles se traducen luego en **penalizaciones** de Knuth-Plass con coste `50` y `flagged: true`.
 
-El algoritmo trata los cortes por separación silábica como una opción más que evaluar, junto con los límites naturales entre palabras (donde el pegamento permite un corte). Si poner un guion da menos deméritos en total que dejar la línea floja, el algoritmo pone el guion. Si no, deja la palabra entera.
+De este modo, el algoritmo evalúa los cortes silábicos en pie de igualdad con los espacios entre palabras: si partir una palabra ahorra deméritos frente a dejar una línea demasiado abierta, la parte; si no compensa, la deja entera. Al mismo tiempo, el demérito por guiones consecutivos (`3000` por defecto) impide que aparezcan dos renglones seguidos acabados en guion, tal como exige casi cualquier manual de estilo.
 
-El demérito por guiones consecutivos (3000 por defecto) hace que el algoritmo evite a toda costa poner guiones en dos líneas seguidas, una convención tipográfica que imponen prácticamente todas las guías de estilo.
+**Guiones al final de columna o página.** Que una palabra se parta justo en la última línea de una columna o de una página obliga al lector a saltar de columna o pasar hoja con la palabra a medias. Con `bodyText.hyphenateAcrossColumns: false`, si la línea que cierra una columna acaba en guion, el motor recompone el párrafo penalizando ese guion igual que una línea corta: así termina la columna con una palabra entera siempre que las líneas anteriores puedan absorber el reajuste sin salirse de `minWordSpacing` y `maxWordSpacing` (si no pueden, se conserva el guion). Esta protección cubre el primer salto de columna del párrafo y los siguientes que caigan en el pie natural de una columna llena; si un salto posterior se desplaza por otra razón —una columna acortada para evitar una viuda o una banda de cierre nivelada—, el resto del párrafo recibe un segundo corte desde esa columna sin tocar las líneas ya asentadas arriba. Si prefieres un compromiso más ligero, `hyphenateAcrossColumns: 'withinPage'` protege solo el cierre de página (al pasar hoja o mirar a la página enfrentada) y permite dividir palabras entre columnas de la misma página —en tres columnas, dos de cada tres finales quedan libres, con lo que menos líneas necesitan reajustar su espaciado—. Como el algoritmo solo rastrea rutas distintas hasta la última línea protegida, cada reintento cuesta aproximadamente lo mismo que una medición normal.
 
-Un guion en la última línea de una columna o de una página obliga al lector a pasar a la columna siguiente a mitad de una palabra. `bodyText.hyphenateAcrossColumns: false` evita esos guiones: cuando la línea que cierra una columna termina en guion, el párrafo se vuelve a cortar con ese guion penalizado como una línea corta, de modo que el algoritmo termina esa línea en una palabra entera siempre que los espacios entre palabras de las líneas de arriba puedan absorber la diferencia sin salirse de `maxWordSpacing` y `minWordSpacing`. Si no pueden, el guion se queda. Se aplica al primer cambio de columna de cada párrafo y a los siguientes que caen donde termina una columna llena. Un cambio posterior que cae en otro punto (una columna acortada para evitar una viuda, una banda de cierre cortada a la misma altura) recibe un segundo corte a partir de esa columna: las líneas ya colocadas en las columnas anteriores conservan sus cortes, y solo se vuelve a cortar el resto del párrafo. Así, el guion solo se queda donde ningún corte dentro de los límites lo evita; en la práctica, en el primer cambio de columna de un párrafo. `hyphenateAcrossColumns: 'withinPage'` solo protege las líneas que cierran una página: quien lee y pasa la página, o salta a la de enfrente, encuentra una palabra entera, pero se permite partir una palabra entre dos columnas de la misma página. Con tres columnas, eso deja sin protección dos de cada tres finales de columna, así que se vuelven a cortar menos párrafos, y menos líneas tienen que ensanchar o estrechar sus espacios para compensarlo. El algoritmo solo distingue las formas de llegar a una línea hasta la última línea que protege, así que un reintento cuesta más o menos lo mismo que la primera medición: una medición más por cada párrafo que vuelve a cortar.
+**Texto en bandera.** Por defecto, la separación silábica solo se activa cuando `bodyText.hyphenation.enabled` es `true` **y** `bodyText.textAlign` es `'justify'`, ya que el texto en bandera busca precisamente un borde derecho libre. Si aun así quieres dividir palabras en bandera, activa `bodyText.hyphenation.ragged: true`. Al no haber espacios que estirar, manda la **zona de separación**: una palabra que no cabe solo se divide si bajarla entera dejaría un hueco mayor que `hyphenation.zone` (3 em por defecto). El texto corrido en bandera también aprovecha Knuth-Plass mediante `bodyText.optimalRagged` (activo por defecto): los espacios conservan su ancho natural, cada línea paga según la distancia que le falta hasta la medida, la zona decide qué sílabas pueden usarse y dos guiones seguidos pagan el demérito habitual. Si desactivas `optimalRagged` (`false`) y compones línea a línea, nunca terminan con guion más de dos líneas seguidas. Consulta [Texto en bandera](/es/docs/configuration-language#texto-en-bandera).
 
-Por defecto, la separación silábica solo se aplica cuando `bodyText.hyphenation.enabled` es `true` **y** `bodyText.textAlign` es `'justify'`: un borde en bandera está hecho para ser desigual. El texto en bandera también puede dividirse, con `bodyText.hyphenation.ragged: true`. Una línea en bandera no tiene espacios entre palabras que igualar, así que decide una **zona de separación**: una palabra que no cabe solo se divide si, al pasarla entera a la línea siguiente, quedaría un hueco mayor que `hyphenation.zone` (3 em por defecto). Knuth-Plass también corta el texto corrido en bandera (`bodyText.optimalRagged`, activado por defecto): sus espacios entre palabras mantienen su ancho, cada línea paga según lo que le falte para llegar a la medida, y la zona decide qué sílabas puede usar; dos líneas seguidas terminadas en sílaba cuestan lo que el demérito por guiones consecutivos. Cuando el texto se compone línea a línea (`optimalRagged: false`), nunca terminan en sílaba más de dos líneas seguidas. Consulta [Texto en bandera](/es/docs/configuration-language#texto-en-bandera).
+**Guiones, rayas y barras propios del texto.** Hay además varios puntos de corte que no dependen de la separación silábica:
 
-Hay dos oportunidades de corte que no dependen de ese ajuste. Un **guion entre dos letras** (`enseñanza-aprendizaje`, `físico-química`) es un punto en el que la línea puede terminar: la palabra ya lleva el guion, así que no se añade nada. Knuth-Plass lo tiene en cuenta en todos los párrafos con `bodyText.breakAfterHyphens` (activado por defecto), con el mismo coste que una sílaba; en un párrafo justificado sin formato en línea, solo si hay dos letras a cada lado del guion, para que ninguna línea termine en la `e-` de `e-mail`. Si se desactiva, como hasta postext 1.4, un párrafo justificado sin formato en línea no corta justo después de ese guion, mientras que el mismo párrafo con una sola palabra en cursiva en cualquier sitio sí lo hace; los libros guardados antes de postext 1.5 se leen con el ajuste desactivado. La línea termina en el guion del propio texto, que la línea registra como `hardHyphen` junto a `hyphenated`, de modo que las funciones que eliminan un guion añadido (los titulillos, el cursor del Sandbox) conservan este. Una **raya o una semirraya pegadas a las palabras** (`Madrid–Barcelona`, `I.—Que trata` o, en inglés, `say—that’s`) también son un punto en el que la línea puede terminar, con los dos algoritmos de corte, gracias a `bodyText.breakAfterDashes` (activado por defecto): la línea termina en la raya, sin añadir nada ni sumar ningún coste. Lo mismo ocurre con una raya que cierra un tramo de un estilo delante de una palabra en otro (`calidad–*precio*`). En ese caso, la línea queda marcada como `hyphenated`, sin `hardHyphen`. Ninguna línea termina después de una raya que abre un inciso o un diálogo (`—dijo`, `dijo "—Hola`; unas comillas que cierran una palabra sí pueden ir delante de la raya, como en `«no»—y` o en el alemán `„nein“—und`), después de una raya situada delante de un signo de puntuación, de unas comillas o de un paréntesis (`pensaba—» y`, `dijo—«no»`), ni dentro de una serie de rayas o de un intervalo de números (`1914–1918`). Y una **palabra más ancha que toda su medida** (en una celda de tabla estrecha, un compuesto largo en una columna estrecha) nunca se deja sobresalir: el motor la divide por la última sílaba que cabe, con guion, o por el último carácter que cabe si el diccionario no ofrece ninguna sílaba en ese punto; un corte junto a un guion que ya tiene la palabra se hace detrás de ese guion y no añade otro, así que la palabra nunca muestra dos. El resto de la palabra conserva sus propios puntos de corte: un compuesto sigue cortándose por sus guiones, y una dirección web, por sus junturas, mientras que hasta postext 1.4 el resto se dividía por las sílabas del diccionario. Un párrafo sin formato en línea se corta por el último carácter que cabe, sin guion, salvo que tenga activada la separación silábica. Para Knuth-Plass no hay ningún conjunto de cortes viable alrededor de una palabra así, de modo que un párrafo justificado que la contiene se compone línea a línea. Los números son la excepción (desde postext 1.82): véase **Dentro de un número** más abajo.
+- **Guion entre letras (`breakAfterHyphens`, activo por defecto):** una palabra que ya contiene un guion (`enseñanza-aprendizaje`, `físico-química`) puede cortarse tras él sin añadir nada nuevo. Knuth-Plass le asigna el mismo coste que a un corte silábico; en párrafos justificados sin formato en línea exige además al menos dos letras a cada lado para no dejar colgada la `e-` de `e-mail`. Si se desactiva (el comportamiento anterior a postext 1.5, que conservan los libros guardados antes de esa versión), los párrafos justificados sin formato en línea no cortan tras ese guion, aunque un párrafo con una cursiva sí lo haga. La línea queda marcada con `hardHyphen` junto a `hyphenated` para que herramientas como los titulillos o el cursor del Sandbox no borren un guion que pertenece al texto.
+- **Rayas y semirrayas pegadas (`breakAfterDashes`, activo por defecto):** ambos algoritmos permiten terminar una línea tras una raya o semirraya sin espacios (`Madrid–Barcelona`, `I.—Que trata` o `say—that’s`), incluso cuando la raya cierra un tramo estilado antes de otro (`calidad–*precio*`), sin añadir caracteres ni penalización; la línea registra `hyphenated` sin `hardHyphen`. Nunca se corta tras una raya que abre un diálogo o inciso (`—dijo`, `dijo "—Hola`; sí tras comillas de cierre antes de la raya, como `«no»—y` o `„nein“—und`), ni delante de signos de puntuación, comillas o paréntesis (`pensaba—» y`, `dijo—«no»`), ni dentro de rayas repetidas o intervalos numéricos (`1914–1918`).
+- **Barras entre palabras (`breakAfterSlashes`, activo por defecto desde postext 1.53):** en texto con formato puede terminarse línea tras una barra (`entrada/salida`, `ACC/AHA/AAPA`) sin añadir nada ni penalizar, siempre que a cada lado haya al menos tres letras o cifras seguidas y no sean ambos numéricos —así nunca se rompen unidades (`km/h`, `kg/m³`, `mg/dL`), pares cortos (`y/o`), fracciones ni fechas (`1/2`, `10/03/2026`)—. En palabras más anchas que la medida se intenta cortar primero tras cualquier barra (salvo la `//` de una URL) sin emitir aviso. Un **espacio de ancho cero** (`U+200B`) actúa también como punto de corte silencioso que no aparece en el texto final. En párrafos sin formato en línea se corta tras cualquier barra donde lo marque el diccionario sin importar el ajuste; las configuraciones previas a `configVersion` 19 se cargan con `breakAfterSlashes: false` (el comportamiento de postext 1.51, limitado a URLs).
+- **Palabras más anchas que la columna:** nunca se dejan sobresalir (por ejemplo, en una celda estrecha o un término larguísimo). El motor busca la última sílaba que cabe y añade guion, o corta por el último carácter si el diccionario no ofrece alternativa; si el corte cae junto a un guion existente, corta tras él sin duplicarlo. El fragmento restante conserva su naturaleza original: un compuesto sigue cortándose por sus guiones y una URL por sus junturas (hasta postext 1.4 el resto pasaba entero por sílabas del diccionario). Un párrafo sin formato en línea y sin separación silábica se divide por el último carácter sin guion. Como Knuth-Plass no tiene ruta viable alrededor de una palabra así, un párrafo justificado que la contenga se compone línea a línea. (Los números son una excepción desde postext 1.82; véase **Dentro de un número** más abajo).
 
-Ese corte se avisa (desde postext 1.52): una palabra cortada entre dos de sus letras como aviso `wordDividedByCharacter`, una dividida por una sílaba como nota `wordDividedBySyllable`, con el texto de la línea. La línea lo registra como `wordDivided` (`'character'` o `'syllable'`). Vale también para los titulillos, las aperturas y los marcos de una página compuesta, donde la causa habitual es un marco estrecho: da más espacio al texto o reduce el cuerpo. Un corte en un espacio de no separación no divide ninguna palabra y no se avisa.
-
-**Una barra entre dos palabras** (`entrada/salida`, `ACC/AHA/AAPA`) también es un punto en el que puede terminar una línea de texto con formato, con `bodyText.breakAfterSlashes` (activado por defecto desde postext 1.53): la línea termina en la barra y la siguiente empieza con la palabra que la sigue; no se añade nada ni se penaliza. Cada lado de la barra ha de tener al menos tres letras o cifras seguidas, y no pueden ser dos cifras, de modo que una unidad (`km/h`, `kg/m³`, `mg/dL`), un par corto (`y/o`), una fracción y una fecha (`1/2`, `10/03/2026`) no se separan. Una palabra más ancha que toda su medida se divide tras una barra antes que en una sílaba o entre dos letras, tras cualquier barra salvo la `//` de una dirección web, y ese corte no se notifica. Un **espacio de ancho cero** (U+200B) escrito en el texto también es un corte: la línea puede terminar ahí, no se añade nada y el carácter no llega al texto de la línea. Un párrafo sin formato en línea corta tras cualquier barra, donde la marca el diccionario de separación silábica, sea cual sea el ajuste. Las configuraciones guardadas antes de `configVersion` 19 se leen con `breakAfterSlashes: false`, los cortes de postext 1.51, que solo terminaba una línea con formato tras una barra dentro de una dirección web.
+Desde postext 1.52, estos cortes forzados se notifican: cortar entre dos letras genera el aviso `wordDividedByCharacter` y cortar por sílaba la nota `wordDividedBySyllable`, indicando el texto de la línea (que también guarda `wordDivided: 'character' | 'syllable'`). Esto incluye titulillos, aperturas y marcos de páginas compuestas, donde suele indicar un marco demasiado estrecho que conviene ensanchar o componer en un cuerpo menor. Cortar en un espacio de no separación no parte ninguna palabra y no emite aviso.
 
 
 ### Palabras compuestas
 
-Un compuesto unido por guion (`teórico-práctico`, `físico-química`) puede cortarse en dos tipos de punto: detrás de su propio guion y por las sílabas del diccionario de cualquiera de sus partes (`teó-rico-práctico`). TeX, y el *Chicago Manual of Style*, mantienen enteras las partes y solo cortan un compuesto por su guion. `bodyText.hyphenation.compounds: false` hace lo mismo: el diccionario no toca ninguna palabra que tenga un guion entre dos letras, que así solo se corta detrás de ese guion. Un guion blando escrito entre dos letras de la palabra sigue permitiendo el corte, y un compuesto más ancho que toda la línea se sigue dividiendo donde haga falta. El valor por defecto, `true`, sigue dividiendo las partes, lo que da a una columna justificada estrecha más formas de llenar sus líneas.
+Un compuesto con guion (`teórico-práctico`, `físico-química`) ofrece dos clases de corte: detrás de su propio guion y por las sílabas del diccionario en cualquiera de sus partes (`teó-rico-práctico`). Tanto TeX como el *Chicago Manual of Style* prefieren mantener intactas las partes y dividir solo por el guion original. Eso es exactamente lo que hace `bodyText.hyphenation.compounds: false`: el diccionario ignora cualquier palabra que ya lleve un guion entre letras y solo permite cortar tras él (los guiones blandos explícitos y las palabras más anchas que toda la medida siguen dividiéndose si es imprescindible). El valor por defecto, `true`, sí permite dividir las partes para ofrecer más margen a las columnas justificadas estrechas.
 
-La ortografía portuguesa pide repetir al principio de la línea siguiente el guion de un compuesto cortado a final de línea (`vencer-` · `-se`), y también las normas de la Real Academia Española desde 2010 (`léxico-` · `-semántico`), para que el lector sepa que el guion forma parte de la palabra. `bodyText.repeatHyphen: true` lo hace. El guion repetido se mide con su línea, así que el algoritmo le deja sitio, y se pinta como el resto del texto; en el PDF lleva un texto de sustitución que lo omite, de modo que el texto copiado o extraído del PDF contiene la palabra una sola vez (`vencer-se`). La línea lo registra como `repeatedHyphen`, y su `plainStart` y su `sourceStart` apuntan detrás de él, de modo que el mapa de origen, los enlaces y los titulillos leen la palabra tal como está escrita. Una dirección web nunca lo lleva. Se aplica al texto corrido, los encabezados, las listas, las citas y los recuadros; un párrafo sin formato que contiene un compuesto se corta entonces con el algoritmo que se usa para el texto con formato.
+Tanto la ortografía portuguesa (`vencer-` · `-se`) como la de la Real Academia Española desde 2010 (`léxico-` · `-semántico`) recomiendan repetir al inicio de la línea siguiente el guion de un compuesto partido a final de línea, dejando claro que el guion forma parte de la palabra. Activa `bodyText.repeatHyphen: true` para aplicarlo. El guion repetido se mide como parte de la nueva línea para reservarle su espacio y se pinta igual que el resto, pero en PDF incluye texto de sustitución que lo omite para que al copiar o buscar aparezca la palabra original una sola vez (`vencer-se`). La línea marca `repeatedHyphen`, y sus índices `plainStart` y `sourceStart` apuntan justo después del guion para que el mapa de origen, los enlaces y los titulillos lean el texto íntegro. Nunca se aplica a direcciones web, funciona en texto corrido, encabezados, listas, citas y recuadros, y si un párrafo sin formato contiene un compuesto pasa automáticamente por el adaptador de texto con formato.
 
 ### Palabras que no se dividen
 
-Se le puede pedir al diccionario que no divida ciertas palabras. `bodyText.hyphenation.exceptions` las enumera una a una: `'Alice'` no se divide nunca, y `'You-Tube'`, solo por el guion de su entrada, como en el `\hyphenation{…}` de TeX. `bodyText.hyphenation.capitalized: false` mantiene enteras todas las palabras que empiezan por mayúscula, y `citations.hyphenateNames: false`, los apellidos de los autores que cita el documento. El algoritmo tiene entonces menos puntos en los que terminar una línea: donde un nombre quedaba dividido, la línea anterior tiene a cambio más o menos espacio entre sus palabras, sin salirse de `minWordSpacing` y `maxWordSpacing`. Una palabra más ancha que toda la medida se sigue dividiendo. Consulta [Palabras que no se dividen](/es/docs/configuration-language#palabras-que-no-se-dividen) para saber cómo se compara una entrada con el texto.
+Puedes indicar al diccionario qué palabras deben permanecer intactas. `bodyText.hyphenation.exceptions` admite una lista explícita: `'Alice'` no se corta nunca, mientras que `'You-Tube'` solo puede dividirse por el guion indicado, igual que `\hyphenation{…}` en TeX. Con `bodyText.hyphenation.capitalized: false` se protegen todas las palabras con mayúscula inicial, y con `citations.hyphenateNames: false` los apellidos de las citas bibliográficas. Al reducir los puntos de corte, el algoritmo compensa ajustando ligeramente el espaciado de la línea anterior dentro de `minWordSpacing` y `maxWordSpacing` (si una palabra protegida supera por sí sola todo el ancho de columna, sigue dividiéndose). Consulta [Palabras que no se dividen](/es/docs/configuration-language#palabras-que-no-se-dividen) para conocer las reglas exactas de coincidencia.
 
 ### Dónde nunca se corta una línea
 
-Hay puntos en los que nunca se puede cortar, con ninguno de los dos algoritmos:
+Existen fronteras que ninguno de los dos algoritmos rompe jamás:
 
-- **Un espacio de no separación.** U+00A0, el espacio fino de no separación U+202F y el espacio de cifra U+2007 unen las palabras que tienen a cada lado: un número y su unidad, una referencia a una página, un grupo de millares. Lo mismo ocurre en los pies, las celdas de tabla, los recuadros y los textos de diseño (titulillos, aperturas). Cada uno conserva su propio ancho, tal como se mide; la justificación solo estira los espacios entre palabras. Una fuente sin glifo para U+202F o U+2007 les da el ancho que les dan los navegadores (la mitad de un espacio entre palabras y el ancho de una cifra) en todas las salidas, incluido el PDF; prácticamente todas las fuentes tienen U+00A0. La excepción es un grupo unido de este modo que sea más ancho que toda la línea, tenga o no formato en línea: se corta por su último espacio de no separación, en lugar de partirse dentro de una palabra. El unidor de palabras U+2060 une sin ocupar espacio, también en el texto chino: dos caracteres con uno entre ellos se quedan en la misma línea. (Un número en círculo como ① no lo necesita: desde postext 1.25, el texto chino lo mantiene junto al carácter siguiente). También une U+FEFF, el espacio de no separación de ancho cero, aunque el carácter pensado para eso es el unidor de palabras.
-- **La etiqueta de una referencia con número.** Una referencia en línea que imprime un número o una página (`sección 3.2`, `pág. 112`, `Fig. 1.7`, `Teorema 2`) es una sola palabra: ninguna línea se corta entre su palabra y su número, sea cual sea el espacio de la plantilla, y ese espacio no se estira. Una referencia que imprime palabras (el texto de un ancla, un título, un `text="…"` propio) funciona de otra manera desde postext 1.28: se corta por sus propios espacios, que se estiran con la línea (`crossRefs.breakLabels`), aunque sus palabras siguen sin dividirse nunca con guion.
-- **Texto pegado.** Una palabra en negrita o en cursiva y la puntuación que la sigue (`**ósmosis**.`), los paréntesis que rodean una referencia en línea (`(:ref{id="fig-3"})`), una palabra compuesta en dos tramos: el texto sin espacios intermedios es una sola unidad, como si fuera una palabra. Si esa unidad no cabe en lo que queda de línea, pasa entera a la siguiente. Si empieza una línea y aun así no cabe, su última palabra se divide por una sílaba para que la puntuación pase a la línea siguiente con el final de la palabra; solo una unidad sin ninguna sílaba por la que dividirse deja que su puntuación empiece la línea siguiente.
-- **En un guion blando sin letra a uno de sus lados.** Un guion blando (U+00AD) escrito en el texto solo es un punto de corte entre dos letras o cifras: escrito entre `to` y `gether`, permite que una línea termine en `to-`. Escrito en el borde de una palabra, después de un paréntesis o de unas comillas de apertura, o delante de un signo de puntuación de cierre, no corta ni imprime nada, así que ninguna línea termina en un guion detrás de una palabra entera. Y como el diccionario no toca una palabra que ya lleva un guion blando, uno escrito delante de la primera letra mantiene entera esa aparición de la palabra, en cualquier idioma: con uno delante de su `A`, `Alice` nunca se divide. Así escribe InDesign su guion opcional, y el texto exportado desde InDesign conserva ese sentido. Hasta postext 1.27, un guion blando así era un punto de corte como cualquier otro (`said Alice-`), y en catalán el resto de la palabra se seguía dividiendo.
-- **Dentro de un número.** Un número nunca se divide como una palabra, ni por una sílaba ni entre dos de sus cifras (desde postext 1.82): `3,60-` sobre `0` se lee como dos números. Un número es una palabra que empieza por una cifra, tras un paréntesis o unas comillas de apertura, un signo o un símbolo de moneda si los hay, y solo contiene cifras (de cualquier escritura) y los signos que las agrupan y separan (`.` `,` `'` `’`, el espacio de no separación, el fino de no separación y el espacio fino, los separadores árabes), con un exponente, una unidad unida directamente o con un espacio de no separación (`kg`, `km/h`, `°C`, `%`, la `s` de `1990s`) y la puntuación de cierre: `3,600`, `−12.5`, `(€1,250.00)`, `37 °C`. Una fecha o un intervalo (`2026-11-13`, `1914–1918`) y una palabra con una letra delante de su primera cifra (`COVID-19`) no son números. Un número más ancho que su línea, normalmente en una columna estrecha de una tabla, un pie o una nota, sobresale entero de la medida, tenga o no separación silábica el texto, y la compilación genera el aviso de contenido `numberOverflow` con el número y, en un pie, una nota o una celda de tabla, el recurso y la parte en la que está (la fila y la columna de la celda). Solo se parte en un espacio de no separación entre sus grupos, donde no se añade nada: escribe `4 356 000` con U+202F o U+00A0 para que una cifra larga pueda pasar de línea. Si no, ensancha la columna (su peso en `columnWidths`) o reduce el cuerpo del texto. Hasta postext 1.81 un número así se cortaba por caracteres con un guion añadido (`3,60-` | `0`) y se avisaba como `wordDividedByCharacter`.
-- **Dentro de una palabra de una escritura con letras enlazadas.** Una palabra árabe (o siríaca, n'ko o mongola) nunca se divide con guion, ni siquiera por un guion blando escrito en ella, ni se corta entre sus letras: sus letras van enlazadas, y un fragmento compuesto por separado tomaría otras formas y otro ancho. En árabe y en los demás idiomas de derecha a izquierda, la separación silábica está desactivada por defecto; si se activa (para las palabras latinas de un libro árabe, o en un libro en español que cita en árabe), el diccionario se salta esas palabras. Una palabra con dos estilos (`كتا**ب**`) sigue siendo una sola palabra, que se mide entera. Si es más ancha que toda la línea, sobresale de la medida, y la compilación genera el aviso de contenido `unbreakableWordOverflow`.
+- **Espacios de no separación.** El espacio duro (`U+00A0`), el espacio fino de no separación (`U+202F`) y el espacio de cifra (`U+2007`) sueldan las palabras contiguas: cifras con unidades, referencias a páginas o grupos de millares, tanto en el cuerpo como en pies, celdas de tabla, recuadros, titulillos y aperturas. Conservan su ancho medido sin estirarse con la justificación. Si la fuente no trae glifo para `U+202F` o `U+2007`, Postext aplica el ancho estándar de los navegadores (medio espacio y el ancho de una cifra, respectivamente) en todas las salidas, incluido el PDF; prácticamente todas las fuentes sí incluyen `U+00A0`. La única excepción es un grupo unido más ancho que la línea completa (con o sin formato), que se corta por su último espacio de no separación antes que destrozar una palabra. También sueldan sin ocupar anchura el unidor de palabras (`U+2060`), incluso entre caracteres chinos (los números en círculo como ① ya se mantienen unidos al carácter siguiente desde postext 1.25 sin necesitarlo), y `U+FEFF`, aunque el carácter recomendado es `U+2060`.
+- **Referencias numeradas.** Una referencia en línea que imprime una etiqueta con número o página (`sección 3.2`, `pág. 112`, `Fig. 1.7`, `Teorema 2`) viaja como una sola pieza: jamás se parte entre el sustantivo y el número y ese espacio no se estira. Desde postext 1.28, las referencias formadas por palabras —títulos, texto de ancla o un `text="…"` propio— sí pueden cortarse y estirarse por sus espacios (`crossRefs.breakLabels`), pero sus palabras nunca se dividen con guion.
+- **Texto pegado sin espacios.** Una palabra en negrita o cursiva pegada a su signo de puntuación (`**ósmosis**.`), una referencia entre paréntesis (`(:ref{id="fig-3"})`) o una palabra dividida entre dos estilos forman una unidad indivisible. Si no cabe al final de la línea, pasa completa a la siguiente; si aun empezando línea excede la medida, su última palabra se corta por una sílaba para que la puntuación no quede colgada al inicio de un renglón (salvo que no exista ninguna sílaba válida).
+- **Guiones blandos en el borde de una palabra.** Un guion blando (`U+00AD`) escrito en el texto solo abre un punto de corte cuando está rodeado de dos letras o cifras (`to` + `gether` → `to-`). Si se coloca en el extremo de una palabra, tras un paréntesis o comillas de apertura, o antes de un signo de cierre, no corta ni se dibuja. Y como el diccionario no toca ninguna palabra que ya lleve un guion blando, colocar uno delante de la primera letra blinda esa aparición concreta en cualquier idioma (un `U+00AD` delante de `Alice` impide dividirla). Es exactamente el truco del guion discrecional de InDesign, que así se conserva intacto al importar texto. (Hasta postext 1.27 se trataba como un corte normal, y en catalán el resto de la palabra seguía dividiéndose).
+- **Dentro de un número.** Desde postext 1.82, un número jamás se parte como palabra ni entre cifras —leer `3,60-` arriba y `0` abajo parece dos cantidades distintas—. Se reconoce como número cualquier secuencia que arranque con una cifra (con posible paréntesis o comillas de apertura, signo o símbolo de moneda) y contenga solo dígitos (de cualquier escritura) y separadores de miles o decimales (`.` `,` `'` `’`, espacios duros/finos o separadores árabes), más un posible exponente, unidad adosada o separada por espacio duro (`kg`, `km/h`, `°C`, `%`, la `s` de `1990s`) y puntuación de cierre: `3,600`, `−12.5`, `(€1,250.00)`, `37 °C`. Las fechas o intervalos (`2026-11-13`, `1914–1918`) y los códigos con letras delante (`COVID-19`) no entran aquí. Si un número excede la medida (habitual en tablas estrechas, pies o notas), sobresale entero con o sin separación silábica y emite el aviso `numberOverflow` indicando el número y, si procede, el recurso y la celda exacta. Solo se parte en un espacio de no separación entre grupos, sin guion (escribe `4 356 000` con `U+202F` o `U+00A0` si quieres permitir el corte; si no, ensancha la columna en `columnWidths` o reduce el cuerpo). Hasta postext 1.81 se cortaba entre dígitos con guion (`3,60-` | `0`) bajo `wordDividedByCharacter`.
+- **Escrituras con letras enlazadas.** Las palabras en árabe (y también en siríaco, n'ko o mongol) nunca se dividen con guion —ni siquiera con un guion blando explícito— ni se parten entre letras, porque alterarían sus formas contextuales y su anchura. En los idiomas de derecha a izquierda la separación silábica viene desactivada por defecto; si la activas para citas latinas o en un texto en español con citas árabes, el diccionario salta automáticamente las palabras enlazadas. Una palabra árabe que cambia de estilo por dentro (`كتا**ب**`) sigue midiéndose entera como una sola unidad; si sobrepasa el ancho de la columna, sobresale y dispara el aviso `unbreakableWordOverflow`.
 
-Hasta postext 1.4, un párrafo con formato en línea o con un `:ref` podía cortarse por un espacio de no separación, y una línea en bandera podía terminar en el `(` que precede a una referencia o empezar con el punto que sigue a una palabra en negrita.
+Como nota histórica: hasta postext 1.4, un párrafo con formato en línea o con `:ref` podía partirse en un espacio de no separación, y una línea en bandera podía acabar en el `(` previo a una referencia o abrir con el punto posterior a una palabra en negrita.
 
 ## Límites de espaciado entre palabras
 
-El modelo del pegamento da al motor unos límites explícitos para lo que pueden estirarse o comprimirse los espacios entre palabras. Estos límites se controlan con dos propiedades de configuración de `bodyText`:
+El modelo de pegamento te permite fijar hasta dónde pueden estirarse o comprimirse los espacios entre palabras mediante dos propiedades de `bodyText`:
 
 <table>
   <thead>
@@ -310,127 +313,149 @@ El modelo del pegamento da al motor unos límites explícitos para lo que pueden
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>2</code></td>
-      <td>Límite superior del espacio entre palabras, como multiplicador del ancho normal del espacio. Con el valor por defecto, los espacios pueden estirarse hasta el 200 % de su ancho natural.</td>
+      <td>Tope superior del espacio entre palabras, expresado como múltiplo del espacio normal. Por defecto, los espacios pueden estirarse hasta el 200 % de su ancho natural.</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>0.6</code></td>
-      <td>Límite inferior del espacio entre palabras, como multiplicador del ancho normal del espacio. Con el valor por defecto, los espacios pueden comprimirse hasta el 60 % de su ancho natural.</td>
+      <td>Tope inferior del espacio entre palabras, como múltiplo del espacio normal. Por defecto, pueden comprimirse hasta el 60 % de su ancho natural.</td>
     </tr>
   </tbody>
 </table>
 
-Estos multiplicadores se convierten directamente en los valores `stretch` y `shrink` del pegamento en el modelo de Knuth-Plass:
+Estos dos factores se traducen directamente a las capacidades `stretch` y `shrink` del pegamento en Knuth-Plass:
 
 ```
 estiramientoPorEspacio = anchoNormalEspacio × (maxWordSpacing - 1)
 compresiónPorEspacio   = anchoNormalEspacio × (1 - minWordSpacing)
 ```
 
-Con los valores por defecto (2 / 0.6), si el ancho normal del espacio es 4 px:
-- Cada espacio puede estirarse 4 px (de 4 px a 8 px)
-- Cada espacio puede comprimirse 1,6 px (de 4 px a 2,4 px)
+Con los valores por defecto (`2` y `0.6`), si el espacio normal mide 4 px:
+- cada espacio puede estirarse hasta 4 px adicionales (de 4 px a 8 px);
+- cada espacio puede comprimirse hasta 1,6 px (de 4 px a 2,4 px).
 
-Unos **límites más estrictos** (por ejemplo, `maxWordSpacing: 1.2`) dan un espaciado más uniforme, pero dejan menos margen de maniobra al algoritmo, lo que puede traducirse en más divisiones silábicas o, en casos extremos, en desbordamientos. Unos **límites más amplios** (por ejemplo, `maxWordSpacing: 2.5`) dan más flexibilidad al algoritmo, pero permiten un espaciado visiblemente desigual en algunas líneas.
+Unos **límites más estrictos** (como `maxWordSpacing: 1.2`) producen un gris tipográfico más homogéneo, pero dejan menos margen al algoritmo y provocan más guiones —o incluso desbordamientos en columnas muy estrechas—. Unos **límites más holgados** (como `maxWordSpacing: 2.5`) dan mucha más libertad al motor a costa de aceptar líneas visiblemente más abiertas.
 
-Los valores por defecto, 2 y 0,6, dan prioridad a la flexibilidad del algoritmo: dejan a Knuth-Plass margen suficiente para evitar desbordamientos, divisiones silábicas y líneas cortas en columnas estrechas, y se mantienen holgadamente dentro de los intervalos que la bibliografía tipográfica considera aceptables.
+Los valores predeterminados (`2` y `0.6`) buscan un punto dulce: conceden a Knuth-Plass margen suficiente para evitar desbordamientos, exceso de guiones y líneas cortas en columnas estrechas, manteniéndose dentro de los rangos admitidos por la tradición tipográfica.
 
 ### Líneas que el algoritmo no puede llenar
 
-Knuth-Plass no estira una línea más allá de `maxWordSpacing` cuando tiene alternativa, y el arreglo de las líneas cortas tampoco (véase [Penalizaciones de huérfanas, viudas y líneas cortas](#penalizaciones-de-huérfanas-viudas-y-líneas-cortas)). Una línea que supera el límite cuesta más que cualquier otro defecto que se tiene en cuenta (un guion, una última línea corta, una línea algo más floja que sus vecinas) desde el momento en que lo supera, y a partir de ahí el coste crece con el cuadrado de su proporción de estiramiento, así que el algoritmo prefiere dividir una palabra, repartir la holgura entre las líneas de alrededor o dejar dos líneas un poco flojas antes que una demasiado floja.
+Siempre que exista una alternativa, ni Knuth-Plass ni `tightenRunts` estiran una línea más allá de `maxWordSpacing` (véase [Penalizaciones de huérfanas, viudas y líneas cortas](#penalizaciones-de-huérfanas-viudas-y-líneas-cortas)). En el momento en que una línea rebasa ese techo, recibe una penalización mayor que cualquier otro defecto considerado —un guion, una línea final corta o un salto de clase de ajuste—, y ese sobrecoste crece cuadráticamente con el estiramiento. Por eso el motor prefiere dividir una palabra, repartir la holgura entre líneas vecinas o aceptar dos líneas moderadamente abiertas antes que arruinar una sola.
 
-A veces, ningún conjunto de cortes respeta los límites. La línea que no admite la palabra siguiente tiene demasiado pocos espacios entre los que repartir la holgura: la primera línea de un párrafo, con su sangría, seguida de una palabra demasiado larga para subir y demasiado corta para dividirse; una línea de términos largos que no se pueden partir; una URL larga que solo se corta por sus propias junturas; un elemento de lista cuya última palabra no sube, mientras que cualquier división silábica dejaría una línea corta. La frecuencia depende de la medida, la fuente y el idioma. En una columna de 83 mm de texto en inglés a 9,3 pt, entre el 2 % y el 8 % de las líneas de un capítulo superaron `maxWordSpacing`, según la fuente (más cuanto más ancha); el mismo capítulo en español, cuya separación silábica ofrece muchos más cortes, no tuvo ninguna. Knuth-Plass acepta entonces la línea menos mala, y sus espacios superan el límite. Si tuvieran que estirarse más de 3 veces el ancho normal del espacio, el motor compone esa línea **en bandera**: se dibuja con su espaciado natural y el borde derecho queda desigual, como en la última línea de un párrafo. El umbral es el mismo que usa el aviso de línea floja del Sandbox. La línea se compone en bandera y se avisa: un aviso de contenido `raggedLine` indica su texto, su página y la proporción que habría necesitado (en el Sandbox, **Línea justificada en bandera**, entre los avisos de composición; al hacer clic en él, se selecciona la línea), y `VDTLine.raggedSpaceRatio` guarda esa proporción en la línea. Cambia la redacción o dale a la línea un punto por el que cortarse. Las líneas que no superan el umbral se dejan tal como se midieron. Lo mismo ocurre dentro de los recuadros, cuya medida estrecha es donde más se da; hasta postext 1.4, un recuadro mantenía justificada esa línea por mucho que se estiraran sus espacios.
+Aun así, hay situaciones en las que ninguna combinación respeta los límites porque la línea tiene demasiado pocos espacios para absorber el blanco: una primera línea con sangría seguida de una palabra demasiado larga para subir pero demasiado corta para partirse; una sucesión de términos indivisibles; una URL larga que solo corta por sus junturas, o un elemento de lista cuya última palabra no cabe arriba sin provocar una línea corta al dividirse. La frecuencia depende de la medida, la tipografía y el idioma: en una columna de 83 mm en inglés a 9,3 pt, entre el 2 % y el 8 % de las líneas superaron `maxWordSpacing` según la fuente (más cuanto más ancha); el mismo capítulo en español, cuya separación silábica ofrece muchos más puntos de corte, no registró ni una sola.
 
-En las columnas estrechas, suele tratarse de la primera línea de un párrafo corto, a la que la sangría deja pocos espacios, seguida de un monosílabo o de unas comillas de apertura («„Beim Schwärmen stechen sie» + «nicht.»). El motor no suprime la sangría para salvar esa línea: una sangría que cambia de un párrafo a otro se ve como un defecto a lo largo de la columna, y una sola línea floja no tanto. En columnas de revista de 60 y 92 mm en alemán, `maxJustifyTracking: 12` (véase más abajo) redujo las líneas que superaban 2× del 8,8 % al 4,0 %; lo que queda se arregla retocando el texto.
+En esos casos límite, Knuth-Plass elige la solución menos mala y los espacios rebasan el tope. Si tuvieran que estirarse más de **3 veces** el espacio normal, el motor renuncia a justificar esa línea y la compone **en bandera** —con sus espacios naturales y el borde derecho libre, como la última línea de un párrafo—. Es exactamente el mismo umbral del aviso de línea floja en el Sandbox: la línea queda en bandera, emite el aviso de contenido `raggedLine` con su texto, página y proporción necesaria (en el Sandbox aparece como **Línea justificada en bandera**, y al hacer clic te lleva directo a la línea) y guarda ese dato en `VDTLine.raggedSpaceRatio`. Lo mismo sucede dentro de los recuadros, donde las medidas estrechas hacen más frecuente este caso (hasta postext 1.4, los recuadros estiraban la línea sin límite). Las líneas que quedan por debajo de 3× se dejan tal cual se midieron.
 
-Para tener menos líneas así, prueba, por este orden: comprobar que la separación silábica está activada y en el idioma del texto; ensanchar la medida o reducir el cuerpo; dejar que las líneas usen un poco de espaciado entre letras (sección siguiente), o subir `maxWordSpacing`, con lo que esas mismas líneas pasan a contar como dentro del límite sin componerse de otra manera.
+En columnas estrechas de revista, el culpable suele ser la primera línea de un párrafo breve —reducida por la sangría— seguida de un monosílabo o comillas de apertura («„Beim Schwärmen stechen sie» + «nicht.»). El motor nunca elimina la sangría para salvar esa línea: una sangría irregular de un párrafo a otro rompe la columna mucho más que una línea algo floja. En pruebas con columnas de revista de 60 y 92 mm en alemán, activar `maxJustifyTracking: 12` redujo las líneas por encima de 2× del 8,8 % al 4,0 %; el resto se pule retocando la redacción.
+
+Si quieres reducir el número de líneas problemáticas, prueba en este orden:
+
+1. Comprueba que la separación silábica esté activada y configurada en el idioma real del texto.
+2. Ensancha ligeramente la columna o reduce el cuerpo.
+3. Permite un toque sutil de espaciado entre letras (sección siguiente).
+4. Sube `maxWordSpacing` si prefieres ampliar el margen aceptado sin alterar los cortes.
 
 ### Espaciado entre letras como último recurso
 
-`bodyText.maxJustifyTracking` permite que una línea así use un poco de espaciado entre letras (*tracking*) en lugar de más espacio entre palabras, hasta ese número de milésimas de em por carácter (10 = 0,01 em, la unidad de InDesign). Funciona en los dos sentidos: una línea cuyos espacios se estirarían más allá de `maxWordSpacing` separa sus letras hasta que los espacios vuelven al límite, y una línea que solo cabría con los espacios por debajo de `minWordSpacing` junta sus letras en lugar de pasar una palabra a la línea siguiente. Knuth-Plass lo tiene en cuenta al elegir los cortes: una línea con espaciado entre letras cuesta algo más que una dentro de los límites y mucho menos que una que los supera, así que solo se recurre a él donde los espacios entre palabras no bastan. Las líneas dentro de los límites, la última línea de un párrafo (salvo que se desborde), una línea de una sola palabra y una línea con un chip nunca lo usan. La línea lo registra como `VDTLine.letterSpacing`, sumado al espaciado entre letras propio de su bloque, y el canvas, el HTML y el PDF lo pintan. Las palabras de una escritura con letras enlazadas (como el árabe) nunca reciben espaciado entre letras, ni este ni ningún otro (el `letterSpacing` de un estilo, el equilibrado de columnas, el arreglo de las líneas cortas): separar sus letras rompe los enlaces. La línea no cuenta ninguna de sus letras, y los renderizadores las pintan sin espaciado; un estilo que fija `letterSpacing` en ese texto genera el aviso de contenido `joiningScriptLetterSpacing`.
+`bodyText.maxJustifyTracking` autoriza al motor a recurrir a un ligero espaciado entre letras (*tracking*) en lugar de forzar en exceso los espacios entre palabras, hasta ese máximo en milésimas de em por carácter (`10` equivale a 0,01 em, la misma unidad que InDesign). Funciona en ambas direcciones: si una línea superaría `maxWordSpacing`, separa ligeramente las letras hasta devolver los espacios al límite; si solo cabe comprimiendo por debajo de `minWordSpacing`, junta un poco las letras en lugar de empujar una palabra a la línea siguiente.
+
+Knuth-Plass integra este recurso dentro de la propia búsqueda: una línea con *tracking* cuesta algo más que una línea normal dentro de los límites, pero mucho menos que una que los rebasa, así que solo aparece allí donde los espacios entre palabras no dan más de sí. Nunca se aplica a líneas que ya cumplen los límites, a la última línea de un párrafo (salvo desbordamiento), a líneas de una sola palabra ni a líneas con un chip. El valor usado se guarda en `VDTLine.letterSpacing` —sumado al *tracking* base del bloque— y lo respetan canvas, HTML y PDF.
+
+Las escrituras con letras enlazadas (como el árabe) quedan completamente excluidas de cualquier espaciado entre letras —ni aquí, ni en el `letterSpacing` de un estilo, ni en el equilibrado ni en `tightenRunts`—, ya que abrir las letras rompería sus uniones. Sus caracteres no computan en el reparto y los renderizadores los pintan sin separación; si un estilo define `letterSpacing` sobre texto de este tipo, la compilación avisa con `joiningScriptLetterSpacing`.
 
 ```ts
 bodyText: {
   maxWordSpacing: 2,
-  maxJustifyTracking: 10, // como mucho 0,01 em por letra, en uno u otro sentido
+  maxJustifyTracking: 10, // como mucho 0,01 em por letra, en positivo o en negativo
 }
 ```
 
-Está desactivado por defecto, así que los documentos conservan sus líneas salvo que lo pidan. En el capítulo en inglés de antes, 10 ‰ redujo las líneas que superaban `maxWordSpacing` a una o ninguna por fuente, y 20 ‰, a ninguna en tres fuentes de cuatro. Mantén un valor bajo: a partir de unos 20 ‰, el espaciado entre letras empieza a notarse como una línea más clara o más oscura.
+Esta opción viene desactivada por defecto para no alterar tus líneas sin pedirlo. En el capítulo de ejemplo en inglés mencionado arriba, `10` (10 ‰) redujo las líneas por encima de `maxWordSpacing` a una o ninguna según la fuente, y `20` las eliminó por completo en tres de cuatro fuentes. Conviene ser prudente: por encima de unos 20 ‰, el ojo empieza a notar manchas más claras o más oscuras en la página.
 
 ### Cachida en el texto árabe
 
-Una línea árabe justificada no recibe espaciado entre letras: sus letras van enlazadas, y separarlas rompe los enlaces. En su lugar, se estira por dos sitios: los espacios entre palabras y las cachidas (*kashida*), los enlaces alargados que el calígrafo traza entre dos letras unidas (كتاب → كتـاب). Postext los inserta como tatweels (U+0640, ـ) enteros, que la fuente dibuja como un solo trazo; Amiri convierte una serie de uno a siete en una cachida curva.
+Como el texto árabe justificado no admite espaciado entre letras —sus letras están conectadas y separarlas rompe la escritura—, la holgura se reparte por dos vías: los espacios entre palabras y las **cachidas** (*kashida*), los trazos horizontales alargados que la caligrafía traza entre dos letras unidas (`كتاب` → `كتـاب`). Postext las inserta como tatweels enteros (`U+0640`, `ـ`) que la fuente dibuja como un trazo continuo; tipografías como Amiri convierten una serie de entre uno y siete tatweels en una elegante cachida curva.
 
-`bodyText.kashida` vale `'auto'` por defecto en un documento cuyo idioma se escribe en alfabeto árabe (`ar`, `fa`, `ur`…) y `'none'` en cualquier otro; fíjalo en `'auto'` para alargar las palabras árabes citadas en un libro en otra lengua. En cada línea, salvo la última de un párrafo, primero se ensanchan los espacios entre palabras, hasta un cuarto de su ancho; después, las cachidas absorben el resto de la holgura, un tatweel cada vez, empezando por los mejores puntos, ronda tras ronda, y cada palabra se vuelve a medir entera con sus tatweels. Lo que sobra, menos de un tatweel, vuelve a los espacios. Knuth-Plass cuenta el alargamiento posible de cada palabra como estiramiento, así que elige los cortes sabiendo que una línea de palabras árabes puede ensancharse por ahí.
+`bodyText.kashida` toma por defecto el valor `'auto'` cuando el idioma del documento usa alfabeto árabe (`ar`, `fa`, `ur`…) y `'none'` en los demás; fíjalo en `'auto'` si quieres aplicar cachidas a citas árabes dentro de un libro en otra lengua. En cada línea justificada (salvo la última del párrafo), primero se abren los espacios entre palabras hasta un cuarto de su ancho; después, las cachidas absorben la holgura restante de tatweel en tatweel, empezando por los puntos de mayor prioridad ronda tras ronda y remidiendo entera cada palabra modificada. El pequeño residuo inferior a un tatweel regresa a los espacios. Además, Knuth-Plass contabiliza el alargamiento potencial de cada palabra como capacidad de estiramiento, así que elige los cortes sabiendo exactamente cuánto puede ceder cada línea.
 
-Los puntos donde puede ir una cachida salen de las reglas de [raqim-kashida](https://github.com/aliftype/raqim-kashida) (MIT): solo entre dos letras que se enlazan, nunca después de una letra que no se enlaza con la siguiente (ا د ذ ر ز و ة), nunca al final de una palabra, nunca dentro del lām-alif, y siempre detrás de los signos de la letra anterior. `kashidaPatterns: 'naskh'` sigue las reglas clásicas del naskh (la matriz de Benatia con las prohibiciones de Afifi: nada después de kāf o lām, nada antes de ṣād, ʿayn o wāw, y un hāʾ pronominal final se alarga justo antes); `'simple'`, las prioridades de Microsoft para los tipos de letra modernos sencillos, y `'nastaliq'`, las reglas del naskh adaptadas al nastaʿlīq. El valor por defecto, `'auto'`, se basa en la fuente del texto base: ninguna cachida en un tipo ruqʿa o dīwānī como Aref Ruqaa, reglas de nastaʿlīq en un tipo nastaʿlīq y de naskh en los demás. Una palabra admite como máximo `kashidaPerWord` alargamientos (1 por defecto), de `kashidaMaxLength` em como máximo (0,6, tres tatweels de Amiri). Una palabra con un tatweel escrito por el autor se alarga en ese punto. Las palabras latinas, las cifras, los encabezados, las líneas en bandera y la última línea de un párrafo nunca reciben ninguna.
+Las posiciones válidas proceden de las reglas de [raqim-kashida](https://github.com/aliftype/raqim-kashida) (licencia MIT): únicamente entre dos letras que se enlazan, nunca tras una letra sin enlace izquierdo (`ا د ذ ر ز و ة`), nunca al final de palabra, nunca dentro de una ligadura *lām-alif* y siempre después de las marcas diacríticas de la letra anterior. Puedes elegir el conjunto de prioridades con `kashidaPatterns`:
+
+- `'naskh'` sigue las reglas clásicas del estilo *naskh* (matriz de Benatia con las prohibiciones de Afifi: nunca tras *kāf* o *lām*, nunca antes de *ṣād*, *ʿayn* o *wāw*, y alargamiento justo antes de una *hāʾ* pronominal final);
+- `'simple'` sigue las prioridades de Microsoft para tipos modernos sencillos;
+- `'nastaliq'` adapta las reglas del *naskh* al estilo *nastaʿlīq*;
+- `'auto'` (por defecto) decide según la fuente del texto base: ninguna cachida en fuentes *ruqʿa* o *dīwānī* como Aref Ruqaa, reglas *nastaʿlīq* en tipos *nastaʿlīq* y *naskh* en el resto.
+
+Cada palabra admite como máximo `kashidaPerWord` alargamientos (`1` por defecto), con un techo de `kashidaMaxLength` em (`0,6`, equivalente a tres tatweels en Amiri). Si el autor escribió explícitamente un tatweel en una palabra, el alargamiento se aplica en ese punto. Las palabras latinas, las cifras, los encabezados, las líneas en bandera y la última línea de un párrafo nunca reciben cachidas.
 
 ```ts
 bodyText: {
-  kashida: 'auto',          // lo normal en un libro árabe
-  kashidaPatterns: 'naskh', // 'auto' lo elige por la fuente
+  kashida: 'auto',          // valor habitual en un libro árabe
+  kashidaPatterns: 'naskh', // 'auto' lo deduce de la tipografía
   kashidaMaxLength: 0.6,    // em
 }
 ```
 
-Los tatweels forman parte del texto pintado (cada segmento los enumera en `VDTLineSegment.kashida`, y la línea los cuenta en `VDTLine.kashida`); el texto sin formato, el mapa de origen, los enlaces y el texto copiado del PDF no los incluyen.
+Los tatweels forman parte únicamente de la representación pintada (`VDTLineSegment.kashida` los lista y `VDTLine.kashida` los cuenta); ni el texto plano, ni el mapa de origen, ni los enlaces ni el texto copiado desde el PDF los incluyen.
 
 ### La última línea
 
-En el modelo de cajas, pegamento y penalizaciones, cada párrafo termina con un pegamento de ancho 0, que se puede estirar infinitamente, seguido de un corte forzado. Ese pegamento final absorbe sin coste todo el espacio que quede en la última línea, así que las últimas líneas quedan en bandera de forma natural: se dibujan con su ancho natural, y el `justifiedSpaceRatio` solo se calcula en las líneas que no son la última.
+En el modelo de cajas, pegamento y penalizaciones, todo párrafo concluye con un pegamento de ancho `0` con estiramiento infinito seguido de un corte obligatorio. Ese pegamento final absorbe sin penalización todo el blanco sobrante, por lo que la última línea queda naturalmente en bandera —pintada con su ancho natural— y no calcula `justifiedSpaceRatio`.
 
-Hay una excepción. Knuth-Plass puede aceptar una última línea cuyo contenido natural es *más ancho* que la medida, contando con que su pegamento entre palabras se comprimirá: es la semántica habitual del ajuste del pegamento (*glue-setting*) de TeX. Los tres backends detectan este caso (el ancho natural del contenido de la línea supera la medida efectiva) y comprimen los espacios entre palabras de esa última línea para que encaje exactamente en la medida, en lugar de desbordarla. La comprobación es idéntica en los backends de canvas, de PDF y de HTML.
+Solo existe una excepción, heredada directamente de la semántica de ajuste de pegamento (*glue-setting*) de TeX: Knuth-Plass puede aceptar una última línea cuyo ancho natural rebase ligeramente la medida confiando en que sus espacios se comprimirán para encajar. Los tres backends (canvas, PDF y HTML) aplican exactamente la misma comprobación: si el contenido natural supera la medida útil, comprimen sus espacios entre palabras para ajustarla al margen sin desbordar.
 
 ### Corte óptimo frente a corte voraz
 
-La propiedad `bodyText.optimalLineBreaking` (por defecto: `true`) controla qué algoritmo de corte de líneas usa el motor:
+La opción `bodyText.optimalLineBreaking` (por defecto `true`) decide qué estrategia usa el motor:
 
-- **`true`**: el algoritmo de programación dinámica de Knuth-Plass. Evalúa todos los conjuntos de cortes posibles y elige el óptimo para todo el párrafo. Es el ajuste recomendado para cualquier texto justificado. El texto corrido en bandera también lo usa con `bodyText.optimalRagged` (activado por defecto): los espacios entre palabras mantienen su ancho, y el algoritmo pondera, en cambio, lo que le falta a cada línea para llegar a la medida, de modo que una línea a la que le faltan 3 em cuesta lo mismo que una línea justificada con `maxWordSpacing`; así, el borde en bandera queda más regular y se aplican las reglas de las líneas cortas.
-- **`false`**: el corte voraz, con `layoutNextLine()` de Pretext. Es más rápido, pero da resultados de menor calidad. Úsalo solo cuando el rendimiento importe más que la calidad tipográfica (por ejemplo, en una vista previa en tiempo real con muchísimos caracteres).
+- **`true`:** activa programación dinámica de Knuth-Plass. Evalúa globalmente todas las particiones viables del párrafo y elige la óptima. Es siempre la opción recomendada para texto justificado, y también mejora el texto en bandera mediante `bodyText.optimalRagged` (activo por defecto): los espacios mantienen su ancho natural y el algoritmo pondera cuánto le falta a cada línea para llegar a la medida —una línea a la que le faltan 3 em cuesta lo mismo que una línea justificada al tope de `maxWordSpacing`—, logrando un borde derecho mucho más equilibrado y respetando las reglas contra líneas cortas.
+- **`false`:** utiliza el corte voraz línea a línea (`layoutNextLine()` de Pretext). Es algo más veloz a costa de menor calidad tipográfica; resérvalo solo para escenarios extremos donde el rendimiento puro prime sobre el acabado visual (por ejemplo, una vista previa instantánea de documentos gigantescos).
 
-Si Knuth-Plass está activado y no encuentra ningún conjunto de cortes válido (algo que puede ocurrir con columnas extremadamente estrechas o con palabras más largas que el ancho de la columna), el motor recurre automáticamente al corte voraz en ese párrafo.
+Incluso con `optimalLineBreaking: true`, si un párrafo aislado no admite ninguna solución viable en Knuth-Plass (como una columna minúscula o una palabra más ancha que la columna), el motor recurre automáticamente al corte voraz solo para ese párrafo.
 
 ### Líneas con tabuladores
 
-Un párrafo con un tabulador (véase [Formato del documento › Tabuladores y tabulaciones](/es/docs/document-format-inline#tabuladores-y-tabulaciones)) se compone línea a línea, como componen el texto con tabuladores los procesadores de texto e InDesign, y nunca con Knuth-Plass, diga lo que diga `optimalLineBreaking`. El punto en el que cae un tabulador depende de lo que ya ocupe su línea, y la búsqueda óptima suma los anchos de cada línea candidata como si no fuera así. Lo mismo ocurre con el texto chino y japonés: un párrafo con un tabulador se corta entre caracteres según las reglas de corte de líneas del documento, sin compresión de la puntuación ni justificación entre caracteres.
+Cualquier párrafo que contenga tabuladores (véase [Formato del documento › Tabuladores y tabulaciones](/es/docs/document-format-inline#tabuladores-y-tabulaciones)) se compone siempre línea a línea —igual que hacen los procesadores de texto e InDesign—, ignorando `optimalLineBreaking`. El motivo es geométrico: la anchura que aporta un tabulador depende de en qué punto horizontal cae dentro de la línea, algo que la suma de anchos de Knuth-Plass no puede modelar de forma independiente. Lo mismo ocurre en chino y japonés: un párrafo con tabuladores se corta entre caracteres respetando las reglas de corte del documento, sin compresión de puntuación ni justificación entre caracteres.
 
-En un párrafo justificado, una línea con un tabulador no se estira antes de su último tabulador, porque las tabulaciones fijan dónde empieza cada parte. Solo los espacios entre palabras que siguen al último tabulador absorben la holgura, y solo si la línea no es la última del párrafo; una línea sin ningún espacio entre palabras detrás de su último tabulador se compone tal como queda. Las líneas en bandera no cambian. La línea registra que contiene un tabulador (`VDTLine.tabbed`); cada tabulador es un segmento de espacio que indica su tabulación (`VDTLineSegment.tab`), y cada relleno, un segmento propio (`VDTLineSegment.leader`, `'text'` o `'rule'`).
+En texto justificado, nada antes del último tabulador de la línea se estira, para no mover las paradas de tabulación: solo los espacios entre palabras posteriores al último tabulador absorben la holgura (siempre que no sea la última línea del párrafo; si no hay espacios tras el último tabulador, la línea se queda tal cual). Las líneas en bandera no se alteran. La línea queda marcada con `VDTLine.tabbed`; cada tabulador se almacena como un segmento con `VDTLineSegment.tab` y cada carácter de relleno como su propio segmento `VDTLineSegment.leader` (`'text'` o `'rule'`).
 
-El equilibrado de columnas nunca vuelve a cortar un párrafo así con más holgura ni le añade espaciado entre letras: se queda tal como se midió, para que sus tabulaciones no se muevan.
+El equilibrado de columnas tampoco afloja ni aplica *tracking* a párrafos con tabuladores, para que las tabulaciones permanezcan clavadas en su sitio.
 
 
 ### Chino, japonés y coreano
 
-Un párrafo con más caracteres CJK que espacios entre palabras lo compone el compositor CJK, no Knuth-Plass. Todos los huecos entre dos caracteres son puntos en los que la línea puede cortarse (salvo donde lo prohíben las reglas de corte de `cjk.lineBreak`), así que una búsqueda óptima no tiene nada que ponderar; las líneas se llenan una tras otra. Si un carácter no cabe, la línea intenta primero hacerle sitio cediendo parte del blanco de la puntuación (la parte vacía de la celda de un signo) y de los espacios (*push-in*: los espacios entre palabras, hasta un cuarto de em; después, los puntos medios, los paréntesis, los signos de pausa y los espacios entre caracteres han y latinos, hasta un octavo de em, y los signos de final de oración, según lo permita `cjk.punctuationWidth`); solo si eso no basta, un carácter que no puede abrir línea se lleva consigo el anterior. Las reglas se explican en [Tipografía de Asia oriental](/es/docs/configuration-east-asian#tipografía-de-asia-oriental). [Composición china](/es/docs/chinese-layout) trata el resto de la composición china: los anchos de la puntuación según la región, la retícula de caracteres y el texto vertical. Un documento japonés sigue, en cambio, JLReq (véase [Composición japonesa](/es/docs/japanese-layout#justificación-y-última-línea)): sus niveles de kinsoku, una línea que devuelve espacio en el orden de JLReq §3.8.3 (primero el medio cuadratín que sigue al signo con el que termina la línea, entero o nada, y nunca el blanco que sigue a 。 dentro de la línea), y ningún espacio añadido después de un paréntesis de apertura, delante de uno de cierre ni junto a 、。・：；？！ cuando la línea se ensancha.
+Si un párrafo contiene más caracteres CJK que espacios entre palabras, pasa al **compositor CJK** en lugar de a Knuth-Plass. Como casi cualquier frontera entre dos caracteres es un corte válido (salvo donde lo prohíben las reglas de `cjk.lineBreak`), no hay un árbol combinatorio que optimizar y las líneas se llenan secuencialmente.
 
-Una línea justificada de un párrafo así, salvo la última, se ensancha hasta la medida en el orden que fija clreq (§6.2.2.4):
+Cuando un carácter no cabe al final de una línea, el compositor intenta primero hacerle sitio cediendo espacio del blanco interno de los signos de puntuación y de los espacios (*push-in*): primero los espacios entre palabras (hasta un cuarto de em), luego los puntos medios, paréntesis, pausas y espacios han-latino (hasta un octavo de em), y finalmente los signos de cierre de oración según permita `cjk.punctuationWidth`. Solo si eso no basta, un carácter que no puede abrir línea arrastra consigo al anterior. Todas estas reglas se detallan en [Tipografía de Asia oriental](/es/docs/configuration-east-asian#tipografía-de-asia-oriental), y [Composición china](/es/docs/chinese-layout) cubre además los anchos regionales de puntuación, las retículas de caracteres y el texto vertical.
+
+Los documentos en japonés siguen la especificación JLReq (véase [Composición japonesa](/es/docs/japanese-layout#justificación-y-última-línea)): aplican sus niveles de kinsoku, ceden blanco en el orden de JLReq §3.8.3 (primero el medio cuadratín tras el signo de cierre de línea —entero o nada—, nunca el blanco tras `。` en medio de una línea) y no insertan espacio tras paréntesis de apertura, antes de paréntesis de cierre ni junto a `、。・：；？！` al estirar la línea.
+
+En un párrafo CJK justificado, todas las líneas salvo la última se expanden hasta la medida siguiendo la prioridad de clreq (§6.2.2.4):
 
 1. Los espacios entre palabras occidentales, por igual, hasta medio cuadratín cada uno.
 2. Los espacios entre caracteres han y latinos (`cjk.latinSpacing`), por igual, hasta medio cuadratín cada uno.
-3. Todos los huecos entre caracteres, por igual, incluidos los espacios entre caracteres han y latinos: entre caracteres han, entre un carácter han y un signo de puntuación, entre un carácter han y una palabra latina. Nunca dentro de una palabra latina, de un número o de una raya o unos puntos suspensivos de dos cuadratines, y nunca junto a un conector (～, –, una raya — sola) ni junto a una barra. Un signo colgado más allá del final de la línea (`cjk.hangingPunctuation`) queda fuera de la medida.
+3. Todos los huecos entre caracteres por igual —incluidos los espacios han-latino—: entre caracteres han, entre un han y un signo de puntuación, y entre un han y una palabra latina. Nunca se abre espacio dentro de una palabra latina, un número, una raya o puntos suspensivos de dos cuadratines, ni junto a conectores (`～`, `–`, una raya `—` suelta) o barras. Los signos colgados fuera del margen (`cjk.hangingPunctuation`) quedan fuera de la medida.
 
-La última línea de un párrafo se compone sin espaciado adicional. El espaciado se guarda en cada segmento de la línea (`VDTLineSegment.tracking`), de modo que el canvas, el HTML y el PDF pintan las mismas posiciones, y el Sandbox coloca el cursor en el carácter en el que se hace clic.
+La última línea del párrafo no recibe expansión adicional. El espaciado calculado se guarda en cada segmento (`VDTLineSegment.tracking`), asegurando que canvas, HTML y PDF pinten posiciones idénticas y que el Sandbox sitúe el cursor exactamente en el carácter pulsado.
 
-Una línea que necesitaría más de medio cuadratín entre sus caracteres (o más que `bodyText.maxJustifyTracking`, si está definido) se compone con ese máximo, sin llegar a la medida, y genera el aviso de contenido `cjkLooseLine` (en el Sandbox, **Línea CJK corta**). Suele deberse a una palabra latina larga o a una dirección web que no ha podido subir a esa línea. Una línea sin ningún carácter CJK, como el principio de una dirección web larga, se compone en bandera y sin aviso.
+Si una línea necesitaría más de medio cuadratín entre caracteres (o más que `bodyText.maxJustifyTracking` si está definido), se queda en ese tope sin alcanzar la medida y emite el aviso `cjkLooseLine` (en el Sandbox, **Línea CJK corta**), casi siempre por culpa de una palabra latina larga o una URL que no cupo. Una línea sin ningún carácter CJK —por ejemplo, el comienzo de una URL larga— se compone en bandera sin aviso.
 
-Para el resaltado de líneas flojas, una línea CJK se considera floja según su espaciado: su proporción es 1 más su espaciado en octavos de cuadratín, así que, con el umbral por defecto de 3, se marca una línea cuyos caracteres se separan más de un cuarto de cuadratín (`lineLooseness(line, fontSizePx)` da la proporción). El equilibrado de columnas puede alargar en una línea un párrafo CJK: corta las líneas un poco antes de llegar a la medida, un octavo de cuadratín cada vez, hasta dos cuadratines, y después las vuelve a ensanchar hasta la medida. En una retícula de caracteres, solo puede separar dos caracteres hasta `headings.balancing.maxTracking`, para que los caracteres conserven sus casillas (véase [Justificación vertical: equilibrado de columnas](#justificación-vertical-equilibrado-de-columnas)).
+A efectos de depuración de líneas flojas, una línea CJK se mide como `1` más su espaciado en octavos de cuadratín (`lineLooseness(line, fontSizePx)`): con el umbral por defecto de `3`, se resaltan las líneas cuyos caracteres se separan más de un cuarto de cuadratín. El equilibrado de columnas también puede ganar una línea en un párrafo CJK acortando progresivamente la medida de corte (de octavo en octavo de cuadratín, hasta dos cuadratines) y reexpandiendo luego hasta la medida; dentro de una retícula de caracteres, el espaciado entre caracteres nunca supera `headings.balancing.maxTracking` para no desalinear las casillas (véase [Justificación vertical: equilibrado de columnas](#justificación-vertical-equilibrado-de-columnas)).
 
 ## Depuración de líneas flojas
 
-Incluso con Knuth-Plass y la separación silábica, algunas líneas quedarán más flojas de lo ideal, sobre todo en columnas estrechas con palabras largas o en idiomas con pocas posibilidades de separación silábica. La función de depuración de **resaltado de líneas flojas** te ayuda a localizar esas líneas problemáticas al instante.
+Incluso con Knuth-Plass y separación silábica, en columnas estrechas con palabras difíciles o idiomas con pocos cortes siempre puede colarse alguna línea más abierta de la cuenta. El **resaltado de líneas flojas** te permite localizarlas de un vistazo sobre la página.
 
 ### Cómo funciona
 
-Cada línea justificada del árbol virtual del documento (VDT) incluye un `justifiedSpaceRatio`: el ancho con el que se pintan sus espacios, dividido entre el espacio de la redonda. Un valor de 1,0 corresponde al espacio de la redonda, y uno de 2,5, a espacios 2,5 veces más anchos. Una línea con espacios de otro estilo (una frase en cursiva, una palabra en negrita) incluye un segundo número, `justifiedSpaceLimitRatio`, su espacio entre palabras tal como lo acotan `minWordSpacing` y `maxWordSpacing`. `lineWordSpacing(line)` da el número que hay que comparar con los límites: el segundo, si la línea lo tiene, y si no, el primero.
+Cada línea justificada del VDT guarda `justifiedSpaceRatio` (ancho pintado de sus espacios dividido entre el espacio de redonda: `1,0` es el ancho natural, `2,5` es dos veces y media más ancho). Si la línea mezcla espacios en cursiva o negrita, incluye además `justifiedSpaceLimitRatio`, que refleja exactamente el valor que acotan `minWordSpacing` y `maxWordSpacing`. La función `lineWordSpacing(line)` devuelve el segundo cuando existe y el primero en caso contrario: ese es el número que hay que comparar con los límites.
 
-Cuando `debug.looseLineHighlight.enabled` es `true`, el Sandbox pinta sobre su vista Canvas una capa semitransparente en todas las líneas cuyo espacio entre palabras (`lineWordSpacing`) supera el `threshold` configurado. Una línea compuesta justo en `maxWordSpacing` que contiene un espacio en negrita se pinta unas centésimas de espacio por encima y no cuenta: el algoritmo respetó el límite. El umbral por defecto es 3,0, lo que significa que solo se resaltan las líneas con espacios tres veces más anchos de lo normal. Es un listón alto a propósito; las líneas tan flojas son verdaderos problemas tipográficos. También es el ancho a partir del cual el motor compone en bandera una línea justificada en lugar de estirarla (véase [Líneas que el algoritmo no puede llenar](#líneas-que-el-algoritmo-no-puede-llenar)), así que, con el valor por defecto, el resaltado y el aviso `looseLines` apenas encuentran nada en el texto corrido: esas líneas se componen en bandera y generan, en su lugar, un aviso `raggedLine`. Baja el umbral a 1,5 o a 2 para encontrar las líneas flojas que siguen justificadas.
+Al activar `debug.looseLineHighlight.enabled: true`, el Sandbox pinta una banda semitransparente sobre la vista Canvas en cada línea cuyo `lineWordSpacing` supera `threshold`. Así, una línea compuesta justo en `maxWordSpacing` que lleva un espacio en negrita no salta como falso positivo aunque su espacio pintado sea unas centésimas mayor. El umbral por defecto es `3,0` (espacios tres veces más anchos de lo normal): un listón alto pensado para señalar solo problemas graves. Ten en cuenta que a partir de 3× el motor ya pasa la línea a bandera en el texto corrido (véase [Líneas que el algoritmo no puede llenar](#líneas-que-el-algoritmo-no-puede-llenar)), generando `raggedLine` en lugar de `looseLines`. Si quieres inspeccionar líneas flojas que todavía siguen justificadas, baja el umbral a `1,5` o `2`.
 
-La capa no forma parte de la página, así que las páginas exportadas nunca la muestran. Para dibujarla en un canvas propio, llama a `drawLooseLines(ctx, page, doc, { threshold })` justo después de `renderPageToCanvas`; `findLooseLines(doc, { threshold })` devuelve esas mismas líneas como datos (véase [Líneas flojas en tu propio canvas](/es/docs/configuration-fonts-colors-viewers#líneas-flojas-en-tu-propio-canvas)).
+Esta superposición es solo una ayuda visual y nunca aparece en las exportaciones. Si quieres pintarla en tu propio canvas, invoca `drawLooseLines(ctx, page, doc, { threshold })` justo después de `renderPageToCanvas`, o usa `findLooseLines(doc, { threshold })` para obtener las líneas afectadas como datos estructurados (véase [Líneas flojas en tu propio canvas](/es/docs/configuration-fonts-colors-viewers#líneas-flojas-en-tu-propio-canvas)).
 
 ### Configuración
 
-El resaltado de líneas flojas forma parte de la sección `debug` de `PostextConfig`:
+El resaltado de líneas flojas se configura dentro de `debug` en `PostextConfig`:
 
 <table>
   <thead>
@@ -446,19 +471,19 @@ El resaltado de líneas flojas forma parte de la sección `debug` de `PostextCon
       <td><code>looseLineHighlight.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Si se resaltan las líneas flojas.</td>
+      <td>Activa o desactiva el resaltado visual de líneas flojas.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ff000040</code></td>
-      <td>Color de la capa de resaltado. El valor por defecto es un rojo semitransparente.</td>
+      <td>Color de la banda superpuesta (rojo semitransparente por defecto).</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.threshold</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Multiplicador del ancho normal del espacio a partir del cual una línea se considera floja. Los valores más bajos detectan más líneas, y los más altos solo resaltan las peores. A partir de 3, el texto corrido casi no muestra ninguna, porque las líneas que superan 3× se componen en bandera.</td>
+      <td>Múltiplo del espacio normal a partir del cual se marca una línea. Valores bajos detectan más casos; valores altos filtran solo los extremos. A partir de 3 apenas aparecen líneas en texto corrido porque por encima de 3× se componen en bandera.</td>
     </tr>
   </tbody>
 </table>
@@ -475,39 +500,39 @@ debug: {
 
 ### Interpretar los resultados
 
-Si activas el resaltado de líneas flojas y ves bandas rojas en algunas líneas, significa que el motor no ha encontrado ninguna forma de componerlas sin un espacio entre palabras excesivo. Empieza por arriba: las causas están ordenadas de la más probable a la menos probable.
+Si al activar el resaltado aparecen franjas rojas, significa que el motor no halló forma de llenar esas líneas sin abrir en exceso los espacios. Revisa estas causas de arriba abajo, ordenadas de la más frecuente a la menos probable:
 
 <table>
   <thead>
     <tr>
       <th>Causa</th>
-      <th>Solución</th>
+      <th>Cómo resolverlo</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>La columna es demasiado estrecha para el cuerpo del texto</td>
-      <td>Aumenta el ancho de la columna, reduce el cuerpo o pasa a una disposición de una sola columna.</td>
+      <td>La columna es demasiado estrecha para el cuerpo elegido</td>
+      <td>Ensancha la columna, reduce ligeramente el cuerpo de letra o cambia a una sola columna.</td>
     </tr>
     <tr>
-      <td>Palabras largas con pocos puntos de separación</td>
-      <td>Comprueba que la separación silábica está activada y que el idioma configurado es el correcto. Algunos términos técnicos o nombres propios no tienen puntos de corte válidos.</td>
+      <td>Palabras largas con pocos puntos de corte</td>
+      <td>Comprueba que la separación silábica está activa y en el idioma correcto. Algunos tecnicismos o nombres propios no admiten cortes válidos.</td>
     </tr>
     <tr>
-      <td>La separación silábica está desactivada</td>
-      <td>Activa <code>bodyText.hyphenation.enabled</code>. La justificación sin separación silábica es casi siempre peor.</td>
+      <td>Separación silábica desactivada</td>
+      <td>Activa <code>bodyText.hyphenation.enabled</code>. Justificar sin separación silábica empeora casi siempre la página.</td>
     </tr>
     <tr>
-      <td>Unas pocas líneas siguen flojas con cualquier fuente</td>
-      <td>Deja que esas líneas usen un poco de espaciado entre letras: <code>bodyText.maxJustifyTracking: 10</code>. Véase <a href="#espaciado-entre-letras-como-último-recurso">Espaciado entre letras como último recurso</a>.</td>
+      <td>Unas pocas líneas rebeldes con cualquier tipografía</td>
+      <td>Permite un ligero espaciado entre letras: <code>bodyText.maxJustifyTracking: 10</code>. Véase <a href="#espaciado-entre-letras-como-último-recurso">Espaciado entre letras como último recurso</a>.</td>
     </tr>
     <tr>
-      <td>Los límites de espaciado son demasiado estrictos</td>
-      <td>Aumenta un poco <code>maxWordSpacing</code> (por ejemplo, de 2 a 2,4). Así, el algoritmo tiene más margen.</td>
+      <td>Límites de espaciado demasiado rígidos</td>
+      <td>Aumenta un poco <code>maxWordSpacing</code> (por ejemplo, de 2 a 2,4) para dar más aire al algoritmo.</td>
     </tr>
     <tr>
-      <td>El idioma tiene palabras compuestas largas (por ejemplo, el alemán)</td>
-      <td>Comprueba que el idioma configurado es el correcto. Los patrones de separación silábica del alemán tratan bien las palabras compuestas, pero solo si el motor sabe que el texto está en alemán.</td>
+      <td>Idioma con palabras compuestas muy largas (como el alemán)</td>
+      <td>Verifica que <code>locale</code> coincide con el idioma del texto: los patrones alemanes dividen bien los compuestos, pero solo si el motor sabe que está componiendo en alemán.</td>
     </tr>
   </tbody>
 </table>
@@ -515,56 +540,56 @@ Si activas el resaltado de líneas flojas y ves bandas rojas en algunas líneas,
 
 ## Justificación vertical: equilibrado de columnas
 
-Knuth-Plass resuelve el problema *horizontal*: dónde se corta cada línea. El equilibrado de columnas resuelve su equivalente *vertical*: dónde termina cada columna. Las editoriales esperan que todas las columnas de una página empiecen arriba y terminen a ras del pie de la página, línea con línea en toda la doble página. Las propias reglas que protegen la calidad del texto juegan en contra: la protección contra huérfanas y viudas, los encabezados con `keepWithNext` y las figuras que no se pueden partir pasan contenido a la columna siguiente antes de que la actual esté completamente llena, y dejan al pie de esta una o más líneas vacías de la rejilla base.
+Si Knuth-Plass resuelve el equilibrio *horizontal* —dónde corta cada línea—, el equilibrado de columnas resuelve su contrapartida *vertical*: dónde termina cada columna. En la edición profesional se espera que todas las columnas de una página arranquen arriba y cierren exactamente en el mismo renglón al pie, de un extremo a otro de la doble página. Sin embargo, las propias reglas que protegen el texto juegan en contra: evitar huérfanas y viudas, mantener un encabezado pegado a su párrafo (`keepWithNext`) o respetar una figura indivisible obliga a saltar de columna antes de llenarla, dejando una o varias líneas vacías de la rejilla base al pie.
 
-Con `headings.balancing` activado (el valor por defecto, salvo en el texto vertical y en una retícula de caracteres), el motor cierra esos huecos como lo haría un maquetista, aplicando sus palancas por estricto orden de prioridad editorial; cada palanca solo actúa sobre lo que no ha podido absorber la anterior:
+Con `headings.balancing` activado (viene activo por defecto, salvo en texto vertical y en retículas de caracteres), el motor cierra esos huecos siguiendo la misma jerarquía de criterio que aplicaría un maquetista. Cada palanca actúa únicamente sobre el hueco que no haya podido absorber la anterior:
 
-1. **Un recuadro que cierra la columna.** Un recuadro que termina una columna corta baja exactamente el espacio que queda bajo su pie, de modo que su borde inferior cae en la última línea de la rejilla, a la altura de la columna de al lado; ese espacio puede ser una fracción de línea. Actúa primero y se queda con todo el hueco, salvo que `closingBox` indique otra cosa: `'last'` deja que las palancas siguientes tomen antes las líneas enteras y solo da al recuadro lo que estas dejen, de modo que un recuadro que comenta el párrafo de encima queda cerca de él; `'off'` no mueve nunca el recuadro.
-2. **Imágenes con zona segura.** Una imagen cuyo recurso define una zona segura (`Resource.safeArea`, la parte que siempre debe verse; véase [Formato del documento › Zona segura](/es/docs/document-format-resources#zona-segura)) crece en líneas enteras de la rejilla si está colocada en línea en la columna corta, o como flotante en su cabeza o en su pie y solo sobre esa columna: el motor recorta lo que queda fuera de la zona segura para hacerla más alta, a todo su ancho. Una imagen más alta no deja ningún hueco en la página, así que esta palanca actúa antes de añadir ningún espacio. Un flotante que encabeza una columna en una página o una banda de cierre, cuyas columnas mantienen la cabeza a la misma altura, no crece.
-3. **Espacio sobre los encabezados.** Se añaden líneas enteras de la rejilla base al margen superior de los encabezados de la columna corta. Cuando hacen falta varias líneas y la columna contiene varios encabezados, las líneas se reparten por turnos, por orden de importancia, de modo que el encabezado más importante siempre recibe la mayor parte: 3 líneas sobre un `h2` y un `h3` se convierten en +2 sobre el `h2` y +1 sobre el `h3`. Los encabezados situados justo al principio de una columna nunca reciben espacio adicional (las columnas siguen empezando en la parte superior de la página), y un encabezado al final nunca se desplaza hacia el pie de la columna. De este modo, un encabezado toma como mucho `maxLinesBeforeLoose` líneas (dos por defecto) antes de que se prueben las palancas siguientes, y las demás, hasta `maxLinesPerHeading`, solo cuando esas ya no tienen nada más que dar.
-4. **Espacio tras el final de las listas.** Se añade una línea de la rejilla donde termina una lista o una enumeración: el espacio tras una lista se lee con naturalidad. Hay un máximo por cada final de lista (`maxLinesAfterList`, 1 por defecto). Después, se añade una línea de la rejilla bajo una fórmula en bloque o un recuadro tras los que continúa el texto (`stretchAfterDisplays`), y otra bajo una figura o una tabla que encabeza la columna (`stretchAfterFloats`, `maxLinesAfterFloat`). El texto que hay bajo la figura puede ser la continuación de un párrafo empezado en la página anterior; baja igualmente, tanto como la línea que las reglas de corte dejaron libre al pie de la columna (una línea que la regla de las viudas dejó vacía, un espacio entre párrafos sin sitio para el texto que sigue). Bajo una figura que ocupa varias columnas, la línea solo se añade si la reciben todas las columnas que quedan bajo la figura, de modo que sus cabezas siguen a la misma altura, o si deja su columna a ras (`stretchAfterWideFloats`).
-5. **Párrafos aflojados.** Como último recurso, se vuelven a cortar párrafos de la columna con una línea más (el `\looseness=+1` de TeX), hasta `maxLooseParagraphs` párrafos (dos por defecto), con una línea más cada uno. El algoritmo vuelve a ejecutar Knuth-Plass pidiendo exactamente una línea adicional, y solo acepta el resultado si **todas las líneas de la nueva composición se mantienen por debajo de `maxWordSpacing`**: el gris tipográfico nunca supera el límite que ya hayas configurado. El motor prefiere los párrafos más largos de la columna, en los que el espacio adicional se reparte entre más espacios entre palabras y no se nota. Requiere `optimalLineBreaking` (el valor por defecto); los párrafos partidos entre columnas quedan excluidos. Un párrafo que el arreglo de las líneas cortas compuso con una línea menos cuenta su línea adicional a partir de esa composición: puede recuperar la línea que le quitó el arreglo, pero solo con una composición sin línea corta y sin ninguna línea por encima de `maxWordSpacing` (hasta postext 1.4, podía recuperarla con una línea muy por encima del límite).
+1. **Recuadro al pie de la columna.** Si un recuadro cierra una columna corta, desciende exactamente el espacio libre que queda debajo (incluso si es una fracción de línea) para apoyar su borde inferior en la última línea de la rejilla, a ras de la columna vecina. Actúa en primer lugar y absorbe todo el hueco salvo que `closingBox` indique otra cosa: `'last'` deja que las demás palancas tomen primero las líneas enteras y entrega al recuadro solo el resto (útil cuando el recuadro comenta el párrafo anterior y debe permanecer cerca); `'off'` lo deja inmóvil.
+2. **Imágenes con zona segura.** Si la columna incluye una imagen que define `Resource.safeArea` —la parte que nunca debe perderse; véase [Formato del documento › Zona segura](/es/docs/document-format-resources#zona-segura)—, ya sea en línea o como flotante arriba o abajo sobre esa única columna, el motor la hace crecer en líneas enteras de rejilla recortando fuera de la zona segura a todo su ancho. Como una imagen más alta no introduce blancos artificiales, entra antes que cualquier ajuste de espaciado. (Un flotante en cabeza de columna sobre una página o banda de cierre, donde las cabezas deben ir alineadas, no crece).
+3. **Espacio sobre los encabezados.** Se suman líneas enteras de rejilla al margen superior de los encabezados de la columna. Si hay varios y se necesitan varias líneas, se reparten por turnos priorizando el encabezado de mayor jerarquía: repartir 3 líneas entre un `h2` y un `h3` asigna +2 al `h2` y +1 al `h3`. Un encabezado en cabeza de columna nunca recibe espacio encima (para no hundir el arranque de la columna) ni un encabezado al final se empuja hacia el pie. Cada encabezado absorbe primero hasta `maxLinesBeforeLoose` líneas (`2` por defecto) antes de ceder paso a las palancas siguientes, y solo llega hasta `maxLinesPerHeading` cuando las demás ya no dan más de sí.
+4. **Espacio tras listas, fórmulas, recuadros y flotantes.** Primero añade una línea de rejilla al terminar una lista o enumeración (`maxLinesAfterList`, `1` por defecto), un respiro que resulta muy natural a la vista. A continuación puede añadir una línea bajo una fórmula destacada o un recuadro seguido de texto (`stretchAfterDisplays`), y otra bajo una figura o tabla que encabeza la columna (`stretchAfterFloats`, `maxLinesAfterFloat`) —incluso si el texto debajo continúa un párrafo de la página anterior, ya que baja exactamente lo mismo que dejaron libre las reglas de corte al pie—. Bajo una figura que abarca varias columnas, la línea solo se suma si todas las columnas debajo la reciben a la vez (manteniendo sus arranques alineados) o si deja su columna a ras (`stretchAfterWideFloats`).
+5. **Párrafos aflojados.** Como último recurso, el motor recompone hasta `maxLooseParagraphs` párrafos de la columna (`2` por defecto) pidiéndoles una línea más cada uno —el clásico `\looseness=+1` de TeX—. Vuelve a ejecutar Knuth-Plass con esa restricción y solo acepta el resultado si **todas las líneas siguen respetando `bodyText.maxWordSpacing`**: el gris de la página nunca supera tu límite. Prioriza los párrafos más largos, donde una línea adicional se diluye en muchos espacios y resulta imperceptible. Requiere `optimalLineBreaking` (activo por defecto) y excluye párrafos partidos entre columnas. Si un párrafo había sido recogido una línea por `tightenRunts`, la línea extra se cuenta desde esa versión corta: puede recuperar su longitud original solo si logra hacerlo sin línea corta ni excesos sobre `maxWordSpacing` (hasta postext 1.4 podía recuperarla superando el límite).
 
-   Si el espacio entre palabras no basta para ganar la línea, el párrafo también puede recibir un poco de **espaciado entre letras** positivo, el arreglo clásico del cajista. El motor prueba primero la cantidad más pequeña (la mitad de `maxTracking` y después `maxTracking`, en milésimas de em por carácter; 10 = 0,01 em por defecto) y se queda con la primera que gana la línea, siempre con el mismo límite para el espacio entre palabras. El espaciado entre letras se tiene en cuenta al medir las líneas del párrafo, y lo pintan todos los backends (`letterSpacing` en canvas, `letter-spacing` en CSS y espaciado entre caracteres en PDF). Se desactiva con `trackParagraphs: false`.
+   Si los espacios entre palabras no bastan para ganar esa línea, el párrafo puede recibir un toque mínimo de **espaciado entre letras** positivo, tal como haría un cajista en plomo. El motor prueba primero la mitad de `maxTracking` y luego `maxTracking` (en milésimas de em por carácter; `10` = 0,01 em por defecto), quedándose con el primer valor que gana la línea sin incumplir `maxWordSpacing`. Ese ajuste entra en la medición y lo reproducen todos los backends (`letterSpacing` en canvas, `letter-spacing` en CSS y espaciado entre caracteres en PDF). Puedes desactivarlo con `trackParagraphs: false`.
 
 ### Por qué el ajuste es local
 
-Los saltos de columna están *ligados a elementos*: el elemento que abre la columna siguiente está ahí porque no cabía en el hueco. Por eso, desplazar el final de una columna hacia abajo, como mucho lo que mide su propio hueco, nunca pasa contenido a la columna o la página siguiente: cada columna se arregla en su sitio, sin efectos en cadena. Aun así, el motor lo comprueba empíricamente: vuelve a colocar el contenido con los ajustes propuestos (hasta 8 pasadas), mide el hueco total que queda y conserva siempre la mejor maquetación encontrada. Un párrafo que no consigue ganar su línea dentro del límite de espaciado, con ningún espaciado entre letras, se descarta, y se prueba con el siguiente candidato.
+Cada salto de columna está fijado por un elemento concreto que no cabía en el hueco anterior. Por eso, empujar el pie de una columna corta hacia abajo —como máximo lo que mide su propio hueco— no expulsa contenido hacia la columna ni la página siguiente: cada columna se corrige en su sitio sin provocar avalanchas. Para estar completamente seguros, el motor verifica el resultado ejecutando de nuevo la colocación con las palancas propuestas (hasta 8 pasadas), mide el hueco restante y conserva siempre la mejor maquetación. Si un candidato no logra ganar su línea dentro de los límites con ningún *tracking*, se descarta y se pasa al siguiente.
 
 ### Cuándo se respeta una columna corta
 
-Una columna corta es a veces el resultado *correcto*, y el equilibrado sabe apartarse:
+A veces terminar corto es exactamente lo que dicta el buen diseño, y el equilibrado sabe cuándo apartarse:
 
-- La **última columna de una página** solo se equilibra si la página continúa de forma natural en la siguiente. Las páginas que terminan con un `:::pagebreak`, con el `breakBefore` de un encabezado o con una apertura de capítulo conservan su última columna corta: es normal que un capítulo termine a mitad de página.
+- La **última columna de una página** solo se equilibra si el texto fluye de forma natural a la página siguiente. Si la página cierra por un `:::pagebreak`, un encabezado con `breakBefore` o una apertura de capítulo, conserva su altura natural: un capítulo tiene derecho a acabar a mitad de página.
 - La **última página del documento** nunca se equilibra.
-- Una columna **sin ningún punto que se pueda estirar** (sin un encabezado que lo admita, un final de lista ni un párrafo que se pueda alargar) conserva su hueco antes que empeorar la tipografía.
-- Un **párrafo con un tabulador** nunca se alarga ni recibe espaciado entre letras (véase [Líneas con tabuladores](#líneas-con-tabuladores)).
+- Una columna **sin ningún punto elástico** (sin encabezados aptos, finales de lista ni párrafos ampliables) prefiere conservar su hueco antes que degradar la tipografía.
+- Un **párrafo con tabuladores** nunca se afloja ni recibe *tracking* (véase [Líneas con tabuladores](#líneas-con-tabuladores)).
 
 ```js
 const doc = buildDocument(content, {
   headings: {
     balancing: {
-      enabled: true,            // por defecto
-      maxLinesPerHeading: 4,    // máximo por encabezado
-      maxLinesBeforeLoose: 2,   // líneas antes de las demás palancas
-      stretchAfterLists: true,  // palanca 4
-      maxLinesAfterList: 1,     // máximo por final de lista
+      enabled: true,              // por defecto
+      maxLinesPerHeading: 4,      // máximo por encabezado
+      maxLinesBeforeLoose: 2,     // líneas antes de probar las demás palancas
+      stretchAfterLists: true,    // palanca 4
+      maxLinesAfterList: 1,       // máximo por final de lista
       stretchAfterDisplays: true, // bajo una fórmula o un recuadro
-      looseParagraphs: true,    // palanca 5 — acotada por bodyText.maxWordSpacing
-      maxLooseParagraphs: 2,    // párrafos aflojados por columna corta
-      trackParagraphs: true,    // permite algo de tracking en un párrafo corrido
-      maxTracking: 10,          // ‰ de eme por carácter (0,01 em)
-      closingBox: 'first',      // palanca 1: 'first' | 'last' | 'off'
+      looseParagraphs: true,      // palanca 5 — acotada por bodyText.maxWordSpacing
+      maxLooseParagraphs: 2,      // párrafos aflojados por columna corta
+      trackParagraphs: true,      // permite un toque de tracking en párrafos corridos
+      maxTracking: 10,            // ‰ de em por carácter (0,01 em)
+      closingBox: 'first',        // palanca 1: 'first' | 'last' | 'off'
     },
   },
 });
 ```
 
-En el Sandbox, estos ajustes están en la sección *Títulos* de **Diseño → Títulos e índice** (**Equilibrar columnas**, con **Estirar tras listas**, **Estirar bajo figuras**, **Recuadro que cierra una columna** y **Párrafos aflojados** dentro de ella). Activa la rejilla base (**Diseño → Avanzado → Ayudas en pantalla**) y mira la vista Canvas para ver el efecto: con el equilibrado desactivado, las columnas cortas terminan por encima de la última línea de la rejilla; con él activado, todas las columnas equilibrables terminan en la misma línea. Consulta la página de [Configuración](/es/docs/configuration-page-flow#equilibrado-de-columnas) para ver la referencia completa de las opciones.
+En el Sandbox encontrarás todos estos controles en la sección *Títulos* de **Diseño → Títulos e índice** (**Equilibrar columnas**, junto con **Estirar tras listas**, **Estirar bajo figuras**, **Recuadro que cierra una columna** y **Párrafos aflojados**). Activa la rejilla base (**Diseño → Avanzado → Ayudas en pantalla**) y compáralo en la vista Canvas: con el equilibrado apagado verás columnas que acaban antes del pie; al activarlo, todas las columnas equilibrables descansan sobre la misma línea. Tienes la referencia completa de opciones en [Configuración](/es/docs/configuration-page-flow#equilibrado-de-columnas).
 
 ## Ejemplo completo
 
-Una configuración completa con todos los ajustes de separación silábica y justificación:
+Aquí tienes una configuración lista para copiar con los principales ajustes de separación silábica, justificación y depuración:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -584,9 +609,9 @@ const vdt = buildDocument(content, {
       locale: 'es',
     },
 
-    // Límites de espaciado entre palabras (multiplicadores del ancho normal)
-    maxWordSpacing: 2,     // los espacios se estiran hasta el 200%
-    minWordSpacing: 0.6,   // los espacios se comprimen hasta el 60%
+    // Límites de espaciado entre palabras (múltiplos del ancho normal)
+    maxWordSpacing: 2,     // estiramiento hasta el 200 %
+    minWordSpacing: 0.6,   // compresión hasta el 60 %
   },
 
   // Depuración: resaltar líneas con espaciado excesivo
@@ -594,11 +619,11 @@ const vdt = buildDocument(content, {
     looseLineHighlight: {
       enabled: true,
       threshold: 2.5,
-      color: { hex: '#ff000040', model: 'hex' },
+      color: { hex: '#ff660040', model: 'hex' },
     },
   },
 });
 ```
 
-Para ver la lista completa de opciones de configuración del texto base, consulta la página de [Configuración](/es/docs/configuration-text#texto-base). Para saber cómo usa estos ajustes el proceso de composición durante la medición del texto, consulta la página [Arquitectura](/es/docs/architecture).
+Puedes consultar el resto de opciones del texto base en [Configuración](/es/docs/configuration-text#texto-base), y ver cómo encajan estos ajustes dentro de la fase de medición en [Arquitectura](/es/docs/architecture).
 

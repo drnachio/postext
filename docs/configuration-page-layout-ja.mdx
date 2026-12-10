@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：ページとレイアウト',
   sidebarTitle: 'ページとレイアウト',
-  description: 'ページサイズ、余白、ベースライングリッド、ノンブル、段組みと段間',
+  description: '判型とページ寸法、見開きの余白、綴じの向き、ベースライングリッド、トンボ、ノンブル、段組み、縦組みの設定',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '33分',
   order: 5,
   parent: 'configuration',
-  plainSummary: "このページでは、紙面そのものの設定を説明します。ページの大きさ、余白、本を綴じる側、文字の行をそろえるグリッドを選びます。ページ番号の数え方と書き方を決めます。1ページを何段に分けるか、段と段のあいだをどれだけ空けるか、文字を横に組むか縦に組むかを決めます。各ページの上と下に印刷するものは、別のページで説明します。",
+  plainSummary: "このリファレンスでは、出版物の紙面と版面そのものに関わる設定をまとめて解説します。判型や見開きの余白、本を綴じる向き、印刷用のトンボ、そして段をまたいで行の高さをそろえるベースライングリッドを指定できます。ノンブルの表記や開始番号は、ラテン文字・漢字・仮名・アラビア文字・キリル文字など各国の方式に対応しています。さらに、1段・2段・多段組みや傍注用のサイド段の配置、図版のフロート処理、横組み・縦組みの切り替えもここで設定します。",
 };
 
 # 設定：ページとレイアウト
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## ページ
 
-`page`プロパティは、ページの物理的な寸法と外観を制御します。
+`page`オブジェクトは、文字や図版を流し込む土台となる物理的な用紙を定義します。仕上がり寸法、余白、綴じの向き、ベースライングリッド、トンボ、ノンブル（ページ番号）の仕様をここで整えます。
 
 <table>
   <thead>
@@ -33,68 +33,68 @@ export const metadata = {
       <td><code>sizePreset</code></td>
       <td><code>PageSizePreset</code></td>
       <td><code>'17x24'</code></td>
-      <td>定義済みのページサイズ。幅と高さを明示するには<code>'custom'</code>に設定します。</td>
+      <td>定義済みの判型（仕上がりサイズ）です。幅と高さを自由に指定したい場合は<code>'custom'</code>を選びます。</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension</code></td>
       <td><code>17 cm</code></td>
-      <td>ページの幅。省略すると<code>sizePreset</code>から取られます。明示した値が常に優先されます（完全に独自のサイズには<code>sizePreset: 'custom'</code>を使います）。</td>
+      <td>ページの幅です。省略すると<code>sizePreset</code>から決まります。明示した値が常に優先されるため、完全な独自サイズを組むときは<code>sizePreset: 'custom'</code>と組み合わせて使います。</td>
     </tr>
     <tr>
       <td><code>height</code></td>
       <td><code>Dimension</code></td>
       <td><code>24 cm</code></td>
-      <td>ページの高さ。省略すると<code>sizePreset</code>から取られます。明示した値が常に優先されます。</td>
+      <td>ページの高さです。省略すると<code>sizePreset</code>から決まり、明示した値が常に優先されます。</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>天地<code>2 cm</code>、左右<code>1.5 cm</code></td>
-      <td>ページの端と版面のあいだの余白。各辺（上、下、左、右）は個別に設定します。<code>mirror: true</code>のとき、余白は<em>見開き</em>の余白になります。<code>left</code>はのど（背の側）の余白、<code>right</code>は小口側の余白です。奇数ページ（1ページ目は奇数）は書いたとおりに使い、偶数ページは左右を入れ替えます。そのため版面が、そしてそれとともに段、フロートの帯、ヘッダーとフッターのコンテナー、章扉の帯も、見開きの中で左右に移ります。既定値は<code>false</code>。後述します。</td>
+      <td>仕上がり線から版面までの余白です。上下左右の4辺を個別に設定します。<code>mirror: true</code>を有効にすると<em>見開き</em>の余白になり、<code>left</code>が「のど（背の側）」、<code>right</code>が「小口（外側の端）」を意味するようになります。奇数ページ（1ページ目から始まります）では指定どおりに適用され、偶数ページでは左右が入れ替わるため、版面とともに段、フロートの帯、柱・ノンブルのコンテナー、章扉の帯が見開き上で対称に移動します。既定値は<code>false</code>です（詳しくは後述）。</td>
     </tr>
     <tr>
       <td><code>backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>ページの背景色。</td>
+      <td>ページの背景色です。</td>
     </tr>
     <tr>
       <td><code>dpi</code></td>
       <td><code>number</code></td>
       <td><code>300</code></td>
-      <td>レイアウトが扱う1インチあたりのピクセル数です。物理単位（cm、mm、in、pt）をレイアウトのピクセルに換算するときに使われます。解像度の指定がないビットマップは、画像の1ピクセルがレイアウトの1ピクセルになるため、この値のppiで印刷されます。印刷用には300のままにするか、画像に解像度を指定してください（<code>Resource.bitmap.resolution</code>、<code>layout.bitmapResolution</code>。[文書形式 › ビットマップのサイズ](/ja/docs/document-format-resources#ビットマップのサイズ)を参照）。各画像の実効解像度は[プリフライト](/ja/docs/configuration-pdf-output#プリフライト)で確認します。</td>
+      <td>物理単位（cm、mm、in、pt）をレイアウト上のピクセルへ換算する際の解像度（1インチあたりのピクセル数）です。解像度指定を持たないビットマップ画像は、画像の1ピクセル＝レイアウトの1ピクセルとして扱われ、この値のppiで印刷されます。印刷用には既定の<code>300</code>を保つことをおすすめします。画像ごとに解像度を指定したい場合は<code>Resource.bitmap.resolution</code>や<code>layout.bitmapResolution</code>を使ってください（<a href="/ja/docs/document-format-resources#ビットマップのサイズ">文書形式 › ビットマップのサイズ</a>を参照）。各画像の実効解像度は<a href="/ja/docs/configuration-pdf-output#プリフライト">プリフライト</a>で検査できます。</td>
     </tr>
     <tr>
       <td><code>cutLines</code></td>
       <td><code>CutLinesConfig</code></td>
       <td>無効</td>
-      <td>断裁用のトンボをページの四隅に表示します。有効にすると、キャンバスが塗り足し領域とトンボを含む大きさに広がります。後述します。</td>
+      <td>断裁用のトンボをページの四隅に描き、塗り足し領域を含む大きさに用紙を広げます（詳しくは後述）。</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>BaselineGridConfig</code></td>
       <td>無効</td>
-      <td>ページの上にベースライングリッドを描き、縦のリズムを確認できるようにします。描くかどうかにかかわらず、レイアウトはグリッドに合わせられます。<code>pdfGeneration.baselineGrid: false</code>にするとPDFには描きません。後述します。</td>
+      <td>縦のリズムを視覚的に確かめるため、ページ上にベースライングリッドのガイド線を表示します。ガイド線の表示・非表示にかかわらず、組版エンジンは常にグリッドへ吸着させて行をそろえます。PDF出力からガイド線を消したいときは<code>pdfGeneration.baselineGrid: false</code>を指定します（詳しくは後述）。</td>
     </tr>
     <tr>
       <td><code>pageNumbering</code></td>
       <td><code>PageNumberingConfig</code></td>
       <td><code>format: 'decimal'</code>, <code>startAt: 1</code></td>
-      <td>ノンブルの表記と、数え始める番号。<a href="#ノンブル">ノンブル</a>を参照してください。</td>
+      <td>ノンブルの表示形式と開始番号です。<a href="#ノンブル">ノンブル</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>binding</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td>本を綴じる側の辺。<code>'auto'</code>は、<code>layout.writingMode</code>が<code>'vertical-rl'</code>のとき、文書が右から左に流れるとき（<a href="/ja/docs/configuration-language#テキストの方向"><code>direction</code></a>）、または<a href="/ja/docs/configuration-comics#漫画"><code>comics</code></a>セクションが右から左に読むとき（日本の漫画、欧米のコミックの日本語版や繁体字中国語版）は<code>'right'</code>、それ以外は<code>'left'</code>になります。右綴じの本は左ページから始まり、余白の左右の入れ替えも逆になります。本全体に対する設定で、見出しスタイル自身の<code>layout</code>で変わることはありません。<a href="#綴じ">綴じ</a>を参照してください。</td>
+      <td>本を綴じる辺の向きです。<code>'auto'</code>の場合、<code>layout.writingMode</code>が<code>'vertical-rl'</code>（縦組み）のとき、文書が右横書き（<a href="/ja/docs/configuration-language#テキストの方向"><code>direction</code></a>）のとき、または<a href="/ja/docs/configuration-comics#漫画"><code>comics</code></a>セクションが右から左に読む構成（日本の漫画、あるいは欧米コミックの日本語版・繁体字中国語版）のときは<code>'right'</code>（右綴じ）になり、それ以外は<code>'left'</code>（左綴じ）になります。右綴じの本は左ページから始まり、見開き余白の入れ替えも反転します。これは書籍全体に適用される設定であり、見出しスタイルの<code>layout</code>から局所的に変更することはできません。<a href="#綴じ">綴じ</a>を参照してください。</td>
     </tr>
   </tbody>
 </table>
 
 ### 見開きの余白
 
-本は見開きで読まれ、のどの余白はふつう小口の余白と異なります。`margins.mirror`を使うと、4つの余白が見開きの余白になります。
+製本された書籍は見開きで読まれるため、本を綴じる「のど」側の余白と外側の「小口」の余白では、求める広さやバランスが異なるのが一般的です。`margins.mirror: true`を設定すると、上下左右の4つの値が「見開きの余白」として機能するようになります。
 
 ```json
 {
@@ -110,22 +110,22 @@ export const metadata = {
 }
 ```
 
-この設定では、どの奇数ページも左（背の側）の余白が2.2 cm、右（小口）が1.4 cmになり、どの偶数ページも左（小口）が1.4 cm、右（背の側）が2.2 cmになります。組まれた各ページには`VDTPage`に自分の`contentArea`があるため、そこから導かれるもの、つまり段、全幅のフロートの帯、ヘッダーとフッターのコンテナー、`span: 'page'`の章扉の帯は、左右を入れ替えたジオメトリーに自動的に従います。`'page'`または`'bleed'`にアンカーしたデザイン要素が使うページの枠と塗り足しの枠は影響を受けません。これらは余白ではなく、物理的な用紙を表すものです。
+この例では、すべての奇数ページで左（のど側）が2.2 cm、右（小口側）が1.4 cmになり、すべての偶数ページでは左右が入れ替わって左（小口側）が1.4 cm、右（のど側）が2.2 cmになります。組版済みの各`VDTPage`は反転後の`contentArea`を保持しているため、そこに依存する要素――段組み、全幅フロートの帯、ヘッダー・フッターのコンテナー、`span: 'page'`の章扉の帯――はすべて見開き上の位置へ自動的に追従します。一方で、`'page'`や`'bleed'`にアンカーされたデザイン要素は物理的な用紙端を基準にするため、余白の反転による影響を受けません。
 
 ### 綴じ
 
-「縦組みの中国語文書は右側で綴じ、横組みの文書は左側で綴じる」（[clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)）。`page.binding: 'right'`は、本を右綴じとして組みます。
+「縦組みの中国語文書は右側で綴じ、横組みの文書は左側で綴じる」（[clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)）。`page.binding: 'right'`を指定すると、書籍全体のレイアウト幾何学が右綴じ仕様へと切り替わります。
 
-- 1ページ目はこれまでどおり奇数ページ（recto）です。そのため`breakBefore.parity`、`:::pagebreak{parity}`、`parity`を指定したデザイン要素、あらゆるページ数の意味は変わりません。変わるのは奇数ページが置かれる側で、見開きの左ページになります。新しい奇数ページから始まる章は、左ページから始まります（[clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)）。
-- `margins.mirror`を使う場合も`left`はのどの余白ですが、左右を入れ替えるのは奇数ページのほうになります。1ページ目はのどの余白が右に、2ページ目は左に来ます。`'outer'`／`'inner'`に置いた`oneAndHalf`のサイド段、背に接する回転したフロート、部扉の余白、`'outer'`／`'inner'`に置いた囲みの角のアイコンも同じ規則に従います。
-- 文書自体がそれを示すため（`VDTDocument.binding: 'right'`）、ホストが設定を読む必要はありません。Sandbox（ブラウザーで動く編集環境）は見開きを`[3 | 2]`のように表示し、1ページ目は背の左側に単独で置かれます。SandboxのHTMLビューアーはページを右から左へ並べ、右端から開き、左矢印で次のページに進みます。`renderToHtml`のmultiモードは、ページの列を右から左に並べます。
-- PDFには、タグ付きかどうかにかかわらず`/ViewerPreferences << /Direction /R2L >>`と`/PageLayout /TwoPageRight`（1ページ目は単独、以降は2ページずつ）が入ります。AcrobatとFoxitはこれに従いますが、Chromeの組み込みビューアーはどちらも無視します。
+- **表ページと裏ページ**：1ページ目が奇数ページ（recto）である点は変わりません。したがって`breakBefore.parity`や`:::pagebreak{parity}`、`parity`指定のあるデザイン要素、ページ数の数え方はそのまま保たれます。変わるのは「奇数ページが見開きの左右どちらに置かれるか」であり、右綴じの本では奇数ページが見開きの**左**ページになります。つまり、新しい奇数ページから始まる章は左ページから開きます（[clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)）。
+- **見開きジオメトリーの反転**：`margins.mirror`を使う場合も`left`が「のど」の余白を表しますが、左右が入れ替わるのは偶数ページではなく奇数ページの側になります。1ページ目ではのど余白が右側に、2ページ目では左側に配置されます。`'outer'`／`'inner'`に配置した`oneAndHalf`のサイド段、のど側に接する回転フロート、部扉の余白、`'outer'`／`'inner'`に置いた囲み枠の角アイコンも、同じ規則に従って反転します。
+- **ビューアーでの表示**：組版済みの文書データ自体に`VDTDocument.binding: 'right'`が記録されるため、ホスト側のビューアーが元の設定を読み直す必要はありません。Sandboxでは見開きが`[3 | 2]`の順で並び、1ページ目はのどの左側に単独で表示されます。HTMLビューアーは右端の表紙側から開いて右から左へページを送り、左矢印キーで次のページへ進みます。`renderToHtml`の`multi`モードもページの列を右から左へ並べます。
+- **PDFビューアーへのヒント**：書き出されるPDFには、タグ付きPDFかどうかにかかわらず`/ViewerPreferences << /Direction /R2L >>`と`/PageLayout /TwoPageRight`（1ページ目が単独で、以降は2ページ見開き）が出力されます。Adobe AcrobatとFoxit PDF Readerはこれらの指示に従って見開き表示を行いますが、Chrome内蔵のPDFビューアーは両方とも無視します。
 
-ノンブルと柱は自動では移動しません。ページ番号を外側の角に置くテンプレートでは、奇数ページ用と偶数ページ用の要素を右綴じに合わせて設定する必要があります（要素は`parity`を取ります）。
+なお、柱とノンブルの位置は自動では反転しません。ノンブルを外側の角（小口側）に置くテンプレートを組む場合は、`parity`を使って奇数ページ用と偶数ページ用の要素を右綴じに合わせて配置してください。
 
-右から左に書く本（アラビア語、ペルシア語、ヘブライ語など）も右綴じです。文書の[`direction`](/ja/docs/configuration-language#テキストの方向)が最終的に`'rtl'`になると、`'auto'`は右綴じになります。こうした本は流れ全体も反転するため、最初の段は右側になり、字下げ、リストの行頭記号、フロート、注は右に置かれます。ヘッダーとフッターのスロットは物理的な位置のままです。[アラビア語の組版](/ja/docs/arabic-layout#ページの順序と右綴じ)を参照してください。
+アラビア語・ペルシア語・ヘブライ語などの右横書き（RTL）の書籍も右綴じになります。文書の[`direction`](/ja/docs/configuration-language#テキストの方向)が最終的に`'rtl'`へ解決されると、`page.binding: 'auto'`は自動的に右綴じを選択します。RTLの書籍では文章の流れ自体も左右反転するため、第1段が右側に置かれ、字下げ、箇条書きの記号、フロート、注も右基準で配置されます（ヘッダー・フッターのスロット自体は物理位置のままです）。詳しくは[アラビア語の組版](/ja/docs/arabic-layout#ページの順序と右綴じ)をご覧ください。
 
-右から左に読む漫画の本も右綴じです。設定に`comics`セクションがあり、その読む向きが最終的に`'rtl'`になると、`'auto'`は右綴じになります。日本の漫画（`comics.artDirection: 'rtl'`）と、欧米のコミックの日本語版や繁体字中国語版がこれに当たります。決めるのはこのセクションで、本全体に効きます。ある章の`:::page`ブロックで決まるのではありません。[漫画](/ja/docs/comics#読む方向)を参照してください。
+右から左へ読み進める漫画書籍も同様に右綴じです。設定に`comics`セクションがあり、その読む向きが最終的に`'rtl'`になる場合（日本の漫画における`comics.artDirection: 'rtl'`や、欧米コミックの日本語版・繁体字中国語版）、`'auto'`は右綴じになります。この判定は個別の`:::page`ブロックではなく、書籍全体の設定セクションによって決まります（[漫画](/ja/docs/comics#読む方向)を参照）。
 
 ### ページサイズのプリセット
 
@@ -158,11 +158,13 @@ export const metadata = {
 
 <Illustration name="PageSizes" data='{"title": "ページサイズのプリセット", "desc": "組み込みの4つのページサイズのプリセットを同じ縮尺で描いた図です。ポケット判（11×17）、ペーパーバック（12×19）、教科書（17×24）、A4に近い判（21×28 cm）。", "caption": "同じ縮尺で描いたプリセット。", "sizes": [{"name": "11×17", "dims": "ポケット判", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "ペーパーバック", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "教科書", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "A4相当", "wmm": 210, "hmm": 280}]}' />
 
-ロシア語圏の印刷の6つの全紙判型（postext 1.100以降）は、GOST 5773の仕上がりページになります。これらは図に含めておらず、postext 1.18で加わった4つの新聞の判型も同様です。ブランケット判の1ページは21 × 28のページのほぼ4倍の面積です。通常は[`'multiple'`レイアウト](#レイアウトの種類)で組み、ブランケット判では6段、タブロイド判では5段がよく使われます。
+ロシア語圏の伝統的な6種類の全紙判型（postext 1.100以降）は、GOST 5773規格の仕上がり寸法に対応しています。これら6判型と、postext 1.18で加わった4種類の新聞判型は上記の縮尺図には含めていません――ブランケット判の1ページだけでも、21 × 28 cmの約4倍の面積があるためです。新聞判型は通常[`'multiple'`レイアウト](#レイアウトの種類)と組み合わせて使い、ブランケット判では6段、タブロイド判では5段がよく採用されます。
 
 ### ベースライングリッド
 
-ベースライングリッドは本文のリズムで、版面の上端から数えて本文の行の高さ1つ分ずつ離れた線です。描くかどうかにかかわらず、レイアウトはこれを使います。見出し、リストの終わり、囲み、図、別行立ての数式のあとでは、テキストがグリッドに戻ります（それぞれの`snapToGrid`がオフでない限り）。そのため隣り合う段の行はそろったままです。`enabled`はCanvas、PDF、Sandboxのビューにこの線を描いてリズムを確かめるためだけのもので、オンにしてもオフにしても何も動きません。線はページ上の実際のテキスト、つまり最初のテキスト行から最後の行までの範囲にだけ引かれます。フロートの帯、奇偶合わせの白ページ、使われていない末尾の空きにはグリッドは表示されません。
+ベースライングリッドは、版面の上端を基準に本文の行送り1つ分ずつの間隔で並ぶ、書籍全体の縦のリズムです。ガイド線を描画するかどうかにかかわらず、Postextはテキストをこのグリッドに吸着させて組みます。見出しやリストの末尾、囲み、図版、別行立ての数式の直後でも、続く本文は（それぞれの`snapToGrid`がオフでない限り）次のグリッド線に復帰するため、隣り合う段同士の行位置がぴたりとそろいます。
+
+`enabled: true`は、CanvasやPDF、Sandboxのプレビュー上にこのグリッド線を可視化して行ぞろえを確認するためのスイッチであり、オン・オフによって文字の位置が1ピクセルでも動くことはありません。また、ガイド線が引かれるのはページ上で実際にテキストが存在する範囲（最初の行から最後の行まで）に限られるため、フロートの帯や奇偶合わせの白ページ、ページ末尾の空き領域はきれいなまま保たれます。
 
 <table>
   <thead>
@@ -178,24 +180,24 @@ export const metadata = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>グリッド線を描くかどうか（CanvasとPDF）。描画だけの設定で、レイアウトはどちらでも同じです。</td>
+      <td>CanvasおよびPDFにグリッド線を描画します。視覚確認用の設定であり、組版結果には影響しません。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>グリッド線の色。</td>
+      <td>グリッド線の色です。</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>グリッド線の太さ。</td>
+      <td>グリッド線の太さです。</td>
     </tr>
   </tbody>
 </table>
 
-ブロックがどこから始まるかは、そのスタイルが決めます。グリッド線から始められるスタイルにはどれも `snapTopToGrid` スイッチがあり、既定ではオフです：`headings`（とレベルや見出しスタイル）、`bodyText`、`paragraphStyles[]`、`calloutStyles[]`、リスト、`math`、`resourceTypes[]`。オンにすると、前のブロックがどこで終わっても、ブロックの上の間隔が次のグリッド線まで切り上げられます。段の先頭は常にグリッド上にあります。
+各ブロック要素自身の開始位置をベースライングリッドに合わせるかどうかは、スタイル側の`snapTopToGrid`（既定はオフ）で制御します。このスイッチは`headings`（全体・レベル別・見出しスタイル別）、`bodyText`、`paragraphStyles[]`、`calloutStyles[]`、リスト、`math`、`resourceTypes[]`に用意されています。有効にすると、直前のブロックがどこで終わっていても、ブロック上部の余白が次のグリッド線まで切り上げられます。なお、段の最上段は常にグリッド上から始まります。
 
 ```ts
 page: {
@@ -205,7 +207,7 @@ page: {
 
 ### トンボ
 
-有効にすると、キャンバスが塗り足し領域を含む大きさに広がり、エンジンは印刷工程用のトンボを四隅に描きます。PDFでは各ページにTrimBoxとBleedBoxが設定されます。[PDF/X](/ja/docs/configuration-fonts-colors-viewers#pdfx-1aとpdfx-4)のファイルには、トンボがなくてもこの2つが設定されます。Sandboxでは**書き出し › 印刷の準備**で設定します。
+商業印刷向けの入稿データを整える際、`cutLines`を有効にすると、塗り足し（ドブ）を含めた大きさまで用紙キャンバスが拡張され、四隅に断裁用のトンボが描かれます。書き出されるPDFの各ページには正確な`TrimBox`と`BleedBox`も埋め込まれます（なお、[PDF/X](/ja/docs/configuration-fonts-colors-viewers#pdfx-1aとpdfx-4)書き出しでは`cutLines`がオフでもこの2つのボックスが必ず設定されます）。Sandboxでは**書き出し › 印刷の準備**から設定できます。
 
 <table>
   <thead>
@@ -221,56 +223,56 @@ page: {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>塗り足しの分だけキャンバスを広げ、トンボを描くかどうか。</td>
+      <td>塗り足し分だけ用紙キャンバスを広げ、四隅にトンボを描画するかどうかを指定します。</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>印刷の塗り足しに使う、ページの周囲の追加領域。</td>
+      <td>仕上がり線の外側に加える印刷用の塗り足し幅です。</td>
     </tr>
     <tr>
       <td><code>markLength</code></td>
       <td><code>Dimension</code></td>
       <td><code>5 mm</code></td>
-      <td>トンボ1本の長さ。</td>
+      <td>トンボ1本あたりの線の長さです。</td>
     </tr>
     <tr>
       <td><code>markOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>仕上がり線からトンボの始点までの間隔。トンボが塗り足し領域の内側から始まることはありません。<code>bleed</code>のほうが広いときは、塗り足しの端から始まります。</td>
+      <td>仕上がり線からトンボの始点までの離れ幅です。トンボが塗り足し領域の内側に食い込むことはないため、<code>bleed</code>のほうが広い場合は塗り足しの外端から引き始めます。</td>
     </tr>
     <tr>
       <td><code>markWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25 pt</code></td>
-      <td>トンボの線の太さ。</td>
+      <td>トンボの線幅です。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>キャンバス（画面上のプレビュー）でのトンボの色。PDFでは常にレジストレーションカラーで描かれます（後述）。</td>
+      <td>画面上のCanvasプレビューにおけるトンボの色です。PDF書き出しでは常にレジストレーションカラーで描かれます（詳しくは後述）。</td>
     </tr>
     <tr>
       <td><code>foldMarks</code></td>
       <td><code>Dimension[]</code></td>
       <td>なし</td>
-      <td>表紙用紙を折る位置・筋を入れる位置（仕上がりの左端からの距離）。各位置で用紙の上下、裁ち落としの外側に短いトンボを、裁ちトンボと同じように描きます。表紙用紙では <code>coverPage</code> が設定します。</td>
+      <td>表紙用紙における折り位置・スジ入れ位置を、仕上がり左端からの距離で指定します。各位置の上下に、塗り足しの外側から裁ちトンボと同じ体裁の短い折りトンボを描きます。表紙用紙では<code>coverPage</code>が自動で設定します。</td>
     </tr>
   </tbody>
 </table>
 
-用紙は四辺それぞれ`bleed + markOffset + markLength`だけ大きくなり、仕上がりのページはその中央に置かれます。仕上がりの各角には長さ`markLength`のトンボが2本付き、それぞれそこで交わる辺の一方の延長線上に置かれます。トンボは仕上がりから`markOffset`だけ外側で始まり、`bleed`のほうが広い場合は塗り足しの端から始まるため、塗り足しまで伸びた絵柄にトンボが重なることはありません。既定値（塗り足し3 mm、間隔3 mm）では、トンボは仕上がりの外側3 mmから8 mmの範囲に引かれ、その外側を幅3 mmの空白の帯が用紙を一周します。`cropMarkSegments(page, doc.config.page, doc.trimOffset)`は、1ページ分の8本のトンボ、つまりCanvasとPDFのバックエンドが描くものを、ページのピクセル単位で返します。第3引数は用紙の中で仕上がりが置かれる位置で、PDFの`TrimBox`を書き出すもとになる値です。省略すると、`cutLines`から同じ方法で算出されます。
+トンボを有効にすると、用紙サイズは四辺それぞれ`bleed + markOffset + markLength`ずつ拡張され、仕上がりページはその中央に配置されます。仕上がりの四隅には長さ`markLength`のトンボが2本ずつ（交わる辺の延長線上に）描かれ、仕上がりから`max(markOffset, bleed)`だけ外側から始まるため、塗り足しまで伸ばした絵柄にトンボが重なることはありません。既定値（塗り足し3 mm・間隔3 mm・線の長さ5 mm）では、仕上がり線の外側3 mmから8 mmの範囲にトンボが引かれ、その外周を3 mmの余白帯がぐるりと囲みます。プログラムから座標を取得する場合は、`cropMarkSegments(page, doc.config.page, doc.trimOffset)`を使うとCanvasとPDFレンダラーが描画するのと同一の8本のトンボ線分をページピクセル単位で得られます。第3引数は用紙内の仕上がり位置オフセット（PDFの`TrimBox`基準）で、省略時は`cutLines`から同じ計算で導かれます。
 
-塗り足しの外側には、トンボ以外何も印刷されません。ページが描くものはすべて、`'page'`や`'bleed'`にアンカーしたデザイン要素も含めて、Canvas、PDF、HTML出力のいずれでも、DTPソフトの書き出しと同じように塗り足しの枠で切り取られます。意図して塗り足しの外まで置いた帯や画像は塗り足しの端で切られますが、そこは断裁でいずれ失われる部分です。postext 1.4までは、そうした要素はトンボの上を越えて用紙の端まで描かれていました。
+塗り足しの外側にはトンボ以外いっさい印刷されません。`'page'`や`'bleed'`にアンカーされたデザイン要素を含め、ページ上のあらゆる描画はCanvas・PDF・HTMLのいずれの出力でもDTPソフトのプリプレス書き出しと同様にBleedBoxでクリッピングされます。塗り足しより外まで大きく配置した帯や画像も、断裁で落とされる塗り足し境界できれいに切り落とされ、トンボと干渉することはありません（postext 1.4まではトンボを越えて用紙の端まで描画されていました）。
 
-PDF（`postext-pdf`）では、各ページのMediaBoxは用紙全体です。ページにはさらに、仕上がりのページを表すTrimBoxと、仕上がりに塗り足しを加えたBleedBoxも入り、面付けやプリフライトのツールがこれを読みます。トンボはレジストレーションカラー、つまり`/All`の分版で描かれるため、すべての版に印刷されます。これはPDFを書き出す色空間（RGB、グレースケール、CMYK）にかかわらず同じです。ただの黒では、リッチブラックとして、あるいは墨版だけとして印刷所に届いてしまいます。`color`はキャンバスにだけ適用されます。
+PDF出力（`postext-pdf`）では、各ページの`MediaBox`が拡張後の用紙全体を表し、`TrimBox`が仕上がり寸法、`BleedBox`が仕上がりに塗り足しを加えた領域を表します（面付けツールやプリフライトツールはこのボックス情報を参照します）。また、PDF上のトンボはRGB・グレースケール・CMYKのいずれの色空間で書き出しても必ずレジストレーションカラー（`/All`分版）で描かれるため、すべてのインキ版に確実に出力されます。単なる黒で塗るとK版だけ、あるいは意図しないリッチブラックとして印刷所に渡ってしまうためです。`color`プロパティが効くのはCanvasプレビュー上だけになります。
 
 ### ノンブル
 
-`page.pageNumbering`ブロックは、ページラベルの書式とカウンターの開始値を制御します。定義するのは文書全体の既定値だけです。文書の途中で番号を振り直す（たとえば、ローマ数字の前付けから、1から始まる算用数字の章に切り替える）には、`:::numbering`ディレクティブを使います（**文書形式 → ディレクティブ**を参照）。
+`page.pageNumbering`ブロックは、文書全体の既定となるノンブル（ページ番号）の書式と開始番号を指定します。文書の途中で書式を切り替えたり番号を振り直したりしたい場合（たとえば、ローマ数字の前付けから、1ページ始まり・算用数字の本文第1章へ切り替える場合など）は、Markdown内に`:::numbering`ディレクティブを記述してください（**文書形式 → ディレクティブ**を参照）。
 
 <table>
   <thead>
@@ -284,24 +286,24 @@ PDF（`postext-pdf`）では、各ページのMediaBoxは用紙全体です。�
   <tbody>
     <tr>
       <td><code>format</code></td>
-      <td><code>'decimal' | 'lower-roman' | 'upper-roman' | 'lower-alpha' | 'upper-alpha'</code>、または東アジアの書式</td>
+      <td><code>'decimal' | 'lower-roman' | 'upper-roman' | 'lower-alpha' | 'upper-alpha'</code>、または東アジア等の書式</td>
       <td><code>'decimal'</code></td>
-      <td>ページラベルの表示に使う数字の書式。東アジアの書式（<code>'trad-chinese-informal'</code>はページを一, 二, 三と番号付けします）は<a href="#番号書式の表記">番号書式の表記</a>に挙げています。</td>
+      <td>ページラベルに使う番号の書式です。東アジア・アラビア・キリル文字を含む全書式（たとえば一, 二, 三と振る<code>'trad-chinese-informal'</code>など）は<a href="#番号書式の表記">番号書式の表記</a>に一覧しています。</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>書式にかかわらず最初のページに割り当てる数値。<code>format: 'lower-roman', startAt: 1</code>なら<code>i, ii, iii, …</code>、<code>format: 'decimal', startAt: 17</code>なら<code>17, 18, 19, …</code>になります。</td>
+      <td>書式にかかわらず最初のページに割り当てる開始値です。<code>format: 'lower-roman', startAt: 1</code>なら<code>i, ii, iii, …</code>、<code>format: 'decimal', startAt: 17</code>なら<code>17, 18, 19, …</code>となります。</td>
     </tr>
   </tbody>
 </table>
 
-計算されたラベルはすべての`VDTPage`に`pageLabel`として格納され、ヘッダー・フッターのプレースホルダー<code>\{pageNumber\}</code>はこの値になります。PDFには<code>/PageLabels</code>の数値ツリーが出力されるため、プレビューやAcrobatのページ表示と「ページへ移動」が、印刷されたラベルとぴったり一致します。PDFにコードのない書式（漢数字、丸数字、全角数字）はページごとに書き出されるため、ビューアーにも一, 二, 三と表示されます。
+解決されたノンブル文字列はすべての`VDTPage`に`pageLabel`として格納され、ヘッダー・フッターのプレースホルダー<code>\{pageNumber\}</code>はこの値に展開されます。書き出されるPDFには`/PageLabels`の数値ツリーが含まれるため、macOSのプレビューやAcrobatのページ表示、および「指定ページへ移動」機能が紙面上のノンブルとぴったり一致します。漢数字や丸数字、全角数字などPDF仕様に組み込みの番号コードが存在しない書式についてもページごとにラベルが書き出されるため、PDFビューアー上でも「一, 二, 三」と正しく表示されます。
 
 #### 番号書式の表記
 
-番号書式を選ぶ設定は3つあり、それぞれ独自の表記が使われてきました。ページラベル（`page.pageNumbering.format`と`:::numbering{format=…}`）は`lower-roman`、番号付きリスト（`orderedLists.numberFormat`）は10進数を`arabic`、リソースタイプ（`counterFormat`）は`roman-lower`と書きます。どの設定も下の表記をすべて受け付けるため、ある設定からコピーした書式はほかの設定でも使えます。名前の大文字と小文字は区別しませんが、1文字の形式は区別します（`i`と`I`は別のものです）。
+番号の書式を指定できる設定箇所は3つあり、それぞれ歴史的な経緯で標準の表記名が少し異なります。ノンブル（`page.pageNumbering.format`および`:::numbering{format=…}`）では`lower-roman`、番号付きリスト（`orderedLists.numberFormat`）では10進数を`arabic`、リソース種類（`counterFormat`）では`roman-lower`と書くのが基本です。ただし、これら3箇所はいずれも下表のすべての表記を受け付けるため、ある設定からコピーした書式名をそのまま別の設定へ貼り付けても動作します。英字の名前は大文字・小文字を区別しませんが、1文字の短縮表記（`i`と`I`など）は大文字・小文字を区別します。
 
 <table>
   <thead>
@@ -343,15 +345,15 @@ PDF（`postext-pdf`）では、各ページのMediaBoxは用紙全体です。�
   </tbody>
 </table>
 
-東アジアの書式は、3つの設定のどれでも[CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese)の名前を使います。中国語の漢数字（informal）は、10から19では十の前に一を付けず（十二。ただし一百一十）、数の中で続くゼロには零を1つだけ書き（一百零一、一千零五十）、1万には万または萬、1億には亿または億を使います（一万零一十）。〇を1桁ずつ使うのは`cjk-decimal`だけで、年を書くときの形です（二〇二六、GB/T 15835—2011）。十干は10、十二支は12、丸数字は50までで、それを超えると算用数字で出力されます。`一`と`壹`は文書の`locale`の字体に従い、`zh-Hant`、`zh-TW`、`zh-HK`なら繁体字、それ以外は簡体字になります。古い版には101を零なしで一百一と書くものもありますが、Postextはこの形を出力しません。
+**中国語の書式**：3つの設定箇所すべてで[CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese)の名前を採用しています。通常の漢数字（informal）では、10〜19で「十」の前に「一」を付けず（十二、ただし「一百一十」には付く）、途中の連続するゼロは「零」1つにまとめ（一百零一、一千零五十）、1万には万／萬、1億には亿／億を使います（一万零一十）。1桁ずつ「〇」を並べるのは`cjk-decimal`だけで、西暦の年表記などに使う形です（二〇二六、GB/T 15835—2011）。十干は10まで、十二支は12まで、丸数字は50まで出力し、それを超えると算用数字へフォールバックします。短縮表記の`一`と`壹`は文書の`locale`に従い、`zh-Hant`、`zh-TW`、`zh-HK`では繁体字、それ以外では簡体字になります（古い書籍では101を「零」なしで「一百一」と書く例もありますが、Postextでは出力しません）。
 
-日本語の書式（postext 1.16以降）もCSS Counter Stylesに従います。`japanese-informal`は十の前に一を付けず、空の位に零を書きません（百一、千十）。`japanese-formal`は大字の壱 弐 参 拾 百 阡を使い、各単位の前に壱を残します（壱拾、壱百）。CSSではどちらも9 999までですが、Postextはその先も4桁ごとに万 億 兆（大字では萬 億 兆）で続け、各グループで単位の前の一を残します。一万一は10 001、一億一万は100 010 000です。日本語の文書（`ja`、`ja-JP`など）では`一`は`japanese-informal`を意味するため、`第{1:一}章`は日本語の文書では第百一章、中国語の文書では第一百零一章と出力されます。`壹`は中国語の大字のままです。仮名の系列はCSSのリストと同じで、五十音順の48字（ゐとゑを含む）と、いろは歌の順の47字です。最後の字を過ぎると2字で続き（ああ、いい）、ゼロはないため、0番の項目は`0`と出力されます。位取りの漢数字（二〇二六）は年やノンブルに使う形で、`cjk-decimal`にあたります。
+**日本語の書式**（postext 1.16以降）：こちらもCSS Counter Stylesの名前を採用しています。`japanese-informal`は十の前に一を付けず、空の位に零も入れません（百一、千十）。`japanese-formal`は大字の壱・弐・参・拾・百・阡を用い、各単位の前に壱を残します（壱拾、壱百）。CSSの仕様はどちらも9 999で終わりますが、Postextではその先も4桁ごとに万・億・兆（大字では萬・億・兆）で拡張し、各グループの単位の前に一を残します（10 001は「一万一」、100 010 000は「一億一万」）。日本語の文書（`ja`、`ja-JP`など）では`一`が`japanese-informal`を意味するため、`第{1:一}章`は日本語文書では「第百一章」、中国語文書では「第一百零一章」と出力されます（`壹`は中国語の大字のままです）。仮名の系列はCSSのリストに準拠しており、五十音順の48字（ゐ・ゑを含む）といろは順の47字を用意しています。末尾を超えると2文字になり（ああ、いい）、ゼロが存在しないため0番は`0`として出力されます。年号やノンブルに使う位取りの漢数字（二〇二六）には`cjk-decimal`を使います。
 
-アラビア語の書式は、CSSに名前があるものはその名前を使います（`arabic-indic`、`persian`。W3Cの『Ready-made Counter Styles』にある`urdu`と`maghrebi-abjad`は、それぞれ`persian`と`arabic-abjad-maghrebi`として読みます）。`arabic`は従来どおりの意味、つまりヨーロッパ式の数字です。`arabic-abjad`は、古典アラビア語や写本の丁付けに使われる加算式のアブジャド数字を、大きい値から順に書きます。11はيا、1446はغتموで、千の位の数はغの前に置きます（2000 بغ, 1002 غب）。999 999を超えると算用数字で出力されます。W3Cのノートはこの名前を、11がكになる28文字の系列に使っています。Postextではその系列を`abjad`と呼び、アブジャド順でリスト項目に文字を振るときに使います（أ، ب، ج، د، هـ）。アルファベット順は`hijai`です（أ، ب، ت، ث）。どちらも最初の文字をハムザ付きのأで書き、単独で立つことになるハーはタトウィールを付けてهـと書くため、数字の١や٥と読まれることはありません。28を超えると、`lower-alpha`と同じように2文字になります（أأ, أب）。マグリブ式の数価は覚え歌صعفض قرست ثخذ ظغشに従います（ص 60, ض 90）。W3Cのリストではصとضが入れ替わっています。أ1字では2つの文字の系列を区別できないため、それぞれのトークンは最初の4文字にしています（`{1:أبجد}`、`{1:أبتث}`）。文書自体の数字は[`numerals`](/ja/docs/configuration-language#文書の数字)で設定します。
+**アラビア語の書式**：CSSで定義されているものはその名前を使い（`arabic-indic`、`persian`。W3Cの『Ready-made Counter Styles』にある`urdu`と`maghrebi-abjad`はそれぞれ`persian`と`arabic-abjad-maghrebi`にマッピングします）、`arabic`は従来の意味であるヨーロッパ式算用数字を保っています。`arabic-abjad`は古典アラビア語や写本の丁付けに使われる加算式アブジャド数字を大きい桁から順に表記します（11はيا、1446はغتمو、千の倍数はغの前に置き2000はبغ、1002はغب。999 999を超えると算用数字になります）。W3Cノートではこの名前を11がكになる28文字のリストに充てていますが、Postextでは28文字のアブジャド順リストを`abjad`（أ، ب، ج، د، هـ）、アルファベット順を`hijai`（أ، ب، ت، ث）と呼び分けています。どちらも最初の文字にはハムザ付きのأを、単独のハーには数字の١や٥と紛れないようタトウィール付きのهـを使い、28を超えると`lower-alpha`と同様に2文字（أأ, أب）へ進みます。マグリブ式の数価は伝統的な覚え歌「صعفض قرست ثخذ ظغش」に従います（ص = 60, ض = 90。W3Cのドラフトではصとضが入れ替わっています）。また、1文字のأだけでは2つの文字順を区別できないため、短縮トークンは先頭4文字（`{1:أبجد}`と`{1:أبتث}`）としています。文書全体の数字の表記自体は[`numerals`](/ja/docs/configuration-language#文書の数字)で設定してください。
 
-キリル文字の系列（postext 1.100以降）はW3Cの『Ready-made Counter Styles』のもので、それぞれリストで使わない文字（ロシア語ではё、й、ъ、ы、ь）を除いています。トークンとしての`а`と`А`はキリル文字で、ラテン文字の`a`と`A`ではありません。
+**キリル文字の書式**（postext 1.100以降）：W3Cの『Ready-made Counter Styles』に準拠し、各言語のリストで除外される文字（ロシア語ではё、й、ъ、ы、ь）を除いています。短縮トークンの`а`と`А`はキリル文字であり、ラテン文字の`a`・`A`とは別物ですのでご注意ください。
 
-ほかの表記は、型チェックを受けない設定、つまりJSONのプリセットと素のJavaScriptのためのものです。TypeScriptの型には、各設定に固有の表記、つまりSandboxが書き込み、解決済みの設定（`doc.config`）が持つ表記（東アジアの名前を含む）しか挙げていません。そのため型付きの`PostextConfig`ではその表記を使い、別の表記を使うにはキャストが必要です。
+**TypeScriptと表記の正規化**：設定間での別名表記は、型チェックを行わないJSONプリセットや素のJavaScript向けの配慮です。TypeScriptの`PostextConfig`型では、各設定に固有の正規表記（Sandboxが書き出し、`doc.config`が解決する形。東アジア書式名も含みます）のみが許可されているため、別名を使うには型キャストが必要です。
 
 ```js
 // JavaScript or a JSON preset (in TypeScript, each setting's own spelling)
@@ -360,12 +362,14 @@ page: { pageNumbering: { format: 'roman-lower' } }, // same as 'lower-roman'
 resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // same as 'roman-upper'
 ```
 
-設定の解決（`doc.config`）では、リストとページの書式をそれぞれの設定に固有の表記に変換します。`orderedLists`では`'decimal'`が`'arabic'`に、`page.pageNumbering`では`'roman-lower'`が`'lower-roman'`に変換されます。`stripConfigDefaults`は、既定値を別の表記で書いたものも取り除きます。Sandboxのパネルは、設定がどの表記を使っていても、3つの設定をそれぞれ固有の表記で表示します。それ以外の値（`roman`、`01`、タイプミスなど）は、`undefined`と出力される代わりに10進数で番号付けされ、[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)として報告されます。見出しの番号テンプレートもコロンのあとに同じ名前を取り（`{1:roman-upper}`は`{1:I}`と同じ）、独自のゼロ埋め`{1:01}`も使えます。
+設定の解決（`doc.config`）では、リストやページの書式がそれぞれの正規表記へと正規化されます（`orderedLists`では`'decimal'`が`'arabic'`に、`page.pageNumbering`では`'roman-lower'`が`'lower-roman'`になります）。また、`stripConfigDefaults`は別名で書かれた既定値も正しく省略します。Sandboxのパネル上では、元の設定ファイルがどの表記を使っていても、常に3箇所それぞれの正規表記で表示されます。未対応の値（`roman`、`01`、タイプミスなど）は`undefined`と出力する代わりに安全な10進数へフォールバックし、[設定の警告](/ja/docs/configuration-fonts-colors-viewers#設定の警告)として報告します。見出しの番号テンプレートもコロンの後ろにこれらすべての書式名を受け付け（`{1:roman-upper}`は`{1:I}`と同等）、`{1:01}`のような独自のゼロ埋めも利用できます。
+
+
 
 
 ## レイアウト
 
-`layout`プロパティは、版面の中での段の配置を制御します。
+`layout`オブジェクトは、版面をいくつの段に分けるか、図版や囲みを段の中でどう扱うか、そして文字を横組みと縦組みのどちらで組むかを制御します。
 
 <Illustration name="ColumnGutter" data='{"title": "段、段間、余白", "desc": "3段に分けたページです。各段はテキストを入れる領域、段間は段と段の間の縦のすき間、余白はページの端と最初の段の間にある空白の縁です。", "caption": "段がテキストを収め、段間が段を隔て、余白が内容を囲みます。", "pageLabel": "ページ", "gutterLabel": "段間", "columnLabel": "段", "marginLabel": "余白"}' />
 
@@ -385,175 +389,175 @@ resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // same as 
       <td><code>layoutType</code></td>
       <td><code>'single' | 'double' | 'oneAndHalf' | 'multiple'</code></td>
       <td><code>'double'</code></td>
-      <td>段の配置。各タイプの詳細は後述します。</td>
+      <td>段組みの形式です。各タイプの詳細は<a href="#レイアウトの種類">レイアウトの種類</a>をご覧ください。</td>
     </tr>
     <tr>
       <td><code>columnCount</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td><code>'multiple'</code>レイアウトが本文を分ける同じ幅の段の数です。3〜8の整数を指定します。範囲外の値や整数でない値は範囲内に収められ、報告されます（<a href="#レイアウトの種類">レイアウトの種類</a>を参照）。見出しスタイル自身の<code>'multiple'</code>レイアウトは、独自に設定しない限り文書の段数を使います。postext 1.18以降。</td>
+      <td><code>'multiple'</code>レイアウトで本文を分割する等幅の段数です（3〜8の整数）。範囲外の値や小数は最も近い有効値へ丸めて補正され、警告が報告されます（<a href="#レイアウトの種類">レイアウトの種類</a>を参照）。見出しスタイル側の<code>'multiple'</code>指定は、独自の段数を書かない限り文書の段数を引き継ぎます。postext 1.18以降。</td>
     </tr>
     <tr>
       <td><code>gutterWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75 cm</code></td>
-      <td>段と段の間の水平方向の間隔。複数段のレイアウトにだけ適用されます。</td>
+      <td>段と段を隔てる段間（ガター）の幅です。複数段のレイアウトにのみ適用されます。</td>
     </tr>
     <tr>
       <td><code>sideColumnPercent</code></td>
       <td><code>number</code></td>
       <td><code>33</code></td>
-      <td>サイド段の幅を、版面に対する割合（%）で指定します。両方の段に幅が残る値なら書いたとおりに使われ、残らない値は範囲内に制限されて、ビルドがそれを報告します（<a href="#レイアウトの種類">レイアウトの種類</a>を参照）。<code>'oneAndHalf'</code>レイアウトにだけ適用されます。</td>
+      <td><code>'oneAndHalf'</code>レイアウトにおけるサイド段の幅を、版面幅に対する割合（%）で指定します。両方の段に実用的な幅が残る値であればそのまま採用され、極端な値は補正のうえ警告が報告されます（<a href="#レイアウトの種類">レイアウトの種類</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>sideColumnRole</code></td>
       <td><code>'text' | 'floats'</code></td>
       <td><code>'text'</code></td>
-      <td>サイド段に入れるもの。本文（メインの段のあとにそこへ流れ込みます）か、<code>span: 'side'</code>で配置したリソースと囲みだけ（フロート専用の欄外段）かを選びます。<code>'oneAndHalf'</code>のみ。<code>'text'</code>では、ある段から次の段へまたがる段落は、続きが入る段の幅で改めて行分割されます。postext 1.4までは始まった段の行がそのまま使われたため、メインの段用に組んだ行がサイド段からはみ出し、切り取られていました。</td>
+      <td><code>'oneAndHalf'</code>レイアウトにおけるサイド段の役割です。メイン段に続いて本文を流し込む<code>'text'</code>か、<code>span: 'side'</code>を指定した図版や囲みだけを収める欄外チャネル<code>'floats'</code>かを選びます。<code>'text'</code>では、段をまたぐ段落も移動先の段幅に合わせて改めて行分割されます（postext 1.4までは元の段幅の行のまま組まれ、はみ出し部分が切れていました）。</td>
     </tr>
     <tr>
       <td><code>sideColumnSide</code></td>
       <td><code>'right' | 'left' | 'outer' | 'inner'</code></td>
       <td><code>'right'</code></td>
-      <td>サイド段を置く版面の辺。<code>'outer'</code>／<code>'inner'</code>は、見開きの余白を使うときにページの奇偶に従います（奇数ページの外側は右辺、偶数ページの外側は左辺）。<code>'oneAndHalf'</code>のみ。</td>
+      <td><code>'oneAndHalf'</code>レイアウトでサイド段を置く版面の辺です。見開きの余白と組み合わせた場合、<code>'outer'</code>／<code>'inner'</code>はページの奇偶に従って切り替わります（左綴じでは奇数ページの外側が右辺、偶数ページの外側が左辺になります）。</td>
     </tr>
     <tr>
       <td><code>columnRule</code></td>
       <td><code>ColumnRuleConfig</code></td>
       <td>無効</td>
-      <td>段の間に引く罫線（任意）。後述します。</td>
+      <td>段間の中央に引く細い罫線です（詳しくは後述）。</td>
     </tr>
     <tr>
       <td><code>fitFiguresToPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>画像、キャプション、注を合わせた高さが版面より高くなる図（ビットマップまたはSVG）を、収まるまで縮小します（セーフエリア<code>Resource.safeArea</code>のある画像は、まず全幅のままセーフエリアの範囲内でトリミングされ、それでも収まらないときだけ縮小されます）。また、段に残った空きに対して少しだけ高すぎるインラインの図を小さく組み（幅の半分まで。キャプションは段の幅のまま）、本文から離れないようにします。縮小された画像は<code>placement.align</code>に従って枠の中に置かれます。HTMLビューアーはページの高さが画面の高さまでしかないため、この設定を有効にします。印刷用のページは図に合わせた大きさになっています。</td>
+      <td>画像・キャプション・注記の合計高さが版面の高さを超える図（ビットマップまたはSVG）を、収まる大きさまで自動で縮小します（セーフエリア<code>Resource.safeArea</code>を持つ画像は、まず全幅のままセーフエリア内でトリミングし、それでも収まらない場合にのみ縮小します）。また、段の残り高さに対してわずかに収まらないインラインの図も（最大で幅の半分まで、キャプションは段幅のまま）縮小し、前後の本文から切り離されないようにします。縮小後の配置は<code>placement.align</code>に従います。HTMLビューアーは1ページの高さが画面の高さに限られるため既定で有効ですが、図版に合わせて紙面を設計する印刷レイアウトでは通常オフにします。</td>
     </tr>
     <tr>
       <td><code>bitmapResolution</code></td>
       <td><code>'document' | 'file' | number</code></td>
       <td><code>'document'</code></td>
-      <td><code>bitmap.resolution</code>の指定がないビットマップが、原寸の印刷サイズをどう決めるかを指定します。<code>'document'</code>はピクセルを<code>page.dpi</code>で読みます。数値はそうしたビットマップすべてのppiになります（<code>300</code>なら、2400 pxの画像はページのdpiにかかわらず幅203.2 mm）。<code>'file'</code>はファイルに記載された解像度（<code>bitmap.fileResolution</code>）を使い、記載がなければ<code>page.dpi</code>になります。72と96は記載なしとして扱います。画像は段の幅を上限とするのは変わらず、それより小さい画像が拡大されることはありません。<a href="/ja/docs/document-format-resources#ビットマップのサイズ">文書形式 › ビットマップのサイズ</a>を参照。postext 1.24以降。</td>
+      <td><code>bitmap.resolution</code>が未指定のビットマップ画像について、原寸の印刷サイズをどう解釈するかを決めます。<code>'document'</code>はピクセルを<code>page.dpi</code>で換算し、数値を直接指定するとその値が一律のppiになります（<code>300</code>なら2400 pxの画像は<code>page.dpi</code>にかかわらず幅203.2 mmで印刷されます）。<code>'file'</code>は画像ファイルに埋め込まれた解像度（<code>bitmap.fileResolution</code>）を参照し、72・96 ppiや未記載の場合は<code>page.dpi</code>へフォールバックします。いずれの場合も段幅が上限となり、小さい画像が拡大されることはありません（<a href="/ja/docs/document-format-resources#ビットマップのサイズ">文書形式 › ビットマップのサイズ</a>を参照）。postext 1.24以降。</td>
     </tr>
     <tr>
       <td><code>floatShrink</code></td>
       <td><code>FloatShrinkConfig</code></td>
       <td><code>mode: 'never'</code></td>
-      <td>フロートの図版の<code>placement.shrink</code>（<code>mode</code>：<code>'never'</code>、<code>'page'</code>、<code>'slot'</code>）と<code>placement.minScale</code>（<code>minScale</code>、未設定なら0.7）の文書全体の既定値です。図版を次へ送らずに、縦横比を保って置き場所の空きまで縮小します（<a href="/ja/docs/document-format-resources#配置">文書形式 › 配置</a>を参照）。リソース自身の配置、次にその種類の<code>defaultPlacement</code>がこれより優先します。<code>fitFiguresToPage</code>はすべての図を版面に収める上限です。<code>floatShrink</code>は、扉の下、ほかのフロートの横、脚注の上など、フロートが実際に使う帯を見ます。postext 1.24以降。</td>
+      <td>フロート配置された図版の<code>placement.shrink</code>（<code>mode</code>：<code>'never'</code>、<code>'page'</code>、<code>'slot'</code>）および<code>placement.minScale</code>（<code>minScale</code>、未指定時は0.7）に対する文書全体の既定値です。図版を次の空き位置へ送らず、縦横比を保ったまま現在の空きスペースに収まるよう縮小します（<a href="/ja/docs/document-format-resources#配置">文書形式 › 配置</a>を参照）。リソース種別の<code>defaultPlacement</code>やリソース個別の配置指定が優先されます。版面全体を上限とする<code>fitFiguresToPage</code>とは異なり、<code>floatShrink</code>は章扉の下や他のフロートの横、脚注の上など、実際に空いている帯の高さを基準に判定します。postext 1.24以降。</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>TextWrapConfig</code></td>
       <td><code>minTextWidth: 12em</code>, <code>minLinesBeside: 2</code>, <code>defaultWidth: 0.45</code></td>
-      <td>段より狭い図版や囲みの横に組む本文（<code>placement.wrap</code>、囲みの<code>wrap</code>）：<code>gap</code>は対象と本文との間隔（未設定なら本文1行分）、<code>minTextWidth</code>は横の本文の最小行長で、長さまたは段幅の割合（これより狭いと対象は全幅を占め、<code>textWrap</code>警告が出ます）、<code>minLinesBeside</code>は横に組む意味のある最少行数、<code>defaultWidth</code>は<code>width</code>のない回り込む対象が占める段幅の割合。<a href="/ja/docs/document-format-resources#回り込み">文書形式 › 回り込み</a>を参照。postext 1.24以降。</td>
+      <td>段幅より狭い図版や囲みの横に本文を回り込ませる設定です（<code>placement.wrap</code>および囲みの<code>wrap</code>）。<code>gap</code>は対象と本文の間隔（未設定時は本文1行分）、<code>minTextWidth</code>は横に組む本文の最小行長（絶対値または段幅に対する割合。これを下回ると対象は全幅扱いになり<code>textWrap</code>警告が出ます）、<code>minLinesBeside</code>は回り込みを成立させる最少行数、<code>defaultWidth</code>は<code>width</code>未指定の回り込み対象が占める段幅の割合です（<a href="/ja/docs/document-format-resources#回り込み">文書形式 › 回り込み</a>を参照）。postext 1.24以降。</td>
     </tr>
     <tr>
       <td><code>floatsAtCitingPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>placement.citingPage</code>の文書全体の既定値です。<code>'top'</code>または<code>'auto'</code>のフロートを、最初に参照する行のあるページ（ページ幅のフロート）または段（段幅のフロート）の先頭に置けるようにします。その行の後の最初の空き位置ではありません。参照より前の本文はその下に送られます（<a href="/ja/docs/document-format-resources#配置">文書形式 › 配置</a>を参照）。リソースの配置、次にその種類の<code>defaultPlacement</code>がこれより優先されます。postext 1.25以降。</td>
+      <td><code>placement.citingPage</code>の文書全体の既定値です。有効にすると、<code>'top'</code>または<code>'auto'</code>のフロートを「次の空き位置」まで待たせるのではなく、最初の参照行があるページ（ページ幅フロート）または段（段幅フロート）の先頭に配置できるようになり、参照より前の本文はその下へ送られます（<a href="/ja/docs/document-format-resources#配置">文書形式 › 配置</a>を参照）。リソース種別の<code>defaultPlacement</code>と個別の配置設定が優先されます。postext 1.25以降。</td>
     </tr>
     <tr>
       <td><code>maxTopFraction</code></td>
       <td><code>number</code></td>
       <td><code>0.7</code></td>
-      <td>参照するページまたは段の先頭に置くフロートが、すでにそこにあるフロートと合わせて段の高さに占めてよい最大の割合（0〜1）です。ページに本文の余地を残します（LaTeXの<code>\topfraction</code>）。これを超えるフロートは通常の位置に置かれます。postext 1.25以降。</td>
+      <td>参照ページまたは段の先頭に配置するフロートが、すでに置かれているフロートと合計して段の高さに占められる最大割合（0〜1）です。本文が入る余地を残すための上限で（LaTeXの<code>\topfraction</code>に相当します）、これを超えるフロートは通常の次の空き位置へ送られます。postext 1.25以降。</td>
     </tr>
     <tr>
       <td><code>hugClosingFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>章の（そして文書の）最後のページでは、テキストの最後の帯の下に置かれたページ幅の図と表が上に移動し、フロートの間隔1つ分を空けてその下に順に積み重なります。そこではあとに何も続かないためです。<code>false</code>にすると配置どおりの位置に残るため、<code>position: 'bottom'</code>のフロートは、ほかのページと同じく最後のページでもページの下端で終わります。たとえば、すべてのページで輪郭が同じ高さで終わるデータシートに使えます。サイド段のあるページでは移動しません。</td>
+      <td>章末（および巻末）の最終ページにおいて、最後の本文ブロックの下に置かれたページ幅の図や表を、順序を保ったまま本文の直下（フロート間隔1つ分だけ空けた位置）へ引き上げます。最終段落の下に不自然な大空白が生じるのを防ぐためです。<code>false</code>にすると通常ページと同じように配置され、<code>position: 'bottom'</code>のフロートは最終ページでもページ下端に置かれます（全ページの下端シルエットをそろえたいデータシートなどで有用です）。サイド段のあるページでは適用されません。</td>
     </tr>
     <tr>
       <td><code>footFloatRow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>複数段のページで下端の図版を横に並べます。段の下端にすでに図版がある箇所で引用された図や表は、その上に積まず、次の空いた段の下端に置き、キャプションの1行目を隣のものと同じ高さにそろえます（組版の下端帯）。セーフエリアのある画像は、その範囲内で隣の高さに向けてトリミングされます。トリミングはそれぞれチェックに表示されます。並んだ図版は位置を保ち、あとからその段の下端に置かれる図版はその上に入ります。3段以上では、下端に何もない次の段へと並びが続きます。サンドボックスではレイアウトの<em>下端の図版を横に並べる</em>。</td>
+      <td>複数段のページで、下端に置く図版を縦に積むのではなく横一列に並べます。すでに下端に図版が入っている段で別の図や表が参照された場合、その上に積む代わりに隣の空いている段の下端へ配置し、キャプションの1行目を隣と水平にそろえます（組版の下端帯）。セーフエリアを持つ画像は、その範囲内で隣の図の高さに合うようトリミングされ、トリミングごとに検査パネルへ報告されます。一度並んだ図版はその位置に固定され、さらに後から同じ段の下端に入る図版はその上に積まれます。3段以上のレイアウトでも、下端が空いている次の段へと順に並びます。Sandboxではレイアウトの<em>下端の図版を横に並べる</em>に対応します。</td>
     </tr>
     <tr>
       <td><code>alignFloatsAcrossColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>ページの同じ帯にある図を段をまたいでそろえます。隣り合う段の下端では、キャプションの1行目をそろえます（短いキャプションの下に余白が入ります）。段の上端では、画像の下端をそろえます（短い画像の上に余白が入ります）。段を上端から埋め、下に本文のない画像は、隣の段の下端にあるキャプションに自分のキャプションをそろえます。そろえるのは1段に単独で、正立したまま分割されずに置かれた図だけです。複数段にまたがる図、回転した図、キャプションを横に置く図、分割された表の一部、手で配置した図（<code>placement.pin</code>）は位置を保ちます。余白は各図が置かれた位置から読み取り、レイアウトの最後のパスのあとでもう一度読み取るので、別のページへ移った図が、もう隣にない図のための余白を残すことはありません。レイアウトのパスは最初に最大2回、最後に最大2回増えます。次の段の下端に加わるフロートをすでにそろえる<code>footFloatRow</code>と組み合わせて働きます。サンドボックスではレイアウトの<em>図を段をまたいで揃える</em>。</td>
+      <td>複数段ページの上端帯または下端帯に並んだ図版同士を、段をまたいでそろえます。下端の図ではキャプションの1行目をそろえ（短いキャプションの下に余白が入ります）、上端の図では画像の下端をそろえます（背の低い画像の上に余白が入ります）。また、段を上端から満たして下に本文を持たない画像は、隣の段の下端にあるキャプションと自分のキャプション位置をそろえます。対象となるのは正立・未分割の1段幅の図だけで、複数段にまたがる図、回転した図、横キャプションの図、分割された表の断片、手動配置（<code>placement.pin</code>）の図は動きません。余白量は配置決定時と最終組版パスの後に再計測されるため、別ページへ移動した図のせいで不要な空きが残ることもありません（先頭で最大2パス、末尾で最大2パス増えます）。<code>footFloatRow</code>と組み合わせると美しく機能します。Sandboxではレイアウトの<em>図を段をまたいで揃える</em>に対応します。</td>
     </tr>
     <tr>
       <td><code>pullFloatsToCitation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>非推奨です。最初に参照したページを本文4行以内の差で外れたフロートを、そのページに引き戻します（差は、そのページで最もよい置き場所での幅で測ります）。処理は2段階で、各段階は、フロートが引用ページに収まり、ページが増えず、ほかのフロートが後ろにずれず、それまでにそろえた段がそろったままで、引用ページの先頭に立つフロート（<code>floatsAtCitingPage</code>）も失われない場合にだけ採用します。まず、引用ページで参照より前にある段落を1行短く組む案を試します（語間を詰めるだけで、字間は調整しません）。詰めるのはフロートに足りない行数までで、フロートが戻ったページでだけ採用します。次に、それでもページを外れている<a href="/ja/docs/document-format-resources#セーフエリア">セーフエリア</a>つきの画像を、置き場所に必要な分だけセーフエリア内でトリミングし、トリミングごとに<code>floatCropped</code>警告を出します。段そろえなど後の処理でも、引き戻したフロートは引用ページに残ります。このオプションは規則による配置に逆らいます。規則ならフロートを次の置き場所へ送るところを、行分割が選んだより段落を詰めて組み、画像をトリミングしてまで引用ページを確保するからです。規則どおりにフロートを参照の近くに置くには、<code>floatsAtCitingPage</code>または<a href="/ja/docs/document-format-resources#配置"><code>placement.citingPage</code></a>（参照行のあるページの先頭にフロートを置き、参照より前の本文をその下に送ります）と、<code>placement.shrink: 'slot'</code>（縦横比を保ったまま画像を小さく組み、参照ページに残します）を使ってください。Sandbox では「レイアウト」の<em>図を引用ページに引き寄せる</em>。</td>
+      <td>非推奨です。最初の参照があるページから本文4行分以内の差であふれたフロートを、強引にそのページへ引き戻します（差はそのページで最適な配置幅を使って測ります）。処理は2段階で行われ、ページ数が増えず、他のフロートが後ろへずれず、段そろえが崩れず、<code>floatsAtCitingPage</code>による先頭フロートも押し出されない場合にのみ採用されます。第1段階では、参照より前にある段落の語間（字間は変えません）をわずかに詰めて必要行数だけ短く組み直します。それでも収まらない場合は第2段階として、<a href="/ja/docs/document-format-resources#セーフエリア">セーフエリア</a>付きの画像を必要分だけセーフエリア内でトリミングし、<code>floatCropped</code>警告を出します。引き戻されたフロートは段末そろえなどの後続パスでもそのページに保持されます。本来の行分割や画像サイズを犠牲にして規則配置に逆らう機能であるため、原則として<code>floatsAtCitingPage</code>／<a href="/ja/docs/document-format-resources#配置"><code>placement.citingPage</code></a>や、縦横比を保って空きに収める<code>placement.shrink: 'slot'</code>の利用をおすすめします。Sandboxでは「レイアウト」の<em>図を引用ページに引き寄せる</em>に対応します。</td>
     </tr>
     <tr>
       <td><code>inlineResourceGap</code></td>
       <td><code>'around' | 'above'</code></td>
       <td><code>'around'</code></td>
-      <td>インラインのリソース（<code>placement.position: 'here'</code>、<code>::resource</code>で埋め込んだもの）が、フロートの間隔（1行分）をどこに取るか。<code>'around'</code>ではリソースの上と下に取り、リソースのあとのテキストはその間隔の下でベースライングリッドに戻ります。直後に見出し、リスト、囲み、別のインラインのリソースが来る場合は、下の間隔をそれ自身の上のアキと共有し、大きいほうが適用されます。<code>'above'</code>では上にだけ取り、リソースのあとのテキストは、どれほど近くても（0から1行分のどこか）次のグリッド線から再開します。postext 1.4までと同じ動作です。以前のバージョンで保存された設定のうち、章にリソースを埋め込んでいるものは<code>'above'</code>として読み込まれるため、ページは動きません（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。1.4向けにコードで書いた設定で以前の間隔を保つには、自分で<code>'above'</code>を設定するか、<code>postext/bundle</code>の<code>pinLegacyInlineGap</code>を使います。</td>
+      <td>インラインのリソース（<code>::resource</code>で<code>placement.position: 'here'</code>として埋め込んだ図表）の上下どこに1行分のフロート間隔を入れるかを決めます。<code>'around'</code>では上下両方に間隔を取り、直後のテキストはその間隔の下にあるベースライングリッド線から再開します（直後に見出し・リスト・囲み・別のインラインリソースが続く場合は、その上部のアキと相殺され大きいほうが採用されます）。<code>'above'</code>では上にだけ間隔を取り、後続のテキストは直後のグリッド線（0〜1行分の空き）から再開します。これはpostext 1.4までの動作であり、1.4以前から保存されている章内リソース付きのバンドルはリフローを防ぐため自動的に<code>'above'</code>として読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。コード記述の設定で旧来の間隔を保ちたい場合は、明示的に<code>'above'</code>を指定するか<code>postext/bundle</code>の<code>pinLegacyInlineGap</code>を使います。</td>
     </tr>
     <tr>
       <td><code>inlineResourceGapInBoxes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>囲み（<code>:::callout</code>）の中のインラインのリソースが、<code>inlineResourceGap</code>で決まる間隔（囲み自身のテキストの1行分）を取るかどうか。リソースの上に取り、<code>'around'</code>なら下にも取って、その間隔と次のブロック自身のアキの大きいほうが適用されます。囲みの上端や下端、あるいは分割された囲みの断片の上端や下端では、内側余白がリソースを隔てるため間隔は加えません。<code>false</code>にすると、postext 1.4までと同じく、リソースを前のテキストの直下に、あとのテキストをリソースの直下に置きます。以前のバージョンで保存された設定のうち、章で囲みの中にリソースを埋め込んでいるものは<code>false</code>として読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。コードでは、<code>postext/bundle</code>の<code>pinLegacyBoxResourceGap</code>で同じことができます。</td>
+      <td>囲み（<code>:::callout</code>）の内部に置いたインラインリソースに対して、<code>inlineResourceGap</code>に従う間隔（囲み内テキストの1行分）を適用するかどうかです。リソースの上に間隔を取り、<code>'around'</code>のときは下にも取って次のブロックの上アキと大きいほうを採用します。囲みや分割断片の先頭・末尾に接する場合は内側パディングが隔てるため追加しません。<code>false</code>にするとpostext 1.4までと同様に前後のテキストと密着します。旧バージョン保存で囲み内リソースを持つ設定は<code>false</code>として読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。コードでは<code>postext/bundle</code>の<code>pinLegacyBoxResourceGap</code>が使えます。</td>
     </tr>
     <tr>
       <td><code>inlineCaptionSide</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>本文中に置いたリソース（<code>position: 'here'</code>）が、段幅のフロートと同じく<code>placement.captionSide</code>に従うかどうか。サイド段をフロート専用にした1段半レイアウト（<code>sideColumnRole: 'floats'</code>）では、リソースの横でサイド段が空いていれば、キャプションと注記を本体の上端の高さでサイド段に組み、本文段のブロックは本体だけの高さになります。サイド段がふさがっているとき、またサイド段のないページでは、キャプションは本体の下に置かれます。<code>false</code>では、postext 1.27までと同じく、サイド段のキャプションは段幅のフロートだけになります。postext 1.28以降。それ以前のバージョンが保存した<code>'oneAndHalf'</code>レイアウトの設定は、章がリソースを埋め込んでいれば<code>false</code>として読み込まれます。コードでは<code>postext/bundle</code>の<code>pinLegacyInlineCaptionSide</code>が同じ働きをします。</td>
+      <td>本文中に直接置いたリソース（<code>position: 'here'</code>）でも、段幅フロートと同じように<code>placement.captionSide</code>を有効にするかどうかです。フロート専用サイド段を持つ1段半レイアウト（<code>sideColumnRole: 'floats'</code>）では、リソースの隣のサイド段が空いていればキャプションと注記を本体の上端にそろえてサイド段へ逃がし、本文段側には本体だけの高さを確保します。サイド段が埋まっている場合や通常の段組みでは本体の下に置かれます。<code>false</code>にするとpostext 1.27以前と同じく段幅フロートのみが対象になります。postext 1.28以降。1.28より前に保存された埋め込みリソース付き<code>'oneAndHalf'</code>設定は<code>false</code>として読み込まれます（コードでは<code>postext/bundle</code>の<code>pinLegacyInlineCaptionSide</code>を利用できます）。</td>
     </tr>
     <tr>
       <td><code>boxChildSplitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>囲みが分割されるとき、段落やリスト項目の内側での分割がその両側に残す最小の行数（<a href="/ja/docs/configuration-callouts#囲みスタイル">囲みスタイル</a>の<code>splitMinLines</code>は、これまでどおり分割位置の両側で囲みのすべての行を数えます）。1以上の整数。既定値では、段落や項目の1行だけが段の下端や次の段の頭に取り残されることはありません。囲みスタイルの<code>splitMinLines</code>がこれより小さい場合は、そちらが上限になります。<code>1</code>にすると、postext 1.4までと同じく、段落や項目の1行だけを片側に残す分割を許します。以前のバージョンで保存された設定のうち、章に<code>:::callout</code>を含むものは<code>1</code>として読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。コードでは、<code>postext/bundle</code>の<code>pinLegacyBoxChildCut</code>で同じことができます。</td>
+      <td>囲みが段やページをまたいで分割されるとき、その中にある段落やリスト項目の分割前後それぞれに残すべき最小行数です（1以上の整数。<a href="/ja/docs/configuration-callouts#囲みスタイル">囲みスタイル</a>の<code>splitMinLines</code>は引き続き囲み全体の最小行数を保証します）。既定の<code>2</code>では、段落や項目の1行だけが段末や次段の先頭に取り残されるのを防ぎます。囲みスタイル側の<code>splitMinLines</code>がこれより小さい場合はそちらが上限になります。<code>1</code>にするとpostext 1.4以前と同じ1行残しの分割を許容します（<code>:::callout</code>を含む旧設定は<code>1</code>として読み込まれます。<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照。コードでは<code>postext/bundle</code>の<code>pinLegacyBoxChildCut</code>を使用）。</td>
     </tr>
     <tr>
       <td><code>flowColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>囲みの外の<code>:::columns</code>フェンスは、そのブロックを本文の段の中の小段に組みます（<code>span="page"</code>ならページ幅いっぱいに）。また、グループは囲みの中でも本文中でも、収まらなければ小段の間で切られ、次の段やページに続きます（<a href="/ja/docs/document-format-directives#columns">文書形式 › <code>:::columns</code></a>を参照）。<code>false</code>にすると、postext 1.24までと同じく、囲みの外のフェンスを無視し、グループの中では決して切りません。以前のバージョンで保存された設定のうち、章に<code>:::columns</code>フェンスを含むものは<code>false</code>として読み込まれます。コードでは、<code>postext/bundle</code>の<code>pinLegacyFlowColumns</code>で同じことができます。スタイル付きのセクションは文書の値を引き継ぎます。postext 1.25以降。</td>
+      <td>囲みの外側にある<code>:::columns</code>フェンスを有効にし、ブロックを段内の小段（<code>span="page"</code>ならページ幅いっぱいの小段）として組むとともに、収まりきらない小段グループを本文内・囲み内のいずれでも次段や次ページへきれいに分割できるようにします（<a href="/ja/docs/document-format-directives#columns">文書形式 › <code>:::columns</code></a>を参照）。<code>false</code>にするとpostext 1.24までと同様に囲み外のフェンスを無視し、グループ内での分割も行いません（<code>:::columns</code>を含む旧設定は<code>false</code>として読み込まれます。コードでは<code>postext/bundle</code>の<code>pinLegacyFlowColumns</code>を使用）。見出しスタイル付きセクションは文書の値を引き継ぎます。postext 1.25以降。</td>
     </tr>
     <tr>
       <td><code>floatsUnderOpener</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>2段以上の本文の上に組んだページ幅の章扉（<code>span: 'page'</code>の見出しレベルまたは見出しスタイル）の下では、章扉のある段の先頭、つまり章扉の帯のすぐ下が、<code>'top'</code>または<code>'auto'</code>のフロートの空き位置になり、ほかの段の先頭とそろいます。章扉の直後に置いたフロートの囲みや、そこに埋め込んだリソースは、第1段の章扉の下に入り（<code>columns</code>があれば第1段から数段にまたがり）、その段の本文はその下から始まります。本文中で参照されるフロートは、これまでどおり参照する行の後に置かれます。<code>false</code>にするとこの位置は使われず、postext 1.24までと同じくフロートは第2段から置かれます。以前のバージョンで保存された設定のうち、ページ幅の見出しを設定しているものは<code>false</code>として読み込まれます。コードでは、<code>postext/bundle</code>の<code>pinLegacyOpenerHeadFloats</code>で同じことができます。スタイル付きのセクションは文書の値を引き継ぎます。postext 1.25以降。</td>
+      <td>2段以上の本文の上に組まれるページ幅の章扉（<code>span: 'page'</code>の見出しレベルまたは見出しスタイル）において、章扉の帯のすぐ下にある第1段の先頭を、他の段の先頭と並んだ<code>'top'</code>／<code>'auto'</code>フロートの有効な配置先として開放します。章扉の直後に置いたフロート囲みや埋め込みリソースは第1段の扉下に入り（<code>columns</code>指定があれば複数段にまたがり）、その段の本文はその下から始まります。本文中で後から参照されるフロートは引き続き参照行以降に置かれます。<code>false</code>にするとpostext 1.24までと同様にフロートは第2段以降から配置されます（ページ幅見出しを持つ旧設定は<code>false</code>として読み込まれます。コードでは<code>postext/bundle</code>の<code>pinLegacyOpenerHeadFloats</code>を使用）。スタイル付きセクションは文書の値を引き継ぎます。postext 1.25以降。</td>
     </tr>
     <tr>
       <td><code>openerFloats</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>開始ページに置かれるフロートの扱いです。開始ページとは、部が開くページ、見出しが自身の改ページで開くページ（<code>breakBefore</code>、またはページを開く<code>span: 'page'</code>の見出し）、見出しで始まる文書の最初のページです。フロートとは、フロートとして配置した図、表、帯漫画と、ページの上または下にフロートさせた<code>:::callout</code>で、段の幅、ページ幅、サイド段のどれに入るものも対象です。インラインで埋め込んだリソース（<code>'here'</code>）、<code>'fixed'</code>の囲み、<code>span: 'side'</code>の囲みはフロートに数えません。<code>'allow'</code>は、ほかのページと同じようにフロートを置きます。<code>'warn'</code>は組版を変えずに、そのページのフロートを1件ずつ報告します（<code>openerFloat</code>の警告。<a href="/ja/docs/configuration-programmatic-usage#文書の中の警告">文書の中の警告</a>を参照）。<code>'avoid'</code>は開始ページにフロートを置きません。そこに入るはずのフロートはそのページより後の最初の空き位置に入り、開始ページには章扉や部扉と本文だけが残ります。スタイル付きのセクションは文書の値を引き継ぎます。postext 1.28以降。</td>
+      <td>開始ページにフロートを配置できるかどうかを制御します。開始ページとは、部扉のページ、独自の改ページを持つ見出し（<code>breakBefore</code>またはページを開く<code>span: 'page'</code>見出し）で始まるページ、および見出しから始まる文書の1ページ目を指します。対象となるのはフロート配置の図・表・帯漫画と上端／下端フロートの<code>:::callout</code>（段幅・ページ幅・サイド段のすべて）であり、インライン（<code>'here'</code>）リソース、<code>'fixed'</code>囲み、<code>span: 'side'</code>囲みは含まれません。<code>'allow'</code>は通常どおり配置し、<code>'warn'</code>は組版を変えずに該当フロートを<code>openerFloat</code>警告として1件ずつ報告します（<a href="/ja/docs/configuration-programmatic-usage#文書の中の警告">文書の中の警告</a>を参照）。<code>'avoid'</code>は開始ページにフロートを置かず次の空き位置へ送るため、章扉や部扉の見開きをすっきりと保てます。スタイル付きセクションは文書の値を引き継ぎます。postext 1.28以降。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>行の進む方向。<code>'vertical-rl'</code>は中国語と日本語のテキストを縦に組みます。文字は上から下へ進み、各行は前の行の左に並びます。見出しスタイルの<code>layout</code>は、自分で設定しない限りこの値を引き継ぐため、縦組みの本のあとに横組みの付録を続けられます。<a href="#縦組み">縦組み</a>を参照してください。</td>
+      <td>行の進行方向です。<code>'vertical-rl'</code>を指定すると日本語や中国語の文章を縦組みにします。文字は上から下へ進み、行は右から左へと並びます。見出しスタイルの<code>layout</code>は、明示的に上書きしない限り文書の組み方向を引き継ぐため、縦組みの本編の後ろに横組みの付録を続けるといった構成も自然に組めます。<a href="#縦組み">縦組み</a>を参照してください。</td>
     </tr>
   </tbody>
 </table>
 
 ### 縦組み
 
-`writingMode: 'vertical-rl'`では、ページは横組みのページを時計回りに90度回したものとして組まれます。流れは用紙の高さと同じ幅の枠の中で組まれ、その行が縦組みテキストの列になって、右から読まれます。行に関してエンジンが行う処理（行分割、両端そろえ、フロート、脚注、分割禁止の規則）はすべてこの枠の中で働きます。そのため用紙の上では次のようになります。
+`writingMode: 'vertical-rl'`を有効にすると、Postextはページ全体を「時計回りに90度回転させた横組みの枠」として捉えて組版します。テキストは用紙の高さと同じ幅を持つ座標フレームの中を流れ、1本1本の「行」が上から下へ読む縦書きの行となって右から左へ進んでいきます。行分割、両端そろえ、フロート配置、脚注、禁則・分割制御といった組版エンジンのあらゆる機能がこのフレーム内でそのまま動作するため、紙面上の各要素は次のように自然な縦組みへと対応付けられます。
 
-- レイアウトの段は、縦組みでは上下に重なる**段**（tier、栏）になります。`layoutType: 'double'`では上下に積まれた2つの段ができ、右上から埋まります。`gutterWidth`は段と段の間の間隔、段間罫は段の間に引く水平の罫線になります。章の終わりで段の長さはそろえません（[clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)）。縦組みの文書では、`headings.balancing.enabled`を設定しない限り段末そろえはオフです。
-- 流れで「上」と呼ぶのは、読み始める側である用紙の**右**端です。上のフロートはページの右に、下のフロートは左に置かれ、ページ幅の章扉は右端に沿った帯になり、脚注は各段の左端に入ります。ページの上に固定したデザイン要素（見出しのデザイン、固定の囲み）は右端に固定されます。`sideColumnSide`の`'left'`は上の段、`'right'`は下の段で、`'outer'`と`'inner'`はそれぞれ`'right'`と`'left'`として読みます。
-- 流れの余白は、用紙の余白を回したものです。右の余白が流れの上、上の余白が流れの左になります。`page.margins`は用紙上での名前のままです。
-- 柱、ノンブル、トンボ、ページの背景は、clreqが縦組みの本について述べているとおり、用紙の上に横組みで置かれます。
-- **図と表は正立します**。図はキャプションが許す範囲で段の高さいっぱいに広がり、幅は最大でページの幅までです。図が取る幅が、流れの中で使う分量になります。キャプションは図の下に横組みで置かれ、表のセルも同様で、どちらも横組みのテキストとして計測されます。表はページの上に正立して置かれ、段より高い場合は行が段に合わせて分割されます。`placement.align`は図を段の上端（`'left'`）、中央、下端に置きます。図が縦組みのテキストで最初に参照される位置では`placement.rotate`は適用されず、ビルドは`rotateIgnoredVertical`のコンテンツ警告を報告します。本の中の横組みの部分（`layout`で`'horizontal-tb'`を設定した見出しスタイル）では、図は指定どおりに回転します。
-- デザインの画像（章扉のイラストや部扉のイラスト）も正立します。流れの中でのその枠は画像の幅と高さを入れ替えた大きさになるため、`size.width`は画像が段に沿って下へ伸びる長さを表し、用紙上での幅は縦横比から決まります。
-- 文字：漢字、仮名、全角文字は正立し、それぞれ1em分を占めます。ラテン文字の単語と数字は横倒しになり、横組みでの幅を使います。約物はフォントの縦組み用字形を使います。句読点は回転させません。中国大陸のフォントは、、。，．をセルの右上隅に、！？：；をセルの右半分に置き、台湾や香港のフォントはこれらを中央に置きます（`cjk.region`）。括弧は縦組み用の字形を使い、大陸のテキストの“ ” ‘ ’は『』「」として読みます。ダッシュ、三点リーダー、波ダッシュは、フォントに縦組み用の字形があればそれを使い（Noto CJKでは—の縦組み字形が`fwid`とともに`vert`に割り当てられていて、セルの中央を縦に通る罫になります）、なければ横倒しにして、インクを段の軸の中央に合わせます。中国語のテキストの破折号（——）は、段を縦に通る1本の罫です。縦組み用の字形では各セルの両端に空きが残るため、各ダッシュを行とともに回転させ、横組みと同じように引き伸ばします（[約物の幅](/ja/docs/configuration-east-asian#約物の幅)を参照）。2桁までの数は1つの正立したセルに収めますが、ラテン文字の文の中にある場合はその単語に従います（[縦組みの数字](/ja/docs/configuration-east-asian#縦組みの数字)を参照）。中黒（·）は大陸のテキストでは半セル、台湾と香港のテキストでは1セルを占めます。Unicodeが正立とする記号（× © ± § ℃ ①など）は、数の中にあっても独立したセルに正立します。`3×4`は、横倒しの3と4の間に×が正立して入ります。ラテン文字の単語の2文字の間にあるアポストロフィーや中黒（`don’t`、`l·l`）は単語の中に残り、横倒しになります。縦組みの流れの中にあるラテン文字の段落も同じ規則に従います。インラインの数式、チップ、色見本は行とともに横倒しになります。
-- すべての文字は描かれるとおりに計測されます。正立のセルは行に沿ってセル1つ分進み、横倒しの文字列は横組みでの幅だけ進みます。用紙上で横組みのままのテキスト（柱、ノンブル、キャプション、表のセル）は横方向に計測されます。
-- [約物の幅](/ja/docs/configuration-east-asian#約物の幅)、[ぶら下げ](/ja/docs/configuration-east-asian#ぶら下げ)、[和欧間のアキ](/ja/docs/configuration-east-asian#和欧間のアキ)は、横組みで行に沿って適用されるのと同じように、縦組みでも行に沿って適用されます。字形の前のアキはその上に、後のアキはその下に来ます。開明式（Kaiming）の、は半セルを取り、`」「`は1.5セルに詰められ、行頭で詰めた始め括弧は半セル上から始まり、ぶら下げた。は行の下端の下に置かれ、漢字とラテン文字の間のスペースは横倒しの単語の上下にその段の4分の1 em分入ります。`：；？！`は縦組みではどの地域でも1セル全体を取ります。
-- [文字グリッド](/ja/docs/configuration-east-asian#文字グリッド)は、行に沿って文字を数え、ページを横切って行を数えます。`charsPerLine`は段の長さを、`linesPerPage`はページに入る行数を決め、`layoutType: 'double'`では文字数が整数の2つの段と、整数のemからなる段間ができます。
+- **段組み**（段・tier・栏）：レイアウトの段は、縦組みでは上下に積み重なる**段**になります。たとえば`layoutType: 'double'`では上下2段（上段・下段）が形成され、右上の段から順に文字が流れます。`gutterWidth`は上下の段間を、段間罫は段と段の間に引く水平の罫線を制御します。なお、[clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)に従い、縦組み文書では`headings.balancing.enabled`を明示的に有効にしない限り、章末での段末そろえは行いません。
+- **流れの基準辺**：縦組みの「上端（先頭）」は、読み始めである用紙の**右**端です。そのため、上のフロートはページの右側に、下のフロートは左側に配置され、ページ幅の章扉は右端に沿った縦長の帯になり、脚注は各段の左端（行の下側）に集まります。ページ上端に固定するデザイン要素（見出し装飾や固定囲み）も右端にアンカーされます。`sideColumnSide`では`'left'`が上段、`'right'`が下段に対応し、`'outer'`と`'inner'`はそれぞれ`'right'`と`'left'`として解釈されます。
+- **余白とページ周りの装飾**：流れの座標系における余白も用紙に合わせて回転します（用紙の右余白が流れの上、上余白が流れの左になります）が、`page.margins`のプロパティ名は物理的な用紙上の向きのままです。柱、ノンブル、トンボ、ページ背景は、clreqの縦組み書籍の慣例どおり用紙に対して横組みのまま配置されます。
+- **図版・表・デザイン要素の正立**：図や表は用紙に対して正立した向きで配置されます。図はキャプションが入る余地を残して段の高さいっぱいに広がり（最大幅はページ幅まで）、その横幅分だけ水平方向の流れを消費します。キャプションと表のセルはいずれも横組みで計測・組版され、背の高い表は段の高さに合わせて行単位で分割されます。`placement.align`は段内での上端（`'left'`）・中央・下端の配置を制御します。縦組み本文中で最初に参照される図に`placement.rotate`が指定されている場合は無視され、`rotateIgnoredVertical`コンテンツ警告が出力されます（同じ書籍内でも`writingMode: 'horizontal-tb'`の見出しセクション中であれば回転が有効になります）。章扉や部扉のイラストなどデザイン用画像も正立し、流れ座標では幅と高さが入れ替わるため、`size.width`は画像が段に沿って縦に伸びる長さを表し、用紙上の横幅は縦横比から決まります。
+- **文字の向きと縦組み用約物**：漢字、仮名、全角文字は正立してそれぞれ1 emの仮想ボディを占め、欧文の単語や数字、インライン数式、チップ、色見本は時計回りに90度倒れて（横倒しで）組まれます。約物は回転させるのではなくフォントの縦組み用字形を使用します。句読点は中国大陸のフォントではセルの右上隅（、、。，．）や右半分（！？：；）に、台湾・香港のフォントではセルの中央に配置されます（`cjk.region`に依存）。括弧類は縦組み用字形に切り替わり、大陸テキストの“ ” ‘ ’は『』「」として扱われます。ダッシュ、三点リーダー、波ダッシュはフォントに縦組み用字形があればそれを使い（Noto CJKでは`vert`と`fwid`で—がセル中央を通る縦罫になります）、なければ横倒しにして段の軸の中央へそろえます。中国語の破折号（——）は縦組み字形のままだとセル両端に隙間が空くため、各ダッシュを行と一緒に回転させて横組みと同様に引き伸ばし、一本の連続した罫線として出力します（[約物の幅](/ja/docs/configuration-east-asian#約物の幅)を参照）。1〜2桁の数字は1つの正立セルに収める縦中横になりますが、欧文の文中に含まれる場合は欧文の向きに従います（[縦組みの数字](/ja/docs/configuration-east-asian#縦組みの数字)を参照）。中黒（·）は大陸テキストで半角セル、台湾・香港テキストで全角セルを占めます。Unicodeで正立と定義されている記号（×、©、±、§、℃、①など）は数式の中でも独立した正立セルになり、`3×4`は横倒しの3と4の間に×が正立して入ります。一方、欧単語内のアポストロフィーや中黒（`don’t`、`l·l`）は単語の一部として横倒しになり、縦組み中の欧文段落全体も同じ規則に従います。
+- **計測・禁則・文字グリッド**：すべての文字は実際の描画どおりに計測されます。正立セルは行に沿って1セル分進み、横倒しの文字列は横組みでの送り幅分進み、柱・ノンブル・キャプション・表セルなど用紙上で横組みのままの要素は横方向に計測されます。[約物の幅](/ja/docs/configuration-east-asian#約物の幅)、[ぶら下げ](/ja/docs/configuration-east-asian#ぶら下げ)、[和欧間のアキ](/ja/docs/configuration-east-asian#和欧間のアキ)もすべて縦方向の軸へそのまま回転して適用されます――開明式の読点（、）は半セル、連続する鉤括弧（`」「`）は1.5セルに詰められ、行頭の始め括弧は半セル上に詰められ、ぶら下げた句点（。）は行の下端より外に置かれ、和欧間のアキは横倒しの単語の上下に段文字サイズの4分の1 emずつ入ります。なお`：；？！`は縦組みでは地域を問わず1セル全体を使います。[文字グリッド](/ja/docs/configuration-east-asian#文字グリッド)では、`charsPerLine`が行に沿った1行の字数を、`linesPerPage`がページを横切る行数を決め、`layoutType: 'double'`ならちょうど整数文字数分の2段と整数em幅の段間が作られます。
 
-レイアウトを読むホスト向けの情報です。縦組みのページには`VDTPage.flow`があります。その`contentArea`、段、ブロック、行、フロート、脚注領域、章扉の帯、ブロックのデザインのオーバーレイは流れの座標系で表され、`width`、`height`、`header`、`footer`は用紙上の値です。`flowToPage`、`pageToFlow`、`flowRectToPage`、`pageRectToFlow`は両者の間を変換し、`verticalOrientation(char, region)`は文字の向きを返します。`flow.centralBaselines`は、フォントファミリーごとに、レイアウトが正立した文字を中央合わせした軸を返します。これは中のインクの中心です。中の長い画はemボックスの高さいっぱいに伸びており（Noto SerifとNoto Sansでは、SCでもTCでもベースラインの0.38 em上）、中国語・日本語・韓国語のどの書体にもこの字があります。各行はこの軸で中央合わせされます。縦組みの行のベースラインは、行ボックスの上端から、行の高さの半分にファミリーの中央ベースラインを足した分だけ下にあります（横組みの行では行の高さの0.8倍下）。そのため文字の列は行送りの中央に立ち、行送りの整数倍の位置で2つの列の間に引いた罫は、両者のちょうど中間に来ます。縦組みのデザインテキストも、それ自身の行の中で同じように組まれます。縦組みのページはキャンバスが自分で描きます。約物をフォント自身の縦組み字形で描くために、ブラウザーのホストはファミリーごとに1回、その機能を有効にした双子のフェイスを`loadVerticalAlternates(family, faces)`で読み込みます。`faces`はファミリーのソース（URLまたはバイト列）とディスクリプターです。双子が残されるのは、ブラウザーがその機能をキャンバスのテキストに適用する場合（Chrome 140以降）だけです。与えたフェイスのウェイトとスタイルで「（《を、双子と、機能なしで読み込んだ同じフェイスのコピーとで描き、インクが異なれば双子を残します。双子を使用中のファミリーについて、別のフェイス（標準のあとの太字など）で後から呼び出すと、そのフェイスが双子に追加されます。Sandboxは縦組みの文書のすべてのファミリーでこれを行います。双子がない場合、括弧はemボックスを中心に回転させ、大陸の句読点はフォントの縦組み字形が置く位置にセルの中で移動させます。、。，．は右上隅へ（Noto Serif SCの縦組み字形との差は0.07 em以内）、！？：；は右へ半em、少し上へ移します（差は0.02 em以内）。PDFとHTMLも同じページを組みます。[PDFの縦組み](/ja/docs/configuration-pdf-output#pdfの縦組み)と、[HTML出力とcanvas、PDFとの違い](/ja/docs/configuration-html-folio-epub#html出力とcanvaspdfとの違い)の表を参照してください。Noto Serif TCとSCで、HarfBuzz（`vert`を使った縦組みレイアウト）とセルごとに照合すると、「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’……のどの文字も、CanvasとPDFでは0.02 em以内、HTMLでは0.05 em以内に収まります（Chromeは回転した字形をフォントのアセントとディセントの中央に合わせますが、Notoではそれがemボックスの中心より0.05 em上にあります）。`flow.dashAdvances`は、ファミリーごとに、ページがセルを埋めるために引き伸ばす各ダッシュ（— – ― ⸺ ⸻ －）の横方向の送り幅をem単位で返します。これはフォントメトリクスを自前で持たないレンダラーのためのもので、HTMLはこの値でダッシュを引き伸ばし、CanvasとPDFは自前の値で同じことをします。柱とノンブルも縦に組めます。[縦組みのテキスト要素](/ja/docs/configuration-headers-footers#縦組みのテキスト要素)を参照してください。
+**ホスト連携のための座標系**：縦組みの`VDTPage`には`flow`プロパティが用意されています。`contentArea`、段、ブロック、行、フロート、脚注領域、章扉の帯、ブロックオーバーレイはすべて流れ座標系で表され、`width`・`height`・`header`・`footer`は物理用紙の座標系のままです。両者の変換には`flowToPage`、`pageToFlow`、`flowRectToPage`、`pageRectToFlow`が使え、各文字の向きは`verticalOrientation(char, region)`で照会できます。`flow.centralBaselines`は、フォントファミリーごとに正立文字を中央ぞろえする光学的な中心軸を返します。これは「中」の字のインク中心（emボックス高さいっぱいに伸びる縦画を持ち、Noto Serif／Noto SansのSC・TC共通でベースラインの0.38 em上にあり、日中韓すべての書体に備わる文字）を基準にしています。縦組みの各行は行ボックス上端から「行送りの半分＋中央ベースライン」の位置にベースラインを置くため（横組みでは行送りの0.8倍）、文字の列が常に行送りの中央に立ち、行送りの整数倍の位置に引いた行間罫もちょうど両列の真ん中に通ります。縦組みのデザインテキストも同様に中央ぞろえされます。
+
+**ブラウザーホストでの縦組み用字形**：ブラウザーのレンダラーは縦組みページをCanvas上に直接描画します。フォントが持つOpenTypeの縦組み用字形を使って約物を正しく描くには、ブラウザー側ホストでフォントファミリーごとに1回、`loadVerticalAlternates(family, faces)`を呼び出して縦組み機能を有効にしたツインフェイスを登録します（`faces`にはファミリーのソースURLまたはバイト列とディスクリプターを渡します）。ツインフェイスが採用されるのは、ブラウザーがCanvas上のテキストにその機能を実際に適用できる場合（Chrome 140以降）だけで、指定ウェイト・スタイルで「（《を描画して機能なしのコピーとインクを比較し、差異が確認できたときにツインが有効化されます（後から太字など別フェイスを追加呼び出しするとツインに統合されます。Sandboxでは縦組み文書の全ファミリーに対して自動で実行します）。ツインが使えない環境でも、括弧類はemボックス中心で回転し、大陸句読点はNoto Serif SCの縦組み字形の位置（`、。，．`は右上隅へ0.07 em以内の精度、`！？：；`は右へ半em・わずかに上へ0.02 em以内の精度）に補正配置されます。PDFおよびHTMLレンダラーも同じ紙面を生成します（[PDFの縦組み](/ja/docs/configuration-pdf-output#pdfの縦組み)および[HTML出力とcanvas、PDFとの違い](/ja/docs/configuration-html-folio-epub#html出力とcanvaspdfとの違い)を参照）。
+
+Noto Serif TCおよびSCを使い、HarfBuzz（`vert`有効の縦組みレイアウト）と1セルずつ突き合わせて検証した結果、「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’……のすべての文字がCanvasとPDFでは0.02 em以内、HTMLでも0.05 em以内の誤差に収まることを確認しています（Chromeが回転字形をアセントとディセントの中点に配置するためで、Notoではそれがemボックス中心より0.05 em上に位置します）。また、`flow.dashAdvances`はダッシュ類（— – ― ⸺ ⸻ －）をセルいっぱいに引き伸ばすためのファミリー別水平送り幅（em単位）を返します。HTMLなど自前でフォントメトリクスを持たないレンダラーもこの値を使うことで、Canvas・PDFと同じ伸びたダッシュを描画できます。柱やノンブル自体も縦組みにできますので、[縦組みのテキスト要素](/ja/docs/configuration-headers-footers#縦組みのテキスト要素)もあわせてご覧ください。
 
 ### 段間罫
 
-段間に細い縦の罫線を引いて、段を視覚的に区切ります。
+複数段レイアウトで段と段の中央に細い罫線を引き、誌面をすっきりと区切ります。
 
 <table>
   <thead>
@@ -569,35 +573,41 @@ resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // same as 
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>段間罫を引くかどうか。</td>
+      <td>段間罫を描画するかどうかを指定します。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>罫線の色。</td>
+      <td>罫線の色です。</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>罫線の太さ。</td>
+      <td>罫線の太さです。</td>
     </tr>
   </tbody>
 </table>
 
-ページ幅の見出し（`span: 'page'`）の下では、罫は見出しの帯の下、段のテキストが始まる位置から始まります。帯を描くのが標準の章扉でも、独自のデザインでも同じです。postext 1.4までは、版面の上端から帯を貫いて引かれていました。
+ページ幅の見出し（`span: 'page'`）があるページでは、標準の章扉であっても独自のデザイン要素であっても、段間罫は見出しの帯を避け、その下の段テキストが始まる位置から引かれます（postext 1.4までは版面上端から帯を突き抜けて描かれていました）。
 
-見出しスタイルは`layout`で独自の罫を設定でき（[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を参照）、そのセクションのページはその罫を描きます。スタイルで設定していない項目は文書の値を取るため、段組みだけを変えたセクションでは文書の罫がそのまま使われます。postext 1.4までは、スタイルの罫は描かれず、どのページも文書の罫を描いていました。
+見出しスタイルでは独自の`layout`内に個別の`columnRule`を持たせることもできます（[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を参照）。設定を省略したプロパティは文書全体の値を引き継ぐため、たとえば段数だけを切り替えたセクションでは書籍の段間罫がそのまま保たれます（postext 1.4までは見出しスタイル側の段間罫は無視され、常に文書の罫線が描かれていました）。
 
 ### レイアウトの種類
 
-- **`'single'`**：版面の幅いっぱいの1段。幅の狭いページや、長い段落の多い文章中心の内容に向いています。
+- **`'single'`**：版面幅いっぱいに組む1段組みです。判型の小さい書籍や小説、長い段落をゆったりと途切れなく読ませたい文章に向いています。
 
-- **`'double'`**：同じ幅の2段。古典的な編集レイアウトで、1行の長さを読みやすい40〜50文字の範囲に保ちます。
+- **`'double'`**：同じ幅の2段組みです。技術書や教科書で定番の組版グリッドであり、大きな判型でも1行の文字数を読みやすい範囲（欧文で40〜50字程度）に保てます。
 
-- **`'oneAndHalf'`**：メインの段と、それより狭いサイド段からなる非対称のレイアウト。サイド段（`sideColumnPercent`で制御）は、傍注、小さな図、補足的な内容に適しています。25〜40%の値が使いやすく、行番号や欄外の記号のための細い欄なら10〜15%程度です。サイド段は版面の幅の`sideColumnPercent`%で、メインの段は段間を引いた残りです。そのため50%では、サイド段のほうがメインの段より段間1つ分広くなります。両方の段が版面の幅の1%以上を保つ限り、どの値も書いたとおりにレイアウトされます。どちらかがそれより狭くなる値（0以下、あるいはメインの段が段間に隠れて消えるほど大きな値）は、両方を保てる最も近い値に制限され、数値でない値は既定値の33になります。そのとき文書の`configWarnings`には`{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }`が入ります。見出しスタイル自身の`layout`の場合、パスは`headingStyles[2].layout.sideColumnPercent`のようにそのスタイルを指し、値はそのスタイルの余白で計測されます。Sandboxはこれを**検査**パネルに表示し、`collectConfigWarnings(config)`は何もレイアウトせずに同じリストを返します。`'oneAndHalf'`以外のレイアウトはこの値を読まず、報告もしません。`sideColumnRole: 'floats'`では本文がサイド段に入ることはなく、サイド段は`span: 'side'`で配置した図、表、囲みのための欄になります。サイドの図や表は、最初に参照されたページで欄の先頭から積まれます。教科書の欄外の図は、本文での参照がページの下のほうであっても、ページの上端に置かれます。欄の残りに収まらないものは次のページの欄に回ります。サイドの囲みは、割り込んだテキストの横に積まれます。欄の残りに収まらない場合は、収まる範囲で最も低い位置（囲みの下端が欄の下端に接する位置）まで上にずれるか、次のページに回ります。囲みのフェンスのあとのテキストが次のページに続く場合（段がいっぱいのときや、分割の規則がそのテキストを送るとき）、囲みはフェンスの位置、つまりその前のテキストの横に残ります。`sideAtColumnEnd: 'after'`を指定したスタイルでは、代わりにフェンスのあとのテキストの最初の行と同じ高さ、つまり次のページの欄に置かれます。行の前に書く行番号や欄外見出しには、この動作が必要です。欄の中に立つ見出しデザインの要素（外側の余白に固定した章番号など）も、積み重ねと重ならないように避けられます（[確保する高さ](/ja/docs/configuration-headings#確保する高さ)を参照）。`span: 'page'`のフロートと囲みは引き続き両方の段にまたがり、`placement.captionSide`を指定した段のフロートは、キャプションを欄の中、図と同じ高さに置きます。見開きの余白と`sideColumnSide: 'outer'`を組み合わせると、欄はすべてのページの外側の辺に置かれます。教科書の欄外段の形です。postext 1.28以降は、本文中に置いた（`position: 'here'`）`captionSide`付きの図や表も、キャプションを欄に組みます（`inlineCaptionSide`）。
+- **`'oneAndHalf'`**：広いメイン段と、それより狭いサイド段を組み合わせた非対称の2段構成です。サイド段の幅は`sideColumnPercent`で指定し、傍注や小さな図版、補足欄には25〜40%、行番号や欄外記号用の細いチャネルには10〜15%程度がよく使われます。サイド段が版面幅の`sideColumnPercent`%を取り、メイン段は段間を引いた残りを占めるため、50%を指定するとサイド段のほうがメイン段より段間1つ分広くなります。
 
-- **`'multiple'`**：3〜8段の同じ幅の段組みで、段数は`columnCount`で指定します（既定は3）。新聞や多くの雑誌のグリッドです（postext 1.18以降）。各段の幅は`(内容の幅 − (n − 1) × gutterWidth) / n`です。本文は2段組みと同じように段から段へ流れます。段間罫はすべての段間に引かれ、段末そろえは章の最終ページとページ幅の囲みの前ですべての段の高さをそろえ、脚注はどの段でも使え、ページ幅の図、囲み、見出しはページ全体にまたがります。図やフロートする囲みは一部の段だけを使うこともできます。`placement.columns`（[リソースの種類](/ja/docs/configuration-resources#リソースの種類)を参照）と囲みスタイルの`columns`です。`columnCount`が3〜8の範囲外か整数でない場合は、丸めたうえでいちばん近い有効な段数に収め（数値でない値は3）、文書の`configWarnings`に`{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }`が入ります（見出しスタイル自身の`layout`の場合、パスは`headingStyles[1].layout.columnCount`のようにスタイルを示します）。ほかの種類のレイアウトはこの値を読みません。`layout`が`'multiple'`の見出しスタイルは、独自に設定しない限り文書の`columnCount`を使うので、5段組みの新聞でオピニオン面だけを4段にすることもできます。
+  両方の段に版面幅の1%以上の幅が残る限り指定値はそのまま適用されますが、0以下の値やメイン段が段間に押しつぶされるほど大きな値は最も近い有効値へ補正され、数値でない値は既定値の`33`になります。補正が起きた場合は`doc.configWarnings`に`{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }`が記録され（見出しスタイル自身の`layout`では`headingStyles[2].layout.sideColumnPercent`のようにスタイル別のパスになり、そのスタイルの余白基準で評価されます）、Sandboxの**検査**パネルで確認できるほか、`collectConfigWarnings(config)`でも組版を実行せずに同じ警告リストを取得できます。`'oneAndHalf'`以外のレイアウトではこの値は参照されず、警告も出ません。
+
+  `sideColumnRole: 'floats'`を指定すると、サイド段には本文が一切流れ込まなくなり、`span: 'side'`を付けた図版・表・囲み専用の欄外チャネルとして機能します。サイドの図や表は、本文で最初に参照されたページのチャネル先頭から順に積み上げられ（参照がページ下部に近くても上端から並びます）、収まらない分は次のページのチャネルへ送られます。サイドの囲みは、挿入された段落の横に並んで配置され、欄の下端に収まらない場合は収まるぎりぎりの高さ（囲み下端がチャネル下端に接する位置）まで上へずれるか次のページへ回ります。囲みフェンス直後のテキストが次ページへ送られる場合、囲みは既定ではフェンスの前のテキストの横に残りますが、スタイルに`sideAtColumnEnd: 'after'`を指定すると、次ページの先頭行と同じ高さ（次のページのチャネル）へ送られます（行番号や欄外見出しにはこの挙動が必要です）。また、チャネル内に配置される見出しデザイン要素（外側の余白に固定した章番号など）の占有領域は自動的に避けて配置されます（[確保する高さ](/ja/docs/configuration-headings#確保する高さ)を参照）。ページ幅（`span: 'page'`）のフロートや囲みは引き続き両方の段にまたがり、段幅の図や表（postext 1.28以降は`inlineCaptionSide`により本文中の`position: 'here'`リソースも対象）に`placement.captionSide`を指定すると、キャプションだけがサイド段の図と同じ高さに美しく収まります。見開きの余白と`sideColumnSide: 'outer'`を組み合わせれば、すべてのページの外側（小口側）に欄外段を持つ教科書スタイルを簡単に組めます。
+
+- **`'multiple'`**：`columnCount`（既定は`3`）で指定した3〜8段の等幅段組みで、新聞や情報量の多い雑誌向けのグリッドです（postext 1.18以降）。各段の幅は`(内容の幅 − (n − 1) × gutterWidth) / n`で計算されます。本文は2段組みと同様に左から右（縦組みでは上から下、RTLでは右から左）へすべての段を流れ、すべての段間に段間罫を引けるほか、章末やページ幅囲みの手前での段末そろえ、各段での脚注、ページ幅の見出し・図・囲みもそのまま機能します。また、図やフロート囲みは`placement.columns`（[リソースの種類](/ja/docs/configuration-resources#リソースの種類)を参照）や囲みスタイルの`columns`によって、一部の段だけにまたがらせることも可能です。
+
+  `columnCount`が3〜8の範囲外、あるいは整数でない場合は、丸めたうえで最も近い有効な段数へ補正され（数値でない値は`3`）、`doc.configWarnings`に`{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }`が記録されます（見出しスタイル内では`headingStyles[1].layout.columnCount`のようなパスになります）。他のレイアウトタイプはこの値を無視します。`'multiple'`を指定した見出しスタイルは、独自の段数を明示しない限り文書の`columnCount`を引き継ぐため、たとえば5段組みの新聞の中でオピニオン面だけを4段組みに切り替えることも簡単に行えます。
 
 

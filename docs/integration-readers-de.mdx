@@ -3,88 +3,71 @@
 export const metadata = {
   title: 'Integration: Lese-Apps und andere Betrachter',
   sidebarTitle: 'Lese-Apps',
-  description: 'Die Integrations-API in einer Lese-App, einem E-Reader oder einer Lernplattform: Seiten, die zum Lesen gezeigt werden, ein Textmarker, der an Wortgrenzen einrastet und seine Farben über Auflagen hinweg behält, Notizen der Lesenden am Rand mit einem Notizheft, die Stelle, an der die Lektüre stehen blieb, und dieselben Zeichen in einem eigenen Betrachter',
+  description: 'Die Integrations-API in einer Lese-App, einem E-Reader oder einer Lernplattform: beschnittene Doppelseiten, wortgenaue Textmarker über Auflagen hinweg, Randnotizen mit Notizheft, gespeicherte Lesepositionen und eigene Betrachter',
   lang: 'de',
   lastUpdated: '2026-12-07',
   readingTime: '8 min',
   order: 64,
   parent: 'integration',
-  plainSummary: "Diese Seite richtet sich an Entwickler, die eine App bauen, in der Menschen ein Buch lesen. Sie zeigt, wie Lesende Passagen farbig markieren und Notizen daneben schreiben können. Die Markierungen werden auf dem Gerät der Lesenden gespeichert und finden ihre Wörter auch dann wieder, wenn eine korrigierte Auflage erscheint. Die App kann das Buch auch dort öffnen, wo die Lektüre stehen blieb. Dieselben Werkzeuge funktionieren im fertigen Betrachter und in einem Betrachter, den die App selbst zeichnet.",
+  plainSummary: "Dieser Leitfaden richtet sich an Entwicklerinnen und Entwickler, die eine Lese-App, einen E-Reader oder eine Lernplattform mit Postext bauen. Sie erfahren, wie beschnittene Doppelseiten dargestellt werden, wie Markierungen sauber an Wortgrenzen einrasten und wie Lesende Passagen farbig hervorheben oder mit Randnotizen versehen. Da alle Markierungen als Textanker gespeichert werden, finden sie ihre Wörter selbst nach einer korrigierten Neuauflage des Buchs zuverlässig wieder. Außerdem zeigt der Leitfaden, wie Ihre App die genaue Lesestelle über Geräte und Auflagen hinweg merkt. Sämtliche Funktionen stehen sowohl im eingebauten Postext-Betrachter als auch in einem eigenen Seiten-Renderer bereit.",
 };
 
 # Lese-Apps und andere Betrachter
 
-**Die Aufrufe, mit denen ein Redaktionssystem auf die Wörter eines Buchs zeigt, dienen einer Lese-App genauso: Lesende wählen aus, markieren und kommentieren, und die Markierungen folgen dem Text.**
+**Dieselbe Integrations-API, mit der ein Redaktionssystem ein Buch prüft, trägt auch jede Lese-App: Lesende wählen Stellen aus, markieren und kommentieren – und ihre Markierungen bleiben fest im Text verankert.**
 
-Die [Übersicht](/de/docs/integration) spricht von Autoren und Lektoren,
-aber nichts in der Integrations-API weiß, wer die Seiten ansieht. Eine
-Lese-App, ein E-Reader für das Programm eines Verlags, eine Lernplattform
-mit Schulbüchern oder der Online-Reader einer Bibliothek stellen dieselben
-Fragen: Welche Wörter hat die Leserin ausgewählt, wo stehen sie auf der
-Seite, wie lege ich eine Farbe darüber, und sind sie in der Auflage des
-nächsten Jahres noch da? Der Host ist die App, die Datensätze gehören den
-Lesenden, und Postext erledigt dieselbe Arbeit an der Seite.
+Zwar stellt die [Übersicht](/de/docs/integration) Autorinnen, Autoren und das Lektorat in den Mittelpunkt, doch die API selbst macht keinen Unterschied, wer die Seite am Ende betrachtet. Ob Publikums-Lese-App, Verlags-E-Reader, Lernplattform mit Schulbüchern oder digitaler Lesesaal einer Bibliothek – überall stellen sich dieselben Fragen: Welche Wörter wurden ausgewählt, wo genau sitzen sie auf der Seite, wie werden sie farbig hinterlegt oder mit einer Notiz versehen, und überdauern diese Markierungen die korrigierte Neuauflage im nächsten Jahr? Ihre Anwendung verwaltet Benutzeroberfläche und Speicher, Postext liefert die komplette Seitengeometrie.
 
 <table>
   <thead>
     <tr>
-      <th>Lesende möchten</th>
-      <th>Die App verwendet</th>
+      <th>Was Lesende möchten</th>
+      <th>Was Ihre App dafür einsetzt</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Die Seiten so lesen, wie das Buch sie druckt, eine oder zwei auf einmal</td>
-      <td><code>trim</code>, <code>spread: 'facing'</code> und <code>zoom: 'fit-page'</code> des Betrachters</td>
+      <td>Saubere Buchseiten lesen, wie gedruckt – einzeln oder als Doppelseite</td>
+      <td><code>trim</code>, <code>spread: 'facing'</code> und <code>zoom: 'fit-page'</code> am Betrachter</td>
     </tr>
     <tr>
-      <td>Eine Passage auswählen und ganze Wörter erhalten, auch nach einem ungenauen Ziehen</td>
-      <td>Das Ereignis <code>select</code> des Betrachters, <code>wordRangeAt</code></td>
+      <td>Eine Passage markieren und auch bei ungenauem Ziehen ganze Wörter erfassen</td>
+      <td>Das Ereignis <code>select</code> des Betrachters sowie <code>wordRangeAt</code></td>
     </tr>
     <tr>
-      <td>Sie farbig hinterlegen oder eine Notiz daran hängen</td>
+      <td>Text farbig hervorheben oder eine Randnotiz anhängen</td>
       <td><code>setAnnotations</code> mit Zeichen vom Typ <code>highlight</code> und <code>note</code></td>
     </tr>
     <tr>
-      <td>Eine Werkzeugleiste oder eine Notizkarte direkt über den Wörtern sehen</td>
+      <td>Eine Werkzeugleiste oder Notizkarte direkt über den Wörtern einblenden</td>
       <td><code>rangeRects</code> und <code>pageToClient</code></td>
     </tr>
     <tr>
-      <td>Auf eine Markierung tippen, um sie zu ändern oder zu lesen</td>
-      <td><code>annotationclick</code>, oder <code>annotationAt</code> außerhalb des Betrachters</td>
+      <td>Eine Markierung antippen oder anklicken, um sie zu ändern oder zu lesen</td>
+      <td><code>annotationclick</code> oder <code>annotationAt</code> im eigenen Betrachter</td>
     </tr>
     <tr>
-      <td>Die Markierungen behalten, nachdem der Verlag das Buch korrigiert hat</td>
+      <td>Markierungen auch nach Korrekturen und Neuauflagen des Verlags behalten</td>
       <td><code>textAnchor</code> zum Speichern, <code>resolveAnchor</code> zum Wiederfinden</td>
     </tr>
     <tr>
-      <td>Eine Passage aus einer Liste von Markierungen aufsuchen</td>
+      <td>Aus einer Notiz- oder Lesezeichenliste direkt zur Passage springen</td>
       <td><code>revealAnnotation</code></td>
     </tr>
     <tr>
-      <td>Das Buch dort öffnen, wo sie aufgehört haben</td>
-      <td><code>scrollPosition</code>, oder ein Anker und <code>revealOffset</code></td>
+      <td>Das Buch genau dort wieder öffnen, wo die Lektüre endete</td>
+      <td><code>scrollPosition</code> oder ein gespeicherter Anker mit <code>revealOffset</code></td>
     </tr>
   </tbody>
 </table>
 
-Die Beispiele unten setzen einen Betrachter auf einem gesetzten Kapitel
-voraus, wie im [Schnellstart](/de/docs/integration-quick-start). [Bücher
-laden](/de/docs/integration-books) beschreibt, wie ein Buch aus dem Speicher
-der App bis dorthin kommt: ein `.postext`-Bundle oder Markdown und
-Einstellungen, seine Schriften und Bilder, und ein Kapitel nach dem anderen.
-Jede Option und jedes Ereignis, die hier vorkommen, stehen in der [Referenz
-des Betrachters](/de/docs/integration-viewer-reference).
+Die folgenden Beispiele setzen einen Betrachter auf einem fertig gesetzten Kapitel voraus, wie im [Schnellstart](/de/docs/integration-quick-start) beschrieben. Wie Sie ein `.postext`-Bundle oder einzelnes Markdown samt Schriften und Bildern kapitelweise aus dem App-Speicher laden, zeigt [Bücher laden](/de/docs/integration-books). Jede hier verwendete Option und jedes Ereignis ist in der [Referenz des Betrachters](/de/docs/integration-viewer-reference) dokumentiert.
 
-Der Textmarker und das Notizheft sind der Kern zweier Rezepte, jedes mit
-einem lauffähigen Pen: [ein Textmarker für Leser](/de/cookbook/reader-highlighter)
-und [ein Notizheft für Lesende](/de/cookbook/reader-notebook).
+Textmarker und Notizheft stehen zudem als fertige, lauffähige Rezepte zum Ausprobieren bereit: [ein Textmarker für Leser](/de/cookbook/reader-highlighter) und [ein Notizheft für Lesende](/de/cookbook/reader-notebook).
 
 ## Seiten zum Lesen
 
-Lesende wollen keine Schnittmarken, und auf einem breiten Bildschirm liest
-sich ein Buch am besten in Doppelseiten. Drei Optionen des Betrachters
-erledigen das:
+Beim Lesen stören Druckmarken und Beschnitt; auf breiten Bildschirmen entfaltet ein Buch zudem als Doppelseite seine volle Wirkung. Drei Optionen richten den Betrachter sofort sauber dafür ein:
 
 ```js
 import { createViewer } from 'postext-viewer';
@@ -93,28 +76,18 @@ const wide = matchMedia('(min-width: 900px)').matches;
 const view = createViewer(element, {
   document: doc,
   markdown,
-  trim: true,                           // Seiten ohne Anschnitt und Schnittmarken
-  spread: wide ? 'facing' : 'none',     // die Doppelseiten des Buchs auf einem breiten Bildschirm
+  trim: true,                           // Beschnitt und Schnittmarken ausblenden
+  spread: wide ? 'facing' : 'none',     // Doppelseiten auf breiten Bildschirmen
   zoom: wide ? 'fit-page' : 'fit-width',
-  labels: appLabels,                    // die Sprache der App: Namen, die Screenreader vorlesen
+  labels: appLabels,                    // lokalisierte Beschriftungen für Screenreader
 });
 ```
 
-Mit `trim` bleiben die Koordinaten die des Blatts, sodass Bereiche,
-Zeichen und Anker dieselben sind wie ohne. Bei Doppelseiten gehen Bild auf
-und Bild ab doppelseitenweise, und die erste Seite steht allein auf der
-Hälfte, auf der das Buch gebunden ist. Ändert sich die Breite des
-Bildschirms, rufen Sie `view.setOptions({ spread })` und
-`view.setZoom(zoom)` auf: Der Zoom hat einen eigenen Aufruf. Die [Anleitung
-zum Seitenbetrachter](/de/docs/integration-viewer#größe-und-platz) zeigt,
-wie der Betrachter seinen Platz im Layout der App bekommt.
+Mit `trim: true` blendet der Betrachter den Beschnitt aus, ohne das Koordinatensystem der Seite zu verschieben – alle Textbereiche, Anmerkungszeichen und Anker behalten exakt dieselben Koordinaten. Im Doppelseitenmodus blättern *Bild auf* und *Bild ab* bogenweise weiter, und Seite 1 steht einzeln auf der passenden Bundseite. Ändert sich die Fensterbreite über Ihren Breakpoint hinweg, passen Sie die Ansicht über `view.setOptions({ spread })` und den Zoom separat über `view.setZoom(zoom)` an. Wie Sie Containergröße und Platz im App-Layout sauber lösen, zeigt die [Anleitung zum Seitenbetrachter](/de/docs/integration-viewer#größe-und-platz).
 
 ## Ein Textmarker
 
-Die Leserin zieht über einen Satz, darüber erscheint eine kleine Leiste mit
-vier Farben, und ein Tippen hinterlegt den Satz. Ein Tippen auf eine
-hinterlegte Passage holt die Leiste zurück, um die Farbe zu ändern oder zu
-entfernen.
+Ein klassischer Textmarker funktioniert in zwei Handgriffen: Die Leserin zieht über einen Satz, darüber öffnet sich eine schmale Farbleiste, und ein Tipp färbt die Passage ein. Ein weiterer Tipp auf die markierte Stelle holt die Leiste zurück, um die Farbe zu wechseln oder die Markierung zu löschen.
 
 ```js
 import { buildDocument, wordRangeAt } from 'postext';
@@ -124,10 +97,10 @@ const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26
 const doc = buildDocument({ markdown }, config);
 const view = createViewer(element, { document: doc, markdown, zoom: 'fit-width' });
 
-let highlights = load(); // [{ id, pen, range }], siehe „Die Markierungen behalten“ weiter unten
-let pending = null; // worauf die Leiste wirkt: { range } für eine neue, { id } für eine gespeicherte
+let highlights = load(); // [{ id, pen, range }], siehe „Die Markierungen behalten“ unten
+let pending = null; // Ziel der Leiste: { range } für eine neue Markierung, { id } für eine bestehende
 
-// Ein Ziehen, das in einem Wort beginnt oder endet, nimmt das ganze Wort.
+// Erweitert ein Ziehen, das mitten im Wort beginnt oder endet, auf ganze Wortgrenzen.
 const snap = ({ start, end }) => {
   const a = wordRangeAt(markdown, start, { locale: config.locale });
   const b = wordRangeAt(markdown, end, { locale: config.locale });
@@ -136,8 +109,8 @@ const snap = ({ start, end }) => {
 };
 
 view.on('select', ({ range, source }) => {
-  if (source === 'api') return; // das eigene setSelection der App kommt zurück
-  if (!range) return closeBar(); // die eigene Leiste der App
+  if (source === 'api') return; // Echo unseres eigenen setSelection ignorieren
+  if (!range) return closeBar(); // eigene Werkzeugleiste schließen
   pending = { range: snap(range) };
   view.setSelection(pending.range);
   openBar(pending.range);
@@ -158,99 +131,64 @@ function pick(pen) {
 }
 ```
 
-Drei Einzelheiten zählen:
+Drei Feinheiten sorgen dafür, dass sich die Interaktion rund anfühlt:
 
-- **Vor dem Speichern einrasten.** Der Betrachter wählt Zeichen für Zeichen
-  aus, wie ein Browser. `wordRangeAt` arbeitet nur auf dem Markdown und
-  folgt den Wortregeln der Sprache (Chinesisch und Japanisch eingeschlossen),
-  sodass der gespeicherte Bereich nie mitten in einem Wort beginnt.
-- **Das Echo übergehen.** `setSelection` löst `select` erneut aus, mit dem
-  eingerasteten Bereich und `source: 'api'`. Ohne die Prüfung würde der
-  Handler endlos einrasten und die Leiste anbieten. Dieselbe Prüfung lässt
-  `setSelection(null)` in `pick` durch.
-- **Die Farben gehören der App.** Ein Zeichen `highlight` nimmt jede
-  CSS-Farbe und legt sie als durchscheinende Fläche über die Wörter
-  (standardmäßig 35 %, `marks: { highlightOpacity }` ändert das), sodass
-  die Schrift lesbar bleibt. Die Markierungen sind Daten der App: Der
-  Betrachter führt keine Liste davon, und jedes `setAnnotations` ersetzt den
-  ganzen Satz.
+- **Vor dem Speichern auf Wortgrenzen einrasten.** Wie ein Browser wählt auch der Betrachter zeichengenau aus. `wordRangeAt` arbeitet rein auf dem Markdown und folgt den Segmentierungsregeln der jeweiligen Sprache (einschließlich Chinesisch und Japanisch), sodass gespeicherte Markierungen nie mitten im Wort beginnen oder enden.
+- **Programmatische Echos ignorieren.** Jeder Aufruf von `view.setSelection` löst seinerseits ein `select`-Ereignis mit `source: 'api'` aus. Wenn Sie `source === 'api'` überspringen, vermeiden Sie eine Endlosschleife aus Einrasten und erneutem Öffnen – und `view.setSelection(null)` in `pick` hebt die Auswahl sauber auf.
+- **Farben und Zustand liegen bei Ihrer App.** Ein Zeichen vom Typ `highlight` nimmt jede beliebige CSS-Farbe entgegen und legt sie als halbtransparente Tönung über die Wörter (standardmäßig 35 % Deckkraft, anpassbar über `marks: { highlightOpacity }`), damit die Schrift gestochen scharf bleibt. Der Betrachter selbst speichert keinen Zustand: Jeder Aufruf von `setAnnotations` ersetzt die angezeigten Markierungen vollständig aus den Daten Ihrer App.
 
 ### Die Leiste über den Wörtern
 
-Die Leiste ist eigenes HTML der App, über den Betrachter gelegt.
-`view.rangeRects` liefert die Stücke des Bereichs auf den Seiten, in
-Seitenpixeln; `pageToClient` rechnet einen Punkt einer Seite in
-Fensterkoordinaten beim aktuellen Zoom und Scrollstand um.
+Die schwebende Farbleiste bauen Sie in eigenem HTML und legen sie über den Betrachter. `view.rangeRects` liefert die Rechtecke der ausgewählten Passage in Seitenpixeln; `pageToClient` rechnet jeden Seitenpunkt beim aktuellen Zoom- und Scrollstand in Fensterkoordinaten um:
 
 ```js
 function placeBar(range) {
   const first = view.rangeRects(range)[0];
   const at = first && view.pageToClient(first.pageIndex,
     first.rect.x + first.rect.width / 2, first.rect.y);
-  if (!at) return closeBar(); // die Passage steht auf keiner Seite
+  if (!at) return closeBar(); // Passage ist auf keiner Seite sichtbar
   Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
 }
 view.on('zoomchange', () => pending && placeBar(currentRange()));
 view.on('scroll', () => pending && placeBar(currentRange()));
 ```
 
-Mit `position: fixed` und `translate(-50%, -100%)` auf der Leiste sitzt sie
-mittig über der ersten Zeile der Passage und folgt ihr, wenn die Leserin
-scrollt oder zoomt. Eine Leiste, die in der Box des Betrachters bleiben
-soll, kann sich verbergen, wenn `at.y` außerhalb von
-`view.element.getBoundingClientRect()` fällt.
+Mit `position: fixed` und `transform: translate(-50%, -100%)` sitzt die Leiste mittig über der ersten Zeile der Passage und wandert beim Zoomen und Scrollen sauber mit. Soll sich die Leiste ausblenden, sobald der Text aus dem sichtbaren Bereich wandert, prüfen Sie einfach, ob `at.y` noch innerhalb von `view.element.getBoundingClientRect()` liegt.
 
 ## Notizen am Rand
 
-Eine Lern-App lässt Lesende eine Notiz zu einer Passage schreiben. Die
-Passage wird getönt, ein nummeriertes Fähnchen kommt an den äußeren Rand,
-und das Fähnchen öffnet die Notiz in einer Karte unter ihren Wörtern. Ein
-Notizheft neben den Seiten listet alle Notizen in Lesereihenfolge.
+Lern- und Lehrbuchplattformen verbinden Hervorhebungen oft mit eigenen Notizen: Die ausgewählte Passage wird leicht getönt, am äußeren Seitenrand erscheint ein nummeriertes Fähnchen, und darunter öffnet sich eine Notizkarte. Ein begleitendes Notizheft neben den Seiten listet alle Anmerkungen in Lesereihenfolge.
 
 ```js
 const view = createViewer(element, {
   document: doc, markdown, zoom: 'fit-width',
-  marks: { noteSide: 'end' }, // alle Fähnchen am Endrand
+  marks: { noteSide: 'end' }, // alle Fähnchen einheitlich am Endrand ausrichten
 });
 
 function render() {
-  notes.sort((a, b) => a.range.start - b.range.start); // in Lesereihenfolge nummeriert
+  notes.sort((a, b) => a.range.start - b.range.start); // in Lesereihenfolge nummerieren
   view.setAnnotations(notes.map(({ id, range }, i) => ({
     id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
   })));
-  renderNotebook(notes); // die eigene Liste der App
+  renderNotebook(notes); // eigene Seitenleiste der App aktualisieren
 }
 
 view.on('select', ({ range, source }) => {
-  if (range && source !== 'api') openCard({ range, mode: 'write' }); // die eigene Karte der App
+  if (range && source !== 'api') openCard({ range, mode: 'write' }); // eigene Notizkarte öffnen
 });
 view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
 ```
 
-Ein Zeichen `note` tönt die Wörter und zeichnet ein Fähnchen an den Rand,
-der seiner Zeile am nächsten liegt, mit den Wörtern durch eine gestrichelte
-Linie verbunden; `noteSide: 'end'` schickt alle Fähnchen an den Endrand der
-Zeile (den rechten in einem Buch, das von links nach rechts läuft), und
-`'start'` an den anderen. Fähnchen auf gleicher Höhe stapeln sich am Rand
-nach unten, ohne sich zu überdecken. Sehen Sie im Entwurf des Buchs selbst
-Platz am Rand dafür vor: Eine Seite mit schmalem Außenrand hat keinen Platz
-für ein Fähnchen. Die Beschriftung des Fähnchens wird in `marks.fontFamily`
-gesetzt (standardmäßig `system-ui, sans-serif`).
+Jedes `note`-Zeichen tönt die betreffende Passage zart ein und zeichnet ein Randfähnchen, verbunden über eine gestrichelte Führungslinie. Standardmäßig wählen Fähnchen den nächstgelegenen Seitenrand; mit `noteSide: 'end'` sammeln Sie alle einheitlich am Endrand der Zeile (bei linksläufigem Satz also rechts), mit `'start'` am Anfangsrand. Mehrere Fähnchen auf derselben Höhe stapeln sich automatisch sauber untereinander. Achten Sie bei der Buchgestaltung lediglich auf ausreichend breite Außenränder – zu knappe Stege lassen keinen Raum für Fähnchen. Die Beschriftung setzt Postext in `marks.fontFamily` (standardmäßig `system-ui, sans-serif`).
 
-Die Karte wird wie die Leiste des Textmarkers platziert, unter dem letzten
-Stück des Bereichs statt über dem ersten:
+Die Notizkarte positionieren Sie genau wie die Farbleiste – nur verankert unter dem *letzten* Rechteck des Bereichs statt über dem ersten:
 
 ```js
 const last = view.rangeRects(range).at(-1);
 const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
 ```
 
-Jeder Eintrag des Notizhefts ist eine Schaltfläche, die
-`view.revealAnnotation(id, { block: 'center' })` aufruft und die Karte
-öffnet: Der Betrachter scrollt die Wörter der Notiz in die Mitte der
-Ansicht, auf welcher Seite sie auch stehen. Die Seitenzahl, die neben dem
-Eintrag steht, ist die eigene Beschriftung der Seite, in der Titelei
-vielleicht eine römische Zahl:
+Im Notizheft ruft jeder Klick auf einen Eintrag `view.revealAnnotation(id, { block: 'center' })` auf und öffnet die Karte: Der Betrachter scrollt die zugehörige Stelle zentriert ins Bild, ganz gleich auf welcher Seite sie liegt. Die gedruckte Seitenzahl (einschließlich römischer Ziffern in der Titelei) liefert `pageLabel`:
 
 ```js
 const { pageIndex } = view.rangeRects(note.range)[0];
@@ -259,10 +197,7 @@ const printed = doc.pages[pageIndex].pageLabel; // "iv", "37"
 
 ## Die Markierungen behalten
 
-Die Markierungen einer Leserin überdauern die Auflage, in der sie entstanden
-sind. Der Verlag behebt einen Tippfehler, eine Fußnote kommt hinzu, ein
-Absatz wird umgeschrieben, und jeder Offset nach der Änderung verschiebt
-sich. Speichern Sie einen Anker, nicht den bloßen Bereich:
+Lesende verlassen sich darauf, dass ihre Hervorhebungen und Lernnotizen auch nach einer Überarbeitung erhalten bleiben. Sobald ein Verlag jedoch einen Tippfehler korrigiert, eine Fußnote ergänzt oder einen Absatz umformuliert, verschiebt sich dahinter jeder reine Zeichen-Offset. Speichern Sie deshalb **Textanker** statt bloßer `{ start, end }`-Bereiche:
 
 ```js
 import { textAnchor, resolveAnchor } from 'postext/annotate';
@@ -279,35 +214,18 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 });
 ```
 
-`textAnchor` behält den Bereich, die Wörter, die er abdeckte, und bis zu 32
-Zeichen Text auf jeder Seite. `resolveAnchor` sucht sie in dem Text, den
-die App jetzt hat:
+`textAnchor` merkt sich neben dem Bereich den markierten Wortlaut sowie bis zu 32 Zeichen Kontext davor und dahinter. Beim erneuten Öffnen spürt `resolveAnchor` die Stelle im aktuellen Text auf und liefert eines von vier Ergebnissen:
 
-- **exact**: gleiche Stelle, gleiche Wörter. Der übliche Fall.
-- **moved**: Die Wörter werden anderswo gefunden, über ihren Kontext.
-  Speichern Sie den Anker neu, damit die nächste Suche an der neuen Stelle
-  beginnt.
-- **ambiguous**: Die Wörter kommen mehr als einmal vor, und der Kontext
-  entscheidet nicht, welches Vorkommen gemeint ist. Die Antwort listet die
-  `candidates` auf: Zeigen Sie sie und lassen Sie die Leserin wählen, oder
-  legen Sie die Markierung beiseite.
-- **orphaned**: Die Wörter sind weg. Verwerfen Sie die Notiz nicht
-  stillschweigend; führen Sie sie getrennt mit den Wörtern auf, um die es
-  ging (`anchor.text`): „diese Passage wurde in der neuen Auflage entfernt“.
+- **`exact`**: Identische Position, identische Wörter – der Regelfall.
+- **`moved`**: Die Passage ist verrutscht und wurde anhand ihres Umfelds wiedergefunden. Speichern Sie den aktualisierten Anker neu, damit künftige Abfragen direkt treffen.
+- **`ambiguous`**: Die Wörter kommen mehrfach vor, und der Kontext erlaubt keine eindeutige Zuordnung. `found.candidates` listet alle Treffer auf, sodass Ihre App eine Auswahl anbieten oder die Markierung vorerst zurückstellen kann.
+- **`orphaned`**: Die Passage existiert in der neuen Auflage nicht mehr. Löschen Sie die Notiz nicht stillschweigend, sondern zeigen Sie sie gesondert mit `anchor.text` an – etwa mit dem Hinweis: *„Diese Passage wurde in der aktuellen Auflage entfernt.“*
 
-Der Anker ist schlichtes JSON, also können dieselben Datensätze auf den
-Server der App gehen und die Leserin vom Handy zum Tablet begleiten.
-Schlüsseln Sie sie nach Buch und Kapiteldatei; die Auflage muss nicht Teil
-des Schlüssels sein, denn der Anker findet seine Wörter in jeder Auflage.
-[Anker und Änderungen](/de/docs/integration-anchors) hat die Einzelheiten,
-und [Bücher laden](/de/docs/integration-books#was-gespeichert-wird) sagt, was
-sonst neben den Kapiteln aufzubewahren ist.
+Da Anker aus schlichtem JSON bestehen, lassen sie sich mühelos über Ihren Server synchronisieren und begleiten Lesende vom Smartphone aufs Tablet. Schlüsseln Sie Datensätze nach Buch und Kapiteldatei – die Auflage muss nicht Teil des Schlüssels sein, da Anker sich auflagenübergreifend selbst wiederfinden. Einzelheiten zum Abgleich finden Sie unter [Anker und Änderungen](/de/docs/integration-anchors), und [Bücher laden](/de/docs/integration-books#was-gespeichert-wird) beschreibt, was sonst neben den Kapiteln gespeichert werden sollte.
 
 ## Die Lesestelle
 
-Innerhalb einer Auflage genügt `scrollPosition` des Betrachters: ein
-Seitenindex und ein Bruchteil dieser Seite, derselbe bei jedem Zoom und
-jeder Bildschirmgröße.
+Innerhalb derselben Auflage genügt `view.scrollPosition`: Die Eigenschaft erfasst die aktuelle Position als `{ pageIndex, fraction }`, völlig unabhängig von Zoomstufe oder Bildschirmgröße.
 
 ```js
 view.on('pagechange', () => {
@@ -318,11 +236,7 @@ const saved = JSON.parse(localStorage.getItem(placeKey) ?? 'null');
 if (saved) view.scrollPosition = saved; // { pageIndex, fraction }
 ```
 
-`scrollPosition` lässt sich gleich nach `createViewer` setzen: Die Seiten
-werden innerhalb des Aufrufs angeordnet. Über Auflagen hinweg zeigt der
-Seitenindex nicht mehr auf denselben Text. Bewahren Sie stattdessen einen
-Anker des Textes am oberen Rand der Ansicht auf und blenden Sie ihn in der
-neuen Auflage ein:
+Sie können `view.scrollPosition` direkt nach `createViewer` zuweisen, da alle Seiten bereits während der Initialisierung umbrochen werden. Über verschiedene Auflagen (oder Endgeräte mit unterschiedlichem Seitenumbruch) hinweg verweist ein Seitenindex jedoch nicht mehr zwingend auf denselben Absatz. Sichern Sie in diesem Fall einen punktgenauen Anker am oberen Rand der Ansicht und springen Sie beim Öffnen über `revealOffset` dorthin:
 
 ```js
 import { caretNear } from 'postext';
@@ -342,32 +256,23 @@ if (found.status === 'exact' || found.status === 'moved') {
 }
 ```
 
-`caretNear` liefert die Textstelle, die einem Punkt am nächsten liegt, auch
-wenn der Punkt in einem Rand oder auf einem Bild liegt; ein leerer Anker
-wird allein über seinen Kontext wiedergefunden.
+`caretNear` findet auch dann die nächstgelegene Textstelle, wenn der gemessene Punkt in einem Seitenrand oder auf einer Abbildung liegt – und ein leerer Anker löst sich zuverlässig allein über seinen Textkontext auf.
 
 ## In einem eigenen Betrachter
 
-Eine App, die die Seiten schon auf ihre Weise zeichnet (Seitenbilder aus
-der [Kommandozeile](/de/docs/command-line), ein Canvas, eine native Ansicht
-auf einem Tablet), verzichtet auf `postext-viewer` und nutzt die Funktionen
-darunter.
+Zeichnet Ihre App die Seiten bereits auf eigene Weise – etwa vorgerenderte PNGs aus der [Kommandozeile](/de/docs/command-line), ein eigenes HTML-Canvas oder eine native Tablet-Ansicht –, können Sie ganz auf `postext-viewer` verzichten und direkt auf die zugrunde liegenden Geometrie- und Zeichentools zugreifen.
 
-Malen: `layoutAnnotations` legt die Zeichen einmal für das Dokument an;
-`paintAnnotations` malt die Zeichen einer Seite auf einen Canvas-Kontext in
-Seitenpixeln, und `annotationsSvg` schreibt sie als SVG in Seitengröße, das
-man über ein Bild legt.
+**Zeichen malen:** `layoutAnnotations` berechnet die Geometrie aller Markierungen einmal für das gesamte Dokument. Anschließend zeichnet `paintAnnotations` eine Seite in Seitenpixeln auf einen Canvas-Kontext, oder `annotationsSvg` liefert ein passgenaues SVG-Overlay für ein Seitenbild:
 
 ```js
 import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
 
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
-// Die Zeichen einer Seite als SVG in Seitengröße; jedes Zeichen ist ein <g data-annotation="id">
+// Zeichen einer Seite als SVG in Seitengröße; jedes Zeichen steckt in <g data-annotation="id">
 overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
 ```
 
-Zeigen: Rechnen Sie den Zeiger mit der Größe des Seitenelements in
-Seitenpixel um und fragen Sie, was dort liegt.
+**Zeigerkoordinaten abfragen:** Rechnen Sie die Zeigerposition anhand des gerenderten Seitenelements in Seitenpixel um und fragen Sie zuerst nach Anmerkungszeichen, danach nach Textstellen:
 
 ```js
 import { caretAt } from 'postext';
@@ -376,33 +281,18 @@ pageImage.addEventListener('pointerup', (e) => {
   const r = pageImage.getBoundingClientRect();
   const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
-  const [id] = annotationAt(shapes, i, x, y); // das oberste Zeichen, falls vorhanden
-  if (id) return openMark(id);                 // die eigene Karte der App
-  const hit = caretAt(doc, i, x, y);           // sonst die Zeichengrenze unter dem Zeiger
-  if (hit) extendSelection(hit.offset);        // die eigene Auswahl der App
+  const [id] = annotationAt(shapes, i, x, y); // oberstes Zeichen unter dem Zeiger, falls vorhanden
+  if (id) return openMark(id);                 // eigene Karte der App öffnen
+  const hit = caretAt(doc, i, x, y);           // sonst Zeichengrenze unter dem Zeiger ermitteln
+  if (hit) extendSelection(hit.offset);        // eigene Auswahl der App fortschreiben
 });
 ```
 
-Die Umrechnung setzt voraus, dass das Bild das ganze Blatt zeigt, wie es
-die Seitenbilder von `renderPage` und der Kommandozeile tun. Eine Auswahl
-aus zwei `caretAt`-Offsets wird mit `wordRangeAt` eingerastet und wie jeder
-andere Bereich aus `rangeRects` gemalt. [Text auf der
-Seite](/de/docs/integration-geometry) hat die Einzelheiten zu gedrehten
-Rahmen und vertikalen Seiten, und das Rezept [Ihr eigenes
-Canvas](/de/cookbook/own-canvas-page-view) baut auf diese Weise eine
-Auswahl und einen Cursor. [Server und
-Pipelines](/de/docs/integration-server#seitenbilder-mit-zeichen) erzeugt
-dieselben Seitenbilder mit ihren Zeichen außerhalb des Browsers.
+Diese lineare Umrechnung setzt voraus, dass das Bild das vollständige, unbeschnittene Blatt zeigt (genau wie `renderPage` und die Seitenbilder der CLI). Zwei mit `caretAt` ermittelte Offsets rasten Sie wie gewohnt per `wordRangeAt` ein und zeichnen Auswahlflächen über `rangeRects`. Details zu gedrehten Rahmen und vertikalen Seiten finden Sie unter [Text auf der Seite](/de/docs/integration-geometry); das Rezept [Ihr eigenes Canvas](/de/cookbook/own-canvas-page-view) führt eine vollständige Auswahl- und Cursorsteuerung vor, und [Server und Pipelines](/de/docs/integration-server#seitenbilder-mit-zeichen) zeigt, wie Seitenbilder samt Markierungen direkt auf dem Server entstehen.
 
 ## Vor der Veröffentlichung
 
-Eine Lese-App öffnet viele Bücher auf vielen Geräten. [Produktion](/de/docs/integration-production)
-beschreibt, was zu prüfen ist: den Speicher des gemalten Bereichs auf einem Handy
-([Speicher](/de/docs/integration-production#speicher)), Beschriftungen und
-Schreibrichtungen für jede Sprache des Programms ([Sprachen und
-Schreibrichtungen](/de/docs/integration-production#sprachen-und-schreibrichtungen)),
-und was zu tun ist, wenn eine Seite leer bleibt oder ein Zeichen auf den
-falschen Wörtern landet ([Fehlersuche](/de/docs/integration-production#fehlersuche)).
+Eine Lese-App bedient unterschiedlichste Bücher auf Smartphones, Tablets und Desktops. Prüfen Sie vor dem Release anhand von [Produktion](/de/docs/integration-production) drei zentrale Punkte: die Begrenzung des Canvas-Speichers auf mobilen Geräten ([Speicher](/de/docs/integration-production#speicher)), lokalisierte Beschriftungen und Schreibrichtungen für alle Katalogsprachen ([Sprachen und Schreibrichtungen](/de/docs/integration-production#sprachen-und-schreibrichtungen)) sowie die Diagnose leerer Seiten oder verrutschter Markierungen ([Fehlersuche](/de/docs/integration-production#fehlersuche)).
 
 ## In den Rezepten
 
@@ -416,31 +306,31 @@ falschen Wörtern landet ([Fehlersuche](/de/docs/integration-production#fehlersu
   <tbody>
     <tr>
       <td><a href="/de/cookbook/reader-highlighter">Ein Textmarker für Leser: eine Passage, eine Farbe</a></td>
-      <td>Vier Farben über der Auswahl, eingerastete Wörter, Anker in <code>localStorage</code>, eine Liste neben den Seiten</td>
+      <td>Vier Farben über der Auswahl, eingerastete Wortgrenzen, Anker in <code>localStorage</code> und eine Begleitliste neben den Seiten</td>
     </tr>
     <tr>
       <td><a href="/de/cookbook/reader-notebook">Ein Notizheft für Lesende: Notizen zur eigenen Auswahl</a></td>
-      <td>Notizen zu einer Auswahl, Fähnchen am Rand, eine aus Seitenkoordinaten platzierte Karte, ein Notizheft</td>
+      <td>Notizen zu einer Textauswahl, Randfähnchen, eine über Seitenkoordinaten platzierte Karte sowie ein Notizheft</td>
     </tr>
     <tr>
       <td><a href="/de/cookbook/book-in-a-page-viewer">Ein Buch im Seitenbetrachter: Zoom und Navigation</a></td>
-      <td>Die eigene Werkzeugleiste der App mit Zoomknöpfen und einem Seitenzähler</td>
+      <td>Eigene Werkzeugleiste der App mit Zoom-Schaltflächen und aktuellem Seitenzähler</td>
     </tr>
     <tr>
       <td><a href="/de/cookbook/margin-notes-with-popovers">Randnotizen, mit einem Popover aus Seitenkoordinaten</a></td>
-      <td>Fähnchen und ein Popover unter den Wörtern, für Notizen, die von anderswo kommen</td>
+      <td>Randfähnchen und ein Popover unter den Wörtern für Notizen aus externen Quellen</td>
     </tr>
     <tr>
       <td><a href="/de/cookbook/search-results-on-pages">Suchtreffer auf den gesetzten Seiten</a></td>
-      <td>Jeder Treffer getönt, der aktuelle umrahmt, nächster und vorheriger</td>
+      <td>Alle Treffer getönt, der aktive Treffer eingerahmt, samt Vor- und Zurück-Navigation</td>
     </tr>
     <tr>
       <td><a href="/de/cookbook/marks-on-rtl-and-vertical-pages">Dieselben Zeichen auf rechtsläufigen und vertikalen Seiten</a></td>
-      <td>Dieselben Zeichen auf arabischen und vertikalen japanischen Seiten</td>
+      <td>Hervorhebungen und Randfähnchen auf arabischen und vertikalen japanischen Seiten</td>
     </tr>
     <tr>
       <td><a href="/de/cookbook/marks-as-svg-over-pages">Anmerkungen als SVG über Seitenbildern, für einen Bericht</a></td>
-      <td>Dieselben Zeichen ohne Betrachter, über PNG-Seiten</td>
+      <td>Markierungen ohne Betrachter als SVG-Overlay über statischen PNG-Seiten</td>
     </tr>
   </tbody>
 </table>

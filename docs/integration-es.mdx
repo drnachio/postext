@@ -3,62 +3,41 @@
 export const metadata = {
   title: 'Integración: Postext dentro de un sistema de contenidos',
   sidebarTitle: 'Integración',
-  description: 'La guía para desarrolladores que construyen sobre Postext: sistemas de contenidos, editoriales y de revisión, y aplicaciones de lectura que muestran páginas maquetadas. El modelo (el Markdown como fuente de verdad, rangos UTF-16, maquetación, páginas, geometría, marcas), cada paquete y cada entrada (postext, postext/geometry, postext/annotate, postext/worker, postext/bundle, postext-viewer y sus entradas), lo que queda en manos del sistema, recorridos de lectura según el objetivo y las recetas para desarrolladores del Recetario',
+  description: 'Guía de arquitectura para integrar Postext en gestores de contenidos, herramientas editoriales y aplicaciones de lectura: el modelo basado en Markdown y rangos UTF-16, los paquetes y puntos de entrada de postext y postext-viewer, los límites de responsabilidad y los recorridos recomendados.',
   lang: 'es',
   lastUpdated: '2026-12-07',
   readingTime: '8 min',
   order: 56,
-  plainSummary: "Este capítulo es para desarrolladores que construyen herramientas sobre Postext. Unos hacen un sistema donde los autores escriben y los editores corrigen un libro. Otros hacen una aplicación donde la gente lee un libro y toma notas. Esta página explica cómo encajan las piezas y qué hace cada una. También dice lo que Postext deja a la herramienta, como quién puede cambiar un texto. Termina con las páginas que hay que leer para cada tipo de trabajo.",
+  plainSummary: "Esta guía está pensada para desarrolladores que quieren integrar Postext dentro de su propia aplicación. Sirve tanto para construir un gestor editorial donde autores y correctores trabajan sobre un libro como para crear una aplicación de lectura con subrayados y notas. Aquí verás cómo encajan los paquetes principales, qué papel cumple cada capa y qué responsabilidades siguen perteneciendo a tu aplicación. Al final encontrarás itinerarios concretos para ir directo a las páginas que necesitas según tu proyecto.",
 };
 
 # Integración
 
-**Un sistema de contenidos muestra las páginas reales del libro, deja señalar sus palabras y dibuja encima sus propias marcas. Postext hace el trabajo de las páginas; el sistema conserva su flujo de trabajo.**
+**Integra páginas reales de libro en tu aplicación, convierte cualquier interacción sobre ellas en posiciones exactas del texto y dibuja tus propias marcas encima. Postext se encarga de la composición tipográfica; tú mantienes el control absoluto de tu flujo de trabajo.**
 
-Este capítulo es para desarrolladores que construyen sobre Postext. Después
-de leerlo, un sistema puede maquetar los libros que guarda, mostrar sus
-páginas, convertir lo que la gente hace en una página en rangos del texto,
-dibujar marcas, conservarlas a través de las revisiones y dejar que la gente
-escriba en las páginas, sin leer el código fuente de Postext.
+Esta sección está dirigida a equipos de desarrollo que construyen productos sobre Postext. Al terminarla sabrás cómo maquetar los libros que almacena tu aplicación, renderizar sus páginas, traducir selecciones y clics a rangos del Markdown, superponer anotaciones que sobreviven a las revisiones y permitir que tus usuarios escriban directamente sobre la página maquetada, todo ello sin tener que bucear en el código interno del motor.
+
+<Illustration name="IntegrationOverview" data='{"title":"Arquitectura para integrar Postext en tu aplicación","desc":"Tu aplicación entrega contenido y configuración a buildDocument() y reutiliza el árbol VDT resultante en visores, editores o generación de PDF en servidor.","caption":"Un mismo núcleo en TypeScript alimenta lectores interactivos, editores visuales y generación masiva de PDF.","appTitle":"Tu aplicación","appSub":"React, Vue, Node.js…","coreTitle":"Núcleo Postext","coreSub":"postext","surfaces":[{"title":"Visor interactivo","pkg":"postext-viewer","desc":"Navegación, zoom, búsqueda y lectura fluida"},{"title":"Edición en página","pkg":"postext-sandbox","desc":"Selección, anotaciones y edición sincronizada"},{"title":"Producción PDF/EPUB","pkg":"postext-pdf","desc":"Generación en servidor o en el cliente"}]}' />
 
 ## Dos tipos de sistema
 
-**Sistemas de contenidos, editoriales y de revisión.** Un equipo escribe y
-corrige libros en un gestor de contenidos. Quiere ver las páginas tal como
-se imprimirán, seleccionar una frase en la página 37, ponerle un
-comentario, tachar una palabra y escribir la corrección entre líneas, y
-volver a encontrar ese comentario cuando el autor haya reescrito el
-párrafo. Una herramienta de traducción o de revisión se hace las mismas
-preguntas. Cada uno de esos pasos necesita saber dónde cae un fragmento de
-texto en una página maquetada, y eso es lo que calcula Postext.
+Aunque existen productos muy distintos construidos sobre Postext, la mayoría encajan en uno de estos dos escenarios:
 
-**Aplicaciones de lectura y visores.** Una aplicación de lectura, un lector
-electrónico, una plataforma de estudio o el lector en línea de una
-biblioteca muestra el libro terminado. Sus lectores subrayan pasajes,
-escriben notas en el margen y vuelven a encontrarlas en la siguiente
-edición. Algunas aplicaciones dibujan las páginas por su cuenta, en un
-canvas propio, en 3D o como imágenes. Las llamadas son las mismas: nada en
-la API de integración sabe quién está mirando las páginas.
+**Sistemas de contenidos, editoriales y de revisión.** Un equipo escribe, corrige y aprueba libros dentro de su propio CMS o plataforma editorial. Necesita previsualizar las páginas tal como saldrán de imprenta, seleccionar una frase en la página 37 para dejar un comentario, tachar una palabra con una propuesta de cambio entre líneas y reencontrar ese comentario incluso después de que el autor haya reescrito el párrafo. Las herramientas de traducción y control de calidad editorial plantean exactamente el mismo reto: saber en todo momento en qué lugar físico de la página cae cada fragmento del original.
 
-Los dos tipos de sistema usan los mismos paquetes. Las páginas de este
-capítulo hablan de «el sistema» para cualquiera de ellos.
+**Aplicaciones de lectura y visores.** Una app de lectura, un lector de libros electrónicos, una plataforma educativa o la biblioteca digital de una institución muestran el libro ya terminado. Sus lectores subrayan pasajes, añaden notas al margen y esperan recuperarlas en la siguiente edición. Algunas aplicaciones prefieren pintar las páginas a su manera —en un canvas propio, en un entorno 3D o como imágenes estáticas—, pero las consultas al motor siguen siendo idénticas: la API de integración no presupone nunca quién está al otro lado de la pantalla.
+
+Ambos perfiles comparten exactamente los mismos paquetes. A lo largo de esta guía verás que hablamos de «tu sistema» o «el sistema» para referirnos de forma genérica a cualquiera de ellos.
 
 ## El modelo
 
-**El Markdown es la fuente de verdad.** Un libro es un archivo Markdown por
-capítulo, una configuración (su diseño), recursos (figuras y tablas) y
-fuentes. El sistema los guarda. Todo lo que Postext devuelve, una página,
-una selección, una marca, una edición, se expresa en términos de ese
-Markdown.
+Para integrar Postext sin fricciones conviene tener claras dos reglas de diseño que recorren toda la API.
 
-**Los rangos son posiciones en el archivo de un capítulo.** Un rango es
-`{ start, end }`: unidades de código UTF-16 en la cadena Markdown del
-capítulo tal como se maquetó, con el frontmatter incluido y el final
-excluido. `markdown.slice(start, end)` es el texto del rango. Un rango de un
-capítulo no significa nada en otro, así que el sistema guarda el capítulo
-junto a cada rango que conserva.
+**El Markdown es tu fuente de verdad.** Un libro se compone de un archivo Markdown por capítulo, un objeto de configuración con las reglas tipográficas, los recursos asociados (figuras y tablas) y los archivos de fuentes. Todo eso vive en tu propio almacenamiento. Cualquier dato que te devuelva Postext —una página, una selección, una marca o una edición— se expresa siempre en referencia a ese Markdown.
 
-El trabajo se hace en cuatro pasos, cada uno con sus propias llamadas:
+**Los rangos son posiciones dentro del archivo de un capítulo.** Un rango tiene la forma `{ start, end }`: índices en unidades de código UTF-16 sobre la cadena Markdown del capítulo tal como se pasó al motor, incluyendo el frontmatter y con `end` excluido. Así, `markdown.slice(start, end)` devuelve siempre el texto exacto del rango. Como cada capítulo tiene su propia numeración desde `0`, un rango no tiene sentido fuera de su capítulo; guarda siempre el identificador del capítulo junto a cada rango que persistas.
+
+El ciclo completo se articula en cuatro fases bien separadas, cada una con sus funciones dedicadas:
 
 <table>
   <thead>
@@ -72,49 +51,45 @@ El trabajo se hace en cuatro pasos, cada uno con sus propias llamadas:
   <tbody>
     <tr>
       <td>Maquetación</td>
-      <td>Markdown y ajustes</td>
-      <td>Un <code>VDTDocument</code>: cada página, cada línea de ella y las posiciones de las que salió cada línea</td>
+      <td>Markdown y configuración</td>
+      <td>Un <code>VDTDocument</code>: cada página, cada línea compuesta y las posiciones exactas del Markdown de las que procede</td>
       <td><code>buildDocument</code>, <code>createLayoutWorker().build</code>, <code>buildBundle</code></td>
     </tr>
     <tr>
       <td>Páginas</td>
-      <td>El documento</td>
-      <td>Píxeles: un canvas por página, una imagen, un PDF</td>
+      <td>El documento maquetado</td>
+      <td>Píxeles listos para mostrar o imprimir: un canvas por página, una imagen o un PDF</td>
       <td><code>createViewer</code>, <code>renderPageToCanvas</code>, <code>renderPage</code></td>
     </tr>
     <tr>
       <td>Geometría</td>
-      <td>Un rango, o un punto de una página</td>
-      <td>Los rectángulos que cubre el rango, o la posición, la palabra y el bloque bajo el punto</td>
+      <td>Un rango del texto, o un punto de la página</td>
+      <td>Los rectángulos exactos que cubre ese rango, o bien la posición, la palabra y el bloque situados bajo ese punto</td>
       <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code></td>
     </tr>
     <tr>
       <td>Marcas</td>
-      <td>Rangos con un tipo (resaltado, tachado, nota…)</td>
-      <td>Formas en el propio marco del texto, pintadas o escritas como SVG</td>
+      <td>Rangos acompañados de un tipo visual (resaltado, tachado, nota…)</td>
+      <td>Formas geométricas alineadas con el texto, pintadas en canvas o exportadas como SVG</td>
       <td><code>setAnnotations</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code></td>
     </tr>
   </tbody>
 </table>
 
-Otras dos llamadas mantienen correctos los rangos mientras el texto cambia.
-Un **ancla** (`textAnchor`) es un rango guardado con sus palabras y algo de
-contexto; `resolveAnchor` la encuentra en una versión posterior del texto, o
-dice que no puede. Una **edición** es un rango y el texto que lo sustituye:
-el visor comunica como ediciones lo que teclea una persona, `applyEdit`
-escribe una en el Markdown y `applyEdits` escribe los cambios propios del
-sistema y arrastra consigo todas las demás anclas.
+A estas cuatro piezas se suman dos conceptos pensados para que los datos sobrevivan cuando el texto evoluciona:
+
+- Un **ancla** (`textAnchor`) guarda el rango junto con el texto seleccionado y un poco de contexto antes y después. Cuando el capítulo cambia, `resolveAnchor` localiza de nuevo esas palabras en la versión actualizada o te avisa con claridad si ya no es posible ubicarlas sin ambigüedad.
+- Una **edición** describe un rango y el texto que lo reemplaza. El visor emite cada cambio tecleado por el usuario como una edición; `applyEdit` aplica una edición individual al Markdown y `applyEdits` aplica los cambios propios de tu sistema desplazando automáticamente el resto de anclas para que nada pierda su posición.
 
 ## Los paquetes
 
-`postext` y `postext-viewer` se publican juntos. Este capítulo documenta
-`postext` 1.112.0 y `postext-viewer` 0.10.0. Los dos están en npm y en JSR
-(`@postext/postext`, `@postext/viewer`); consulta
-[Instalación](/es/docs/integration-quick-start#instalación).
+`postext` y `postext-viewer` se publican de forma sincronizada. Esta documentación corresponde a `postext` 1.112.0 y `postext-viewer` 0.10.0. Ambos están disponibles en npm y en JSR (`@postext/postext` y `@postext/viewer`); tienes todos los detalles en [Instalación](/es/docs/integration-quick-start#instalación).
 
 ```sh
 npm install postext postext-viewer
 ```
+
+Cada paquete expone varios puntos de entrada para que solo cargues en tu aplicación lo que realmente vas a utilizar:
 
 <table>
   <thead>
@@ -127,128 +102,112 @@ npm install postext postext-viewer
   <tbody>
     <tr>
       <td><code>postext</code></td>
-      <td>Maquetar un capítulo o un libro, pintar páginas, cargar fuentes e imágenes, y las llamadas de geometría que necesita un sistema</td>
+      <td>Maquetar capítulos o libros completos, pintar páginas, cargar fuentes e imágenes y realizar las consultas geométricas más habituales</td>
       <td><code>buildDocument</code>, <code>buildDocumentWithFonts</code>, <code>prepareFonts</code>, <code>registerResourceImage</code>, <code>renderPageToCanvas</code>, <code>rangeRects</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, <code>sourceAt</code>, <code>continuationAfter</code>, <code>openBundle</code>, <code>buildBundle</code>, <code>createLayoutAhead</code></td>
     </tr>
     <tr>
       <td><code>postext/geometry</code></td>
-      <td>Las llamadas de geometría y las piezas con las que se construyen (colocación de líneas, matrices de marco, movimientos del cursor), para un sistema que pinta su propio cursor o su propia selección</td>
+      <td>Las funciones de geometría y los bloques internos sobre los que se apoyan (colocación de líneas, matrices de marco, movimientos de cursor), pensados si quieres pintar tu propio cursor o tu propia selección</td>
       <td><code>rangeRects</code>, <code>caretRect</code>, <code>moveCaret</code>, <code>blockFrameMatrix</code></td>
     </tr>
     <tr>
       <td><code>postext/annotate</code></td>
-      <td>Anclas, ediciones y marcas: funciones puras que funcionan en un navegador, en un worker o en Node</td>
+      <td>Anclas, ediciones y marcas visuales: funciones puras compatibles con navegador, Web Worker y Node</td>
       <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
     </tr>
     <tr>
       <td><code>postext/worker</code></td>
-      <td>La maquetación en un Web Worker, para que la página siga libre mientras se maqueta un capítulo</td>
-      <td><code>createLayoutWorker</code>; los métodos <code>build</code>, <code>prepareFonts</code>, <code>registerFonts</code>, <code>warm</code> y <code>dispose</code> de su control</td>
+      <td>Maquetación en un Web Worker, para que la interfaz permanezca fluida y sin bloqueos mientras se compone un capítulo</td>
+      <td><code>createLayoutWorker</code>; los métodos <code>build</code>, <code>prepareFonts</code>, <code>registerFonts</code>, <code>warm</code> y <code>dispose</code> de su controlador</td>
     </tr>
     <tr>
       <td><code>postext/bundle</code></td>
-      <td>Archivos <code>.postext</code> y ajustes guardados: las llamadas de paquete de <code>postext</code>, más el códec de bajo nivel y las versiones de las reglas</td>
+      <td>Lectura y escritura de paquetes <code>.postext</code> y gestión de versiones de configuración, incluyendo el códec de bajo nivel</td>
       <td><code>openBundle</code>, <code>createBundle</code>, <code>buildBundle</code>, <code>layOutChapter</code>, <code>CONFIG_VERSION</code>, <code>migrateConfig</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer</code></td>
-      <td>El visor de páginas: páginas en una columna con desplazamiento, selecciones y pulsaciones como rangos del Markdown, marcas, capas del sistema, un cursor y entrada de texto</td>
+      <td>El visor interactivo de páginas: columna desplazable, selecciones y clics traducidos a rangos del Markdown, marcas, capas personalizadas, cursor y entrada de texto</td>
       <td><code>createViewer</code>, <code>DEFAULT_LABELS</code>, <code>viewerStyles</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/react</code></td>
-      <td>El visor como componente de React</td>
+      <td>El visor empaquetado como componente de React</td>
       <td><code>&lt;PostextViewer&gt;</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/markdown</code></td>
-      <td>Una edición de la página escrita en el Markdown, con la sintaxis de Markdown escapada; pura, sin necesidad de navegador</td>
+      <td>Escritura de ediciones de página sobre el Markdown escapando automáticamente la sintaxis conflictiva; funciones puras sin dependencia del navegador</td>
       <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/editor</code></td>
-      <td>El editor de páginas para un sistema que guarda Markdown: un visor, un worker de maquetación, <code>applyEdit</code> y un historial de deshacer en una sola llamada</td>
+      <td>Editor de páginas llave en mano para sistemas basados en Markdown: combina visor, worker de maquetación, <code>applyEdit</code> e historial de deshacer en una sola llamada</td>
       <td><code>createPageEditor</code>, <code>createHistory</code>, <code>groupOf</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/editor/react</code></td>
-      <td>El editor de páginas como componente de React, aparte de <code>postext-viewer/react</code> para que un sistema que solo usa el visor no cargue ningún worker de maquetación</td>
+      <td>El editor de páginas como componente de React, separado de <code>postext-viewer/react</code> para que quien solo use el visor no arrastre el worker en su bundle</td>
       <td><code>&lt;PageEditor&gt;</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/styles.css</code></td>
-      <td>La hoja de estilos del visor como archivo, para una página cuya política de seguridad de contenidos rechaza el elemento <code>&lt;style&gt;</code> que añade el visor (solo en npm)</td>
-      <td>se carga con <code>injectStyles: false</code></td>
+      <td>Hoja de estilos del visor como archivo independiente, ideal cuando la política de seguridad de contenidos (CSP) prohíbe inyectar etiquetas <code>&lt;style&gt;</code> (solo en npm)</td>
+      <td>se usa junto a <code>injectStyles: false</code></td>
     </tr>
   </tbody>
 </table>
 
-Todo funciona en el navegador. `postext`, `postext/geometry`,
-`postext/annotate`, `postext/bundle` y `postext-viewer/markdown` funcionan
-también en Node, Bun y Deno, con un `OffscreenCanvas` como `@napi-rs/canvas`
-para la maquetación, de modo que un servidor puede generar imágenes de
-página con sus marcas o un PDF de comentarios (consulta
-[Servidor y flujos de producción](/es/docs/integration-server)).
+Todos estos módulos funcionan en el navegador. Además, `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` y `postext-viewer/markdown` también se ejecutan en Node, Bun y Deno —apoyándose en un `OffscreenCanvas` como `@napi-rs/canvas` para maquetar—, de modo que puedes generar en servidor imágenes de página con sus anotaciones o informes PDF listos para revisión (consulta [Servidor y flujos de producción](/es/docs/integration-server)).
 
 ## Lo que queda en manos del sistema
 
-Postext no sabe nada de personas, roles, estados ni decisiones. En ninguno de
-estos paquetes hay un «revisor», un «cambio pendiente» ni un botón de
-«aprobar», y no los habrá. Un sistema de contenidos ya tiene su propio modelo
-de quién puede hacer qué. Guarda sus comentarios y sugerencias en su propia
-base de datos. Decide si una palabra tachada es una sugerencia, una orden o
-un cambio ya hecho.
+Postext se mantiene deliberadamente ajeno a usuarios, permisos, estados de revisión o flujos de aprobación. No encontrarás conceptos como «revisor», «cambio pendiente» ni botones de «aprobar» en ninguno de estos paquetes, ni está previsto añadirlos. Tu plataforma ya tiene su propio modelo de negocio, decide dónde y cómo guarda los comentarios en su base de datos y determina si una palabra tachada representa una simple sugerencia, una orden editorial o una corrección ya consolidada.
 
-El sistema traduce sus registros a lo que Postext entiende:
+Tu trabajo consiste en traducir los registros de tu aplicación a los cuatro tipos primitivos que entiende Postext:
 
-- un **rango** del Markdown (`{ start, end }`, posiciones UTF-16 en el archivo del capítulo, contando el frontmatter);
-- un **ancla**, el rango con el texto que abarcaba y algo de contexto a cada lado, para guardarla junto al registro;
-- una **anotación**, un rango con un tipo de marca (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) y, si hace falta, un color, una etiqueta o un texto;
-- una **edición**, un rango y el texto que lo sustituye.
+- un **rango** del Markdown (`{ start, end }`, posiciones UTF-16 dentro del archivo del capítulo, contando el frontmatter);
+- un **ancla**, que acompaña al rango con el fragmento de texto original y su contexto inmediato a ambos lados para persistirlo junto a tu registro;
+- una **anotación**, formada por un rango, un tipo de marca (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) y propiedades opcionales como color, etiqueta o texto sustituto;
+- una **edición**, compuesta por un rango y el nuevo texto que lo sustituye.
 
-Todo lo demás (hilos, autores, avisos, aceptar una sugerencia y escribirla en
-el Markdown, guardar, permisos) es código del sistema. `applyEdits` escribe
-el Markdown y mueve las demás anclas, pero decidir cuándo llamarla le
-corresponde al sistema. El visor no rechaza nada por su cuenta: un sistema
-que bloquea parte del texto rechaza las selecciones y las ediciones que el
-visor le comunica (`preventDefault()`).
+Todo lo demás —hilos de conversación, autorías, notificaciones, aceptación de sugerencias, persistencia o control de acceso— vive en tu código. Aunque `applyEdits` actualiza el Markdown y recoloca las anclas restantes, tú decides cuándo invocarla. Del mismo modo, el visor no bloquea acciones por iniciativa propia: si tu aplicación protege ciertas zonas del texto, basta con cancelar las selecciones o ediciones que notifica el visor mediante `preventDefault()`.
 
 ## Por dónde empezar
 
-Cada recorrido enumera las páginas en el orden en que conviene leerlas.
+Elige el itinerario que mejor encaje con lo que estás construyendo y sigue las páginas en el orden propuesto:
 
 **Mostrar las páginas de un libro en un gestor de contenidos, con selecciones y marcas.**
-1. [Inicio rápido](/es/docs/integration-quick-start): un capítulo en el visor, y una selección convertida en un resaltado y guardada.
-2. [Cargar libros](/es/docs/integration-books): del almacenamiento del sistema a capítulos maquetados, fuentes e imágenes, un worker, qué guardar.
-3. [El visor de páginas](/es/docs/integration-viewer) y después la [Referencia del visor](/es/docs/integration-viewer-reference), con cada opción, evento y método.
-4. [Marcas de anotación](/es/docs/integration-marks), para los tipos de marca y su aspecto.
+1. [Inicio rápido](/es/docs/integration-quick-start): pon un capítulo en el visor, convierte una selección en un resaltado y guárdalo.
+2. [Cargar libros](/es/docs/integration-books): pasa de tu almacenamiento a capítulos maquetados, gestiona fuentes e imágenes, configura un worker y decide qué persistir.
+3. [El visor de páginas](/es/docs/integration-viewer) y, a continuación, la [Referencia del visor](/es/docs/integration-viewer-reference) con cada opción, evento y método.
+4. [Marcas de anotación](/es/docs/integration-marks): repasa todos los tipos de marca y cómo personalizar su aspecto.
 
-**Mantener los comentarios en su sitio mientras cambia el texto.**
-1. [Anclas y ediciones](/es/docs/integration-anchors), antes de diseñar las tablas: guarda anclas, no posiciones sueltas.
-2. [Cargar libros](/es/docs/integration-books#qué-guardar), para los textos de capítulo en los que cuentan las anclas.
+**Mantener los comentarios en su sitio mientras evoluciona el texto.**
+1. [Anclas y ediciones](/es/docs/integration-anchors): léela antes de diseñar tu esquema de base de datos, para guardar anclas y no simples desplazamientos.
+2. [Cargar libros](/es/docs/integration-books#qué-guardar): entiende cómo almacenar los capítulos sobre los que se calculan las anclas.
 
-**Dibujar sobre páginas que el sistema ya muestra** (imágenes de página de la línea de comandos, el renderizador HTML, un canvas propio).
-1. [El texto en la página](/es/docs/integration-geometry): dónde cae un rango, qué hay bajo un punto.
-2. [Marcas de anotación](/es/docs/integration-marks): marcas en un canvas o como SVG sobre una imagen.
+**Dibujar encima de páginas que tu aplicación ya renderiza** (imágenes generadas por CLI, el renderizador HTML o un canvas propio).
+1. [El texto en la página](/es/docs/integration-geometry): averigua dónde cae un rango o qué elemento hay bajo un clic.
+2. [Marcas de anotación](/es/docs/integration-marks): pinta anotaciones sobre canvas o genera capas SVG encima de imágenes.
 
-**Hacer una aplicación de lectura.**
+**Crear una aplicación de lectura.**
 1. [Inicio rápido](/es/docs/integration-quick-start).
-2. [Aplicaciones de lectura y otros visores](/es/docs/integration-readers): un subrayador, un cuaderno del lector y las mismas marcas en un visor que la aplicación dibuja por su cuenta.
+2. [Aplicaciones de lectura y otros visores](/es/docs/integration-readers): implementa un subrayador, un cuaderno de notas del lector y las mismas marcas sobre tu propio visor.
 
-**Dejar que la gente escriba en las páginas.**
-1. [Editar en la página](/es/docs/integration-editing): el cursor, las teclas, la superficie de entrada, los eventos `edit` y `applyEdit`; y un sistema cuyo modelo no es Markdown.
-2. [El editor de páginas](/es/docs/integration-page-editor): el ciclo completo en una llamada para un sistema que guarda Markdown, con deshacer, guardado y los tiempos medidos de una tecla.
+**Permitir que los usuarios escriban directamente en las páginas.**
+1. [Editar en la página](/es/docs/integration-editing): cómo funcionan el cursor, el teclado, la superficie de entrada, los eventos `edit`, `applyEdit` y los sistemas cuyo modelo interno no es Markdown.
+2. [El editor de páginas](/es/docs/integration-page-editor): monta el ciclo completo en una sola llamada si guardas Markdown, con historial de deshacer, guardado y métricas reales de latencia por pulsación.
 
-**Ejecutar Postext en un servidor o en un flujo de contenidos.**
-1. [Servidor y flujos de producción](/es/docs/integration-server): Node, imágenes de página con sus marcas, PDF, EPUB, exportaciones a Word e InDesign, la línea de comandos y comprobaciones.
+**Ejecutar Postext en un servidor o en pipelines de producción.**
+1. [Servidor y flujos de producción](/es/docs/integration-server): configuración en Node, generación de imágenes con marcas, PDF, EPUB, exportación a Word e InDesign, CLI y validaciones automáticas.
 
-**Pasar a producción.**
-1. [Producción](/es/docs/integration-production): presupuestos de rendimiento y de memoria, seguridad, accesibilidad, idiomas, versiones, pruebas y resolución de problemas.
+**Preparar el paso a producción.**
+1. [Producción](/es/docs/integration-production): presupuestos de rendimiento y memoria, seguridad, accesibilidad, internacionalización, gestión de versiones, pruebas y resolución de problemas.
 
 ## En el Recetario
 
-El [Recetario](/es/cookbook) tiene una parte para desarrolladores: ejemplos
-pequeños y ejecutables de cada paso, cada uno con su propio CodePen.
+El [Recetario](/es/cookbook) incluye una colección pensada para desarrolladores: ejemplos compactos y listos para probar cada pieza por separado, cada uno acompañado de su propio CodePen interactivo.
 
 <table>
   <thead>
@@ -263,28 +222,28 @@ pequeños y ejecutables de cada paso, cada uno con su propio CodePen.
       <td><a href="/es/cookbook/book-in-a-page-viewer">Un libro en un visor de páginas</a>; <a href="/es/cookbook/own-canvas-page-view">tu propio canvas, sin el visor</a></td>
     </tr>
     <tr>
-      <td>Leer lo que señala la gente</td>
-      <td><a href="/es/cookbook/selection-as-markdown-range">Una selección como rango del Markdown</a>; <a href="/es/cookbook/click-to-markdown-source">de un clic a la fuente</a></td>
+      <td>Interpretar lo que señala el usuario</td>
+      <td><a href="/es/cookbook/selection-as-markdown-range">Una selección como rango del Markdown</a>; <a href="/es/cookbook/click-to-markdown-source">de un clic al texto fuente</a></td>
     </tr>
     <tr>
       <td>Dibujar marcas</td>
-      <td><a href="/es/cookbook/highlights-from-ranges">Resaltados a partir de una lista de rangos</a>; <a href="/es/cookbook/proofreading-marks-on-pages">marcas de corrección</a>; <a href="/es/cookbook/margin-notes-with-popovers">notas en el margen con una ventana emergente</a>; <a href="/es/cookbook/search-results-on-pages">resultados de búsqueda en las páginas</a>; <a href="/es/cookbook/marks-on-rtl-and-vertical-pages">las mismas marcas en páginas de derecha a izquierda y verticales</a></td>
+      <td><a href="/es/cookbook/highlights-from-ranges">Resaltados a partir de una lista de rangos</a>; <a href="/es/cookbook/proofreading-marks-on-pages">marcas de corrección</a>; <a href="/es/cookbook/margin-notes-with-popovers">notas en el margen con ventana emergente</a>; <a href="/es/cookbook/search-results-on-pages">resultados de búsqueda sobre las páginas</a>; <a href="/es/cookbook/marks-on-rtl-and-vertical-pages">las mismas marcas en páginas de derecha a izquierda y verticales</a></td>
     </tr>
     <tr>
       <td>Marcas sin el visor</td>
-      <td><a href="/es/cookbook/marks-as-svg-over-pages">Marcas como SVG sobre imágenes de página, para un informe</a></td>
+      <td><a href="/es/cookbook/marks-as-svg-over-pages">Marcas como SVG sobre imágenes de página, ideales para informes</a></td>
     </tr>
     <tr>
-      <td>Conservar las marcas a través de las revisiones</td>
-      <td><a href="/es/cookbook/anchors-through-a-revision">Anclas a través de una revisión</a>; <a href="/es/cookbook/applying-accepted-edits">aplicar las ediciones aceptadas y arrastrar las demás notas</a></td>
+      <td>Conservar marcas a través de las revisiones</td>
+      <td><a href="/es/cookbook/anchors-through-a-revision">Anclas a través de una revisión</a>; <a href="/es/cookbook/applying-accepted-edits">aplicar ediciones aceptadas y recolocar el resto de notas</a></td>
     </tr>
     <tr>
       <td>Aplicaciones de lectura</td>
-      <td><a href="/es/cookbook/reader-highlighter">Un subrayador para el lector</a>; <a href="/es/cookbook/reader-notebook">un cuaderno para el lector</a></td>
+      <td><a href="/es/cookbook/reader-highlighter">Un subrayador para el lector</a>; <a href="/es/cookbook/reader-notebook">un cuaderno de notas para el lector</a></td>
     </tr>
     <tr>
       <td>Escribir en la página</td>
-      <td><a href="/es/cookbook/writing-on-the-page">Un editor de páginas en una llamada</a>; <a href="/es/cookbook/edits-into-your-own-model">ediciones en tu propio modelo</a>; <a href="/es/cookbook/two-carets-on-one-page">dos cursores en una página</a></td>
+      <td><a href="/es/cookbook/writing-on-the-page">Un editor de páginas en una llamada</a>; <a href="/es/cookbook/edits-into-your-own-model">llevar ediciones a tu propio modelo de datos</a>; <a href="/es/cookbook/two-carets-on-one-page">dos cursores simultáneos en una página</a></td>
     </tr>
   </tbody>
 </table>

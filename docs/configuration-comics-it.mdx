@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configurazione: fumetti',
   sidebarTitle: 'Impostazioni dei fumetti',
-  description: 'Le impostazioni dei fumetti: la cornice delle tavole e gli spazi tra le vignette, gli stili delle vignette, il lettering, gli stili delle nuvolette e i personaggi',
+  description: 'Come configurare tavole a fumetti, strisce e doppie pagine: cornice e gabbia, spazi tra le vignette, stili delle vignette, regole di lettering, stili delle nuvolette e personaggi.',
   lang: 'it',
   lastUpdated: '2026-10-19',
   readingTime: '8 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "Questa pagina presenta le impostazioni delle tavole a fumetti. Fissi la cornice della tavola e lo spazio tra le vignette. Scegli il font e la dimensione del lettering. Definisci come vengono disegnate le nuvolette, le didascalie e le onomatopee. Puoi anche elencare i personaggi, così che ognuno parli con il proprio stile. La guida Fumetti spiega come scrivere le tavole vere e proprie.",
+  plainSummary: "Questo riferimento raccoglie tutte le impostazioni dedicate alle tavole a fumetti, alle strisce e alle doppie pagine. Puoi definire i margini della cornice, gli spazi tra le vignette e l’aspetto grafico di bordi e sfondi. Ti permette inoltre di fissare le regole di lettering valide per tutto il libro e di personalizzare nuvolette, didascalie e onomatopee. Infine puoi registrare il cast dei personaggi, assegnando a ciascuno una voce visiva coerente fatta di stile, colore o carattere. Per imparare la sintassi Markdown con cui scrivere le tavole e i copioni, consulta la guida Fumetti.",
 };
 
 # Configurazione: fumetti
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## Fumetti
 
-La proprietà `comics` configura le tavole a fumetti (`:::page`), le strisce (`:::strip`) e le doppie pagine: la cornice da cui si ritagliano le vignette e gli spazi che le separano, gli stili delle vignette, il lettering, gli stili delle nuvolette e i personaggi. La leggono solo i documenti che contengono fumetti; un documento senza fumetti si impagina esattamente come prima, e un documento con fumetti ma senza una sezione `comics` prende i valori predefiniti della sua lingua. Il markup e il modo in cui si letterano le tavole sono spiegati in [Fumetti](/it/docs/comics).
+L’oggetto `comics` raccoglie tutto ciò che riguarda tavole a fumetti (`:::page`), strisce (`:::strip`) e doppie pagine: i margini della cornice, gli spazi tra le vignette, i bordi e i riempimenti, le convenzioni tipografiche del lettering, gli stili delle nuvolette e l’elenco dei personaggi.
+
+Questa sezione entra in gioco soltanto nei documenti che contengono almeno un blocco a fumetti. I libri di sola prosa la ignorano del tutto, mentre un’opera a fumetti priva di blocco `comics` adotta automaticamente valori predefiniti sensati per la lingua del documento. Per la sintassi Markdown con cui comporre tavole, vignette e dialoghi, consulta la guida [Fumetti](/it/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>L’ordine delle vignette in una striscia. <code>'auto'</code> legge da destra a sinistra in un documento da destra a sinistra, in uno verticale e in giapponese e cinese tradizionale, e altrimenti nella direzione di <code>artDirection</code> (cinese semplificato e coreano compresi). L’attributo <code>direction</code> di una tavola ha la precedenza. Con <code>page.binding: 'auto'</code>, un libro i cui fumetti si leggono da destra a sinistra viene rilegato a destra.</td>
+      <td>Verso di lettura delle vignette lungo ogni striscia. Con <code>'auto'</code> si legge da destra a sinistra nei documenti RTL, in quelli verticali, in giapponese e in cinese tradizionale; negli altri casi segue <code>artDirection</code> (cinese semplificato e coreano compresi). L’attributo <code>direction</code> di una singola tavola prevale sempre. Se <code>page.binding</code> è <code>'auto'</code>, un libro con fumetti da destra a sinistra viene automaticamente rilegato a destra.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>Il verso di lettura previsto da chi ha disegnato le tavole: <code>'rtl'</code> per i manga.</td>
+      <td>Il verso di lettura per cui sono state disegnate le tavole originali: imposta <code>'rtl'</code> per i manga.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Rovescia specularmente i disegni di una tavola letta nel verso opposto ad <code>artDirection</code>. Con <code>mirror=false</code> una vignetta mantiene il disegno così com’è.</td>
+      <td>Ribalta orizzontalmente i disegni sulle tavole lette in senso opposto ad <code>artDirection</code>. Impostando <code>mirror=false</code> su una singola vignetta, il suo disegno resta invariato.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>i margini della pagina</td>
-      <td>Margini propri per le tavole a fumetti (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Le vignette si ritagliano dall’area che questi margini lasciano libera; se non sono impostati, dalla gabbia del testo della pagina.</td>
+      <td>Margini dedicati alle tavole a fumetti (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Le vignette vengono ritagliate dentro l’area delimitata da questi margini; se omessi, si usa la normale gabbia della pagina.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>Lo spazio tra le strisce. L’attributo <code>gutter</code> di una tavola ha la precedenza.</td>
+      <td>Spazio tra le strisce orizzontali. L’attributo <code>gutter</code> della tavola ha la precedenza.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>Lo spazio tra vignette affiancate nella stessa striscia.</td>
+      <td>Spazio tra vignette affiancate nella stessa striscia.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>vedi sotto</td>
-      <td>Lo stile predefinito delle vignette.</td>
+      <td>Stile predefinito applicato a tutte le vignette.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Stili di vignetta con nome, scelti con <code>:::page&#123;style=…&#125;</code> o <code>::panel&#123;style=…&#125;</code>. Ognuno ha un <code>id</code>, un <code>name</code> facoltativo (solo per le interfacce degli editor) e i campi di uno stile di vignetta; i campi non impostati seguono <code>panel</code>.</td>
+      <td>Stili di vignetta con nome, richiamabili con <code>:::page&#123;style=…&#125;</code> o <code>::panel&#123;style=…&#125;</code>. Ogni voce richiede un <code>id</code>, accetta un <code>name</code> facoltativo (usato solo negli editor) ed eredita da <code>panel</code> tutti i campi lasciati vuoti.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>vedi sotto</td>
-      <td>Il carattere, il corpo e le regole redazionali di tutte le nuvolette del libro.</td>
+      <td>Carattere, corpo e regole tipografiche condivisi da tutte le nuvolette del libro.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>i nove stili predefiniti</td>
-      <td>Stili delle nuvolette per tipo. Quelli predefiniti ci sono sempre: una voce con l’id di uno di essi lo modifica, mentre una voce con un id nuovo aggiunge uno stile che parte da <code>speech</code> e ne cambia solo i campi indicati.</td>
+      <td>Definizioni degli stili per le nuvolette. I nove stili predefiniti sono sempre disponibili: riutilizzarne un <code>id</code> ne modifica il comportamento, mentre introdurre un <code>id</code> nuovo crea uno stile derivato da <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>I personaggi (vedi <a href="#personaggi">Personaggi</a>).</td>
+      <td>Elenco dei personaggi del libro (vedi <a href="#personaggi">Personaggi</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Stampa le testatine e i numeri di pagina sulle tavole a fumetti. Se è disattivato, una tavola contiene solo vignette, ma il suo numero conta comunque.</td>
+      <td>Stampa testatine e numeri di pagina anche sulle tavole a fumetti. Se è disattivato, le tavole mostrano solo le vignette, pur avanzando regolarmente il conteggio delle pagine.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>non impostato</td>
-      <td>Per le applicazioni ospiti le cui pagine non sono fogli: impagina le tavole su un foglio di stampa (<code>width</code>, <code>height</code>, <code>margins</code>) scalato a <code>fitWidth</code> px (e alto al massimo <code>fitHeight</code> px) in cima alla pagina. Lo imposta il visualizzatore HTML della Sandbox; non viene mai salvato con un documento.</td>
+      <td>Per ambienti host privi di pagine fisiche: impagina le tavole su un foglio virtuale di stampa (<code>width</code>, <code>height</code>, <code>margins</code>) scalato a <code>fitWidth</code> px (e alto al massimo <code>fitHeight</code> px) in cima alla pagina. Viene impostato automaticamente dal visualizzatore HTML della Sandbox e non viene mai salvato nel documento.</td>
     </tr>
   </tbody>
 </table>
 
 ### Stili delle vignette
 
-`comics.panel` e ogni voce di `comics.panelStyles`:
+`comics.panel` definisce l’aspetto di base per ogni vignetta del libro, mentre ciascuna voce di `comics.panelStyles` crea una variante riutilizzabile — per flashback, scene notturne o vignette al vivo senza bordo — ereditando i campi non specificati:
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Spessore del bordo; <code>0</code> non ne disegna nessuno. Il bordo è tracciato sul contorno della vignetta.</td>
+      <td>Spessore del filetto lungo il contorno della vignetta; imposta <code>0</code> per non tracciare alcun bordo.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>nero</td>
-      <td>Colore del bordo (collegabile alla tavolozza).</td>
+      <td>Colore del bordo della vignetta (collegabile a una voce della tavolozza).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Raggio degli angoli di una vignetta rettangolare, limitato alla metà del lato più corto. Una vignetta tagliata da una linea obliqua mantiene gli angoli vivi.</td>
+      <td>Raggio di arrotondamento per le vignette rettangolari, limitato al massimo alla metà del lato più corto. Le vignette tagliate in diagonale mantengono sempre gli spigoli vivi.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>Una linea netta, una linea tracciata a mano che ondeggia un poco (generata a partire dalla vignetta, quindi identica a ogni build) oppure nessuna.</td>
+      <td>Traccia un bordo geometrico netto, una linea leggermente mossa a mano libera (generata in modo deterministico per ciascuna vignetta) oppure nessun bordo.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>bianco</td>
-      <td>Il riempimento sotto il disegno: il colore di una vignetta vuota e delle fasce attorno a un disegno mostrato per intero.</td>
+      <td>Colore di fondo dietro al disegno: riempie le vignette vuote e le eventuali fasce laterali quando un’immagine è inserita con <code>contain</code>.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> ritaglia il disegno per riempire la vignetta, senza mai tagliarne la zona sicura; <code>contain</code> lo mostra per intero.</td>
+      <td><code>cover</code> ridimensiona e ritaglia il disegno per riempire l’intera vignetta senza mai intaccarne la zona sicura; <code>contain</code> mostra invece l’immagine per intero.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Le vignette con questo stile oltrepassano la cornice fino al rifilo e all’abbondanza su ogni lato che tocca la cornice.</td>
+      <td>Estende al vivo le vignette di questo stile fino al rifilo e all’abbondanza su ogni lato a contatto con la cornice.</td>
     </tr>
   </tbody>
 </table>
 
 ### Lettering
 
-`comics.lettering` imposta tutte le nuvolette del libro. Il corpo è uno solo: uno stile di nuvoletta può scalarlo (`fontScale`), ma il testo non viene mai rimpicciolito per farlo entrare in una nuvoletta.
+Una scala tipografica costante è ciò che rende scorrevole la lettura di una tavola. `comics.lettering` fissa un unico corpo di riferimento e le regole editoriali per l’intero libro: i singoli stili di nuvoletta possono scalarlo proporzionalmente tramite `fontScale`, ma Postext non rimpicciolisce mai il testo per farlo entrare a forza in uno spazio stretto.
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>secondo la lingua</td>
-      <td>Il carattere del lettering. Se non è impostato: <code>Comic Neue</code>; <code>Zen Antique</code> in giapponese, <code>Noto Sans SC</code> in cinese semplificato, <code>LXGW WenKai TC</code> in cinese tradizionale, <code>Playpen Sans Arabic</code> in arabo, persiano e urdu, <code>Comic Relief</code> in greco e in cirillico (<code>defaultComicFont(locale)</code>).</td>
+      <td>Carattere base del lettering. Se omesso, Postext sceglie un font adatto alla lingua tramite <code>defaultComicFont(locale)</code>: <code>Comic Neue</code> per le scritture latine, <code>Zen Antique</code> in giapponese, <code>Noto Sans SC</code> in cinese semplificato, <code>LXGW WenKai TC</code> in cinese tradizionale, <code>Playpen Sans Arabic</code> in arabo, persiano e urdu, e <code>Comic Relief</code> in greco e cirillico.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>Il corpo del testo delle nuvolette. Sulla pagina stampata i fumetti si letterano di solito tra 7 e 9 pt.</td>
+      <td>Corpo di base per il testo nelle nuvolette. Su carta i fumetti vengono di norma letterati tra 7 e 9 pt.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Distanza tra le righe, come multiplo del corpo. Se resta al valore predefinito, le nuvolette verticali, cinesi e giapponesi usano 1,5 e quelle arabe 1,45.</td>
+      <td>Interlinea espressa come multiplo del corpo. Lasciato al valore predefinito, sale automaticamente a 1,5 nelle nuvolette verticali, cinesi e giapponesi e a 1,45 in arabo.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>nero</td>
-      <td>Colore del testo.</td>
+      <td>Colore predefinito del testo nelle nuvolette.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Mette tutto il lettering in grassetto o in corsivo. Il lettering cinese, giapponese e arabo non viene mai inclinato.</td>
+      <td>Imposta tutto il lettering in grassetto o in corsivo. Il lettering cinese, giapponese e arabo non viene mai inclinato.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Spazio aggiuntivo tra le lettere; <code>em</code> è relativo al corpo del testo. Non si applica mai all’arabo. Non cambia i glifi: le legature restano.</td>
+      <td>Spaziatura aggiuntiva tra i caratteri; i valori in <code>em</code> sono relativi al corpo della nuvoletta. Non si applica mai all’arabo e preserva le legature tipografiche.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> dispone in colonne verticali il lettering del giapponese, del cinese tradizionale e di qualsiasi documento composto in scrittura verticale, e tutto il resto in orizzontale. Il flag <code>vertical</code> o <code>horizontal</code> di una battuta della sceneggiatura imposta diversamente quella battuta (vedi <a href="/it/docs/comics#lettering">Fumetti › Lettering</a>).</td>
+      <td><code>'auto'</code> dispone in colonne verticali il lettering di giapponese, cinese tradizionale e documenti in scrittura verticale, e in orizzontale tutto il resto. Le singole battute del copione possono forzare l’orientamento con il flag <code>vertical</code> o <code>horizontal</code> (vedi <a href="/it/docs/comics#lettering">Fumetti › Lettering</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Tutto in maiuscolo, l’aspetto classico del lettering americano ed europeo. Le scritture senza maiuscole e minuscole restano come sono.</td>
+      <td>Compone i dialoghi tutto in maiuscolo, nello stile classico del fumetto americano ed europeo. Le scritture prive di distinzione tra maiuscole e minuscole restano invariate.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Omette il punto che chiude una nuvoletta (<code>。</code> nei manga). <code>'auto'</code>: solo in giapponese e in cinese.</td>
+      <td>Sopprime il punto fermo finale al termine della nuvoletta (come il <code>。</code> nei manga). Con <code>'auto'</code> è attivo solo in giapponese e in cinese.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lettera una lineetta lunga come <code>--</code>, un’abitudine del lettering americano.</td>
+      <td>Rende la lineetta lunga come <code>--</code>, secondo la tradizione del lettering statunitense.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Spazio lasciato tra una nuvoletta e il bordo della sua vignetta. Una didascalia accostata al bordo lo ignora.</td>
+      <td>Margine di sicurezza mantenuto tra una nuvoletta e il bordo della vignetta. Le didascalie accostate al bordo (<code>butt: true</code>) lo ignorano.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Due nuvolette consecutive dello stesso personaggio: corpi fusi in un unico contorno, uniti da un collo stretto o tenuti separati. Una battuta della sceneggiatura sceglie il proprio comportamento con <code>join</code> o <code>join=false</code>.</td>
+      <td>Stabilisce come si legano due nuvolette consecutive dello stesso personaggio: fuse in un unico contorno (<code>'butt'</code>), collegate da un ponte sottile (<code>'connector'</code>) oppure separate (<code>'none'</code>). Ogni battuta può sovrascriverlo con <code>join</code> o <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Lettering verticale: il numero massimo di caratteri in una colonna di una nuvoletta. Le onomatopee vanno a capo dopo cinque.</td>
+      <td>Numero massimo di caratteri per colonna nel lettering verticale. Le onomatopee vanno a capo dopo cinque caratteri.</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Una nuvoletta rimodellata per entrare nella vignetta non spezza per questo una parola cinese: ogni parola che la forma preferita lascia intera e che le nuove righe taglierebbero costa più di una nuvoletta letta fuori ordine, quindi il posizionamento prova prima a spostare la nuvoletta o a cambiare l’ordine. Il lettering giapponese, che va a capo per sintagmi, non cambia. Con <code>false</code> il lettering funziona come in postext 1.27; un documento salvato prima della 1.28 che contiene un fumetto si legge con <code>false</code>.</td>
+      <td>Evita che una nuvoletta rimodellata per entrare nella vignetta spezzi una parola cinese: un a capo che taglia una parola intera nella forma preferita pesa più dell’ordine di lettura, quindi il motore sposta prima la nuvoletta o riordina i candidati. Il lettering giapponese (che va a capo per sintagmi) non cambia. Con <code>false</code> ripristina il comportamento di postext 1.27; i documenti con fumetti salvati prima della 1.28 usano <code>false</code> per impostazione predefinita.</td>
     </tr>
   </tbody>
 </table>
 
 ### Stili delle nuvolette
 
-Ogni voce di `comics.balloonStyles` si sovrappone allo stile predefinito con lo stesso id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), oppure a `speech` per un id nuovo. I valori predefiniti qui sotto sono quelli di `speech`; la [pagina Fumetti](/it/docs/comics#stili-delle-nuvolette) elenca che cosa cambia ogni stile predefinito. Le lunghezze in `em` sono relative al corpo del testo della nuvoletta.
+Ogni voce in `comics.balloonStyles` personalizza uno dei nove stili predefiniti (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) se ne riutilizza l’`id`, oppure definisce uno stile nuovo derivato da `speech`. I valori predefiniti riportati sotto appartengono a `speech`; la [pagina Fumetti](/it/docs/comics#stili-delle-nuvolette) riepiloga le variazioni di ciascuno stile predefinito. Le misure in `em` sono sempre relative al corpo della nuvoletta.
 
 <table>
   <thead>
@@ -302,31 +304,31 @@ Ogni voce di `comics.balloonStyles` si sovrappone allo stile predefinito con lo 
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obbligatorio</td>
-      <td>La parola con cui una battuta della sceneggiatura indica lo stile: <code>ben&#123;whisper&#125;: …</code> o <code>style=whisper</code>.</td>
+      <td>Identificatore usato nelle battute del copione, per esempio <code>ben&#123;whisper&#125;: …</code> o <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome leggibile, solo per le interfacce degli editor.</td>
+      <td>Etichetta leggibile mostrata soltanto nelle interfacce degli editor.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>Il contorno attorno al testo. <code>'none'</code> mette il testo direttamente sul disegno.</td>
+      <td>Forma del contorno attorno al testo. <code>'none'</code> posa il lettering direttamente sul disegno.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>bianco</td>
-      <td>Riempimento della nuvoletta.</td>
+      <td>Colore di riempimento interno della nuvoletta.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>nero</td>
-      <td>Colore del contorno.</td>
+      <td>Colore del contorno della nuvoletta.</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
@@ -338,158 +340,158 @@ Ogni voce di `comics.balloonStyles` si sovrappone allo stile predefinito con lo 
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contorno tratteggiato (un sussurro).</td>
+      <td>Traccia un contorno tratteggiato, tipico dei sussurri.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un contorno doppio.</td>
+      <td>Traccia un doppio contorno.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Ondeggiamento a mano libera del contorno, da 0 a 1, con un seme ricavato dalla nuvoletta, così non cambia mai tra una build e l’altra.</td>
+      <td>Irregolarità a mano libera lungo il contorno, da 0 a 1. È generata da un seme legato alla nuvoletta, così resta identica a ogni build.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>L’esponente della superellisse di un ovale: 2 è un’ellisse, valori più alti sono più squadrati.</td>
+      <td>Esponente della superellisse per gli ovali: 2 produce un’ellisse pura, mentre valori più alti squadrano i lati.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>Le punte di un’esplosione; <code>0</code> le conta a partire dal perimetro.</td>
+      <td>Numero di punte di un contorno a esplosione; <code>0</code> lo calcola automaticamente in base al perimetro.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>La profondità delle punte di un’esplosione, come frazione del raggio del corpo.</td>
+      <td>Profondità delle punte dell’esplosione, espressa come frazione del raggio del corpo della nuvoletta.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>L’aria tra il testo e il contorno.</td>
+      <td>Respiro interno lasciato tra il blocco di testo e il contorno della nuvoletta.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>Il rapporto tra larghezza e altezza che la divisione in righe cerca di dare al blocco di testo (lettering orizzontale).</td>
+      <td>Rapporto larghezza/altezza a cui punta l’algoritmo di a capo nel lettering orizzontale.</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>La coda.</td>
+      <td>Stile della coda che collega la nuvoletta a chi parla.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>La larghezza della coda nel punto in cui lascia il contorno.</td>
+      <td>Larghezza della coda nel punto di innesto sul contorno.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>Quanto si allunga la coda verso chi parla, come frazione della distanza tra il contorno e la bocca.</td>
+      <td>Estensione della coda verso il personaggio, espressa come frazione della distanza tra il contorno e l’ancora di destinazione.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>Dove punta la coda: la bocca dell’ancora o la sua testa (nuvolette di pensiero).</td>
+      <td>Ancora del personaggio verso cui punta la coda: <code>'mouth'</code> per i dialoghi o <code>'head'</code> per le nuvolette di pensiero.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>Dove va la nuvoletta quando la battuta non fissa una posizione: collocata dal lettering, oppure in un angolo o lungo un lato della vignetta.</td>
+      <td>Collocazione predefinita quando la battuta non fissa coordinate: posizionata automaticamente dal sistema di lettering, oppure ancorata a un angolo o a un lato della vignetta.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Accosta al bordo della vignetta una nuvoletta d’angolo o di lato (didascalie).</td>
+      <td>Accosta a filo del bordo della vignetta una nuvoletta ancorata a un angolo o a un lato — soluzione standard per le didascalie narrative.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>il carattere del lettering</td>
-      <td>Il carattere di questo stile. Per <code>sfx</code> il predefinito è il carattere per onomatopee della lingua: <code>Bangers</code>, <code>Dela Gothic One</code> in giapponese, in greco e in cirillico, <code>ZCOOL KuaiLe</code> in cinese semplificato, <code>LXGW WenKai TC</code> in cinese tradizionale, <code>Lalezar</code> in arabo (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>Carattere tipografico per questo stile. Lo stile predefinito <code>sfx</code> seleziona automaticamente un font espressivo adatto alla lingua tramite <code>defaultComicSfxFont(locale)</code>: <code>Bangers</code> per le scritture latine, <code>Dela Gothic One</code> in giapponese, greco e cirillico, <code>ZCOOL KuaiLe</code> in cinese semplificato, <code>LXGW WenKai TC</code> in cinese tradizionale e <code>Lalezar</code> in arabo.</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Il corpo del testo, come multiplo del corpo del lettering.</td>
+      <td>Fattore moltiplicativo del corpo rispetto a <code>comics.lettering.fontSize</code>.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>quello del lettering</td>
-      <td>Testo in grassetto o in corsivo.</td>
+      <td>Sovrascrive grassetto o corsivo per questo tipo di nuvoletta.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>quello del lettering</td>
-      <td>Colore del testo.</td>
+      <td>Colore del testo per questo stile.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>quello del lettering</td>
-      <td>Tutto in maiuscolo per questo stile.</td>
+      <td>Imposta il tutto maiuscolo per questo stile.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>quello del lettering</td>
-      <td>Spazio aggiuntivo tra le lettere.</td>
+      <td>Spaziatura aggiuntiva tra le lettere per questo stile.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>Allineamento delle righe dentro la nuvoletta.</td>
+      <td>Allineamento orizzontale delle righe all’interno della nuvoletta.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>nessuno</td>
-      <td>Lo spessore di un contorno tracciato attorno alle lettere, perché il testo si legga sul disegno (onomatopee).</td>
+      <td>Spessore di un contorno protettivo tracciato dietro le lettere perché onomatopee e testi senza nuvoletta restino leggibili su disegni ricchi di dettagli.</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>bianco</td>
-      <td>Il colore dell’alone.</td>
+      <td>Colore del contorno protettivo.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Rotazione in gradi, in senso orario. Prevale l’attributo <code>rotate</code> di una battuta.</td>
+      <td>Rotazione in gradi in senso orario. L’attributo <code>rotate</code> di una singola battuta ha la precedenza.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Inclinazione delle lettere in gradi, applicata prima di <code>rotate</code>: positiva in avanti come il corsivo, negativa all’indietro. Il testo scritto su un oggetto visto in prospettiva (un’insegna, la copertina di un libro) ne segue il bordo superiore con <code>rotate</code> e i lati con <code>skew</code>. Prevale l’attributo <code>skew</code> di una battuta.</td>
+      <td>Inclinazione in gradi, applicata prima di <code>rotate</code>: positiva in avanti come il corsivo, negativa all’indietro. Per adattare una scritta a un oggetto in prospettiva (un’insegna, la copertina di un libro), allinea il bordo superiore con <code>rotate</code> e i lati con <code>skew</code>. L’attributo <code>skew</code> della battuta ha la precedenza.</td>
     </tr>
   </tbody>
 </table>
 
 ### Personaggi
 
-Ogni voce di `comics.cast` descrive un personaggio:
+Registrando i personaggi in `comics.cast` colleghi ogni chiave parlante del copione a un nome visualizzato — impiegato nell’output HTML, negli EPUB a layout fluido e negli editor — e puoi dare a ciascun personaggio uno stile di nuvoletta, un colore, un riempimento o un carattere distintivo:
 
 <table>
   <thead>
@@ -505,42 +507,42 @@ Ogni voce di `comics.cast` descrive un personaggio:
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obbligatorio</td>
-      <td>La chiave di chi parla nella sceneggiatura e nelle ancore dei disegni.</td>
+      <td>Chiave di chi parla usata nel copione e nelle ancore dei disegni.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Il nome che l’output HTML e l’EPUB a layout fluido stampano prima delle battute del personaggio, e che gli editor mostrano.</td>
+      <td>Nome stampato prima delle battute del personaggio nell’HTML e nell’EPUB a layout fluido, oltre che mostrato negli editor.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>Lo stile delle battute del personaggio che non ne indicano nessuno.</td>
+      <td>Stile predefinito applicato alle battute del personaggio che non ne dichiarano uno esplicito.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>quello dello stile</td>
-      <td>Colore del testo delle nuvolette del personaggio.</td>
+      <td>Colore predefinito del testo per le nuvolette di questo personaggio.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>quello dello stile</td>
-      <td>Riempimento delle nuvolette del personaggio.</td>
+      <td>Colore predefinito di riempimento per le nuvolette di questo personaggio.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>quello dello stile</td>
-      <td>Il carattere delle nuvolette del personaggio.</td>
+      <td>Carattere tipografico predefinito per le nuvolette di questo personaggio.</td>
     </tr>
   </tbody>
 </table>
 
-Il `color` e il `font` di una battuta prevalgono sulle impostazioni del personaggio, e queste sullo stile della nuvoletta. Ogni colore dei fumetti può essere una voce della tavolozza, e allora la segue come qualsiasi colore collegato.
+Le sostituzioni procedono dal livello più specifico a quello più generale: il `color` e il `font` dichiarati su una singola battuta prevalgono sulle impostazioni del personaggio, e queste ultime prevalgono sullo stile della nuvoletta. Ogni colore dei fumetti può inoltre collegarsi a una voce della tavolozza, aggiornandosi automaticamente quando cambi la palette del libro.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');

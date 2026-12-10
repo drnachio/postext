@@ -3,23 +3,24 @@
 export const metadata = {
   title: 'Configurazione: vedove, orfane e bilanciamento',
   sidebarTitle: 'Vedove, orfane e bilanciamento',
-  description: 'Le regole che tengono unite righe e blocchi a cavallo di un’interruzione di colonna, e le leve che fanno finire ogni colonna alla stessa altezza',
+  description: 'Regole editoriali che evitano righe isolate e blocchi spezzati a cavallo dei salti di colonna, più le leve che pareggiano il piede delle colonne',
   lang: 'it',
   lastUpdated: '2026-10-24',
   readingTime: '24 min',
   order: 10,
   parent: 'configuration',
-  plainSummary: "Questa pagina spiega come Postext decide dove finisce una colonna o una pagina. Una riga di un paragrafo non dovrebbe restare da sola in cima o in fondo a una colonna, e un titolo non dovrebbe restare senza il suo testo. Queste regole possono lasciare una colonna più corta delle altre. In quel caso Postext apporta piccole modifiche, in un ordine fisso, perché tutte le colonne finiscano alla stessa altezza. La pagina elenca ogni regola e ogni modifica, e spiega come vedere quale è stata usata.",
+  plainSummary: "Qui scopri come Postext decide dove spezzare una colonna o chiudere una pagina senza sacrificare l’equilibrio della gabbia. Il motore impedisce alle righe isolate di restare abbandonate in testa o al piede di una colonna, tiene i titoli legati al testo che introducono ed evita le chiuse di paragrafo troppo brevi. Poiché queste tutele possono lasciare qualche colonna leggermente più corta delle vicine, entra in gioco una sequenza ordinata di aggiustamenti editoriali per riportare tutti i piedi alla stessa altezza. Di seguito trovi il riferimento completo di ogni regola e di ogni leva di bilanciamento, insieme al modo per verificare quali sono intervenute.",
 };
 
 # Configurazione: vedove, orfane e bilanciamento
 
+<Illustration name="PageFlowRules" data='{"title":"Prima e dopo il controllo di vedove, orfane e bilanciamento","desc":"Senza regole editoriali restano titoli isolati, righe appese e colonne diseguali; Postext tiene uniti i blocchi e livella le altezze.","caption":"Postext evita titoli isolati, righe appese e colonne zoppe senza dover aggiungere interruzioni manuali.","beforeTitle":"Senza controllo di flusso","afterTitle":"Con le regole di Postext","widowBadge":"Vedova in cima","orphanBadge":"Titolo isolato","unbalancedBadge":"Colonne zoppe","balancedBadge":"Colonne bilanciate","keepBadge":"Titolo unito al paragrafo"}' />
 
 ## Orfane, vedove, righe finali corte e regole di tenuta
 
-Vedi [Sillabazione e giustificazione](/it/docs/justification) per i meccanismi dietro queste penalità. Questa sezione è il riferimento per le chiavi di `bodyText` che le governano.
+Una buona gestione del flusso di pagina passa inosservata: il lettore se ne accorge soltanto quando si rompe, davanti a una riga rimasta sola in cima alla pagina, a un titolo abbandonato al piede di una colonna o a una parola minuscola isolata alla fine di un capoverso. Per i meccanismi alla base di queste penalità consulta [Sillabazione e giustificazione](/it/docs/justification); qui trovi il riferimento completo delle chiavi di `bodyText` che le governano.
 
-Oltre ai limiti di sillabazione e di spaziatura, la configurazione del testo corrente mette a disposizione le regole morbide che evitano di dividere i paragrafi in punti strutturalmente infelici. Tutte entrano nell’algoritmo di divisione in righe di Knuth-Plass come penalità (demerit): orientano l’impaginazione verso divisioni pulite senza mai imporre una regola rigida. Imposta a `0` i valori `*Penalty` per disattivare di fatto una qualsiasi di esse.
+Oltre ai limiti di sillabazione e spaziatura, `bodyText` mette a disposizione una serie di regole morbide che orientano l’impaginazione verso interruzioni pulite. Tutte entrano nell’algoritmo di divisione in righe di Knuth–Plass come penalità (*demerit*), guidando la composizione senza mai introdurre blocchi rigidi o stalli. Impostando a `0` qualsiasi chiave `*Penalty` disattivi la regola corrispondente.
 
 <table>
   <thead>
@@ -35,164 +36,164 @@ Oltre ai limiti di sillabazione e di spaziatura, la configurazione del testo cor
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Scoraggia un paragrafo dal finire con meno di <code>orphanMinLines</code> righe in cima alla colonna successiva. Su una griglia di caratteri (<code>cjk.grid</code>) nella regione <code>japan</code> il valore predefinito è <code>false</code>.</td>
+      <td>Scoraggia la divisione di un paragrafo che lascerebbe meno di <code>orphanMinLines</code> righe in cima alla colonna successiva. Su una griglia dei caratteri (<code>cjk.grid</code>) nella regione <code>japan</code> il valore predefinito è <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Numero minimo di righe richieste in cima alla colonna successiva quando un paragrafo viene diviso. Attivo solo quando <code>avoidOrphans</code> è <code>true</code>.</td>
+      <td>Numero minimo di righe richieste in cima alla colonna successiva quando un paragrafo viene spezzato. Attivo solo quando <code>avoidOrphans</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Penalità aggiunta quando un vincolo sulle orfane viene violato. Valori più alti spingono l’algoritmo con più forza contro le orfane; <code>0</code> disattiva la penalità.</td>
+      <td>Penalità aggiunta quando una regola sulle orfane viene violata. Valori più alti oppongono maggiore resistenza; <code>0</code> disattiva la penalità.</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se <code>true</code>, anche le voci di elenco ricevono la protezione dalle orfane (non solo i paragrafi). Ha effetto solo quando <code>avoidOrphans</code> è <code>true</code>.</td>
+      <td>Estende la protezione dalle orfane anche alle voci degli elenchi (non solo ai paragrafi). Ha effetto solo quando <code>avoidOrphans</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Scoraggia un paragrafo dal cominciare con meno di <code>widowMinLines</code> righe in fondo alla colonna corrente. Su una griglia di caratteri (<code>cjk.grid</code>) il valore predefinito è <code>false</code>: la pagina contiene le righe che conta la sua griglia.</td>
+      <td>Scoraggia un paragrafo dall’iniziare con meno di <code>widowMinLines</code> righe al piede della colonna corrente. Su una griglia dei caratteri (<code>cjk.grid</code>) il valore predefinito è <code>false</code>, così la pagina conserva esattamente il numero di righe previsto dalla griglia.</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Numero minimo di righe richieste in fondo alla colonna corrente quando un paragrafo viene diviso. Attivo solo quando <code>avoidWidows</code> è <code>true</code>.</td>
+      <td>Numero minimo di righe richieste al piede della colonna corrente quando un paragrafo si divide. Attivo solo quando <code>avoidWidows</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Penalità aggiunta quando un vincolo sulle vedove viene violato. <code>0</code> disattiva la penalità.</td>
+      <td>Penalità aggiunta quando una regola sulle vedove viene violata. Imposta <code>0</code> per disattivarla.</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se <code>true</code>, anche le voci di elenco ricevono la protezione dalle vedove. Ha effetto solo quando <code>avoidWidows</code> è <code>true</code>.</td>
+      <td>Estende la protezione dalle vedove anche alle voci degli elenchi. Ha effetto solo quando <code>avoidWidows</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Un elenco breve diviso tra due colonne o pagine: un elenco di al massimo <code>shortListMaxItems</code> voci nel testo corrente, per esempio uno di tre voci diviso 1 + 2. <code>avoidOrphansInLists</code> e <code>avoidWidowsInLists</code> tengono unite le righe di una voce; questa regola tiene unite le voci di un elenco. <code>'allow'</code> divide un elenco del genere dove finisce la colonna, come qualsiasi altro. <code>'warn'</code> lo impagina allo stesso modo e segnala ogni elenco diviso (un avviso <code>shortListSplit</code>, vedi <a href="/it/docs/configuration-programmatic-usage#avvisi-nel-documento">Avvisi nel documento</a>). <code>'avoid'</code> compone l’elenco intero: quando non ci sta nello spazio rimasto nella colonna apre la colonna successiva, e i titoli subito sopra e la riga con i due punti che lo introduce (<code>keepColonWithList</code>) lo seguono. Un elenco più alto di una colonna vuota viene diviso come qualsiasi altro, e segnalato. Gli elenchi dentro un <code>:::callout</code> seguono le regole di divisione del riquadro, e le voci di <code>:::toc</code> e <code>:::index</code> non sono elenchi. Da postext 1.28.</td>
+      <td>Stabilisce se un elenco breve nel testo corrente (al massimo <code>shortListMaxItems</code> voci, ad esempio un elenco di tre voci spezzato 1 + 2) può dividersi tra due colonne o pagine. Mentre <code>avoidOrphansInLists</code> e <code>avoidWidowsInLists</code> tengono unite le righe della singola voce, questa regola tiene insieme le voci dell’intero elenco. <code>'allow'</code> lo spezza dove finisce la colonna; <code>'warn'</code> lo impagina allo stesso modo ma emette un avviso <code>shortListSplit</code> (vedi <a href="/it/docs/configuration-programmatic-usage#avvisi-nel-documento">Avvisi nel documento</a>); <code>'avoid'</code> lo mantiene unito spostandolo nella colonna successiva se non entra nello spazio residuo, trascinando con sé eventuali titoli subito sopra e la riga introduttiva con i due punti (<code>keepColonWithList</code>). Un elenco più alto di una colonna vuota si divide normalmente ed emette un avviso. Gli elenchi dentro un <code>:::callout</code> seguono le regole di divisione del riquadro; le voci di <code>:::toc</code> e <code>:::index</code> non sono trattate come elenchi. Da postext 1.28.</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Il numero massimo di voci che un elenco può avere per contare come breve ai fini di <code>shortListSplit</code>, comprese le voci dei suoi elenchi annidati. Un numero intero, almeno 1. Da postext 1.28.</td>
+      <td>Numero massimo di voci (incluse quelle degli elenchi annidati) oltre il quale un elenco non conta più come breve per <code>shortListSplit</code>. Deve essere un intero almeno pari a 1. Da postext 1.28.</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Scoraggia i paragrafi dal finire con un’ultima riga molto corta (in inglese <em>runt</em>), per esempio una sola parola breve isolata. Vale anche per il testo in bandiera, con <code>optimalRagged</code>. Un paragrafo cinese, giapponese o coreano non termina su una riga che contiene un solo carattere, da solo o con i suoi segni di chiusura (孤字): la riga precedente gli cede il suo ultimo carattere quando quella riga può ancora essere giustificata entro il limite di tracking. Anche una riga allineata a sinistra, a destra o centrata cede il carattere e resta più corta di un carattere; con <code>cjk.grid.fullLines</code> (carta da manoscritto) conserva ogni quadretto, e il paragrafo può terminare su un carattere.</td>
+      <td>Scoraggia i paragrafi dal chiudere su un’ultima riga troppo corta (<em>runt</em>, ad esempio una sola parola breve isolata). Vale anche per il testo a bandiera quando è attivo <code>optimalRagged</code>. Nei testi cinesi, giapponesi e coreani evita che il paragrafo termini su un solo carattere, da solo o con la sua punteggiatura di chiusura (孤字): la riga precedente cede il proprio ultimo carattere se riesce comunque a giustificarsi entro il limite di tracking. Anche le righe allineate a sinistra, a destra o centrate cedono quel carattere restando più corte di una cella; con <code>cjk.grid.fullLines</code> (carta da manoscritto), ogni casella della griglia resta piena e il paragrafo può chiudere su un carattere singolo.</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>Soglia per l’ultima riga di un paragrafo, contata in spazi tra parole, non in lettere: la riga è troppo corta quando è più stretta di <code>runtMinCharacters × normalSpaceWidth</code> pixel. Uno spazio tra parole è da un quarto a un terzo di em nella maggior parte dei caratteri da testo, circa mezza lettera minuscola, quindi il valore predefinito 20 coglie le ultime righe sotto 4–7 em, cioè all’incirca da 8 a 12 lettere. Per cogliere le ultime righe sotto circa N lettere, impostalo intorno a 2 × N.</td>
+      <td>Larghezza minima dell’ultima riga di un paragrafo, espressa in spazi tra parole anziché in lettere: una riga più stretta di <code>runtMinCharacters × normalSpaceWidth</code> pixel è considerata troppo corta. Poiché nella maggior parte dei caratteri da testo uno spazio vale circa un quarto o un terzo di em (circa metà di una lettera minuscola), il valore predefinito <code>20</code> intercetta le chiuse sotto 4–7 em, ossia all’incirca 8–12 lettere. Per intercettare chiuse sotto circa N lettere, impostalo intorno a 2 × N.</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Badness equivalente inserita nella formula delle penalità al quadrato di Knuth–Plass (sulla stessa scala della <em>badness</em> della riga, che satura a 10000). <code>0</code> disattiva la penalità.</td>
+      <td>Badness equivalente sommata nella formula al quadrato dei demeriti di Knuth–Plass (sulla stessa scala della <em>badness</em> di riga, che satura a 10000). Imposta <code>0</code> per disattivarla.</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Gradua la penalità per la riga finale corta in base a quanto è corta l’ultima riga: un’ultima riga di larghezza <em>w</em> sotto la soglia <em>t</em> costa <code>runtPenalty × (1 − w / t)</code> invece dell’intera penalità. Una chiusa di due parole costa allora meno di una di una parola, e l’algoritmo fa scendere una parola nell’ultima riga quando una riga superiore può cederla ('…sallies of' / 'our minds.' invece di '…sallies of our' / 'minds.'). Disattivato per impostazione predefinita: ogni riga finale corta costa lo stesso, e l’algoritmo preferisce righe superiori più serrate.</td>
+      <td>Gradua la penalità in proporzione a quanto l’ultima riga è corta: una riga finale di larghezza <em>w</em> sotto la soglia <em>t</em> costa <code>runtPenalty × (1 − w / t)</code> invece dell’intera penalità. Una chiusa di due parole costa così meno di una parola sola, incoraggiando l’algoritmo a far scendere una parola quando la riga superiore può cederla («…sallies of» / «our minds.» anziché «…sallies of our» / «minds.»). Spento per impostazione predefinita: ogni riga finale corta ha lo stesso costo e il motore preferisce righe superiori più serrate.</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se <code>true</code>, anche le voci di elenco ricevono la penalità per la riga finale corta. Ha effetto solo quando <code>avoidRunts</code> è <code>true</code>.</td>
+      <td>Estende alle voci degli elenchi la penalità per la riga finale corta. Attivo solo quando <code>avoidRunts</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando la penalità non è riuscita a evitare una riga finale corta, compone invece il paragrafo con una riga in meno: gli spazi tra le parole si stringono (mai oltre <code>minWordSpacing</code>) e, se questo da solo non basta a far rientrare la riga, si aggiunge un po’ di tracking negativo. Una composizione più corta viene rifiutata, e la riga corta resta, quando allargherebbe una riga giustificata oltre <code>maxWordSpacing</code> o, quando il paragrafo ha già una riga giustificata più lasca, oltre quella riga, oppure quando comporrebbe in bandiera più righe (oltre 3× lo spazio normale) di quante ne avesse il paragrafo. Gli spazi tra le parole del testo in bandiera mantengono la loro larghezza, quindi lì interviene solo il tracking. Richiede <code>optimalLineBreaking</code> e <code>avoidRunts</code> (e <code>optimalRagged</code> per il testo in bandiera).</td>
+      <td>Quando la sola penalità non riesce a evitare una chiusa troppo corta, prova a ricomporre il paragrafo su una riga in meno stringendo gli spazi tra le parole (mai sotto <code>minWordSpacing</code>) e, se necessario, applicando un leggero tracking negativo. La soluzione più compatta viene scartata — mantenendo la riga corta — se spingerebbe una riga giustificata oltre <code>maxWordSpacing</code> (o oltre la riga già più lasca del paragrafo), oppure se creerebbe nel testo a bandiera più righe lasche (oltre 3× lo spazio normale) rispetto a prima. Nel testo a bandiera gli spazi tra le parole restano fissi, quindi agisce solo il tracking. Richiede <code>optimalLineBreaking</code> e <code>avoidRunts</code> (oltre a <code>optimalRagged</code> per il testo a bandiera).</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Tracking massimo che la correzione di una riga finale corta può prendere, in millesimi di em (l’unità di InDesign: 10 = 0,01 em per carattere), applicato come restringimento. <code>0</code> lascia la correzione alla sola spaziatura tra le parole.</td>
+      <td>Tracking negativo massimo che la correzione della riga finale corta può applicare, espresso in millesimi di em per carattere (l’unità di InDesign: 10 = 0,01 em). Imposta <code>0</code> per affidarti soltanto alla spaziatura tra le parole.</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Peso applicato al costo al quadrato dello «spazio di colonna inutilizzato». Valori più alti fanno preferire all’impaginazione colonne riempite in modo serrato; <code>0</code> disattiva del tutto questa pressione.</td>
+      <td>Peso applicato al costo al quadrato dello «spazio di colonna inutilizzato». Valori più alti spingono a riempire le colonne in modo più serrato; <code>0</code> disattiva questa pressione.</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando un paragrafo termina con i due punti che introducono direttamente un elenco, tiene l’ultima riga con i due punti unita all’elenco: se collocare il paragrafo non lasciasse spazio perché la prima voce dell’elenco cominci nella stessa colonna o pagina, l’ultima riga (o l’intero paragrafo, se è di una sola riga) viene spostata nella colonna successiva insieme all’elenco. Quanto spazio basta lo stabilisce <code>colonListRoom</code>. Quando questa regola spingerebbe avanti l’intero paragrafo e una serie di titoli lo precede subito nella colonna, anche quei titoli vengono portati avanti, così <code>headings.keepWithNext</code> continua a valere.</td>
+      <td>Quando un paragrafo termina con i due punti che introducono direttamente un elenco, mantiene la riga con i due punti unita all’elenco. Se nella colonna non c’è posto perché la prima voce inizi subito sotto, l’ultima riga (o l’intero paragrafo, se lungo una sola riga) si sposta nella colonna successiva insieme all’elenco. La quantità di spazio richiesta è stabilita da <code>colonListRoom</code>. Se lo spostamento dell’intero paragrafo dovesse lasciare isolati dei titoli subito sopra, anche quei titoli avanzano affinché <code>headings.keepWithNext</code> resti valido.</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td>Lo spazio che <code>keepColonWithList</code> chiede sotto la riga con i due punti. <code>'item'</code>: ciò che le regole delle orfane e delle vedove per gli elenchi lascerebbero della prima voce al piede della colonna, una riga quando la voce si può dividere lì, tutta la voce quando la tengono intera (una voce di due righe, per esempio). <code>'line'</code>: una riga, come fino a postext 1.4; una prima voce che quelle regole tengono intera passa allora da sola alla colonna successiva e lascia al piede la riga con i due punti. Una configurazione salvata prima di <code>configVersion</code> 6, in un libro che introduce un elenco con i due punti, viene letta con <code>'line'</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>). Qualsiasi altro valore viene letto come <code>'item'</code>.</td>
+      <td>Spazio minimo richiesto da <code>keepColonWithList</code> sotto la riga con i due punti. <code>'item'</code> richiede quanto basta per la porzione della prima voce ammessa al piede dalle regole su orfane e vedove degli elenchi: una riga se la voce può spezzarsi, oppure l’intera voce se deve restare unita (ad esempio una voce di due righe). <code>'line'</code> chiede una sola riga, come fino a postext 1.4: se poi le regole tengono intera la prima voce, questa passa da sola alla colonna successiva lasciando i due punti al piede. I documenti salvati prima di <code>configVersion</code> 6 con elenchi introdotti da due punti adottano <code>'line'</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>). Qualsiasi altro valore ripiega su <code>'item'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>Consente a una colonna o a una pagina di terminare con una parola sillabata (il <em>Hyphenate Across Column</em> di InDesign). <code>false</code> divide di nuovo in righe il paragrafo che attraversa il cambio di colonna, in modo che la sua ultima riga nella colonna termini con una parola intera; gli spazi tra le parole delle righe sopra assorbono la differenza, entro <code>maxWordSpacing</code> e <code>minWordSpacing</code>. È una preferenza: dove nessuna divisione entro quei limiti lo evita, il trattino resta. Vale per ogni cambio di colonna di un paragrafo. Il primo, e quelli successivi che cadono dove finisce una colonna piena, si risolvono con un’unica nuova divisione. Un cambio successivo che cade altrove (dove è intervenuta la regola delle vedove, o dove una fascia è stata tagliata alla stessa altezza) riceve una nuova divisione propria a partire da quella colonna, che conserva le righe già composte nelle colonne precedenti e divide solo il resto. <code>'withinPage'</code> protegge le righe che chiudono una pagina e nessun’altra: una parola può essere divisa tra due colonne di una stessa pagina, e l’ultima riga di una pagina termina con una parola intera ovunque i limiti lo consentano. Cambia meno righe di <code>false</code>, il che conta con tre o più colonne, dove due fine colonna su tre stanno dentro la pagina; in una sola colonna i due valori danno le stesse righe. Una colonna chiude la sua pagina quando nessuna colonna successiva della pagina riceve testo: non la riceve una colonna laterale riservata agli elementi flottanti, né una colonna riempita da una tabella o da una figura. I corpi dei riquadri non sono interessati. Con <code>optimalRagged</code>, un paragrafo in bandiera viene diviso di nuovo allo stesso modo: i suoi spazi tra le parole mantengono la loro larghezza, quindi si spostano solo le estremità delle righe. Ogni nuova divisione misura il paragrafo un’altra volta, quindi un libro con molti trattini a fine colonna si impagina un po’ più lentamente. Richiede <code>optimalLineBreaking</code>, e <code>optimalRagged</code> per il testo in bandiera.</td>
+      <td>Stabilisce se una colonna o una pagina può chiudere su una parola sillabata (l’equivalente di <em>Sillabazione tra colonne</em> in InDesign). Impostando <code>false</code>, qualsiasi paragrafo che scavalchi un cambio di colonna viene ricomposto affinché l’ultima riga nella colonna termini con una parola intera, assorbendo la differenza nelle righe superiori entro <code>minWordSpacing</code> e <code>maxWordSpacing</code>. È una preferenza morbida: se nessuna divisione entro quei limiti evita il trattino, questo rimane. Il primo cambio e quelli successivi al piede di colonne piene si risolvono con una sola ricomposizione; un cambio successivo provocato da regole sulle vedove o da tagli livellati ricompone solo il resto del paragrafo a partire da quella colonna, lasciando intatte le righe precedenti. Con <code>'withinPage'</code> sono protette soltanto le righe di chiusura di pagina: le parole possono ancora sillabarsi tra due colonne della stessa pagina, mentre l’ultima riga della pagina termina con una parola intera ovunque la spaziatura lo consenta. Questo cambia molte meno righe con tre o più colonne (mentre su una sola colonna equivale a <code>false</code>). Una colonna chiude la pagina quando nessuna colonna successiva ospita testo corrente (ignorando colonne laterali per soli flottanti o colonne occupate da tabelle o figure). I riquadri non ne risentono. Con <code>optimalRagged</code> i paragrafi a bandiera si ricompongono allo stesso modo mantenendo fissi gli spazi tra parole. Ogni ricomposizione aggiunge un passaggio di misurazione, rallentando leggermente i libri ricchi di sillabazioni. Richiede <code>optimalLineBreaking</code> (e <code>optimalRagged</code> per il testo a bandiera).</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>Lo spazio sotto un contenitore <code>:::paragraphs</code> che si chiude su un paragrafo, tra quel paragrafo e il blocco che segue (vedi <a href="/it/docs/configuration-styles#il-contenitore-paragraphs">Il contenitore <code>:::paragraphs</code></a>). <code>'collapse'</code>: il maggiore tra lo <code>spaceBetween</code> e il <code>marginBottom</code> dello stile e la spaziatura tra paragrafi del testo intorno al contenitore (una riga con <code>paragraphSpacing</code>; in un riquadro, quella del riquadro), fuso con lo spazio che il blocco successivo tiene sopra di sé, come tra due paragrafi del testo corrente: un titolo sotto una bibliografia si trova alla distanza del proprio <code>marginTop</code>, non a quel margine più la spaziatura delle voci. <code>'add'</code>: come fino a postext 1.4, sotto l’ultima riga viene messo solo lo spazio dello stile prima dell’allineamento alla griglia, lo spazio proprio del blocco successivo viene aggiunto sotto, e la spaziatura tra paragrafi viene esclusa, quindi il paragrafo dopo il contenitore poteva finire più vicino a esso che a qualsiasi altro. Una configurazione salvata prima di <code>configVersion</code> 8 che dichiara uno stile di paragrafo, in un libro che contiene un contenitore del genere, viene letta con <code>'add'</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>). Un <code>marginBottom</code> negativo tira su il blocco successivo in entrambi i casi. Uno stile di paragrafo può impostare una regola propria per i suoi contenitori (<code>containerSpacing</code>, da postext 1.28).</td>
+      <td>Spazio sotto un contenitore <code>:::paragraphs</code> che termina con un paragrafo (vedi <a href="/it/docs/configuration-styles#il-contenitore-paragraphs">Il contenitore <code>:::paragraphs</code></a>). Con <code>'collapse'</code>, Postext prende il massimo tra lo <code>spaceBetween</code> dello stile, il suo <code>marginBottom</code> e la spaziatura tra paragrafi del contesto intorno (una riga con <code>paragraphSpacing</code>, oppure la spaziatura del riquadro se dentro un callout), e lo fonde con il margine superiore del blocco successivo: così un titolo dopo una bibliografia conserva esattamente il proprio <code>marginTop</code> anziché sommarlo. Con <code>'add'</code> (comportamento fino a postext 1.4), viene applicato lo spazio dello stile prima dell’aggancio alla griglia, sommato al margine superiore del blocco seguente, omettendo la spaziatura tra paragrafi (il che può avvicinare troppo il paragrafo successivo). I documenti salvati prima di <code>configVersion</code> 8 con uno stile di paragrafo e tali contenitori adottano <code>'add'</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>). Un <code>marginBottom</code> negativo avvicina verso l’alto il blocco successivo in entrambi i modi. I singoli stili di paragrafo possono sovrascrivere questa regola con <code>containerSpacing</code> (da postext 1.28).</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>Che cosa prendono dentro un riquadro il carattere, il corpo, l’interlinea, i pesi e il colore che uno stile di paragrafo lascia non impostati (da postext 1.52, #1119). <code>'box'</code>: il testo del riquadro, così uno stile che imposta solo <code>textAlign</code> serve sia a un riquadro con grazie sia a uno senza grazie; un campo che lo stile imposta resta. <code>'document'</code>: il testo del documento, come fino a postext 1.51. Una configurazione salvata prima di <code>configVersion</code> 17 che dichiara uno stile di paragrafo si legge con <code>'document'</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>).</td>
+      <td>Stabilisce da dove uno stile di paragrafo usato dentro un riquadro eredita i campi tipografici non impostati — carattere, corpo, interlinea, pesi e colore (da postext 1.52, #1119). Con <code>'box'</code> eredita dal testo del riquadro, così uno stile che imposta soltanto <code>textAlign</code> funziona in modo naturale sia in riquadri con grazie sia senza grazie, mantenendo esplicito tutto ciò che definisce. Con <code>'document'</code> eredita dal testo corrente del documento, come fino a postext 1.51. Le configurazioni salvate prima di <code>configVersion</code> 17 che dichiarano uno stile di paragrafo adottano <code>'document'</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>).</td>
     </tr>
   </tbody>
 </table>
 
-**Le righe finali troppo corte.** Una riga finale troppo corta (runt) è l’ultima riga di un paragrafo troppo breve per sembrare una vera riga di testo: di solito una o due parole brevi rimaste isolate alla fine del paragrafo. Poiché la verifica si basa sulla lunghezza in pixel della riga rispetto alla larghezza normale dello spazio, `runtMinCharacters` si adatta automaticamente al corpo del carattere in uso. Una parola breve visivamente più larga di `runtMinCharacters × spaceWidth` va bene; una parola più stretta (o davvero isolata) riceve la penalità. La soglia conta spazi tra parole, larghi circa la metà delle lettere: il valore predefinito 20 corrisponde a un’ultima riga di circa 8–12 lettere. Ogni riga finale corta costa l’intera penalità, quindi tra due chiuse sotto la soglia l’algoritmo preferisce righe superiori più serrate; `gradedRuntPenalty` invece le valuta in base a quanto sono corte, e vince la chiusa più lunga. Per chi è curioso della matematica: con la `runtPenalty` predefinita di 1000, evitare una riga finale corta prevale su qualsiasi insieme alternativo di a capo che richieda un allargamento della spaziatura tra le parole fino a circa r≈2,15.
+**A proposito delle righe finali troppo corte.** Una riga finale troppo corta (*runt*) è la chiusa di un paragrafo troppo esile per sembrare una riga vera: in genere una o due parole brevi rimaste isolate alla fine. Poiché Postext confronta la larghezza in pixel della riga con lo spazio normale tra le parole, `runtMinCharacters` si adatta automaticamente al corpo del font. Una parola breve visivamente più larga di `runtMinCharacters × spaceWidth` passa senza penalità; tutto ciò che resta al di sotto riceve il costo. Dato che uno spazio vale circa metà lettera, il valore predefinito `20` intercetta chiuse sotto le 8–12 lettere. Per impostazione predefinita ogni riga corta riceve la stessa penalità fissa, così tra due finali brevi il motore preferisce righe superiori più serrate; con `gradedRuntPenalty`, invece, il costo è proporzionale al divario dalla soglia e vince il finale più pieno. Per chi ama i numeri: con la `runtPenalty` predefinita di `1000`, evitare una riga finale corta prevale su qualsiasi alternativa di divisione fino a un allargamento degli spazi tra parole di circa r≈2,15.
 
-**Morbide, non rigide.** Nessuna di queste regole può *impedire* una divisione: il motore produce sempre un’impaginazione. Sono penalità: l’algoritmo bilancia badness, costo della sillabazione, regolarità delle classi di riempimento e queste penalità strutturali in un’unica ottimizzazione globale e sceglie l’insieme di a capo con il costo totale più basso. Se ti serve una garanzia più forte, alza la penalità; se un certo documento si legge meglio con la penalità allentata, abbassala.
+**Regole morbide, mai rigide.** Nessuna di queste tutele può bloccare l’impaginazione o lasciare testo fuori pagina: il motore produce sempre una composizione valida. Poiché lavorano come demeriti, l’ottimizzatore pesa insieme badness di riga, costo delle sillabazioni, regolarità delle classi di adattamento e penalità strutturali in un unico passaggio globale, scegliendo la sequenza di interruzioni dal costo complessivo più basso. Alza una penalità se vuoi un vincolo più severo; abbassala quando un testo scorre meglio con maggiore libertà.
 
 
 ## Bilanciamento delle colonne
 
-Gli editori si aspettano che ogni colonna cominci in cima alla pagina e finisca a filo con il suo fondo. Le regole di interruzione (protezione da orfane e vedove, titoli tenuti con il loro testo, figure indivisibili) lasciano inevitabilmente colonne corte: una o più righe vuote della griglia della linea di base in fondo. Quando il bilanciamento è attivo, il motore fa ciò che farebbe un compositore, applicando le sue leve in ordine di priorità editoriale:
+Nelle pagine a più colonne gli editori si aspettano che ogni colonna apra a filo del margine superiore e chiuda allineata al piede. Tuttavia le tutele sul flusso — protezione da orfane e vedove, titoli tenuti con il proprio testo, figure indivisibili — lasciano inevitabilmente qualche colonna più corta di una o più righe della griglia della linea di base. Quando il bilanciamento è attivo, Postext interviene come un compositore esperto, applicando una scaletta fissa di leve in ordine di priorità editoriale:
 
-1. **Un riquadro che chiude la colonna**: un riquadro che termina una colonna corta viene spinto in basso esattamente dello spazio che ha sotto il piede, così il suo bordo inferiore cade sull’ultima posizione della griglia della pagina, alla stessa altezza dell’ultima riga della colonna accanto. Prende quello spazio anche quando è meno di una riga, purché nulla passi in un’altra colonna. Per impostazione predefinita agisce prima di ogni altra leva e prende l’intero vuoto, quindi un riquadro che commenta il paragrafo sopra di esso può finire diverse righe più in basso; `closingBox: 'last'` lascia che i titoli, le fini degli elenchi e le altre leve di spaziatura prendano prima le righe intere, lasciando al riquadro solo ciò che resta, e `closingBox: 'off'` non lo sposta mai.
-2. **Immagini con una zona sicura**: un’immagine con una zona sicura (`Resource.safeArea`, vedi [Formato del documento › Zona sicura](/it/docs/document-format-resources#zona-sicura)) composta in linea nella colonna corta, o flottante in testa o al piede della colonna e su quella sola colonna, cresce di righe intere della griglia, ritagliata entro la sua zona sicura, finché la colonna non è piena o il ritaglio non raggiunge la zona sicura. Un’immagine più alta non lascia buchi nella pagina, quindi agisce prima che si aggiunga qualsiasi spazio; un elemento flottante in testa a una colonna in una pagina o in una fascia le cui teste di colonna restano allineate (vedi sotto) non cresce. Registrata come `flexFigure`. Non ha un’impostazione propria: può crescere solo un’immagine la cui risorsa indica una zona sicura.
-3. **Titoli**: si aggiungono righe intere della griglia al margine superiore dei titoli all’interno della colonna corta. Quando servono più righe e la colonna contiene più titoli, le righe vengono distribuite tra di essi, dando sempre la quota maggiore al titolo più importante (un `h2` ne riceve più di un `h3`). I titoli che stanno proprio in cima a una colonna non ricevono mai spazio extra, così le colonne continuano a cominciare in cima alla pagina, tranne un titolo subito sotto una figura o una tabella in testa alla sua colonna in una pagina che prosegue: lo spazio va sopra quel titolo, sotto la figura. Un titolo prende al massimo `maxLinesBeforeLoose` righe in questo modo (due per impostazione predefinita) prima che si provino le leve successive, e le righe ulteriori, fino a `maxLinesPerHeading`, solo quando queste non hanno più nulla da dare.
-4. **Fine degli elenchi**: quando i titoli non riescono ad assorbire l’intero vuoto, si aggiunge una riga della griglia dove finisce un elenco o un’enumerazione (lo spazio dopo un elenco risulta naturale), con un limite per ogni fine di elenco.
-5. **Sotto formule, riquadri e figure**: poi una riga della griglia va sotto una formula in evidenza o un riquadro dopo i quali il testo riprende (`stretchAfterDisplays`; appare come il margine dell’elemento stesso), e sotto una figura o una tabella in testa alla colonna (`stretchAfterFloats`, limitato da `maxLinesAfterFloat`).
-6. **Paragrafi allargati**: come ultima risorsa, un paragrafo della colonna viene ridiviso con una riga in più (il `\looseness=+1` di TeX), scegliendo il paragrafo più lungo così che la spaziatura extra tra le parole si diluisca in modo invisibile. La soluzione allargata viene accettata solo quando ogni riga resta **sotto `bodyText.maxWordSpacing`**: il colore tipografico non supera mai il limite che hai già configurato. Richiede `bodyText.optimalLineBreaking`.
+1. **Riquadro che chiude la colonna** — Un riquadro posto al piede di una colonna corta scende esattamente dello spazio residuo sottostante, così il suo bordo inferiore cade sull’ultima riga della griglia, alla stessa altezza della colonna vicina. Chiude anche una frazione di riga, purché nulla trabocchi nella colonna seguente. Per impostazione predefinita agisce per primo e assorbe l’intero vuoto, il che può distanziare di diverse righe un riquadro di commento dal paragrafo che lo precede; imposta `closingBox: 'last'` per lasciare che titoli, chiuse di elenco e le altre leve assorbano prima le righe intere (riservando al riquadro solo lo scarto residuo), oppure `closingBox: 'off'` per non spostarlo mai.
+2. **Immagini con zona sicura** — Un’immagine dotata di zona sicura (`Resource.safeArea`, vedi [Formato del documento › Zona sicura](/it/docs/document-format-resources#zona-sicura)), composta in linea nella colonna corta oppure flottante in testa o al piede su quella sola colonna, cresce di righe intere della griglia rifilandosi entro la propria zona sicura finché la colonna non arriva a filo o si raggiunge il limite della zona. Ingrandire un’immagine riempie lo spazio senza aprire buchi bianchi, quindi precede ogni leva di spaziatura; non cresce invece un elemento in testa su pagine o fasce le cui teste di colonna devono restare allineate (vedi sotto). Viene registrata come `flexFigure` e non ha bisogno di attivazione dedicata: può crescere solo un’immagine la cui risorsa dichiara una zona sicura.
+3. **Titoli** — Vengono aggiunte righe intere della griglia sopra il margine superiore dei titoli dentro la colonna corta. Se nella colonna compaiono più titoli, lo spazio si ripartisce dando sempre la precedenza ai livelli più alti (un `h2` riceve più di un `h3`). Un titolo proprio in cima alla colonna non riceve mai spazio extra affinché le teste restino allineate, salvo quando siede subito sotto una figura o una tabella in testa alla colonna su una pagina che prosegue: in quel caso il respiro si apre tra il flottante e il titolo. Ciascun titolo accetta fino a `maxLinesBeforeLoose` righe (due per impostazione predefinita) prima che vengano provate le leve successive, e prende ulteriori righe fino a `maxLinesPerHeading` soltanto quando quelle successive non hanno più margine.
+4. **Fine degli elenchi** — Se i titoli non bastano a colmare il vuoto, si aggiunge una riga della griglia al termine di un elenco o di un’enumerazione (dove un respiro più ampio risulta naturale), entro il limite previsto per ogni elenco.
+5. **Sotto formule, riquadri e figure** — Poi può scendere di una riga della griglia il blocco dopo una formula in evidenza o un riquadro (`stretchAfterDisplays`, che si fonde con il margine inferiore dell’elemento), così come il testo sotto una figura o tabella in testa alla colonna (`stretchAfterFloats`, entro `maxLinesAfterFloat`).
+6. **Paragrafi allargati** — Come ultima risorsa, un paragrafo della colonna viene ricomposto con una riga in più (il `\looseness=+1` di TeX), scegliendo il paragrafo più lungo affinché l’aumento degli spazi tra le parole si distribuisca in modo impercettibile. La soluzione allargata viene accettata solo se ogni riga rimane **sotto `bodyText.maxWordSpacing`**: il colore tipografico non supera mai la soglia che hai impostato. Richiede `bodyText.optimalLineBreaking`.
 
-Su una griglia dei caratteri (`cjk.grid`, vedi [Impaginazione cinese › La griglia dei caratteri](/it/docs/chinese-layout#la-griglia-dei-caratteri)) ogni carattere sta in una cella larga un em e ogni riga sul passo di riga della griglia, che è anche la griglia della linea di base. Lì il bilanciamento è disattivato per impostazione predefinita, come nel testo verticale: una pagina composta riga per riga su una griglia, come quella della GB/T 9704, che conta 22 righe di 28 caratteri, lascia corta una colonna corta. Una configurazione che imposta `enabled: true` ottiene leve che rispettano la griglia: titoli, fine degli elenchi, formule in evidenza e figure prendono righe intere della griglia, così il testo sotto di essi si sposta di righe intere, e `gridLines: 'off'` le esclude per uno standard che non ha righe vuote da cedere. Un paragrafo cinese o giapponese si allunga di una riga solo quando nessuno spazio tra due dei suoi caratteri si allarga oltre `maxTracking`, e non prende tracking sulle lettere: una riga a cui manca un carattere distribuisce un em sui suoi spazi, molto oltre il valore predefinito di 0,01 em, quindi su una griglia di celle intere la leva dei paragrafi allargati di solito non trova nulla. Il riquadro che chiude una colonna e le immagini con una zona sicura sono per costruzione fuori griglia e funzionano come ovunque.
+Su una griglia dei caratteri (`cjk.grid`, vedi [Impaginazione cinese › La griglia dei caratteri](/it/docs/chinese-layout#la-griglia-dei-caratteri)) ogni carattere occupa una cella larga un em e ogni riga poggia sul passo della griglia (la griglia della linea di base). Lì, come nel testo verticale, il bilanciamento parte spento: le impaginazioni misurate a griglia — come la norma GB/T 9704 con 22 righe da 28 caratteri — lasciano volutamente corta una colonna corta. Attivando `enabled: true`, le leve rispettano la griglia: titoli, chiuse di elenco, formule in evidenza e figure aggiungono righe intere così il testo scorre di righe complete, mentre `gridLines: 'off'` disattiva queste leve negli standard che vietano righe vuote. Un paragrafo cinese o giapponese si allunga di una riga solo quando gli spazi tra caratteri restano entro `maxTracking` (senza tracking sulle lettere): siccome cedere un carattere distribuisce un intero em sugli spazi della riga — ben oltre lo 0,01 em predefinito — la leva dei paragrafi allargati trova di rado spazio su una griglia rigida. Il riquadro di chiusura e le immagini con zona sicura lavorano invece fuori dalla griglia per definizione e funzionano come sempre.
 
-L’ultima colonna di una pagina viene bilanciata solo quando la pagina prosegue naturalmente nella successiva: la pagina di chiusura di un capitolo può legittimamente finire corta. Una pagina del genere, e una fascia di chiusura livellata da `trailing`, mantiene anche le teste di colonna allineate: non si aggiunge alcuna riga sotto una figura o una tabella in testa a una delle sue colonne (la leva dopo gli elementi flottanti), e un titolo o un riquadro che apre una colonna sotto una figura del genere resta in testa, qualunque sia il valore di `stretchAfterFloats`. Lo stesso vale per il titolo composto subito sotto un’apertura `span: 'page'`, nella colonna dell’apertura. Così una colonna non comincia mai più in basso di quella accanto solo per allineare i piedi.
+L’ultima colonna di una pagina viene bilanciata soltanto quando la pagina prosegue naturalmente nella successiva: è giusto che la pagina finale di un capitolo chiuda corta. Su queste pagine di chiusura, e nelle fasce livellate da `trailing`, anche le teste di colonna restano allineate: nessuna riga viene aggiunta sotto una figura o tabella in testa a una colonna (`stretchAfterFloats` tace), e qualsiasi titolo o riquadro subito sotto un flottante di testa — o sotto un’apertura `span: 'page'` nella colonna dell’apertura — resta ancorato in alto. Nessuna colonna abbassa mai la propria testa soltanto per pareggiare i piedi.
 
-Queste impostazioni stanno in `headings.balancing`.
+Tutte queste opzioni si trovano in `headings.balancing`.
 
 <table>
   <thead>
@@ -208,138 +209,138 @@ Queste impostazioni stanno in `headings.balancing`.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Attiva il bilanciamento del fondo delle colonne. Disattivato per impostazione predefinita nel testo verticale (<code>layout.writingMode: 'vertical-rl'</code>) e su una griglia dei caratteri (<code>cjk.grid.enabled</code>, da postext 1.25); <code>true</code> lo attiva anche lì.</td>
+      <td>Attiva il bilanciamento al piede delle colonne. Spento per impostazione predefinita nel testo verticale (<code>layout.writingMode: 'vertical-rl'</code>) e su una griglia dei caratteri (<code>cjk.grid.enabled</code>, da postext 1.25); imposta <code>true</code> per attivarlo anche lì.</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Numero massimo di righe extra della griglia che si possono aggiungere sopra un singolo titolo.</td>
+      <td>Numero massimo di righe extra della griglia aggiungibili sopra un singolo titolo.</td>
     </tr>
     <tr>
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Righe della griglia che un titolo può prendere prima che si provino le leve successive: le fini degli elenchi, le formule e i riquadri, le figure e i paragrafi allargati. Un titolo ottiene le righe ulteriori, fino a <code>maxLinesPerHeading</code>, solo quando quelle non hanno più nulla da dare, così una pagina con un solo titolo non apre quattro righe sopra di esso mentre i suoi paragrafi potrebbero allungarsi di una riga. Un valore pari o superiore a <code>maxLinesPerHeading</code> dà prima ai titoli tutte le loro righe, come fino a postext 1.27; <code>0</code> prova le altre leve prima che qualsiasi riga vada sopra un titolo. Da postext 1.28; i documenti salvati in precedenza mantengono il vecchio ordine (<code>pinLegacyLooseOrder</code>).</td>
+      <td>Numero massimo di righe della griglia che un titolo può prendere prima di provare le leve successive (chiuse di elenco, formule, riquadri, figure e paragrafi allargati). Ulteriori righe — fino a <code>maxLinesPerHeading</code> — vengono aggiunte solo quando le altre leve non hanno più margine, evitando che un titolo isolato apra un vuoto di quattro righe quando un paragrafo può allungarsi dolcemente di una riga. Un valore pari o superiore a <code>maxLinesPerHeading</code> ripristina la priorità di postext 1.27 (tutte le righe ai titoli per primi); <code>0</code> prova le altre leve prima di aggiungere spazio sopra i titoli. Da postext 1.28; i documenti salvati in precedenza conservano il vecchio ordine (<code>pinLegacyLooseOrder</code>).</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permette righe extra della griglia dove finisce un elenco, quando i titoli non riescono ad assorbire l’intero vuoto.</td>
+      <td>Consente di aggiungere righe extra della griglia alla fine di un elenco quando i titoli non riescono ad assorbire l’intero disavanzo.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Numero massimo di righe extra della griglia dopo la fine di un singolo elenco.</td>
+      <td>Numero massimo di righe extra della griglia aggiunte dopo un singolo elenco.</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permette una riga extra della griglia sotto una formula in evidenza, e sotto un riquadro, nella colonna corta, dopo la leva della fine degli elenchi: il blocco che segue scende di una riga. Impostalo su <code>false</code> per lasciare lo spazio sotto formule e riquadri come lo stabiliscono i loro margini; il vuoto passa alle leve successive, e la colonna finisce corta se non lo chiudono. Da postext 1.28.</td>
+      <td>Consente una riga extra della griglia sotto una formula in evidenza o un riquadro in una colonna corta (provata dopo la leva di fine elenco), facendo scendere di una riga il blocco successivo. Imposta <code>false</code> per mantenere fissi i margini inferiori di formule e riquadri: il vuoto residuo passa alle leve successive oppure la colonna resta corta. Da postext 1.28.</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permette righe extra della griglia sotto una figura o una tabella in testa alla colonna corta (un elemento flottante in alto), dopo la leva della fine degli elenchi, così il testo sotto di essa scende invece di lasciare corta la colonna. Mai in una pagina che non prosegue (la pagina di chiusura di un capitolo) né in una fascia di chiusura livellata da <code>trailing</code>: lì le teste di colonna restano allineate e l’ultima colonna può finire una riga più corta. Il primo blocco sotto la figura può essere il resto di un paragrafo cominciato nella pagina precedente: scende comunque, della riga che le regole di interruzione hanno lasciato libera al piede della colonna (una riga che la regola delle vedove ha tenuto vuota, o uno spazio tra paragrafi dopo il quale non c’era posto per il testo). Impostalo su <code>false</code> per tenere il testo subito sotto la figura. Sotto un elemento flottante su più colonne le colonne si spostano insieme o per niente, vedi <code>stretchAfterWideFloats</code>.</td>
+      <td>Consente righe extra della griglia sotto una figura o tabella in testa a una colonna corta (provata dopo la leva di fine elenco), abbassando il testo sottostante anziché lasciare la colonna corta. Disattivata sulle pagine che non proseguono (chiusura di capitolo) e nelle fasce finali livellate da <code>trailing</code>, affinché le teste restino allineate anche se l’ultima colonna finisce una riga più corta. Agisce anche quando il primo blocco sotto il flottante prosegue un paragrafo dalla pagina precedente, abbassandolo della riga lasciata libera al piede (ad esempio per protezione dalle vedove o spazio tra paragrafi). Imposta <code>false</code> per tenere il testo aderente sotto i flottanti di testa. Per flottanti su più colonne, vedi <code>stretchAfterWideFloats</code>.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Numero massimo di righe extra della griglia sotto un singolo elemento flottante in alto.</td>
+      <td>Numero massimo di righe extra della griglia sotto un singolo elemento flottante in testa alla colonna.</td>
     </tr>
     <tr>
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>Sotto una figura o una tabella che si estende su due o più colonne di testo. Con <code>'flush'</code> una colonna scende sotto di essa solo quando ogni colonna di testo sotto l’elemento flottante prende le stesse righe, così le loro teste restano allineate, o quando le righe fanno finire quella colonna a filo; una riga che abbasserebbe la testa di una colonna lasciandola comunque corta non viene aggiunta, e il vuoto passa ai paragrafi allargati. <code>'always'</code> allunga una colonna del genere come sotto qualsiasi elemento flottante, come fino a postext 1.27. Qualsiasi altro valore si legge come <code>'flush'</code>. Da postext 1.28; i documenti salvati in precedenza mantengono <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
+      <td>Regola la spaziatura sotto una figura o tabella che attraversa due o più colonne di testo. Con <code>'flush'</code> una colonna scende solo quando tutte le colonne sotto il flottante prendono le stesse righe (mantenendo le teste allineate) oppure quando quello spostamento porta la colonna esattamente a filo al piede; una riga che abbasserebbe la testa lasciando comunque la colonna corta viene saltata a favore dei paragrafi allargati. <code>'always'</code> tratta ogni colonna indipendentemente come sotto un flottante singolo, come fino a postext 1.27. Qualsiasi altro valore ripiega su <code>'flush'</code>. Da postext 1.28; i documenti salvati in precedenza conservano <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ultima risorsa: divide di nuovo i paragrafi di una colonna corta in modo più lasco (una riga in più ciascuno), entro <code>bodyText.maxWordSpacing</code>.</td>
+      <td>Ultima risorsa: ricompone i paragrafi di una colonna corta con una riga in più ciascuno, restando entro <code>bodyText.maxWordSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Quanti paragrafi di una colonna corta possono allungarsi di una riga, a partire dal più lungo.</td>
+      <td>Numero massimo di paragrafi in una colonna corta che possono allungarsi di una riga, a partire dal più lungo.</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando la sola spaziatura tra le parole non basta a guadagnare la riga, un paragrafo allargato può prendere anche il tracking (spaziatura tra lettere) positivo più piccolo che ci riesce.</td>
+      <td>Quando la sola spaziatura tra le parole non basta a guadagnare una riga, consente a un paragrafo allargato di applicare il minimo tracking positivo (spaziatura tra lettere) necessario.</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Limite superiore di quel tracking, in millesimi di em per carattere (10 = 0,01 em).</td>
+      <td>Limite superiore di quel tracking positivo, in millesimi di em per carattere (10 = 0,01 em).</td>
     </tr>
     <tr>
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Riempie con i propri paragrafi una colonna che le regole su vedove e orfane hanno lasciato corta di una riga: anche i paragrafi a bandiera possono allungarsi di una riga, uno giustificato non spazia nessuna riga più di <code>bodyText.maxWordSpacing</code> né più della propria riga più larga, e se nessuno guadagna la riga, uno viene composto con una riga in meno perché l’interruzione successiva la riprenda. Si mantiene solo se le pagine finiscono con meno colonne corte.</td>
+      <td>Tenta di chiudere con i propri paragrafi una colonna lasciata corta di una sola riga dalle regole su vedove e orfane: anche i paragrafi a bandiera possono allungarsi di una riga, quelli giustificati non superano mai <code>bodyText.maxWordSpacing</code> né la propria riga già più lasca, e se nessun paragrafo può allungarsi uno viene ricomposto con una riga in meno affinché il cambio successivo colmi il vuoto. Viene mantenuto solo se riduce il numero complessivo di colonne corte nelle pagine.</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Recupera lo spazio fuori griglia di un elenco in una colonna la cui ultima voce è a una frazione di riga dal contenere una riga in più: prima il margine superiore, poi, in parti uguali, lo spazio tra le voci, solo quanto serve alla riga e quando le regole di orfane e vedove conservano quella riga. Non agisce con note a piè di pagina citate nelle righe della voce, in una colonna con testo che scorre attorno, né sopra un elenco che si apre sulla griglia (<code>snapTopToGrid</code>). Disattivato per impostazione predefinita, perché i documenti già impaginati mantengano le loro pagine.</td>
+      <td>Recupera lo spazio verticale fuori griglia di un elenco quando l’ultima voce nella colonna manca per una frazione di riga a contenere una riga in più. Riduce prima il margine superiore dell’elenco, poi in parti uguali lo spazio tra le voci dello stretto necessario, purché le regole su orfane e vedove conservino quella riga. Non interviene se la voce richiama note a piè di pagina, in colonne con testo attorno a un flottante o su elenchi agganciati in testa alla griglia (<code>snapTopToGrid</code>). Spento per impostazione predefinita per non alterare l’impaginazione dei documenti esistenti.</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Livella la fascia di chiusura di un capitolo e del documento: quando il flusso finisce prima che la pagina sia piena (a un’apertura di capitolo, a un <code>:::part</code>, a un riquadro <code>placement: 'fixed'</code> che chiude il capitolo o alla fine del documento) con le colonne disuguali, queste vengono tagliate alla stessa altezza (un limite di fascia di <code>ceil(Σ used / N / grid)</code> righe, risolto dopo che le leve sopra hanno sistemato le pagine precedenti), così una bibliografia breve finisce alla stessa altezza in ogni colonna invece di riempire la prima colonna e lasciare l’ultima mezza vuota. Il taglio rispetta le stesse regole di una fascia non tagliata: quando un blocco che non può dividersi sul taglio (la coda di un paragrafo che i minimi di orfane e vedove tengono intera, un riquadro da tenere unito) lo supererebbe (e perderebbe le ultime righe, dato che i renderer ritagliano una colonna al suo riquadro) o un titolo chiuderebbe una colonna mentre il suo testo apre la successiva (con <code>headings.keepWithNext</code>, il valore predefinito), il taglio viene spostato una riga più in basso, fino a tre volte, dopodiché si rinuncia al taglio. Un blocco che non può cominciare nelle righe che il taglio lascia sotto una figura in testa a una colonna (lì un paragrafo ha bisogno del suo minimo di orfane) passa invece alla colonna successiva della fascia, come farebbe da una colonna non tagliata, e la figura resta da sola nella sua colonna. Le colonne i cui piedi differiscono di una riga della griglia o meno restano come sono: una fascia di chiusura la cui ultima colonna finisce una riga più corta è la conclusione abituale, e tagliarla sposterebbe solo una riga. Il taglio va alla fascia in cui è stato misurato, e lo stesso vale per il taglio che un riquadro a tutta larghezza chiede a metà pagina: fino a postext 1.4, quando il primo testo della pagina di chiusura era stato prima proposto a una fascia senza spazio per esso (una pagina occupata per intero da un elemento flottante, la fascia sottile che un riquadro a tutta larghezza lascia al piede della pagina precedente), il taglio veniva speso su quella fascia e la pagina di chiusura teneva tutte le righe nella prima colonna. Le colonne di larghezze diverse (un’impaginazione a colonna e mezza con testo in entrambe) vengono tagliate per area, con l’altezza di ogni colonna pesata sulla sua larghezza, dato che una riga della colonna stretta contiene meno testo. Attivo solo quando <code>enabled</code> è true.</td>
+      <td>Livella la fascia di chiusura di un capitolo o del documento. Quando il testo termina prima che la pagina sia piena — davanti a un’apertura di capitolo, a un <code>:::part</code>, a un riquadro <code>placement: 'fixed'</code> di chiusura o alla fine del libro — le colonne disuguali vengono tagliate alla stessa altezza con un tetto di <code>ceil(Σ used / N / grid)</code> righe (calcolato dopo l’assestamento delle pagine precedenti), così una bibliografia breve chiude ordinatamente su tutte le colonne anziché riempire la prima e lasciare quasi vuota l’ultima. Il taglio rispetta le normali regole di interruzione: se un blocco indivisibile (la coda di un paragrafo protetta da orfane/vedove o un riquadro da tenere unito) supererebbe il limite venendo troncato, o se un titolo resterebbe isolato al piede con <code>headings.keepWithNext</code> attivo, il taglio scende di una riga fino a tre volte prima di rinunciare. Un blocco che non può iniziare nello spazio rimasto sotto un flottante in testa (ad esempio per il minimo di orfane) passa alla colonna successiva lasciando il flottante da solo. Le colonne i cui piedi differiscono di al più una riga della griglia restano intatte. Il taglio si applica rigorosamente alla fascia in cui è stato misurato (come quello a metà pagina prima dei riquadri a tutta larghezza): fino a postext 1.4, se il primo testo finale veniva offerto a una fascia priva di spazio (una pagina piena di flottanti o un sottile residuo sotto un riquadro <code>span: 'page'</code>), il taglio si bruciava lì e la pagina finale finiva tutta nella prima colonna. Nelle impaginazioni asimmetriche (<code>oneAndHalf</code> con testo in entrambe le colonne) il taglio bilancia per area, pesando l’altezza di ogni colonna sulla sua larghezza. Attivo solo quando <code>enabled</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td>L’unità del taglio livellato usato da <code>trailing</code> (e del taglio usato da <code>beforeSpan</code> dietro un riquadro che passa alla pagina successiva). <code>'lines'</code>: una fascia il cui testo è composto con un’interlinea propria (un indice analitico, una bibliografia, un contenitore in corpo minore) viene tagliata, e ritentata, per righe intere di quell’interlinea: l’altezza condivisa dalla maggior parte delle righe della fascia, titoli e riquadri esclusi. Le sue colonne finiscono allora entro una riga l’una dall’altra, come accade in una fascia di testo corrente. Una fascia di testo corrente, e una che mescola due interlinee in parti uguali, viene tagliata sulla griglia della linea di base come prima. Così anche una fascia le cui righe hanno la stessa altezza e distano tra loro una frazione di riga (voci bibliografiche con uno spazio tra una voce e l’altra, gruppi di un indice su un margine impostato a mano): quattro righe su cinque di ogni colonna devono distare tra loro un numero intero di righe. <code>'grid'</code>: ogni taglio è un numero intero di righe della griglia della linea di base, come fino a postext 1.27, quando un taglio sulla griglia lasciava entrare una riga in più in una colonna di una fascia fuori griglia e un taglio fallito veniva abbassato di più di una delle sue righe (colonne distanti fino a tre righe). Qualsiasi altro valore si legge come <code>'lines'</code>. Da postext 1.28; i documenti salvati in precedenza mantengono <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
+      <td>Unità di passo per i tagli livellati di <code>trailing</code> (e per quelli di <code>beforeSpan</code> sopra un riquadro a tutta larghezza spostato alla pagina successiva). Con <code>'lines'</code>, una fascia composta con una propria interlinea — come un indice analitico, una bibliografia o un contenitore in corpo minore — viene tagliata e ritentata per righe intere di quell’interlinea (l’altezza prevalente nella fascia, esclusi titoli e riquadri), facendo chiudere le colonne entro una riga l’una dall’altra. Le fasce di testo corrente e quelle che mescolano in pari misura due interlinee continuano a tagliare sulla griglia della linea di base, così come le fasce con righe uniformi ma spaziature non intere (voci bibliografiche con respiro extra o gruppi d’indice distanziati a mano): almeno quattro righe su cinque per colonna devono cadere a intervalli interi di riga. Con <code>'grid'</code> ogni taglio cade su righe intere della griglia della linea di base, come fino a postext 1.27 (dove le fasce fuori griglia potevano restare sfalsate fino a tre righe). Qualsiasi altro valore ripiega su <code>'lines'</code>. Da postext 1.28; i documenti salvati in precedenza conservano <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Livella la fascia che un blocco a tutta larghezza lascia dietro di sé: quando un riquadro <code>span: 'page'</code> non entra sotto le colonne correnti nemmeno dopo un taglio livellato, e deve passare alla pagina successiva o dividersi (<code>calloutStyles[].keepTogether: false</code>), le colonne che interrompe vengono tagliate alla stessa altezza (lo stesso limite finale che riceve una fascia di chiusura) invece di lasciare che la prima riempia la pagina e l’ultima finisca corta. La pagina viene lasciata come interruzione esplicita, così le leve sopra non riallungano la sua ultima colonna fino al fondo della pagina; il riquadro, o la parte che ne entra, si colloca poi sotto le colonne livellate. Attivo solo quando <code>enabled</code> è true.</td>
+      <td>Livella le colonne direttamente sopra un blocco a tutta larghezza spostato. Quando un riquadro <code>span: 'page'</code> non entra sotto le colonne correnti — neppure dopo un taglio livellato — e deve passare alla pagina successiva o dividersi (<code>calloutStyles[].keepTogether: false</code>), le colonne interrotte ricevono lo stesso taglio livellato di una fascia di chiusura anziché riempire la prima colonna e lasciare corta l’ultima. La pagina termina con un’interruzione esplicita affinché le leve precedenti non riallunghino l’ultima colonna fino al piede; il riquadro (o la sua prima porzione) si colloca poi sotto le colonne livellate. Attivo solo quando <code>enabled</code> è <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>In quale momento un riquadro che chiude una colonna corta prende lo spazio sotto il suo piede (leva 1, registrata come <code>trailingCallout</code>). <code>'first'</code>: prima di ogni altra leva, come fino a postext 1.4; il riquadro prende l’intero vuoto, anche di diverse righe, e i titoli sopra di esso non ne ricevono. <code>'last'</code>: dopo le leve dei titoli, delle fini degli elenchi, delle formule in evidenza e degli elementi flottanti, che prendono prima le righe intere; il riquadro scende con il testo sopra di esso e poi prende solo ciò che hanno lasciato, di solito una frazione di riga, così il suo piede raggiunge comunque l’ultima posizione della griglia e resta vicino al testo che commenta. <code>'off'</code>: mai; il riquadro mantiene lo spazio sotto il suo piede, anche se le altre leve possono comunque spostarlo in basso di righe intere quando aggiungono spazio sopra di esso, e la frazione di riga lasciata sotto rimane. In una pagina di chiusura, dove il riquadro è l’unica leva che allinea il suo piede con la colonna accanto, <code>'off'</code> lo lascia dove lo ha messo il flusso. Qualsiasi altro valore si legge come <code>'first'</code>. Un riquadro che chiude l’unica colonna di testo della sua fascia (una pagina a una colonna che finisce prima, con il blocco successivo che apre la pagina seguente) non viene mai spostato: non c’è alcuna colonna accanto con cui allinearsi (da postext 1.19).</td>
+      <td>Stabilisce quando un riquadro al piede di una colonna corta assorbe lo spazio sotto di sé (leva 1, registrata come <code>trailingCallout</code>). <code>'first'</code> agisce prima di tutte le altre leve (come fino a postext 1.4): il riquadro assorbe l’intero vuoto, anche di più righe, lasciando fermi i titoli sopra. <code>'last'</code> lascia che titoli, chiuse di elenco, formule e flottanti prendano prima le righe intere: il riquadro scende insieme al testo sovrastante e chiude solo lo scarto residuo (di solito una frazione di riga), restando a filo della griglia ma vicino al testo che commenta. <code>'off'</code> non sposta mai il riquadro di propria iniziativa, sebbene lo spazio aggiunto sopra dalle altre leve possa comunque farlo scendere di righe intere; in una pagina di chiusura, dove nessun’altra leva lo allinea alla colonna vicina, resta dove lo ha collocato il flusso. Qualsiasi altro valore ripiega su <code>'first'</code>. Un riquadro che chiude l’unica colonna di una pagina a colonna singola non viene mai spostato, perché non c’è alcuna colonna accanto con cui allinearsi (da postext 1.19).</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>Su una griglia dei caratteri: se possono agire le leve che aggiungono righe intere della griglia (sopra un titolo, dove finisce un elenco, sotto una formula in evidenza o un riquadro, sotto una figura in testa alla colonna). Mantengono ogni carattere nella sua cella; <code>'off'</code> è adatto a uno standard che conta le righe di una pagina, e lascia invece corta la colonna. Nessun effetto fuori dalla griglia. Qualsiasi altro valore si legge come <code>'allow'</code>. Da postext 1.25.</td>
+      <td>Su una griglia dei caratteri, stabilisce se possono intervenire le leve a righe intere (sopra i titoli, dopo gli elenchi, sotto formule o riquadri, sotto i flottanti di testa). Queste leve mantengono ogni carattere nella propria casella; imposta <code>'off'</code> per gli standard che fissano un numero rigido di righe per pagina, lasciando corte le colonne corte. Non ha effetto fuori dalla griglia. Qualsiasi altro valore ripiega su <code>'allow'</code>. Da postext 1.25.</td>
     </tr>
   </tbody>
 </table>
 
 ### Quale leva è intervenuta
 
-L’impaginazione registra ogni leva che ha applicato, sul blocco a cui l’ha applicata: `block.balancing` nel VDT che restituisce `buildDocument`. Un foglio di prova, un test o un rapporto possono così spiegare perché una colonna finisce a filo, e quali colonne nessuna leva è riuscita a chiudere. I blocchi che il bilanciamento non ha toccato non hanno alcun `balancing`, e un documento costruito con `enabled: false` non ne ha.
+Postext registra ogni aggiustamento direttamente sul blocco interessato dentro il VDT restituito da `buildDocument`, nella proprietà `block.balancing`. Bozzoni, test automatici e rapporti di controllo possono così mostrare perché una colonna è arrivata a filo o quali colonne nessuna leva è riuscita a chiudere. I blocchi non toccati omettono `balancing`, e nei documenti costruiti con `enabled: false` il campo non compare mai.
 
-Su una griglia dei caratteri il documento indica perché una colonna può finire corta: `doc.gridBalancing` è `{ off: true }` quando il bilanciamento è disattivato perché la pagina è su una griglia e la configurazione non lo attiva, e `{ gridLines: 'off' }` quando agisce senza le leve a righe intere; una colonna ancora corta ha `column.gridRefused`, le leve che la griglia le ha negato (`'looseParagraph'` quando un paragrafo poteva guadagnare la sua riga solo spostando i caratteri fuori dalle loro celle, le leve a righe intere con `gridLines: 'off'`). Entrambi sono assenti fuori dalla griglia.
+Su una griglia dei caratteri, il documento spiega inoltre perché una colonna sia rimasta corta: `doc.gridBalancing` vale `{ off: true }` quando il bilanciamento è spento di serie sulla griglia, oppure `{ gridLines: 'off' }` quando sono disattivate le leve a righe intere. Ogni colonna ancora corta riporta in `column.gridRefused` le leve rifiutate dalla griglia (`'looseParagraph'` se guadagnare una riga avrebbe spostato i caratteri fuori dalle celle, oppure le leve a righe intere con `gridLines: 'off'`). Entrambi i campi sono assenti fuori dalla griglia.
 
 ```ts
 interface VDTBalancing {
-  levers: BalanceLever[]; // usually one: a paragraph after a list can take the list-end line and run a line long too
-  spaceAbove: number;     // px the spacing levers added above the block (0 when only looseParagraph or flexFigure fired)
-  bodyGrowth?: number;    // flexFigure: px the picture grew, cropped within its safe area
-  extraLines?: number;    // looseParagraph: lines the paragraph gained
-  tracking?: number;      // looseParagraph: the tracking that gained them, in thousandths of an em (0 = word spacing alone)
+  levers: BalanceLever[]; // di solito una; un paragrafo dopo un elenco può ricevere sia listEnd sia looseParagraph
+  spaceAbove: number;     // px aggiunti sopra il blocco dalle leve di spaziatura (0 se hanno agito solo looseParagraph o flexFigure)
+  bodyGrowth?: number;    // flexFigure: px di crescita dell’immagine, ritagliata entro la sua zona sicura
+  extraLines?: number;    // looseParagraph: righe guadagnate ricomponendo il paragrafo
+  tracking?: number;      // looseParagraph: tracking applicato in millesimi di em (0 = sola spaziatura tra parole)
 }
 type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
 ```
@@ -355,43 +356,43 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
   <tbody>
     <tr>
       <td><code>trailingCallout</code></td>
-      <td>il blocco del bordo del riquadro</td>
-      <td>Un riquadro che chiude la colonna è sceso esattamente dello spazio sotto il suo piede (<code>spaceAbove</code>; una frazione di riga va bene).</td>
+      <td>il blocco cornice del riquadro</td>
+      <td>Ha spinto in basso un riquadro di chiusura colonna esattamente dello spazio residuo sottostante (<code>spaceAbove</code>; può essere una frazione di riga).</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
       <td>il blocco dell’immagine (in linea) o l’elemento flottante</td>
-      <td>Un’immagine con una zona sicura composta <code>bodyGrowth</code> px più alta, per righe intere della griglia, ritagliata entro la zona sicura. Il <code>bodySource</code> del blocco della risorsa è la parte mostrata e <code>bodyFlex.delta</code> la stessa crescita.</td>
+      <td>Ha esteso un’immagine dotata di zona sicura di <code>bodyGrowth</code> px (per righe intere della griglia), ritagliandola entro la zona sicura. <code>bodySource</code> sul blocco risorsa indica la porzione visibile e <code>bodyFlex.delta</code> registra la stessa crescita.</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
-      <td>il titolo</td>
-      <td>Righe intere della griglia sopra il titolo, fino a <code>maxLinesPerHeading</code>.</td>
+      <td>il blocco del titolo</td>
+      <td>Ha aggiunto righe intere della griglia sopra il titolo, fino a <code>maxLinesPerHeading</code>.</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
       <td>il primo blocco dopo l’elenco</td>
-      <td>Una riga della griglia dove finisce un elenco, fino a <code>maxLinesAfterList</code>.</td>
+      <td>Ha aggiunto una riga della griglia alla fine di un elenco, fino a <code>maxLinesAfterList</code>.</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
       <td>il blocco dopo la formula o il riquadro</td>
-      <td>Una riga della griglia sotto una formula in evidenza o un riquadro.</td>
+      <td>Ha aggiunto una riga della griglia sotto una formula in evidenza o un riquadro.</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
-      <td>il primo blocco della colonna</td>
-      <td>Una riga della griglia tra una fascia di elementi flottanti in testa alla colonna e il suo testo, fino a <code>maxLinesAfterFloat</code>.</td>
+      <td>il primo blocco di testo della colonna</td>
+      <td>Ha aggiunto una riga della griglia tra una figura o tabella in testa alla colonna e il testo sottostante, fino a <code>maxLinesAfterFloat</code>.</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
-      <td>il paragrafo</td>
-      <td>Il paragrafo ridiviso con <code>extraLines</code> righe in più, con il tracking più piccolo che ci è riuscito (<code>tracking</code>; <code>block.letterSpacing</code> è lo stesso valore in px).</td>
+      <td>il blocco del paragrafo</td>
+      <td>Ha ricomposto il paragrafo con <code>extraLines</code> righe in più applicando il minimo tracking necessario (<code>tracking</code>; <code>block.letterSpacing</code> contiene lo stesso valore in px).</td>
     </tr>
   </tbody>
 </table>
 
-I tagli livellati vengono registrati sulle colonne che tagliano: `column.bandCapped` è true su ogni colonna tagliata alla stessa altezza (la fascia che lascia un riquadro a tutta larghezza, una fascia di chiusura), e `column.trailingCap` segna inoltre la fascia di chiusura di un capitolo o del documento (`trailing`).
+I tagli livellati vengono annotati sulle colonne interessate: `column.bandCapped` è `true` su ogni colonna tagliata alla stessa altezza (sia sopra un riquadro a tutta larghezza sia in una fascia di chiusura), mentre `column.trailingCap` contraddistingue in modo specifico la fascia finale di un capitolo o del documento livellata da `trailing`.
 
 ```ts
 import { buildDocument } from 'postext';

@@ -3,49 +3,50 @@
 export const metadata = {
   title: 'Configuració: notes i referències',
   sidebarTitle: 'Notes i referències',
-  description: "Com es configuren les notes a peu de pàgina, la numeració de línies, les referències creuades i les cites, l'índex general i l'índex analític",
+  description: "Configura les notes a peu de pàgina, la numeració de línies, les referències creuades, les cites, els enllaços en paper, l'índex general i l'índex analític",
   lang: 'ca',
   lastUpdated: '2026-10-31',
   readingTime: '29 min',
   order: 12,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els paràmetres de les parts del llibre que remeten a un altre lloc. Les notes van a peu de pàgina i els números de línia van al marge. Les referències creuades remeten a una figura, una secció o una pàgina, i les cites indiquen les obres que esmentes. L'índex general enumera els capítols, i l'índex analític, al final, enumera termes amb les pàgines on apareixen. Cada secció explica l'aspecte d'aquests elements i com es numeren.",
+  plainSummary: "Aquesta pàgina reuneix totes les opcions de configuració per als elements del llibre que remeten a un altre punt de l'obra o a fonts externes. Hi trobaràs com definir les notes a peu de pàgina, la numeració de línies al marge, les referències creuades, les cites bibliogràfiques i els enllaços impresos. També detalla com donar forma a l'índex general que guia el lector pels capítols i a l'índex analític que recull termes i pàgines al final del volum. Cada apartat explica l'aspecte, la ubicació i la numeració d'aquests elements perquè s'adaptin a qualsevol tradició editorial.",
 };
 
 # Configuració: notes i referències
 
+<Illustration name="NotesReferencesMap" data='{"title":"Com connecta Postext notes al peu, notes al marge, referències i índexs","desc":"Les crides del text s’enllacen automàticament amb notes a peu de pàgina, glosses laterals, referències creuades i els números de pàgina de l’índex.","caption":"Totes les notes, crides i índexs es recalculen sols cada vegada que canvia una sola línia del llibre.","pageLabel":"Pàgina composta","bodyText":"Text principal amb crides","refCall":":ref{id=\"fig-1\"}","footnoteCall":"Nota al peu [^1]","marginNote":"Nota al marge","footnoteBox":"1. Nota situada al peu de la seva columna","tocIndex":"Índexs i cites"}' />
 
 ## Notes a peu de pàgina
 
-La propietat `footnotes` fixa on van les notes citades amb `[^id]`, com es numeren i quin aspecte tenen. El marcatge es descriu a [Format del document](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina).
+Cada tradició editorial tracta les notes d'una manera diferent: a peu de columna en assaigs i edicions crítiques, al final del capítol en volums verticals japonesos o agrupades a la doble pàgina. La propietat `footnotes` defineix on es col·loquen les notes escrites amb `[^id]`, com es numeren i quina tipografia segueixen. Si vols repassar la sintaxi d'escriptura, consulta [Format del document](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina).
 
 ```ts
 interface FootnotesConfig {
-  placement?: 'column' | 'chapterEnd' | 'spread'; // Peu de la columna que cita, després del capítol, o al costat del text d'un plec.
-  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // Reiniciar a cada capítol, continuar, o reiniciar a cada pàgina / columna / plec.
+  placement?: 'column' | 'chapterEnd' | 'spread'; // Peu de la columna que cita, final del capítol o doble pàgina vertical.
+  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // Reinici a cada capítol, numeració contínua, o reinici per pàgina / columna / doble pàgina.
   numberFormat?: string;      // decimal, lower-roman, circled-decimal (①)…
-  symbols?: string[];         // Els símbols de crida de numberFormat: 'symbols'.
-  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // Volada, sobre la línia de base, al costat de la paraula, o a la dreta d'una línia vertical.
-  markerSize?: Dimension;     // Mida de la crida en línia, lateral o a la dreta; em és el text que l'envolta.
-  markerTemplate?: string;    // Com s'escriu el número: '({n})' dona «(١)».
-  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // El número de la nota mateixa, volat o sobre la línia.
-  numberGap?: 'en' | 'em';    // Espai després del número de la nota mateixa.
-  chapterEndAlign?: 'foot' | 'text';   // chapterEnd: notes al peu de la columna, o sota el text.
-  fontSize?: Dimension;       // Cos de la nota; em és el cos del text.
-  lineHeight?: Dimension;     // Interlineat de la nota; em és el cos de la nota.
-  color?: ColorValue;         // Color de la nota; sense valor, el del cos.
-  textAlign?: TextAlign;      // Sense valor, l'alineació del cos.
-  wordBreak?: 'normal' | 'keep-all'; // Sense valor, el cjk.wordBreak del document.
-  hangingIndent?: Dimension;  // Sagnat de les línies següents d'una nota.
+  symbols?: string[];         // Seqüència de símbols de crida per a numberFormat: 'symbols'.
+  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // Volada, sobre la línia de base, al costat del mot o a la dreta d'una línia vertical.
+  markerSize?: Dimension;     // Cos de la crida en línia, lateral o a la dreta; em pren com a base el text adjacent.
+  markerTemplate?: string;    // Plantilla del número: '({n})' genera «(١)».
+  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // Posició del número que encapçala la nota: volat o sobre la línia de base.
+  numberGap?: 'en' | 'em';    // Espai entre el número de la nota i el seu text.
+  chapterEndAlign?: 'foot' | 'text';   // Amb chapterEnd: al peu de la columna o just sota el text.
+  fontSize?: Dimension;       // Cos de la nota; em pren com a base el cos del text principal.
+  lineHeight?: Dimension;     // Interlineat de la nota; em pren com a base el cos de la nota.
+  color?: ColorValue;         // Color de la nota; per defecte, el del text principal.
+  textAlign?: TextAlign;      // Alineació; per defecte, la del text principal.
+  wordBreak?: 'normal' | 'keep-all'; // Per defecte, hereta cjk.wordBreak del document.
+  hangingIndent?: Dimension;  // Sagnat de la segona línia i següents d'una nota.
   firstLineIndent?: Dimension; // Sagnat de la primera línia d'una nota, número inclòs.
-  spaceBetween?: Dimension;   // Espai entre dues notes.
-  spaceAbove?: Dimension;     // Espai entre el text i el filet; em és el cos del text.
+  spaceBetween?: Dimension;   // Separació vertical entre dues notes consecutives.
+  spaceAbove?: Dimension;     // Espai entre l'última línia de text i el filet; em és el cos del text principal.
   spaceBelowRule?: Dimension; // Espai entre el filet i la primera nota.
   separator?: {
-    enabled?: boolean;        // Dibuixar el filet.
-    width?: number;           // Longitud del filet, fracció de l'amplada de columna.
+    enabled?: boolean;        // Mostra o amaga el filet separador.
+    width?: number;           // Longitud del filet com a fracció de l'amplada de columna.
     lineWidth?: Dimension;    // Gruix del filet.
-    color?: ColorValue;       // Sense valor, el color de les notes.
+    color?: ColorValue;       // Per defecte, el color de les notes.
   };
 }
 ```
@@ -64,145 +65,145 @@ interface FootnotesConfig {
       <td><code>placement</code></td>
       <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
       <td><code>'column'</code> (llibres japonesos verticals: <code>'chapterEnd'</code>)</td>
-      <td><code>'column'</code> compon cada nota al peu de la columna que conté la línia que la cita, sota un filet curt; en una maquetació d'una columna, és el peu de la pàgina. <code>'chapterEnd'</code> compon totes les notes d'un capítol després de l'últim bloc, en l'ordre en què es citen. <code>'spread'</code> (傍注, només en text vertical) compon les notes citades a les dues pàgines d'una doble pàgina al final de la pàgina senar (l'esquerra en un llibre enquadernat per la dreta), sota el filet: les notes citades a la pàgina parella s'hi esperen; una nota que deixaria a la pàgina senar menys d'una línia de text es queda al peu de la pàgina parella amb les que la segueixen, i un capítol que acaba en una pàgina parella hi conserva les notes pendents. En text horitzontal torna a <code>'column'</code> amb un avís <code>unknownConfigValue</code>. Des de postext 1.16.</td>
+      <td><code>'column'</code> situa cada nota al peu de la columna on apareix la crida, sota un filet curt (en una maquetació d'una sola columna, equival al peu de pàgina). <code>'chapterEnd'</code> aplega totes les notes del capítol darrere l'últim bloc, en l'ordre en què se citen. <code>'spread'</code> (傍注, exclusiu del text vertical) reuneix les notes de les dues pàgines d'una doble pàgina al final de la pàgina senar —la de l'esquerra en un llibre enquadernat per la dreta—, sota el filet: les notes citades a la pàgina parella s'hi esperen; si una nota deixés menys d'una línia de text a la pàgina senar, es queda al peu de la parella amb les que la segueixen, i un capítol que tanca en pàgina parella hi reté les notes pendents. En text horitzontal reverteix a <code>'column'</code> amb l'avís <code>unknownConfigValue</code>. Disponible des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (llibres japonesos horitzontals, i notes al peu de la columna en rus i en les llengües que en comparteixen els costums: <code>'page'</code>; amb <code>placement: 'spread'</code>: <code>'spread'</code>; amb <code>numberFormat: 'symbols'</code> al peu de la columna: <code>'page'</code>)</td>
-      <td><code>'chapter'</code> torna a començar per 1 sota cada títol de nivell 1 i al principi de cada document. <code>'document'</code> continua per tot el document i, en un llibre maquetat capítol a capítol, d'un capítol al següent (<code>continuationAfter</code> porta l'últim número a <code>continuation.footnoteNumber</code>). <code>'page'</code> torna a començar per 1 a cada pàgina, i <code>'column'</code>, a cada columna, comptant les notes allà on les col·loca la maquetació (les columnes d'una pàgina en ordre de lectura): el 页下注 habitual d'un llibre xinès. El document es maqueta, es numera segons on han caigut les notes i es torna a maquetar fins que els números ja no canvien (com a màxim tres vegades més). Tots dos valors s'apliquen a les notes al peu de la columna: amb <code>placement: 'chapterEnd'</code>, les notes es numeren per capítol. <code>'spread'</code> torna a començar a cada doble pàgina (pàgines 2–3, 4–5…), en l'ordre de cita, per a <code>placement: 'spread'</code>.</td>
+      <td><code>'chapter'</code> (llibres japonesos horitzontals, i notes al peu de columna en rus i tradicions afins: <code>'page'</code>; amb <code>placement: 'spread'</code>: <code>'spread'</code>; amb <code>numberFormat: 'symbols'</code> al peu de columna: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> reinicia la numeració a 1 sota cada encapçalament de nivell 1 i a l'inici de cada document. <code>'document'</code> manté una numeració contínua al llarg de tot el document i, en llibres compostos capítol a capítol, l'arrossega al capítol següent (<code>continuationAfter</code> desa l'últim valor a <code>continuation.footnoteNumber</code>). <code>'page'</code> reinicia a 1 a cada pàgina i <code>'column'</code> ho fa a cada columna, comptant les notes allà on les situa la composició en ordre de lectura: el 页下注 habitual dels llibres xinesos. Per aconseguir-ho, el motor compon el document, numera segons la posició resultant i recompon fins que els números s'estabilitzen (com a màxim tres passades addicionals). Tots dos valors només apliquen a notes a peu de columna: amb <code>placement: 'chapterEnd'</code>, es numeren per capítol. <code>'spread'</code> reinicia a cada doble pàgina (pàgines 2–3, 4–5…), en ordre de cita, pensat per a <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>string</code></td>
       <td><code>'decimal'</code></td>
-      <td>Com s'escriuen els números, amb qualsevol dels formats que accepta la configuració de numeració: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (o <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>… El fan servir tant la crida com el número que obre la nota. <code>circled-decimal</code> escriu en decimal els números més grans de 50. Un nom desconegut numera en decimal, amb un avís <code>unknownNumberFormat</code>. <code>'symbols'</code> (o <code>'&#42;'</code>) marca les notes amb símbols de crida, els de <code>symbols</code> per ordre: &#42; † ‡ § ‖ ¶, després dobles (&#42;&#42; †† ‡‡…) i triples; en aquest cas, les notes es tornen a comptar a cada pàgina tret que es fixi <code>numbering</code>. Des de postext 1.19.</td>
+      <td>Defineix la grafia dels números amb qualsevol dels formats admesos per la configuració de numeració: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (o <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>… S'aplica tant a la crida del text com al número que encapçala la nota. <code>circled-decimal</code> passa a xifres decimals a partir del 51. Un format desconegut recorre al decimal amb l'avís <code>unknownNumberFormat</code>. Amb <code>'symbols'</code> (o <code>'&#42;'</code>) les notes es marquen seguint la seqüència de <code>symbols</code> (&#42; † ‡ § ‖ ¶), doblada quan s'esgota (&#42;&#42; †† ‡‡…) i després triplicada; en aquest mode, el compte es reinicia a cada pàgina tret que indiquis un altre valor a <code>numbering</code>. Disponible des de postext 1.19.</td>
     </tr>
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (rus i les llengües que en comparteixen els costums: <code>['&#42;']</code>)</td>
-      <td>La seqüència que escriu <code>numberFormat: 'symbols'</code>, doblada i després triplicada quan s'esgota. Els fitxers llatins de Google Fonts i Fontsource tenen &#42; † § ¶ (la creu, a <code>latin-ext</code>), però no ‡ ni ‖, que llavors el PDF dibuixa amb el glif <code>.notdef</code> de la font i un avís <code>missingGlyph</code>: amb una font així, treu-los (<code>['&#42;', '†', '§', '¶']</code>) o compon les notes amb una font que els tingui. Les cadenes buides es descarten i una llista buida conserva la seqüència per defecte. Des de postext 1.19.</td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (rus i tradicions afins: <code>['&#42;']</code>)</td>
+      <td>Seqüència de símbols emprada amb <code>numberFormat: 'symbols'</code>, que es dobla i es triplica quan s'acaba. Tingues present que els fitxers llatins de Google Fonts i Fontsource inclouen &#42; † § ¶ (la creu dins de <code>latin-ext</code>), però sovint no tenen ‡ ni ‖; si falten, el PDF dibuixa el glif <code>.notdef</code> de la font i emet l'avís <code>missingGlyph</code>. En aquests casos, retira'ls de la llista (<code>['&#42;', '†', '§', '¶']</code>) o tria una família tipogràfica que els contingui. Les cadenes buides s'ignoren i una llista buida manté la seqüència per defecte. Disponible des de postext 1.19.</td>
     </tr>
     <tr>
       <td><code>markerPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'superscript'</code> posa volats, a mida reduïda, la crida del text i el número que obre la nota. <code>'inline'</code> els compon sobre la línia de base: la crida, a la mida de <code>markerSize</code>, i el número de la nota, a la mida de la nota; en text vertical, una crida en cercle en línia va dreta en una casella pròpia. <code>'right'</code> compon una crida reduïda arran del costat dret d'una línia vertical, com els （1） dels llibres verticals japonesos; en text horitzontal, és volada. <code>'side'</code> (合印) compon una crida petita al costat de la paraula marcada, al costat del ruby, que acaba on acaba l'últim caràcter de la paraula; no ocupa lloc a la línia, que es talla i es justifica com si no hi fos, i si l'espai entre línies és massa estret per a la crida, se'n dona un avís <code>rubyExceedsLeading</code>. <code>'auto'</code> és en línia amb <code>circled-decimal</code>, <code>'right'</code> en un llibre japonès vertical i volada en els altres casos. En tots els casos, la crida va amb el caràcter que la precedeix i no obre mai una línia.</td>
+      <td><code>'superscript'</code> compon en superíndex (volats i a cos reduït) tant la crida del text com el número que obre la nota. <code>'inline'</code> els alinea sobre la línia de base: la crida al cos de <code>markerSize</code> i el número al cos de la nota (en text vertical, una crida encerclada en línia es manté dreta dins la seva pròpia casella). <code>'right'</code> situa una crida reduïda arran del costat dret d'una línia vertical, com els （1） dels llibres verticals japonesos; en text horitzontal passa a superíndex. <code>'side'</code> (合印) posa una crida petita al costat del mot anotat —al costat del ruby—, alineada amb l'últim caràcter del mot; no ocupa espai dins la línia, que es talla i es justifica com si no existís, i si l'interlineat és massa estret per allotjar-la s'emet l'avís <code>rubyExceedsLeading</code>. <code>'auto'</code> tria <code>'inline'</code> per a <code>circled-decimal</code>, <code>'right'</code> en llibres verticals japonesos i <code>'superscript'</code> a la resta. Sigui quina sigui l'opció, la crida queda lligada al caràcter precedent i no encapçala mai una línia.</td>
     </tr>
     <tr>
       <td><code>markerSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code>; <code>0.6em</code> amb <code>'side'</code>, <code>0.7em</code> amb <code>'right'</code></td>
-      <td>Mida d'una crida en línia, lateral o a la dreta; <code>em</code> és la mida del text que l'envolta (<code>0.75em</code> és una reducció habitual). No afecta una crida volada.</td>
+      <td>Cos d'una crida en línia, lateral o a la dreta; <code>em</code> pren com a referència el text que l'envolta (<code>0.75em</code> és una reducció habitual). No afecta les crides en superíndex.</td>
     </tr>
     <tr>
       <td><code>numberGap</code></td>
       <td><code>'en' | 'em'</code></td>
-      <td><code>'en'</code> (notes japoneses després del capítol: <code>'em'</code>)</td>
-      <td>L'espai després del número que obre una nota: un espai de mig quadratí o un quadratí sencer de la nota (un espai ideogràfic quan el número o la nota contenen text CJK), que no s'estira ni es talla mai. Des de postext 1.16.</td>
+      <td><code>'en'</code> (notes japoneses al final del capítol: <code>'em'</code>)</td>
+      <td>Espai fix que separa el número de la nota del seu text: mig quadratí (<code>en</code>) o un quadratí sencer (<code>em</code>) del cos de la nota —o un espai ideogràfic quan el número o la nota contenen text CJK—. Aquest espai no s'estira amb la justificació ni admet tall de línia. Disponible des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>markerTemplate</code></td>
       <td><code>string</code></td>
       <td><code>'&#123;n&#125;'</code> (llibres japonesos verticals: <code>'（&#123;n&#125;）'</code>)</td>
-      <td>Com s'escriu el número d'una nota; <code>&#123;n&#125;</code> el representa amb el format de numeració i les xifres del document: <code>'(&#123;n&#125;)'</code> dona les crides entre parèntesis dels llibres àrabs, «(١)». S'aplica tant a la crida del text com al número que obre la nota. Una plantilla sense <code>&#123;n&#125;</code> es llegeix com el valor per defecte.</td>
+      <td>Plantilla per donar forma al número de nota; el marcador <code>&#123;n&#125;</code> se substitueix pel número segons el format i les xifres del document. Per exemple, <code>'(&#123;n&#125;)'</code> genera les crides entre parèntesis pròpies de l'edició àrab, «(١)». S'aplica tant a la crida del text com al número de la nota. Si la plantilla no inclou <code>&#123;n&#125;</code>, s'aplica el valor per defecte.</td>
     </tr>
     <tr>
       <td><code>noteNumberPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline'</code></td>
       <td><code>'auto'</code></td>
-      <td>On va el número que obre la nota: volat, o sobre la línia de base a la mida de la nota. <code>'auto'</code> segueix <code>markerPosition</code>. Els llibres àrabs posen volada la crida del text i sobre la línia de base el número de la nota.</td>
+      <td>Defineix la posició del número que obre la nota: volat en superíndex o alineat sobre la línia de base al cos de la nota. <code>'auto'</code> segueix <code>markerPosition</code>. En la tradició àrab, per exemple, és habitual posar la crida del text volada i el número de la nota sobre la línia de base.</td>
     </tr>
     <tr>
       <td><code>chapterEndAlign</code></td>
       <td><code>'foot' | 'text'</code></td>
       <td><code>'foot'</code></td>
-      <td>Amb <code>placement: 'chapterEnd'</code>: <code>'foot'</code> compon les notes que tanquen una columna al peu de la columna, amb les línies sobrants entre el text i les notes, igual que les notes al peu de columna. <code>'text'</code> les compon just sota el text.</td>
+      <td>Només amb <code>placement: 'chapterEnd'</code>: <code>'foot'</code> empeny les notes que tanquen una columna fins al peu, deixant l'espai blanc sobrant entre el text i el bloc de notes (igual que les notes a peu de columna); <code>'text'</code> les situa immediatament sota l'última línia de text.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Cos del text de les notes. <code>em</code> i <code>rem</code> són el cos del text. Les notes fan servir la família i els pesos del text de cos.</td>
+      <td>Cos tipogràfic de les notes, amb <code>em</code> i <code>rem</code> referits al cos del text principal. Les notes hereten la família i els pesos del text principal.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.25em</code></td>
-      <td>Interlineat de les notes; <code>em</code> és el cos de la nota. Les notes queden fora de la retícula de base: s'apilen des del peu de la columna, i el text de sobre continua sobre la retícula.</td>
+      <td>Interlineat de les notes; <code>em</code> pren com a base el cos de la nota. Les notes queden fora de la retícula de base: s'apilen des del peu de la columna cap amunt mentre el text superior continua ancorat a la retícula.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>color del text de cos</td>
+      <td>color del text principal</td>
       <td>Color del text de les notes.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>TextAlign</code></td>
-      <td>alineació del text de cos</td>
-      <td>Alineació del text de les notes.</td>
+      <td>alineació del text principal</td>
+      <td>Alineació dels paràgrafs de les notes.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>On es tallen les línies de les notes entre caràcters xinesos, japonesos i coreans, amb independència del text de cos (vegeu <a href="/ca/docs/configuration-east-asian#tipografia-de-làsia-oriental"><code>cjk.wordBreak</code></a>). <code>'keep-all'</code> manté sencera una sèrie d'aquests caràcters: les variants que cita una nota en anglès (<code>看月光</code>) ja no necessiten un unidor de paraules entre cada dos caràcters, mentre que els poemes de la pàgina es continuen tallant entre dos caràcters qualssevol. <code>'normal'</code> fa el contrari en un document que fixa <code>'keep-all'</code>. S'aplica a les notes al peu de la columna, a les del final del capítol i a les que van al costat del text d'una doble pàgina. Des de postext 1.28.</td>
+      <td>Controla on es poden partir les línies de les notes entre caràcters xinesos, japonesos i coreans, de manera independent del text principal (vegeu <a href="/ca/docs/configuration-east-asian#tipografia-de-làsia-oriental"><code>cjk.wordBreak</code></a>). Amb <code>'keep-all'</code> qualsevol seqüència d'aquests caràcters es manté unida: així, les variants citades dins d'una nota en anglès (<code>看月光</code>) no necessiten cap unidor de mots entre caràcters, mentre els poemes del text principal continuen podent partir-se entre dos caràcters qualssevol. <code>'normal'</code> fa l'efecte invers en un document que tingui <code>'keep-all'</code>. S'aplica a les notes a peu de columna, al final de capítol i a les de doble pàgina. Disponible des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat de la segona línia i de les següents d'una nota, per alinear-les després del número.</td>
+      <td>Sagnat de la segona línia i les següents d'una nota, ideal per alinear tot el text just darrere el número.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td><code>0</code> (rus i les llengües que en comparteixen els costums: <code>1.5em</code>)</td>
-      <td>Sagnat de la primera línia d'una nota, número inclòs. Amb <code>hangingIndent</code>, la nota es compon amb sagnat francès. Des de postext 1.100; vegeu <a href="/ca/docs/cyrillic-layout#notes-numerades-per-pàgina">Notes numerades per pàgina</a>.</td>
+      <td><code>0</code> (rus i tradicions afins: <code>1.5em</code>)</td>
+      <td>Sagnat de la primera línia de cada nota, número inclòs. Si es combina amb <code>hangingIndent</code>, la nota es compon amb sagnat francès. Disponible des de postext 1.100; vegeu <a href="/ca/docs/cyrillic-layout#notes-numerades-per-pàgina">Notes numerades per pàgina</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espai entre dues notes.</td>
+      <td>Separació vertical entre una nota i la següent.</td>
     </tr>
     <tr>
       <td><code>spaceAbove</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Espai entre l'última línia de text i el filet; <code>em</code> és el cos del text. Amb <code>'chapterEnd'</code> i <code>chapterEndAlign: 'text'</code>, <code>spaceAbove</code> + <code>spaceBelowRule</code> és l'espai entre el text i la primera nota.</td>
+      <td>Espai entre l'última línia del text principal i el filet; <code>em</code> es mesura sobre el cos del text principal. Amb <code>'chapterEnd'</code> i <code>chapterEndAlign: 'text'</code>, la suma <code>spaceAbove</code> + <code>spaceBelowRule</code> marca la separació entre el text i la primera nota.</td>
     </tr>
     <tr>
       <td><code>spaceBelowRule</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.4em</code></td>
-      <td>Espai entre el filet i la primera nota.</td>
+      <td>Espai entre el filet separador i la primera nota.</td>
     </tr>
     <tr>
       <td><code>separator.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Dibuixa el filet sobre les notes de cada columna. Amb <code>false</code>, els espais de sobre es mantenen.</td>
+      <td>Dibuixa el filet sobre les notes de cada columna. Si és <code>false</code>, el filet desapareix però els espais verticals superiors es conserven.</td>
     </tr>
     <tr>
       <td><code>separator.width</code></td>
       <td><code>number</code></td>
       <td><code>0.3</code></td>
-      <td>Longitud del filet com a fracció de l'amplada de la columna (0–1), a partir de la vora esquerra.</td>
+      <td>Longitud del filet com a fracció de l'amplada de la columna (de 0 a 1), mesurada des de la vora esquerra.</td>
     </tr>
     <tr>
       <td><code>separator.lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Gruix del filet.</td>
+      <td>Gruix del filet separador.</td>
     </tr>
     <tr>
       <td><code>separator.color</code></td>
       <td><code>ColorValue</code></td>
       <td>color de les notes</td>
-      <td>Color del filet.</td>
+      <td>Color del filet separador.</td>
     </tr>
   </tbody>
 </table>
@@ -216,48 +217,52 @@ footnotes: {
 }
 ```
 
-**Llibres japonesos.** Un document japonès (`locale: 'ja'`, des de postext 1.16) dona als camps que no fixa els valors de JLReq §4.2. Un llibre vertical compon les notes després del capítol (`placement: 'chapterEnd'`, 後注), numerades per capítol, amb crides `（{n}）` a la dreta de la línia (`markerPosition: 'right'`, amb les xifres dretes segons `cjk.uprightDigits`); un llibre horitzontal les compon al peu de la pàgina, numerades a cada pàgina, amb crides volades. Tots dos tracen el filet amb un terç de l'amplada de línia (`separator.width: 1/3`), i les notes després del capítol porten `numberGap: 'em'` i un sagnat francès de dos quadratins. Un valor explícit té prioritat i es conserva en desar (`stripFootnotesDefaults` compara amb els valors per defecte del mateix document); els documents xinesos, àrabs i llatins es resolen com abans. `footnoteDocumentDefaults(locale, writingMode, placement?)` retorna aquests valors. La crida s'escriu davant d'un 。 que tanca la frase (`先生[^1]。`): es queda amb el caràcter anterior, i 。 no obre mai una línia. Vegeu [Composició japonesa › Notes](/ca/docs/japanese-layout#notes).
+**Llibres japonesos.** En un document japonès (`locale: 'ja'`, des de postext 1.16), qualsevol camp sense especificar pren automàticament les convencions de JLReq §4.2. En composició vertical, les notes se situen al final del capítol (`placement: 'chapterEnd'`, 後注), numerades per capítol i amb crides `（{n}）` arran del costat dret de la línia (`markerPosition: 'right'`, amb les xifres dretes segons `cjk.uprightDigits`); en composició horitzontal, van a peu de pàgina, numerades pàgina a pàgina i amb crides en superíndex. En tots dos casos el filet ocupa un terç de l'amplada de línia (`separator.width: 1/3`), i les notes de final de capítol afegeixen `numberGap: 'em'` i un sagnat francès de dos quadratins.
 
-Com es componen les notes al peu de columna:
+Qualsevol valor que defineixis explícitament passa per davant i es manté en desar (`stripFootnotesDefaults` compara contra els valors per defecte propis del document), mentre que els documents xinesos, àrabs i llatins conserven el comportament habitual. Pots consultar aquests valors resolts amb `footnoteDocumentDefaults(locale, writingMode, placement?)`. Recorda escriure la crida abans del punt final 。 (`先生[^1]。`): així queda lligada al caràcter anterior i el signe 。 no obre mai una línia. Vegeu [Composició japonesa › Notes](/ca/docs/japanese-layout#notes).
 
-- **La nota i la crida comparteixen columna.** Abans de col·locar una línia, la maquetació suma l'alçada de les notes que aquella línia cita per primera vegada (i la del filet, si és la primera nota de la columna). Si les notes d'una línia no hi caben a sota, la línia passa a la columna següent amb la resta del paràgraf, segons les regles de vídues i òrfenes. L'àrea de text de la columna s'escurça tant com l'alçada de les notes, de manera que l'equilibratge de columnes i la banda de tancament d'un capítol només compten el text.
-- **Diverses notes** en una columna s'apilen en l'ordre de cita sota un únic filet. Una nota que es torna a citar més endavant conserva el número i no es torna a compondre.
-- **Flotants al peu.** Una figura que ocupa el peu d'una columna després que s'hagin compost les notes queda per sobre de les notes; les notes compostes després de la figura queden per sobre de la figura. A la pàgina que tanca un capítol, on les figures a tota l'amplada pugen fins a quedar sota l'últim text (`layout.hugClosingFloats`), les notes al peu d'una columna pugen amb la figura i continuen per sobre d'ella.
-- **Requadres.** Una nota citada dins d'un requadre (en línia, flotant o fix) va al peu de la columna on hi ha la línia que la cita, si hi cap sota el que conté aquella columna; el text que segueix el requadre sol continuar en aquella columna, per sobre de la nota. Si a la columna ja no hi queda espai, la nota va al peu de la columna on continua el text. Un requadre que tanca un capítol deixa les notes a la seva pròpia pàgina.
-- **Límits.** Una nota no es parteix mai: si és més alta que la columna, la desborda. Les crides en peus de figura, cel·les de taula i títols no s'interpreten (s'imprimeixen tal com estan).
-- **Sortida.** El canvas, l'HTML i el PDF pinten les notes, les crides (un número volat) i el filet. Al PDF, cada crida enllaça amb la nota corresponent, i un PDF etiquetat marca cada nota com a element `Note` amb un `/ID` únic llistat a l'`/IDTree` de l'arbre d'estructura (PDF/UA-1). Les notes són `VDTBlock` amb `footnoteNote`, a `page.floats`; els filets són a `page.footnoteAreas`.
-- **Avisos.** `undefinedFootnote` (una crida sense definició: el número s'imprimeix sobre una nota buida) i `unusedFootnote` (una definició que cap crida no cita: no es compon).
+Com gestiona el motor les notes a peu de columna:
 
-El resolutor i el depurador segueixen el patró de les altres seccions:
+- **Crida i nota a la mateixa columna.** Abans de col·locar una línia, el motor calcula l'alçada de les notes que s'hi citen per primera vegada —i la del filet, si és la primera nota de la columna—. Si no hi caben a sota, la línia salta a la columna següent amb la resta del paràgraf, respectant les regles de vídues i òrfenes. L'espai útil de la columna s'escurça exactament l'alçada de les notes, de manera que l'equilibratge de columnes i la banda de tancament d'un capítol només tenen en compte el text.
+- **Diverses notes a la mateixa columna.** S'apilen en ordre de cita sota un sol filet. Si una mateixa nota es torna a citar més endavant, conserva el seu número original i no es compon dues vegades.
+- **Interacció amb flotants al peu.** Una figura situada al peu d'una columna després d'haver-hi compost notes queda per sobre de les notes; a l'inrevés, les notes compostes després d'una figura queden per sobre de la figura. A la pàgina final d'un capítol, quan les figures d'amplada completa pugen fins a quedar arran de l'últim paràgraf (`layout.hugClosingFloats`), les notes al peu de columna pugen juntes i es mantenen per sobre de la figura.
+- **Notes dins de requadres.** Una nota citada dins d'un requadre (en línia, flotant o fix) va al peu de la columna on apareix la crida sempre que hi càpiga; el text posterior al requadre sol continuar en aquella mateixa columna, per sobre de la nota. Si no hi resta espai, la nota passa al peu de la columna on reprèn el text. Un requadre que tanca un capítol conserva les seves notes a la mateixa pàgina.
+- **Límits.** Una nota no es divideix mai entre columnes: si supera l'alçada disponible, la desborda. Les crides escrites dins de peus de figura, cel·les de taula o títols no s'interpreten i s'imprimeixen literalment.
+- **Sortida i accessibilitat.** El canvas, l'HTML i el PDF renderitzen les notes, les crides i el filet. Al PDF, cada crida enllaça amb la seva nota i, en un PDF etiquetat, cada nota rep l'etiqueta `Note` amb un `/ID` únic registrat a l'`/IDTree` de l'arbre d'estructura (PDF/UA-1). Al model intern, les notes són `VDTBlock` amb `footnoteNote` dins de `page.floats`, i els filets figuren a `page.footnoteAreas`.
+- **Avisos.** El motor emet `undefinedFootnote` quan una crida no té definició (imprimeix el número sobre una nota buida) i `unusedFootnote` quan una definició no se cita enlloc (i no la compon).
+
+Les funcions de resolució i neteja de valors per defecte segueixen el mateix patró que a la resta de seccions:
 
 ```ts
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
 
-resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // els camps sense fixar prenen els valors japonesos verticals
+resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // els camps sense definir prenen els valors japonesos verticals
 ```
 
 
 ## Numeració de línies
 
-La propietat `lineNumbers` imprimeix al marge, al costat de la línia, el número de cada cinquena línia (o de cada enèsima), com fan les edicions crítiques, les antologies de poesia, els textos legals i les edicions escolars. Compta els versos dels poemes `:::verse`, o bé totes les línies del text. Està desactivada per defecte. Cada número es pinta sobre la línia de base de la línia corresponent, amb un cos propi, i no mou mai cap línia: la pàgina es compon exactament igual que sense números. Des de postext 1.23.
+Les edicions crítiques, les antologies de poesia, els textos legals i les edicions escolars solen numerar els versos o les línies al marge perquè el lector i el comentari s'hi puguin remetre amb precisió. La propietat `lineNumbers` activa aquesta numeració —desactivada per defecte— cada cinc línies (o a l'interval que triïs), tant si vols comptar només els versos dels blocs `:::verse` com totes les línies del text.
+
+Cada número s'alinea amb la línia de base de la seva línia en un cos propi i no altera mai els salts de línia: la caixa de text es compon exactament igual que sense números. Disponible des de postext 1.23.
 
 ```ts
 interface LineNumbersConfig {
   enabled?: boolean;        // Desactivada per defecte.
-  count?: 'verse' | 'all';  // Els versos dels poemes, o totes les línies del text.
-  interval?: number;        // Imprimir els múltiples de N.
-  numberFirst?: boolean;    // Imprimir també la primera línia després de cada reinici.
-  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // On torna a començar el compte.
-  startAt?: number;         // El número de la primera línia després d'un reinici.
+  count?: 'verse' | 'all';  // Compta només els versos o totes les línies del text.
+  interval?: number;        // Imprimeix els múltiples de N.
+  numberFirst?: boolean;    // Imprimeix també la primera línia després de cada reinici.
+  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // On es reinicia la numeració.
+  startAt?: number;         // Número assignat a la primera línia després d'un reinici.
   position?: 'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side';
-  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Pàgines de dues columnes o més.
-  gap?: Dimension;          // Del text al número; em és el cos del número.
+  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Disposició en pàgines de dues o més columnes.
+  gap?: Dimension;          // Separació entre el text i el número; em és el cos del número.
   align?: 'auto' | 'left' | 'right';
-  fontFamily?: string;      // La família del cos si no es fixa.
-  fontSize?: Dimension;     // em és el cos del text.
-  fontWeight?: number;      // El pes del cos si no es fixa.
+  fontFamily?: string;      // Per defecte, la família del text principal.
+  fontSize?: Dimension;     // em pren com a base el cos del text principal.
+  fontWeight?: number;      // Per defecte, el pes del text principal.
   italic?: boolean;
-  color?: ColorValue;       // El color del cos si no es fixa.
+  color?: ColorValue;       // Per defecte, el color del text principal.
   format?: string;          // decimal, lower-roman, arabic-indic, 一…
 }
 ```
@@ -276,79 +281,79 @@ interface LineNumbersConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Imprimeix els números de línia. Un document vertical (<code>layout.writingMode: 'vertical-rl'</code>) no en porta cap, i un <code>true</code> en un document d'aquest tipus genera l'avís <code>lineNumbersUnsupported</code>.</td>
+      <td>Activa la impressió dels números de línia. En composició vertical (<code>layout.writingMode: 'vertical-rl'</code>) no s'admeten, i posar-ho a <code>true</code> genera l'avís <code>lineNumbersUnsupported</code>.</td>
     </tr>
     <tr>
       <td><code>count</code></td>
       <td><code>'verse' | 'all'</code></td>
       <td><code>'verse'</code></td>
-      <td><code>'verse'</code> compta els versos dels poemes <code>:::verse</code>, cada vers una sola vegada: la part d'un vers massa llarg per a la caixa que passa a la línia següent no porta número, i l'espai entre estrofes no es compta. Un poema compost a la manera àrab clàssica compta una línia per bayt; la segona línia d'un bayt esglaonat no es compta. <code>'all'</code> compta totes les línies dels paràgrafs del text de cos, dels elements de llista, de les cites i dels versos, en ordre de lectura: pàgina per pàgina, columna per columna, de dalt a baix.</td>
+      <td><code>'verse'</code> compta cada vers dels poemes <code>:::verse</code> una sola vegada: si un vers excedeix l'amplada de la caixa i passa a la línia següent, la continuació no porta número, i els blancs entre estrofes no compten. En un poema compost a la manera àrab clàssica es compta una línia per bayt, i la segona línia d'un bayt esglaonat tampoc no suma. <code>'all'</code> compta totes les línies dels paràgrafs del text principal, dels elements de llista, de les cites i dels versos, en ordre de lectura: pàgina per pàgina, columna per columna i de dalt a baix.</td>
     </tr>
     <tr>
       <td><code>interval</code></td>
       <td><code>number</code></td>
       <td><code>5</code></td>
-      <td>Imprimeix el número de cada línia que és múltiple d'aquest valor (5, 10, 15…). Un poema que comença al vers 37 imprimeix 40, 45… La línia d'obertura d'un poema en pot fixar un de propi (<code>interval=N</code>).</td>
+      <td>Imprimeix el número a cada múltiple d'aquest valor (5, 10, 15…). Si un poema comença al vers 37, imprimeix 40, 45… També pots sobreescriure l'interval en un poema concret des de la seva línia d'obertura (<code>interval=N</code>).</td>
     </tr>
     <tr>
       <td><code>numberFirst</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Imprimeix també el número de la primera línia comptada després de cada reinici.</td>
+      <td>Mostra també el número de la primera línia comptada després de cada reinici.</td>
     </tr>
     <tr>
       <td><code>restart</code></td>
       <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
       <td><code>'poem'</code> amb <code>count: 'verse'</code>, <code>'page'</code> amb <code>count: 'all'</code></td>
-      <td>On torna a començar el compte: mai (<code>'document'</code>, que continua per tots els capítols d'un llibre), a cada encapçalament de nivell 1 (<code>'chapter'</code>), a cada encapçalament de nivell 1 o 2 (<code>'section'</code>), a cada pàgina (<code>'page'</code>) o a cada poema <code>:::verse</code> (<code>'poem'</code>). El <code>lineStart=N</code> d'un poema i el <code>lines=N</code> de la directiva <code>:::numbering</code> el reinicien en qualsevol punt, sigui quin sigui el mode.</td>
+      <td>Defineix on es reinicia la numeració: mai —continuant al llarg de tots els capítols del llibre— (<code>'document'</code>), a cada encapçalament de nivell 1 (<code>'chapter'</code>), a cada encapçalament de nivell 1 o 2 (<code>'section'</code>), a cada pàgina (<code>'page'</code>) o a cada poema <code>:::verse</code> (<code>'poem'</code>). L'atribut <code>lineStart=N</code> d'un poema i <code>lines=N</code> a la directiva <code>:::numbering</code> reinicien el compte en qualsevol punt, sigui quin sigui el mode.</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>El número de la primera línia després d'un reinici.</td>
+      <td>Número que rep la primera línia després de cada reinici.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
       <td><code>'outer'</code></td>
-      <td>El costat on van els números. <code>'outer'</code> és el costat oposat al llom: la dreta d'una pàgina senar i l'esquerra d'una pàgina parella, i al revés en un llibre enquadernat per la dreta. <code>'inner'</code> és el costat del llom. <code>'left'</code> i <code>'right'</code> són el mateix a totes les pàgines. <code>'start'</code> i <code>'end'</code> segueixen la direcció del document: <code>'start'</code> és la dreta en un llibre de dreta a esquerra. <code>'side'</code> els posa a la columna lateral d'una disposició <code>'oneAndHalf'</code> amb <code>layout.sideColumnRole: 'floats'</code>, arran de la vora de la columna lateral que dona al text (<code>gap</code> no s'hi aplica); en una pàgina sense columna lateral, torna a <code>'outer'</code>.</td>
+      <td>Marge on se situen els números. <code>'outer'</code> és el marge exterior, oposat al llom (dreta en pàgina senar i esquerra en pàgina parella, i a l'inrevés en llibres enquadernats per la dreta). <code>'inner'</code> és el marge del llom. <code>'left'</code> i <code>'right'</code> fixen sempre el mateix costat a totes les pàgines. <code>'start'</code> i <code>'end'</code> segueixen el sentit d'escriptura del document (<code>'start'</code> és la dreta en un llibre de dreta a esquerra). <code>'side'</code> col·loca els números a la columna lateral d'una maquetació <code>'oneAndHalf'</code> amb <code>layout.sideColumnRole: 'floats'</code>, arran de la vora interior que toca el text (aquí <code>gap</code> no s'aplica); en pàgines sense columna lateral, reverteix a <code>'outer'</code>.</td>
     </tr>
     <tr>
       <td><code>multiColumn</code></td>
       <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
       <td><code>'outer-edges'</code></td>
-      <td>Pàgines amb dues columnes de text o més, l'una al costat de l'altra. <code>'outer-edges'</code> posa els números de la primera columna a l'esquerra i els de l'última a la dreta; les columnes del mig segueixen <code>'each'</code>. <code>'gutter'</code> els posa als espais entre columnes: els de la primera columna, a la dreta, i els de les altres, a l'esquerra. <code>'each'</code> posa els de cada columna al costat que indica <code>position</code>.</td>
+      <td>Controla on van els números en pàgines de dues o més columnes. <code>'outer-edges'</code> situa els de la primera columna a l'esquerra i els de l'última a la dreta, mentre que les columnes centrals segueixen <code>'each'</code>. <code>'gutter'</code> els col·loca als carrers entre columnes (primera columna a la dreta i la resta a l'esquerra). <code>'each'</code> aplica el marge de <code>position</code> a cada columna.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>La distància de la vora de la columna al número; <code>em</code> és el cos del número mateix.</td>
+      <td>Distància entre la vora de la columna i el número; <code>em</code> pren com a base el cos del número.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> alinea cada número cap al text: a la dreta en un marge esquerre i a l'esquerra en un marge dret. <code>'left'</code> i <code>'right'</code> alineen els números dins de l'amplada del número més ample de la pàgina.</td>
+      <td><code>'auto'</code> alinea cada número cap a la caixa de text: a la dreta en un marge esquerre i a l'esquerra en un marge dret. <code>'left'</code> i <code>'right'</code> els alineen dins l'amplada ocupada pel número més ample de la pàgina.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
-      <td>família del text de cos</td>
-      <td>Tipus de lletra dels números. Es carrega i s'incrusta com qualsevol altra família.</td>
+      <td>família del text principal</td>
+      <td>Tipus de lletra dels números; es carrega i s'incrusta exactament com qualsevol altra família.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Cos dels números; <code>em</code> és el cos del text.</td>
+      <td>Cos dels números; <code>em</code> es mesura sobre el cos del text principal.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
-      <td>pes del text de cos</td>
-      <td>Pes dels números.</td>
+      <td>pes del text principal</td>
+      <td>Pes tipogràfic dels números.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
@@ -359,14 +364,14 @@ interface LineNumbersConfig {
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>color del text de cos</td>
-      <td>Color dels números. Un color vinculat a la paleta segueix les paletes de les parts i de les seccions.</td>
+      <td>color del text principal</td>
+      <td>Color dels números. Si el vincules a la paleta, s'adapta automàticament als canvis de paleta de parts i seccions.</td>
     </tr>
     <tr>
       <td><code>format</code></td>
       <td><code>string</code></td>
       <td>decimal</td>
-      <td>Com s'escriuen els números, amb qualsevol dels <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">formats de numeració</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). Els números decimals s'escriuen amb les xifres del document (<code>numerals</code>). Un nom desconegut numera en decimal, amb un avís <code>unknownNumberFormat</code>.</td>
+      <td>Grafia dels números, amb qualsevol dels <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">formats de numeració</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). Els decimals empren les xifres del document (<code>numerals</code>). Un nom desconegut recorre al decimal amb l'avís <code>unknownNumberFormat</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -376,47 +381,49 @@ lineNumbers: {
   enabled: true,
   count: 'verse',
   interval: 5,
-  restart: 'document',          // un sol compte per a tot el llibre
+  restart: 'document',          // numeració contínua per a tot el llibre
   position: 'outer',
   fontSize: { value: 0.75, unit: 'em' },
   italic: true,
 }
 ```
 
-Què es compta i què no:
+Què entra al recompte i què en queda fora:
 
-- **No es compten mai** els encapçalaments, els peus, les taules i les imatges, les fórmules en bloc, el text de disseny (obertures, capçaleres), les notes a peu de pàgina i les notes de final de capítol, l'índex general, les entrades de l'índex analític i de la bibliografia, ni les pàgines en blanc.
-- **Requadres i prosa.** El text d'un requadre no es compta, i amb `count: 'verse'` tampoc la prosa, llevat que l'estil de paràgraf amb què es compon indiqui `lineNumbers: true`; un estil amb `lineNumbers: false` no es compta mai (vegeu [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf)).
-- **Un poema.** La línia d'obertura d'un poema admet `numbered=false` (els versos no es compten), `lineStart=N` (el primer vers és l'N, i el compte torna a començar en aquest punt) i `interval=N`. `:::numbering{lines=N}` dona el número N a la línia comptada següent, sigui on sigui. Vegeu [Format del document › `:::verse`](/ca/docs/document-format-directives#verse) i [`:::numbering`](/ca/docs/document-format-directives#numbering).
+- **No es compten mai** els encapçalaments, els peus, les taules i les imatges, les fórmules en bloc, els textos de disseny (obertures i capçaleres), les notes a peu de pàgina i de final de capítol, l'índex general, les entrades de l'índex analític i de la bibliografia, ni les pàgines en blanc.
+- **Requadres i prosa.** El text dins d'un requadre queda fora del compte, i amb `count: 'verse'` també la prosa, tret que l'estil de paràgraf aplicat declari `lineNumbers: true`; recíprocament, un estil amb `lineNumbers: false` no es compta mai (vegeu [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf)).
+- **Control per poema o punt del text.** A la línia d'obertura d'un poema pots indicar `numbered=false` (exclou els versos del compte), `lineStart=N` (assigna el número N al primer vers i reinicia el compte) o `interval=N`. També pots usar `:::numbering{lines=N}` per fixar el número N a la pròxima línia comptada en qualsevol punt del document. Vegeu [Format del document › `:::verse`](/ca/docs/document-format-directives#verse) i [`:::numbering`](/ca/docs/document-format-directives#numbering).
 
-En un llibre compost capítol a capítol, `restart: 'document'` porta el compte d'un capítol al següent a `continuation.lineNumber`. `continuationAfter` compta els versos a partir del text; amb `count: 'all'` el compte depèn de la composició, així que l'aplicació passa el `lastLineNumber` del document del capítol anterior, com fa el Sandbox.
+En llibres compostos capítol a capítol, `restart: 'document'` passa el compte acumulat al capítol següent a través de `continuation.lineNumber`. Amb versos, `continuationAfter` calcula el total directament a partir del text; amb `count: 'all'`, com que el nombre de línies depèn de la composició final, l'aplicació amfitriona passa el `lastLineNumber` del capítol anterior (tal com fa el Sandbox).
 
-Amb `position: 'side'`, els números comparteixen la columna lateral amb els requadres, els peus i les figures laterals. Si un número se superposa a algun d'aquests elements, es pinta igualment, cap dels dos no es mou, i la composició dona un avís de contingut `lineNumberOverlap` que indica la línia numerada.
+Quan tries `position: 'side'`, els números comparteixen la columna lateral amb requadres, peus i figures laterals. Si un número arriba a encavalcar-se amb algun d'aquests elements, tots dos es pinten al seu lloc sense desplaçar-se i el motor emet l'avís de contingut `lineNumberOverlap` indicant la línia afectada.
 
-**Sortida.** El canvas, el PDF, el visor HTML i l'EPUB de maquetació fixa pinten els números. En un PDF etiquetat són artefactes de paginació i cadascun porta un `/ActualText` buit, de manera que el text copiat o extret passa d'una línia a l'altra sense els números. La sortida HTML els amaga a les tecnologies d'assistència (`aria-hidden`), a la selecció i al text copiat. A l'EPUB de maquetació fluida, on és el sistema de lectura qui compon les línies, només es conserven els números dels versos: un `span` `pt-line-number` (també `aria-hidden`) al marge inicial de l'estrofa, al costat de cada vers que porta número a la versió impresa. Al VDT, els números són una zona de disseny de cada pàgina (`page.lineNumbers`, amb els blocs de text marcats com a `artifact`) i una llista de marques (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); el document desa `lastLineNumber`.
+**Sortida i accessibilitat.** El canvas, el PDF, el visor HTML i l'EPUB de maquetació fixa renderitzen els números de línia. En un PDF etiquetat s'exporten com a artefactes de paginació amb `/ActualText` buit, de manera que copiar o extreure text no barreja els números del marge amb la prosa. A la sortida HTML queden ocults per als lectors de pantalla (`aria-hidden`), fora de la selecció i del text copiat. A l'EPUB de maquetació fluida —on el lector decideix els salts de línia— només es conserven els números de vers: un `span` `pt-line-number` (també `aria-hidden`) al marge inicial de l'estrofa, al costat de cada vers numerat a la versió impresa. Al VDT, cada pàgina els exposa com a zona de disseny (`page.lineNumbers`, amb blocs marcats com a `artifact`) i com a llista de marques (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`), mentre que el document desa `lastLineNumber`.
 
-**No s'admeten**: números de línia en text vertical, una referència creuada que imprimeixi el número d'una línia, notes enllaçades a números de línia, ni números per a les línies de cel·les de taula, peus o llistats de codi.
+**Limitacions.** Actualment no s'admeten números de línia en text vertical, referències creuades que remetin al número d'una línia, notes enllaçades a números de línia ni numeració per a cel·les de taula, peus de figura o blocs de codi.
 
-Al Sandbox, aquests paràmetres són a la secció **Numeració de línies** del tauler Disseny. El resolutor i el depurador segueixen el patró de les altres seccions; la font, el pes i el color surten del text de cos:
+Al Sandbox trobaràs tots aquests controls a la secció **Numeració de línies** del tauler Disseny. Les funcions de resolució i neteja de valors per defecte segueixen el patró habitual, heretant la família, el pes i el color del text principal:
 
 ```ts
 import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
 
-resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // font, pes i color sense fixar segueixen el cos
+resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // família, pes i color sense definir segueixen el text principal
 ```
 
 
 ## Referències creuades
 
-La propietat `crossRefs` fixa les paraules que una [referència creuada](/ca/docs/document-format-notes-references#referències-creuades-i-àncores) imprimeix al voltant d'un número o d'una pàgina, i l'estil que fa servir un `:ref` que no n'indica cap. Cada plantilla porta `{n}` allà on va el número; si una plantilla no el porta, el número s'hi afegeix després d'un espai de no separació (`"§"` imprimeix *§ 3.2*). Una plantilla sense definir segueix la llengua del document: *capítulo / sección / pág.* en castellà, *chapter / section / p.* en anglès, `第{n}章` / `第{n}节` / `第{n}页` en xinès, `第{n}章` / `{n}節` / `{n}ページ` en japonès, `الفصل {n}` / `القسم {n}` / `ص {n}` en àrab, i el mateix per al francès, l'alemany, l'italià, el portuguès, el català, el neerlandès, el grec i les llengües d'alfabet ciríl·lic (*глава / раздел / с.* en rus).
+Quan remets el lector a un altre capítol, a una secció o a una pàgina concreta, vols que el text soni natural en la llengua del llibre i s'actualitzi sol si canvia la numeració. La propietat `crossRefs` defineix les paraules que envolten cada número o pàgina en una [referència creuada](/ca/docs/document-format-notes-references#referències-creuades-i-àncores), així com l'estil per defecte dels `:ref` que no n'especifiquen cap.
+
+Cada plantilla fa servir `{n}` allà on ha d'anar el número; si l'omets, el número s'hi afegeix separat per un espai indivisible (`"§"` genera *§ 3.2*). Si no defineixes cap plantilla, Postext aplica automàticament les fórmules pròpies de la llengua del document: *capítol / secció / pàg.* en català, *capítulo / sección / pág.* en castellà, *chapter / section / p.* en anglès, `第{n}章` / `第{n}节` / `第{n}页` en xinès, `第{n}章` / `{n}節` / `{n}ページ` en japonès, `الفصل {n}` / `القسم {n}` / `ص {n}` en àrab, i les corresponents per al francès, l'alemany, l'italià, el portuguès, el neerlandès, el grec i les llengües d'alfabet ciríl·lic (*глава / раздел / с.* en rus).
 
 ```ts
 interface CrossRefsConfig {
-  chapter?: string;  // Words around a level-1 heading's number: "chapter {n}".
-  section?: string;  // Around any other heading's number: "section {n}".
-  page?: string;     // Around a page number: "p. {n}".
-  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // A :ref without style=.
-  breakLabels?: boolean; // A label of words breaks at its spaces.
+  chapter?: string;  // Paraules al voltant d'un títol de nivell 1: "capítol {n}".
+  section?: string;  // Al voltant de qualsevol altre nivell: "secció {n}".
+  page?: string;     // Al voltant d'un número de pàgina: "pàg. {n}".
+  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // Estil d'un :ref sense style=.
+  breakLabels?: boolean; // Permet partir una referència de paraules pels espais.
 }
 ```
 
@@ -434,56 +441,56 @@ interface CrossRefsConfig {
       <td><code>chapter</code></td>
       <td><code>string</code></td>
       <td>segons la llengua</td>
-      <td>Una referència a un títol de nivell 1: <code>"capítulo &#123;n&#125;"</code>. Un número amb una plantilla que ja inclou la paraula (<code>Capítulo &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>) s'imprimeix tal com és.</td>
+      <td>Plantilla per a referències a títols de nivell 1, per exemple <code>"capítol &#123;n&#125;"</code>. Si la plantilla de numeració del títol ja conté la paraula (<code>Capítol &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>), s'imprimeix tal qual sense duplicar-la.</td>
     </tr>
     <tr>
       <td><code>section</code></td>
       <td><code>string</code></td>
       <td>segons la llengua</td>
-      <td>Una referència a un títol de nivell 2 a 6: <code>"sección &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
+      <td>Plantilla per a referències a títols dels nivells 2 a 6: <code>"secció &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>page</code></td>
       <td><code>string</code></td>
       <td>segons la llengua</td>
-      <td>Una referència de pàgina (<code>style=page</code>): <code>"pág. &#123;n&#125;"</code>, <code>"página &#123;n&#125;"</code>.</td>
+      <td>Plantilla per a referències de pàgina (<code>style=page</code>): <code>"pàg. &#123;n&#125;"</code>, <code>"pàgina &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>defaultStyle</code></td>
       <td><code>'default' | 'number' | 'title' | 'page'</code></td>
       <td><code>'default'</code></td>
-      <td>El que imprimeix un <code>:ref</code> a un títol o a una àncora sense <code>style=</code>. <code>'default'</code>: per a un títol numerat, la paraula i el número; per a un títol sense número, el títol, i per a una àncora, el text de l'àncora. Una referència que indica <code>style</code> el conserva, i les referències a figures i taules no canvien.</td>
+      <td>Què imprimeix un <code>:ref</code> dirigit a un títol o a una àncora quan no indica <code>style=</code>. Amb <code>'default'</code>, un títol numerat mostra la paraula i el número; un títol sense número mostra el títol; i una àncora mostra el seu propi text. Les referències que expliciten <code>style</code> el mantenen, i les de figures i taules no canvien.</td>
     </tr>
     <tr>
       <td><code>breakLabels</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet tallar una línia pels espais d'una referència quan el text de la referència són paraules: el text d'una àncora <code>[paraules]{'{#id}'}</code>, el text d'un títol o el títol d'una caixa, o un <code>text="…"</code> propi (també en una referència a una figura o a una taula). Llavors els espais d'aquest text s'estiren i s'encongeixen amb la línia, i la referència continua sent un sol enllaç; les paraules no es parteixen amb guionet. Dins d'un text així, un número, un nombre romà o una lletra sola no se separen de la paraula anterior (<code>Fig. 1a</code>, <code>làmina IV</code>). Un text amb un número o una pàgina (<em>secció 3.2</em>, <em>pàg. 112</em>, <em>Fig. 1.7</em>, <em>Teorema 2</em>) no es talla mai, ni tan sols quan la plantilla porta un espai normal. <code>false</code> compon cada text de referència com una sola paraula, sense cap tall de línia a dins, com fins a postext 1.27. Una configuració desada abans de <code>configVersion</code> 12 amb alguna referència al text es llegeix amb <code>false</code>, així que les línies es queden on eren (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
+      <td>Permet tallar la línia pels espais quan la referència consta de paraules: el text d'una àncora <code>[paraules]{'{#id}'}</code>, el títol d'un encapçalament o d'un requadre, o un <code>text="…"</code> personalitzat (fins i tot en referències a figures o taules). Els espais s'ajusten amb la justificació de la línia i tota la referència es manté com un sol enllaç, sense partir paraules amb guionet. A més, un número, un nombre romà o una lletra sola mai no se separen del mot precedent (<code>Fig. 1a</code>, <code>làmina IV</code>). Les referències curtes de número o pàgina (<em>secció 3.2</em>, <em>pàg. 112</em>, <em>Fig. 1.7</em>, <em>Teorema 2</em>) no es parteixen mai, ni que la plantilla porti un espai normal. Amb <code>false</code>, tota la referència es compon com un bloc indivisible, tal com es feia fins a postext 1.27. Una configuració anterior a <code>configVersion</code> 12 que contingui referències es llegeix amb <code>false</code> perquè cap línia no es mogui (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
     </tr>
   </tbody>
 </table>
 
-Les referències creuades agafen el color, el pes i la inclinació comuns a totes les referències (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
+Les referències creuades adopten el color, el pes i la inclinació comuns a totes les referències (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
 
 ## Cites
 
-La propietat `citations` tria l'estil de cita i l'aspecte de les cites i de la bibliografia. El marcatge es descriu a [Cites i bibliografia](/ca/docs/document-format-notes-references#citacions-i-bibliografia); l'estil l'aplica el paquet `postext-citeproc`.
+Si publiques assaigs, manuals universitaris o articles científics, necessites que les cites al text i la bibliografia final segueixin estrictament una norma editorial (APA, IEEE, Chicago o el teu propi estil CSL). La propietat `citations` controla l'estil de citació, el format de les marques i la composició de la bibliografia; el marcatge al text s'explica a [Cites i bibliografia](/ca/docs/document-format-notes-references#citacions-i-bibliografia), i el processament corre a càrrec del paquet `postext-citeproc`.
 
 <YouTubeVideo film="citationStyles" />
 
 ```ts
 interface CitationsConfig {
-  style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… or 'custom'
-  customStyle?: string;    // a whole CSL style (.csl XML), used with style: 'custom'
-  locale?: string;         // CSL locale; the document language when unset
-  link?: boolean;          // citations link to their entries
+  style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… o 'custom'
+  customStyle?: string;    // Estil CSL complet (XML d'un fitxer .csl) per a style: 'custom'
+  locale?: string;         // Configuració regional CSL; per defecte, la llengua del document
+  link?: boolean;          // Enllaça cada cita amb la seva entrada a la bibliografia
   marker?: 'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner';
   collapseRanges?: boolean;
   notes?: 'footnote' | 'warichu';
   numbering?: 'book' | 'chapter';
-  hyphenateNames?: boolean; // false: the cited authors' names are never divided
+  hyphenateNames?: boolean; // false evita partir amb guionet els noms dels autors citats
   bibliography?: {
-    title?: string;        // unset: the document language's word; '' or ' ': none
+    title?: string;        // Sense definir: títol segons la llengua; '' o ' ': sense títol
     scope?: 'book' | 'chapter';
     auto?: boolean;
     fontSize?: Dimension;
@@ -513,150 +520,151 @@ interface CitationsConfig {
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td><code>'apa'</code></td>
-      <td>L'id d'un estil inclòs (vegeu <a href="/ca/docs/document-format-notes-references#estils">Estils</a>) o <code>'custom'</code>. L'estil decideix el que diuen les cites i les entrades: noms, dates, ordre, puntuació i si les cites són notes.</td>
+      <td>Identificador d'un estil integrat (vegeu <a href="/ca/docs/document-format-notes-references#estils">Estils</a>) o <code>'custom'</code>. L'estil determina el contingut i la forma de cites i entrades: noms, dates, ordre, puntuació i si les cites es componen com a notes.</td>
     </tr>
     <tr>
       <td><code>customStyle</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Un estil CSL complet, l'XML d'un fitxer <code>.csl</code>, que es fa servir quan <code>style</code> és <code>'custom'</code>. El Sandbox el carrega des d'un fitxer.</td>
+      <td>Codi XML complet d'un fitxer <code>.csl</code>, aplicat quan <code>style</code> val <code>'custom'</code>. Al Sandbox el pots carregar directament des d'un fitxer.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>llengua del document</td>
-      <td>La configuració regional CSL en què l'estil escriu les paraules (<code>es-ES</code>, <code>en-US</code>, <code>zh-CN</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Un document japonès es llegeix com a <code>ja-JP</code>: les cites narratives uneixen dos autors amb と i abreugen la resta amb ほか.</td>
+      <td>Configuració regional CSL amb què l'estil escriu conjuncions i abreviatures (<code>ca-ES</code>, <code>es-ES</code>, <code>en-US</code>, <code>zh-CN</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). En japonès (<code>ja-JP</code>), per exemple, les cites narratives enllacen dos autors amb と i abreugen la resta amb ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Una cita enllaça amb l'entrada corresponent de la bibliografia (enllaç al PDF, àncora a l'HTML, clic al Sandbox).</td>
+      <td>Enllaça cada cita amb la seva entrada corresponent a la bibliografia (enllaç intern al PDF, àncora a l'HTML i navegació amb clic al Sandbox).</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
       <td><code>'style'</code></td>
-      <td>Com marca la cita un estil numèric: com l'escriu l'estil, <code>[1]</code>, <code>(1)</code>, en superíndex o <code>〔1〕</code> (dret en text vertical). El localitzador va després del número.</td>
+      <td>Com presenta el número un estil numèric: segons el propi estil (<code>'style'</code>), entre claudàtors <code>[1]</code>, entre parèntesis <code>(1)</code>, en superíndex o entre claudàtors cantoners <code>〔1〕</code> (que es mantenen drets en text vertical). El localitzador sempre segueix el número.</td>
     </tr>
     <tr>
       <td><code>collapseRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Números seguits com a interval: <code>1–3</code> amb una marca pròpia, <code>[2]–[4]</code> amb la d'IEEE. <code>false</code> els deixa separats.</td>
+      <td>Condensa els números consecutius en un interval: <code>1–3</code> amb marca pròpia o <code>[2]–[4]</code> en estil IEEE. Amb <code>false</code>, els mostra tots separats.</td>
     </tr>
     <tr>
       <td><code>notes</code></td>
       <td><code>'footnote' | 'warichu'</code></td>
       <td><code>'footnote'</code></td>
-      <td>On posa les cites un estil de notes: notes a peu de pàgina (segons <code>footnotes</code>) o notes de dues línies dins de la línia (夹注).</td>
+      <td>On col·loca les cites un estil basat en notes: a peu de pàgina (seguint <code>footnotes</code>) o com a anotacions en dues línies dins la caixa (<em>warichu</em>, 夹注).</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Les cites es numeren al llarg de tot el llibre, o cada capítol per separat (cada document, i cada encapçalament de nivell 1 després d'una cita): un estil numèric numera cada capítol des d'1, i una obra citada en dos capítols rep el número de cadascun; un estil de notes escriu la referència completa de l'obra la primera vegada que se cita en cada capítol. Està pensat per a <code>bibliography.scope: 'chapter'</code>, amb llistes que llavors agafen els números del capítol.</td>
+      <td>Decideix si les cites es numeren al llarg de tot el llibre o de manera independent a cada capítol (cada fitxer i cada H1 que segueixi una cita). En un estil numèric, cada capítol arrenca per 1 i una obra citada en dos capítols rep el seu número a cadascun; en un estil de notes, la primera menció en cada capítol desplega la referència completa. Està pensat per combinar-se amb <code>bibliography.scope: 'chapter'</code>, on cada llista adopta els números del seu capítol.</td>
     </tr>
     <tr>
       <td><code>hyphenateNames</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet que el diccionari parteixi els noms dels autors citats. <code>false</code> deixa sencer el cognom de cada persona de les referències (autors, editors, traductors) i qualsevol nom donat com una sola cadena, allà on aparegui amb la majúscula: en una cita, en el text corregut i a la llista, de manera que cap línia no acaba en <code>(Lup-</code>. Un cognom doble es llegeix part per part, i un autor que es diu Baker no deixa sencera la paraula <code>baker</code>. Vegeu <a href="/ca/docs/configuration-language#mots-que-no-es-divideixen">Mots que no es divideixen</a>.</td>
+      <td>Permet que el diccionari de guionatge divideixi els noms dels autors citats. Amb <code>false</code>, el cognom de cada persona de les referències (autors, editors, traductors) i qualsevol nom expressat en una sola cadena es mantenen sencers sempre que apareguin amb majúscula inicial —a les cites, al text corregut i a la bibliografia—, evitant talls incòmodes com <code>(Lup-</code>. Els cognoms dobles s'analitzen part per part, i un autor anomenat Baker no impedeix guionar el substantiu comú <code>baker</code>. Vegeu <a href="/ca/docs/configuration-language#mots-que-no-es-divideixen">Mots que no es divideixen</a>.</td>
     </tr>
     <tr>
       <td><code>bibliography.title</code></td>
       <td><code>string</code></td>
       <td>segons la llengua</td>
-      <td>Títol sobre la llista, en un paràgraf en negreta. Si es deixa en blanc, no n'hi ha cap. Un títol propi es posa damunt de <code>:::bibliography</code>.</td>
+      <td>Encapçalament en negreta damunt la llista. Si el deixes buit (<code>''</code> o <code>' '</code>), no s'imprimeix cap títol; sempre en pots escriure un de propi just abans de <code>:::bibliography</code>.</td>
     </tr>
     <tr>
       <td><code>bibliography.scope</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Una llista amb totes les obres que cita el llibre, o una per capítol amb les que cita cadascun. En un document de diversos capítols, cada H1 comença una llista nova; amb <code>auto</code>, un capítol que no té el seu propi <code>:::bibliography</code> rep la llista al final.</td>
+      <td>Genera una única bibliografia amb totes les obres citades al llibre o una llista per capítol amb les citades a cadascun. En un document amb diversos capítols, cada H1 obre una llista nova; amb <code>auto: true</code>, qualsevol capítol sense <code>:::bibliography</code> rep la seva llista automàticament al final.</td>
     </tr>
     <tr>
       <td><code>bibliography.auto</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Posa la llista després del text (després de l'últim capítol, si abasta tot el llibre) quan cap <code>:::bibliography</code> no en fixa la posició.</td>
+      <td>Insereix automàticament la llista al final del text (després de l'últim capítol, si abasta tot el llibre) quan cap directiva <code>:::bibliography</code> no n'indica la ubicació.</td>
     </tr>
     <tr>
       <td><code>bibliography.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>Mida de les entrades; em és la mida del text.</td>
+      <td>Cos tipogràfic de les entrades; <code>em</code> pren com a base el cos del text principal.</td>
     </tr>
     <tr>
       <td><code>bibliography.lineHeight</code></td>
       <td><code>Dimension</code></td>
-      <td>interlineat del text</td>
-      <td>Interlineat de les entrades.</td>
+      <td>interlineat del text principal</td>
+      <td>Interlineat de les entrades bibliogràfiques.</td>
     </tr>
     <tr>
       <td><code>bibliography.hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Sagnat de les línies següents d'una entrada sense número.</td>
+      <td>Sagnat francès aplicat a partir de la segona línia en entrades sense numerar.</td>
     </tr>
     <tr>
       <td><code>bibliography.entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Espai entre dues entrades.</td>
+      <td>Separació vertical entre dues entrades consecutives.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelWidth</code></td>
       <td><code>Dimension</code></td>
       <td>etiqueta més llarga</td>
-      <td>Amplada de la columna dels números d'una llista numerada: el text de cada entrada comença a aquesta distància, tant en la primera línia com en les següents, de manera que <code>9.</code> i <code>10.</code> comparteixen la columna. El número continua formant part del text de l'entrada.</td>
+      <td>Amplada reservada a la columna dels números en llistes numerades: el text de cada entrada comença exactament a aquesta distància a la primera línia i a les següents, de manera que <code>9.</code> i <code>10.</code> comparteixen columna. El número continua formant part del flux de text de l'entrada.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelAlign</code></td>
       <td><code>'left' | 'right'</code></td>
       <td><code>'left'</code></td>
-      <td>On es col·loca el número dins de la columna: arran de la vora esquerra o arran del text (<code>9.</code> i <code>10.</code> acaben al mateix punt).</td>
+      <td>Alineació del número dins de la seva columna: arran del marge esquerre o arran del text (fent que <code>9.</code> i <code>10.</code> acabin alineats verticalment).</td>
     </tr>
     <tr>
       <td><code>bibliography.doi</code></td>
       <td><code>'link' | 'text' | 'hide'</code></td>
       <td><code>'link'</code></td>
-      <td>DOI i URL com a enllaços, com a text o fora.</td>
+      <td>Com es mostren els DOI i URL a la bibliografia: com a enllaços clicables, com a text pla o ocults.</td>
     </tr>
     <tr>
       <td><code>bibliography.includeUncited</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Llista totes les referències, citades o no (com <code>nocite: "@*"</code>).</td>
+      <td>Inclou totes les referències del fitxer bibliogràfic encara que no s'hagin citat al text (equivalent a <code>nocite: "@*"</code>).</td>
     </tr>
     <tr>
       <td><code>bibliography.groupByLanguage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Primer les obres en xinès, japonès i coreà, i després les altres. Només en estils autor-data i autor-pàgina: una llista numerada conserva l'ordre dels números.</td>
+      <td>Agrupa primer les obres en xinès, japonès i coreà i, tot seguit, la resta. Només s'aplica als estils autor-data i autor-pàgina; les llistes numerades respecten sempre l'ordre dels números.</td>
     </tr>
   </tbody>
 </table>
+
 ## Enllaços en paper
 
-La propietat `links` decideix què mostra la pàgina impresa de l'adreça que hi ha darrere d'un enllaç escrit `[text](https://…)`. L'enllaç continua funcionant a totes les sortides que el poden seguir (el llenç del Sandbox, el PDF, HTML, EPUB, SCORM i Folio); en paper només en quedaria el text i el lector no sabria on porta. Com s'escriuen els enllaços s'explica a [Format del document](/ca/docs/document-format-notes-references#enllaços-en-paper). Des de postext 1.65.
+En format digital un enllaç `[text](https://…)` funciona amb un sol clic —al canvas del Sandbox, al PDF, en HTML, EPUB, SCORM i Folio—, però quan el mateix llibre s'imprimeix en paper només en quedaria el text visible i el lector perdria l'adreça de destinació. La propietat `links` resol aquest salt entre pantalla i paper decidint si l'adreça s'imprimeix entre parèntesis, com a nota a peu de pàgina o acompanyada d'un codi QR. Pots consultar com s'escriuen els enllaços a [Format del document](/ca/docs/document-format-notes-references#enllaços-en-paper). Disponible des de postext 1.65.
 
 ```ts
 interface LinksConfig {
   print?: 'none' | 'inline' | 'notes'; // Res, l'adreça entre parèntesis o una nota.
-  show?: 'url' | 'qr' | 'both';        // print: 'notes': què imprimeix la nota.
-  urlDisplay?: 'full' | 'short';       // short: sense https://, sense www. inicial ni / final.
-  repeat?: 'every' | 'first';          // first: una adreça ja anotada al capítol reutilitza aquella nota.
-  visibleUrls?: 'skip' | 'note';       // Un enllaç el text del qual és la seva pròpia adreça.
+  show?: 'url' | 'qr' | 'both';        // Amb print: 'notes', què inclou la nota.
+  urlDisplay?: 'full' | 'short';       // short omet https://, el www. inicial i la / final.
+  repeat?: 'every' | 'first';          // first reutilitza la nota si l'adreça ja s'ha anotat al capítol.
+  visibleUrls?: 'skip' | 'note';       // Com tractar enllaços el text dels quals ja és la pròpia adreça.
   qr?: {
-    size?: Dimension;                  // Costat del codi amb la zona de silenci.
+    size?: Dimension;                  // Costat del codi QR, marge de seguretat inclòs.
     errorCorrection?: 'L' | 'M' | 'Q' | 'H';
     quietZone?: number;                // Mòduls clars al voltant del codi (0–8).
-    color?: ColorValue;                // Sense valor, el color de les notes.
-    side?: 'start' | 'end';            // A quin costat de les línies de la nota va el codi.
+    color?: ColorValue;                // Per defecte, el color de les notes.
+    side?: 'start' | 'end';            // Costat on se situa el codi respecte del text de la nota.
     gap?: Dimension;                   // Espai entre el codi i les línies; em és el cos de la nota.
   };
-  style?: LinkStyleConfig;             // Com es veu el text d'un enllaç (a sota).
+  style?: LinkStyleConfig;             // Aspecte visual del text d'un enllaç (més avall).
 }
 ```
 
@@ -674,72 +682,72 @@ interface LinksConfig {
       <td><code>print</code></td>
       <td><code>'none' | 'inline' | 'notes'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> imprimeix només el text de l'enllaç, com es veu a la pantalla. <code>'inline'</code> afegeix l'adreça entre parèntesis després del text, amb el mateix èmfasi que el text que l'envolta; l'adreça també és un enllaç i es talla com es tallen els URL. <code>'notes'</code> posa una crida de nota després del text de l'enllaç i compon una nota amb l'adreça, un codi QR o totes dues coses (<code>show</code>). Les notes d'enllaç són notes a peu de pàgina: comparteixen la numeració de les notes escrites amb <code>[^id]</code> i segueixen <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> i l'estil de les notes.</td>
+      <td><code>'none'</code> imprimeix només el text de l'enllaç, igual que en pantalla. <code>'inline'</code> afegeix l'adreça entre parèntesis just després del text, amb el mateix èmfasi del context; l'adreça continua sent clicable i s'ajusta als talls de línia propis dels URL. <code>'notes'</code> insereix una crida de nota darrere l'enllaç i compon una nota amb l'adreça, un codi QR o tots dos (<code>show</code>). Aquestes notes s'integren com a notes a peu de pàgina: comparteixen numeració amb les escrites amb <code>[^id]</code> i hereten <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> i l'estil general de notes.</td>
     </tr>
     <tr>
       <td><code>show</code></td>
       <td><code>'url' | 'qr' | 'both'</code></td>
       <td><code>'url'</code></td>
-      <td>Amb <code>print: 'notes'</code>: l'adreça, un codi QR que l'obre, o totes dues. Amb codi, les línies de la nota es componen al seu costat i la nota fa com a mínim l'alçada del codi. En text vertical la nota imprimeix l'adreça sense codi.</td>
+      <td>Amb <code>print: 'notes'</code>, tria si la nota mostra l'adreça, un codi QR escanejable o totes dues coses. Quan inclou QR, les línies de la nota es componen al costat del codi i l'alçada mínima de la nota és la del codi. En text vertical només s'imprimeix l'adreça, sense codi QR.</td>
     </tr>
     <tr>
       <td><code>urlDisplay</code></td>
       <td><code>'full' | 'short'</code></td>
       <td><code>'full'</code></td>
-      <td>Com s'escriu l'adreça. <code>'short'</code> treu <code>https://</code> o <code>http://</code>, un <code>www.</code> inicial i una <code>/</code> final: <code>https://www.example.com/</code> s'imprimeix <code>example.com</code>. L'enllaç conserva l'adreça completa.</td>
+      <td>Determina com s'escriu l'adreça visible. <code>'short'</code> suprimeix <code>https://</code> o <code>http://</code>, un <code>www.</code> inicial i la barra <code>/</code> final: <code>https://www.example.com/</code> s'imprimeix com <code>example.com</code>, mentre l'enllaç actiu conserva l'adreça íntegra.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>'every' | 'first'</code></td>
       <td><code>'every'</code></td>
-      <td>Amb <code>print: 'notes'</code>: cada enllaç porta la seva nota o, amb <code>'first'</code>, un enllaç a una adreça que un enllaç anterior del mateix capítol ja va anotar imprimeix el número d'aquella nota i no n'afegeix cap. El compte torna a començar a cada encapçalament de nivell 1.</td>
+      <td>Amb <code>print: 'notes'</code>, decideix si cada aparició genera una nota pròpia o si, amb <code>'first'</code>, una adreça ja anotada dins el mateix capítol reutilitza la crida d'aquella primera nota sense crear-ne una de nova. El registre es reinicia a cada encapçalament de nivell 1.</td>
     </tr>
     <tr>
       <td><code>visibleUrls</code></td>
       <td><code>'skip' | 'note'</code></td>
       <td><code>'skip'</code></td>
-      <td>Un enllaç el text del qual ja és la seva adreça, <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> el deixa com està, tret que amb <code>show: 'qr'</code> o <code>'both'</code> rep una nota per al codi. <code>'note'</code> el tracta com qualsevol altre enllaç.</td>
+      <td>Tractament dels enllaços el text dels quals coincideix amb la pròpia adreça, com <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> els deixa tal qual —llevat que tinguis <code>show: 'qr'</code> o <code>'both'</code>, cas en què sí que reben nota per mostrar el codi—. <code>'note'</code> els tracta com qualsevol altre enllaç.</td>
     </tr>
     <tr>
       <td><code>qr.size</code></td>
       <td><code>Dimension</code></td>
       <td><code>15mm</code></td>
-      <td>Costat del codi, zona de silenci inclosa. El codi no ocupa mai més del 40&nbsp;% de la columna. Perquè la càmera d'un mòbil el llegeixi, cada mòdul ha de fer almenys un terç de mil·límetre: una adreça llarga necessita més mòduls i, per tant, un codi més gran.</td>
+      <td>Costat del codi QR, marge de seguretat inclòs; no supera mai el 40&nbsp;% de l'amplada de la columna. Perquè la càmera d'un telèfon el llegeixi sense dificultats, cada mòdul necessita almenys un terç de mil·límetre: com més llarga sigui l'adreça, més mòduls requereix i més gran convé fer el codi.</td>
     </tr>
     <tr>
       <td><code>qr.errorCorrection</code></td>
       <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
       <td><code>'M'</code></td>
-      <td>Nivell de correcció d'errors. El codificador l'apuja quan l'adreça deixa lloc per a un nivell més alt amb el mateix nombre de mòduls.</td>
+      <td>Nivell de correcció d'errors del codi QR. El codificador l'incrementa automàticament si l'adreça cap en un nivell superior sense augmentar el nombre de mòduls.</td>
     </tr>
     <tr>
       <td><code>qr.quietZone</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Mòduls clars al voltant del codi, de 0 a 8. A la pàgina n'hi ha prou amb un: el paper de la nota i l'espai al costat del codi completen la zona de silenci.</td>
+      <td>Nombre de mòduls en blanc al voltant del codi (zona de silenci), entre 0 i 8. En pàgina impresa n'hi sol haver prou amb 1, perquè el marge del paper i l'espai adjacent completen la zona de seguretat.</td>
     </tr>
     <tr>
       <td><code>qr.color</code></td>
       <td><code>ColorValue</code></td>
       <td>color de les notes</td>
-      <td>Color dels mòduls foscos; sense valor, <code>footnotes.color</code>. Convé que contrasti bé amb el paper.</td>
+      <td>Color dels mòduls foscos; si no s'indica, adopta <code>footnotes.color</code>. Assegura un bon contrast sobre el paper per facilitar l'escaneig.</td>
     </tr>
     <tr>
       <td><code>qr.side</code></td>
       <td><code>'start' | 'end'</code></td>
       <td><code>'end'</code></td>
-      <td>On va el codi respecte de les línies de la nota: al final de la línia (a la dreta en text d'esquerra a dreta) o al principi. El codi s'alinea amb la primera línia de la nota.</td>
+      <td>Costat on se situa el codi respecte del text de la nota: al final de la línia (a la dreta en escriptura d'esquerra a dreta) o a l'inici. S'alinea verticalment amb la primera línia de la nota.</td>
     </tr>
     <tr>
       <td><code>qr.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Espai entre el codi i les línies de la nota; <code>em</code> és el cos de la nota.</td>
+      <td>Separació horitzontal entre el codi QR i el text de la nota; <code>em</code> pren com a base el cos de la nota.</td>
     </tr>
   </tbody>
 </table>
 
-Una edició impresa que envia el lector al web amb un codi i l'adreça abreujada:
+Exemple per a una edició impresa que ofereix al lector tant el codi QR com l'adreça abreujada:
 
 ```ts
 links: {
@@ -751,20 +759,20 @@ links: {
 }
 ```
 
-- **Quins enllaços.** Només les adreces `http:` i `https:`. Un `mailto:`, un `tel:` i un enllaç a un altre punt del llibre s'imprimeixen tal com són. Postext llegeix `<https://…>` i una adreça solta com a text, que ja es veu a la pàgina, i per això no reben res.
-- **On.** Paràgrafs, elements de llista, citacions en bloc i el text dels requadres. Els encapçalaments (el seu text passa a l'índex i als titolets) i les entrades de la bibliografia (els seus DOI i URL segueixen `citations.bibliography.doi`) es queden com estan. Un enllaç dins d'una nota a peu de pàgina porta l'adreça entre parèntesis, digui el que digui `print`, perquè una nota no pot tenir nota.
-- **Una configuració per edició.** El més habitual és que l'editorial deixi `print: 'none'` a l'edició digital i fixi `print: 'notes'` amb `show: 'both'` a la configuració de la impresa; el Markdown és el mateix a totes dues.
-- **PDF.** El codi es dibuixa en vectors i enllaça amb l'adreça. En un PDF etiquetat és un `Figure` dins d'un `Link`, amb l'adreça com a text alternatiu.
+- **Quins enllaços s'anoten.** Només les adreces `http:` i `https:`. Els enllaços `mailto:`, `tel:` i els enllaços interns del llibre s'imprimeixen sense canvis. Com que `<https://…>` i les adreces soltes ja es llegeixen directament sobre el paper, Postext les tracta com a text normal i no hi afegeix res.
+- **On s'aplica.** A paràgrafs, llistes, citacions en bloc i text de requadres. Queden al marge els encapçalaments (ja que el seu text nodreix l'índex i les capçaleres) i les entrades bibliogràfiques (els seus DOI i URL es governen des de `citations.bibliography.doi`). Un enllaç dins d'una nota a peu de pàgina mostra sempre l'adreça entre parèntesis, sigui quin sigui el valor de `print`, perquè una nota no pot contenir una altra nota.
+- **Dues edicions, un sol manuscrit.** El flux habitual en una editorial és deixar `print: 'none'` per a l'edició digital i activar `print: 'notes'` amb `show: 'both'` a la configuració d'impremta, sense tocar ni una coma del Markdown.
+- **Sortida PDF.** El codi QR es dibuixa en vectors nítids i actua també com a enllaç clicable. En un PDF etiquetat s'exporta com un element `Figure` dins d'un `Link`, amb l'adreça completa com a text alternatiu.
 
 ### Estil dels enllaços
 
-`links.style` decideix com es veu el text d'un enllaç: un color i una línia a sota. L'estil es pinta, no es mesura, així que la pàgina es compon igual amb ell o sense, i cada sortida el pot mostrar o no. El més habitual és donar color i subratllat als enllaços a les sortides on el lector hi fa clic (HTML, EPUB, SCORM) i deixar el paper a `print: 'notes'`. Des de postext 1.68.
+La propietat `links.style` defineix l'aspecte visual del text d'un enllaç mitjançant el color i un subratllat opcional. Com que és purament pictòric i no altera les mètriques del text, la composició de la pàgina no canvia mai i pots activar-lo selectivament segons la sortida: el més comú és donar color i subratllat a les edicions digitals interactives (HTML, EPUB, SCORM) i deixar la impressió neta amb `print: 'notes'`. Disponible des de postext 1.68.
 
 ```ts
 interface LinkStyleConfig {
-  color?: ColorValue;                                  // El color del text si no es defineix.
+  color?: ColorValue;                                  // Per defecte, el color del text.
   underline?: 'none' | 'solid' | 'dotted' | 'dashed';
-  underlineColor?: ColorValue;                         // El color de l'enllaç si no es defineix.
+  underlineColor?: ColorValue;                         // Per defecte, el color de l'enllaç.
   outputs?: ('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[];
 }
 ```
@@ -783,30 +791,30 @@ interface LinkStyleConfig {
       <td><code>style.color</code></td>
       <td><code>ColorValue</code></td>
       <td>color del text</td>
-      <td>Color del text de l'enllaç. Sense definir, l'enllaç conserva el color del text que l'envolta (el de la negreta o la cursiva dins d'elles). Un color enllaçat a la paleta la segueix.</td>
+      <td>Color del text de l'enllaç. Si s'omet, l'enllaç hereta el color del text adjacent (inclòs el de la negreta o la cursiva si hi és dins). Si el vincules a la paleta del llibre, en segueix els canvis automàticament.</td>
     </tr>
     <tr>
       <td><code>style.underline</code></td>
       <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
       <td><code>'none'</code></td>
-      <td>La línia sota el text de l'enllaç: cap, contínua, puntejada o discontínua.</td>
+      <td>Tipus de línia sota l'enllaç: cap, contínua, puntejada o discontínua.</td>
     </tr>
     <tr>
       <td><code>style.underlineColor</code></td>
       <td><code>ColorValue</code></td>
       <td>color de l'enllaç</td>
-      <td>Color del subratllat; el de l'enllaç si no es defineix i, si tampoc, el del text.</td>
+      <td>Color del subratllat; si no s'especifica, adopta el color de l'enllaç o, en defecte seu, el del text.</td>
     </tr>
     <tr>
       <td><code>style.outputs</code></td>
       <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
       <td><code>['html', 'epub', 'scorm']</code></td>
-      <td>On es pinta l'estil: el llenç del Sandbox, Folio, el PDF, el visor HTML i <code>renderToHtml</code>, un EPUB i un paquet SCORM. Les altres sortides componen els enllaços com el text que els envolta; una llista buida no el pinta enlloc.</td>
+      <td>Llista de sortides on s'aplica l'estil: el canvas del Sandbox, Folio, PDF, el visor HTML i <code>renderToHtml</code>, EPUB i paquets SCORM. La resta de sortides componen els enllaços igual que el text que els envolta; una llista buida desactiva l'estil arreu.</td>
     </tr>
   </tbody>
 </table>
 
-Una edició impresa amb notes QR les sortides digitals de la qual acoloreixen i subratllen els enllaços:
+Exemple d'una edició que imprimeix codis QR a les notes en paper mentre acoloreix i subratlla els enllaços a les sortides digitals:
 
 ```ts
 links: {
@@ -819,13 +827,13 @@ links: {
 }
 ```
 
-- **Quins enllaços.** Tots els enllaços de Markdown: adreces web, `mailto:`, `tel:` i enllaços a un lloc del llibre. Una cita enllaçada a la seva entrada de la bibliografia, una `:ref` i un número de pàgina de l'índex conserven els seus colors.
-- **El subratllat.** Va 0,13 em sota la línia de base, amb 0,06 em de gruix, sota les paraules de l'enllaç i els espais entre elles; un enllaç partit en dues línies es subratlla a cadascuna. El text vertical pren el color sense el subratllat.
-- **Pes i inclinació.** No formen part de l'estil: canvien l'amplada de les paraules, i les sortides que comparteixen una composició ja no podrien diferir.
-- **Amfitrions.** Qui pinta les pàgines pel seu compte indica quina sortida pinta: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. Els generadors de PDF, EPUB i SCORM ho indiquen sols. `linkStyleFor(doc.config.links, output)` dona l'estil que pren una sortida, o `undefined`.
-- **EPUB adaptable.** Sense estil, els seus enllaços continuen subratllats en el color del text, com abans. Un estil que inclou `epub` en fixa el color i la línia al full d'estils.
+- **Abast.** S'aplica a tots els enllaços escrits en Markdown: adreces web, `mailto:`, `tel:` i enllaços interns del llibre. Les cites enllaçades a la bibliografia, les referències `:ref` i els números de pàgina de l'índex conserven els seus colors propis.
+- **Traç del subratllat.** Se situa a 0,13 em sota la línia de base amb un gruix de 0,06 em, cobrint paraules i espais; si un enllaç salta de línia, se subratlla a cada línia. En text vertical s'aplica el color però sense subratllat.
+- **Per què no inclou pes ni inclinació.** Canviar el pes o passar a cursiva alteraria l'amplada dels mots i trencaria la identitat de línies entre sortides que comparteixen una mateixa composició.
+- **Aplicacions amfitriones.** Si renderitzes pàgines pel teu compte, indica la sortida a les opcions: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })` o `renderToHtml(doc, { output: 'epub' })`. Els generadors de PDF, EPUB i SCORM ja ho notifiquen automàticament. Pots consultar l'estil actiu per a una sortida amb `linkStyleFor(doc.config.links, output)` (retorna l'estil o `undefined`).
+- **EPUB adaptable.** Sense un estil configurat, els enllaços mantenen el subratllat habitual del color del text. Quan `outputs` inclou `epub`, el full d'estils fixa exactament el color i el tipus de línia declarats.
 
-El resolutor i el depurador segueixen el patró de les altres seccions:
+Les funcions de resolució i neteja de valors per defecte segueixen el patró habitual:
 
 ```ts
 import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
@@ -833,7 +841,9 @@ import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkS
 
 ## Índex general
 
-La propietat `toc` configura el que imprimeix una directiva `:::toc` (vegeu [Format del document](/ca/docs/document-format-directives#toc)). L'índex general es construeix a partir de l'**esquema** del document (cada encapçalament amb el número i l'etiqueta de pàgina, cada `:::part`), de manera que segueix els capítols: si en reanomenes un, el mous a una altra part o en canvies els autors, les entrades canvien amb el capítol. Una entrada consta del número de l'encapçalament en una columna pròpia, el títol, una línia de punts i l'etiqueta de pàgina a la vora dreta, i després una línia de subtítol opcional; una part és una fila amb el disseny de `parts.design`.
+La propietat `toc` controla l'aspecte i l'estructura del sumari que genera la directiva `:::toc` (vegeu [Format del document](/ca/docs/document-format-directives#toc)). Com que l'índex general s'alimenta directament de l'**esquema** viu del document —cada encapçalament amb el seu número i etiqueta de pàgina, i cada separador `:::part`—, es manté sempre sincronitzat: si canvies el títol d'un capítol, el mous de part o n'edites els autors, l'índex s'actualitza sol.
+
+Cada entrada combina el número de l'encapçalament dins d'una columna pròpia, el títol, una línia de punts guia, l'etiqueta de pàgina alineada a la dreta i una línia opcional de subtítol; els separadors de part es componen com a files pròpies segons `parts.design`.
 
 <YouTubeVideo film="contents" />
 
@@ -848,7 +858,7 @@ const config: PostextConfig = {
     parts: {
       height: { value: 23, unit: 'pt' },
       marginTop: { value: 11.5, unit: 'pt' },
-      design: { elements: [/* una caixa de banda, 'SECCIÓ {number}', '{titleText}', '{pageNumber}' */] },
+      design: { elements: [/* banda de fons, 'SECCIÓ {number}', '{titleText}', '{pageNumber}' */] },
     },
   },
 };
@@ -868,100 +878,104 @@ const config: PostextConfig = {
       <td><code>levels</code></td>
       <td><code>TocLevelConfig[]</code></td>
       <td>nivell 1</td>
-      <td>Nivells d'encapçalament llistats, cadascun amb la tipografia de les seves entrades: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (per defecte, l'interlineat del text de cos, perquè l'índex caigui sobre la retícula), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (de tota l'entrada), <code>numberWidth</code> / <code>numberGap</code> (la columna de números després de la qual comença el títol; els números s'hi alineen a la dreta, i un número més ample que <code>numberWidth</code>, com <code>الفصل الحادي عشر</code> o <code>Capítol 12</code>, eixampla la columna del seu nivell fins al més ample), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, <code>marginBottom</code>. Els camps sense fixar hereten els valors del text de cos. El número es col·loca sobre la línia de base de la primera línia del títol, siguin quins siguin la font i el cos, al canvas, a l'HTML i al PDF (fins a postext 1.4 es centrava a l'altura de la x com un pic, de manera que una font de retolació o un cos més gran quedaven per sobre del títol). Un renderitzador propi troba aquesta línia de base al <code>bulletBaselineY</code> del bloc de l'entrada; <code>bulletY</code> continua sent el centre vertical del quadratí del número, com a la 1.4, de manera que un renderitzador anterior a aquest camp dibuixa els números on sempre.</td>
+      <td>Llista dels nivells d'encapçalament inclosos i la tipografia de cadascun: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (per defecte, l'interlineat del text principal perquè l'índex encaixi a la retícula de base), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (de tota l'entrada), <code>numberWidth</code> / <code>numberGap</code> (columna de números que precedeix el títol; els números s'hi alineen a la dreta i, si algun número supera <code>numberWidth</code> —com <code>الفصل الحادي عشر</code> o <code>Capítol 12</code>—, la columna de tot el nivell s'eixampla automàticament), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code> i <code>marginBottom</code>. Qualsevol camp omès hereta els valors del text principal. El número s'alinea sempre sobre la línia de base de la primera línia del títol al canvas, l'HTML i el PDF, siguin quins siguin la font i el cos (fins a postext 1.4 es centrava a l'altura de la x com un pic, cosa que feia flotar les fonts de retolació o cossos grans). Si construeixes un renderitzador propi, trobaràs aquesta coordenada a <code>bulletBaselineY</code> del bloc d'entrada, mentre que <code>bulletY</code> manté el centre vertical del quadratí per compatibilitat amb la 1.4.</td>
     </tr>
     <tr>
       <td><code>unnumbered</code></td>
       <td><code>TocEntryStyleConfig</code></td>
       <td>—</td>
-      <td>Valors específics per als encapçalaments amb un estil que declara <code>numbered: false</code> (un pròleg): no imprimeixen número i comencen arran de l'<code>indent</code> del nivell.</td>
+      <td>Ajustos específics per als encapçalaments l'estil dels quals declara <code>numbered: false</code> (per exemple, un pròleg): s'imprimeixen sense número i comencen arran de l'<code>indent</code> del seu nivell.</td>
     </tr>
     <tr>
       <td><code>pageNumber</code></td>
       <td>objecte</td>
-      <td>font del nivell 1, pes del text de cos</td>
-      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> de l'etiqueta de pàgina, i <code>width</code> (per defecte <code>2em</code>): la columna que se li reserva a la vora dreta, on s'alinea a la dreta.</td>
+      <td>font del nivell 1, pes del text principal</td>
+      <td>Defineix <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> i <code>color</code> de l'etiqueta de pàgina, juntament amb <code>width</code> (per defecte <code>2em</code>), la columna reservada a la vora dreta on s'alinea a la dreta.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td>objecte</td>
       <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
-      <td><code>char</code> es repeteix al llarg de l'espai entre el títol i el número de pàgina, alineat a la dreta perquè els punts d'entrades consecutives quedin alineats (<code>'. '</code> els espaia); <code>gap</code> és l'espai mínim entre el títol i la línia de punts. La línia porta tants caràcters com hi caben, mesurada com una tira sencera amb la seva font, de manera que, amb una font en què el *kerning* separa els punts seguits, hi ha menys punts en lloc de punts que arriben fins al número de pàgina. (Fins a postext 1.4, el compte es feia a partir d'un sol punt, i amb una font així la línia de punts anava des del títol fins a superposar-se al número.) Un títol que no deixaria lloc a l'etiqueta salta de línia una mica abans. La línia de punts té tres caràcters o més: on només n'hi caben un o dos, la fila queda sense punts, perquè un punt solt davant del número de pàgina es llegeix com un punt final. En un PDF etiquetat els punts són artefactes, que el text extret omet. El text de cos posa els mateixos farciments a les seves <a href="/ca/docs/configuration-text#tabulacions">tabulacions</a>.</td>
+      <td>Repeteix <code>char</code> entre el títol i el número de pàgina, alineat a la dreta perquè els punts de files consecutives formin columnes netes (usa <code>'. '</code> per espaiar-los); <code>gap</code> fixa la distància mínima entre el títol i els punts. La tira de punts es mesura sencera amb la seva font: així, si la font aplica <em>kerning</em> positiu entre punts consecutius, s'hi posen menys punts perquè no envaeixin mai el número de pàgina (fins a postext 1.4 es calculava a partir d'un sol punt i podia arribar a trepitjar el número). Si un títol s'acostés massa a l'etiqueta de pàgina, salta de línia una mica abans. A més, la línia de punts només es dibuixa si hi caben almenys tres caràcters: on només n'hi cabrien un o dos es deixa en blanc, perquè un punt aïllat davant la pàgina semblaria un punt final. En un PDF etiquetat els punts s'exporten com a artefactes perquè l'extracció de text els ometi. El text principal empra el mateix sistema de farciments a les seves <a href="/ca/docs/configuration-text#tabulacions">tabulacions</a>.</td>
     </tr>
     <tr>
       <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>els del número de pàgina</td>
-      <td>Els punts en un color, una lletra, un cos i un gruix propis (des de postext 1.52), com l'índex d'un original que compon punts petits de color, a part dels números de pàgina. Cada un que s'omet conserva el que tindrien els punts sense ell: el del número de pàgina en una entrada. <code>fontSize</code> en <code>em</code> es mesura sobre aquest cos. Llevat que <code>parts.leader</code> en fixi els seus, el <code>{'{leader}'}</code> d'una fila de part també els pren.</td>
+      <td>Permeten estilitzar els punts guia amb color, família, cos i pes propis (des de postext 1.52), útil quan un llibre demana punts petits o tenyits diferenciats del foli. Els camps omesos hereten els del número de pàgina, i <code>fontSize</code> en <code>em</code> es mesura sobre aquest cos. El marcador <code>{'{leader}'}</code> de les files de part també els adopta, llevat que <code>parts.leader</code> indiqui els seus.</td>
     </tr>
     <tr>
       <td><code>subtitle</code></td>
       <td>objecte</td>
       <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
-      <td>Una segona línia sota l'entrada, presa d'un atribut de l'encapçalament (<code>attr</code>), com ara els autors del capítol, amb uns <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (per defecte, <code>true</code>), <code>color</code> i <code>indent</code> addicional propis. La línia comparteix l'interlineat de l'entrada i no se separa mai del títol.</td>
+      <td>Afegeix una segona línia sota l'entrada extreta d'un atribut de l'encapçalament (<code>attr</code>), com ara els autors del capítol, amb <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (per defecte <code>true</code>), <code>color</code> i un <code>indent</code> addicional propis. Comparteix l'interlineat de l'entrada i no se separa mai del títol.</td>
     </tr>
     <tr>
       <td><code>parts.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si els separadors de part reben una fila.</td>
+      <td>Indica si els separadors de part generen una fila pròpia dins l'índex general.</td>
     </tr>
     <tr>
       <td><code>parts.breakBefore</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Obre una pàgina nova abans de cada fila de part excepte la primera, de manera que els capítols de cada part es llisten en una pàgina pròpia. En un marc d'una pàgina composta, talla el marc en aquest punt si el marc pot continuar. Des de postext 1.43.</td>
+      <td>Insereix un salt de pàgina abans de cada fila de part excepte la primera, de manera que cada part comenci la seva llista de capítols en pàgina nova. Dins d'un marc d'una pàgina composta, talla el marc en aquest punt si pot continuar. Disponible des de postext 1.43.</td>
     </tr>
     <tr>
       <td><code>parts.design</code></td>
       <td><code>DesignSlot</code></td>
       <td>buit</td>
-      <td>Disseny de la fila; el contenidor és la fila (amplada de columna × <code>height</code>). Marcadors: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> i <code>{'{pageNumber}'}</code> (l'etiqueta de la pàgina de part; amb <code>parts.page: false</code>, que no obre pàgina de part, l'etiqueta de la pàgina on comença el contingut de la part, que és on les capçaleres passen a indicar la part; en un llibre maquetat capítol a capítol, un bloc de part que tanca el seu capítol remet a la primera pàgina amb contingut del capítol següent). Els colors vinculats a la paleta agafen la <code>palette</code> de la mateixa part, així que la fila de cada secció surt amb el seu color. Si és buit, es componen <code>{'{number} {titleText}'}</code> (separats pel <code>numberSeparator</code> de l'H1) i el número de pàgina amb la tipografia de les entrades de nivell 1. <code>{'{leader}'}</code> posa la <code>leader</code> de l'índex entre el text anterior i el posterior, dins d'un mateix element de text: <code>{'{number} {titleText}{leader}{pageNumber}'}</code> col·loca el títol al començament de la fila, el número de pàgina al final i els punts entremig, alineats amb el número i a <code>gap</code> de cada text, com a les files d'entrada. Llavors l'element ocupa tota l'amplada de la fila (una amplada <code>auto</code> arriba fins a la vora del contenidor); si el títol no hi cap, es retalla el títol i mai el número, i amb la línia de punts desactivada (<code>leader.enabled: false</code>), l'espai queda en blanc. Fora d'una fila de part, i en pàgines verticals, <code>{'{leader}'}</code> no imprimeix res. En un PDF etiquetat i en HTML els punts queden fora del text que es llegeix.</td>
+      <td>Disseny visual de la fila de part; el contenidor té les mides amplada de columna × <code>height</code>. Admet els marcadors <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> i <code>{'{pageNumber}'}</code> (el foli de la pàgina de part; amb <code>parts.page: false</code>, quan no hi ha portada de part, apunta a la pàgina on arrenca el contingut de la part —on les capçaleres canvien a aquesta part—, i en llibres capítol a capítol un bloc de part al final d'un capítol remet a la primera pàgina amb contingut del següent). Els colors vinculats a la paleta adopten la <code>palette</code> de cada part, donant a cada secció el seu color distintiu. Si es deixa buit, es componen <code>{'{number} {titleText}'}</code> (units pel <code>numberSeparator</code> de l'H1) i el foli amb la tipografia del nivell 1. El marcador <code>{'{leader}'}</code> insereix els punts guia dins un sol element de text: <code>{'{number} {titleText}{leader}{pageNumber}'}</code> col·loca el títol a l'inici, el foli al final i els punts entremig a distància <code>gap</code>, ocupant tota l'amplada de la fila (una amplada <code>auto</code> s'estén fins a la vora); si el títol és massa llarg es retalla el títol però mai el foli, i si <code>leader.enabled: false</code> l'espai queda en blanc. Fora d'una fila de part i en pàgines verticals <code>{'{leader}'}</code> no imprimeix res; al PDF etiquetat i a l'HTML els punts queden fora del text llegit.</td>
     </tr>
     <tr>
       <td><code>parts.leader</code></td>
-      <td>object</td>
+      <td>objecte</td>
       <td>—</td>
-      <td>L'aspecte del <code>{'{leader}'}</code> d'una fila de part: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (en <code>em</code> del cos de l'element) i <code>fontWeight</code>, camp a camp sobre el de <code>leader</code>; un camp que cap dels dos fixa conserva el de l'element de text. Des de postext 1.52. Per posar el número de pàgina en un element propi (una altra lletra, un requadre), fes la fila de tres elements: el títol ancorat a l'esquerra de la fila, el número de pàgina a la dreta i, entre tots dos, els punts en un element el contingut del qual és només <code>{'{leader}'}</code>, ancorat amb <code>{"{ to: '#title', edge: 'right-of' }"}</code> i amb <code>{"width: { to: '#page', edge: 'left' }"}</code>. Els punts s'aturen a la distància <code>gap</code> de l'element del número, sigui on sigui.</td>
+      <td>Personalitza l'aspecte del <code>{'{leader}'}</code> d'una fila de part (<code>color</code>, <code>fontFamily</code>, <code>fontSize</code> en <code>em</code> sobre el cos de l'element i <code>fontWeight</code>), sobreescrivint camp a camp el de <code>leader</code>; el que cap dels dos no fixi pren l'estil de l'element de text. Disponible des de postext 1.52. Si vols posar el número de pàgina en un element separat —per exemple amb una altra font o dins d'un requadre—, crea tres elements: el títol ancorat a l'esquerra, el foli a la dreta i, entre tots dos, un element que contingui només <code>{'{leader}'}</code>, ancorat amb <code>{"{ to: '#title', edge: 'right-of' }"}</code> i amb <code>{"width: { to: '#page', edge: 'left' }"}</code>. Els punts s'aturaran automàticament a distància <code>gap</code> de l'element del foli.</td>
     </tr>
     <tr>
       <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code>, <code>0</code>, <code>0</code></td>
-      <td>Alçada de la fila i espai al voltant. <code>em</code> és el cos del text, així que la fila per defecte fa el doble del cos, no dues línies de text: amb un text de 9,5/13,5 pt, fa 19 pt. Per a una fila de dues línies de text, dona l'alçada en <code>pt</code> (<code>27pt</code> en aquest cas).</td>
+      <td>Alçada de la fila de part i marges verticals. Tingues en compte que <code>em</code> es mesura sobre el cos del text principal, no sobre l'interlineat: en un cos de 9,5/13,5 pt, <code>2em</code> són 19 pt. Si vols que la fila equivalgui exactament a dues línies de text, indica l'alçada en <code>pt</code> (<code>27pt</code> en aquest exemple).</td>
     </tr>
     <tr>
       <td><code>groups.keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Manté cada bloc de l'índex general en una sola columna i pàgina: una fila de capçalera (vegeu <code>groups.head</code>) i totes les entrades que en depenen, fins a la capçalera següent del mateix rang o d'un rang superior. Un bloc que no cap a l'espai que queda a la columna passa a la columna o la pàgina següent amb la fila de capçalera, i la columna anterior queda curta. Els encapçalaments que hi ha just damunt de l'índex (el seu títol) van amb el primer bloc quan aquest es mou. Un bloc més alt que una columna sencera es parteix: comença on hi caben la capçalera i <code>groups.minEntriesAfterHead</code> entrades, i cada columna on continua torna a començar amb la fila de capçalera (<code>groups.continuation</code>). Per a cada bloc partit entre columnes, Postext en dona un avís <code>tocGroupSplit</code> (vegeu <a href="/ca/docs/configuration-programmatic-usage#avisos-del-document">Avisos del document</a>). Un <code>:::toc{'{keep="…"}'}</code> el substitueix en un índex concret (vegeu <a href="/ca/docs/document-format-directives#toc">Format del document</a>). Des de postext 1.34.</td>
+      <td>Manté cada bloc de l'índex general sencer dins d'una mateixa columna i pàgina: una fila de capçalera (vegeu <code>groups.head</code>) i totes les entrades subordinades fins a la capçalera següent d'igual o superior jerarquia. Si el bloc no cap a l'espai restant, passa sencer a la columna o pàgina següent i deixa la columna anterior curta. Qualsevol encapçalament situat just sobre l'índex (el seu títol) es desplaça amb el primer bloc. Si un bloc supera l'alçada d'una columna sencera, es parteix: arrenca allà on hi càpiguen la capçalera i <code>groups.minEntriesAfterHead</code> entrades, i cada columna de continuació repeteix la fila de capçalera (<code>groups.continuation</code>), emetent l'avís <code>tocGroupSplit</code> (vegeu <a href="/ca/docs/configuration-programmatic-usage#avisos-del-document">Avisos del document</a>). Pots sobreescriure aquesta regla en un índex concret amb <code>:::toc{'{keep="…"}'}</code> (vegeu <a href="/ca/docs/document-format-directives#toc">Format del document</a>). Disponible des de postext 1.34.</td>
     </tr>
     <tr>
       <td><code>groups.head</code></td>
       <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
       <td><code>'part'</code></td>
-      <td>Què encapçala un bloc: una fila de part (<code>'part'</code>: una part i els seus capítols) o l'entrada d'un nivell d'encapçalament (<code>1</code>: un capítol i les seves seccions; perquè hi surtin les seccions, <code>levels</code> o <code>:::toc{'{levels="1-2"}'}</code> les han de llistar). Amb un nivell d'encapçalament, la fila de part que hi ha just damunt de la capçalera va amb el seu bloc, de manera que una fila de part no queda mai sola al peu d'una columna; les entrades de rang superior al de la capçalera (un capítol quan la capçalera és <code>2</code>) van soltes. Una capçalera sense entrades a sota no forma bloc. Qualsevol altre valor es llegeix com <code>'part'</code> i genera un avís.</td>
+      <td>Determina què encapçala cada bloc: una fila de part (<code>'part'</code>: la part i tots els seus capítols) o un nivell d'encapçalament concret (per exemple <code>1</code>: un capítol i les seves seccions, sempre que <code>levels</code> o <code>:::toc{'{levels="1-2"}'}</code> les incloguin). Quan és un nivell numèric, la fila de part immediatament anterior s'agrupa amb el seu bloc perquè no quedi mai sola al peu d'una columna, mentre que les entrades de rang superior (un capítol quan la capçalera és <code>2</code>) van soltes. Una capçalera sense entrades subordinades no forma bloc. Qualsevol altre valor reverteix a <code>'part'</code> amb un avís.</td>
     </tr>
     <tr>
       <td><code>groups.minEntriesAfterHead</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>El mínim d'entrades que un bloc partit manté amb la fila de capçalera: si la capçalera i aquestes entrades no caben a l'espai que queda, el bloc comença a la columna següent. Amb <code>0</code>, una capçalera pot quedar sola al final d'una columna.</td>
+      <td>Nombre mínim d'entrades que han d'acompanyar la capçalera quan un bloc s'ha de partir: si no hi caben totes juntes, el bloc arrenca directament a la columna següent. Amb <code>0</code> es permet que una capçalera quedi sola al peu d'una columna.</td>
     </tr>
     <tr>
       <td><code>groups.continuation</code></td>
       <td>objecte</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>La fila de capçalera que es repeteix al principi de cada columna on continua un bloc partit: el número i el títol seguits de <code>mark</code>, en cursiva, sense línia de punts ni número de pàgina (en una fila de part, la marca forma part de <code>{'{titleText}'}</code>, composta amb la tipografia del mateix disseny, i <code>{'{pageNumber}'}</code> no imprimeix res). Per defecte, <code>mark</code> és el sufix de taula continuada de la llengua del document: <em>(cont.)</em> en anglès, castellà, català i portuguès, <em>(suite)</em> en francès, <em>(Forts.)</em> en alemany, <em>(segue)</em> en italià, <em>（续）</em> en xinès, <em>（続き）</em> en japonès, <em>(تابع)</em> en àrab, <em>(συνέχεια)</em> en grec i <em>(продолжение)</em> en rus. Una marca que comença per un caràcter d'amplada completa va enganxada al títol. La repetició queda fora de la navegació de l'EPUB i de l'índex general de l'EPUB de maquetació fluida. <code>enabled: false</code> parteix el bloc sense repetir la capçalera.</td>
+      <td>Configura la fila de capçalera repetida al capdamunt de cada columna on continua un bloc partit: mostra el número i el títol seguits de <code>mark</code> en cursiva, sense línia de punts ni foli (en una fila de part, la marca s'incorpora a <code>{'{titleText}'}</code> amb la tipografia del disseny i <code>{'{pageNumber}'}</code> queda buit). Per defecte, <code>mark</code> adopta el sufix de continuació propi de la llengua del document: <em>(cont.)</em> en català, castellà, anglès i portuguès, <em>(suite)</em> en francès, <em>(Forts.)</em> en alemany, <em>(segue)</em> en italià, <em>（续）</em> en xinès, <em>（続き）</em> en japonès, <em>(تابع)</em> en àrab, <em>(συνέχεια)</em> en grec i <em>(продолжение)</em> en rus. Una marca que comença amb un caràcter d'amplada completa s'enganxa al títol sense espai. Les capçaleres repetides queden fora de la navegació de l'EPUB i del sumari de l'EPUB fluid. Amb <code>enabled: false</code>, el bloc es parteix sense repetir capçalera.</td>
     </tr>
   </tbody>
 </table>
 
-Les etiquetes de pàgina són les que imprimeix el document. `buildDocument()` torna a compondre un document amb `:::toc` amb les etiquetes de la passada anterior fins que s'estabilitzen (com a màxim, tres passades més); en canvi, una aplicació amfitriona que compon un llibre capítol a capítol proporciona l'esquema de tot el llibre com a `PostextContent.outline`, construït amb `contentOutline()` (encapçalaments i parts a partir del text) i `outlineFromDoc()` (les mateixes entrades amb les etiquetes de pàgina d'una composició), i torna a compondre el capítol de l'índex general cada vegada que canvia l'`outlineKey()` d'aquest esquema. Cada entrada d'encapçalament porta el `number` que imprimeix l'índex i, en un encapçalament numerat, el `counter`: el compte acumulat del nivell després de qualsevol `startAt`, imprimeixi el que imprimeixi la plantilla. És el que una aplicació amfitriona mostra al costat d'un capítol a les seves pròpies llistes.
+Els números de pàgina que imprimeix l'índex corresponen sempre a les etiquetes reals del document. En documents sencers, `buildDocument()` fa passades successives amb les etiquetes de la passada anterior fins que la paginació s'estabilitza (fins a tres passades addicionals).
+
+En una aplicació amfitriona que compon un llibre capítol a capítol, l'esquema complet es passa via `PostextContent.outline`, construït amb `contentOutline()` (encapçalaments i parts extrets del text) i `outlineFromDoc()` (les mateixes entrades enriquides amb els folis reals); només cal recompondre el capítol de l'índex cada vegada que canvia `outlineKey()`. A més del camp `number` que surt imprès, cada entrada numerada inclou `counter` —el comptador acumulat del nivell després de qualsevol `startAt`, independentment de la plantilla—, útil perquè una aplicació mostri el número net del capítol a les seves llistes.
 
 ## Índex analític
 
-La propietat `index` configura el que imprimeix una directiva `:::index` (vegeu [Format del document](/ca/docs/document-format-notes-references#índex-analític)): els termes marcats amb `:index[…]` i `:index{term="…"}` al text, ordenats, agrupats per inicial (en xinès, per la inicial del pinyin o per traços, i en japonès, per files del gojūon; vegeu `groupBy`), i cadascun amb les pàgines on apareix. Una entrada consta del terme, un separador i els números de pàgina; a continuació van les subentrades, amb un pas de sagnat per nivell, i les línies que continuen una entrada es sagnen `turnoverIndent` per no alinear-se mai amb una subentrada.
+En manuals, assaigs i obres de consulta, l'índex analític final permet localitzar conceptes, noms propis o termes tècnics sense haver de recórrer tot el volum. La propietat `index` configura tot el que compon la directiva `:::index` (vegeu [Format del document](/ca/docs/document-format-notes-references#índex-analític)): recull les marques `:index[…]` i `:index{term="…"}` repartides pel text, les ordena i les agrupa per inicial (en xinès, per inicial del pinyin o nombre de traços; en japonès, per files del gojūon; vegeu `groupBy`) amb les pàgines corresponents.
+
+Cada entrada combina el terme, un separador i els seus localitzadors de pàgina; les subentrades s'escalen amb un pas de sagnat per nivell, i les línies que bolquen dins una mateixa entrada apliquen `turnoverIndent` perquè no es confonguin mai amb una subentrada.
 
 ```ts
 const config: PostextConfig = {
@@ -991,112 +1005,114 @@ const config: PostextConfig = {
     <tr>
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
       <td>—</td>
-      <td>el text de cos</td>
-      <td>Tipografia de les entrades. Totes les línies de l'índex, incloses les lletres de grup, es componen amb <code>lineHeight</code>; l'índex té el seu propi ritme i no s'ajusta a la retícula de base.</td>
+      <td>el text principal</td>
+      <td>Tipografia de les entrades. Totes les línies de l'índex —incloses les inicials de grup— segueixen aquest <code>lineHeight</code>; l'índex manté el seu propi ritme vertical i queda fora de la retícula de base.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Sagnat de cada nivell de subentrada.</td>
+      <td>Sagnat aplicat a cada nivell de subentrada.</td>
     </tr>
     <tr>
       <td><code>turnoverIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Sagnat addicional de les línies que continuen una entrada, més enllà del seu nivell.</td>
+      <td>Sagnat addicional per a les línies de continuació d'una entrada llarga, per damunt del sagnat del seu propi nivell.</td>
     </tr>
     <tr>
       <td><code>entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espai sobre cada entrada principal.</td>
+      <td>Espai vertical afegit sobre cada entrada principal.</td>
     </tr>
     <tr>
       <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
       <td><code>string</code></td>
       <td><code>', '</code>, <code>', '</code>, <code>'–'</code>; les dues primeres, <code>'، '</code> en escriptura àrab</td>
-      <td>El que s'imprimeix entre el terme i la seva primera pàgina, entre dues pàgines i entre els extrems d'un interval.</td>
+      <td>Separadors que s'imprimeixen entre el terme i la primera pàgina, entre dues pàgines i entre els extrems d'un interval.</td>
     </tr>
     <tr>
       <td><code>mergeRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Uneix en un interval les pàgines consecutives d'un mateix format de numeració: <code>12, 13, 14</code> s'imprimeix <code>12–14</code>. Les pàgines principals no s'uneixen mai.</td>
+      <td>Agrupa pàgines consecutives d'un mateix sistema de numeració en un interval: <code>12, 13, 14</code> passa a <code>12–14</code>. Les pàgines destacades com a principals (<code>main</code>) no es fusionen mai.</td>
     </tr>
     <tr>
       <td><code>rangeFormat</code></td>
       <td><code>'full' | 'chicago'</code></td>
       <td><code>'full'</code></td>
-      <td>Com s'escriu el segon número d'un interval: complet (<code>234–237</code>) o sense les xifres que comparteix amb el primer, com recomana el <em>Manual d'estil de Chicago</em> (9.64): <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Les etiquetes romanes s'escriuen sempre completes.</td>
+      <td>Format del segon número d'un interval: sencer (<code>234–237</code>) o abreujat segons el <em>Manual d'estil de Chicago</em> (9.64), ometent xifres repetides: <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Les xifres romanes s'escriuen sempre completes.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
       <td><code>{'{ bold?, italic? }'}</code></td>
       <td>negreta</td>
-      <td>Com es compon una pàgina principal (<code>main</code> a la marca).</td>
+      <td>Estil amb què es destaca una pàgina principal (marcada amb <code>main</code>).</td>
     </tr>
     <tr>
       <td><code>see</code></td>
       <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
       <td>segons la llengua, en cursiva (rodona en escriptura àrab i en japonès)</td>
-      <td>Les paraules que precedeixen una remissió. Sense fixar, segueixen la llengua del document: <em>Véase</em> / <em>Véase también</em>, <em>See</em> / <em>See also</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 en xinès tradicional)… Un índex en xinès posa la remissió després d'un punt, sense espai: <code>贾琏 12。见贾政</code>.</td>
+      <td>Fórmules que introdueixen una remissió. Si no es defineixen, segueixen la llengua del document: <em>Vegeu</em> / <em>Vegeu també</em>, <em>Véase</em> / <em>Véase también</em>, <em>See</em> / <em>See also</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 en xinès tradicional)… En un índex xinès la remissió va darrere un punt sense espai: <code>贾琏 12。见贾政</code>.</td>
     </tr>
     <tr>
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> segons la llengua</td>
-      <td>El que s'imprimeix abans d'una remissió. Un espai en català, com fa el <em>Manual d'estil</em> de l'IEC (<code>abecedari vegeu alfabet</code>), i en portuguès, com demana la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>); un punt en castellà, anglès i àrab, com el posa <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); una coma en francès, italià, alemany, grec i les llengües eslaves escrites en ciríl·lic (<code>pierrier, voir éboulis</code>); <code>'。'</code> en xinès i un espai ideogràfic en japonès. Ho decideix el <code>locale</code> de l'índex o, si no en té, el del document. L'etiqueta per defecte s'escriu amb majúscula o minúscula segons el separador: majúscula després d'un punt, <code>!</code> o <code>?</code>, i minúscula després de qualsevol altra cosa. Una etiqueta pròpia s'imprimeix tal com s'escriu.</td>
+      <td>Signe que precedeix una remissió, resolt pel <code>locale</code> de l'índex o del document: un espai en català segons el <em>Manual d'estil</em> de l'IEC (<code>abecedari vegeu alfabet</code>) i en portuguès segons la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>); un punt en castellà, anglès i àrab segons <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); una coma en francès, italià, alemany, grec i llengües eslaves en ciríl·lic (<code>pierrier, voir éboulis</code>); <code>'。'</code> en xinès i un espai ideogràfic en japonès. L'etiqueta per defecte s'ajusta automàticament a majúscula després de punt, <code>!</code> o <code>?</code>, i a minúscula a la resta de casos; una etiqueta personalitzada s'imprimeix tal qual.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>el del document</td>
-      <td>La llengua amb l'ordre alfabètic de la qual s'ordenen les entrades (una etiqueta BCP 47, que llegeix <code>Intl.Collator</code>). En castellà la <em>ñ</em> va després de la <em>n</em> i encapçala un grup propi; els accents no alteren l'ordre.</td>
+      <td>Llengua que regeix l'ordre alfabètic de les entrades (etiqueta BCP 47 llegida per <code>Intl.Collator</code>). En castellà, per exemple, la <em>ñ</em> va darrere la <em>n</em> i obre grup propi, mentre que els accents no alteren l'ordre.</td>
     </tr>
     <tr>
       <td><code>groupBy</code></td>
       <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>Què encapçala cada grup. <code>'letter'</code>: la primera lletra de la clau d'ordenació. <code>'pinyin'</code>: una entrada que comença per un caràcter han va sota la inicial llatina de la seva lectura en pinyin (贾宝玉 sota <code>J</code>), i una clau d'ordenació llatina, sota la seva lletra, després de les entrades xineses d'aquesta lletra (l'ordenador de cadenes posa les lletres llatines després dels caràcters xinesos): <code>sort="jia mu"</code> tanca la <code>J</code>. <code>'stroke'</code>: sota el nombre de traços del primer caràcter, <code>一畫</code>, <code>二畫</code>… (<code>一画</code>… en xinès simplificat). <code>'gojuon'</code>: una entrada en kana va sota la seva fila del gojūon, あ行, か行 … わ行, i <code>'kana'</code>, sota el seu primer kana (katakana i hiragana comparteixen capçalera), en l'ordre JIS X 4061 d'un índex japonès: per la lectura (el <code>yomi</code> de la marca i, si no, la lectura en kana del seu ruby, després <code>sort</code> i després el text), els katakana com a hiragana, els kana petits com els grans, ー com la vocal que la precedeix, i el kana sense marca abans que el sonor i aquest abans que el semisonor; primer els símbols, després els nombres pel seu valor, després les paraules llatines sota les seves lletres i després els kana; una entrada que continua encapçalada per un kanji s'avisa amb <code>indexReadingMissing</code> i es col·loca després dels kana, sense capçalera. <code>'none'</code>: sense capçaleres; els símbols, les xifres i les paraules només se separen per <code>groups.marginTop</code>. <code>'auto'</code> agrupa un índex en japonès (<code>ja</code>, <code>ja-*</code>) per files del gojūon, un en xinès simplificat (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) per pinyin, un en xinès tradicional (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) per traços i qualsevol altra llengua per lletra. Les entrades s'ordenen amb la mateixa col·lació que dona les capçaleres: un índex <code>zh-Hant</code> agrupat per pinyin s'ordena per pinyin. Les lectures i els traços són els de l'ordenador de cadenes (CLDR); si llegeix malament un caràcter (重 com a <em>zhòng</em> a 重阳, 行 com a <em>xíng</em> a 行业), dona a la marca una clau <code>sort</code> escrita amb caràcters que només tinguin la lectura cercada, que s'ordena al seu lloc: <code>sort="崇阳"</code> per a 重阳, <code>sort="航业"</code> per a 行业. Un navegador sense dades de col·lació xinesa imprimeix un índex per pinyin o per traços sense capçaleres.</td>
+      <td>Criteri de les capçaleres de grup. <code>'letter'</code> usa la inicial de la clau d'ordenació. <code>'pinyin'</code> agrupa cada entrada iniciada amb un caràcter han sota la inicial llatina de la seva lectura pinyin (贾宝玉 sota <code>J</code>), i situa les claus llatines a la seva lletra darrere les entrades xineses d'aquella inicial (així <code>sort="jia mu"</code> tanca la <code>J</code>). <code>'stroke'</code> agrupa pel nombre de traços del primer caràcter: <code>一畫</code>, <code>二畫</code>… (<code>一画</code>… en xinès simplificat). <code>'gojuon'</code> agrupa les entrades en kana per files del gojūon (あ行, か行 … わ行), i <code>'kana'</code> pel primer kana compartint hiragana i katakana, seguint l'ordre japonès JIS X 4061: es llegeix <code>yomi</code>, després el kana del ruby, <code>sort</code> i finalment el text; els katakana equiparats als hiragana, els kana petits als grans, ー a la vocal anterior, i el kana pur abans del sonor i del semisonor; s'ordenen primer símbols, després xifres per valor, mots llatins per lletra i finalment kana (si una entrada encara comença per kanji, s'emet <code>indexReadingMissing</code> i es col·loca al final sense capçalera). <code>'none'</code> elimina les capçaleres i separa símbols, xifres i paraules només amb <code>groups.marginTop</code>. <code>'auto'</code> tria gojūon en japonès (<code>ja</code>, <code>ja-*</code>), pinyin en xinès simplificat (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>), traços en xinès tradicional (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) i inicial a la resta. L'ordenació coincideix sempre amb l'agrupació (un índex <code>zh-Hant</code> amb <code>'pinyin'</code> s'ordena per pinyin). Les lectures i traços provenen del motor de col·lació (CLDR); si un caràcter polifònic es llegeix malament (重 com <em>zhòng</em> a 重阳 o 行 com <em>xíng</em> a 行业), assigna a la marca una clau <code>sort</code> amb caràcters unívocs de la lectura desitjada: <code>sort="崇阳"</code> per a 重阳 o <code>sort="航业"</code> per a 行业. En navegadors sense dades de col·lació xinesa, un índex per pinyin o traços s'imprimeix sense capçaleres.</td>
     </tr>
     <tr>
       <td><code>ignoreArticle</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> en àrab</td>
-      <td>Ordena i agrupa les entrades àrabs com si no portessin l'article inicial <code>ال</code> (<code>ٱل</code>): البصرة va sota ب, entre بدر i بغداد, i s'imprimeix tal com està escrita. <code>الله</code> conserva l'article, i una entrada amb una clau <code>sort</code> pròpia s'ordena per aquesta clau tal com està escrita. En qualsevol cas, un índex en àrab ignora els signes vocàlics i el tatweel, posa أ إ آ ٱ sota ا, i ordena ؤ com a و, ئ i ى com a ي, ة com a ه.</td>
+      <td>Ordena i agrupa les entrades àrabs obviant l'article inicial <code>ال</code> (<code>ٱل</code>): البصرة apareix sota ب, entre بدر i بغداد, tot i imprimir-se íntegra. <code>الله</code> conserva l'article, i qualsevol entrada amb clau <code>sort</code> explícita s'ordena literalment per aquesta clau. En tots els casos, un índex àrab ignora signes vocàlics i <em>tatweel</em>, unifica أ إ آ ٱ sota ا, ordena ؤ com و, ئ i ى com ي, i ة com ه.</td>
     </tr>
     <tr>
       <td><code>groups.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Imprimeix una capçalera sobre cada grup d'entrades (<code>A</code>, <code>B</code>…, o el nombre de traços, <code>0–9</code> per a les xifres, <code>Símbolos</code> per a la resta; <code>数字</code> / <code>數字</code> i <code>符号</code> / <code>符號</code> en xinès).</td>
+      <td>Mostra una capçalera sobre cada grup d'entrades (<code>A</code>, <code>B</code>…, el nombre de traços, <code>0–9</code> per a xifres i <code>Símbols</code> —segons la llengua— per a la resta; en xinès, <code>数字</code> / <code>數字</code> i <code>符号</code> / <code>符號</code>).</td>
     </tr>
     <tr>
       <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
       <td>—</td>
       <td>les de les entrades, pes <code>700</code></td>
-      <td>La tipografia de la lletra de capçalera. Es compon sobre l'interlineat de les entrades.</td>
+      <td>Tipografia de les capçaleres de grup, composta sobre el mateix interlineat que les entrades.</td>
     </tr>
     <tr>
       <td><code>groups.marginTop</code></td>
       <td><code>Dimension</code></td>
       <td>una línia de l'índex</td>
-      <td>Espai sobre cada grup, amb lletra de capçalera o sense; no n'hi ha sobre el primer grup, perquè la distància respecte de l'encapçalament la fixa l'encapçalament, ni al capdamunt d'una columna.</td>
+      <td>Espai vertical damunt de cada grup, tingui capçalera o no; s'omet abans del primer grup (on mana la separació de l'encapçalament) i al capdamunt d'una columna.</td>
     </tr>
     <tr>
       <td><code>groups.splitMinEntries</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Quan una columna o una pàgina acaba dins d'un grup, el mínim d'entrades del grup que queden al peu de la columna i el mínim que passen al cap de la següent. Amb <code>2</code>, cap entrada no queda sola sota la lletra de capçalera al peu d'una columna, i cap no obre sola una columna abans del grup següent: un grup de dues o tres entrades passa sencer, i un de quatre o més només es divideix allà on en queden dues i en passen dues. Una entrada és un bloc d'entrada (una entrada principal o una subentrada, amb la capçalera i les entrades sense pàgina que té al damunt); un grup més alt que una columna es divideix on no hi ha més remei. L'anivellament d'una banda de tancament també segueix la regla, de manera que un últim grup que no es pot repartir pot deixar les columnes desiguals en algunes línies. Amb <code>1</code>, una columna pot acabar entre dues entrades qualssevol, com fins a postext 1.27. Des de postext 1.28; els documents desats abans que imprimeixen un índex conserven <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
+      <td>Quan una columna o pàgina talla un grup, fixa quantes entrades han de quedar com a mínim al peu de la columna i quantes han de passar al cap de la següent. Amb <code>2</code>, cap entrada no queda sola sota la seva lletra de grup al final d'una columna ni n'obre cap de sola abans del grup següent: un grup de dues o tres entrades passa sencer, i un de quatre o més només es parteix si en queden almenys dues a cada banda. Cada unitat és un bloc d'entrada (entrada principal o subentrada amb la capçalera i els nivells sense pàgina superiors); un grup més alt que una columna sencera es parteix on sigui imprescindible. L'anivellament de la banda final de capítol respecta la mateixa regla, de manera que l'últim grup pot deixar les columnes lleugerament desiguals. Amb <code>1</code> es permet tallar entre dues entrades qualssevol, com fins a postext 1.27. Disponible des de postext 1.28; els documents desats anteriorment que continguin índex conserven <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
     </tr>
     <tr>
       <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
       <td><code>string</code></td>
       <td>segons la llengua; <code>'0–9'</code>, <code>'数字'</code> / <code>'數字'</code> en xinès</td>
-      <td>Les capçaleres de les entrades que comencen per un símbol i per una xifra.</td>
+      <td>Text de les capçaleres per a les entrades iniciades amb símbols i amb xifres.</td>
     </tr>
   </tbody>
 </table>
 
-Els números de pàgina surten de l'esquema del llibre, igual que els de l'índex general: `computeOutline()` i `contentOutline()` enumeren les marques d'un text com a entrades de tipus `'indexMark'` (amb `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` i `index`), i `outlineFromDoc()` assigna a cadascuna la pàgina on ha caigut, que la composició registra a `doc.indexMarks` (`{ sourceStart, pageIndex }` per marca). `buildDocument()` torna a compondre un document que imprimeix el seu propi índex fins que els números s'estabilitzen; una aplicació amfitriona que compon un llibre capítol a capítol passa l'esquema de tot el llibre com a `PostextContent.outline` al capítol que conté `:::index`. `tocOutline()` i `indexOutline()` separen un esquema en la part que llegeix l'índex general i la que llegeix l'analític, perquè l'aplicació amfitriona pugui associar cada capítol amb el que imprimeix: el Sandbox torna a compondre el capítol de l'índex analític només quan es mou una marca, i el de l'índex general només quan es mou un encapçalament. `contentOutline()` indica a més si un text imprimeix un índex analític (`hasIndex`).
+Igual que a l'índex general, els números de pàgina de l'índex analític provenen de l'esquema del llibre: `computeOutline()` i `contentOutline()` recullen cada marca com una entrada de tipus `'indexMark'` (amb `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` i `index`), i `outlineFromDoc()` hi associa el foli real registrat a `doc.indexMarks` (`{ sourceStart, pageIndex }` per marca).
+
+En documents complets, `buildDocument()` recompon automàticament fins que la paginació s'estabilitza. En aplicacions amfitriones que maqueten capítol a capítol, n'hi ha prou de passar l'esquema global com a `PostextContent.outline` al capítol que conté `:::index`. Les utilitats `tocOutline()` i `indexOutline()` separen l'esquema en la part del sumari i la de l'índex analític per evitar feina innecessària: així, el Sandbox només recompon l'índex analític quan es mou una marca d'índex, i el sumari només quan canvia un encapçalament. A més, `contentOutline()` informa si un text imprimeix un índex analític mitjançant `hasIndex`.

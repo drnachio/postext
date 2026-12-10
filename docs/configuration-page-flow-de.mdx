@@ -3,23 +3,24 @@
 export const metadata = {
   title: 'Konfiguration: Witwen, Waisen und Spaltenausgleich',
   sidebarTitle: 'Witwen, Waisen und Spaltenausgleich',
-  description: 'Die Regeln, die Zeilen und Blöcke über einen Spaltenumbruch hinweg zusammenhalten, und die Hebel, mit denen jede Spalte auf gleicher Höhe endet',
+  description: 'Satzregeln für saubere Spaltenumbrüche ohne Witwen, Waisen oder zu kurze Ausgangszeilen – sowie die Hebel des Spaltenausgleichs für bündige Spaltenfüße',
   lang: 'de',
   lastUpdated: '2026-10-24',
   readingTime: '21 min',
   order: 10,
   parent: 'configuration',
-  plainSummary: "Diese Seite erklärt, wie Postext entscheidet, wo eine Spalte oder eine Seite endet. Eine einzelne Zeile eines Absatzes sollte nicht allein oben oder unten in einer Spalte stehen, und eine Überschrift sollte nicht ohne ihren Text bleiben. Diese Regeln können eine Spalte kürzer machen als die anderen. Dann nimmt Postext in einer festen Reihenfolge kleine Änderungen vor, damit alle Spalten auf derselben Höhe enden. Die Seite führt jede Regel und jede Änderung auf und zeigt, wie Sie sehen, welche gegriffen hat.",
+  plainSummary: "Auf dieser Seite erfahren Sie, nach welchen Regeln Postext Spalten und Seiten umbricht, damit einzelne Zeilen weder am Spaltenkopf noch am Spaltenfuß stranden und Überschriften stets bei ihrem Text bleiben. Weil dieser Schutz einzelne Spalten gelegentlich kürzer ausfallen lässt, greift anschließend der Spaltenausgleich ein. Er schließt Lücken in einer klaren typografischen Rangfolge – von zusätzlichen Zeilen über Überschriften bis zum behutsam neu umbrochenen Absatz –, sodass sämtliche Spalten einer Seite bündig abschließen. Abschließend lernen Sie alle Stellschrauben kennen und sehen, wie Sie im Dokumentmodell genau nachvollziehen, welcher Ausgleichshebel gegriffen hat.",
 };
 
 # Konfiguration: Witwen, Waisen und Spaltenausgleich
 
+<Illustration name="PageFlowRules" data='{"title":"Vorher und nachher: Witwen, Waisen und Spaltenausgleich","desc":"Ohne Satzregeln entstehen einzelne Überschriften, lose Zeilen und ungleiche Spalten; Postext hält Blöcke zusammen und gleicht Höhen aus.","caption":"Postext vermeidet einzelne Überschriften, lose Zeilen und ungleiche Spalten ganz ohne manuelle Umbrüche.","beforeTitle":"Ohne Flusskontrolle","afterTitle":"Mit Postext-Regeln","widowBadge":"Witwe oben","orphanBadge":"Lose Überschrift","unbalancedBadge":"Ungleiche Spalten","balancedBadge":"Ausgeglichen","keepBadge":"Titel am Absatz"}' />
 
 ## Waisen, Witwen, zu kurze Ausgangszeilen und Regeln zum Zusammenhalten
 
-Die Mechanik hinter diesen Strafpunkten erklärt [Silbentrennung und Blocksatz](/de/docs/justification). Dieser Abschnitt ist die Referenz der Schlüssel von `bodyText`, die sie steuern.
+Wie diese Strafpunkte im Hintergrund zusammenspielen, erläutert die Seite [Silbentrennung und Blocksatz](/de/docs/justification). Hier finden Sie die vollständige Referenz aller Schlüssel unter `bodyText`, mit denen Sie den Absatz- und Spaltenfluss gezielt steuern.
 
-Über Silbentrennung und Abstandsgrenzen hinaus stellt die Konfiguration des Fließtexts die weichen Regeln bereit, die strukturell ungeschickte Absatzumbrüche verhindern. Sie alle gehen als Strafpunkte in den Zeilenumbruch-Algorithmus von Knuth-Plass ein – sie lenken das Layout zu sauberen Umbrüchen, ohne je eine harte Regel zu erzwingen. Setzen Sie die Werte `*Penalty` auf `0`, um eine von ihnen praktisch abzuschalten.
+Über Wortabstände und Silbentrennung hinaus bringt der Fließtext weiche Schutzregeln gegen unruhige Umbrüche mit: vereinzelte Zeilen am Spaltenkopf oder -fuß, kümmerliche Ausgangszeilen und isolierte Einleitungszeilen. Sämtliche Regeln gehen als Strafpunkte in die globale Optimierung nach Knuth-Plass ein – sie lenken den Umbruch zu sauberen Ergebnissen, ohne jemals einen Seitenbau hart zu blockieren. Möchten Sie eine Schutzregel gezielt abschalten, setzen Sie den zugehörigen `*Penalty`-Wert auf `0`.
 
 <table>
   <thead>
@@ -35,164 +36,164 @@ Die Mechanik hinter diesen Strafpunkten erklärt [Silbentrennung und Blocksatz](
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Wirkt dem entgegen, dass ein Absatz mit weniger als <code>orphanMinLines</code> Zeilen oben in der nächsten Spalte endet. Auf einem Zeichenraster (<code>cjk.grid</code>) in der Region <code>japan</code> ist der Standard <code>false</code>.</td>
+      <td>Verhindert nach Möglichkeit, dass ein geteilter Absatz mit weniger als <code>orphanMinLines</code> Zeilen oben in der nächsten Spalte endet. Auf einem Zeichenraster (<code>cjk.grid</code>) in der Region <code>japan</code> standardmäßig <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mindestzahl der Zeilen oben in der nächsten Spalte, wenn ein Absatz geteilt wird. Nur wirksam, wenn <code>avoidOrphans</code> <code>true</code> ist.</td>
+      <td>Mindestzahl an Zeilen oben in der nächsten Spalte, wenn ein Absatz über einen Umbruch geteilt wird. Greift nur bei <code>avoidOrphans: true</code>.</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Strafpunkte, die hinzukommen, wenn die Bedingung gegen Waisen verletzt wird. Höhere Werte lenken den Algorithmus stärker gegen Waisen; <code>0</code> schaltet die Strafe ab.</td>
+      <td>Strafpunkte bei Verletzung der Waisenregel. Höhere Werte verstärken die Gewichtung; <code>0</code> schaltet die Strafe ab.</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Mit <code>true</code> erhalten auch Listenpunkte den Schutz vor Waisen (nicht nur Absätze). Nur wirksam, wenn <code>avoidOrphans</code> <code>true</code> ist.</td>
+      <td>Überträgt den Waisenschutz zusätzlich von Absätzen auf einzelne Listenpunkte. Greift nur bei <code>avoidOrphans: true</code>.</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Wirkt dem entgegen, dass ein Absatz mit weniger als <code>widowMinLines</code> Zeilen unten in der aktuellen Spalte beginnt. Auf einem Zeichenraster (<code>cjk.grid</code>) ist der Standard <code>false</code>: Die Seite fasst die Zeilen, die ihr Raster zählt.</td>
+      <td>Verhindert nach Möglichkeit, dass ein Absatz mit weniger als <code>widowMinLines</code> Zeilen unten in der aktuellen Spalte beginnt. Auf einem Zeichenraster (<code>cjk.grid</code>) standardmäßig <code>false</code>, da dort die volle Zeilenzahl pro Seite Vorrang hat.</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mindestzahl der Zeilen unten in der aktuellen Spalte, wenn ein Absatz geteilt wird. Nur wirksam, wenn <code>avoidWidows</code> <code>true</code> ist.</td>
+      <td>Mindestzahl an Zeilen unten in der aktuellen Spalte, wenn ein Absatz geteilt wird. Greift nur bei <code>avoidWidows: true</code>.</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Strafpunkte, die hinzukommen, wenn die Bedingung gegen Witwen verletzt wird. <code>0</code> schaltet die Strafe ab.</td>
+      <td>Strafpunkte bei Verletzung der Witwenregel; <code>0</code> schaltet die Strafe ab.</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Mit <code>true</code> erhalten auch Listenpunkte den Schutz vor Witwen. Nur wirksam, wenn <code>avoidWidows</code> <code>true</code> ist.</td>
+      <td>Überträgt den Witwenschutz auch auf Listenpunkte. Greift nur bei <code>avoidWidows: true</code>.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Eine kurze Liste, die zwischen zwei Spalten oder Seiten geteilt wird: eine Liste mit bis zu <code>shortListMaxItems</code> Punkten im laufenden Text, etwa eine mit drei Punkten, aufgeteilt in 1 + 2. <code>avoidOrphansInLists</code> und <code>avoidWidowsInLists</code> halten die Zeilen eines Punkts zusammen; diese Regel hält die Punkte einer Liste zusammen. <code>'allow'</code> teilt eine solche Liste wie jede andere dort, wo die Spalte endet. <code>'warn'</code> setzt sie ebenso und meldet jede geteilte Liste (eine Warnung <code>shortListSplit</code>, siehe <a href="/de/docs/configuration-programmatic-usage#warnungen-im-dokument">Warnungen im Dokument</a>). <code>'avoid'</code> setzt die Liste ungeteilt: Passt sie nicht unter das, was die Spalte fasst, eröffnet sie die nächste Spalte, und die Überschriften direkt über ihr und die Doppelpunktzeile, die sie einleitet (<code>keepColonWithList</code>), gehen mit. Eine Liste, die höher als eine leere Spalte ist, wird wie jede andere geteilt und gemeldet. Listen in einem <code>:::callout</code> folgen den eigenen Teilungsregeln des Kastens, und die Einträge von <code>:::toc</code> und <code>:::index</code> sind keine Listen. Seit postext 1.28.</td>
+      <td>Regelt den Umbruch kurzer Listen (bis zu <code>shortListMaxItems</code> Punkte im laufenden Text), die sonst etwa 1 + 2 über zwei Spalten oder Seiten geteilt würden. Während <code>avoidOrphansInLists</code> und <code>avoidWidowsInLists</code> die Zeilen innerhalb eines Punkts zusammenhalten, hält diese Option die Punkte einer kurzen Liste als Ganzes zusammen. <code>'allow'</code> teilt die Liste regulär am Spaltenende. <code>'warn'</code> teilt sie ebenfalls, meldet aber jede getrennte Kurzliste als Warnung <code>shortListSplit</code> (siehe <a href="/de/docs/configuration-programmatic-usage#warnungen-im-dokument">Warnungen im Dokument</a>). <code>'avoid'</code> hält die Liste ungeteilt: Passt sie nicht mehr in den Rest der Spalte, rückt sie geschlossen an den Kopf der nächsten Spalte – einschließlich direkt vorangehender Überschriften und einer einleitenden Doppelpunktzeile (<code>keepColonWithList</code>). Listen, die höher als eine leere Spalte sind, werden regulär geteilt und gemeldet. Listen in <code>:::callout</code>-Kästen folgen ihren eigenen Teilungsregeln; Einträge in <code>:::toc</code> und <code>:::index</code> gelten nicht als Listen. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Die Höchstzahl an Punkten, bis zu der eine Liste für <code>shortListSplit</code> als kurz gilt, die Punkte ihrer verschachtelten Listen eingeschlossen. Eine ganze Zahl, mindestens 1. Seit postext 1.28.</td>
+      <td>Höchstzahl an Punkten, bis zu der eine Liste für <code>shortListSplit</code> als kurz gilt (Punkte verschachtelter Listen mitgezählt). Ganze Zahl ab 1. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Wirkt dem entgegen, dass Absätze mit einer sehr kurzen letzten Zeile enden – einer <em>zu kurzen Ausgangszeile</em>, z. B. einem einzelnen kurzen Wort. Mit <code>optimalRagged</code> auch im Flattersatz. Ein chinesischer, japanischer oder koreanischer Absatz endet nicht auf einer Zeile mit einem einzigen Zeichen, allein oder mit seinen schließenden Zeichen (孤字): Die Zeile darüber gibt ihr ihr letztes Zeichen, wenn diese Zeile sich noch innerhalb der Laufweitengrenze in Blocksatz bringen lässt. Eine links, rechts oder zentriert gesetzte Zeile gibt das Zeichen ebenfalls ab und steht ein Zeichen kürzer; mit <code>cjk.grid.fullLines</code> (Manuskriptpapier) behält sie jedes Kästchen, und der Absatz darf auf einem Zeichen enden.</td>
+      <td>Wirkt Absätzen mit sehr kurzer letzter Zeile – einer <em>zu kurzen Ausgangszeile</em>, etwa einem einzelnen kurzen Wort – entgegen (mit <code>optimalRagged</code> auch im Flattersatz). Chinesische, japanische und koreanische Absätze enden nicht auf einem einzelnen Zeichen allein oder mit schließendem Satzzeichen (孤字): Die vorangehende Zeile gibt ihr letztes Zeichen ab, sofern sie innerhalb der Laufweitengrenzen im Blocksatz bleibt. Links-, rechts- oder zentriert gesetzte Zeilen geben das Zeichen ebenfalls ab und werden ein Zeichen kürzer; unter <code>cjk.grid.fullLines</code> (Manuskriptpapier) behält die Zeile jedoch jedes Kästchen und darf auf einem Zeichen enden.</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>Schwelle für die letzte Zeile eines Absatzes, gezählt in Wortzwischenräumen, nicht in Buchstaben: Die Zeile ist zu kurz, wenn sie schmaler als <code>runtMinCharacters × normalSpaceWidth</code> Pixel ist. Ein Wortzwischenraum misst in den meisten Textschriften ein Viertel bis ein Drittel Geviert, etwa einen halben Kleinbuchstaben, sodass der Standard 20 letzte Zeilen unter 4 bis 7 em erfasst – grob 8 bis 12 Buchstaben. Um die letzten Zeilen unter etwa N Buchstaben zu erfassen, setzen Sie den Wert auf etwa 2 × N.</td>
+      <td>Mindestbreite für die letzte Zeile eines Absatzes, gemessen in normalen Wortzwischenräumen statt in Buchstaben: Eine Zeile gilt als zu kurz, sobald sie schmaler als <code>runtMinCharacters × normalSpaceWidth</code> Pixel ausfällt. Da ein Wortzwischenraum in den meisten Brotschriften ein Viertel- bis Drittelgeviert (etwa einen halben Kleinbuchstaben) misst, erfasst der Standardwert 20 letzte Zeilen unterhalb von 4 bis 7 em – grob 8 bis 12 Buchstaben. Als Faustregel für rund N Zeichen wählen Sie etwa 2 × N.</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Äquivalente Badness, die in die quadrierte Strafpunktformel von Knuth-Plass eingespeist wird (auf derselben Skala wie die <em>badness</em> einer Zeile, die bei 10000 sättigt). <code>0</code> schaltet die Strafe ab.</td>
+      <td>Äquivalente Badness, die direkt in die quadrierte Strafpunktformel von Knuth-Plass eingeht (auf derselben Skala wie die Zeilen-Badness, die bei 10 000 sättigt). <code>0</code> schaltet die Prüfung ab.</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Staffelt die Strafe für zu kurze Ausgangszeilen danach, wie kurz die letzte Zeile ausfällt: Eine letzte Zeile der Breite <em>w</em> unter der Schwelle <em>t</em> kostet <code>runtPenalty × (1 − w / t)</code> statt der ganzen Strafe. Ein Ausgang aus zwei Wörtern kostet dann weniger als einer aus einem Wort, und der Umbruch zieht ein Wort hinunter, wenn eine Zeile darüber es entbehren kann („…sallies of“ / „our minds.“ statt „…sallies of our“ / „minds.“). Standardmäßig aus: Jede zu kurze Ausgangszeile kostet gleich viel, und der Umbruch behält die engeren Zeilen darüber.</td>
+      <td>Staffelt die Strafe nach dem tatsächlichen Fehlbetrag: Eine letzte Zeile der Breite <em>w</em> unter der Schwelle <em>t</em> kostet <code>runtPenalty × (1 − w / t)</code> statt des vollen Werts. Ein Ausgang aus zwei Wörtern fällt dann günstiger aus als ein einzelnes Wort, sodass der Umbruch ein Wort nach unten zieht, sofern die Zeile darüber es entbehren kann („…sallies of“ / „our minds.“ statt „…sallies of our“ / „minds.“). Standardmäßig aus: Alle zu kurzen Ausgangszeilen kosten gleich viel, und die Zeilen darüber bleiben möglichst eng.</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Mit <code>true</code> erhalten auch Listenpunkte die Strafe für zu kurze Ausgangszeilen. Nur wirksam, wenn <code>avoidRunts</code> <code>true</code> ist.</td>
+      <td>Wendet die Strafe für zu kurze Ausgangszeilen auch auf Listenpunkte an. Greift nur bei <code>avoidRunts: true</code>.</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Konnte die Strafe eine zu kurze Ausgangszeile nicht vermeiden, wird der Absatz stattdessen eine Zeile kürzer gesetzt: Die Wortabstände werden enger (nie unter <code>minWordSpacing</code>), und reicht das allein nicht, um die Zeile aufzunehmen, kommt eine kleine negative Laufweite hinzu. Ein kürzerer Satz wird verworfen, und die zu kurze Ausgangszeile bleibt, wenn er eine Blocksatzzeile über <code>maxWordSpacing</code> hinaus dehnen würde oder, wenn der Absatz bereits eine lockerere Blocksatzzeile hat, über diese hinaus, oder wenn er mehr Zeilen im Flattersatz (über das 3-Fache des normalen Leerzeichens hinaus) setzen würde, als der Absatz hatte. Die Wortabstände im Flattersatz behalten ihre Breite, dort wirkt also nur die Laufweite mit. Erfordert <code>optimalLineBreaking</code> und <code>avoidRunts</code> (und für Flattersatz <code>optimalRagged</code>).</td>
+      <td>Lässt sich eine zu kurze Ausgangszeile durch keinen alternativen Umbruch vermeiden, bringt Postext den Absatz wie ein Handsetzer um eine Zeile ein: Zunächst verengen sich die Wortabstände (nie unter <code>minWordSpacing</code>); reicht das noch nicht, kommt eine behutsame negative Laufweite hinzu. Ein engerer Satz wird jedoch verworfen und die kurze Ausgangszeile bleibt stehen, falls er im Blocksatz eine Zeile über <code>maxWordSpacing</code> hinaus (bzw. über die bereits lockerste Zeile des Absatzes hinaus) dehnen würde oder im Flattersatz zu viele Zeilen über das Dreifache des normalen Leerzeichens hinausschieben würde. Im Flattersatz bleiben die Wortabstände konstant, hier greift allein die Laufweite. Erfordert <code>optimalLineBreaking</code> und <code>avoidRunts</code> (sowie <code>optimalRagged</code> für Flattersatz).</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Höchste Laufweite, die die Korrektur einer zu kurzen Ausgangszeile nehmen darf, in Tausendstel eines Gevierts (die InDesign-Einheit: 10 = 0,01 em pro Zeichen), angewandt als Verengung. <code>0</code> überlässt die Korrektur allein dem Wortabstand.</td>
+      <td>Maximale negative Laufweite zur Korrektur zu kurzer Ausgangszeilen in Tausendstel Geviert (wie in InDesign: 10 = 0,01 em pro Zeichen). Mit <code>0</code> arbeitet die Korrektur ausschließlich über den Wortabstand.</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Gewicht der quadrierten Kosten für „ungenutzten Spaltenraum“. Höhere Werte lassen das Layout eng gefüllte Spalten bevorzugen; <code>0</code> schaltet den Druck durch ungenutzten Raum ganz ab.</td>
+      <td>Gewichtung der quadrierten Kosten für ungenutzten Spaltenraum. Höhere Werte bevorzugen dichter gefüllte Spalten; <code>0</code> schaltet diese Gewichtung aus.</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Endet ein Absatz mit einem Doppelpunkt, der unmittelbar eine Liste einleitet, bleibt die letzte Zeile mit dem Doppelpunkt mit der Liste verbunden: Ließe das Platzieren des Absatzes keinen Raum, damit der erste Listenpunkt in derselben Spalte bzw. auf derselben Seite beginnt, wird die letzte Zeile (oder der ganze Absatz, wenn er nur eine Zeile hat) zusammen mit der Liste in die nächste Spalte verschoben. Wie viel Raum genügt, legt <code>colonListRoom</code> fest. Würde diese Regel den ganzen Absatz verschieben und steht direkt davor in der Spalte eine Folge von Überschriften, werden diese ebenfalls mitgezogen, damit <code>headings.keepWithNext</code> weiter gilt.</td>
+      <td>Endet ein Absatz mit einem Doppelpunkt und leitet direkt eine Liste ein, bleibt die letzte Zeile mit dem Doppelpunkt an den Listenanfang gebunden: Passt der erste Listenpunkt nicht mehr in dieselbe Spalte bzw. auf dieselbe Seite, wandert die Doppelpunktzeile (oder der ganze Absatz, falls er einzeilig ist) mit der Liste in die nächste Spalte. Wie viel Raum dafür mindestens nötig ist, bestimmt <code>colonListRoom</code>. Rückt dadurch ein ganzer Absatz weiter, wandern unmittelbar vorangehende Überschriften am Spaltenende mit, sodass <code>headings.keepWithNext</code> gewahrt bleibt.</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td>Der Raum, den <code>keepColonWithList</code> unter der Doppelpunktzeile verlangt. <code>'item'</code>: was die Regeln gegen Waisen und Witwen in Listen vom ersten Punkt am Fuß der Spalte übrig ließen, eine Zeile, wenn er dort geteilt werden darf, der ganze Punkt, wenn sie ihn zusammenhalten (etwa ein zweizeiliger Punkt). <code>'line'</code>: eine Zeile, wie bis postext 1.4; ein erster Punkt, den diese Regeln zusammenhalten, geht dann allein in die nächste Spalte weiter und lässt die Doppelpunktzeile am Fuß zurück. Eine vor <code>configVersion</code> 6 gespeicherte Konfiguration in einem Buch, das eine Liste mit einem Doppelpunkt einleitet, wird mit <code>'line'</code> gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Jeder andere Wert wird als <code>'item'</code> gelesen.</td>
+      <td>Mindestplatz, den <code>keepColonWithList</code> unter der Doppelpunktzeile verlangt. <code>'item'</code> reserviert den Teil des ersten Listenpunkts, den die Waisen- und Witwenregeln für Listen am Spaltenfuß zulassen – eine Zeile bei teilbaren Punkten oder den ganzen Punkt, wenn er ungeteilt bleiben muss (etwa bei zweizeiligen Punkten). <code>'line'</code> reserviert pauschal eine Zeile (wie bis postext 1.4); muss der erste Punkt zusammengehalten werden, wandert er allein weiter und lässt die Doppelpunktzeile stehen. Vor <code>configVersion</code> 6 gespeicherte Konfigurationen in Büchern mit doppelpunkteingeleiteten Listen werden mit <code>'line'</code> gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Jeder andere Wert gilt als <code>'item'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt, dass eine Spalte oder eine Seite auf einem getrennten Wort endet (<em>Silbentrennung über Spalten hinweg</em> in InDesign). <code>false</code> bricht den Absatz, der den Spaltenumbruch überquert, erneut um, sodass seine letzte Zeile in der Spalte auf einem ganzen Wort endet; die Wortabstände der Zeilen darüber nehmen den Unterschied auf, innerhalb von <code>maxWordSpacing</code> und <code>minWordSpacing</code>. Es ist eine Vorliebe: Wo kein Umbruch innerhalb dieser Grenzen es vermeidet, bleibt der Trennstrich. Die Option probiert jeden Spaltenumbruch eines Absatzes: den ersten und die späteren, die dort liegen, wo eine volle Spalte endet, in einem neuen Umbruch; und einen späteren Umbruch, der woanders liegt (eine gehaltene Witwe, der ausgeglichene Schnitt eines Spaltenbereichs), in einem weiteren ab dieser Spalte, der die bereits in den vorigen Spalten gesetzten Zeilen an ihren Umbrüchen lässt und nur den Rest umbricht. <code>'withinPage'</code> schützt die Zeilen, die eine Seite schließen, und keine anderen: Ein Wort darf zwischen zwei Spalten einer Seite getrennt werden, und die letzte Zeile einer Seite endet auf einem ganzen Wort, wo immer die Grenzen es zulassen. Die Option ändert weniger Zeilen als <code>false</code>, was bei drei oder mehr Spalten zählt, wo zwei von drei Spaltenenden innerhalb der Seite liegen; in einer einzigen Spalte ergeben beide Werte dieselben Zeilen. Eine Spalte schließt ihre Seite, wenn keine spätere Spalte der Seite Text aufnimmt: Eine für Gleitobjekte freigehaltene Seitenspalte tut es nicht, ebenso wenig eine Spalte, die eine Tabelle oder Abbildung gefüllt hat. Kastentexte sind nicht betroffen. Mit <code>optimalRagged</code> wird ein Absatz im Flattersatz auf dieselbe Weise neu umbrochen: Seine Wortabstände behalten ihre Breite, sodass sich nur die Enden seiner Zeilen verschieben. Jeder neue Umbruch misst den Absatz noch einmal, ein Buch mit vielen Trennstrichen am Spaltenende wird also etwas langsamer gesetzt. Erfordert <code>optimalLineBreaking</code> und für Flattersatz <code>optimalRagged</code>.</td>
+      <td>Legt fest, ob eine Spalte oder Seite auf einem getrennten Wort enden darf (entspricht <em>Silbentrennung über Spalten hinweg</em> in InDesign). Bei <code>false</code> wird ein spaltenübergreifender Absatz so neu umbrochen, dass seine letzte Zeile in der Spalte auf einem ganzen Wort schließt; die darüberliegenden Zeilen gleichen den Unterschied innerhalb von <code>minWordSpacing</code> und <code>maxWordSpacing</code> aus. Da es sich um eine weiche Regel handelt, bleibt der Trennstrich stehen, wenn kein sauberer Umbruch innerhalb dieser Grenzen möglich ist. Den ersten Umbruch sowie spätere Umbrüche an regulären Spaltenenden löst Postext in einem Durchgang; spätere Umbrüche durch Witwenschutz oder Ausgleichsschnitte werden ab der jeweiligen Spalte neu berechnet, ohne frühere Spalten anzutasten. <code>'withinPage'</code> schützt ausschließlich Seitenenden: Innerhalb derselben Seite darf zwischen Spalten getrennt werden, während die letzte Zeile der Seite auf einem ganzen Wort schließt. Das ändert bei drei und mehr Spalten deutlich weniger Zeilen (einspaltig verhalten sich beide Werte gleich). Als Seitenende gilt jede Spalte, nach der keine weitere Spalte derselben Seite Fließtext trägt (reine Gleitobjekt-Seitenspalten sowie mit Abbildungen oder Tabellen gefüllte Spalten zählen nicht). Kästen bleiben unberührt. Mit <code>optimalRagged</code> werden Flattersatzabsätze analog bei konstanten Wortabständen neu umbrochen. Da jeder neue Umbruch den Absatz erneut misst, setzt ein trennungsreiches Buch geringfügig langsamer. Erfordert <code>optimalLineBreaking</code> (und <code>optimalRagged</code> für Flattersatz).</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>Der Abstand unter einem Container <code>:::paragraphs</code>, der mit einem Absatz schließt, zwischen diesem Absatz und dem Block danach (siehe <a href="/de/docs/configuration-styles#der-container-paragraphs">Der Container <code>:::paragraphs</code></a>). <code>'collapse'</code>: der größere Wert aus <code>spaceBetween</code> und <code>marginBottom</code> des Formats und dem Absatzabstand des Texts um den Container (eine Zeile mit <code>paragraphSpacing</code>; in einem Kasten der des Kastens), zusammengeführt mit dem Abstand, den der nächste Block über sich hält, wie zwischen zwei Absätzen des laufenden Texts: Eine Überschrift unter einem Literaturverzeichnis steht um ihr eigenes <code>marginTop</code> darunter, nicht um diesen Rand plus den Abstand der Einträge. <code>'add'</code>: wie bis postext 1.4 wird der Abstand des Formats allein unter die letzte Zeile gesetzt, bevor auf das Raster eingerastet wird, der eigene obere Abstand des nächsten Blocks darunter addiert und der Absatzabstand weggelassen, sodass der Absatz nach dem Container ihm näher stehen konnte als jedem anderen. Eine vor <code>configVersion</code> 8 gespeicherte Konfiguration, die ein Absatzformat deklariert, in einem Buch mit einem solchen Container, wird mit <code>'add'</code> gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Ein negatives <code>marginBottom</code> zieht den nächsten Block in jedem Fall hinauf. Ein Absatzformat kann für seine Container eine eigene Regel setzen (<code>containerSpacing</code>, seit postext 1.28).</td>
+      <td>Abstand unter einem mit Absatz endenden Container <code>:::paragraphs</code> zum nachfolgenden Block (siehe <a href="/de/docs/configuration-styles#der-container-paragraphs">Der Container <code>:::paragraphs</code></a>). Bei <code>'collapse'</code> wählt Postext das Maximum aus <code>spaceBetween</code>, <code>marginBottom</code> des Formats und dem umgebenden Absatzabstand (eine Zeile bei <code>paragraphSpacing</code> bzw. der Kastenabstand) und verschmilzt diesen Wert mit dem oberen Rand des nächsten Blocks – wie zwischen normalen Absätzen: Eine Überschrift nach einem Literaturverzeichnis steht genau um ihr eigenes <code>marginTop</code> tiefer. Bei <code>'add'</code> (Verhalten bis postext 1.4) wird der Abstand des Formats vor dem Einrasten ins Raster gesetzt, der obere Rand des Folgebocks einfach addiert und der Absatzabstand weggelassen, sodass ein folgender Absatz enger stehen konnte als üblich. Vor <code>configVersion</code> 8 gespeicherte Konfigurationen mit deklariertem Absatzformat in einem Buch mit solchem Container lesen <code>'add'</code> (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Ein negatives <code>marginBottom</code> zieht den nächsten Block in beiden Modi nach oben. Einzelne Absatzformate können dies über <code>containerSpacing</code> überschreiben (seit postext 1.28).</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>Was Schrift, Größe, Zeilenabstand, Stärken und Farbe, die ein Absatzstil offen lässt, im Kasten übernehmen (seit postext 1.52, #1119). <code>'box'</code>: den Text des Kastens, sodass ein Stil, der nur <code>textAlign</code> setzt, einem Kasten in einer Serifenschrift wie einem in einer Grotesk dient; ein Feld, das der Stil setzt, bleibt. <code>'document'</code>: den Text des Dokuments, wie bis postext 1.51. Eine vor <code>configVersion</code> 17 gespeicherte Konfiguration, die einen Absatzstil erklärt, wird mit <code>'document'</code> gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
+      <td>Bestimmt, woher ein Absatzstil innerhalb eines Kastens nicht gesetzte typografische Eigenschaften – Schriftfamilie, Grad, Durchschuss, Stärken und Farbe – erbt (seit postext 1.52, #1119). Bei <code>'box'</code> erbt er vom Kastentext, sodass ein Stil, der nur <code>textAlign</code> ändert, in einem Serifen- wie in einem Grotesk-Kasten stimmig bleibt; explizit gesetzte Felder des Stils behalten Vorrang. Bei <code>'document'</code> erbt er vom Dokument-Fließtext (Verhalten bis postext 1.51). Vor <code>configVersion</code> 17 gespeicherte Konfigurationen mit deklariertem Absatzstil lesen <code>'document'</code> (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
     </tr>
   </tbody>
 </table>
 
-**Zu kurze Ausgangszeilen.** Eine zu kurze Ausgangszeile hat ein Absatz, dessen letzte Zeile zu kurz ist, um als richtige Textzeile zu wirken – typischerweise ein oder zwei kurze Wörter, die am Ende eines Absatzes gestrandet sind. Da die Prüfung auf der Länge der Zeile in Pixeln relativ zur normalen Leerzeichenbreite beruht, passt sich `runtMinCharacters` automatisch der aktuellen Schriftgröße an. Ein kurzes Wort, das optisch breiter als `runtMinCharacters × spaceWidth` ist, ist in Ordnung; ein Wort, das schmaler ist (oder wirklich allein steht), zieht die Strafe auf sich. Die Schwelle zählt Wortzwischenräume, die etwa halb so breit wie Buchstaben sind: Der Standard 20 entspricht einer letzten Zeile von grob 8 bis 12 Buchstaben. Jede zu kurze Ausgangszeile kostet die ganze Strafe, sodass der Umbruch von zwei Ausgängen unter der Schwelle die engeren Zeilen darüber behält; `gradedRuntPenalty` bewertet jeden stattdessen nach seinem Fehlbetrag, und der längere Ausgang gewinnt. Für mathematisch Interessierte: Beim Standardwert 1000 für `runtPenalty` überwiegt das Vermeiden einer zu kurzen Ausgangszeile jede andere Wahl der Umbrüche, die eine Dehnung des Wortabstands bis etwa r≈2,15 erfordert.
+**Zu kurze Ausgangszeilen.** Ein Absatz hat eine zu kurze Ausgangszeile, wenn seine Schlusszeile zu schmal gerät, um als vollwertige Textzeile zu wirken – typischerweise ein oder zwei verirrte kurze Wörter. Weil Postext die Zeilenbreite relativ zur normalen Leerzeichenbreite misst, skaliert `runtMinCharacters` automatisch mit dem Schriftgrad. Ein einzelnes langes Wort, das breiter als `runtMinCharacters × spaceWidth` ausfällt, passiert anstandslos; alles Schmalere zieht Strafpunkte nach sich. Da ein Wortzwischenraum etwa halb so breit ist wie ein durchschnittlicher Buchstabe, zielt der Standardwert `20` auf Schlusszeilen unter rund 8 bis 12 Buchstaben. Standardmäßig kostet jede zu kurze Ausgangszeile den vollen Strafwert, sodass zwischen zwei kurzen Ausgängen die engeren Zeilen darüber Vorrang behalten; `gradedRuntPenalty` gewichtet stattdessen nach dem fehlenden Stück und belohnt die vollere Ausgangszeile. Für mathematisch Interessierte: Beim Standardwert `1000` für `runtPenalty` überwiegt das Vermeiden einer zu kurzen Ausgangszeile jede Umbruch-Alternative bis zu einer Wortabstandsdehnung von rund r ≈ 2,15.
 
-**Weich, nicht hart.** Keine dieser Regeln kann einen Umbruch *verhindern* – die Engine liefert immer ein Layout. Es sind Strafpunkte: Der Algorithmus wägt Badness, Trennkosten, Gleichmäßigkeit der Fitness-Klassen und diese strukturellen Strafen in einer einzigen globalen Optimierung gegeneinander ab und wählt die Umbrüche mit den geringsten Gesamtkosten. Brauchen Sie eine härtere Garantie, erhöhen Sie die Strafe; liest sich ein bestimmtes Dokument mit einer gelockerten Strafe besser, senken Sie sie.
+**Weich, nicht hart.** Keine dieser Regeln kann einen Umbruch blockieren oder Text unplatziert lassen – die Engine liefert stets eine gültige Seite. Weil alle Regeln als Strafpunkte wirken, wägt die globale Optimierung Zeilen-Badness, Trennkosten, gleichmäßige Fitnessklassen und strukturelle Strafen gemeinsam ab und wählt die Kombination mit den geringsten Gesamtkosten. Erhöhen Sie eine Strafe für strengere Durchsetzung; senken Sie sie, wenn ein Text von freierem Fluss profitiert.
 
 
 ## Spaltenausgleich
 
-Verlage erwarten, dass jede Spalte oben auf der Seite beginnt und bündig mit ihrem Fuß endet. Umbruchregeln (Schutz vor Waisen und Witwen, mit ihrem Text zusammengehaltene Überschriften, unteilbare Abbildungen) hinterlassen naturgemäß kurze Spalten – eine oder mehrere leere Zeilen des Grundlinienrasters am Fuß. Ist der Ausgleich eingeschaltet, tut die Engine, was ein Setzer täte, und setzt ihre Hebel in redaktioneller Rangfolge ein:
+Im mehrspaltigen Satz erwarten Leser und Verlage, dass jede Spalte oben am Kopfsteg bündig beginnt und am Fuß des Satzspiegels auf gleicher Höhe abschließt. Umbruchregeln – Schutz vor Waisen und Witwen, zusammengehaltene Überschriften, unteilbare Abbildungen – hinterlassen jedoch zwangsläufig gelegentlich verkürzte Spalten mit einer oder mehreren leeren Grundlinien am Fuß. Bei aktiviertem Spaltenausgleich greift Postext wie ein erfahrener Setzer ein und setzt seine Korrekturhebel in strenger typografischer Rangfolge an:
 
-1. **Ein Kasten, der die Spalte schließt** – ein Kasten am Ende einer kurzen Spalte wird um genau den Raum unter seinem Fuß nach unten geschoben, sodass seine Unterkante auf dem letzten Rasterplatz der Seite steht, auf gleicher Höhe mit der letzten Zeile der Spalte daneben. Er nimmt diesen Raum auch dann, wenn er kleiner als eine Zeile ist, solange nichts in eine andere Spalte rückt. Standardmäßig läuft er vor jedem anderen Hebel und nimmt die ganze Lücke, sodass ein Kasten, der den Absatz darüber kommentiert, mehrere Zeilen unter ihm stehen kann; `closingBox: 'last'` lässt die Überschriften, die Listenenden und die übrigen Abstandshebel zuerst die ganzen Zeilen nehmen und dem Kasten nur, was sie übrig lassen, und `closingBox: 'off'` bewegt ihn nie.
-2. **Bilder mit Sicherheitsbereich** – ein Bild mit Sicherheitsbereich (`Resource.safeArea`, siehe [Dokumentformat › Sicherheitsbereich](/de/docs/document-format-resources#sicherheitsbereich)), das inline in der kurzen Spalte steht oder an ihrem Kopf oder Fuß allein über dieser Spalte gleitet, wächst um ganze Rasterzeilen, beschnitten innerhalb seines Sicherheitsbereichs, bis die Spalte voll ist oder der Beschnitt den Sicherheitsbereich erreicht. Ein höheres Bild hinterlässt kein Loch auf der Seite, daher läuft dieser Hebel, bevor Abstand hinzugefügt wird; ein Gleitobjekt am Kopf einer Spalte auf einer Seite oder in einem Spaltenbereich, dessen Spaltenköpfe auf gleicher Höhe bleiben (siehe unten), wächst nicht. Gespeichert als `flexFigure`. Er hat keine eigene Einstellung: Nur ein Bild, dessen Ressource einen Sicherheitsbereich markiert, kann wachsen.
-3. **Überschriften** – ganze Rasterzeilen werden dem oberen Rand der Überschriften in der kurzen Spalte hinzugefügt. Werden mehrere Zeilen gebraucht und enthält die Spalte mehrere Überschriften, werden die Zeilen auf sie verteilt, wobei die wichtigste Überschrift stets den größten Anteil erhält (eine `h2` erhält mehr als eine `h3`). Überschriften ganz oben in einer Spalte erhalten nie zusätzlichen Abstand, damit Spalten weiter am Seitenkopf beginnen – außer einer Überschrift direkt unter einer Abbildung oder Tabelle, die ihre Spalte auf einer weiterlaufenden Seite anführt: Der Raum kommt über diese Überschrift, unter die Abbildung. Eine Überschrift nimmt auf diese Weise höchstens `maxLinesBeforeLoose` Zeilen (standardmäßig zwei), bevor die Hebel weiter unten probiert werden, und ihre weiteren Zeilen bis `maxLinesPerHeading` nur, wenn jene nichts mehr zu geben haben.
-4. **Listenenden** – können die Überschriften nicht die ganze Lücke aufnehmen, wird dort eine Rasterzeile eingefügt, wo eine Liste oder Aufzählung endet (Abstand nach einer Liste wirkt natürlich), begrenzt pro Listenende.
-5. **Unter Formeln, Kästen und Abbildungen** – dann kommt eine Rasterzeile unter eine abgesetzte Formel oder einen Kasten, nach dem der Text weiterläuft (`stretchAfterDisplays`; sie wirkt wie der eigene Rand des Elements), und unter eine Abbildung oder Tabelle, die die Spalte anführt (`stretchAfterFloats`, begrenzt durch `maxLinesAfterFloat`).
-6. **Lockere Absätze** – als letztes Mittel wird ein Absatz der Spalte eine Zeile länger neu umbrochen (`\looseness=+1` in TeX), wobei der längste Absatz gewählt wird, damit sich der zusätzliche Wortabstand unsichtbar verteilt. Die lockere Lösung wird nur angenommen, wenn jede Zeile **unter `bodyText.maxWordSpacing`** bleibt – der Grauwert überschreitet nie die Grenze, die Sie bereits eingestellt haben. Erfordert `bodyText.optimalLineBreaking`.
+1. **Ein Kasten am Spaltenende** – Schließt ein Kasten eine kurze Spalte ab, rückt er um genau den fehlenden Abstand nach unten, sodass seine Unterkante bündig auf der letzten Grundlinie der Seite steht – auf gleicher Höhe mit der Nachbarspalte. Auch Lücken unterhalb einer Zeilenhöhe schließt er, solange nichts in die nächste Spalte verdrängt wird. Standardmäßig läuft dieser Hebel zuerst und nimmt die volle Lücke auf, wodurch ein kommentierender Kasten mitunter mehrere Zeilen unter seinem Absatz sitzt; `closingBox: 'last'` lässt zuerst Überschriften, Listenenden und übrige Abstände ganze Zeilen füllen, sodass der Kasten nur den Rest schließt, während `closingBox: 'off'` ihn gar nicht bewegt.
+2. **Bilder mit Sicherheitsbereich** – Trägt ein eingebettetes Bild oder ein über genau dieser Spalte gleitendes Bild einen Sicherheitsbereich (`Resource.safeArea`, siehe [Dokumentformat › Sicherheitsbereich](/de/docs/document-format-resources#sicherheitsbereich)), wächst es um ganze Rasterzeilen und beschneidet dabei innerhalb seines Sicherheitsbereichs, bis die Spalte bündig ist oder der Sicherheitsbereich ausgeschöpft ist. Ein größeres Bild schließt Lücken ohne künstliche Weißräume, weshalb dieser Hebel noch vor allen Abstandsänderungen greift. Ein Gleitobjekt am Spaltenkopf einer Seite oder eines Bereichs, dessen Spaltenköpfe bündig bleiben müssen (siehe unten), wächst nicht. Im Dokumentmodell wird dies als `flexFigure` vermerkt; eine eigene Option gibt es nicht – ausschließlich Ressourcen mit definiertem Sicherheitsbereich dürfen wachsen.
+3. **Überschriften** – Reichen die ersten beiden Hebel nicht, fügt Postext den oberen Abständen von Überschriften in der kurzen Spalte ganze Rasterzeilen hinzu. Stehen mehrere Überschriften in der Spalte, verteilt sich der zusätzliche Raum abgestuft nach Rangfolge – eine `h2` erhält also mehr Luft als eine `h3`. Eine Überschrift ganz oben am Spaltenkopf bekommt niemals Zusatzabstand, damit sämtliche Spaltenköpfe bündig bleiben; einzige Ausnahme ist eine Überschrift direkt unter einer Abbildung oder Tabelle am Kopf einer weiterlaufenden Seite, wo der Raum zwischen Gleitobjekt und Überschrift eingefügt wird. Jede Überschrift nimmt zunächst höchstens `maxLinesBeforeLoose` Zeilen (standardmäßig zwei), bevor spätere Hebel zum Zug kommen, und schöpft ihre restlichen Zeilen bis `maxLinesPerHeading` erst aus, wenn jene erschöpft sind.
+4. **Listenenden** – Kann auch der Überschriftenabstand die Lücke nicht schließen, setzt Postext eine zusätzliche Rasterzeile hinter eine Liste oder Aufzählung (ein natürlicher Ort für etwas mehr Atemraum), begrenzt je Listenende.
+5. **Unter Formeln, Kästen und Abbildungen** – Als Nächstes fügt Postext je eine Rasterzeile unter einer abgesetzten Formel oder einem Kasten ein, auf die Fließtext folgt (`stretchAfterDisplays`; wirkt wie ein erweiterter unterer Rand), sowie unter einer Abbildung oder Tabelle am Spaltenkopf (`stretchAfterFloats`, begrenzt durch `maxLinesAfterFloat`).
+6. **Lockere Absätze** – Als letztes Mittel bricht Postext einen Absatz der Spalte um eine Zeile länger neu um (`\looseness=+1` in TeX) und wählt dafür den längsten Absatz, damit sich das zusätzliche Leerzeichen unsichtbar über viele Zeilen verteilt. Die gestreckte Variante wird nur akzeptiert, wenn jede Zeile **unterhalb von `bodyText.maxWordSpacing`** bleibt – der ruhige Grauwert der Seite wird niemals geopfert. Erfordert `bodyText.optimalLineBreaking`.
 
-Auf einem Zeichenraster (`cjk.grid`, siehe [Chinesischer Satz › Das Zeichenraster](/de/docs/chinese-layout#das-zeichenraster)) steht jedes Zeichen in einer Zelle von einem Geviert Breite und jede Zeile im Zeilenschritt des Rasters, der auch das Grundlinienraster ist. Der Ausgleich ist dort standardmäßig aus, wie im senkrechten Text: Eine Seite, die Zeile für Zeile auf einem Raster gesetzt ist, so wie GB/T 9704 22 Zeilen zu 28 Zeichen zählt, lässt eine kurze Spalte kurz. Eine Konfiguration mit `enabled: true` erhält Hebel, die das Raster einhalten: Überschriften, Listenenden, abgesetzte Elemente und Abbildungen nehmen ganze Rasterzeilen, sodass sich der Text darunter um ganze Zeilen verschiebt, und `gridLines: 'off'` hält diese für einen Standard heraus, der keine leere Zeile herzugeben hat. Ein chinesischer oder japanischer Absatz läuft nur dann eine Zeile länger, wenn sich keine Lücke zwischen zwei seiner Zeichen über `maxTracking` hinaus dehnt, und nimmt keine Laufweite auf seine Buchstaben: Eine Zeile, der ein Zeichen fehlt, verteilt ein Geviert auf ihre Lücken, weit über den Standard von 0,01 em hinaus, sodass der Hebel für lockere Absätze auf einem Raster aus ganzen Zellen meist nichts findet. Der Kasten, der eine Spalte schließt, und die Bilder mit Sicherheitsbereich liegen bewusst außerhalb des Rasters und funktionieren wie überall.
+Auf einem Zeichenraster (`cjk.grid`, siehe [Chinesischer Satz › Das Zeichenraster](/de/docs/chinese-layout#das-zeichenraster)) belegt jedes Zeichen eine Geviertzelle, und jede Zeile folgt exakt dem Zeilenschritt des Rasters. Genau wie im vertikalen Satz ist der Spaltenausgleich dort standardmäßig deaktiviert: Ein streng zeilengezähltes Layout (etwa GB/T 9704 mit 22 Zeilen zu je 28 Zeichen) lässt kurze Spalten bewusst kurz. Schalten Sie ihn mit `enabled: true` dennoch ein, achten alle Hebel das Raster: Überschriften, Listenenden, abgesetzte Blöcke und Gleitobjekte fügen nur ganze Rasterzeilen ein, sodass der Text zeilengetreu weiterspringt; `gridLines: 'off'` sperrt auch diese Hebel für Normen, die keine Leerzeilen dulden. Ein chinesischer oder japanischer Absatz läuft nur dann eine Zeile länger, wenn die Abstände zwischen den Zeichen innerhalb von `maxTracking` bleiben (und ohne Buchstabensperrung): Da bereits ein fehlendes Zeichen ein ganzes Geviert auf die Lücken der Zeile verteilt – weit jenseits des Standards von 0,01 em –, greift der Absatzhebel auf einem Zeichenraster praktisch nie. Schlusskästen und Bilder mit Sicherheitsbereich liegen bewusst außerhalb des Zeichenrasters und arbeiten wie gewohnt.
 
-Die letzte Spalte einer Seite wird nur ausgeglichen, wenn die Seite natürlich in die nächste weiterläuft – die Schlussseite eines Kapitels endet zu Recht kurz. Eine solche Seite und ein von `trailing` auf gleicher Höhe abgeschnittener letzter Spaltenbereich halten auch ihre Spaltenköpfe auf gleicher Höhe: Unter einer Abbildung oder Tabelle, die eine ihrer Spalten anführt, wird keine Zeile hinzugefügt (der Hebel nach Gleitobjekten), und eine Überschrift oder ein Kasten, der unter einer solchen Abbildung eine Spalte eröffnet, bleibt an ihrem Kopf, was auch immer `stretchAfterFloats` sagt, ebenso wie die Überschrift direkt unter einem Auftakt mit `span: 'page'` in dessen eigener Spalte, sodass eine Spalte nie tiefer beginnt als die daneben, nur damit die Füße fluchten.
+Die letzte Spalte einer Seite gleicht Postext nur dann nach unten aus, wenn der Text regulär auf die Folgeseite weiterfließt – die Schlussseite eines Kapitels darf und soll ruhig kurz auslaufen. Auf solchen Schlussseiten wie auch in durch `trailing` eingeebneten Schlussbereichen bleiben zudem die Spaltenköpfe bündig: Unter führenden Abbildungen oder Tabellen wird kein Abstand eingefügt (`stretchAfterFloats` greift nicht), und eine Überschrift oder ein Kasten darunter – ebenso wie die erste Überschrift direkt unter einem seitenbreiten Auftakt (`span: 'page'`) in dessen eigener Spalte – bleibt oben verankert. Keine Spalte sinkt am Kopf ab, nur um den Fuß anzugleichen.
 
-Diese Einstellungen stehen unter `headings.balancing`.
+Alle zugehörigen Optionen liegen unter `headings.balancing`.
 
 <table>
   <thead>
@@ -208,130 +209,130 @@ Diese Einstellungen stehen unter `headings.balancing`.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob die Spaltenfüße ausgeglichen werden. Standardmäßig aus in senkrechtem Text (<code>layout.writingMode: 'vertical-rl'</code>) und auf einem Zeichenraster (<code>cjk.grid.enabled</code>, seit postext 1.25); <code>true</code> schaltet ihn auch dort ein.</td>
+      <td>Aktiviert den Ausgleich der Spaltenfüße. Standardmäßig aus im vertikalen Satz (<code>layout.writingMode: 'vertical-rl'</code>) und auf einem Zeichenraster (<code>cjk.grid.enabled</code>, seit postext 1.25); mit <code>true</code> schalten Sie ihn auch dort ein.</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Höchstzahl zusätzlicher Rasterzeilen, die über einer einzelnen Überschrift eingefügt werden dürfen.</td>
+      <td>Höchstzahl zusätzlicher Rasterzeilen über einer einzelnen Überschrift.</td>
     </tr>
     <tr>
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Rasterzeilen, die eine Überschrift nehmen darf, bevor die Hebel nach ihr probiert werden: die Listenenden, die Formeln und Kästen, die Abbildungen und die lockeren Absätze. Ihre weiteren Zeilen bis <code>maxLinesPerHeading</code> erhält eine Überschrift nur, wenn jene nichts mehr zu geben haben, sodass eine Seite mit einer Überschrift nicht vier Zeilen über ihr aufreißt, während ihre Absätze eine Zeile länger laufen könnten. Ein Wert ab <code>maxLinesPerHeading</code> gibt den Überschriften zuerst alle ihre Zeilen, wie bis postext 1.27; <code>0</code> probiert die anderen Hebel, bevor irgendeine Zeile über eine Überschrift kommt. Seit postext 1.28; früher gespeicherte Dokumente behalten die alte Reihenfolge (<code>pinLegacyLooseOrder</code>).</td>
+      <td>Maximale Zahl an Rasterzeilen, die eine Überschrift aufnimmt, bevor nachfolgende Hebel (Listenenden, Formeln, Kästen, Abbildungen und lockere Absätze) geprüft werden. Weitere Zeilen bis <code>maxLinesPerHeading</code> erhält die Überschrift erst, wenn diese Hebel nichts mehr beitragen können – so reißt eine Seite nicht vier Zeilen über einer Überschrift auf, wenn sich ein Absatz sanft um eine Zeile längen lässt. Werte ab <code>maxLinesPerHeading</code> geben Überschriften wieder zuerst alle Zeilen (Verhalten bis postext 1.27); <code>0</code> probiert zuerst alle anderen Hebel. Seit postext 1.28; ältere gespeicherte Dokumente behalten die bisherige Reihenfolge (<code>pinLegacyLooseOrder</code>).</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt zusätzliche Rasterzeilen am Ende einer Liste, wenn Überschriften nicht die ganze Lücke aufnehmen können.</td>
+      <td>Erlaubt zusätzliche Rasterzeilen am Ende einer Liste, wenn Überschriften die Lücke nicht vollständig füllen können.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Höchstzahl zusätzlicher Rasterzeilen nach einem einzelnen Listenende.</td>
+      <td>Höchstzahl zusätzlicher Rasterzeilen hinter einem einzelnen Listenende.</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt in der kurzen Spalte nach dem Hebel für Listenenden eine zusätzliche Rasterzeile unter einer abgesetzten Formel und unter einem Kasten: Der Block danach rückt eine Zeile nach unten. Setzen Sie die Option auf <code>false</code>, um den Abstand unter Formeln und Kästen so zu lassen, wie ihre eigenen Ränder ihn setzen; die Lücke geht an die Hebel nach diesem weiter, und die Spalte endet kurz, wenn sie sie nicht schließen. Seit postext 1.28.</td>
+      <td>Erlaubt in der kurzen Spalte (nach dem Listenende-Hebel) eine zusätzliche Rasterzeile unter einer abgesetzten Formel oder einem Kasten, sodass der Folgeblock um eine Zeile nach unten rückt. Bei <code>false</code> bleiben die Ränder unter Formeln und Kästen unverändert; eine verbleibende Lücke geht an spätere Hebel über oder bleibt offen. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt nach dem Hebel für Listenenden zusätzliche Rasterzeilen unter einer Abbildung oder Tabelle, die die kurze Spalte anführt (ein Gleitobjekt oben), sodass der Text darunter nach unten rückt, statt dass die Spalte kurz endet. Nie auf einer Seite, die nicht weiterläuft (der Schlussseite eines Kapitels), und nie in einem von <code>trailing</code> auf gleicher Höhe abgeschnittenen letzten Spaltenbereich: Dort bleiben die Spaltenköpfe auf gleicher Höhe, und die letzte Spalte darf eine Zeile kürzer enden. Der erste Block unter der Abbildung kann der Rest eines Absatzes sein, der auf der vorigen Seite begonnen hat: Er rückt trotzdem nach unten, um die Zeile, die die Umbruchregeln am Fuß der Spalte freigelassen haben (eine Zeile, die die Witwenregel leer gehalten hat, oder ein Absatzabstand ohne Platz für Text danach). Setzen Sie die Option auf <code>false</code>, um den Text direkt unter der Abbildung zu halten. Unter einem Gleitobjekt über mehrere Spalten bewegen sich die Spalten gemeinsam oder gar nicht, siehe <code>stretchAfterWideFloats</code>.</td>
+      <td>Erlaubt nach dem Listenende-Hebel zusätzliche Rasterzeilen unter einer Abbildung oder Tabelle am Kopf einer kurzen Spalte, um den Text darunter nach unten zu verschieben. Auf nicht weiterlaufenden Seiten (Kapitelschluss) und in durch <code>trailing</code> geebneten Schlussbereichen bleibt diese Option stets aus, sodass Spaltenköpfe bündig stehen. Gilt auch dann, wenn der erste Block unter dem Gleitobjekt die Fortsetzung eines Absatzes von der Vorseite ist: Er rückt um die Zeile nach unten, die am Spaltenfuß durch Witwenschutz oder Absatzabstand frei blieb. Setzen Sie <code>false</code>, um Text eng unter Gleitobjekten zu halten. Bei mehrspaltigen Gleitobjekten steuert <code>stretchAfterWideFloats</code> das Verhalten.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Höchstzahl zusätzlicher Rasterzeilen unter einem einzelnen Gleitobjekt oben.</td>
+      <td>Höchstzahl zusätzlicher Rasterzeilen unter einem einzelnen Gleitobjekt am Spaltenkopf.</td>
     </tr>
     <tr>
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>Unter einer Abbildung oder Tabelle, die über zwei oder mehr Textspalten steht. Mit <code>'flush'</code> rückt eine Spalte darunter nur dann nach unten, wenn jede Textspalte unter dem Gleitobjekt dieselben Zeilen nimmt, sodass ihre Köpfe auf gleicher Höhe bleiben, oder wenn die Zeilen diese Spalte bündig abschließen; eine Zeile, die den Kopf einer Spalte senken und sie dennoch kurz lassen würde, wird nicht eingefügt, und die Lücke geht an die lockeren Absätze weiter. <code>'always'</code> dehnt eine solche Spalte wie unter jedem Gleitobjekt, wie bis postext 1.27. Jeder andere Wert wird als <code>'flush'</code> gelesen. Seit postext 1.28; früher gespeicherte Dokumente behalten <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
+      <td>Regelt das Dehnen unter einer Abbildung oder Tabelle, die über zwei oder mehr Textspalten reicht. Bei <code>'flush'</code> rückt eine Spalte darunter nur dann nach unten, wenn sämtliche Spalten unter dem Gleitobjekt um dieselbe Zeilenzahl wandern (Spaltenköpfe bleiben bündig) oder die Spalte dadurch komplett bis zum Fuß schließt; eine Zeile, die einen Spaltenkopf absenkt und die Spalte dennoch kurz lässt, wird zugunsten lockerer Absätze verworfen. <code>'always'</code> dehnt jede Spalte unabhängig wie bei einspaltigen Gleitobjekten (Verhalten bis postext 1.27). Jeder andere Wert gilt als <code>'flush'</code>. Seit postext 1.28; ältere gespeicherte Dokumente behalten <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Letztes Mittel: Absätze einer kurzen Spalte eine Zeile lockerer neu umbrechen (je eine zusätzliche Zeile), innerhalb von <code>bodyText.maxWordSpacing</code>.</td>
+      <td>Letztes Mittel: Bricht Absätze in einer kurzen Spalte innerhalb von <code>bodyText.maxWordSpacing</code> um je eine Zeile länger neu um.</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Wie viele Absätze einer kurzen Spalte eine Zeile länger laufen dürfen, die längsten zuerst.</td>
+      <td>Höchstzahl an Absätzen in derselben kurzen Spalte, die eine Zeile länger laufen dürfen (beginnend mit dem längsten).</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Kann der Wortabstand allein die Zeile nicht gewinnen, darf ein lockerer Absatz auch die kleinste positive Laufweite (Sperrung) nehmen, die es schafft.</td>
+      <td>Reicht der Wortabstand allein nicht für die zusätzliche Zeile, darf ein lockerer Absatz auch die kleinste nötige positive Laufweite (Sperrung) anwenden.</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Obergrenze dieser Laufweite, in Tausendstel eines Gevierts pro Zeichen (10 = 0,01 em).</td>
+      <td>Obergrenze dieser positiven Laufweite in Tausendstel Geviert pro Zeichen (10 = 0,01 em).</td>
     </tr>
     <tr>
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Füllt eine Spalte, die die Regeln gegen Hurenkinder und Schusterjungen eine Zeile zu kurz gelassen haben, mit ihren eigenen Absätzen: Auch Absätze im Flattersatz dürfen eine Zeile länger laufen, ein Absatz im Blocksatz sperrt keine Zeile weiter als <code>bodyText.maxWordSpacing</code> oder als seine eigene weiteste Zeile, und gewinnt keiner die Zeile, wird einer eine Zeile kürzer gesetzt, damit der Umbruch danach sie aufnimmt. Bleibt nur, wenn die Seiten danach weniger kurze Spalten haben.</td>
+      <td>Versucht, Spalten, die durch Waisen- oder Witwenregeln um genau eine Zeile zu kurz geraten sind, mit ihren eigenen Absätzen zu füllen: Auch Flattersatzabsätze dürfen eine Zeile länger laufen, Blocksatzabsätze bleiben innerhalb von <code>bodyText.maxWordSpacing</code> (bzw. ihrer bereits weitesten Zeile), und wenn kein Absatz wachsen kann, wird einer um eine Zeile eingebracht, damit der nächste Umbruch die Lücke schließt. Wird nur übernommen, wenn dadurch insgesamt weniger kurze Spalten auf den Seiten entstehen.</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Nimmt in einer Spalte, deren letzter Listenpunkt nur einen Bruchteil einer Zeile von einer weiteren Zeile entfernt ist, den Abstand der Liste außerhalb des Grundlinienrasters zurück: zuerst ihren oberen Abstand, dann gleichmäßig die Abstände zwischen den Punkten, genau so viel, wie die Zeile braucht, und nur wenn die Regeln für Schusterjungen und Hurenkinder diese Zeile behalten. Nicht bei Fußnoten, die in den Zeilen des Punkts zitiert werden, nicht in einer Spalte mit Textumfluss und nicht über einer Liste, die auf dem Raster beginnt (<code>snapTopToGrid</code>). Standardmäßig aus, damit bereits gesetzte Dokumente ihre Seiten behalten.</td>
+      <td>Holt in einer Spalte, deren letzter Listenpunkt nur um einen Zeilenbruchteil an einer weiteren Zeile scheitert, vertikalen Abstand aus der Liste außerhalb des Grundlinienrasters zurück: Zuerst verkleinert Postext den oberen Rand der Liste, dann gleichmäßig die Abstände zwischen den Punkten – genau so weit, dass die Zeile hineinpasst und sofern Waisen- und Witwenregeln diese Zeile zulassen. Nicht angewandt, wenn der Punkt Fußnoten zitiert, in Spalten mit Textumfluss oder wenn die Liste selbst auf dem Raster beginnt (<code>snapTopToGrid</code>). Standardmäßig aus, damit bestehende Dokumente ihren Seitenumbruch exakt behalten.</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Gleicht den letzten Spaltenbereich eines Kapitels und des Dokuments aus: Endet der Textfluss, bevor die Seite voll ist (an einem Kapitelauftakt, einem <code>:::part</code>, einem kapitelschließenden Kasten mit <code>placement: 'fixed'</code> oder am Ende des Dokuments), und sind seine Spalten ungleich, werden sie auf gleicher Höhe abgeschnitten – eine Höhengrenze von <code>ceil(Σ used / N / grid)</code> Zeilen, aufgelöst, nachdem die Hebel oben die früheren Seiten festgelegt haben –, sodass ein kurzes Literaturverzeichnis in jeder Spalte auf derselben Höhe endet, statt die erste Spalte zu füllen und die letzte halb leer zu lassen. Der Schnitt hält die Regeln ein, die ein ungeschnittener Spaltenbereich einhält: Würde ein Block, der nicht über ihn hinweg geteilt werden kann (ein Absatzende, das die Mindestzeilen gegen Waisen und Witwen zusammenhalten, ein zusammenzuhaltender Kasten), über ihn hinauslaufen – und seine letzten Zeilen verlieren, da die Renderer eine Spalte auf ihren Rahmen zuschneiden – oder würde eine Überschrift eine Spalte schließen, während ihr Text die nächste eröffnet (mit <code>headings.keepWithNext</code>, dem Standard), wird der Schnitt eine Zeile tiefer gesetzt, bis zu dreimal, und sonst verworfen. Ein Block, der in den Zeilen, die der Schnitt unter einer eine Spalte anführenden Abbildung lässt, nicht beginnen kann (ein Absatz braucht dort sein Mindestmaß gegen Waisen), geht stattdessen in die nächste Spalte des Spaltenbereichs weiter, wie er es aus einer ungeschnittenen Spalte täte, und die Abbildung steht allein in ihrer Spalte. Spalten, deren Füße sich um eine Rasterzeile oder weniger unterscheiden, bleiben, wie sie sind: Ein letzter Spaltenbereich, dessen letzte Spalte eine Zeile kürzer endet, ist der übliche Abschluss, und ihn zu schneiden würde nur eine Zeile verschieben. Der Schnitt gilt dem Spaltenbereich, in dem er gemessen wurde, ebenso wie der Schnitt, den ein seitenbreiter Kasten mitten auf der Seite verlangt: Bis postext 1.4 wurde der Schnitt, wenn der erste Text der Schlussseite zuerst einem Spaltenbereich ohne Platz dafür angeboten worden war (einer Seite, die ein Gleitobjekt ganz einnimmt, dem schmalen Spaltenbereich, den ein seitenbreiter Kasten am Fuß der vorigen Seite lässt), an diesen Spaltenbereich vergeben, und die Schlussseite behielt jede Zeile in ihrer ersten Spalte. Spalten unterschiedlicher Breite (ein Anderthalb-Spalten-Layout mit Text in beiden) werden nach Fläche geschnitten, die Höhe jeder Spalte gewichtet mit ihrer Breite, da eine Zeile der schmalen Spalte weniger Text fasst. Nur wirksam, wenn <code>enabled</code> <code>true</code> ist.</td>
+      <td>Ebnet den abschließenden Spaltenbereich eines Kapitels oder Dokuments ein: Endet der Textfluss vor dem Seitenfuß (vor einem Kapitelauftakt, einem <code>:::part</code>, einem kapitelschließenden Kasten mit <code>placement: 'fixed'</code> oder am Dokumentende) und sind die Spalten ungleich hoch, begrenzt Postext sie auf <code>ceil(Σ used / N / grid)</code> Zeilen (berechnet, nachdem alle früheren Seiten durch die obigen Hebel feststehen). So schließt etwa ein kurzes Literaturverzeichnis über alle Spalten gleichmäßig ab, statt die erste Spalte bis unten zu füllen und die letzte halb leer stehen zu lassen. Der Schnitt achtet alle Umbruchregeln: Würde ein unteilbarer Block (etwa ein durch Waisen-/Witwenregeln gebundenes Absatzende oder ein zusammengehaltener Kasten) über die Grenze hinausragen und abgeschnitten werden – oder stünde eine Überschrift am Spaltenfuß bei aktivem <code>headings.keepWithNext</code> –, senkt Postext die Schnittgrenze bis zu dreimal um je eine Zeile ab und verwirft sie sonst. Kann ein Block im knappen Raum unter einem Gleitobjekt am Spaltenkopf nicht beginnen (etwa wegen Waisen-Mindestzeilen), rückt er in die nächste Spalte weiter und lässt das Gleitobjekt allein stehen. Unterscheiden sich Spaltenfüße um höchstens eine Rasterzeile, bleibt alles unverändert (eine um eine Zeile kürzere Schlusszeile ist ein klassischer Ausgang). Der Schnitt gilt stets für genau den gemessenen Spaltenbereich – einschließlich Schnitten mitten auf der Seite vor seitenbreiten Kästen: Bis postext 1.4 wurde der Schnitt mitunter von einer vollen Gleitobjekt-Seite oder einem schmalen Restbereich davor verbraucht, worauf die Schlussseite alles in die erste Spalte schob. Bei ungleichen Spaltenbreiten (etwa Anderthalb-Spalten-Layouts mit Text in beiden Spalten) wichtet der Schnitt nach Fläche. Greift nur bei <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td>Die Einheit des Ausgleichsschnitts, den <code>trailing</code> nimmt (und des Schnitts, den <code>beforeSpan</code> hinter einem weiterrückenden Kasten nimmt). <code>'lines'</code>: Ein Spaltenbereich, dessen Text in einem eigenen Zeilenabstand gesetzt ist (ein Register, ein Literaturverzeichnis, ein Container in kleiner Schrift), wird in ganzen Zeilen dieses Zeilenabstands geschnitten und neu versucht – maßgeblich ist die Zeilenhöhe, die die meisten Zeilen des Bereichs haben, Überschriften und Kästen nicht mitgerechnet. Seine Spalten enden dann höchstens eine Zeile auseinander, wie in einem Spaltenbereich aus Fließtext. Ein Spaltenbereich aus Fließtext und einer, der zwei Zeilenabstände zu gleichen Teilen mischt, wird wie bisher auf dem Grundlinienraster geschnitten. Ebenso ein Spaltenbereich, dessen Zeilen eine Höhe teilen und einen Zeilenbruchteil auseinanderstehen (Literaturangaben mit Abstand zwischen den Einträgen, Registergruppen auf einem von Hand gesetzten Rand): Vier von fünf Zeilen jeder Spalte müssen eine ganze Zahl von Zeilen voneinander entfernt sein. <code>'grid'</code>: Jeder Schnitt ist eine ganze Zahl von Zeilen des Grundlinienrasters, wie bis postext 1.27, wo ein Schnitt auf dem Raster eine Zeile mehr in einer Spalte eines Spaltenbereichs außerhalb des Rasters ließ und ein misslungener Schnitt um mehr als eine seiner Zeilen gesenkt wurde (Spalten bis zu drei Zeilen auseinander). Jeder andere Wert wird als <code>'lines'</code> gelesen. Seit postext 1.28; früher gespeicherte Dokumente behalten <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
+      <td>Bestimmt die Schrittweite für Ausgleichsschnitte von <code>trailing</code> (und <code>beforeSpan</code> vor einem weiterrückenden Kasten). Mit <code>'lines'</code> werden Spaltenbereiche mit eigenem Durchschuss – etwa Register, Literaturverzeichnisse oder Container in kleinerer Schrift – in ganzen Zeilen ihres eigenen Zeilenabstands geschnitten und abgestimmt (maßgeblich ist die häufigste Zeilenhöhe des Bereichs ohne Überschriften und Kästen), sodass die Spalten höchstens eine Zeile auseinanderliegen. Bereiche im normalen Fließtext oder mit hälftig gemischten Zeilenabständen schneiden weiterhin auf dem Grundlinienraster; ebenso Bereiche mit einheitlicher Zeilenhöhe, deren Abstände um Zeilenbruchteile variieren (etwa Literaturangaben mit Eintragsabstand oder manuell getrennte Registergruppen), sofern nicht mindestens vier von fünf Zeilen jeder Spalte im ganzzahligen Zeilenabstand stehen. Mit <code>'grid'</code> folgt jeder Schnitt strikt dem Grundlinienraster (Verhalten bis postext 1.27, bei dem Spalten außerhalb des Rasters bis zu drei Zeilen auseinanderlaufen konnten). Jeder andere Wert gilt als <code>'lines'</code>. Seit postext 1.28; ältere gespeicherte Dokumente behalten <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Gleicht den Spaltenbereich aus, den ein seitenbreiter Block hinter sich lässt: Passt ein Kasten mit <code>span: 'page'</code> auch nach einem Ausgleichsschnitt nicht unter die aktuellen Spalten und muss er auf die nächste Seite rücken oder geteilt werden (<code>calloutStyles[].keepTogether: false</code>), werden die Spalten, die er unterbricht, auf gleicher Höhe abgeschnitten – mit derselben Grenze, die ein letzter Spaltenbereich erhält –, statt dass die erste die Seite füllt und die letzte kurz endet. Die Seite wird als ausdrücklicher Umbruch belassen, damit die Hebel oben ihre letzte Spalte nicht wieder bis zum Seitenfuß dehnen; der Kasten oder der Teil davon, der passt, steht dann unter den ausgeglichenen Spalten. Nur wirksam, wenn <code>enabled</code> <code>true</code> ist.</td>
+      <td>Gleicht die Spalten unmittelbar über einem weiterrückenden seitenbreiten Block aus: Passt ein Kasten mit <code>span: 'page'</code> selbst nach Ausgleichsschnitt nicht mehr unter die laufenden Spalten und muss auf die Folgeseite wandern oder geteilt werden (<code>calloutStyles[].keepTogether: false</code>), erhalten die unterbrochenen Spalten denselben Schnitt wie ein Schlussbereich, statt dass die erste Spalte bis unten läuft und die letzte kurz bleibt. Ein expliziter Umbruch schließt den Bereich ab, damit frühere Ausgleichshebel die letzte Spalte nicht wieder bis zum Seitenfuß strecken; der Kasten (oder sein erster Teil) folgt direkt unter den geebneten Spalten. Greift nur bei <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>Wann ein Kasten, der eine kurze Spalte schließt, den Raum unter seinem Fuß nimmt (Hebel 1, gespeichert als <code>trailingCallout</code>). <code>'first'</code>: vor jedem anderen Hebel, wie bis postext 1.4 – der Kasten nimmt die ganze Lücke, auch mehrere Zeilen, und die Überschriften darüber erhalten nichts. <code>'last'</code>: nach den Hebeln für Überschriften, Listenenden, abgesetzte Elemente und Gleitobjekte, die zuerst ganze Zeilen nehmen; der Kasten rückt mit dem Text darüber nach unten und nimmt dann nur, was sie übrig ließen, meist einen Zeilenbruchteil, sodass sein Fuß dennoch den letzten Rasterplatz trifft und er nah am Text bleibt, den er kommentiert. <code>'off'</code>: nie; der Kasten behält den Raum unter seinem Fuß, auch wenn die anderen Hebel ihn um ganze Zeilen nach unten bewegen können, wenn sie Abstand über ihm einfügen, und der Zeilenbruchteil unter ihm bleibt. Auf einer Schlussseite, wo der Kasten der einzige Hebel ist, der seinen Fuß mit der Spalte daneben fluchten lässt, lässt <code>'off'</code> ihn dort, wo der Textfluss ihn hingesetzt hat. Jeder andere Wert wird als <code>'first'</code> gelesen. Ein Kasten, der die einzige Textspalte seines Spaltenbereichs schließt (eine einspaltige Seite, die früh endet und deren nächster Block die nächste Seite eröffnet), wird nie bewegt: Es gibt keine Spalte daneben, mit der er fluchten müsste (seit postext 1.19).</td>
+      <td>Steuert, wann ein Kasten am Ende einer kurzen Spalte die Lücke unter sich schließt (Hebel 1, gespeichert als <code>trailingCallout</code>). <code>'first'</code> läuft vor allen anderen Hebeln (Verhalten bis postext 1.4): Der Kasten nimmt die komplette Lücke auf – auch mehrere Zeilen –, während Überschriften darüber unverändert bleiben. <code>'last'</code> lässt Überschriften, Listenenden, abgesetzte Elemente und Gleitobjekte zuerst ganze Zeilen füllen; der Kasten wandert mit dem Text darüber hinab und schließt am Ende nur den verbleibenden (meist kleinen) Rest, sodass sein Fuß im Raster sitzt und er nah beim kommentierten Text bleibt. <code>'off'</code> bewegt den Kasten nie eigenständig (obwohl Raum darüber ihn um ganze Zeilen mitziehen kann); auf einer Schlussseite bleibt er exakt dort, wo der Textfluss ihn abgesetzt hat. Jeder andere Wert gilt als <code>'first'</code>. Schließt ein Kasten die einzige Spalte eines einspaltigen Bereichs, wird er nie verschoben – es gibt keine Nachbarspalte zum Angleichen (seit postext 1.19).</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>Auf einem Zeichenraster: ob die Hebel laufen dürfen, die ganze Rasterzeilen einfügen (über einer Überschrift, am Ende einer Liste, unter einem abgesetzten Element oder einem Kasten, unter einer die Spalte anführenden Abbildung). Sie halten jedes Zeichen in seiner Zelle; <code>'off'</code> passt zu einem Standard, der die Zeilen einer Seite zählt, und lässt die Spalte stattdessen kurz. Ohne Wirkung außerhalb des Rasters. Jeder andere Wert wird als <code>'allow'</code> gelesen. Seit postext 1.25.</td>
+      <td>Legt auf einem Zeichenraster fest, ob die Hebel für ganze Rasterzeilen (über Überschriften, an Listenenden, unter abgesetzten Blöcken oder Kästen sowie unter führenden Gleitobjekten) aktiv werden dürfen. Alle vier halten jedes Zeichen strikt in seiner Zelle; <code>'off'</code> lässt kurze Spalten für Normen mit fester Zeilenzahl je Seite stattdessen kurz. Außerhalb des Zeichenrasters ohne Wirkung. Jeder andere Wert gilt als <code>'allow'</code>. Seit postext 1.25.</td>
     </tr>
   </tbody>
 </table>
 
 ### Welcher Hebel gegriffen hat
 
-Das Layout speichert jeden angewandten Hebel an dem Block, auf den er angewandt wurde: `block.balancing` im VDT, den `buildDocument` zurückgibt. Ein Korrekturbogen, ein Test oder ein Bericht kann so sagen, warum eine Spalte bündig endet – und welche Spalten kein Hebel schließen konnte. Blöcke, die der Ausgleich unberührt ließ, haben kein `balancing`, und ein mit `enabled: false` gebautes Dokument hat keines.
+Postext dokumentiert jede vorgenommene Ausgleichsmaßnahme direkt an dem betroffenen Block im VDT-Objekt, das `buildDocument` zurückgibt – unter `block.balancing`. Auf diese Weise können Korrekturabzüge, automatisierte Tests oder Prüfberichte genau ablesen, warum eine Spalte bündig schließt oder wo kein Hebel mehr greifen konnte. Unveränderte Blöcke besitzen kein Feld `balancing`, und bei `enabled: false` entfällt es komplett.
 
-Auf einem Zeichenraster gibt das Dokument an, warum eine Spalte kurz enden darf: `doc.gridBalancing` ist `{ off: true }`, wenn der Ausgleich aus ist, weil die Seite auf einem Raster steht und die Konfiguration ihn nicht einschaltet, und `{ gridLines: 'off' }`, wenn er ohne die Hebel für ganze Zeilen läuft; eine weiterhin kurze Spalte erhält `column.gridRefused` mit den Hebeln, die das Raster ihr vorenthielt (`'looseParagraph'`, wenn ein Absatz seine Zeile nur gewinnen könnte, indem er seine Zeichen aus ihren Zellen schiebt, die Hebel für ganze Zeilen unter `gridLines: 'off'`). Beide fehlen außerhalb des Rasters.
+Auf einem Zeichenraster verrät das Dokument zudem, weshalb eine Spalte gegebenenfalls kurz bleibt: `doc.gridBalancing` trägt `{ off: true }`, wenn der Ausgleich auf dem Raster standardmäßig ausgeschaltet ist, oder `{ gridLines: 'off' }`, wenn die Ganzzeilen-Hebel gesperrt sind. Jede dennoch verkürzte Spalte führt in `column.gridRefused` jene Hebel auf, die das Raster verwehrt hat (`'looseParagraph'`, falls ein längerer Absatz Zeichen aus ihren Zellen gedrängt hätte, sowie die Ganzzeilen-Hebel unter `gridLines: 'off'`). Außerhalb eines Zeichenrasters fehlen beide Felder.
 
 ```ts
 interface VDTBalancing {
@@ -355,43 +356,43 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
   <tbody>
     <tr>
       <td><code>trailingCallout</code></td>
-      <td>dem Rahmenblock des Kastens</td>
-      <td>Ein Kasten, der die Spalte schließt, ist um genau den Raum unter seinem Fuß nach unten gerückt (<code>spaceAbove</code>; ein Zeilenbruchteil ist zulässig).</td>
+      <td>Rahmenblock des Kastens</td>
+      <td>Ein Kasten am Spaltenende wurde exakt um den fehlenden Restabstand (<code>spaceAbove</code>, auch unterhalb einer Zeilenhöhe) nach unten geschoben.</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
-      <td>dem Block (inline) oder Gleitobjekt des Bilds</td>
-      <td>Ein Bild mit Sicherheitsbereich, um <code>bodyGrowth</code> px höher gesetzt, in ganzen Rasterzeilen, innerhalb des Sicherheitsbereichs beschnitten. <code>bodySource</code> des Ressourcenblocks ist der gezeigte Teil und <code>bodyFlex.delta</code> dasselbe Wachstum.</td>
+      <td>Inline-Block oder Gleitobjekt des Bilds</td>
+      <td>Ein Bild mit Sicherheitsbereich wuchs um <code>bodyGrowth</code> px in ganzen Rasterzeilen, beschnitten innerhalb seines Sicherheitsbereichs. <code>bodySource</code> am Ressourcenblock nennt den gezeigten Ausschnitt, <code>bodyFlex.delta</code> denselben Zuwachs.</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
-      <td>der Überschrift</td>
-      <td>Ganze Rasterzeilen über der Überschrift, bis <code>maxLinesPerHeading</code>.</td>
+      <td>Überschrift</td>
+      <td>Ganze Rasterzeilen über der Überschrift hinzugefügt, maximal <code>maxLinesPerHeading</code>.</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
-      <td>dem ersten Block nach der Liste</td>
-      <td>Eine Rasterzeile am Ende einer Liste, bis <code>maxLinesAfterList</code>.</td>
+      <td>erster Block nach der Liste</td>
+      <td>Zusätzliche Rasterzeile am Ende einer Liste, maximal <code>maxLinesAfterList</code>.</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
-      <td>dem Block nach der Formel oder dem Kasten</td>
-      <td>Eine Rasterzeile unter einer abgesetzten Formel oder einem Kasten.</td>
+      <td>Block nach der Formel oder dem Kasten</td>
+      <td>Eine zusätzliche Rasterzeile unter einer abgesetzten Formel oder einem Kasten.</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
-      <td>dem ersten Block der Spalte</td>
-      <td>Eine Rasterzeile zwischen den Gleitobjekten am Kopf der Spalte und ihrem Text, bis <code>maxLinesAfterFloat</code>.</td>
+      <td>erster Block der Spalte</td>
+      <td>Zusätzliche Rasterzeile zwischen führenden Gleitobjekten am Spaltenkopf und dem folgenden Text, maximal <code>maxLinesAfterFloat</code>.</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
-      <td>dem Absatz</td>
-      <td>Der Absatz wurde um <code>extraLines</code> länger neu umbrochen, mit der kleinsten Laufweite, die es schaffte (<code>tracking</code>; <code>block.letterSpacing</code> ist derselbe Wert in px).</td>
+      <td>Absatz</td>
+      <td>Der Absatz wurde um <code>extraLines</code> Zeilen länger neu umbrochen – mit der kleinsten nötigen Laufweite (<code>tracking</code>; <code>block.letterSpacing</code> hält denselben Wert in px).</td>
     </tr>
   </tbody>
 </table>
 
-Die Ausgleichsschnitte werden an den Spalten gespeichert, die sie schneiden: `column.bandCapped` ist an jeder auf gleicher Höhe geschnittenen Spalte `true` (im Spaltenbereich, den ein seitenbreiter Kasten hinter sich lässt, oder im letzten Spaltenbereich), und `column.trailingCap` markiert zusätzlich den letzten Spaltenbereich eines Kapitels oder des Dokuments (`trailing`).
+Ausgleichsschnitte werden direkt an den beschnittenen Spalten vermerkt: `column.bandCapped` ist `true` für jede auf gleicher Höhe abgeschnittene Spalte (sowohl vor einem seitenbreiten Kasten als auch im Schlussbereich), während `column.trailingCap` gezielt den letzten Spaltenbereich eines Kapitels oder Dokuments (`trailing`) kennzeichnet.
 
 ```ts
 import { buildDocument } from 'postext';

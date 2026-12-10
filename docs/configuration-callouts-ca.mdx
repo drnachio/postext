@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuració: requadres',
   sidebarTitle: 'Requadres',
-  description: "Com es defineixen estils amb nom per als requadres :::callout: el marc, el fons, la franja, el títol, la icona, el marcador i la pestanya d'etiqueta; formes de caixa amb un radi per cantonada, vores per costat i pestanyes unides; els enunciats numerats; la tipografia de dins del requadre; què passa quan un requadre es parteix entre pàgines, i els dissenys dibuixats dins d'un requadre",
+  description: "Com definir estils amb nom per als requadres :::callout: fons, vores per costat, radis per cantonada, franges, icones, marcadors i pestanyes unides; enunciats numerats i demostracions; tipografia interior; gestió de talls entre pàgines i dissenys personalitzats dins d'un requadre.",
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 16,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina explica els requadres que separen del text una nota, un consell, una advertència o una llista d'objectius. Dones a cada classe de requadre un nom i un aspecte: el fons, la vora, una franja de color, un títol i una icona. Un requadre pot portar un número, com un teorema o un exemple en un llibre de text. Tries les lletres de dins del requadre. Quan un requadre llarg continua a la pàgina següent, tries com s'indica el tall.",
+  plainSummary: "Aquesta pàgina explica com configurar requadres per destacar notes, consells, advertiments o objectius fora del text corregut. Pots donar a cada tipus de requadre un nom i una identitat pròpia amb fons, vores, franges de color, títols, icones o pestanyes. També permet numerar automàticament teoremes, definicions i demostracions, ajustar la tipografia interior i controlar com s'indica un requadre quan es parteix entre pàgines. A més, pots incrustar dissenys a mida dins del requadre per a fitxes, targetes o quaderns d'exercicis.",
 };
 
 # Configuració: requadres
 
+<Illustration name="CalloutAnatomy" data='{"title":"Parts d’un requadre i estils ràpids en línia","desc":"Un requadre combina filet lateral, pestanya de títol i cos; a més, hi ha estils per a xips, trams de caràcter i blocs de paràgraf.","caption":"Anatomia visual d’un requadre juntament amb els estils reutilitzables de xip, caràcter i paràgraf.","calloutTitle":"Anatomia d’un requadre (:::callout)","accentBar":"Filet i color del tipus","headerTab":"Pestanya / Títol","bodyCopy":"Contingut amb Markdown complet","inlineTitle":"Altres estils reutilitzables","chipLabel":"Etiquetes, tecles i conceptes","spanLabel":"Color, versaletes o ressaltat","paraStyleLabel":"Bibliografies, glossaris o notes"}' />
 
 ## Estils de requadre
 
-La propietat `calloutStyles` declara els estils de requadre amb nom que el document aplica amb un contenidor `:::callout{type="…"}`: notes, consells, advertiments, objectius d'aprenentatge, qualsevol contingut separat del text corregut dins d'una caixa amb fons de color o amb vora. Per defecte s'inclou un estil neutre, `note` (fons gris clar, sense vora, sense franja, sense icona, sense títol), de manera que `:::callout` funciona sense cap configuració; si declares `calloutStyles`, substitueixes aquesta llista per defecte.
+Els requadres serveixen per separar visualment del text principal qualsevol contingut amb entitat pròpia: notes, consells, advertiments, objectius d'aprenentatge o resums finals. La propietat `calloutStyles` defineix els estils amb nom que després invoques al Markdown amb el contenidor `:::callout{type="…"}`.
+
+De sèrie, Postext ja inclou un estil neutre anomenat `note` (fons gris clar, sense vora, sense franja, sense icona ni títol), de manera que `:::callout` funciona sense tocar res. Tingues en compte que, si declares `calloutStyles` a la teva configuració, substitueixes aquesta llista inicial.
 
 ```ts
 const config: PostextConfig = {
@@ -69,232 +72,233 @@ El vidre continua calent una hora després d'apagar la flama.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identificador que tria <code>:::callout&#123;type="…"&#125;</code>. Un bloc amb un <code>type</code> desconegut o sense <code>type</code> fa servir el primer estil configurat (el Sandbox avisa dels tipus desconeguts).</td>
+      <td>Identificador que selecciones amb <code>:::callout&#123;type="…"&#125;</code>. Si un bloc omet <code>type</code> o indica un nom desconegut, s'aplica el primer estil de la llista (el Sandbox t'avisarà si detecta un tipus desconegut).</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom llegible (només per a la interfície de l'editor).</td>
+      <td>Nom llegible pensat només per a la interfície de l'editor.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>L'id d'un altre estil en què es basa aquest: els camps que no fixa els agafa d'aquell estil. Vegeu <a href="#estils-basats-en-un-altre">Estils basats en un altre</a>.</td>
+      <td>Identificador d'un altre estil del qual hereta qualsevol camp que no defineixis aquí. Vegeu <a href="#estils-basats-en-un-altre">Estils basats en un altre</a>.</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Text del títol per defecte; si és buit, no hi ha títol. L'atribut <code>title</code> de la línia d'obertura el substitueix en cada requadre.</td>
+      <td>Títol per defecte del requadre; si és buit, no es mostra cap títol. Pots sobreescriure'l en cada bloc amb l'atribut <code>title</code> a la línia d'obertura.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>Extensió horitzontal: la columna, tota l'amplada de l'àrea de contingut o, en una disposició de columna i mitja, la columna lateral reservada als flotants (<code>layout.sideColumnRole: 'floats'</code>); en aquest cas, la caixa surt del flux i s'apila en aquella columna al costat del text que interromp. Es pot substituir en cada requadre amb l'atribut <code>span</code>. En disposicions de diverses columnes, una caixa <code>'page'</code> es converteix en un <em>bloc d'amplada de pàgina</em>: divideix la pàgina en bandes de columnes i ocupa una columna pròpia a tota l'amplada (vegeu la secció del contenidor més avall). Una caixa lateral que no cap a la columna lateral de la seva pàgina passa a la de la pàgina següent; si abans s'acaba el capítol (o el document), cada caixa pendent es compon a la columna lateral d'una pàgina posterior al text, en l'ordre en què apareixen els blocs, i la composició en dona un avís (<code>afterText</code>; fins a postext 1.24, les caixes posteriors a la primera d'aquestes pàgines es perdien).</td>
+      <td>Abast horitzontal del requadre: la columna actual, tota l'amplada de l'àrea de contingut o, en maquetacions de columna i mitja, la columna lateral reservada als flotants (<code>layout.sideColumnRole: 'floats'</code>), on la caixa surt del flux i s'apila al costat del text. Pots canviar-lo en cada bloc amb l'atribut <code>span</code>. En pàgines de diverses columnes, <code>'page'</code> converteix la caixa en un <em>bloc d'amplada de pàgina</em> que divideix la pàgina en bandes de columnes (vegeu la secció del contenidor més avall). Si una caixa lateral no cap a la columna lateral de la seva pàgina, passa a la següent; si el capítol o el document s'acaben abans, les caixes pendents es componen per ordre a la columna lateral de pàgines addicionals al final, amb l'avís <code>afterText</code> (fins a postext 1.24, les caixes posteriors a la primera d'aquestes pàgines es perdien).</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Quantes columnes contigües ocupa una caixa flotant (<code>placement</code> <code>'auto'</code>, <code>'top'</code> o <code>'bottom'</code>, amb <code>span: 'column'</code>), igual que fa <code>placement.columns</code> amb una figura: el requadre d'una notícia sobre tres de les cinc columnes d'un diari. Si el valor és igual o superior al nombre de columnes de la pàgina, la caixa ocupa tota l'amplada. Una caixa composta en el flux (<code>'here'</code>) es queda a la seva columna. Es pot substituir en cada requadre amb l'atribut <code>columns</code>. Des de postext 1.18.</td>
+      <td>Nombre de columnes contigües que ocupa una caixa flotant (<code>placement</code> <code>'auto'</code>, <code>'top'</code> o <code>'bottom'</code>, amb <code>span: 'column'</code>), exactament com <code>placement.columns</code> en una figura —per exemple, un requadre destacat sobre tres de les cinc columnes d'un diari—. Si iguala o supera el total de columnes de la pàgina, ocupa tota l'amplada. Una caixa en el flux (<code>'here'</code>) es queda sempre en una sola columna. Es pot sobreescriure per bloc amb l'atribut <code>columns</code>. Des de postext 1.18.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>On va la caixa. <code>'here'</code> la deixa en línia, dins del flux; <code>'top'</code> / <code>'bottom'</code> la fan <strong>flotar</strong> com un recurs (<code>'auto'</code> agafa la primera banda que quedi lliure, a dalt o a baix): surt del flux allà on apareix i ocupa la primera banda lliure en aquell punt o més endavant (el peu de la pàgina actual, o la part de dalt o de baix de la pàgina següent que obre el flux), i el text que ve després omple la pàgina al seu voltant; <code>'fixed'</code> la fixa en unes coordenades de la pàgina mitjançant <code>fixed</code>, fora del flux de columnes. Vegeu la secció del contenidor per als detalls. Es pot substituir en cada requadre amb l'atribut <code>placement</code>.</td>
+      <td>Com es col·loca la caixa a la pàgina. <code>'here'</code> la manté dins del flux; <code>'top'</code> i <code>'bottom'</code> la fan <strong>flotar</strong> com una figura (i <code>'auto'</code> tria la primera banda disponible, a dalt o a baix): surt del punt on apareix per ocupar la primera banda lliure (el peu de la pàgina actual o la capçalera/peu de la següent que obri el flux), mentre el text posterior omple l'espai que deixa; <code>'fixed'</code> la situa en unes coordenades concretes mitjançant <code>fixed</code>, fora del flux de columnes. Es pot sobreescriure per bloc amb l'atribut <code>placement</code>.</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>On es col·loca un requadre lateral (<code>span: 'side'</code>) quan el text que ve després del bloc no continua a la mateixa columna, perquè la columna ja no té lloc per a aquest text o perquè les regles de tall el porten més enllà (un paràgraf que les regles de vídues i òrfenes mouen sencer, un encapçalament que va amb el seu text). <code>'before'</code> el deixa on és el bloc, en aquella pàgina, al costat del text anterior, i el fa pujar des del peu de la columna si no hi cap a sota: és el lloc d'una glossa escrita després del passatge que explica. <code>'after'</code> el posa a l'altura de la primera línia del text que ve després del bloc, a la columna lateral de la pàgina on continua aquest text: és el lloc d'un número de línia o d'un titolet al marge escrit abans de la línia corresponent. Quan el text continua a la mateixa columna, tots dos valors posen el requadre on és el bloc. Un requadre que no té res al darrere en el seu capítol es queda amb el text anterior en tots dos casos, i els requadres laterals que van seguits conserven l'ordre. Fins a postext 1.4, tots els requadres laterals es comportaven com <code>'before'</code>, que continua sent el valor per defecte: un estil per a glosses manté els requadres a la pàgina del passatge que expliquen.</td>
+      <td>Decideix on va un requadre lateral (<code>span: 'side'</code>) quan el text posterior ja no cap a la mateixa columna o salta a la següent per regles de tall (vídues, òrfenes o un encapçalament unit al seu paràgraf). Amb <code>'before'</code>, el requadre es queda a la pàgina actual al costat del text anterior, pujant des del peu si cal —ideal per a una glossa escrita després del passatge que comenta—. Amb <code>'after'</code>, passa a la columna lateral de la pàgina on continua el text, alineat amb la seva primera línia —ideal per a un titolet o número de línia escrit abans del passatge—. Si el text segueix a la mateixa columna, tots dos valors donen el mateix resultat; al final d'un capítol, el requadre sempre es queda amb el text precedent, i els requadres laterals consecutius conserven l'ordre. Fins a postext 1.4, tots els requadres laterals seguien el comportament <code>'before'</code>, que continua sent el valor per defecte.</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td>Posició d'una caixa <code>'fixed'</code>: un <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> = l'àrea de contingut de la pàgina, en mirall a les pàgines parelles; <code>'page'</code> = la caixa de tall; <code>'bleed'</code> = la caixa de sang; <code>edge</code>: un dels nou punts de referència del contenidor) i un <code>offset</code> opcional (dimensions <code>x</code> / <code>y</code>).</td>
+      <td>Coordenades d'una caixa <code>'fixed'</code>: un <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> per a l'àrea de contingut —en mirall a les pàgines parelles—, <code>'page'</code> per a la caixa de tall o <code>'bleed'</code> per a la caixa de sang; <code>edge</code>: un dels nou punts de referència) i un <code>offset</code> opcional amb dimensions <code>x</code> i <code>y</code>.</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Converteix la caixa en una barrera de flotants: qualsevol figura o taula citada abans es col·loca abans de la caixa (als espais lliures de la pàgina, o en pàgines obertes davant de la caixa), de manera que cap flotant no va a parar més enllà de la caixa que tanca el capítol (normalment un resum de «punts clau»). Les obertures de capítol, els <code>:::part</code> i el final del document són sempre barreres.</td>
+      <td>Actua com a barrera de flotants: obliga a col·locar abans de la caixa qualsevol figura o taula citada prèviament (als buits de la pàgina o en pàgines noves abans de la caixa). Així evites que una figura s'escapi més enllà d'un resum de «punts clau» al final d'un capítol. Les obertures de capítol, els blocs <code>:::part</code> i el final del document sempre fan de barrera.</td>
     </tr>
     <tr>
-      <td colSpan="4">Una caixa <code>span: 'page'</code> en una pàgina de diverses columnes talla la banda sota el text que la precedeix; una figura a tota l'amplada citada abans aprofita primer aquest tall: el text s'anivella, la figura queda just on ha acabat i la caixa continua a sota (o passa a la pàgina següent si ja no hi cap). Una figura massa alta per anar després del text anivellat obre la pàgina següent, amb la caixa al darrere, i la banda que deixa continua acabant anivellada. Una caixa divisible (<code>keepTogether: false</code>) comença sota el text i la figura amb els elements que hi caben, i la resta continua a la pàgina següent.</td>
+      <td colSpan="4">En pàgines de diverses columnes, una caixa <code>span: 'page'</code> tanca la banda de text precedent; si hi ha una figura a tota l'amplada pendent, aprofita aquest tall primer: el text s'anivella, la figura queda just a sota i la caixa la segueix (o passa a la pàgina següent si ja no hi cap). Si la figura tampoc hi cap després del text anivellat, obre la pàgina següent seguida de la caixa, tot mantenint anivellada la banda anterior. Una caixa divisible (<code>keepTogether: false</code>) comença sota el text i la figura amb els blocs que hi càpiguen, i continua a la pàgina següent.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code> ocupa tota l'amplada disponible; <code>'auto'</code> s'ajusta al títol (per fer-la servir com a etiqueta) i no té en compte el contingut.</td>
+      <td><code>'fill'</code> ocupa tota l'amplada disponible; <code>'auto'</code> ajusta la caixa exclusivament a l'amplada del títol (pensat per a etiquetes breus) sense tenir en compte el cos.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Farciment de la caixa.</td>
+      <td>Activa i defineix el color de fons del requadre.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Contorn de la caixa, traçat per dins de la vora, com el d'un element de caixa (vegeu <a href="/ca/docs/configuration-headers-footers#elements-de-caixa">Elements de caixa</a>). Des de postext 1.48, <code>sides</code> dona a cada costat (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) els seus propis <code>&#123; enabled?, color?, width? &#125;</code>, per sobre dels valors de tota la vora: només un filet a sobre de la caixa, un peu més gruixut (vegeu <a href="#cantonades-costats-i-pestanyes-unides">Cantonades, costats i pestanyes unides</a>).</td>
+      <td>Contorn del requadre, traçat cap endins de la vora igual que un element de caixa (vegeu <a href="/ca/docs/configuration-headers-footers#elements-de-caixa">Elements de caixa</a>). Des de postext 1.48, <code>sides</code> permet personalitzar cada costat (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) amb <code>&#123; enabled?, color?, width? &#125;</code> per sobre dels valors globals —per exemple, un filet fi a dalt i un peu més gruixut— (vegeu <a href="#cantonades-costats-i-pestanyes-unides">Cantonades, costats i pestanyes unides</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>Radi de les cantonades del fons / la vora (limitat a la meitat de l'amplada i de l'alçada de la caixa). La franja el segueix: en una caixa arrodonida es retalla al marc arrodonit, com CSS retalla un <code>border-left</code> a <code>border-radius</code>. La pestanya <code>label</code> conserva les cantonades rectes, llevat que estigui unida a la caixa. Des de postext 1.48 admet un radi per cantonada, i una cantonada que no surt a l'objecte queda recta: una caixa arrodonida només a les dues cantonades de dalt.</td>
+      <td>Radi d'arrodoniment del fons i de la vora (limitat a la meitat de l'amplada i de l'alçada de la caixa). La franja s'hi adapta i es retalla seguint el marc arrodonit, igual que <code>border-left</code> i <code>border-radius</code> a CSS. La pestanya <code>label</code> manté les cantonades rectes llevat que estigui unida a la caixa. Des de postext 1.48 accepta un radi independent per cantonada; les cantonades que ometis queden rectes.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.75em</code> cadascun</td>
-      <td>Marge interior entre la vora de la caixa i el contingut. Els valors en <code>em</code> són relatius al cos del text del requadre.</td>
+      <td>Marge interior entre les vores del requadre i el contingut. Les mides en <code>em</code> es calculen respecte al cos del text del requadre.</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
       <td><code>false</code>, <code>'left'</code>, <code>1.5em</code>, color principal</td>
-      <td>Franja sòlida al llarg d'un costat. Una franja <code>'left'</code> / <code>'right'</code> estreny el contingut; una franja <code>'top'</code> el desplaça cap avall. <code>'left'</code> i <code>'right'</code> són costats del flux del text (en un llibre de dreta a esquerra, <code>'left'</code> és la dreta de la doble pàgina); <code>'start'</code> i <code>'end'</code> segueixen la direcció de la mateixa caixa, de manera que un <code>:::callout&#123;dir=ltr&#125;</code> en un llibre àrab posa una franja <code>'start'</code> a l'esquerra. En una caixa amb <code>borderRadius</code>, les cantonades exteriors de la franja s'arrodoneixen amb les del marc (fins a postext 1.4 quedaven rectes i sobresortien de l'arrodoniment).</td>
+      <td>Franja sòlida enganxada a un costat del requadre. Les franges <code>'left'</code> i <code>'right'</code> estrenyen la zona del contingut; <code>'top'</code> el desplaça cap avall. <code>'left'</code> i <code>'right'</code> segueixen la direcció del flux del llibre (en un llibre de dreta a esquerra, <code>'left'</code> queda a la dreta de la doble pàgina), mentre que <code>'start'</code> i <code>'end'</code> segueixen la direcció pròpia de la caixa: així, un <code>:::callout&#123;dir=ltr&#125;</code> dins d'un llibre àrab col·loca la franja <code>'start'</code> a l'esquerra. Amb <code>borderRadius</code>, les cantonades exteriors de la franja s'arrodoneixen juntament amb el marc (fins a postext 1.4 quedaven rectes i sobresortien).</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, font d'encapçalaments, <code>400</code>, <code>1.5em</code>, color principal, <code>'top'</code>, <code>'inline'</code>, <code>'right'</code></td>
-      <td>Un glif de text (<code>kind: 'glyph'</code>) o un recurs de mapa de bits o SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) al costat del contingut. Amb una franja lateral, la icona se centra sobre la franja; si no, reserva una columna pròpia (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> la centra verticalment respecte del contingut. Una imatge de recurs s'ajusta dins del quadrat i conserva la proporció; una icona més alta que el contingut fa créixer la caixa per contenir-la (i, amb <code>align: 'center'</code>, hi centra el contingut). Amb <code>width</code>, la imatge s'ajusta a una caixa de <code>width</code> × <code>size</code> (una tira ampla d'icones). <code>position: 'corner'</code> penja la icona d'una cantonada superior com una insígnia, mig fora de la vora i sense ocupar lloc dins del contingut; una icona ampla (<code>width</code>) se centra a la cantonada segons l'amplada amb què es dibuixa, i a la cantonada esquerra el títol comença passada la meitat interior de la icona (fins a postext 1.4 es col·locava segons l'alçada, de manera que una tira ampla sobresortia de la caixa i tapava el títol); <code>cornerSide</code> tria la cantonada: <code>'right'</code> / <code>'left'</code>; <code>'outer'</code> / <code>'inner'</code>, que segueixen la paritat de la pàgina amb marges simètrics (exterior = dreta en una pàgina senar, esquerra en una parella), o <code>'start'</code> / <code>'end'</code>, que segueixen la direcció del mateix requadre, com els de la franja. Des de postext 1.52, <code>kind: 'shape'</code> dibuixa la icona: un <code>shape: 'ring'</code> (anell, per defecte) o <code>'dot'</code> (punt) de <code>size</code> de diàmetre amb <code>color</code>, amb la línia de l'anell de <code>strokeWidth</code> (un vuitè de <code>size</code> per defecte), sense lletra ni imatge i igual a totes les sortides. <code>tint</code> pinta una imatge de recurs d'un sol color: <code>true</code> amb <code>color</code>, o un color propi (un color de la paleta segueix la paleta), així una sola imatge d'anell serveix per a tots els colors d'un llibre. Una icona no necessita etiqueta ni títol: una caixa amb <code>icon</code> i sense <code>label</code> la mostra a la seva columna o, amb <code>position: 'corner'</code>, com a distintiu a la cantonada.</td>
+      <td>Mostra un glif (<code>kind: 'glyph'</code>), una imatge o SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) o una forma dibuixada (<code>kind: 'shape'</code>) al costat del contingut. Si hi ha franja lateral, la icona s'hi centra a sobre; si no, reserva la seva pròpia columna (<code>size</code> + <code>titleStyle.gap</code>). Amb <code>align: 'center'</code> se centra verticalment respecte al contingut. Les imatges mantenen la proporció dins del quadrat, i si la icona és més alta que el contingut, la caixa creix per encabir-la (i centra el contingut si <code>align: 'center'</code>). Amb <code>width</code>, la imatge s'ajusta a una caixa de <code>width</code> × <code>size</code> (útil per a tires amples d'icones). <code>position: 'corner'</code> penja la icona com una insígnia en una cantonada superior, mig fora de la vora i sense ocupar espai interior; les icones amples se centren segons l'amplada real i, a la cantonada esquerra, el títol comença passada la meitat interior de la icona (fins a postext 1.4 es calculava segons l'alçada i podia tapar el títol). <code>cornerSide</code> tria la cantonada: <code>'right'</code> / <code>'left'</code>, <code>'outer'</code> / <code>'inner'</code> (segons la paritat de pàgina amb marges simètrics: exterior és dreta a les senars i esquerra a les parelles) o <code>'start'</code> / <code>'end'</code> (segons la direcció del requadre). Des de postext 1.52, <code>kind: 'shape'</code> dibuixa directament un anell (<code>shape: 'ring'</code>, per defecte) o un punt (<code>'dot'</code>) de diàmetre <code>size</code> en <code>color</code> i gruix de traç <code>strokeWidth</code> (un vuitè de <code>size</code> per defecte), idèntic a totes les sortides sense necessitar fonts ni imatges. <code>tint</code> recolora un recurs en una sola tinta: <code>true</code> usa <code>color</code>, o pots passar un color propi (si és de la paleta, la segueix). Una icona funciona tant amb títol o etiqueta com sense.</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, font de títols, <code>400</code>, <code>1.5em</code>, color principal, <code>'center'</code>, <code>0.5em</code>, filet desactivat (<code>0.5pt</code>, color principal, longitud <code>0</code>)</td>
-      <td>Una segona icona dibuixada <em>fora</em> de la caixa, en una columna a l'esquerra, amb un <code>rule</code> (filet vertical) opcional entre la icona i la caixa: la mà de «toca aquí» al costat d'un distintiu d'autoavaluació. El marc passa a ser <code>[marker][rule][gap][box]</code> i fa l'alçada del més alt dels tres elements; <code>align</code> els centra entre si o els alinea per dalt. <code>rule.length</code> és un mínim: el filet abasta sempre almenys l'alçada de la caixa. El marcador admet <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> i <code>tint</code> com la icona.</td>
+      <td>Una segona icona dibuixada <em>fora</em> del requadre, en una columna a l'esquerra, amb un filet vertical opcional (<code>rule</code>) que la separa de la caixa —com la mà d'«atenció» al costat d'un bloc d'autoavaluació—. El conjunt segueix l'estructura <code>[marker][rule][gap][box]</code> i adopta l'alçada del més alt dels tres elements; <code>align</code> els centra entre si o els alinea per dalt. <code>rule.length</code> és una longitud mínima: el filet sempre cobreix com a mínim l'alçada de la caixa. Admet <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> i <code>tint</code> igual que <code>icon</code>.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
       <td>font d'encapçalaments, mida del cos, <code>700</code>, <code>false</code>, color principal, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
-      <td>Tipografia del títol. <code>gap</code> és l'espai entre el títol i el primer element de contingut (i l'espai de la columna de la icona). <code>lineHeight</code> és l'interlineat de les línies del títol, i en <code>em</code> es compta sobre la mida del mateix títol; la línia de base queda a 0,8 d'aquest valor dins de cada línia, com en el text corregut, així que un títol amb l'interlineat del text (<code>lineHeight: 12pt</code> sobre una retícula de 12 pt) deixa el requadre amb un nombre enter de línies i el títol sobre la retícula, mentre que l'1,2 em per defecte afegeix una fracció de línia a cada requadre. <code>textTransform: 'uppercase'</code> conserva la longitud del text. <code>letterSpacing</code> aplica espaiat entre lletres al títol (canvas <code>letterSpacing</code> / PDF <code>Tc</code>); <code>indent</code> el desplaça cap a la dreta des de la vora interior de la caixa. Una insígnia de cantonada que penja del costat del títol (la cantonada esquerra) reserva primer el seu espai (la meitat interior més <code>gap</code>), de manera que el títol l'esquivi sigui quina sigui la pàgina on caigui; <code>indent</code> només s'hi suma a partir d'aquí. Un <code>letterSpacing</code> negatiu estreny el títol, i la caixa el mesura així; un títol en una escriptura lligada (l’àrab) es compon sense espaiat.</td>
+      <td>Tipografia del títol del requadre. <code>gap</code> controla la separació entre el títol i el primer bloc de contingut (i el marge de la columna de la icona). <code>lineHeight</code> defineix l'interlineat del títol (en <code>em</code>, relatiu a la mida del títol); la línia de base se situa a 0,8 d'aquest valor com al text corregut, així que igualar-lo a l'interlineat del document (per exemple, <code>lineHeight: 12pt</code> sobre una retícula de 12 pt) manté el títol sobre la retícula i deixa el requadre amb un nombre enter de línies, mentre que l'1,2 em per defecte hi afegeix una fracció de línia. <code>textTransform: 'uppercase'</code> preserva la longitud del text; <code>letterSpacing</code> regula l'espaiat entre lletres (canvas <code>letterSpacing</code> / PDF <code>Tc</code>; els valors negatius estrenyen el títol i les escriptures lligades com l'àrab s'ignoren); <code>indent</code> el desplaça cap a la dreta des de la vora interior. Si hi ha una insígnia a la cantonada esquerra, el títol reserva primer la meitat interior de la insígnia més <code>gap</code> i suma <code>indent</code> a partir d'aquest punt.</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
       <td>hereta de <code>bodyText</code>; <code>italic</code> / <code>smallCaps</code> <code>false</code></td>
-      <td>Tipografia dels paràgrafs i dels elements de llista de dins de la caixa. Cada camp que no s'indica hereta el valor del text de cos; <code>italicColor</code> fixa el color de les cursives (una cita destacada en cursiva amb el color de la caixa). <code>fontWeight</code> / <code>boldFontWeight</code> fixen el pes dels trams normals i dels trams en negreta; <code>italic</code> compon la caixa en cursiva, amb els trams <code>*…*</code> en rodona, i <code>smallCaps</code>, en versaletes; <code>tabStops</code> i <code>tabInterval</code> substitueixen dins de la caixa els del text de cos (vegeu <a href="/ca/docs/configuration-text#tabulacions">Tabulacions</a>). Vegeu <a href="#tipografia-dins-dun-requadre">Tipografia dins d'un requadre</a> per saber què més agafa el text de la caixa. Des de postext 1.42, <code>letterSpacing</code> aplica espaiat entre lletres als paràgrafs i als elements de llista de la caixa. En <code>em</code>, es compta sobre el cos del text, i un valor negatiu l'estreny. Es té en compte en mesurar les línies, de manera que una caixa estreta uns quants punts percentuals talla les línies allà on les tallava l'original; un paràgraf dins d'un bloc <code>:::paragraphs</code> conserva l'espaiat del seu estil. Un marc amb aquest estil també l'aplica. Des de postext 1.71, <code>hangingIndent</code> aplica sagnat francès als paràgrafs de la caixa (vegeu <a href="#tipografia-dins-dun-requadre">Tipografia dins d'un requadre</a>): una longitud porta les línies següents a aquesta distància, com el <code>hangingIndent</code> d'un estil de paràgraf, i <code>true</code> llegeix <code>firstLineIndent</code> com el sagnat de totes les línies llevat de la primera, igual que <code>bodyText.hangingIndent</code>.</td>
+      <td>Tipografia dels paràgrafs i de les llistes de l'interior del requadre. Els camps que ometis hereten el seu valor de <code>bodyText</code>. <code>italicColor</code> fixa el color dels fragments en cursiva; <code>fontWeight</code> i <code>boldFontWeight</code> defineixen els gruixos normal i negreta; <code>italic</code> compon tot el cos en cursiva (i passa <code>*…*</code> a rodona); <code>smallCaps</code> activa les versaletes; <code>tabStops</code> i <code>tabInterval</code> substitueixen les tabulacions globals dins del requadre (vegeu <a href="/ca/docs/configuration-text#tabulacions">Tabulacions</a>). Des de postext 1.42, <code>letterSpacing</code> aplica espaiat entre lletres (en <code>em</code> respecte al cos del text; admet valors negatius) tant als paràgrafs com a les llistes i marcs amb aquest estil, i es té en compte en mesurar els salts de línia (els blocs <code>:::paragraphs</code> conserven el seu propi espaiat). Des de postext 1.71, <code>hangingIndent</code> activa el sagnat francès als paràgrafs de la caixa: una longitud desplaça les línies següents a aquesta distància, i <code>true</code> interpreta <code>firstLineIndent</code> com el sagnat de totes les línies excepte la primera, igual que <code>bodyText.hangingIndent</code>. Consulta <a href="#tipografia-dins-dun-requadre">Tipografia dins d'un requadre</a> per als detalls complets.</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td>hereta de <code>unorderedLists</code></td>
-      <td>Tipografia de les llistes dins de la caixa (<code>color</code>, <code>indent</code>, <code>gap</code> i <code>itemSpacing</code> s'apliquen també a les llistes ordenades). <code>bulletFontSize</code> / <code>bulletFontWeight</code> componen el pic amb la font del text de la caixa a aquella mida i amb aquell pes (un pic gruixut de color). <code>bulletFontFamily</code> compon els pics amb una lletra pròpia, per exemple una de símbols. Sense valor, una llista amb lletra pròpia (<code>unorderedLists.fontFamily</code> o el <code>fontFamily</code> d'un nivell) la manté també per als seus pics dins de la caixa. <code>marginTop</code> / <code>marginBottom</code> fixen l'espai abans i després de les llistes de la caixa, també les ordenades; sense valor, valen els marges de llista del document.</td>
+      <td>Tipografia de les llistes dins del requadre (<code>color</code>, <code>indent</code>, <code>gap</code> i <code>itemSpacing</code> també afecten les llistes ordenades). <code>bulletFontSize</code> i <code>bulletFontWeight</code> ajusten la mida i el gruix del pic amb la lletra del requadre, mentre que <code>bulletFontFamily</code> permet assignar-li una font específica (per exemple, una de símbols). Si es deixa sense valor, qualsevol llista amb font pròpia (<code>unorderedLists.fontFamily</code> o la d'un nivell) la conserva també dins la caixa. <code>marginTop</code> i <code>marginBottom</code> fixen els marges abans i després de les llistes (ordenades i no ordenades); si s'ometen, s'usen els marges de llista del document.</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>sense definir (sense pestanya)</td>
-      <td>Una pestanya sobre la vora superior de la caixa que imprimeix l'atribut <code>label</code> de la línia d'obertura, com ara el número d'un requadre numerat («REQUADRE 1-1»). S'enganxa a la cantonada <code>position</code> (<code>'top-right'</code> / <code>'top-left'</code>, o <code>'top-start'</code> / <code>'top-end'</code> en la direcció del mateix requadre, com <code>'start'</code> / <code>'end'</code> a la franja) amb una separació <code>inset</code>, sobresurt <code>offset</code> per sobre de la vora (aquest espai forma part del bloc, a més de <code>marginTop</code>, i també es conserva al capdamunt d'una columna), fa <code>height</code> d'alçada amb <code>paddingX</code> a cada costat del text i pot portar al costat un recurs <code>icon</code> (<code>&#123; resourceId, width, gap &#125;</code>, cap a l'interior) i un filet <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) que va per la vora superior des de la cantonada oposada fins a la pestanya. Per defecte: font dels encapçalaments, cos del text, <code>700</code>, blanc sobre el color principal, <code>1.4em</code> d'alçada, <code>0.6em</code> de farciment, sense desplaçament ni separació, i una imatge de <code>1em</code> d'amplada a <code>0.3em</code> del text. La pestanya és una forma pròpia que s'aguanta sobre el marc, així que conserva les cantonades rectes sigui quin sigui el <code>borderRadius</code> de la caixa; amb <code>joined: true</code> (des de postext 1.48), en canvi, la pestanya i la caixa són un sol contorn, i <code>fillet</code> arrodoneix les cantonades interiors on es troben. Les posicions <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> i <code>bottom-end</code> (des de postext 1.48) pengen la pestanya del peu de la caixa, amb el <code>rule</code> al llarg del peu. Des de postext 1.48, la icona també pot ser un caràcter d'una font, <code>icon.kind: 'glyph'</code> (vegeu <a href="#un-glif-a-la-pestanya">Un glif a la pestanya</a>). Des de postext 1.42, <code>icon.placement: 'inside'</code> col·loca la imatge dins de la pestanya, al principi i abans de les paraules (a l'extrem dret en una caixa composta de dreta a esquerra), a una distància <code>gap</code>: la pestanya fa l'amplada de la imatge, l'espai, les paraules i el farciment, i la imatge, ajustada a <code>icon.width</code> i a l'alçada de la pestanya, hi queda centrada. La imatge conserva els seus colors, de manera que un anell blanc sobre una pestanya de color i un anell de color sobre una pestanya blanca són dos recursos, un per a cada estil. <code>'beside'</code>, el valor per defecte, posa la imatge fora de la pestanya, al costat de la vora. Des de postext 1.43, <code>icon.tint: true</code> pinta la imatge amb el <code>color</code> de la pestanya en lloc dels colors originals: la silueta de la imatge surt del color de les paraules, i un mateix anell serveix per a totes les tintes d'un llibre. Una imatge sense transparència esdevé un rectangle llis. Al PDF un SVG conserva les vores i un mapa de bits es retalla per on és mig transparent; l'original d'impremta (<code>svg.pdfFileId</code>) no s'usa, perquè una pàgina PDF no es pot recolorar. Des de postext 1.52 la icona de la pestanya també es pot dibuixar, <code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> (o <code>'dot'</code>), tan gran com un glif a <code>scale</code> de la mida de les paraules, amb el seu <code>color</code> (el de les paraules per defecte), al costat de la pestanya o a dins; i <code>icon.tint</code> admet un color propi a més de <code>true</code>, així un anell de color precedeix paraules en negre.</td>
+      <td>Pestanya sobre la vora del requadre que mostra l'atribut <code>label</code> de la línia d'obertura —per exemple, «REQUADRE 1-1»—. Se situa a la cantonada indicada per <code>position</code> (<code>'top-right'</code>, <code>'top-left'</code>, <code>'top-start'</code> o <code>'top-end'</code>, i des de postext 1.48 també <code>'bottom-right'</code>, <code>'bottom-left'</code>, <code>'bottom-start'</code> i <code>'bottom-end'</code> per penjar-la al peu) amb una separació <code>inset</code>, sobresurt <code>offset</code> fora de la vora (espai que compta dins del bloc a més de <code>marginTop</code> i es manté al capdamunt de columna), té alçada <code>height</code> i farciment horitzontal <code>paddingX</code>. Pot anar acompanyada d'una icona <code>icon</code> (<code>&#123; resourceId, width, gap &#125;</code>) i d'un filet <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) que recorre la vora des de la cantonada oposada fins a la pestanya. Per defecte usa la font d'encapçalaments, el cos del text, pes <code>700</code>, text blanc sobre el color principal, alçada <code>1.4em</code>, farciment <code>0.6em</code>, <code>offset</code> i <code>inset</code> a zero, i una icona d'<code>1em</code> a <code>0.3em</code> del text. Per defecte conserva les cantonades rectes independentment del <code>borderRadius</code> de la caixa; amb <code>joined: true</code> (des de postext 1.48), pestanya i caixa formen un sol contorn i <code>fillet</code> n'arrodoneix els acords interiors. Des de postext 1.42, <code>icon.placement: 'inside'</code> col·loca la imatge dins la pestanya abans del text (a la dreta en caixes RTL) a distància <code>gap</code>, centrada dins de <code>icon.width</code> i l'alçada de la pestanya, mentre <code>'beside'</code> (per defecte) la deixa a fora. Des de postext 1.43, <code>icon.tint: true</code> recolora la silueta de la imatge amb el <code>color</code> de la pestanya (al PDF, els SVG conserven els contorns, els mapes de bits es retallen per la transparència —sense transparència queden com un rectangle llis— i s'omet l'original PDF <code>svg.pdfFileId</code>). Des de postext 1.48, la icona també pot ser un caràcter tipogràfic amb <code>icon.kind: 'glyph'</code> (vegeu <a href="#un-glif-a-la-pestanya">Un glif a la pestanya</a>). Des de postext 1.52, admet també formes dibuixades (<code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> o <code>'dot'</code>, a <code>scale</code> de la mida del text i amb el seu propi <code>color</code>) i <code>icon.tint</code> accepta un color específic a més de <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Separació entre les columnes d'un grup <code>:::columns</code> de dins de la caixa (vegeu la secció del contenidor).</td>
+      <td>Separació entre les columnes d'un bloc <code>:::columns</code> situat dins del requadre (vegeu la secció del contenidor).</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code> / <code>0.75em</code></td>
-      <td>Espai sobre la caixa (es fusiona amb el marge del bloc anterior) i espai mínim per sota (l'espai exacte amb <code>snapToGrid: false</code>). Una caixa flotant (<code>placement: 'top'</code>, <code>'bottom'</code> o <code>'auto'</code>) deixa entre la seva banda i el text la separació dels flotants, una línia de text de cos; un <code>marginBottom</code> més gran fixa l'espai sota una caixa d'una banda superior, i un <code>marginTop</code> més gran, l'espai sobre una caixa d'una banda inferior, arrodonits a la retícula juntament amb la banda. Fins a postext 1.4, una caixa flotant no tenia en compte els marges.</td>
+      <td>Espai superior del requadre (es fusiona amb el marge inferior del bloc precedent) i espai mínim inferior (o espai exacte si <code>snapToGrid: false</code>). Una caixa flotant (<code>placement: 'top'</code>, <code>'bottom'</code> o <code>'auto'</code>) deixa almenys una línia de cos entre la seva banda i el text; un <code>marginBottom</code> superior amplia l'espai sota una caixa superior, i un <code>marginTop</code> superior amplia l'espai sobre una caixa inferior, sempre arrodonits a la retícula. Fins a postext 1.4, les caixes flotants ignoraven aquests marges.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Amb <code>true</code>, el flux torna a la retícula de base després de la caixa, de manera que l'espai de sota és el <code>marginBottom</code> arrodonit cap amunt fins a un nombre enter de línies de la retícula. Amb <code>false</code>, la caixa conserva el <code>marginBottom</code> exacte, que es fusiona amb el marge superior del bloc següent (dues caixes seguides d'aquest estil queden exactament a <code>max(marginBottom, marginTop)</code>), i el text que ve després pot quedar fora de la retícula fins al punt d'ajust següent (un encapçalament, el final d'una llista), com després d'un encapçalament amb <code>headings.snapToGrid: false</code>. Està pensat per a documents fets de caixes apilades (fitxes, formularis). S'aplica a les caixes del flux; les caixes d'amplada de pàgina en una maquetació de diverses columnes, les flotants, les fixes i les laterals conserven la retícula, perquè les bandes de columnes i les zones de flotants s'hi organitzen al damunt. Les palanques d'equilibratge de columnes no canvien: una caixa que tanca una columna continua baixant fins a l'última línia de la retícula d'aquella columna.</td>
+      <td>Amb <code>true</code>, el text posterior torna a enganxar-se a la retícula de base arrodonint <code>marginBottom</code> cap amunt fins a un nombre enter de línies. Amb <code>false</code>, es respecta el <code>marginBottom</code> exacte —que es fusiona amb el marge superior del bloc següent, deixant dues caixes seguides a <code>max(marginBottom, marginTop)</code>— i el text posterior pot sortir de la retícula fins al punt d'ajust següent (un encapçalament o el final d'una llista), tal com passa amb <code>headings.snapToGrid: false</code>. Pensat per a fitxes i formularis apilats. Només s'aplica a caixes en el flux: les caixes d'amplada de pàgina en diverses columnes, les flotants, les fixes i les laterals sempre mantenen la retícula, i les palanques d'equilibratge de columnes no canvien (una caixa que tanca una columna continua alineant-se a l'última línia de la retícula).</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comença el requadre en una línia de la retícula: l’espai de damunt s’arrodoneix fins a la següent, acabi com acabi el bloc anterior, i el requadre s’ajusta a la columna comptant aquest espai. Apagat per defecte. S’aplica als requadres en el flux; els flotants, els fixos i els laterals van en bandes que ja es col·loquen sobre la retícula. Al Sandbox: <strong>Començar en una línia de la retícula</strong>.</td>
+      <td>Fa començar el requadre en una línia exacta de la retícula arrodonint cap amunt l'espai superior, acabi com acabi el bloc precedent, i té en compte aquest espai a l'hora d'encaixar la caixa a la columna. S'aplica als requadres en el flux (els flotants, fixos i laterals ja van sobre bandes de retícula). Al Sandbox apareix com a <strong>Començar en una línia de la retícula</strong>.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Amb <code>true</code>, la caixa es manté sencera: un requadre que no cap a l'espai restant passa sencer a la columna o pàgina següent. Només una caixa més alta que una columna completa i buida (o que una pàgina sencera, en una caixa <code>span: 'page'</code>) no es pot mantenir sencera: es parteix amb les regles de <code>false</code> que es descriuen a continuació en lloc de desbordar, a partir del punt on apareix, i si una continuació cap en una columna, passa sencera; una caixa flotant (<code>placement: 'top' | 'bottom' | 'auto'</code>) d'aquesta alçada no flota, sinó que continua en el flux on apareix. Amb <code>false</code>, qualsevol caixa es pot partir entre els blocs que conté o entre les línies d'un paràgraf o d'un element de llista: el tall més avançat que hi cap tanca la columna actual (o, en una caixa <code>span: 'page'</code>, la pàgina, arran del peu de les columnes) i la resta continua al principi de la columna següent en una caixa pròpia (amb el mateix marc i la mateixa franja, sense icona i sense títol, tret que <code>repeatTitle</code> el repeteixi), que es torna a partir si continua sent massa alta. El text de cada fragment conserva, buida, la columna que ocupa al principi una icona en línia, així que la caixa té la mateixa amplada de línia a totes les pàgines. Un tall dins d'un element de llista deixa el pic amb la primera part. El marc de cada fragment comparteix el <code>contentIndex</code> / <code>containerId</code> del bloc i registra <code>callout.part</code> / <code>callout.continued</code>. Fes-lo servir en una caixa llarga de «punts clau» al final d'un capítol juntament amb <code>headings.balancing.beforeSpan</code>, o en un estil de nota amb caixes que no hagin d'expulsar mai una figura de la pàgina. Una caixa niada (un <code>:::callout</code> dins d'un altre) és un element més de la caixa mare: un tall pot caure abans o després de la caixa niada, i dins seu només si el seu estil permet partir-la (<code>keepTogether: false</code>, o si és més alta que una columna completa), segons el seu propi <code>splitMinLines</code>. Des de postext 1.39, el tall segueix les regles del text corregut, com el d'un marc d'una pàgina composta: un encapçalament mai no tanca un fragment (<code>headings.keepWithNext</code>), un tall entre els elements d'una llista en deixa com a mínim dos a cada banda (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>; un si estan desactivats) i una llista de fins a <code>bodyText.shortListMaxItems</code> elements amb <code>shortListSplit: 'avoid'</code> no es talla entre elements. Si cap tall no ho permet, el fragment acaba abans de l'encapçalament o de la llista, o dins d'un dels seus elements.</td>
+      <td>Amb <code>true</code>, el requadre es manté indivisible i salta sencer a la columna o pàgina següent si no cap a l'espai restant. Només quan supera l'alçada d'una columna buida completa (o d'una pàgina sencera si <code>span: 'page'</code>) es parteix seguint les regles de <code>false</code> per evitar desbordaments —i una caixa flotant d'aquesta alçada deixa de flotar i continua dins del flux—. Amb <code>false</code>, la caixa es pot partir entre blocs o entre línies d'un paràgraf o element de llista: el tall més avançat possible tanca la columna (o la pàgina, en <code>span: 'page'</code>) i la resta continua en una caixa nova al principi de la columna següent (mateix marc i franja, sense icona ni títol llevat que <code>repeatTitle</code> estigui activat). Cada continuació conserva buida la columna d'una icona en línia per mantenir constant la mesura del text, i un tall dins d'un element de llista deixa el pic a la primera part. Tots els fragments comparteixen <code>contentIndex</code> i <code>containerId</code> i registren <code>callout.part</code> i <code>callout.continued</code>. Convé activar-lo en blocs llargs de «punts clau» al final de capítol (combinat amb <code>headings.balancing.beforeSpan</code>) o en notes que no han d'expulsar figures. Un requadre niat només es parteix dins seu si el seu propi estil ho permet (<code>keepTogether: false</code> o més alt que una columna) i compleix el seu <code>splitMinLines</code>. Des de postext 1.39, els talls respecten les mateixes regles que el text corregut: cap encapçalament no tanca un fragment (<code>headings.keepWithNext</code>), els talls entre elements de llista en deixen almenys dos per banda (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>) i les llistes curtes (<code>bodyText.shortListMaxItems</code> amb <code>shortListSplit: 'avoid'</code>) no es tallen entre elements.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mínim de línies de text que una caixa partida (<code>keepTogether: false</code>, o una caixa indivisible més alta que una columna completa) conserva a cada costat del tall. Només protegeix el text: un costat amb almenys una figura, una taula, una fórmula en bloc o una caixa niada és vàlid tingui les línies que tingui, de manera que una caixa d'imatges en pot deixar una sola en una pàgina. Un tall dins d'un paràgraf o d'un element de llista continua comptant totes les línies de cada costat (una figura o fórmula, com una línia), i a més deixa almenys <code>layout.boxChildSplitMinLines</code> línies d'aquell paràgraf o element a cada costat (dues per defecte; aquest mínim si és menor, així que amb 1 n'hi ha prou amb una). Amb els valors per defecte, un element de dues o tres línies no es parteix mai, i un de quatre només es parteix en dues i dues. Amb el valor per defecte, cap caixa no es parteix deixant una línia de text sola al peu d'una columna o al principi de la següent; si cap tall no compleix el mínim, la caixa passa sencera. (Abans de postext 1.5, un tall dins d'un paràgraf només comprovava les línies de tot el costat, així que un element de dues línies es podia partir en una i una si altres línies de la caixa completaven el mínim.)</td>
+      <td>Nombre mínim de línies de text que una caixa partida ha de conservar a cada costat del tall. Només aplica al text pur: un costat que contingui almenys una figura, una taula, una fórmula en bloc o una caixa niada és sempre vàlid. Quan el tall cau dins d'un paràgraf o d'un element de llista, a més del total per banda (on cada figura o fórmula compta com una línia), exigeix almenys <code>layout.boxChildSplitMinLines</code> línies d'aquell mateix element a cada costat (dues per defecte, o el valor de <code>splitMinLines</code> si és més baix). Amb els valors per defecte, un element de dues o tres línies mai no es parteix, un de quatre es parteix en dues i dues, i si cap tall no compleix el mínim, la caixa salta sencera. (Abans de postext 1.5 només es comprovava el total de línies de cada costat, de manera que un element de dues línies es podia partir en una i una si altres línies de la caixa completaven el mínim.)</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Repeteix el títol al principi de cada continuació d'una caixa partida, seguit de <code>continuedSuffix</code> («Punts clau (cont.)»). La repetició té l'estil del títol. Una caixa sense títol no repeteix res. Vegeu <a href="#marques-dun-requadre-partit">Marques d'un requadre partit</a>.</td>
+      <td>Repeteix el títol al començament de cada continuació d'una caixa partida, seguit de <code>continuedSuffix</code> (per exemple, «Punts clau (cont.)»), mantenint l'estil del títol. No té efecte si la caixa no té títol. Vegeu <a href="#marques-dun-requadre-partit">Marques d'un requadre partit</a>.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>Text després del títol repetit, en la llengua del document (<code>locale</code> o, si no, la de la partició de mots), com el d'una taula partida, i unit al títol igual que en aquella.</td>
+      <td>Sufix afegit al títol repetit, adaptat a la llengua del document (<code>locale</code> o, si falta, la de partició de mots), amb les mateixes regles d'unió que en una taula partida.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Posa <code>continuesMarker</code> sota l'última línia de cada part d'una caixa partida que continua, dins de la caixa.</td>
+      <td>Mostra l'indicador <code>continuesMarker</code> sota l'última línia de cada fragment que continua a la columna o pàgina següent, dins de la caixa.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>Text d'aquest indicador (el «(CONTINUA)» d'un guió), amb la font i el cos del text de la caixa. El valor per defecte és en la llengua del document, com el d'una taula partida: <code>'Continua'</code> en català, <code>'À suivre'</code> en francès.</td>
+      <td>Text de l'indicador de continuació (com el «(CONTINUA)» d'un guió), compost amb la font i el cos del requadre. Per defecte pren la llengua del document: <code>'Continua'</code> en català, <code>'À suivre'</code> en francès.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>Posició de l'indicador en l'amplada interior de la caixa.</td>
+      <td>Alineació horitzontal de l'indicador dins l'amplada interior del requadre.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compon l'indicador en cursiva.</td>
+      <td>Compon l'indicador de continuació en cursiva.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>sense definir</td>
-      <td>Compta les caixes d'aquest estil com a enunciats numerats: teoremes, lemes, definicions. Vegeu <a href="#enunciats-numerats-i-demostracions">Enunciats numerats i demostracions</a>.</td>
+      <td>Converteix les caixes d'aquest estil en enunciats numerats automàticament: teoremes, lemes, definicions o exemples. Vegeu <a href="#enunciats-numerats-i-demostracions">Enunciats numerats i demostracions</a>.</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Una marca alineada a la dreta al final de l'última línia de la caixa, com el <code>'∎'</code> o el <code>'□'</code> amb què acaba una demostració: a la mateixa línia, si hi cap després d'un espai, o en una línia pròpia. Si la caixa acaba amb una fórmula en bloc sense número, la marca hi va com a etiqueta de la fórmula. Amb les matemàtiques activades, els quadrats (∎ □ ■ ▪ ◻ ▫) es dibuixen amb els glifs de TeX, de manera que surten encara que la font no els tingui (els fitxers *latin* de Fontsource); amb les matemàtiques desactivades, es componen amb la font del text del requadre.</td>
+      <td>Marca alineada a la dreta al final de l'última línia del requadre —com el <code>'∎'</code> o el <code>'□'</code> d'una demostració—: se situa a la mateixa línia si hi cap amb un espai previ, o bé en una línia pròpia. Si la caixa acaba en una fórmula en bloc sense numerar, s'hi afegeix com a etiqueta de la fórmula. Amb les matemàtiques activades, els quadrats (∎ □ ■ ▪ ◻ ▫) es dibuixen amb glifs de TeX perquè apareguin fins i tot si la font no els inclou (com els fitxers <em>latin</em> de Fontsource); sense matemàtiques, usen la font del requadre.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>sense definir</td>
-      <td>Un disseny en una banda sota el títol del requadre, a tota l'amplada interior: els elements d'un disseny d'encapçalament (textos, imatges, filets, caixes), que poden imprimir el contingut del mateix requadre. Vegeu <a href="#dissenys-de-requadre">Dissenys de requadre</a>.</td>
+      <td>Afegeix una banda de disseny a tota l'amplada interior sota el títol del requadre, amb els mateixos elements d'un disseny d'encapçalament (textos, imatges, filets i caixes) i accés directe al contingut del requadre. Vegeu <a href="#dissenys-de-requadre">Dissenys de requadre</a>.</td>
     </tr>
   </tbody>
 </table>
+
 ### Cantonades, costats i pestanyes unides
 
-Una caixa no ha de ser per força un rectangle amb quatre cantonades iguals i una sola vora. Des de postext 1.48, un estil pot arrodonir unes cantonades i no unes altres, dibuixar la vora només en alguns costats i fer créixer la pestanya des de la caixa com una sola forma: la fitxa d'un llibre de text amb la pestanya del títol i el cos en un sol contorn, dibuixada per l'estil i no pintada en una imatge darrere de la pàgina.
+Un requadre no té per què ser sempre un rectangle simètric amb quatre cantonades idèntiques i una vora uniforme. Des de postext 1.48, pots arrodonir unes cantonades i deixar-ne d'altres rectes, dibuixar la vora només en determinats costats i fondre la pestanya amb el cos en un sol contorn —ideal per a les fitxes de llibres de text, dibuixades directament per l'estil sense recórrer a imatges de fons—.
 
 ```ts
 calloutStyles: [
@@ -311,17 +315,17 @@ calloutStyles: [
 ]
 ```
 
-- **Cantonades.** `borderRadius` és una sola longitud per a les quatre cantonades, o bé `{ topLeft, topRight, bottomRight, bottomLeft }`. Una cantonada que no surt a l'objecte queda recta. Les cantonades són les del full. Dues cantonades no ocupen mai més que el costat que hi ha entre totes dues; cadascuna cedeix en proporció.
-- **Costats.** `border.sides.top`, `right`, `bottom` i `left` admeten `enabled`, `color` i `width`, i cada camp que no s'hi indica és el de tota la vora. Una caixa amb vora només a dalt és `border: { enabled: false, sides: { top: { enabled: true } } }`, o `enabled: true` amb els altres tres costats desactivats. La vora interior d'un costat segueix el seu gruix, de manera que una cantonada arrodonida entre un costat prim i un de gruixut fa la corba com la dibuixa CSS.
-- **Pestanya unida.** Amb `label.joined: true`, la pestanya i la caixa són un sol contorn, un sol fons (el `background` de la caixa; el `background` propi de la pestanya no es pinta) i una sola vora que envolta la pestanya. La pestanya s'aguanta sobre la vora, fora de la caixa tant com fa d'alta: el seu `offset` ha de ser `0` (qualsevol altre valor es dona com a `unknownConfigValue` i es llegeix com a `0`). Les cantonades exteriors prenen el radi de la cantonada de la caixa on s'enganxa, i les cantonades interiors, on toca la caixa, les arrodoneix `fillet` (per defecte, aquest mateix radi). Una pestanya arran del costat de la caixa (amb un `inset` de menys de mig píxel) puja recta des d'aquell costat. Dona a les paraules un color que es llegeixi sobre el fons de la caixa (`label.color`), perquè la pestanya ja no té fons propi. Amb `label.ownBackground: true`, una pestanya unida es pinta amb el `background` propi de l’etiqueta, sobre l’emplenament de la caixa i sota la vora, de manera que una pestanya blanca pot seure en una caixa tenyida, o una de color en una caixa sense emplenament.
-- **Cantonades de la pestanya.** `label.borderRadius` dona a la pestanya cantonades pròpies: una longitud, o `{ topLeft, topRight, bottomRight, bottomLeft }` sobre les cantonades del full, com el `borderRadius` de la caixa. Una pestanya separada de la caixa és recta si no les fixa. Una pestanya unida arrodoneix amb ell les dues cantonades exteriors (`topLeft` i `topRight` en una pestanya a dalt, `bottomLeft` i `bottomRight` a baix); sense valor, prenen el radi de la cantonada de la caixa. Els acords conserven `fillet` en tots dos casos.
-- **Pestanyes a baix.** `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` o `'bottom-end'` penja la pestanya del peu de la caixa, sola o unida: és la pestanya de dalt capgirada, `offset` per sota del peu i el `rule` al llarg del peu. No hi ha pestanyes laterals: les paraules d'una pestanya van de través.
+- **Cantonades.** `borderRadius` accepta una sola longitud per a les quatre cantonades o bé un objecte `{ topLeft, topRight, bottomRight, bottomLeft }` (sempre referit a les cantonades físiques del full). Qualsevol cantonada que ometis queda recta. Si dos radis sumats superen el costat que els uneix, es redueixen proporcionalment.
+- **Costats.** `border.sides.top`, `right`, `bottom` i `left` admeten `enabled`, `color` i `width`, i hereten de la vora global qualsevol camp que no defineixin. Per dibuixar només la vora superior, tant serveix `border: { enabled: false, sides: { top: { enabled: true } } }` com activar `enabled: true` i apagar els altres tres costats. La corba interior entre un costat prim i un de gruixut segueix el mateix comportament que CSS.
+- **Pestanya unida.** Amb `label.joined: true`, la pestanya i la caixa formen un sol contorn amb una única vora i un únic fons (el `background` de la caixa; el de la pestanya s'ignora). La pestanya sobresurt per sobre de la vora tota la seva alçada, de manera que `offset` ha de ser `0` (qualsevol altre valor genera l'avís `unknownConfigValue` i s'interpreta com a `0`). Les cantonades exteriors hereten el radi de la cantonada de la caixa on s'enganxa, i els acords interiors on es troben pestanya i caixa s'arrodoneixen amb `fillet` (per defecte, aquell mateix radi). Si `inset` és inferior a mig píxel, la pestanya puja recta a ras del costat. Com que la pestanya adopta el fons de la caixa, assegura't que `label.color` hi contrasti bé; si vols un fons diferent dins d'una pestanya unida —per exemple, una pestanya blanca sobre una caixa tenyida o a l'inrevés—, activa `label.ownBackground: true` perquè es pinti el `background` propi de l'etiqueta sobre el farciment de la caixa i sota la vora.
+- **Cantonades de la pestanya.** `label.borderRadius` permet arrodonir la pestanya pel seu compte amb una longitud o amb `{ topLeft, topRight, bottomRight, bottomLeft }`. Sense valor, una pestanya separada té les cantonades rectes i una d'unida hereta el radi de la caixa per a les dues cantonades exteriors (`topLeft` i `topRight` a dalt; `bottomLeft` i `bottomRight` a baix). En tots dos casos, els acords interiors segueixen `fillet`.
+- **Pestanyes a baix.** Amb `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` o `'bottom-end'`, la pestanya penja del peu de la caixa —sola o unida—, exactament com la superior però invertida, amb `offset` cap avall i el filet `rule` al llarg del peu. No hi ha pestanyes laterals, perquè el text d'una pestanya sempre corre en horitzontal.
 
-Totes les sortides dibuixen aquestes formes: el canvas i el PDF, com a contorns vectorials; el visor HTML i l'EPUB de maquetació fixa, amb CSS per cantonada i per costat. L'EPUB de maquetació fluida escriu les cantonades i els costats al seu CSS i compon una pestanya unida com una pestanya normal. El `look.border.color` d'un marc canvia el color de tots els costats, i la paleta d'una part canvia el de cadascun. Un estil amb totes les cantonades i tots els costats iguals es maqueta com abans.
+Totes les sortides reprodueixen aquestes formes: canvas i PDF les tracen com a contorns vectorials, i el visor HTML i l'EPUB de maquetació fixa generen CSS per cantonada i per costat. L'EPUB fluid exporta les cantonades i els costats al CSS i compon les pestanyes unides com a pestanyes convencionals. El `look.border.color` d'un marc recolora tots els costats alhora, i la paleta d'una part actualitza cadascun. Si un estil manté les quatre cantonades i els quatre costats iguals, el resultat és idèntic al de versions anteriors.
 
 ### Un glif a la pestanya
 
-`label.icon` pot posar un caràcter d'una font en lloc d'una imatge: `kind: 'glyph'` amb `glyph: '◉'`. La pestanya no necessita cap recurs d'imatge, i el glif pren el color de les paraules llevat que en fixi un de propi, de manera que un mateix estil serveix per a totes les tintes d'un llibre. Des de postext 1.48.
+En lloc d'una imatge, `label.icon` permet inserir un caràcter tipogràfic amb `kind: 'glyph'` i `glyph: '◉'` (des de postext 1.48). Així t'estalvies crear recursos gràfics i, com que el glif adopta el color del text si no n'indiques un altre, el mateix estil s'adapta automàticament a totes les tintes del llibre.
 
 ```ts
 label: {
@@ -344,46 +348,48 @@ label: {
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
       <td>vegeu la descripció</td>
-      <td><code>'resource'</code> quan hi ha <code>resourceId</code>, <code>'glyph'</code> quan només hi ha <code>glyph</code>. Si s'escriu, <code>kind</code> té prioritat: <code>kind: 'glyph'</code> posa el glif digui el que digui <code>resourceId</code>.</td>
+      <td>Es dedueix automàticament: <code>'resource'</code> si hi ha <code>resourceId</code>, o <code>'glyph'</code> si només hi ha <code>glyph</code>. Si l'escrius explícitament, té prioritat (per exemple, <code>kind: 'glyph'</code> mostra el glif encara que hi hagi <code>resourceId</code>).</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>El caràcter que fa d'icona (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
+      <td>El caràcter que fa d'icona (per exemple, <code>'◉'</code>, <code>'★'</code> o <code>'✎'</code>).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>number</code></td>
       <td>els de l'etiqueta</td>
-      <td>La font i el gruix del glif: els de l'etiqueta o, si no en té, la font dels encapçalaments i <code>700</code>. Si a la font li falta el caràcter, se substitueix com ho fa el navegador; el PDF dona l'avís <code>missingGlyph</code>.</td>
+      <td>Font i pes del glif: hereta els de la pestanya o, si no s'especifiquen, la font d'encapçalaments amb pes <code>700</code>. Si la font no conté el caràcter, el navegador fa la substitució habitual i el PDF emet l'avís <code>missingGlyph</code>.</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>La mida del glif com a factor de la mida del text de la pestanya. A <code>1</code> comparteix la línia de base de les paraules; a altres mides queda centrat a la pestanya.</td>
+      <td>Mida del glif relativa al cos del text de la pestanya. A <code>1</code> comparteix la línia de base de les paraules; amb altres factors se centra verticalment dins la pestanya.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el <code>color</code> de l'etiqueta</td>
-      <td>El color del glif. Si no s'indica, segueix les paraules, i el <code>look.label.color</code> d'un marc canvia el color de tots dos.</td>
+      <td>Color del glif. Si s'omet, adopta el color del text i canvia juntament amb ell quan un marc aplica <code>look.label.color</code>.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>gap</code></td>
       <td><code>'beside' | 'inside'</code>, <code>Dimension</code></td>
       <td><code>'beside'</code>, <code>0.3em</code></td>
-      <td>Com per a una imatge: <code>'inside'</code> posa el glif dins de la pestanya abans de les paraules, i la pestanya s'eixampla amb la seva amplada i l'espai; <code>'beside'</code> el posa més enllà de la vora de la pestanya. El <code>width</code> i el <code>tint</code> d'una imatge no s'hi apliquen.</td>
+      <td>Mateixa lògica que en una imatge: <code>'inside'</code> col·loca el glif dins la pestanya abans del text (eixamplant-la per encabir el glif i l'espai), i <code>'beside'</code> el situa fora de la vora. Els camps <code>width</code> i <code>tint</code> d'una imatge no tenen efecte aquí.</td>
     </tr>
   </tbody>
 </table>
 
-El glif és decoratiu: un artefacte de maquetació al PDF etiquetat, amagat a les tecnologies d'assistència a l'HTML i fora del títol del requadre a l'EPUB de maquetació fluida, de manera que la pestanya es llegeix només per les seves paraules.
+El glif es tracta com un element purament decoratiu: es marca com a artefacte al PDF etiquetat, s'amaga a les tecnologies d'assistència a l'HTML i queda fora del títol a l'EPUB fluid perquè els lectors de pantalla només llegeixin el text de la pestanya.
 
 ### Estils basats en un altre
 
-`extends` indica un altre estil de `calloutStyles`, i els camps que l'estil no fixa els agafa d'aquell estil. Els objectes com `padding`, `border`, `titleStyle` o `fixed` es combinen clau per clau, de manera que un estil pot canviar només un costat del farciment o només `fixed.offset`; un color o una longitud s'agafen sencers; `id` i `name` no s'hereten mai. Un estil base es pot basar, al seu torn, en un altre. Un llibre amb requadres en molts llocs pot tenir un estil per a l'aspecte i un estil mínim per a cada lloc:
+Quan un llibre combina molts requadres amb el mateix aspecte visual però en posicions diferents, no cal duplicar la configuració. Amb `extends` (des de postext 1.39), un estil pot heretar d'un altre estil de `calloutStyles` tots els camps que deixi sense definir.
+
+Els objectes compostos com `padding`, `border`, `titleStyle` o `fixed` es combinen clau per clau —així pots variar només un costat del farciment o només `fixed.offset`—, mentre que els colors i les longituds se substitueixen sencers, i `id` i `name` no s'hereten mai. També pots encadenar diversos nivells d'herència:
 
 ```ts
 calloutStyles: [
@@ -397,38 +403,44 @@ calloutStyles: [
 ]
 ```
 
-Si canvies l'aspecte de `caja`, tots els requadres el segueixen, cadascun al seu lloc. Un `extends` que no correspon a cap estil genera l'avís `calloutStyleExtendsUnknown` (que proposa l'id més semblant; l'estil queda independent, amb els valors de sèrie), i els estils que es basen els uns en els altres en bucle generen `calloutStyleExtendsCycle` (queden independents fins que un d'ells es basa en un estil de fora del bucle). Al Sandbox, ho fixa el camp **Basat en** d'un estil de requadre; si suprimeixes un estil en què se'n basen d'altres, els seus paràmetres s'escriuen en aquests estils, de manera que els requadres no canvien. A la secció **Estils de marc**, si fusiones amb **Comparar només l'aspecte** i **Deixar cada requadre on és** està activat (per defecte), un estil amb requadres en una altra posició es conserva com un d'aquests estils mínims, i cap requadre no es mou. Des de postext 1.39.
+Si ajustes l'aspecte de `caja`, tots els estils derivats s'actualitzen al moment sense moure's de lloc. Si `extends` apunta a un identificador inexistent, Postext registra l'avís `calloutStyleExtendsUnknown` (suggerint el nom més proper) i tracta l'estil com a independent; si detecta una referència circular, emet `calloutStyleExtendsCycle` i deixa els estils del bucle independents tret que algun enllaci amb un estil extern.
+
+Al Sandbox, aquesta relació es gestiona al camp **Basat en** de cada estil de requadre. Si elimines un estil base, els seus paràmetres es copien automàticament als estils fills perquè cap requadre del llibre no canviï d'aspecte. A més, a la secció **Estils de marc**, si fusiones estils amb **Comparar només l'aspecte** i **Deixar cada requadre on és** activat (opció per defecte), els requadres amb posicions diferents es conserven com a estils mínims derivats sense desplaçar-se.
 
 ### El contenidor `:::callout`
 
-Una línia `:::callout{type="<id>"}` obre la caixa, i una línia amb només `:::` la tanca. La línia d'obertura admet cinc atributs: `type` (l'id de l'estil), `title` (substitueix el títol de l'estil), `span`, `placement` i `columns` (substitueixen els valors de l'estil). El contingut que hi ha entremig es compon dins de la caixa: un títol opcional i després els paràgrafs, llistes, cites, fórmules o recursos inserits, cadascun amb la tipografia `body` / `lists` de l'estil (els encapçalaments conserven els estils habituals). Els marges entre els elements es fusionen com en el text corregut; l'interior surt de la retícula de base, i el flux hi torna després de la caixa amb un mínim de `marginBottom` per sota (la retícula té prioritat i el marge és un mínim, la mateixa convenció que segueixen els recursos). En canvi, un estil amb `snapToGrid: false` conserva el `marginBottom` exacte, i el text que ve després de la caixa queda fora de la retícula fins al següent encapçalament o final de llista. Un encapçalament just abans d'un requadre s'hi manté unit.
+Per crear un requadre al Markdown, obre'l amb `:::callout{type="<id>"}` i tanca'l amb una línia que contingui únicament `:::`. La línia d'obertura admet fins a sis atributs: `type` (l'identificador de l'estil), `title` (substitueix el títol de l'estil), `span`, `placement` i `columns` (sobreescriuen els valors de l'estil) i `label` (el text que apareix a la pestanya).
 
-Límits d'aquesta versió:
+Dins la caixa hi pots posar paràgrafs, llistes, cites, fórmules, recursos o fins i tot altres requadres. Tot s'hi compon amb la tipografia `body` i `lists` de l'estil, mentre que els encapçalaments conserven els estils del document. Els marges interns es fusionen com al text corregut; l'interior del requadre surt de la retícula de base, però en sortir-ne el flux s'hi reenganxa respectant `marginBottom` com a separació mínima (la mateixa convenció dels recursos). Si l'estil fixa `snapToGrid: false`, en canvi, s'aplica el `marginBottom` exacte i el text posterior segueix fora de la retícula fins al següent encapçalament o final de llista. A més, un encapçalament immediatament anterior a un requadre en línia s'hi manté unit.
 
-- Un requadre es manté sencer tret que el seu estil indiqui `keepTogether: false`. Quan no cap a l'espai que queda a la columna, passa sencer a la columna o pàgina següent; també des d'una columna buida que les bandes de flotants o un topall de banda han escurçat, sempre que hi càpiga en una columna completa. Una caixa més alta que una columna completa es parteix al seu lloc, com una de divisible; només es col·loca igualment, i desborda, la que no es pot partir per cap punt (una figura o taula més alta que la columna, o un `splitMinLines` que cap tall no compleix); en aquest cas, la maquetació registra un avís `calloutOverflow` (`VDTDocument.warnings`), que el Sandbox llista. Un grup `:::columns` es talla com la caixa que l'envolta, entre les seves subcolumnes (des de postext 1.25); només es manté sencer, i pot desbordar de la mateixa manera, amb `layout.flowColumns: false` o dins d'una caixa niada. Una caixa divisible deixa enrere la part que hi cap (elements sencers, o les línies d'un paràgraf respectant `splitMinLines` a cada costat; n'hi ha prou amb una figura, una taula o una fórmula en bloc en un costat) i continua en una caixa sense icona a la columna o pàgina següent, sense títol tret que l'estil el repeteixi i, opcionalment, amb un indicador sota la part que queda enrere (vegeu [Marques d'un requadre partit](#marques-dun-requadre-partit)).
-- Els flotants cedeixen el lloc a una caixa indivisible. Quan el bloc que ve després de la referència d'una figura és un requadre `keepTogether`, no s'aprofita un espai lliure que deixaria la caixa sense cap columna de la banda actual on anar a parar (la columna de la referència o una columna buida posterior, on la caixa hauria cabut abans del flotant): la figura passa a l'espai lliure següent, normalment la pàgina següent, i la caixa continua en el flux, tal com ho faria un caixista, en lloc d'expulsar la caixa de la pàgina i deixar la columna només amb la figura.
-- `span: 'page'` en una disposició de diverses columnes converteix la caixa en un **bloc d'amplada de pàgina**: es compon a tota l'amplada de l'àrea de contingut i divideix la pàgina en bandes de columnes. Les columnes de text de sobre es tanquen a la línia de tall, la caixa ocupa una columna pròpia a tota l'amplada i a sota comença una banda nova de columnes de text, de manera que el flux continua sota la caixa a totes les columnes. Allà on les columnes estan *anivellades* (al principi d'una pàgina, just sota un encapçalament d'obertura amb `span: 'page'`, just sota un altre bloc d'amplada de pàgina o just sota una banda superior de flotants), la caixa simplement talla en aquell punt. Si arriba a mitja pàgina, amb les columnes desiguals, es compon com ho faria un caixista: el text de sobre es talla anivellat a totes les columnes (el motor repeteix la col·locació amb les columnes de la banda escurçades al mateix nombre de línies de retícula, de manera que el text passa de manera natural d'una columna a l'altra i continuen aplicant-se totes les regles d'òrfenes, de vídues i d'encapçalaments units al text), la caixa ocupa l'amplada de la pàgina i les columnes continuen a sota. El tall costa un parell de passades de col·locació més; si la línia de tall no deixa lloc per a la caixa i per al mínim de línies de vídua de text de cos a sota, o si després d'uns quants intents no encaixa cap disposició, la caixa passa al principi de la pàgina següent. El text de sobre respecta el tall: un paràgraf que no pot començar en les poques línies que queden en una columna sota una figura passa a la columna següent (i la figura queda sola a la seva columna), i quan un bloc encara passaria del tall, el tall baixa una línia en lloc de quedar-se on acaba aquell bloc. Una caixa partida que obre la banda també es talla en aquell punt, de manera que la resta no passa mai del tall. Amb `headings.balancing.beforeSpan` (el valor per defecte), la banda anterior es talla anivellada al final (com la banda de tancament d'un capítol) i, quan l'estil permet partir la caixa (`keepTogether: false`), la part de la caixa que cap sota les columnes anivellades tanca la pàgina i la resta obre la següent; amb `beforeSpan: false`, la pàgina anterior simplement s'equilibra com sempre, sense forçar un salt de pàgina. Un encapçalament just abans d'un bloc d'amplada de pàgina no hi queda unit. En disposicions d'una sola columna, `span: 'page'` és simplement en línia.
-- `placement: 'fixed'` treu la caixa del flux: es compon (`width: 'auto'` s'ajusta al títol; `'fill'` agafa l'amplada de la columna de text sota el punt d'ancoratge) i es fixa a la pàgina on apareix en el flux, a la posició que descriuen `fixed.anchor` / `fixed.offset` (per defecte, la cantonada inferior esquerra de l'àrea de contingut). Les columnes de text que cobreix cedeixen aquella zona (retallada per baix, o per dalt quan la columna encara és buida), exactament com una banda de flotants; quan la zona ja conté text, un flotant o un bloc d'amplada de pàgina, la caixa passa a la pàgina següent. Una caixa fixa que tanca el capítol (perquè el bloc següent és una obertura de capítol, un `:::part`, una caixa barrera de flotants o el final del document) primer anivella les columnes de sobre (`headings.balancing.trailing`), de manera que una pàgina final curta acaba anivellada i amb el distintiu a sota. La caixa i el seu contingut es desen a `page.floats` i es pinten fora del retall de la columna en tots els backends.
-- `placement: 'top' | 'bottom'` fa **flotar** la caixa com un recurs: surt del flux on apareix i ocupa la primera banda lliure a partir d'aquest punt (el peu de la pàgina actual amb `'bottom'`, o la part de dalt o de baix de la pàgina següent que obre el flux), a l'amplada de la columna (`span: 'column'`) o a tota l'amplada de l'àrea de contingut (`span: 'page'`); el text que ve després omple la pàgina que ha deixat. El marc i el contingut van a `page.floats`, com els d'una caixa fixa. Una caixa flotant que encapçala una pàgina nova es col·loca abans de les figures que esperen aquella pàgina, i una figura citada en una pàgina anterior que llavors hi cap a sota ocupa la resta d'aquella pàgina encara que quedin menys de tres línies de text (una pàgina galeria: caixa i figura, sense text entremig). Una caixa `span: 'side'` no flota mai: s'apila al costat del text sigui quin sigui el `placement`. Amb un valor de `columns` superior a 1 (a l'estil o com a atribut de la línia d'obertura, des de postext 1.18), una caixa `span: 'column'` ocupa aquest nombre de columnes contigües: la part de dalt d'una sèrie de columnes buides que comencen a la mateixa altura, o el peu de la columna en curs i de les columnes buides que la segueixen, com a `:::callout{placement="top" columns="2"}`.
-- `width: 'auto'` només s'ajusta al títol; el contingut no es té en compte.
-- Un `:::callout` niat dins d'un altre requadre és una caixa independent: es compon amb el seu propi estil (fons, vora, radi, farciment, franja, títol, icona, marcador, pestanya, tipografia) a tota l'amplada interior de la caixa mare, s'apila com un element més, i el seu `marginTop` / `marginBottom` es fusiona amb el dels elements veïns. El `span` i el `placement` (de la línia d'obertura o de l'estil) no es tenen en compte (una caixa niada sempre segueix el flux dins de la caixa mare), igual que `floatBarrier` i `snapToGrid`. Les caixes es poden niar a qualsevol profunditat i poden anar dins d'un grup `:::columns` (cadascuna sencera, en una columna). Quan la caixa mare es parteix, el tall cau abans o després d'una caixa niada, o dins seu si el seu estil permet partir-la; cada fragment torna a dibuixar els marcs que travessa el tall, i una caixa niada que continua del fragment anterior perd el títol i la icona, com una continuació de primer nivell.
-- Un grup `:::columns{count=N}` … `:::` entre el contingut compon aquests elements en `N` columnes d'amplada igual, separades per `columnGap`, dins de la caixa: la seqüència es talla pels límits de bloc o de línia que anivellen millor les columnes (un paràgraf o un element de llista tallat a mitges continua a dalt de la columna següent, sense el pic), cada columna comença a la part superior del grup, i el grup fa l'alçada de la columna més alta; els elements posteriors recuperen tota l'amplada. Una caixa que es parteix (`keepTogether: false`, o més alta que una columna) també talla dins d'un grup, entre les columnes: un grup en serpentina omple les columnes per torns i continua al fragment següent, i un grup en paral·lel (`breaks`) continua cada fil per separat (des de postext 1.25; vegeu [Format del document › `:::columns`](/ca/docs/document-format-directives#columns)). Un `gap` a la línia d'obertura substitueix `columnGap` per a aquell grup, i `rule` traça un filet al llarg de cada espai entre columnes. Serveix per a un resum de punts clau a dues columnes o per a les taules d'un requadre ample posades una al costat de l'altra.
-- El sisè atribut de la línia d'obertura, `label`, s'imprimeix a la pestanya `label` de l'estil (vegeu més amunt): `:::callout{type="recuadro" label="RECUADRO 1-1" title="La regla del octeto"}`; sense estil de pestanya l'atribut s'ignora.
+Convé tenir presents les regles de comportament d'aquesta versió:
 
-Al VDT, la caixa és un bloc de marc de `type: 'callout'`, amb la decoració (fons, franja, icona, títol) a `designOverlay`, seguit dels blocs de contingut a la mateixa columna; el marc i cada bloc de contingut porten el `containerId` del bloc delimitat. Una caixa niada és un marc `type: 'callout'` propi entre el contingut, seguit dels seus blocs; aquests blocs conserven el `containerId` del bloc de primer nivell (la col·locació i l'equilibratge continuen veient una sola unitat) i hi afegeixen `calloutPath`, els identificadors de contenidor dels blocs niats que els envolten, del més extern al més intern (el d'un marc niat és l'última entrada). El PDF etiquetat dona a cada caixa niada un `Div` dins del de la caixa mare. Les imatges d'icona es resolen com les dels recursos: el registre d'imatges del canvas, l'opció `resourceImageUrl` de l'HTML i el proveïdor `resourceBytes` del PDF. L'EPUB de maquetació fluida escriu la icona en primer lloc dins del seu requadre, amagada a les tecnologies d'assistència, i la fa flotar on la dibuixa la pàgina: sobre una franja lateral, en una columna pròpia o en una cantonada superior; un llibre vertical la col·loca al llarg de les seves línies. Una imatge pintada d'un sol color (`tint`, un color `#rrggbb`) entra al llibre com una còpia de l'SVG en aquell color; un mapa de bits hi conserva els seus colors.
+- **Indivisibilitat i talls.** Un requadre es manté sencer llevat que indiqui `keepTogether: false`. Si no cap al que queda de columna —fins i tot en una columna buida escurçada per flotants o per un topall de banda—, passa sencer a la següent sempre que hi càpiga en una columna completa. Quan supera l'alçada d'una columna sencera, es parteix al punt on apareix igual que un requadre divisible; només desborda (registrant l'avís `calloutOverflow` a `VDTDocument.warnings`) si no té cap punt de tall vàlid —per exemple, per una figura més alta que la columna o un `splitMinLines` impossible de satisfer—. Un bloc `:::columns` interior també es pot tallar entre les seves subcolumnes (des de postext 1.25), tret que hi hagi `layout.flowColumns: false` o estigui dins d'una caixa niada. En partir-se, cada continuació apareix sense icona ni títol (llevat que s'activi `repeatTitle`) i pot mostrar un indicador al peu del fragment anterior (vegeu [Marques d'un requadre partit](#marques-dun-requadre-partit)).
+- **Prioritat davant els flotants.** Quan just després de citar una figura ve un requadre indivisible (`keepTogether`), la figura no ocupa un buit que expulsaria el requadre de la banda actual: el flotant passa al següent espai disponible (normalment la pàgina següent) i el requadre es queda dins el flux, tal com faria un maquetador humà.
+- **Blocs d'amplada de pàgina (`span: 'page'`).** En maquetacions de diverses columnes, una caixa `span: 'page'` es compon a tota l'amplada de l'àrea de contingut i parteix la pàgina en dues bandes de columnes (en una sola columna es comporta com una caixa en línia). Si arriba en un punt on les columnes ja estan *anivellades* —al principi de pàgina o just sota un encapçalament d'obertura, un altre bloc d'amplada de pàgina o una banda superior de flotants—, simplement talla allà. Si arriba a mitja pàgina amb columnes desiguals, el motor repeteix la col·locació escurçant la banda superior al mateix nombre de línies de retícula a totes les columnes (respectant òrfenes, vídues i encapçalaments units al text) perquè el text s'anivelli de manera natural; si el tall no deixa espai per a la caixa i el mínim de vídues del cos a sota, la caixa salta al principi de la pàgina següent. Un paràgraf que no cap sota una figura passa a la columna següent (deixant la figura sola), si un bloc ultrapassa el tall el límit baixa una línia, i una caixa partida que obria la banda també s'hi talla. Amb `headings.balancing.beforeSpan` (activat per defecte), la banda precedent s'anivella al final i, si `keepTogether: false`, la part del requadre que hi cap tanca la pàgina i la resta obre la següent; amb `beforeSpan: false`, la pàgina s'equilibra normalment sense forçar cap salt. Un encapçalament previ no queda unit a un bloc d'amplada de pàgina.
+- **Requadres fixos (`placement: 'fixed'`).** Surten del flux, es componen (`width: 'auto'` a la mida del títol; `'fill'` a l'amplada de la columna sota l'ancoratge) i es fixen a les coordenades de `fixed.anchor` i `fixed.offset` (per defecte, cantonada inferior esquerra de l'àrea de contingut). Les columnes que cobreix cedeixen aquella àrea com davant d'un flotant; si la zona ja és ocupada per text, un flotant o un bloc d'amplada de pàgina, la caixa passa a la pàgina següent. Si tanca un capítol (abans d'una obertura, un `:::part`, una barrera de flotants o el final del document), primer anivella les columnes superiors amb `headings.balancing.trailing`. La caixa i el seu contingut es desen a `page.floats` i es pinten fora del retall de columna a tots els backends.
+- **Requadres flotants (`placement: 'top' | 'bottom'`).** Surten del flux on apareixen per ocupar la primera banda lliure (al peu de la pàgina actual amb `'bottom'`, o a dalt o a baix de la següent que obri el flux), a l'amplada d'una columna (`span: 'column'`) o de tota la pàgina (`span: 'page'`), mentre el text posterior omple el buit. Es desen a `page.floats` igual que els fixos. Un requadre flotant que encapçala una pàgina nova es col·loca abans de les figures pendents, i si una figura anterior hi cap a sota ocupa la resta de la pàgina encara que quedin menys de tres línies de text (pàgina galeria). Les caixes `span: 'side'` no floten mai. Amb `columns` superior a 1 (des de postext 1.18), una caixa `span: 'column'` abasta tantes columnes contigües com indiquis, ja sigui a dalt d'un grup de columnes buides a la mateixa altura o al peu de la columna actual i les següents (per exemple, `:::callout{placement="top" columns="2"}`).
+- **Amplada automàtica (`width: 'auto'`).** S'ajusta únicament a la llargada del títol i ignora el contingut.
+- **Requadres niats.** Un `:::callout` dins d'un altre funciona com una caixa independent a tota l'amplada interior del pare, amb el seu propi estil complet i marges fusionats amb els elements veïns. S'ignoren `span`, `placement`, `floatBarrier` i `snapToGrid` (sempre flueix dins del pare). Es poden niar a qualsevol profunditat i situar dins d'un bloc `:::columns` (sencers dins d'una columna). Si el pare es parteix, el tall pot caure abans, després o dins del fill (si aquest és divisible), i cada continuació torna a dibuixar els marcs travessats sense repetir títol ni icona.
+- **Columnes interiors (`:::columns{count=N}`).** Compon el contingut interior en `N` columnes iguals separades per `columnGap`, tallant pels límits de bloc o línia que millor anivellen el grup (un paràgraf o element de llista partit continua a la columna següent sense repetir el pic). L'alçada del grup és la de la columna més alta i els elements següents recuperen tota l'amplada. Si la caixa es parteix, també es pot tallar dins d'un `:::columns`: els grups en serpentina omplen columnes per torns i continuen al fragment següent, i els grups en paral·lel (`breaks`) continuen cada fil per separat (des de postext 1.25; vegeu [Format del document › `:::columns`](/ca/docs/document-format-directives#columns)). Pots ajustar `gap` i afegir `rule` per traçar filets separadors directament a la línia d'obertura.
+- **Pestanya (`label`).** El sisè atribut, `label`, alimenta la pestanya configurada a l'estil —per exemple, `:::callout{type="recuadro" label="RECUADRO 1-1" title="La regla del octeto"}`—; si l'estil no defineix `label`, s'ignora.
+
+A l'arbre VDT, cada requadre es representa com un bloc de marc de `type: 'callout'` —amb la decoració (fons, franja, icona i títol) dins `designOverlay`— seguit dels blocs de contingut a la mateixa columna, tots amb el mateix `containerId`. Els requadres niats afegeixen el seu propi marc `type: 'callout'`, conserven el `containerId` del requadre extern perquè la col·locació i l'equilibratge el vegin com una sola unitat, i registren `calloutPath` amb la cadena d'identificadors del més extern al més intern. Al PDF etiquetat cada caixa niada genera un `Div` dins del pare. Les imatges d'icona es resolen pels mateixos canals que els recursos (registre del canvas, `resourceImageUrl` en HTML i `resourceBytes` en PDF). A l'EPUB fluid, la icona s'escriu al començament del bloc, amagada a les tecnologies d'assistència, i flota al lloc corresponent (sobre la franja, en columna pròpia o a la cantonada superior, o al llarg de les línies en llibres verticals); els SVG tenyits (`tint` amb `#rrggbb`) s'incrusten ja recolorats, mentre que els mapes de bits conserven els colors originals.
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
-// => cada camp heretat s'omple des de les seccions resoltes; el locale
-//    opcional tria la llengua de les cadenes de continuació
+// => omple cada camp heretat des de les seccions resoltes; el locale
+//    opcional determina l'idioma de les cadenes de continuació
 
 const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
-// => undefined per al `note` per defecte; s'eliminen els valors estàtics per defecte
+// => retorna undefined per al `note` per defecte i elimina els valors estàtics per defecte
 ```
 
 ### Enunciats numerats i demostracions
 
-Un estil amb `numbering` compta les seves caixes, com el paquet `amsthm` de LaTeX compta els entorns de teorema (des de postext 1.19). Cada caixa imprimeix l'etiqueta i el número («**Teorema 2.**» al començament del primer paràgraf), i el `title` de la línia d'obertura va després del número, entre parèntesis: `:::callout{type="theorem" title="Bradley–Terry"}` comença amb «**Teorema 2** (Bradley–Terry)**.**». Una caixa oberta amb un identificador (`{#thm:main}`) pot ser destinació de referències creuades, que imprimeixen «Teorema 2» (`:ref{id="thm:main"}`); `\ref{thm:main}` o `style=number` imprimeixen 2.
+En textos matemàtics, científics o tècnics, sovint necessites blocs numerats seqüencialment com teoremes, lemes, corol·laris o definicions. Si afegeixes `numbering` a un estil (des de postext 1.19), Postext en porta el compte automàticament, igual que el paquet `amsthm` de LaTeX.
+
+Cada caixa imprimeix l'etiqueta i el número al començament del primer paràgraf (per exemple, «**Teorema 2**.»). Si afegeixes un `title` a la línia d'obertura, apareix entre parèntesis darrere del número: `:::callout{type="theorem" title="Bradley–Terry"}` es compon com «**Teorema 2** (Bradley–Terry).» (amb el punt final en el mateix estil que l'etiqueta). Si dotes la caixa d'un identificador (`{#thm:main}`), hi podràs apuntar amb referències creuades: `:ref{id="thm:main"}` escriu «Teorema 2», i `\ref{thm:main}` o `style=number` escriuen «2».
 
 <table>
   <thead>
@@ -444,42 +456,42 @@ Un estil amb `numbering` compta les seves caixes, com el paquet `amsthm` de LaTe
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>La paraula que precedeix el número: <code>'Teorema'</code>, <code>'Lema'</code>, <code>'Definition'</code>.</td>
+      <td>Paraula que precedeix el número: <code>'Teorema'</code>, <code>'Lema'</code>, <code>'Definition'</code>.</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
       <td>l'<code>id</code> de l'estil</td>
-      <td>El comptador que fan avançar les caixes. Els estils que indiquen un mateix comptador el comparteixen, com fa <code>\newtheorem&#123;lemma&#125;[theorem]</code>: Teorema 1, Lema 2, Teorema 3. <code>'equation'</code> compta juntament amb les equacions etiquetades. <code>false</code> imprimeix l'etiqueta sense número (el «<em>Demostració.</em>» d'una demostració).</td>
+      <td>Comptador que fan avançar les caixes. Diversos estils amb el mateix nom comparteixen la numeració, com <code>\newtheorem&#123;lemma&#125;[theorem]</code>: Teorema 1, Lema 2, Teorema 3. El valor <code>'equation'</code> comparteix comptador amb les equacions etiquetades, i <code>false</code> imprimeix l'etiqueta sense cap número (ideal per a «<em>Demostració.</em>»).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>Com els d'un tipus de recurs: <code>'&#123;h1&#125;.&#123;n&#125;'</code> amb <code>resetOn: 'h1'</code> numera Teorema 2.1, 2.2… per capítol, i <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> amb <code>'h2'</code>, per secció. Un comptador compartit per diversos estils continua comptant, sigui quin sigui el text que imprimeixin les plantilles. Un marcador admet un estil després d'un signe de dos punts, com el d'un tipus de recurs: <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> imprimeix <em>Teorema A.1</em> en un apèndix amb lletra.</td>
+      <td>Mateix mecanisme que en els tipus de recurs: <code>'&#123;h1&#125;.&#123;n&#125;'</code> amb <code>resetOn: 'h1'</code> numera per capítol (Teorema 2.1, 2.2…), i <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> amb <code>'h2'</code> per secció. Un comptador compartit avança de manera contínua independentment de la plantilla de cada estil. Els marcadors admeten format després de dos punts: <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> imprimeix <em>Teorema A.1</em> en un apèndix amb lletres.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code> comença el primer paràgraf de la caixa amb l'etiqueta (si la caixa comença amb una llista, una fórmula o una altra caixa, rep un paràgraf per a l'etiqueta); <code>'title'</code> converteix l'etiqueta en el títol de la caixa, amb el seu <code>titleStyle</code>: «Teorema 2 (Bradley–Terry)».</td>
+      <td><code>'runIn'</code> insereix l'etiqueta en línia a l'inici del primer paràgraf (si la caixa comença amb una llista, una fórmula o una altra caixa, crea un paràgraf propi per a l'etiqueta); <code>'title'</code> la converteix en el títol del requadre amb el seu <code>titleStyle</code>: «Teorema 2 (Bradley–Terry)».</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>La lletra de l'etiqueta en línia i del seu sufix, sigui quina sigui la del text de la caixa: amb un text en cursiva (<code>body.italic</code>), una etiqueta en rodona continua en rodona. El títol entre parèntesis es compon en rodona i amb el pes normal.</td>
+      <td>Estil de l'etiqueta en línia i del seu sufix, independent de l'estil del cos: així, en un teorema amb cos en cursiva (<code>body.italic</code>), l'etiqueta es manté en rodona. El títol entre parèntesis es compon sempre en rodona i pes normal.</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Es compon després de l'etiqueta en línia i del títol.</td>
+      <td>Signe o cadena que tanca l'etiqueta en línia (i el títol opcional).</td>
     </tr>
   </tbody>
 </table>
 
-Una demostració és un estil amb una etiqueta sense número i una marca final:
+Una demostració es configura en dues línies combinant una etiqueta sense comptador (`counter: false`) i una marca final (`endMark`):
 
 ```ts
 calloutStyles: [
@@ -491,29 +503,28 @@ calloutStyles: [
 ]
 ```
 
-En un llibre compost capítol a capítol, els comptadors continuen des del capítol anterior (`LayoutContinuation.statementCounters`, que omple `continuationAfter`), i l'esquema del llibre dona a l'àncora de cada caixa numerada la seva etiqueta (`OutlineEntry.numberLabel`), de manera que una referència des d'un altre capítol la pot imprimir.
+En llibres compostos capítol a capítol, els comptadors s'encadenen automàticament via `LayoutContinuation.statementCounters` (omplert per `continuationAfter`), i l'esquema del llibre registra l'etiqueta de cada caixa numerada a `OutlineEntry.numberLabel` perquè les referències entre capítols es resolguin sense cap esforç addicional.
 
 ### Tipografia dins d'un requadre
 
-Una caixa `:::callout` (un *requadre*, com en diuen el tauler Estils de requadre del Sandbox i el [format del document](/ca/docs/document-format)) compon el contingut amb la tipografia `body` i `lists` del seu estil; tota la resta conserva els estils del document:
+Cada requadre `:::callout` (així anomenat al tauler Estils de requadre del Sandbox i al [format del document](/ca/docs/document-format)) aplica al seu interior les regles definides a `body` i `lists`, mentre la resta d'elements conserven l'estil general del document:
 
-- **Els paràgrafs** agafen el `body` de la caixa: font, cos, interlineat, color, colors d'èmfasi, gruixos, `italic`, `smallCaps`, alineació, partició de mots, sagnat i espaiat entre paràgrafs. Un camp sense definir hereta el valor de `bodyText`. Un color d'èmfasi heretat conserva el vincle amb la paleta, així que les negretes, les cursives i les etiquetes de `:ref` d'una caixa canvien amb `colorPalette` igual que fora de la caixa. (Fins a postext 1.4, la negreta d'una caixa es quedava en `#295AA3` fos quin fos el color principal.)
-- **Les llistes de pics** agafen el `lists` de la caixa (caràcter de pic, color, mida, gruix i lletra del glif, sagnat, separació, espaiat entre elements, marges) per sobre d'`unorderedLists`, i el seu text és el de la caixa. Un `lists.bulletChar` o un `lists.color` diferent del del document (`unorderedLists`) substitueix el pic o el color de tots els nivells; si és igual o no es defineix, cada nivell conserva els seus (`unorderedLists.levels`), de manera que els guions dels nivells niats es mantenen dins de la caixa.
-- **Les llistes ordenades** agafen `lists.indent`, `gap` i `itemSpacing`, i també `lists.color` sempre que l'estil el defineixi, encara que coincideixi amb el color de pic del document; si l'estil no el defineix, els números queden en `orderedLists.color`. (Fins a postext 1.4, el color només arribava als números si era diferent d'`unorderedLists.color`, així que no servia de res donar-los justament aquest color.) El número (la font, el cos i el separador) ve dels `orderedLists` globals, perquè `lists` només té camps de pic: és allà on es dona estil als números d'una caixa.
-- **Els `:::paragraphs` dins d'una caixa** fan servir el seu estil de paràgraf, també en caixes niades. Els camps que l'estil no defineix hereten el valor del `bodyText` del document, no del `body` de la caixa (ni tampoc la cursiva ni les versaletes de la caixa).
-- **Els grups `:::columns`** no tenen estil propi: totes les columnes comparteixen la tipografia de cos i de llistes de la caixa, i `columnGap` fixa la separació entre elles.
-- **Les cites** agafen la font, el cos, els gruixos i les versaletes del text de la caixa (en cursiva i en gris, com en el text corregut). **Els encapçalaments** conserven els seus estils, i **les fórmules en bloc**, la configuració de matemàtiques.
-- **Les figures i les taules** conserven els estils de peu i de taula del document, a l'amplada interior de la caixa; els gruixos normal i negreta segueixen els del `body` de la caixa.
-- **Els xips** conserven el seu estil de xip; una mida en `em` es mesura sobre el cos del text de la caixa.
-- **`:::space`** es mesura en línies del text de la caixa (vegeu [`:::space`](/ca/docs/document-format-directives#space) per saber quan es descarta).
-- **Una caixa niada** agafa tot el seu propi estil; el `span`, el `placement`, el `floatBarrier` i el `snapToGrid` no es tenen en compte.
+- **Paràgrafs.** Prenen tots els paràmetres de `body` (font, cos, interlineat, color, colors d'èmfasi, gruixos, `italic`, `smallCaps`, alineació, partició de mots, sagnat i espaiat entre paràgrafs) i hereten de `bodyText` qualsevol camp omès. Els colors d'èmfasi heretats mantenen el vincle amb la paleta, de manera que negretes, cursives i etiquetes `:ref` segueixen qualsevol canvi a `colorPalette` igual que al text principal. (Fins a postext 1.4, la negreta dins d'un requadre es quedava fixa en `#295AA3` independentment del color principal.)
+- **Llistes de pics.** Combinen `lists` sobre `unorderedLists`, amb el text en la tipografia de la caixa. Si `lists.bulletChar` o `lists.color` difereixen dels del document, sobreescriuen tots els nivells; si coincideixen o s'ometen, cada nivell conserva el seu estil (`unorderedLists.levels`), preservant els guions dels nivells niats.
+- **Llistes ordenades.** Hereten `lists.indent`, `gap` i `itemSpacing`, i també `lists.color` sempre que l'estil el defineixi explícitament (fins i tot si coincideix amb el color dels pics del document); si no el defineix, els números conserven `orderedLists.color`. (Fins a postext 1.4, el color només s'aplicava als números si diferia d'`unorderedLists.color`.) La font, la mida i el separador dels números provenen sempre d'`orderedLists`.
+- **Blocs `:::paragraphs` interiors.** Apliquen el seu propi estil de paràgraf (fins i tot dins de caixes niades) i hereten els camps no definits del `bodyText` del document, no del `body` de la caixa (tampoc no hereten la cursiva ni les versaletes de la caixa).
+- **Grups `:::columns`.** Comparteixen la tipografia `body` i `lists` de la caixa, amb la separació fixada per `columnGap`.
+- **Cites, encapçalaments i fórmules.** Les cites adopten la font, el cos, els gruixos i les versaletes de la caixa (en cursiva i gris com al text corregut); els encapçalaments mantenen els seus estils propis, i les fórmules en bloc segueixen la configuració de matemàtiques.
+- **Figures i taules.** Conserven els estils de peu i de taula del document, adaptats a l'amplada interior de la caixa, amb els gruixos normal i negreta del `body` de la caixa.
+- **Xips i espais.** Els xips mantenen el seu estil (amb les mides en `em` relatives al cos del requadre) i `:::space` es mesura en línies del text de la caixa (vegeu [`:::space`](/ca/docs/document-format-directives#space) per als casos en què es descarta).
+- **Caixes niades.** Apliquen íntegrament el seu propi estil, ignorant `span`, `placement`, `floatBarrier` i `snapToGrid`.
 
-**Notes amb sagnat francès.** Les notes al peu d'una taula, una llegenda numerada o una llista de fonts pengen la marca davant del text: la marca a la vora interior de la caixa, i el text i totes les línies següents una mica més endins. `body.hangingIndent` (des de postext 1.71) ho fa amb tots els paràgrafs d'una caixa o d'un marc amb aquest estil:
+**Notes amb sagnat francès.** Quan un requadre recull notes al peu d'una taula, una llegenda numerada o una llista de fonts, el més net és deixar la marca a la vora interior i sagnar totes les línies del text una mica cap endins. Des de postext 1.71, `body.hangingIndent` ho aplica a tots els paràgrafs de la caixa (o d'un marc amb aquest estil):
 
-- **Una longitud** situa totes les línies llevat de la primera a aquesta distància de la vora interior de la caixa, com el `hangingIndent` d'un estil de paràgraf (vegeu [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf)). La primera línia comença a la vora, o a `body.firstLineIndent` si l'estil el fixa ell mateix; un sagnat de primera línia heretat de `bodyText` cedeix el lloc.
-- **`true`** llegeix `body.firstLineIndent` com el sagnat de totes les línies llevat de la primera, igual que `bodyText.hangingIndent` al text corrent; `false` compon la caixa sense sagnat francès en un llibre on el text de cos en porta. Sense valor, la caixa pren `bodyText.hangingIndent`.
+- **Una longitud** situa totes les línies a partir de la segona a aquesta distància de la vora interior, com el `hangingIndent` d'un estil de paràgraf (vegeu [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf)). La primera línia comença a la vora o a `body.firstLineIndent` si l'estil el defineix explícitament (un `firstLineIndent` heretat de `bodyText` no s'hi aplica).
+- **`true`** pren `body.firstLineIndent` com a sagnat de totes les línies llevat de la primera, igual que `bodyText.hangingIndent`; `false` desactiva el sagnat francès dins la caixa encara que el document en dugui. Si s'omet, hereta `bodyText.hangingIndent`.
 
-Una tabulació a la mateixa posició porta el text que segueix la marca fins a la vora de les línies següents, sigui quina sigui l'amplada de la marca:
+Si afegeixes una tabulació a la mateixa distància, el text que segueix la marca s'alinea exactament amb les línies següents sigui quina sigui l'amplada de la marca:
 
 ```ts
 calloutStyles: [{
@@ -535,14 +546,14 @@ calloutStyles: [{
 :::
 ```
 
-Cada nota és un paràgraf propi; entre la marca i el text hi va un caràcter de tabulació o `:tab`. L'asterisc va escapat, perquè `*` i una tabulació al principi d'una línia obren un element de llista. Les línies es mesuren així, de manera que el canvas, el PDF, la llista de visualització i l'EPUB (amb `padding-inline-start` i un `text-indent` negatiu) les componen igual, i l'exportació a Word escriu el mateix sagnat francès. Els elements de llista conserven el seu propi sagnat (`lists.indent`, `lists.gap`), i un paràgraf dins d'un bloc `:::paragraphs`, el del seu estil. Un `firstLineIndent` negatiu continua comptant com a `0`: la primera línia no pot començar dins del marge interior de la caixa. Una cita dins d'una caixa penja amb la caixa quan `hangingIndent` és `true`; amb una longitud, només porten sagnat francès els paràgrafs propis de la caixa.
+Cada nota va en un paràgraf separat, amb una tabulació o `:tab` entre la marca i el text (escapa l'asterisc inicial perquè `*` seguit d'una tabulació no s'interpreti com una llista). Totes les sortides reprodueixen el mateix sagnat: canvas, PDF, llista de visualització, EPUB (mitjançant `padding-inline-start` i `text-indent` negatiu) i Word. Les llistes conserven el seu propi sagnat (`lists.indent`, `lists.gap`), els blocs `:::paragraphs` conserven el del seu estil i un `firstLineIndent` negatiu es limita a `0` per no envair el marge interior. Quant a les cites interiors, només hereten el sagnat francès quan `hangingIndent` és `true`; si és una longitud, s'aplica únicament als paràgrafs directes de la caixa.
 
 ### Marques d'un requadre partit
 
-Quan una caixa es parteix entre columnes o pàgines (`keepTogether: false`, o una caixa més alta que una columna), cada part posterior a la primera comença sense el títol ni la icona i, per defecte, res no indica al lector que la caixa continua. Dues opcions afegeixen les marques que fan servir els llibres o els guions:
+Quan un requadre es divideix entre dues columnes o pàgines (`keepTogether: false`, o quan supera l'alçada d'una columna), els fragments posteriors apareixen sense títol ni icona i, per defecte, res no avisa el lector que el bloc continua. Dues opcions et permeten afegir les convencions clàssiques d'edició i de guió:
 
-- **`repeatTitle: true`** repeteix el títol al principi de cada continuació, seguit de `continuedSuffix` («Punts clau (cont.)» per defecte). La repetició té l'estil del títol, així que amb `textTransform: 'uppercase'` dona el «HAMLET (CONT.)» d'un guió. La icona i la pestanya es queden a la primera part.
-- **`continuesMarkerEnabled: true`** posa `continuesMarker` («Continúa» en un document en castellà, «Continued» en anglès) sota l'última línia de cada part que continua, dins de la caixa, amb la font i el cos del text de la caixa: en cursiva tret que `continuesMarkerItalic` sigui `false`, i alineat a la dreta tret que `continuesMarkerAlign` sigui `'left'` o `'center'`. L'indicador ocupa espai a la part que tanca la pàgina, i el punt de tall es tria perquè hi càpiga.
+- **`repeatTitle: true`** repeteix el títol a l'inici de cada continuació seguit de `continuedSuffix` (per defecte, «Punts clau (cont.)»). Conserva tot el `titleStyle` —així, amb `textTransform: 'uppercase'`, obtens el clàssic «HAMLET (CONT.)»—, mentre la icona i la pestanya es queden al primer fragment.
+- **`continuesMarkerEnabled: true`** col·loca `continuesMarker` («Continua» en català, «Continued» en anglès) sota l'última línia de cada part que continua, dins de la caixa i amb la font i el cos del requadre. Surt en cursiva tret que `continuesMarkerItalic` sigui `false`, i alineat a la dreta llevat que `continuesMarkerAlign` indiqui `'left'` o `'center'`. El motor reserva l'alçada de l'indicador abans de decidir el punt de tall.
 
 ```ts
 calloutStyles: [{
@@ -564,11 +575,11 @@ Un parlament prou llarg per passar del peu de la pàgina…
 :::
 ```
 
-La part que tanca la pàgina acaba amb «(SEGUEIX)» i la pàgina següent comença amb «HAMLET (CONT.)». Totes dues són elements de paginació: en un PDF accessible són artefactes, i a l'HTML s'amaguen a les tecnologies d'assistència, de manera que el títol es llegeix una sola vegada. Al VDT són blocs de text de `designOverlay` marcats amb `artifact: true`.
+El primer fragment tanca amb «(SEGUEIX)» i la pàgina següent reprèn amb «HAMLET (CONT.)». Totes dues marques són elements de paginació: es marquen com a artefactes als PDF accessibles, s'amaguen a les tecnologies d'assistència en HTML perquè el títol només es llegeixi un cop, i al VDT apareixen com a blocs de text dins `designOverlay` amb `artifact: true`.
 
 ### Dissenys de requadre
 
-`design` col·loca els elements d'un disseny d'encapçalament (textos, imatges, filets, caixes; vegeu [Extensió i disseny avançat](/ca/docs/configuration-headings#extensió-i-disseny-avançat)) en una banda sota el títol del requadre, a tota la seva amplada interior. El contingut del requadre segueix la banda, amb la separació del títol entre tots dos. Un requadre partit entre columnes o pàgines dibuixa la banda només a la primera part. Des de postext 1.45.
+Si vols anar més enllà d'un fons i una vora, `design` (des de postext 1.45) et permet inserir una banda de disseny a tota l'amplada interior del requadre, just sota el títol, utilitzant els mateixos elements que un disseny d'encapçalament: textos, imatges, filets i caixes (vegeu [Extensió i disseny avançat](/ca/docs/configuration-headings#extensió-i-disseny-avançat)). El cos del requadre comença després de la banda amb la separació `titleStyle.gap`, i si el requadre es parteix entre pàgines, la banda només es dibuixa a la primera part.
 
 <table>
   <thead>
@@ -584,40 +595,40 @@ La part que tanca la pàgina acaba amb «(SEGUEIX)» i la pàgina següent comen
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un disseny s'activa tan bon punt es fixa; <code>false</code> el desa a l'estil sense dibuixar la banda.</td>
+      <td>S'activa automàticament en definir <code>design</code>; passa-hi <code>false</code> si vols conservar la definició a l'estil sense dibuixar la banda.</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>Els elements, col·locats respecte a la banda: <code>anchor.to: 'container'</code> és la banda, des de sota el títol i a tota l'amplada interior. Els ancoratges <code>'page'</code> i <code>'bleed'</code> no es llegeixen en un requadre.</td>
+      <td>Llista d'elements posicionats dins la banda: <code>anchor.to: 'container'</code> fa referència a la banda sencera sota el títol. Els ancoratges <code>'page'</code> i <code>'bleed'</code> no tenen efecte dins d'un requadre.</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>sense definir</td>
-      <td>L'alçada mínima de la banda. Sense aquest valor, la banda fa el que abasten els seus elements; els que porten <code>reserve: false</code> i els ancorats al centre o al peu de la banda no compten.</td>
+      <td>Alçada mínima garantida per a la banda. Si no s'indica, s'ajusta a l'alçada dels seus elements (sense comptar els que duen <code>reserve: false</code> ni els ancorats al centre o al peu).</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El disseny imprimeix el contingut del requadre (<code>&#123;boxText&#125;</code>) i el requadre no el torna a compondre sota la banda. Un requadre el disseny del qual fixa el contingut no es parteix mai: passa sencer a la columna o la pàgina següent.</td>
+      <td>Indica que el mateix disseny ja imprimeix el contingut (mitjançant <code>&#123;boxText&#125;</code>) i evita que el requadre el torni a compondre a sota. Els requadres amb <code>setsContent: true</code> no es parteixen mai i salten sencers si no hi caben.</td>
     </tr>
   </tbody>
 </table>
 
-Els textos del disseny llegeixen aquests marcadors:
+Els elements de text del disseny reconeixen aquests marcadors:
 
-- `{titleText}`: el títol que imprimeix el requadre, el `title` de la tanca o, si no n'hi ha, el de l'estil.
-- `{boxText}`: el contingut del requadre com a text pla, un paràgraf o element de llista per línia. Els buits s'ometen.
-- `{boxText.<n>}`: el paràgraf o element de llista número `n`, comptant des d'1; buit si el requadre en té menys.
-- `{attr.<clave>}`: un atribut escrit a la tanca. Serveix qualsevol nom, a més dels que llegeix la mateixa tanca: `:::callout{type="card" kicker="Nota"}` dona a `{attr.kicker}` el valor `Nota`. Un atribut absent no imprimeix res.
-- els marcadors del document `{title}`, `{subtitle}`, `{author}` i `{publishDate}`.
+- `{titleText}`: el títol efectiu del requadre (l'atribut `title` de la línia d'obertura o, si falta, el de l'estil).
+- `{boxText}`: tot el contingut del requadre en text pla, un paràgraf o element de llista per línia (ometent línies buides).
+- `{boxText.<n>}`: el paràgraf o element de llista número `n` (començant per 1), o buit si el requadre en té menys.
+- `{attr.<clau>}`: qualsevol atribut personalitzat escrit a la línia d'obertura; per exemple, `:::callout{type="card" kicker="Nota"}` resol `{attr.kicker}` com a `Nota` (i queda buit si l'atribut no hi és).
+- Els marcadors globals del document: `{title}`, `{subtitle}`, `{author}` i `{publishDate}`.
 
-El `resourceId` d'una imatge admet els mateixos marcadors, de manera que cada requadre pot dibuixar un recurs propi. Només un disseny de requadre llegeix `{boxText}`; un disseny d'encapçalament no hi imprimeix res.
+El camp `resourceId` d'una imatge admet els mateixos marcadors, de manera que cada requadre pot carregar un recurs diferent. Tingues en compte que `{boxText}` només funciona en dissenys de requadre (en un disseny d'encapçalament queda buit).
 
-Amb `setsContent: true` un sol estil serveix per a tots els requadres de la mateixa forma, cadascun amb les seves paraules. En un quadern de cal·ligrafia cada ratlla de pràctica és un requadre el contingut del qual és la paraula que cal copiar: el disseny imprimeix la paraula en una lletra escolar i després la torna a posar en punts per repassar (`dotted`), tantes vegades com caben a la ratlla (`repeat`; vegeu [Marques en línia i contorns](/ca/docs/configuration-headers-footers#marques-en-línia-i-contorns)).
+Activar `setsContent: true` converteix un estil en una plantilla reutilitzable. Imagina un quadern de cal·ligrafia on cada pauta és un requadre que només conté la paraula model: el disseny l'imprimeix en lletra escolar i la repeteix en traç puntejat (`dotted` i `repeat`) tantes vegades com càpiga a la línia (vegeu [Marques en línia i contorns](/ca/docs/configuration-headers-footers#marques-en-línia-i-contorns)):
 
 ```ts
 calloutStyles: [{
@@ -648,6 +659,6 @@ pa
 :::
 ```
 
-La primera ratlla imprimeix *sol* seguit d'una filera de còpies puntejades de *sol*; la segona fa el mateix amb *pa*, i cap de les dues paraules no es torna a compondre sota la seva banda. Si es canvia la paraula al Markdown, canvien el model i totes les còpies. Amb `setsContent` a `false` el disseny llegeix `{boxText}` igualment, i el contingut es compon sota la banda.
+La primera pauta compon *sol* seguit d'una filera de còpies puntejades, i la segona fa el mateix amb *pa*, sense duplicar la paraula sota la banda. Canviar el text al Markdown actualitza alhora el model i totes les còpies. Si deixes `setsContent` a `false`, el disseny continua tenint accés a `{boxText}` i el contingut es compon igualment sota la banda.
 
-Al VDT els elements de la banda són blocs de disseny al `designOverlay` del marc, al costat del títol.
+Al VDT, els elements d'aquesta banda apareixen com a blocs de disseny dins del `designOverlay` del marc, al costat del títol.

@@ -3,21 +3,25 @@
 export const metadata = {
   title: '設定：テンプレートページ',
   sidebarTitle: 'テンプレートページの設定',
-  description: 'テンプレートページのためのページテンプレート：枠、グループ、枠のセットを繰り返すグリッド、モジュール、装飾とコネクター、継承と左右ページのバリアント、画像のアンカーに付けるラベルスタイル、テンプレートが出す警告',
+  description: 'テンプレートページ用のページテンプレート設定リファレンス：枠やグループ、繰り返しグリッド、モジュール、装飾とコネクター、継承と左右バリアント、画像ラベルスタイル、検証警告まで解説します。',
   lang: 'ja',
   lastUpdated: '2026-10-21',
   readingTime: '10分',
   order: 19,
   parent: 'configuration',
-  plainSummary: "このページでは、ページテンプレートを説明します。テンプレートは設定の中に描いたページで、枠と呼ぶ名前付きの箱と、それぞれの位置、どこまで大きくなれるか、どう見えるかを決めます。テンプレートページのMarkdownは、その枠に名前で中身を入れます。そのため本文に位置を書くことはなく、設定に本文を書くこともありません。テンプレートはほかのテンプレートをもとにして一部の枠だけを変えられ、左ページと右ページで違う形にもできます。画像の上に置く文字のラベルスタイルと、テンプレートが出すすべての警告とその直し方も載せています。",
+  plainSummary: "ページテンプレートを使うと、複雑な段組みやレイアウトを設定ファイルに一度定義するだけで、複数の章や多言語版へそのまま再利用できます。各テンプレートでは「枠」と呼ばれる名前付きの領域を配置し、余白の配分や伸縮のルール、囲みや装飾などの見た目を細かく指定します。Markdown側では、その枠の名前（スロット）を指定して文章や画像を流し込むだけなので、原稿に座標が混ざることも、設定に本文が入り込むこともありません。さらに、テンプレートの継承や左右ページごとの切り替え、繰り返しグリッドやモジュール、図解をつなぐコネクターも利用できます。このリファレンスでは、テンプレートの全オプションから画像上のラベルスタイル、組版時・設定時の各種警告まで網羅しています。",
 };
 
 # 設定：テンプレートページ
 
+<Illustration name="ComposedPageAnatomy" data='{"title":"設定のテンプレートとMarkdownの中身の分離","desc":"pageTemplatesが枠とスタイルを定義し、Markdownはどの文章をどのスロットに入れるかだけを指定します。","caption":"pageTemplatesでテンプレートを一度作れば、いくつもの章や言語でそのまま再利用できます。","templateTitle":"JSONのテンプレート","templateSub":"pageTemplates","markdownTitle":"Markdownの章","markdownSub":"::::page{template}","outputTitle":"完成したページ","outputSub":"Canvas、HTML、PDF","slotHeader":"見出し帯","slotMain":"流し込み枠","slotCard":"囲み枠","slotPhoto":"リソース枠","plus":"+","equals":"生成"}' />
+
 
 ## ページテンプレート
 
-テンプレートページは、形を設定の**テンプレート**から、中身を`::::page{template="…"}`のページブロックに書いたMarkdownから受け取るページです。テンプレートは**枠**と呼ぶ長方形に名前を付け、Markdownはそれぞれの中身を名前（スロット）で枠に送ります。Markdownに位置や大きさが現れることはなく、テンプレートに本文が現れることもありません。本のテンプレートは`pageTemplates`プロパティに入れます。
+テンプレートページは、ページの「構造」と「中身」を明確に切り離して組版するための仕組みです。レイアウトの骨組みは設定ファイル内の**テンプレート**が担い、そこに流し込む文章や画像は`::::page{template="…"}`というページブロック内のMarkdownから受け取ります。
+
+各テンプレートには**枠**と呼ばれる名前付きの矩形領域が並び、Markdownからはスロット名を指定するだけでそれぞれの枠へ内容を送り込めます。原稿側に座標や寸法が紛れ込むことも、設定側に本文が混ざることもないため、教材のレイアウトを全面的に見直したり、10言語へ翻訳展開したりする際も互いの編集を邪魔しません。書籍で使うテンプレートは`pageTemplates`プロパティに定義します。
 
 ```ts
 const config: PostextConfig = {
@@ -46,7 +50,7 @@ const config: PostextConfig = {
 };
 ```
 
-`id`と枠1つだけを指定したテンプレートは、その枠が版面いっぱいに広がる1ページになります。ほかの項目はすべて省略できます。
+最小限の構成なら、`id`と枠を1つ指定するだけでテンプレートとして機能します。この場合、その枠はページの版面いっぱいに広がります。その他のプロパティはすべて省略可能です。
 
 <table>
   <thead>
@@ -62,124 +66,124 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>ページブロックが指定する名前です（<code>template="tema-cajas"</code>）。テンプレートのあいだで一意で、同じidの2つ目のテンプレートは無視されます。</td>
+      <td>ページブロックから参照される識別子です（<code>template="tema-cajas"</code>）。テンプレート間で一意である必要があり、重複した<code>id</code>は2つ目以降が無視されます。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>idと同じ</td>
-      <td>Sandboxに表示する名前です。組版では読みません。</td>
+      <td>SandboxのUI上に表示するわかりやすい名称です。組版エンジンでは参照されません。</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>このテンプレートがもとにするテンプレートのidです。<a href="#継承とバリアント">継承とバリアント</a>を参照してください。</td>
+      <td>継承元となる親テンプレートの<code>id</code>です。詳しくは<a href="#継承とバリアント">継承とバリアント</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>area</code></td>
       <td><code>'content' | 'trim' | 'bleed'</code></td>
       <td><code>'content'</code></td>
-      <td>枠の位置の基準になる長方形です。<code>'content'</code>はページの版面で、本文と同じく左右のページで鏡像になります。<code>'trim'</code>は断裁後のページ、<code>'bleed'</code>は塗り足しを含めたページです。</td>
+      <td>枠を配置する際の基準となる領域です。<code>'content'</code>はページの版面（通常の本文と同様に左右のページで鏡像反転します）、<code>'trim'</code>は断裁後の仕上がりページ、<code>'bleed'</code>は塗り足しを含めた領域を指します。</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; columns, rows, columnGap?, rowGap? &#125;</code></td>
       <td>なし</td>
-      <td>領域をセルに分け、枠やグループを<code>placement</code>の代わりにセルで配置できるようにします（<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>、1から数えます）。間隔の既定値は<code>0</code>です。</td>
+      <td>テンプレート領域をセル状のグリッドに分割し、<code>placement</code>の代わりにセル座標（<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>、1始まり）で枠やグループを配置できるようにします。間隔の既定値は<code>0</code>です。</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>FrameConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>枠をテンプレートの順に並べます。この順序で先に測り、優劣がつかないときもこの順序で決めます。<a href="#枠">枠</a>を参照してください。</td>
+      <td>テンプレート内の枠の配列です。ここに書いた順番でサイズが計測され、競合時の優先順にも使われます。詳しくは<a href="#枠">枠</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>groups</code></td>
       <td><code>FrameGroupConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>空間を分け合う枠の縦の積み重ねと横の並びです。<a href="#グループ">グループ</a>を参照してください。</td>
+      <td>空間を分け合いながら連動して動く枠のグループ（縦の積み重ね、横並び、グリッド）です。詳しくは<a href="#グループ">グループ</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>decoration</code></td>
       <td><code>DesignSlot</code></td>
       <td>なし</td>
-      <td>ページと一緒に描く画像、罫線、ボックスで、<a href="/ja/docs/configuration-headers-footers#柱とノンブル">柱とノンブル</a>と同じ要素の書き方を使います。テキスト要素に入れられるのはプレースホルダーだけです（<code>&#123;pageNumber&#125;</code>、<code>&#123;chapterTitle&#125;</code>、ページブロックに書いた属性を表す<code>&#123;attr.x&#125;</code>）。要素は枠やグループに固定でき（<code>'#dinero'</code>）、その場合はそれと一緒に動きます。装飾は枠の後に置かれ、本文を押しのけることはありません。postext 1.42以降、<code>&#123;headingNumber&#125;</code>はページの枠に入る最初の番号付き見出し（<code>takes</code>を指定した枠）のカウンターを、<code>&#123;headingNumber.titulo&#125;</code>は枠<code>titulo</code>に入る見出しのカウンターを、文書の数字で出力します。テーマの番号を載せるバッジは見出しから番号を読むので、ページブロックに同じ番号を書き直す必要はありません。装飾は枠の下に描かれます。枠の上にある文字要素をクリックしたとき、その位置に枠自身の文字がなければ、枠ではなくその要素が選ばれます。<code>layer</code>が負の枠は装飾の下に描かれます。postext 1.48以降、装飾には<a href="/ja/docs/configuration-headers-footers#パス要素">パス要素</a>（棒、リボン、山形）、枠どうしを結ぶ線である<a href="#コネクター">コネクター</a>、抜き加工の穴である<a href="/ja/docs/special-inks-die-cuts#ページテンプレートの抜き要素">抜き要素</a>も置けます。</td>
+      <td>ページと一緒に描画する背景画像や罫線、ボックスなどの装飾です。<a href="/ja/docs/configuration-headers-footers#柱とノンブル">柱とノンブル</a>と同じ要素形式で記述します。テキスト要素にはプレースホルダー（<code>&#123;pageNumber&#125;</code>、<code>&#123;chapterTitle&#125;</code>、ページブロックの属性を参照する<code>&#123;attr.x&#125;</code>）のみ使用できます。要素を枠やグループにアンカー固定すると（<code>'#dinero'</code>）、その動きに自動で追従します。装飾は枠の配置が決まった後に置かれるため、本文を押しのけることはありません。postext 1.42以降では、<code>&#123;headingNumber&#125;</code>が<code>takes</code>指定の枠に入った最初の番号付き見出しのカウンターを、<code>&#123;headingNumber.titulo&#125;</code>が枠<code>titulo</code>に入った見出しのカウンターを文書の数字表記で出力します。これにより、単元番号を載せるバッジなどに同じ番号をページブロックへ二重書きする必要がなくなります。装飾は枠の下層に描かれますが（負の<code>layer</code>を持つ枠だけは装飾より下に描かれます）、枠内の余白部分にある装飾テキストをクリックした場合は、枠ではなくその装飾要素が選択されます。さらにpostext 1.48以降では、<a href="/ja/docs/configuration-headers-footers#パス要素">パス要素</a>（バー、リボン、山形など）、枠どうしを結ぶ<a href="#コネクター">コネクター</a>、抜き加工用の<a href="/ja/docs/special-inks-die-cuts#ページテンプレートの抜き要素">抜き要素</a>も配置できます。</td>
     </tr>
     <tr>
       <td><code>header</code>、<code>footer</code></td>
       <td><code>DesignSlot | false</code></td>
       <td>継承</td>
-      <td>ページの柱とノンブルです。未設定なら章のものをそのまま使い、<code>false</code>なら表示しません。</td>
+      <td>ページの柱とノンブルです。省略すると章の設定をそのまま引き継ぎ、<code>false</code>を指定すると非表示になります。</td>
     </tr>
     <tr>
       <td><code>spread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>テンプレートが、1枚の版面として組む向かい合わせの2ページを表します（<a href="/ja/docs/composed-pages#見開き">テンプレートページ › 見開き</a>を参照）。見開きは偶数ページから始まります。左から右へ読む本では左ページ、右から左へ読む本では右ページで、必要なら前に白ページが入ります。ページの開始行にも<code>spread</code>を付けます。食い違うときはテンプレートに従います（<code>spreadMismatch</code>）。</td>
+      <td>向かい合う2ページを1枚の連続した見開き版面として組むかどうかを指定します（<a href="/ja/docs/composed-pages#見開き">テンプレートページ › 見開き</a>を参照）。見開きは常に偶数ページ（左から右へ読む本では左ページ、右から左へ読む本では右ページ）から始まるため、必要に応じて手前に白ページが補われます。ページブロックの開始行にも<code>spread</code>フラグを付けるのが原則で、テンプレートと食い違う場合はテンプレート側が優先され<code>spreadMismatch</code>警告が出ます。</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>見開きで、のどを中心とするこの幅の帯です。<code>crossGutter: true</code>のない枠はここを避けます。帯をまたぐ枠は中心のある側で帯の端まで切り詰められ、帯の中から始まる枠は外へ移ります。<code>0</code>なら帯はのどそのものです。</td>
+      <td>見開きにおいて、のどを中心に設ける回避帯の幅です。<code>crossGutter: true</code>を持たない枠はこの帯を避けて配置されます。帯をまたぐ枠は中心がある側の端で切り詰められ、帯の内側から始まる枠は外側へ押し出されます。<code>0</code>の場合はのど線そのものが境界になります。</td>
     </tr>
     <tr>
       <td><code>variants</code></td>
       <td><code>&#123; recto?, verso? &#125;</code></td>
       <td>なし</td>
-      <td>右ページ（<code>recto</code>）または左ページ（<code>verso</code>）での変更で、テンプレートそのものと同じように書きます。左右は物理的な位置なので、左から右に読む本でも右から左に読む本でも使えます。</td>
+      <td>右ページ（<code>recto</code>）と左ページ（<code>verso</code>）ごとの部分的な上書き設定です。通常のテンプレートと同じ構造で記述します。<code>recto</code>と<code>verso</code>は物理的な左右の側を指すため、左から右の本でも右から左の本でも同じように扱えます。</td>
     </tr>
     <tr>
       <td><code>overflowTemplate</code></td>
       <td><code>string</code></td>
       <td>このテンプレート</td>
-      <td>枠が次のページに続くとき（<code>overflow.continueIn: 'next-page'</code>）に加えるページのテンプレートです。未設定なら、加えたページはこのテンプレートをもう一度組んで続きの枠だけを埋めたものになり、ほかの枠は場所をとりません。ここに見開きのテンプレートを指定すると、続きも見開きになります。<a href="/ja/docs/composed-pages#文章が追加ページに続くとき">テンプレートページ › 文章が追加ページに続くとき</a>を参照してください。</td>
+      <td>枠の内容があふれて次のページへ続くとき（<code>overflow.continueIn: 'next-page'</code>）に追加する継続ページのテンプレートです。省略すると現在のテンプレートを再利用し、続きを受け取る枠だけを埋めて、空の枠は場所をとらずに折りたたまれます。見開きテンプレートを指定すると、継続ページも見開きになります。詳しくは<a href="/ja/docs/composed-pages#文章が追加ページに続くとき">テンプレートページ › 文章が追加ページに続くとき</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>ページの本文の段落スタイルで、見出しスタイルにあるものと同じです。割り付けにはまだ反映されません。</td>
+      <td>ページ本文の段落スタイルです（見出しスタイルにあるものと同様）。現在は設定の読み込みと検証のみ行われ、割り付けにはまだ反映されません。</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>ページのパレットの上書きで、見出しスタイルや部にあるものと同じです。<code>エントリ=#hex</code>の組をカンマで区切って書きます（<code>tint=#f6c3d0</code>）。ページの枠と装飾のうち、そのパレットエントリーにリンクした（または同じ値の）色はすべてこれに従い、ページブロックの<code>palette</code>属性が優先されます。postext 1.42以降は値が反映されます。それまでは読み込まれても無視されていました。</td>
+      <td>ページ単位でのカラーパレット上書きです。見出しスタイルや部での指定と同じく、<code>エントリ=#hex</code>のペアをカンマ区切りで記述します（例：<code>tint=#f6c3d0</code>）。パレットエントリにリンクされた（または同じ16進値を持つ）ページ内の枠・装飾の色はすべてこの上書きに従い、ページブロックの<code>palette</code>属性がさらに優先されます。postext 1.42以降で反映されます（それ以前のバージョンでは読み込まれても無視されます）。</td>
     </tr>
     <tr>
       <td><code>role</code></td>
       <td><code>string</code></td>
       <td><code>'composed'</code></td>
-      <td><code>pages</code>フィルターを指定したデザイン要素から見たページの役割です。<code>'module'</code>はテンプレートをモジュールにします。モジュールは独立したページではなく、ページがグループの中に積み重ねる枠のまとまりです（<a href="#モジュール">モジュール</a>を参照）。postext 1.48以降。</td>
+      <td><code>pages</code>フィルターを指定したデザイン要素から参照されるページの役割です。<code>'module'</code>を指定すると、独立したページではなく、別ページのグループ内に積み重ねて配置する再利用可能なモジュールになります（<a href="#モジュール">モジュール</a>を参照）。postext 1.48以降。</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'fill'</code></td>
       <td><code>'fill'</code></td>
-      <td>モジュール：モジュールの行やスタックの中での幅です。長さ、グループ幅に対する割合、または<code>'fill'</code>（行のほかのモジュールが残した幅の等分）で指定します。グリッドでは、モジュールは自分の列を占めます。postext 1.50から。</td>
+      <td>モジュール専用：モジュールの行やスタック内での幅です。固定長、グループ幅に対する割合、または<code>'fill'</code>（行内のほかのモジュールが使った残りの幅を等分）で指定します。グリッド内では列幅に合わせて自動で広がります。postext 1.50以降。</td>
     </tr>
     <tr>
       <td><code>grow</code></td>
       <td><code>number</code></td>
       <td><code>0</code> · <code>'fill'</code>: <code>1</code></td>
-      <td>モジュール：モジュールの行で、各モジュールの幅を差し引いて残った幅のうちの取り分です。<code>'fill'</code>のモジュールは最低1を受け取ります。postext 1.51から。</td>
+      <td>モジュール専用：モジュールの行で余った水平空間を分け合う際の比率です。<code>'fill'</code>を指定したモジュールは既定で少なくとも<code>1</code>を受け取ります。postext 1.51以降。</td>
     </tr>
     <tr>
       <td><code>shrink</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td><code>width</code>を持つモジュール：モジュールの行がグループの終わりを越えるとき、自分の幅に応じて譲る幅です。postext 1.51から。</td>
+      <td>明示的な<code>width</code>を持つモジュール専用：モジュールの行がグループ幅を超えたときに、幅を譲り合う相対比率です。postext 1.51以降。</td>
     </tr>
   </tbody>
 </table>
 
 ### 枠
 
-枠は、組まれた中身を受け取る名前付きの長方形です。`name`がMarkdownの指定するスロットで、テンプレートの中で一意です（アンカーは枠とグループを同じ書き方で指すので、グループも枠の名前を使えません）。
+枠は、組版された文章や画像を受け取る名前付きの矩形領域です。`name`がMarkdownから指定するスロット名になり、1つのテンプレート内では枠とグループを通じて一意でなければなりません（アンカーがどちらも`#name`の形式で参照するため、グループに枠と同じ名前は付けられません）。
 
-テンプレートにグリッドがあれば枠は`grid`のセルで、なければ`placement`で配置します。`placement`はデザイン要素の配置と同じしくみで、アンカー（`'container'`は領域、`'page'`、`'bleed'`、ほかの枠やグループなら`'#name'`）、辺、オフセット、サイズからなります。ほかの枠に固定した枠は、その枠と一緒に動きます。どちらもなければ、枠は領域の左上の角から始まり、幅は領域と同じで、高さは高さの指定に従います。中身を枠に流し込み、つなぎ、切り詰める仕組みは、[テンプレートページ › ページの組み方](/ja/docs/composed-pages#ページの組み方)で説明しています。
+テンプレートに`grid`が定義されていれば枠は`grid`のセルに配置し、定義されていなければ`placement`を使って配置します。`placement`のしくみはデザイン要素と同じで、アンカー（領域を指す`'container'`、`'page'`、`'bleed'`、あるいはほかの枠やグループを指す`'#name'`）、辺、オフセット、サイズの組み合わせで指定します。ほかの枠にアンカーした枠は、相手が移動したり伸びたりすると連動して動きます。`grid`も`placement`も省略した枠は、テンプレート領域の左上隅を起点に領域いっぱいの幅を取り、高さは中身に合わせて伸びます。枠への中身の流し込み、連結、クリッピングの詳しい挙動は、[テンプレートページ › ページの組み方](/ja/docs/composed-pages#ページの組み方)を参照してください。
 
 <table>
   <thead>
@@ -195,204 +199,204 @@ const config: PostextConfig = {
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>スロットの名前です。</td>
+      <td>Markdownから指定するスロット識別子です。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>領域全体</td>
-      <td>アンカー、辺、オフセット、サイズで、<a href="/ja/docs/configuration-headers-footers#要素の配置">要素の配置</a>と同じです。グリッドのセルで枠を配置するときは無視されます。</td>
+      <td>アンカー、辺、オフセット、サイズを指定します。書き方は<a href="/ja/docs/configuration-headers-footers#要素の配置">要素の配置</a>と同じです。<code>grid</code>のセルで配置する場合は無視されます。</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; col, row, cols?, rows? &#125;</code></td>
       <td>なし</td>
-      <td>テンプレートのグリッドのセルで、1から数え、<code>cols</code> × <code>rows</code>個のセルにまたがります（既定値は1）。グリッドの外にあるセルは、グリッドの中に戻されます。テンプレートにグリッドがなければ無視されます。</td>
+      <td>テンプレートのグリッド上のセル座標（1始まり）で、<code>cols</code> × <code>rows</code>個のセルにまたがります（既定値は各<code>1</code>）。グリッドの範囲外を指定したセルは範囲内に収められます。テンプレートにグリッドがない場合は無視されます。</td>
     </tr>
     <tr>
       <td><code>width</code>、<code>height</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'auto' | 'fill'</code></td>
       <td><code>'fill'</code>、<code>'auto'</code></td>
-      <td>固定の長さ、領域に対する割合（0から100）、<code>'auto'</code>（中身そのものの大きさ）、<code>'fill'</code>（枠を固定した辺までの残り）のいずれかです。未設定なら<code>placement.size</code>を読み、それもなければ既定値（全幅、高さは中身に合わせる）になります。postext 1.42以降、幅を<code>'auto'</code>にすると、枠の幅は最も長い行に内側余白を足した幅になります。アンカーが空けている幅と<code>maxWidth</code>を超えず（収まらない文は、そこで折り返します）、<code>minWidth</code>を下回りません。文字は左そろえで測るので、中央そろえの見出しでも幅は文字の分だけです。枠はアンカーが指す辺から始まり、その枠に固定した枠は一緒に動きます。どの言語でも見出しに合わせたいタブや囲みに使います。エンジンが使えない値（負の長さ、不明な単位）は既定値として扱います。</td>
+      <td>固定長、テンプレート領域に対する割合（0〜100）、<code>'auto'</code>（中身に合わせたサイズ）、<code>'fill'</code>（アンカーの反対側の辺まで広げる）のいずれかを指定します。省略時は<code>placement.size</code>を参照し、それもなければ既定値（全幅・高さは中身に合わせる）になります。postext 1.42以降、<code>width: 'auto'</code>を指定すると、枠の幅が「最も長い行＋内側余白」にぴったり収まるようになります。アンカーが空けている利用可能幅と<code>maxWidth</code>が上限となり（それを超える行はそこで折り返します）、<code>minWidth</code>が下限になります。行幅は左そろえで計測されるため、中央そろえの見出しであっても余分な空白を含まずタイトに組まれます。枠はアンカーが指す辺を起点とし、そこに固定された兄弟枠も連動して動くため、どの言語に翻訳しても見出しの長さにぴったり合わせたいタブや囲み見出しに最適です。なお、負の長さや不明な単位など無効な値は既定値にフォールバックします。</td>
     </tr>
     <tr>
       <td><code>minWidth</code>、<code>maxWidth</code>、<code>minHeight</code>、<code>maxHeight</code></td>
       <td><code>Dimension</code></td>
       <td>なし</td>
-      <td><code>'auto'</code>や<code>'fill'</code>のサイズと、グループが与えたり取り戻したりする空間の上限と下限です。最小値が最大値より優先され、範囲の外にある固定のサイズは範囲の中に収められます（どちらの場合も<code>frameMinMax</code>が警告します）。</td>
+      <td><code>'auto'</code>や<code>'fill'</code>のサイズ、およびグループ内で空間を調整する際の下限と上限です。最小値が最大値を上回る場合は最小値が優先され、固定サイズが範囲外にある場合は範囲内に丸められます（いずれの場合も<code>frameMinMax</code>警告が出ます）。</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>枠なし</td>
-      <td><a href="/ja/docs/configuration-callouts#囲みスタイル">囲みスタイル</a>のidです。枠は囲みスタイルで描きます（背景、枠線、内側余白、帯、アイコン、ラベルのタブ、タイトル）。タブの文字はMarkdownから受け取ります（<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>）。囲みの設定のうち、本文の中での囲みの置き場所に関するもの（<code>placement</code>、<code>span</code>、<code>columns</code>、<code>width</code>、<code>fixed</code>など）は枠には効きません。</td>
+      <td><a href="/ja/docs/configuration-callouts#囲みスタイル">囲みスタイル</a>のidです。背景、枠線、内側余白、帯、アイコン、ラベルタブ、タイトルといった視覚的な装飾を囲みスタイルから引き継ぎます。タブの文字はMarkdown側から渡します（例：<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>）。なお、通常の本文中で囲みの配置を制御するプロパティ（<code>placement</code>、<code>span</code>、<code>columns</code>、<code>width</code>、<code>fixed</code>など）は枠には適用されません。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>スタイルの値</td>
-      <td>スタイルの内側余白を辺ごとに上書きします。たとえば、囲みの上に重ねる写真のための余地を作れます。</td>
+      <td>囲みスタイルの内側余白を辺ごとに上書きします。たとえば、囲みの上に写真を重ねるための余地を右側に空けておくといった用途に使えます。</td>
     </tr>
     <tr>
       <td><code>layer</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>描く順序です。装飾はレイヤー0で、負のレイヤーはその下に描きます。</td>
+      <td>描画の重なり順です。ページ装飾がレイヤー<code>0</code>にあり、負の値を指定した枠は装飾より下に描かれます。</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>時計回りの角度です。枠と中身が一緒に回ります。</td>
+      <td>時計回りの回転角度（度）です。枠のボックスと中身が一緒に回転します。</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom' | 'justify'</code></td>
       <td><code>'top'</code></td>
-      <td>枠が中身より高いとき、中身をどこに置くかです。</td>
+      <td>枠が中身より高いときに、中身を縦方向のどの位置にそろえるかを指定します。</td>
     </tr>
     <tr>
       <td><code>columns</code>、<code>columnGap</code></td>
       <td><code>number</code>、<code>Dimension</code></td>
       <td><code>1</code>、スタイルの値</td>
-      <td>枠の中の段組みです。見出しが段の末尾に残ることはなく、続く本文と一緒に次の段へ送られます（<code>headings.keepWithNext</code>のとき。postext 1.46以降）。</td>
+      <td>枠内の段組み設定です。postext 1.46以降、<code>headings.keepWithNext</code>が有効な場合、見出しが段の末尾に孤立することはなく、続く本文と一緒に次の段へ送られます。</td>
     </tr>
     <tr>
       <td><code>exclude</code></td>
       <td><code>'none' | 'push'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'push'</code>にすると、ほかの枠の文字がこの枠の長方形を避けて回り込みます。</td>
+      <td><code>'push'</code>にすると、重なり合うほかの枠のテキストがこの枠の領域を避けて回り込むようになります。</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>'box' | 'contour'</code></td>
       <td><code>'box'</code></td>
-      <td><code>exclude: 'push'</code>と併せて、ほかの枠の文字が何を避けて回り込むかを決めます。<code>'contour'</code>は枠に入った画像の形です（多角形またはアルファチャンネル。<a href="/ja/docs/document-format-resources#輪郭に沿った回り込み">輪郭に沿った回り込み</a>を参照）。回転した枠や、画像の形がわからない枠は、長方形で押しのけます。</td>
+      <td><code>exclude: 'push'</code>が有効なときに、ほかの枠の文字が何に沿って回り込むかを決めます。<code>'contour'</code>を選ぶと、枠内の画像の輪郭（多角形またはアルファチャンネル。<a href="/ja/docs/document-format-resources#輪郭に沿った回り込み">輪郭に沿った回り込み</a>を参照）に沿って回り込みます。回転した枠や輪郭情報のない画像では、通常の矩形に沿った回り込みになります。</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>スロットを指定していない中身を、この枠が受け取ります。</td>
+      <td><code>true</code>にすると、スロットを指定していないページ本文がこの枠（流し込み枠）に入ります。</td>
     </tr>
     <tr>
       <td><code>takes</code></td>
       <td><code>'h1'</code> … <code>'h6'</code>, <code>'toc'</code></td>
       <td>なし</td>
-      <td>スロットを指定していないそのレベルの最初の見出しを、この枠が受け取ります。そのため、ページのタイトルはページブロックの先頭に<code># Title</code>と書くだけです。<code>'toc'</code>を指定すると、スロットを指定していないページの<code>:::toc</code>を受け取り、目次自身の規則で組みます（postext 1.42以降。<a href="/ja/docs/composed-pages">テンプレートページ</a>を参照）。</td>
+      <td>スロット指定のない該当レベル最初の見出しを自動で受け取ります。これにより、ページのタイトルをページブロックの先頭に<code># Title</code>と書くだけで見出し枠へ振り分けられます。<code>'toc'</code>を指定すると、スロット指定のない<code>:::toc</code>ブロックを受け取り、目次の組版ルールに従って組みます（postext 1.42以降。<a href="/ja/docs/composed-pages">テンプレートページ</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>next</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>連結です。入りきらない中身は、同じページのその名前の枠に続きます。</td>
+      <td>同じページ内の別の枠を名前で指定し、入りきらない内容を連結して流し込みます。</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>入りきらない中身の続く先です。<code>'#frame'</code>（ページのほかの枠で、<code>next</code>と同じ）、<code>'next-page'</code>（このページの後に<code>overflowTemplate</code>で加えるページの同じ枠）、<code>'template:&lt;id&gt;'</code>（そのテンプレートのページで、同じ名前の枠、なければ<code>flow</code>の枠）、<code>'page:&lt;id&gt;'</code>（後ろのページブロック<code>::::page&#123;id=…&#125;</code>の枠で、<code>'page:&lt;id&gt;#&lt;frame&gt;'</code>で指定したもの、なければそのページ自身の中身が空のまま残すもの。<code>&lt;id&gt;</code>は<code>&#123;attr.name&#125;</code>でもよく、ページブロックから読まれます。<a href="/ja/docs/composed-pages#後ろのページへ飛ぶ">テンプレートページ › 後ろのページへ飛ぶ</a>を参照）のいずれかです。追加ページの枠に自分の規則がなければ、内容を運んできた規則（飛んだ後は<code>'next-page'</code>）で続け、追加ページは16ページまでです。ページは本の後ろの章ファイルにあってもかまいません（postext 1.41以降）。</td>
+      <td>入りきらない内容の送り先を指定します。指定できる形式は次の4つです：<code>'#frame'</code>（同じページ内の別の枠。<code>next</code>と同じ）、<code>'next-page'</code>（このページの直後に<code>overflowTemplate</code>で追加されるページの同名枠）、<code>'template:&lt;id&gt;'</code>（指定テンプレートで新規追加するページの同名枠、なければ流し込み枠）、<code>'page:&lt;id&gt;'</code>（後続のページブロック<code>::::page&#123;id=…&#125;</code>上の枠。<code>'page:&lt;id&gt;#&lt;frame&gt;'</code>で明示した枠、またはそのページ自身の記述が空になっている枠が対象。<code>&lt;id&gt;</code>にはページブロックの属性<code>&#123;attr.name&#125;</code>も使えます。<a href="/ja/docs/composed-pages#後ろのページへ飛ぶ">テンプレートページ › 後ろのページへ飛ぶ</a>を参照）。追加ページの受け取り枠に独自の継続設定がない場合は、送ってきた側のルール（ジャンプ後は<code>'next-page'</code>）を引き継ぎ、最大16ページまで追加できます。ジャンプ先のページは後続の章ファイルにあってもかまいません（postext 1.41以降）。</td>
     </tr>
     <tr>
       <td><code>overflow.mark</code></td>
       <td><code>string | false</code></td>
       <td>言語による</td>
-      <td>別のページへ続けるために切れた部分の終わりに付ける目印です。未設定なら、枠のスタイルの<code>continuesMarker</code>を使い、これは文書の言語に従います（「Continued」「Continúa」「À suivre」など、分割した表と同じ語）。文字列を指定すればその文字列で、その中の<code>&#123;page&#125;</code>は残りが続くページのノンブルになります。<code>false</code>なら何も付けません。同じページで<code>next</code>によってつないだ枠には付きません。</td>
+      <td>別ページへ続く際に、分割された断片の末尾に添える継続ラベルです。省略すると枠のスタイルの<code>continuesMarker</code>が使われ、文書の言語に応じた語（「Continued」「Continúa」「À suivre」など、分割表と同じ表記）が出ます。独自の文字列を指定することもでき（<code>&#123;page&#125;</code>は続き先のノンブルに展開されます）、<code>false</code>を指定すると表示しません。同じページ内で<code>next</code>により連結した枠には表示されません。</td>
     </tr>
     <tr>
       <td><code>overflow.fromMark</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>内容が続く先のページで、断片の先頭に置く文字列です。<code>&#123;page&#125;</code>は続きの出どころのページのノンブルです（<code>"&#123;page&#125; ページから続く"</code>）。受け取る枠自身の設定が、送る枠のものより優先します。</td>
+      <td>続き先のページで断片の先頭に置く参照ラベルです。<code>&#123;page&#125;</code>は元のページのノンブルに展開されます（例：<code>"&#123;page&#125; ページから続く"</code>）。送り側と受け側の両方で設定されている場合は、受け取る枠側の指定が優先されます。</td>
     </tr>
     <tr>
       <td><code>fit.shrinkText</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>ほかの手段で中身が収まらないとき、文字を2.5%刻みで小さく組んでもよいかどうかです（<a href="#内容が収まらないとき">内容が収まらないとき</a>を参照）。</td>
+      <td>ほかの調整手順で中身が収まらないとき、文字サイズを2.5%刻みで縮小して収めてよいかどうかを指定します（<a href="#内容が収まらないとき">内容が収まらないとき</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>fit.minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.9</code></td>
-      <td>文字の最小の縮小率で、0より大きく1以下です（1より大きい値は1として扱います）。文字サイズ、行送り、アキが同じ比率で縮みます。</td>
+      <td>テキスト縮小の最小倍率です。<code>0</code>より大きく<code>1</code>以下で指定します（1を超える値は1に丸められます）。文字サイズ、行送り、前後のアキが同じ比率で縮小されます。</td>
     </tr>
     <tr>
       <td><code>fit.scaleImages</code>、<code>fit.imageMinScale</code></td>
       <td><code>boolean</code>、<code>number</code></td>
       <td><code>true</code>、<code>0.8</code></td>
-      <td>この枠の中身が収まらないとき、枠とそのグループのほかの枠の画像を小さくしてよいか、どこまで小さくしてよいかです。</td>
+      <td>中身があふれたとき、この枠および同じグループの枠内の画像を縮小してよいか、またどこまで縮小してよいか（下限倍率）を指定します。</td>
     </tr>
     <tr>
       <td><code>fit.preferContinue</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>overflow.continueIn</code>で中身を別のページへ送る枠は、画像やテキストを小さくする前にそのページへ続くので、記事はページからページへ同じ大きさを保ちます。<code>false</code>なら先に縮め、それでも足りないときだけ続きます。</td>
+      <td><code>overflow.continueIn</code>が別ページを指している場合、画像や文字を縮小するより先に次ページへ送るため、ページをまたいでも文字サイズを一定に保てます。<code>false</code>にすると、まず縮小を試み、それでも収まらないときだけ次ページへ送ります。</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>枠が動かず、大きさも変わりません。絵柄と位置をそろえておく必要のある囲みに使います。グループはそれを避けて並びます。</td>
+      <td><code>true</code>にすると、枠がテンプレートで宣言した座標と大きさに固定され、一切移動・伸縮しなくなります。背景の図柄にぴったり合わせる囲みに向いており、グループのほかの枠はこれを避けて配置されます。</td>
     </tr>
     <tr>
       <td><code>grow</code>、<code>shrink</code>、<code>priority</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>枠がグループの空間をどう分け合うかです。<code>grow</code>は余った空間の取り分、<code>shrink</code>は枠が空間を返せるかどうかを決め、<code>priority</code>の低い枠から先に返します。</td>
+      <td>グループ内で空間を分け合うための重み付けです。<code>grow</code>は余った空間の取り分、<code>shrink</code>は逼迫時に空間を譲る割合を決め、<code>priority</code>の低い枠から順に譲ります。</td>
     </tr>
     <tr>
       <td><code>growWith</code></td>
       <td><code>'children' | string[]</code></td>
       <td>—</td>
-      <td>内側の枠に合わせて伸びます（<a href="/ja/docs/composed-page-books">テンプレートページで作る本</a>の手順 6 を参照）。</td>
+      <td>入れ子になった内側の枠に合わせて自動的に枠を広げます（<a href="/ja/docs/composed-page-books">テンプレートページで作る本</a>の手順 6 を参照）。</td>
     </tr>
     <tr>
       <td><code>optional</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Markdownがこの枠に何も送らなくても警告しません。</td>
+      <td><code>true</code>にすると、ページのMarkdownがこの枠に何も内容を送らなくても警告を出さなくなります。</td>
     </tr>
     <tr>
       <td><code>crossGutter</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>見開きで、枠がのどの帯をまたいでもかまいません。本文は枠の中心があるページで読まれ、向かいのページはその半分を描きます。</td>
+      <td>見開きにおいて、のどの回避帯をまたいで配置できるようにします。文章は枠の中心が属する側のページのものとして扱われ、向かいのページには重なる半分が描画されます。</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>&#123; every?, color?, width?, inset? &#125;</code></td>
       <td>—</td>
-      <td>枠の内容領域に罫を引きます。各行の下端に1本ずつ、高さに収まるだけ引きます。<code>every</code>は間隔で、<code>'line'</code>（既定値。枠の文章の行送り）か長さです。<code>color</code>の既定値は中間の灰色、<code>width</code>は罫の太さ（0.5 pt）、<code>inset</code>は罫の両端に残す余白で、<code>&#123; left, right &#125;</code>とも書けます。下の「罫線付き枠」を参照してください（postext 1.38以降）。</td>
+      <td>枠の内容領域に横罫線を引きます。枠の高さに収まる行スロットの下端に1本ずつ描かれます。<code>every</code>は罫の間隔で、既定値の<code>'line'</code>（枠の行送りに合わせる）または明示的な長さで指定します。<code>color</code>の既定値は中間の灰色、<code>width</code>は線の太さ（既定<code>0.5 pt</code>）、<code>inset</code>は左右の余白で<code>&#123; left, right &#125;</code>の形式も使えます。下の「罫線付き枠」も参照してください（postext 1.38以降）。</td>
     </tr>
     <tr>
       <td><code>look</code></td>
       <td><code>&#123; background?, border?, stripe?, icon?, marker?, titleStyle?, body?, label? &#125;</code></td>
       <td>—</td>
-      <td>この枠が、囲みスタイルの見た目のうち変えるものです。名前と入れ子はスタイルのものと同じで、色（<code>background</code>、<code>border.color</code>、<code>stripe.color</code>、<code>icon.color</code>、<code>marker.color</code>と<code>marker.rule.color</code>、<code>titleStyle.color</code>、<code>body.color</code>、<code>body.boldColor</code>、<code>body.italicColor</code>、<code>label.color</code>、<code>label.background</code>、<code>label.rule.color</code>）と、文字の字間（<code>body.letterSpacing</code>）を指定できます。<code>background</code>を書くとスタイルの塗りもオンになります。タブの色は、タブのあるスタイルにだけ働きます。子テンプレートでは、上書きする枠とキーごとに統合されます。同じ形の囲みを何色も使う本では、スタイルは1つにしてここに色合いを書くか、<code>palette</code>でパレットにリンクした塗りの色を替えます。ページの内容は、その上に名前の付いた見た目を重ねられます（<a href="#枠の見た目">枠の見た目</a>を参照）。postext 1.42以降。</td>
+      <td>この枠に適用する囲みスタイルの見た目を部分的に上書きします。キー名と入れ子構造は囲みスタイルと同じで、色（<code>background</code>、<code>border.color</code>、<code>stripe.color</code>、<code>icon.color</code>、<code>marker.color</code>、<code>marker.rule.color</code>、<code>titleStyle.color</code>、<code>body.color</code>、<code>body.boldColor</code>、<code>body.italicColor</code>、<code>label.color</code>、<code>label.background</code>、<code>label.rule.color</code>）と字間（<code>body.letterSpacing</code>）を変更できます。<code>background</code>を指定するとスタイルの塗りも有効になり、タブの色はタブを持つスタイルでのみ機能します。子テンプレートでは親の枠の設定とキーごとにマージされます。同じ形の囲みを何色も使い分けたい本では、囲みスタイルを1つだけ作ってここで色味を変えるか、<code>palette</code>でパレット参照色を差し替えます。Markdown側のブロック単位で名前付きの見た目をさらに重ねることも可能です（<a href="#枠の見た目">枠の見た目</a>を参照）。postext 1.42以降。</td>
     </tr>
     <tr>
       <td><code>writingMode</code>、<code>direction</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code>、<code>'ltr' | 'rtl'</code></td>
       <td>ページの値</td>
-      <td>独自の書字方向や文字方向で組む枠です。横組みのページの縦組みの囲み、縦組みのページの横組みのカード、左から右へ進む本の中の右から左へ進む引用などに使います。もう一方の書字方向の枠は、4分の1回転した矩形の中で組まれます。行は矩形の高さに沿って進み、幅の方向に並びます。高さが<code>'auto'</code>のときは、その幅に行が収まる最小の高さになります。文字はその書字方向のページと同じように描かれます。<code>direction</code>は枠の内容をその方向で組みます。<code>&#123;dir=…&#125;</code>を付けた囲みと同じで、自分で<code>dir</code>を書いた段落や囲みはそれを保ちます（postext 1.39以降）。postext 1.40以降は、縦組みの枠を右から左へ進むページでも使えます。左から右のページと同じように組み、鏡映したフローが置く位置に据え、文字は鏡映せずに描きます。横組みページの縦組み枠にある画像は、キャプションとともに直立し、枠がページの幅方向に残している余地を使います。リフロー型EPUBは、別の書字方向の枠を、その書字方向と、行が延びる向きの長さ（本文のem単位）を指定したボックスとして書き出します。postext 1.42以降、縦組みページでページと同じ書字方向の枠にある画像も、キャプションとともに直立します。</td>
+      <td>ページの書字方向や文字方向をこの枠だけ上書きします。横組みページに縦組みのコラムを入れたり、縦組みページに横組みのカードを置いたり、左から右の本に右から左の引用を入れたりできます。ページと異なる書字方向の枠は4分の1回転した矩形内で組まれ、行はボックスの高さ方向に進み、幅方向に並びます。<code>height: 'auto'</code>のときは、その幅に全行が収まる最小の高さになります。文字の描画品質は、その書字方向の通常ページとまったく同じです。<code>direction</code>は<code>&#123;dir=…&#125;</code>ブロックと同様に枠内の進行方向を切り替えます（内側のブロックが独自の<code>dir</code>を持つ場合はそちらを保ちます。postext 1.39以降）。postext 1.40以降、右から左のページでも縦組み枠が使えるようになり（左から右のページと同様に組んだ上で鏡像フロー上の位置に据え、文字自体は鏡像化せず描画します）、横組みページの縦組み枠内にある画像はキャプションごと正立し、幅方向の残りスペースを使って配置されます。リフロー型EPUBでは、別書字方向の枠は該当の書字方向と行長（本文em単位）を指定したボックスとして書き出されます。postext 1.42以降、縦組みページ内の縦組み枠にある画像もキャプションごと正立します。</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code>は枠を重なりの検査から外します。この枠を含む組には、ほかの枠の上に描かれる場合も下に描かれる場合も<code>frameCovered</code>が出ず、この枠には<code>frameOutsideArea</code>も出ません。本文の上に載せるための絵や、わざとカードから半分はみ出させたバッジに使います。<a href="#重なり繰り返しモジュールの警告">重なり、繰り返し、モジュールの警告</a>を参照してください。postext 1.48以降。</td>
+      <td><code>'allow'</code>にすると、この枠を重なりチェックの対象外にします。この枠がほかの枠の上に描かれても下に描かれても<code>frameCovered</code>は出ず、<code>frameOutsideArea</code>も抑制されます。本文の上にイラストを重ねたい場合や、カードの端からバッジをわざとはみ出させたい場合に使います。<a href="#重なり繰り返しモジュールの警告">重なり、繰り返し、モジュールの警告</a>を参照してください。postext 1.48以降。</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>ほかのテンプレートを拡張するテンプレートやバリアントの中で、同じ名前の継承した枠を取り除きます。</td>
+      <td><code>extends</code>を使った子テンプレートや<code>recto</code>／<code>verso</code>バリアント内で、継承した同名の枠を取り除きます。</td>
     </tr>
   </tbody>
 </table>
 
-**罫線付き枠。** ドリルの解答欄は`rules`を指定した枠です。罫は枠の高さに従うので、何本引くかはMarkdownが決めます。高さを固定した空の枠には入るだけの罫が引かれ、`:::space{lines=4}`を受け取る`'auto'`の枠には4本、文章とともに伸びる枠にはさらに多く引かれます。罫は枠の背景の上、文章の下に描かれ、Canvas、HTML、PDF、固定レイアウトのEPUBのどれにも出ます。Sandboxの枠インスペクターでは「外観」で有効にします。
+**罫線付き枠**：問題集やワークブックの解答欄には`rules`が便利です。罫線は枠の高さに応じて自動で引かれるため、何行分描くかをMarkdown側から制御できます。高さを固定した空の枠には入るだけの本数が引かれ、`'auto'`の枠に`:::space{lines=4}`を入れればちょうど4本、文章量に合わせて伸びる枠なら伸びた分だけ罫線が増えます。罫線は枠の背景の上、テキストの下に描画され、Canvas、HTML、PDF、固定レイアウトEPUBのすべてに対応します。Sandboxでは枠インスペクターの「外観」から切り替えられます。
 
 ```ts
 frames: [
@@ -412,7 +416,7 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
 
 ### グループ
 
-グループは、空間を分け合って一緒に動く枠の積み重ね（上から下）または並び（始端から終端）です。グループの中では、グループの方向に沿った枠自身の位置は無視され、グループが順に並べて、あいだに`gap`を空けます。ある枠の文字が増えると、その後の枠が一緒に動きます。グループは矩形でもあり、枠や装飾をそこに固定できます（`'#pagina'`）。
+グループは、複数の枠をまとめて空間を分け合い、一体として動かすための仕組みです。縦に積み重ねる（`'stack'`）、横に並べる（`'row'`）、またはセル状に組む（`'grid'`）の3種類があり、グループ内の枠は配置軸に沿った個別の位置指定が無視され、あいだに`gap`を挟んで順番に並びます。ある枠の文章が長くなっても、後続の枠がきれいに押し下げられて重なりません。グループ自体もひとつの矩形領域を持つため、ほかの枠や装飾を`'#pagina'`のようにグループへアンカー固定することもできます。
 
 <table>
   <thead>
@@ -428,111 +432,115 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>テンプレートの枠とグループのあいだで一意です。</td>
+      <td>テンプレート内のすべての枠とグループを通じて一意な識別子です。</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'stack' | 'row' | 'grid'</code></td>
       <td><code>'stack'</code></td>
-      <td>上から下、始端から終端、または行に並ぶセル（<code>'grid'</code>。postext 1.48以降。<a href="#枠のセットを繰り返すグリッド">枠のセットを繰り返すグリッド</a>を参照）です。</td>
+      <td>配置の向きを指定します。上から下への縦積み（<code>'stack'</code>）、始端から終端への横並び（<code>'row'</code>）、または複数列のグリッド（<code>'grid'</code>。postext 1.48以降。<a href="#枠のセットを繰り返すグリッド">枠のセットを繰り返すグリッド</a>を参照）から選びます。</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>string[]</code></td>
       <td><code>[]</code></td>
-      <td>グループの枠を、ページ上の順に並べます。1つの枠が属するグループは多くても1つです。テンプレートの枠ではない名前や、すでに挙げた枠は飛ばします。繰り返すグリッドは、代わりに<code>repeat.frames</code>の枠を使います。</td>
+      <td>グループに属する枠の名前をページ上の並び順で指定します。1つの枠が属せるグループは1つだけで、存在しない名前や別のグループに登録済みの枠はスキップされます。繰り返しグリッドでは代わりに<code>repeat.frames</code>を使います。</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>グリッドの列数です。どの列も同じ幅です。</td>
+      <td>グリッド専用：均等幅の列数です。</td>
     </tr>
     <tr>
       <td><code>columnGap</code>、<code>rowGap</code></td>
       <td><code>Dimension</code></td>
       <td>グループの<code>gap</code></td>
-      <td>グリッドの列と列の間、行と行の間のアキです。</td>
+      <td>グリッド専用：列間の水平アキと行間の垂直アキです。</td>
     </tr>
     <tr>
       <td><code>rowAlign</code></td>
       <td><code>'start' | 'center' | 'end' | 'stretch'</code></td>
       <td><code>'stretch'</code></td>
-      <td>グリッドで、行より低いセルをどこに置くかです。<code>'stretch'</code>は、主枠の高さが<code>'auto'</code>か<code>'fill'</code>のとき、その枠を行と同じ高さ（<code>maxHeight</code>まで）にします。 モジュールの行やグリッドでは、行より低いモジュールをどこに置くかです。<code>'stretch'</code>は行と同じ高さのボックスに置くので、その地色や<code>'fill'</code>の枠が行の下端まで届きます。 postext 1.51からは、モジュールの下端で終わる<code>'auto'</code>の枠も行の下端まで伸びます。ただし内容と同じ幅の枠は伸びません。</td>
+      <td>グリッドのセルや、モジュールの行・グリッドにおいて、行の高さより低い要素をどう配置するかを決めます。<code>'stretch'</code>を指定すると、グリッドの主枠の高さが<code>'auto'</code>または<code>'fill'</code>のときにその枠を行と同じ高さ（最大<code>maxHeight</code>まで）に引き伸ばします。モジュールの行やグリッドでは、低いモジュールを行の高さと同じコンテナーに収めるため、背景塗りや<code>'fill'</code>の枠が行の下端まで届きます。postext 1.51からは、モジュールの下端に固定された<code>'auto'</code>の枠も行の下端まで伸びるようになりました（内容幅に合わせる<code>width: 'auto'</code>の枠を除く）。</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; frames, max? &#125;</code></td>
       <td>なし</td>
-      <td>グリッドで、ページの内容の項目ごとに1回ずつ配置する枠のセットです。<code>frames</code>の最初の枠がセルの主枠です。<code>max</code>は項目数の上限で、残りは流し込み枠に入ります（<code>repeatOverflow</code>）。</td>
+      <td>グリッド専用：Markdown内の該当項目ごとに1セットずつ繰り返し配置する枠のまとまりを指定します。<code>frames</code>の最初の枠がセルの主枠になり、任意の<code>max</code>でカード数の上限を設けると、超過分は流し込み枠へ送られます（<code>repeatOverflow</code>）。</td>
     </tr>
     <tr>
       <td><code>modules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>グループがページの<code>:::module</code>ブロックをMarkdownの順に受け取り、その間に<code>gap</code>を空けます。上から積み重ねる（<code>'stack'</code>）、横に並べる（<code>'row'</code>）、<code>columns</code>列に並べる（<code>'grid'</code>、postext 1.50から）のいずれかです。<code>frames</code>は読まれません。<a href="#モジュール">モジュール</a>を参照してください。postext 1.48から。</td>
+      <td><code>true</code>にすると、ページ内の<code>:::module</code>ブロックをMarkdownに書かれた順で受け取り、あいだに<code>gap</code>を挟んで配置します。配置方法は縦積み（<code>'stack'</code>）、横並び（<code>'row'</code>）、<code>columns</code>列のグリッド（<code>'grid'</code>、postext 1.50以降）から選べます。<code>frames</code>は無視されます。詳しくは<a href="#モジュール">モジュール</a>を参照してください。postext 1.48以降。</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>'next-page' | 'template:&lt;id&gt;'</code></td>
       <td>なし</td>
-      <td>モジュールのグループで、収まらないモジュールを丸ごと続ける先です。指定しなければ、モジュールはグループの下端で切れ、その枠が収めるための手順を順に試します。</td>
+      <td>モジュールグループ専用：グループに収まらないモジュールを分割せず、丸ごと継続ページへ送ります。省略すると、あふれたモジュールはグループの下端で切れ、内部の枠がそれぞれ調整手順を試みます。</td>
     </tr>
     <tr>
       <td><code>within</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>この名前のモジュールグループの中に置くモジュールグループです。受け取るページのモジュールは、続けて書かれたまとまりごとに最初のモジュールの位置に、スタックの行として、または行やグリッドの1つのセルとして置かれます。postext 1.50から。postext 1.51からはどのモジュールグループの中にも、何段でも置けます。</td>
+      <td>このモジュールグループを、指定した名前の別モジュールグループに入れ子にします（postext 1.51以降は任意の深さで入れ子可能。postext 1.50から導入）。Markdown上で対象モジュールが連続して現れるかたまりごとに、最初のモジュールの位置へスタック内の行、あるいは行・グリッド内のセルとして配置されます。</td>
     </tr>
     <tr>
       <td><code>templates</code></td>
       <td><code>string[]</code></td>
       <td>なし</td>
-      <td>別のグループの<code>within</code>にあるモジュールグループが受け取るモジュールテンプレートです。指定しなければすべてのモジュール、中にグループがあるときはそれらのモジュールだけです。モジュールは、それを受け取る最初のグループに入り、なければページのモジュールグループに入ります。</td>
+      <td><code>within</code>で入れ子にしたモジュールグループが受け取るモジュールテンプレートidのリストです。省略するとすべてのモジュール（さらに内側に子グループがある場合は、それらが受け取るモジュールのみ）を対象とします。モジュールは最初に一致したグループに入り、一致先がなければページ最上位のモジュールグループに入ります。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>グループの隣り合う2つの枠のあいだのアキです。</td>
+      <td>グループ内で隣り合う枠やモジュールのあいだに空けるアキです。</td>
     </tr>
     <tr>
       <td><code>placement</code>、<code>grid</code></td>
       <td>枠と同じ</td>
       <td>枠を囲む矩形</td>
-      <td>グループ自身の矩形です。未設定なら、グループは最初の枠の位置から始まり、枠が必要とするところまで伸びます。</td>
+      <td>グループ自身の境界ボックスを指定します。省略すると最初の枠の位置を起点に、配下の枠が必要とする範囲まで広がります。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end' | 'space-between'</code></td>
       <td><code>'start'</code></td>
-      <td>グループのどの枠も伸びないとき、余った空間をどこに置くかです。</td>
+      <td>伸びる枠（<code>grow</code>を持つ枠）が1つもないとき、グループ内で余った空間をどのように配分・配置するかを決めます。</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>ほかのテンプレートを拡張するテンプレートやバリアントの中で、継承したグループを取り除きます。</td>
+      <td><code>extends</code>を使った子テンプレートやバリアント内で、継承した同名のグループを取り除きます。</td>
     </tr>
   </tbody>
 </table>
 
 ### グループが空間を分け合うしくみ
 
-枠は自分の大きさを宣言します。固定の`height`か、`'auto'`です。`'auto'`は中身の高さで、`minHeight`と`maxHeight`のあいだに収まります。印刷されたページをもとにテンプレートを作るときは、各囲みのページ上の高さを`minHeight`に指定します。文章が短ければ囲みは描いたとおりの大きさのままで、長ければ高くなります。ページは1回の処理の中で2度組まれます。1度はテンプレートの宣言どおりに、もう1度は中身が必要とするとおりに組み、その2つの違いが[再配置の記録](/ja/docs/composed-pages#再配置の記録)になります。
+各枠はまず、固定の`height`か、中身に応じて決まる`'auto'`（`minHeight`と`maxHeight`の範囲内）という形で自身の高さを宣言します。既存の紙面レイアウトをテンプレート化する際は、紙面上に描かれた各囲みの高さを`minHeight`に設定しておくのがおすすめです。こうしておけば、文章が短いときは元の美しいプロポーションを保ち、翻訳などで文章が長くなったときだけ下方向へ自然に広がります。
 
-**積み重ね（`stack`）**：積み重ねの枠は、それぞれの高さで上から順に並び、あいだに`gap`を空けます。横の位置と幅は各枠のものを保ち、枠自身の縦の位置は無視されます。
+Postextは1回の組版の中でテンプレートを2段階で評価します。まずテンプレートの宣言どおりの配置を計算し、次に実際の文章量に合わせて再配置して、その差分を[再配置の記録](/ja/docs/composed-pages#再配置の記録)に書き出します。
 
-- 自分の`placement`も`grid`も持たないグループは、最初の枠が置かれた位置（その`placement`、グリッドのあるテンプレートでは`grid`のセル）から始まり、枠が必要とするだけ下へ伸びます。伸びる先はテンプレートの領域の下端までです。ある枠が高くなると、その後の枠が同じだけ下がります。
-- 自分の矩形があるグループは、その矩形の中に枠を並べます。枠が矩形に入りきらないときは、`shrink`が0より大きい枠が空間を返します。返すのは`priority`の低い枠からで、優先度が同じなら`shrink`の比で返し、どの枠も`minHeight`より小さくはなりません。余った空間は、`grow`が0より大きい枠にその比で、`maxHeight`まで配られます。そういう枠がなければ、`align`が枠の位置を決めます（`'end'`なら下端、`'center'`なら中央、`'space-between'`なら上下の端に寄せてあいだを均等に空けます）。グループの中で自分の配置がない枠は、グループの矩形を領域として使います。
-- どの枠もそれ以上返せなくなったら、グループの下端に近い枠から順に、それぞれ`minHeight`まで縮みます。高さを固定した枠はその高さを保つので、伸びた囲みの下にある空の解答欄や画像の枠はページに残り、縮むのは囲み自身の文章です。グループの下端を越える枠はありません。中身が入りきらない枠は収めるための手順を順に試し（[内容が収まらないとき](#内容が収まらないとき)を参照）、それでも入りきらない分はそこで切れ、`frameOverflow`として報告されます。`minHeight`や固定の高さより低く切り詰められた枠も、中身の有無にかかわらず報告されます。
-- `height: 'fill'`の枠は、`minHeight`を求めたうえで、`grow: 1`を指定したものとして余った空間を受け取ります。
+**積み重ね**（`stack`）：各枠をそれぞれの高さで上から順に積み上げ、あいだに`gap`を空けます。横位置と幅は各枠自身の指定を保ち、縦方向の配置だけをグループが制御します。
 
-**並び（`row`）**：並びの枠は、宣言した幅で横に並び、どれも並びと同じ高さになります。その高さはグループの矩形の高さで、グループに自分の矩形がなければ、枠が書いた高さ（固定の`height`、なければ`minHeight`。`'auto'`の枠はそれ以上を宣言しません）のうち最も大きいもので、どの枠も書いていなければ最も高い中身の高さです（高さを固定した枠は自分の高さを保ちます）。ある枠の文章が並びの高さを超えると、その枠は幅を広げます。まず並びの余った幅を使い、次に`shrink`が0より大きい兄弟の枠から、`priority`の低い順に幅をもらいます。どの枠も、自分の文章がまだ収まる幅より狭くはなりません。広げる幅は、文章が収まる最少の整数ミリメートルです。使える空間をすべてもらっても収まらないなら幅は広げず、代わりに、自分の矩形のない並びが高くなります。そのため、`height: 'auto'`に`minHeight`を付けたカードは、まずその高さで幅を分け合い、どのカードも幅を譲れないときにだけ並びが高くなります。余った幅は`grow`が0より大きい枠に配られ、残りは`align`に従います。並びは左から右へ進みます。
+- **境界のないスタック**（グループ自身に`placement`も`grid`もない場合）：最初の枠の位置（その`placement`またはテンプレート`grid`のセル）から始まり、テンプレート領域の下端を限度として必要なだけ下へ伸びます。ある枠が高くなれば、後続の枠が同じ分だけ押し下げられます。
+- **境界のあるスタック**（グループに独自の矩形を指定した場合）：その矩形の枠内で空間をやりくりします。合計が収まりきらないときは、`shrink`が0より大きい枠から空間を回収します。`priority`の低い枠から順に譲り（同じ優先度のあいだでは`shrink`の比で配分）、どの枠も`minHeight`を下回ることはありません。逆に空間が余った場合は、`grow`が0より大きい枠へ比率に応じて（最大`maxHeight`まで）配分され、伸びる枠がなければ`align`（`'end'`で下寄せ、`'center'`で中央寄せ、`'space-between'`で上下端に均等配置）で位置を決めます。なお、グループ内で独自の`placement`を持たない枠は、グループの矩形を基準領域として使います。
+- **最後の調整と切り詰め**：`shrink`を使い切ってもなおあふれるときは、グループの下端に近い枠から順に`minHeight`まで縮みます。高さを固定した枠はそのままのサイズを保つため、伸びた囲みの下にある空の解答欄や画像枠は崩れず、囲み側の文章が代わりに調整されます。グループの下端を越えて広がる枠はなく、収まらない枠は[内容が収まらないとき](#内容が収まらないとき)の調整手順を順に試み、それでも入りきらない分は境界で切り詰められて`frameOverflow`として報告されます。`minHeight`や固定高さより低く切り詰められた枠も、中身が空かどうかに関わらず報告されます。
+- `height: 'fill'`の枠は、まず`minHeight`を確保したうえで、`grow: 1`が指定されたものとして残りの余白を受け取ります。
 
-**ピン留め（`pin`）**：`pin: true`の枠は、固定先の枠が高くなったり動いたりしても、テンプレートが宣言した矩形を保ちます。絵柄に合わせて描いた囲みは、絵柄の上から離れません。グループの中では、ピン留めした枠は自分の位置を守り、ほかの枠は前後に`gap`を空けてそれを飛び越えます。グループの外にあるピン留めの枠も、重なりそうなグループの枠に対して同じように働きます。
+**横並び**（`row`）：各枠を宣言した幅で左から右へ並べ、行の高さをそろえます。グループの矩形が指定されていればその高さに、指定がなければメンバーが持つ明示的な高さ（固定`height`、または`minHeight`。`'auto'`のみの枠は数えません）のうち最大の値にそろいます。いずれも指定されていない場合は、最も背の高い中身の高さに合わせます（固定高さの枠は自身の高さを維持します）。
 
-**装飾**：枠に固定した装飾の要素（`anchor: { to: '#dinero' }`）は、枠が高くなったり動いたりすると一緒に動きます。`pin: true`の要素は、テンプレートがその枠を描く位置にとどまります。
+ある枠の文章が行の高さに収まりきらないときは、自動的に幅の交渉を行います。まず行に余っている幅を使い、次に`shrink`が0より大きい兄弟枠から`priority`の低い順に幅を譲り受けます（どの枠も自身の文章が収まらなくなるほど狭くはされません）。広げる幅は、文章がちょうど収まる最小の整数ミリメートル単位で決まります。使える幅をすべて集めてもまだ収まらない場合は幅を広げず、境界のない横並びであれば代わりに行全体の高さを伸ばします。そのため、`height: 'auto'`と`minHeight`を設定したカード群は、まず目標の高さのまま横幅を融通し合い、どのカードもこれ以上幅を譲れないときに限って縦に伸びるという柔軟な振る舞いをします。最後に残った幅は`grow`が0より大きい枠へ配られ、さらに余れば`align`に従います。
+
+**ピン留め**（`pin`）：`pin: true`を指定した枠は、アンカー先の枠が伸びたり移動したりしても、テンプレートで宣言された座標と大きさを厳密に保ちます。背景のイラストや絵柄に合わせて作った囲みをずらしたくないときに便利です。グループ内ではピン留めされた枠だけがその場にとどまり、前後の枠は両側に`gap`を空けながらその枠を飛び越えて配置されます。グループ外のピン留めされた枠がグループの進路と重なる場合も同様です。
+
+**装飾**：枠にアンカー固定した装飾要素（`anchor: { to: '#dinero' }`）は、枠の伸び縮みや移動に追従します。逆に、装飾要素側に`pin: true`を付けると、枠の中身が増えてもテンプレート上の元の位置にとどまります。
 
 <table>
   <thead>
@@ -545,15 +553,15 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
   </thead>
   <tbody>
     <tr>
-      <td><code>pin</code>（装飾の要素）</td>
+      <td><code>pin</code>（装飾要素）</td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>テンプレートページの装飾で使います。枠に固定した要素は、枠の中身やグループがどう変わっても、テンプレートがその枠を置く位置にとどまります。柱、ノンブル、見出しのデザインでは無視されます。</td>
+      <td>テンプレートページの装飾専用です。枠に固定した要素を、中身やグループの再配置に関係なく、テンプレート上の元の位置にとどめます。柱、ノンブル、見出しデザインでは無視されます。</td>
     </tr>
   </tbody>
 </table>
 
-教科書のページにある3つの囲みです。それぞれに描かれた高さがあり、文章に合わせて高くなります。
+次の例は、教科書ページに並ぶ3つの囲みです。それぞれ初期の最低高さを保ちつつ、文章が増えると下へスムーズに伸びます。
 
 ```ts
 frames: [
@@ -567,9 +575,14 @@ frames: [
 groups: [{ name: 'cajas', kind: 'stack', frames: ['dinero', 'gasto', 'ahorro'], gap: { value: 12, unit: 'mm' } }],
 ```
 
-結果を決めるのは、ページの中身、テンプレート、組版の設定だけです。同じ入力からは同じページができ、測る順序も手順も変わりません。この調整はほかのページを読まないので、中身が自分のページに収まっているかぎり、あるテンプレートページを変えてもほかのページは元のままです。
+空間の配分は完全に決定論的であり、ページ単位で完結しています。同じ本文、テンプレート、組版設定を与えれば、Postextは毎回同じ順序で計測し、まったく同じページを出力します。あるページの内容がそのページ内に収まっているかぎり、1つのテンプレートページを編集しても他のページに影響が及ぶことはありません。
 
-**枠をカードの下端に留める（postext 1.42以降）。** 上の文章の下に固定した枠は、その文章に従って動きます。文章が1行短い版や長い版では、その下の枠が上がったり下がったりし、テンプレートが描くもの（カード、帯、下端）はそのまま残ります。枠をテンプレートが置いたとおりカードの下端に留めるには、カードの枠を、カードと同じ高さの枠を含む積み重ね（`stack`）にまとめます。留める枠より上の枠は、余った空間を受け取り（`grow: 1`）、返します（`shrink: 1`）。留める枠には`minHeight`を書きます。文章が短ければ、留めた枠は元の位置のままです。長ければ、押し縮められるのはその上です。留めた枠は`minHeight`を保ち、上の文章が縮小され、それでも収まらなければ、組版は`frameOverflow`を報告し、再配置の記録には上の枠の`textScaled`と`overflow`が載ります。コンテナーの下端（`bottom-left`）に固定した枠も位置を保ちますが、上の枠とは何もつながっていません。長い文章はその枠に重なり、その枠のために何かが押し縮められることはなく、重なりも報告されません。
+**枠をカードの下端に留める**（postext 1.42以降）：上の文章の下にただアンカー固定しただけの枠は、文章が1行短くなったり長くなったりすると一緒に上下へ動いてしまい、テンプレートが描いたカードの背景や下端からずれてしまいます。地図や図版などの要素をカードの下端にしっかり固定するには、カード内の枠をすべて「カードと同じ高さの境界付きスタック（`stack`）」にまとめます。
+
+- 上側のテキスト枠には`grow: 1`と`shrink: 1`を指定し、余白の吸収と逼迫時の譲歩を担当させます。
+- 下端に留めたい枠には`minHeight`を指定します。
+
+こうしておくと、文章が短いときは上の枠が伸びて下の枠が元の位置に留まります。逆に文章が長くなっても、下の枠は`minHeight`を守り、上の文章が縮小されて調整されます。それでも収まりきらない場合は`frameOverflow`警告が出て、再配置の記録に上の枠の`textScaled`と`overflow`が記録されます。（なお、コンテナーの`bottom-left`に直接アンカー固定する方法でも位置自体は保てますが、上の枠とのあいだに空間交渉が働かないため、長い文章がそのまま下に重なってしまい、重なり警告も出ません。）
 
 ```json
 {
@@ -587,11 +600,11 @@ groups: [{ name: 'cajas', kind: 'stack', frames: ['dinero', 'gasto', 'ahorro'], 
 }
 ```
 
-大きくなるほうの枠は、中身にかかわらず空き領域と同じ高さになります。そのため背景の見えるスタイルを付けると全体が塗られてしまいます。カードはテンプレートの装飾に描き、テキストの枠にはスタイルを付けないでください。
+余白を吸収する側の枠は、文章量に関わらず空きスペースいっぱいに引き伸ばされるため、背景色を持つ囲みスタイルを付けると空き領域まで丸ごと塗られてしまいます。カード全体の背景はテンプレートの`decoration`側で描き、伸び縮みするテキスト枠にはスタイルを付けないのがコツです。
 
 ### 枠のセットを繰り返すグリッド
 
-写真のカードのページ、学習活動のカードのページ、名前を下に添えた肖像のページは、どれも同じカードを何度も描いたものです。`repeat`を付けたグリッドのグループは、それをテンプレートの中で1度だけ描きます。1枚のカードの枠を枠のセットと呼び、グリッドはページのMarkdownが渡す項目ごとに1回ずつそのセットを配置します。そのためページのカードの枚数はMarkdownで決まり、翻訳でカードが1枚増えても新しいテンプレートはいりません。postext 1.48以降。
+写真ギャラリーや学習カード、人物の顔写真と名前のリストなど、同じ形のカードを何枚も並べるページはよくあります。カードごとに枠の定義をコピーして増やす代わりに、1枚分の枠のまとまり（**枠のセット**）を一度だけ定義し、`'grid'`グループに`repeat`を指定してみましょう。Markdown側に書かれた項目数に応じてPostextが自動でカードを生成してくれるため、改訂や翻訳でカードが1枚増えてもテンプレートを書き直す必要はありません。postext 1.48以降。
 
 ```ts
 frames: [
@@ -607,18 +620,20 @@ groups: [{
 }],
 ```
 
-- **セット**：`repeat.frames`の最初の枠がセルの**主枠**です。主枠はセルの幅を取り、高さは自分の規則に従います（`'auto'`は`minHeight`と`maxHeight`の範囲での中身の高さです）。セットのほかの枠はテンプレートが描くとおりに、主枠かほかのセットの枠にアンカーして配置します。この例では、キャプションの札が写真の下端から下がります。セットの外の枠にアンカーしたセットの枠は、そのアンカーが示す位置にとどまります。
-- **項目**：ページの`:::frame{slot="foto"}`の1つ1つが1つの項目です。繰り返すスロットの内容はつながりません。内容の中で、セットの構成要素を指定したブロック（`:::frame{slot="pie"}`、`::resource{… slot="pie"}`）は、同じカードのその構成要素に入り、それ以外は主枠に入ります。[テンプレートページ › 繰り返すスロット](/ja/docs/composed-pages#繰り返すスロット)を参照してください。
-- **インスタンス**：各カードの枠は、1から数えて`<frame>[n]`と名付けられます。`foto[2]`と`pie[2]`が2枚目のカードです。警告、再配置の記録、ソースマップ、Sandboxはこの名前を使い、枠のidは`cp<n>:foto[2]`になります。装飾の要素やコネクターは`'#foto[2]'`にアンカーできます。コネクターの`to: '#foto[*]'`は、ページにあるすべてのカードに届きます。`'#foto'`にアンカーした要素は、グリッドのボックスを読みます。
-- **セル**：セルは行を始端側から埋めるので、右から左へ進むページでは最初のカードが右に来ます。行の高さはいちばん高いセルに合わせ、主枠の上に出るもの（タブ）と下に下がるもの（札）も数えます。低いセルの位置は`rowAlign`で決まります。グリッドのボックスは、それ自身の`placement`か`grid`のセルです。どちらもなければ、テンプレートが主枠を描く位置から始まり、領域の右端と下端まで広がります。
-- **カードが収まらないとき**：グリッドの下端を越えた行はそこで切れ、各カードはそれぞれ収めるための手順を試し、最後に切れたカードが`frameOverflow`を出します。主枠に`overflow.continueIn`（`'next-page'`、`'template:<id>'`）があれば、グリッドは**行単位で**続きます。収まらない最初の行とそれ以降のすべての行は、同じ枠のセットを繰り返すテンプレートのグリッドに入れて、追加ページに配置します。グリッド全体より高いセルは、いつまでも続ける代わりに警告を出します。
-- **`max`**：`repeat.max`を超えた項目は流し込み枠に入り、テンプレートに流し込み枠がなければページの後に入ります。そのたびに`repeatOverflow`が出ます。
+- **枠のセット**：`repeat.frames`の最初に挙げた枠がセルの**主枠**になります。主枠はセル幅いっぱいに広がり、高さは自身のルール（`'auto'`なら`minHeight`から`maxHeight`の範囲で中身に合わせる）に従います。セット内のほかの枠は、主枠や互いの枠にアンカー固定してテンプレートどおりに配置します（上の例では、写真の下端からキャプションの札がぶら下がります）。なお、セット外の枠にアンカーした枠は、その外部アンカーが示す位置に留まります。
+- **項目**：ページ内の`:::frame{slot="foto"}`ブロック1つひとつが独立したカード1枚になります（繰り返しスロット宛てのブロック同士が1つに連結されることはありません）。内部にセット内の別枠を指定したブロック（`:::frame{slot="pie"}`や`::resource{… slot="pie"}`）を書けばそのカードの該当枠に入り、それ以外の内容はすべて主枠に入ります。詳しくは[テンプレートページ › 繰り返すスロット](/ja/docs/composed-pages#繰り返すスロット)を参照してください。
+- **インスタンス名**：生成された各カードの枠には、1始まりで`<frame>[n]`という名前が付きます（例：2枚目のカードなら`foto[2]`と`pie[2]`）。警告、再配置の記録、ソースマップ、Sandboxのすべてでこの名前が使われ、枠idは`cp<n>:foto[2]`のようになります。装飾要素やコネクターからは`'#foto[2]'`で個別のカードを狙えるほか、コネクターで`to: '#foto[*]'`と書けばページ上のすべてのカードに接続できます。番号なしの`'#foto'`にアンカーした場合は、グリッド全体のボックスが基準になります。
+- **セルと行の配置**：セルは行の開始側から順に埋まるため、右から左へ進むページでは最初のカードが右端に置かれます。各行の高さは最も背の高いセルに合わせられ、主枠の上下にはみ出す要素（タブや札など）も含めて計算されます。行より背の低いセルの縦位置は`rowAlign`で制御します。グリッド全体のボックスは自身の`placement`または`grid`セルに従い、どちらも省略した場合は主枠のテンプレート位置を起点に領域の右端・下端まで広がります。
+- **カードが収まらないとき**：グリッドの下端を越えた行はそこで切り詰められ、各カードが独立して調整手順を試し、最後に切れたカードが`frameOverflow`を出します。主枠に`overflow.continueIn`（`'next-page'`または`'template:<id>'`）を設定しておくと、グリッドが**行単位で**追加ページへ続きます。収まらない最初の行とそれ以降の行が、同じ枠のセットを繰り返す継続ページのグリッドに引き継がれます。なお、1つのセルだけでグリッド全体より高い場合は、無限ループを防ぐために警告を出して止まります。
+- **上限数**（`max`）：`repeat.max`を超えた分の項目はページの流し込み枠（流し込み枠がなければページの後ろ）へあふれ、超過した項目ごとに`repeatOverflow`警告が出ます。
 
-`repeat`のないグリッドは、挙げた枠を書いた順に1つのセルに1つずつ配置します。繰り返すセットの枠をほかのグループにも挙げると、そちらでは飛ばされ（`groupFrameTwice`）、テンプレートにない名前は`groupFrameUnknown`になります。`grow`と`shrink`はグリッドの行には働かず、`redistribute`もカードには働きません。
+`repeat`を指定しない通常の`'grid'`グループは、`frames`に挙げた枠を順番どおりに各セルへ1つずつ配置します。繰り返しセットの枠を別のグループにも重複して登録すると後者ではスキップされ（`groupFrameTwice`）、テンプレートに存在しない枠名を書くと`groupFrameUnknown`になります。なお、グリッドの行に対して`grow`・`shrink`は効かず、カードに対して`redistribute`も機能しません。
 
 ### モジュール
 
-教科書のページは、本の中で繰り返し現れるブロックを、別の順で積み重ねていることがよくあります。写真を横に添えた囲み、3つの考えの木、見出しの下に並ぶ4枚の写真のグリッドなどです。並べ方ごとにテンプレートを描けば、テンプレートはどんどん増えます。**モジュール**は、そうしたブロックを1度だけ描いたものです。`role: 'module'`のテンプレートで、枠、グループ、装飾（コネクターを含む）を持ち、それ自身のページは持ちません。ページテンプレートは`modules: true`のグループでモジュールを受け取り、どのモジュールをどの順で入れるかはページのMarkdownが決めます（[テンプレートページ › ページの中のモジュール](/ja/docs/composed-pages#ページの中のモジュール)を参照）。postext 1.48以降。
+教科書や雑誌のページでは、写真付きの囲み、3要素の樹形図、見出し下の4枚組写真グリッドといった定番ブロックが、ページごとにいろいろな順番で組み合わさって登場します。組み合わせの数だけページテンプレートを作っていては、管理が破綻してしまいます。
+
+そこで役立つのが**モジュール**です。`role: 'module'`を指定したテンプレートとして再利用可能なブロックを一度定義しておけば（枠、グループ、コネクターを含む装飾を持てますが、独立したページにはなりません）、ページテンプレート側は`modules: true`のグループを置くだけで済みます。どのモジュールをどの順番で並べるかは、各ページのMarkdown側で自由に決められます（[テンプレートページ › ページの中のモジュール](/ja/docs/composed-pages#ページの中のモジュール)を参照）。postext 1.48以降。
 
 ```ts
 pageTemplates: [
@@ -640,15 +655,15 @@ pageTemplates: [
 ],
 ```
 
-- **モジュールが持つもの**：枠、グループ（繰り返すグリッドを含む）、装飾、コネクターです。`area`、`header`、`footer`、`variants`、`spread`、`gutter`、`overflowTemplate`は持たず、書くとそれぞれ`unknownConfigValue`として報告され、無視されます。`extends`はモジュールどうしで使えます（モジュールを拡張したテンプレートはモジュールです）。
-- **ボックス**：モジュールの幅はそのグループと同じで、高さは枠が届くところまでです。グループはモジュールを上から積み重ね、その間に`gap`を空けます。モジュールの中では、`'container'`はモジュールのボックスを指し、枠（`'fill'`とパーセントも）と装飾はそれを基準にします。`{ to: 'container', edge: 'bottom' }`まで広げた地は、言葉の量でモジュールの高さがどう変わっても、モジュール全体を覆います。
-- **名前**：モジュールの枠、グループ、要素は、モジュールのインスタンス名のもとにまとまります。`<name>.<frame>`で、名前はMarkdownが与えるもの（`name="ramas"`）、なければ`<template>[n]`です。nはページの中でそのテンプレートを使うモジュールの何番目かを示します（`arbol[2].raiz`）。モジュールの中のアンカー、`next`、`continueIn: '#x'`、コネクターはそのモジュール自身の枠に書き換えられるので、1ページに木が2つあっても互いにつながりません。枠のidは`cp0:arbol[2].raiz`です。
-- **モジュールが収まらないとき**：グループの下端を越えたモジュールはそこで切れ、その枠が収めるための手順を試します。`frameOverflow`はグループにつき1回出ます。モジュールのグループに`overflow.continueIn`（`'next-page'`または`'template:<id>'`）があれば、収まらない最初のモジュールとそれ以降のすべてのモジュールが、同じ名前のまま**丸ごと**追加ページへ移り、そのページのモジュールのグループの先頭に入ります。 モジュールの行やグリッドでは、行がまるごと続きます。1つの行のモジュールが2ページに分かれることはありません。
-- **横に並べる**：`kind: 'row'`のモジュールグループは、モジュールを行頭から行末へ並べます。各モジュールの幅はテンプレートの`width`（長さ、`{ percent: 48 }`、または`'fill'`で残りの等分）で、行の高さは最も高いモジュールに合わせます。`kind: 'grid'`は`columns`個の等しい列に、行ごとに並べます。`rowAlign`は行より低いモジュールの位置を決めます。行は文字の行が始まる側から並ぶので、右から左のページでは最初のモジュールが右に来ます。postext 1.50から。
-- **スタックの中のグループ**：`within: '<スタック>'`を持つモジュールグループはページのモジュールスタックの中に置かれ、`templates`で受け取るモジュールを決めます。Markdownでそれらが続けて書かれたひとまとまりごとに、最初のモジュールの位置でスタックの1行または1つのグリッドになります。下のグループでは、`aviso`ブロック2つに続けて`tarjeta`ブロック4つを書くと、2つの囲みを横に並べた行の下に2 × 2のカードが並び、Markdownには`:::module`ブロックしかありません。
-- **グループの中のグループ**：postext 1.51からは、`within`にどのモジュールグループも指定できます。行やグリッドも、何段でも指定できます。`banda`を`cuerpo`の中の行、`columna`を`banda`の中のスタックにすると、囲みに続けて2枚のカードを書けば、囲みの横に2枚のカードの列が並びます。`#banda`に固定したページの枠は、モジュールのあとに置かれます。
-- **行を分け合う**：postext 1.51からは、モジュールの行で残った幅を各モジュールの`grow`で分け、グループより広い行は`shrink`で幅を譲ります。
-- **まだできないこと**：モジュールの中のモジュール（`moduleNested`）と、モジュールの中でのテンプレートの`grid`のセルです。
+- **モジュールが持てるもの**：枠、グループ（繰り返しグリッドを含む）、装飾、コネクターを定義できます。ページ全体に関わるプロパティ（`area`、`header`、`footer`、`variants`、`spread`、`gutter`、`overflowTemplate`）はモジュールでは使えず、指定するとそれぞれ`unknownConfigValue`として報告され無視されます。モジュール同士の`extends`による継承は可能です（モジュールを継承したテンプレートもモジュールになります）。
+- **境界ボックス**：モジュールの幅は配置先グループの幅に合わせられ、高さは内部の枠が届く範囲まで伸びます。スタック型のグループなら、モジュールが上から順に`gap`を挟んで積み上がります。モジュール内部では`'container'`がモジュール自身のボックスを指すため（`'fill'`や割合指定、装飾の基準も同様）、下端を`{ to: 'container', edge: 'bottom' }`に合わせた背景ボックスは、文字量によってモジュールの高さがどう変わっても全体を過不足なく覆います。
+- **スコープ付きの名前**：モジュール内の枠、グループ、装飾要素には、モジュールのインスタンス名を冠した`<name>.<frame>`という名前が付きます。`<name>`にはMarkdownで指定した名前（`name="ramas"`）が使われ、省略時はページ内で同じテンプレートが登場する回数に応じた`<template>[n]`（例：`arbol[2].raiz`）になります。内部のアンカー、`next`、`continueIn: '#x'`、コネクターはすべて同じインスタンス内の枠を指すように自動で書き換わるため、1ページに同じ樹形図を2つ置いても線が混線することはありません。完全な枠idは`cp0:arbol[2].raiz`の形式になります。
+- **モジュールが収まらないとき**：グループの下端を越えたモジュールはそこで切り詰められ、内部の枠が調整手順を試し、グループにつき1回の`frameOverflow`を出します。モジュールグループに`overflow.continueIn`（`'next-page'`または`'template:<id>'`）を設定しておけば、収まらない最初のモジュールと後続のモジュールが同じ名前のまま**丸ごと**追加ページへ送られ、そのページのモジュールグループの先頭に配置されます。モジュールの行やグリッドでは行単位で継続するため、横に並んだモジュールが別々のページへ分断されることはありません。
+- **横並びとグリッド**：`kind: 'row'`のモジュールグループは、行頭から行末に向かってモジュールを横に並べます。各モジュールの幅はテンプレート側の`width`（固定長、`{ percent: 48 }`、または残りを等分する`'fill'`）で決まり、行の高さは最も背の高いモジュールにそろいます。`kind: 'grid'`では`columns`列の均等グリッドに行ごとに並べます。行より低いモジュールの縦位置は`rowAlign`で指定します。並び順は行の進行方向に沿うため、右から左のページでは最初のモジュールが右端に来ます。postext 1.50以降。
+- **スタック内の入れ子グループ**：`within: '<スタック>'`を指定したモジュールグループは、ページのモジュールスタックの内部に組み込まれ、`templates`で指定した種類のモジュールを受け持ちます。Markdown内で対象の`:::module`が連続して書かれたまとまりごとに、最初のモジュールの位置で1つの行またはグリッドとして組まれます。下の例では、`aviso`ブロックを2つ並べてから`tarjeta`ブロックを4つ続けると、Markdown上は平坦な`:::module`の列のまま、2つ並びの囲みの下に2 × 2のカードグリッドが組まれます。
+- **多段階の入れ子**：postext 1.51以降、`within`にはどのモジュールグループでも指定でき、行やグリッドを含めて何段階でも入れ子にできるようになりました。たとえば`cuerpo`の中に行`banda`を置き、さらに`banda`の中に縦スタック`columna`を置けば、囲みの横に2枚のカードを縦に積むレイアウトが作れます。`#banda`にアンカーしたページの枠は、モジュールの配置確定後に位置が決まります。
+- **柔軟な行の幅配分**：postext 1.51以降、モジュールの行で余った水平幅を各モジュールの`grow`比で分けたり、グループ幅を超える行が`shrink`比で幅を譲ったりできます。
+- **現在の制約**：別のモジュールの内部に`:::module`を入れ子にすること（`moduleNested`）と、モジュール内でテンプレートの`grid`セルを使うことはまだサポートされていません。
 
 ```ts
 groups: [
@@ -660,34 +675,41 @@ groups: [
 
 ### 内容が収まらないとき
 
-枠の中身がグループの与える場所より高いとき、割り付けは[収めるための手順](/ja/docs/composed-pages#それでも収まらないとき)を順に試し、最初に中身が収まったところで止まります。`maxHeight`までの空き場所、グループの押し下げと譲り合い、画像の縮小、グループのほかの枠を最小まで縮めること、テキストの縮小、別のページへの続き、の順です。各手順をどこまで進めてよいかは、次の枠の設定で決まります。
+枠の中身がグループの割り当てた領域より高くなると、組版エンジンは[収めるための手順](/ja/docs/composed-pages#それでも収まらないとき)を次の順に試し、最初に中身が収まった段階で停止します。
 
-- `height`を固定した枠の`maxHeight`：何かを縮小する前に、枠はそこまで伸びられます。
-- グループのほかの枠の`minHeight`：それらがどこまで空間を返すかを決めます。どの枠も、自分の中身に必要な高さより小さくはなりません。
-- `fit.scaleImages`と`fit.imageMinScale`：枠とそのグループの画像を小さくしてよいか、どこまで小さくしてよいか（既定は80%）。
-- `fit.shrinkText`と`fit.minScale`：枠のテキストを小さくしてよいか、どこまで小さくしてよいか（既定は90%）。文字サイズ、行送り、アキは同じ比率で縮み、枠の大きさは変わりません。
-- `overflow.continueIn`：これらのどれでも足りないとき、中身の続きをどこに流すか。別の枠か、別のページ（`'next-page'`、`'template:<id>'`、`'page:<id>'`）で、続き先では断片の`overflow.mark`の後、テキストが元の大きさで続きます。別のページへ続けられる枠は、`fit.preferContinue`が`false`でないかぎり、画像とテキストを小さくする前に続きます。
+1. `maxHeight`までの空き空間を確保する
+2. グループ内の兄弟枠と空間を押し下げ・譲り合う
+3. 枠内およびグループ内の画像を縮小する
+4. グループのほかの枠を最小高さまで縮める
+5. 枠のテキストを縮小する
+6. 別の枠や次のページへ続ける
 
-縮小率は2.5%刻みで、割り付けは収まるもっとも大きな値を選びます。1行だけ長いテキストなら、最小値ではなく97.5%で組まれます。文字サイズを変えてはいけない囲みには`fit: { shrinkText: false }`を、画像の大きさを変えてはいけないページにはグループの枠に`fit: { scaleImages: false }`を設定します。
+各ステップでどこまで譲歩・縮小してよいかは、枠の次のオプションで制御します。
+
+- 固定高さ枠の`maxHeight`：縮小を始める前に、枠がどこまで縦に伸びられるかの上限です。
+- 兄弟枠の`minHeight`：ほかの枠がどこまで空間を譲れるかの下限です（どの枠も自分自身の中身に必要な高さより小さくはなりません）。
+- `fit.scaleImages`と`fit.imageMinScale`：枠とそのグループの画像を縮小してよいか、また最小何倍まで小さくできるか（既定は`0.8`＝80%）。
+- `fit.shrinkText`と`fit.minScale`：枠内の文字を縮小してよいか、また最小何倍まで小さくできるか（既定は`0.9`＝90%）。枠自体の大きさは変えず、文字サイズ・行送り・アキを同じ比率で縮めます。
+- `overflow.continueIn`：以上の調整でも足りないとき、残りの内容を流す先です。同じページの別枠か別ページ（`'next-page'`、`'template:<id>'`、`'page:<id>'`）を指定でき、続き先では`overflow.mark`に続いて元の文字サイズで組まれます。別ページへの継続が設定されている枠は、`fit.preferContinue`が`false`でないかぎり、画像や文字を縮小するより先に次ページへ送って版面の文字サイズを均一に保ちます。
+
+縮小率は2.5%刻みで探索され、中身が収まる最大の倍率が選ばれます。たとえば1行だけはみ出した文章なら、いきなり下限まで下げずに97.5%で組まれます。文字サイズを絶対に動かしたくない囲みには`fit: { shrinkText: false }`を、画像の縮尺を保ちたいページにはグループの枠へ`fit: { scaleImages: false }`を指定してください。
 
 ```ts
 { name: 'recuadro', style: 'recuadro', height: { value: 63, unit: 'mm' }, maxHeight: { value: 75, unit: 'mm' },
   fit: { minScale: 0.85, imageMinScale: 0.9 } }
 ```
 
-それでも収まらない分は`frameOverflow`として報告され、試した手順と、値の付いた修正案が付きます。[警告と修正案](/ja/docs/composed-pages#警告と修正案)を参照してください。
+それでもなお入りきらない分は`frameOverflow`として報告され、試みた調整ステップと具体的な数値入りの修正案が提示されます。詳しくは[警告と修正案](/ja/docs/composed-pages#警告と修正案)を参照してください。
 
 ### 継承とバリアント
 
-`extends`を指定したテンプレートは、指定したテンプレート（それ自身がさらにほかのテンプレートを拡張していてもかまいません）から始まり、書いたところだけを変えます。
+書籍の多くのページは、いくつかの基本レイアウトを共有しつつ、章や用途に応じて細部だけを変えています。`extends`を指定すると、親テンプレート（それ自身がさらに別のテンプレートを継承していてもかまいません）をベースに、変更したい箇所だけを上書きして新しいテンプレートを作れます。
 
-- `area`、`header`、`overflowTemplate`などの項目は親の値を置き換えます。`grid`はキーごとに統合します。`spread`、`gutter`、`role`も継承しますが、`id`、`name`、`extends`はテンプレート自身のものです。
-- `frames`と`groups`は**名前で**統合します。継承した項目と同じ名前の項目は、書いたフィールドだけを変えて残りを保ちます（`fit`、`overflow`、`padding`はキーごとに統合し、`placement`は丸ごと置き換えます）。`remove: true`はその項目を取り除き、新しい名前は継承した項目の後に加わります。
-- 装飾の要素も同じように`id`で統合します。新しいidの要素やidのない要素は加わります。postext 1.42以降、子テンプレートやバリアントの`decoration.elements`に`{ id: 'head-even', remove: true }`と書くと、継承した同じ`id`の要素を外せます。枠の`remove: true`と同じ働きです。継承していない`id`を指定しても何も起きません。同じリストの中で、削除のあとに同じ`id`の新しい要素を続けて書くこともできます。
+- `area`、`header`、`overflowTemplate`などの単一・トップレベル項目は親の値を丸ごと置き換えます。`grid`はキー単位でマージされます。`spread`、`gutter`、`role`も継承されますが、`id`、`name`、`extends`はそのテンプレート固有のものになります。
+- `frames`と`groups`は**名前をキーに**マージされます。親と同名の項目を書くと、指定したフィールドだけを上書きして残りを引き継ぎます（`fit`、`overflow`、`padding`はキー単位でマージされ、`placement`は丸ごと置き換わります）。継承した枠やグループを消したい場合は`remove: true`を指定し、新しい名前を書けば継承リストの末尾に追加されます。
+- `decoration.elements`も同じように`id`をキーにマージされ、新しい`id`や`id`のない要素は末尾に加わります。postext 1.42以降、子テンプレートやバリアントの`decoration.elements`に`{ id: 'head-even', remove: true }`と書くと、枠の`remove: true`と同様に継承元の該当要素を取り除けます（存在しない`id`は無視され、同じ配列内で削除した直後に同じ`id`の新しい要素を定義することも可能です）。
 
-`variants.recto`と`variants.verso`はテンプレートと同じように書き、同じように統合して、右ページと左ページに適用します。適用は`extends`の連鎖全体の後で、根のテンプレートのバリアントが先です。見開きには両方の側があるので、どちらのバリアントも適用しません。
-
-`variants.recto`の要素に`parity: 'even'`、`variants.verso`の要素に`'odd'`を書くと、その要素は描かれません（`unknownConfigValue`）。
+`variants.recto`（右ページ用）と`variants.verso`（左ページ用）もテンプレート本体と同じ構造で書き、同じルールでマージされます。バリアントは`extends`の継承チェーンをすべて解決したあとに、親側のバリアントから子のバリアントの順で適用されます。なお、見開きテンプレートは左右両ページを同時に使うため、どちらのバリアントも適用されません。また、`variants.recto`内に`parity: 'even'`の要素を、`variants.verso`内に`'odd'`の要素を書くと、矛盾するため描画されず`unknownConfigValue`が出ます。
 
 ```ts
 pageTemplates: [
@@ -698,13 +720,13 @@ pageTemplates: [
 ]
 ```
 
-Sandboxがテンプレートを保存するとき、既定値と同じ値も捨てずに残します。ほかのテンプレートを拡張するテンプレートやバリアントの中では、その値が親の値を上書きするからです。
+Sandboxがテンプレートを保存するときは、既定値と同じ値であっても明示的に残します。これは、継承先のテンプレートやバリアントで親の設定を既定値に戻したいとき、確実に上書きできるようにするためです。
 
-コードからは、`resolvePageTemplate(config, id, { parity })`が、連鎖を統合し、その側のバリアントを適用し、すべての既定値を埋め、下の警告で説明するとおりにすべての参照を解決したテンプレートを返します。`validatePageTemplates(config)`は警告を返します。
+プログラムから利用する場合は、`resolvePageTemplate(config, id, { parity })`を呼ぶと継承チェーンと左右バリアントの適用、既定値の補完、参照解決をすべて終えたテンプレートを取得でき、`validatePageTemplates(config)`で設定の警告一覧を取得できます。
 
 ### ページが指定したときに描く
 
-装飾の要素と、テンプレートの`header`・`footer`の要素には、`when`または`unless`を付けられます。どちらもページブロックの属性名を書きます。`when: 'folio'`はブロックに`folio`があるページにだけ要素を描き、`unless: 'frontmatter'`はブロックに`frontmatter`があるページでは要素を描きません。属性は単独で書くか（`::::page{template="pagina" frontmatter}`）、`false`以外の値を付ければ指定したことになります。これでひとつのテンプレートが、ノンブルも帯も入れない前付と、両方を入れる本文ページの両方をまかなえます。ページが何であるかはMarkdownが示し、図柄はテンプレートが持ちます。postext 1.50以降。
+装飾要素やテンプレートの`header`・`footer`内の要素には、`when`または`unless`でページブロックの属性名を条件として付けられます。たとえば`when: 'folio'`はそのページブロックに`folio`属性があるときだけ描画し、`unless: 'frontmatter'`は`frontmatter`属性があるページでは描画を省きます。属性は値なしのフラグとして書いても（`::::page{template="pagina" frontmatter}`）、`false`以外の値を付けても有効とみなされます。これにより、ノンブルや飾り帯を省きたい前付ページと通常の本文ページを1つのテンプレートでまかなえ、ページごとの役割をMarkdown側だけでスマートに切り替えられます。postext 1.50以降。
 
 ```ts
 decoration: { elements: [
@@ -716,20 +738,28 @@ decoration: { elements: [
 ] }
 ```
 
-- 描かない要素にアンカーした要素や、その要素までの寸法をとる要素も描きません。
-- 両方のキーがあるときは、ブロックに`when`の属性があり、`unless`の属性がないページで描きます。
-- 文書の柱とノンブル、セクションの柱とノンブルもこのキーを読みます。テンプレートページでないページにはページブロックがなく、どの属性もありません。見出し・部扉・ボックスのデザインはこのキーを無視します。
-- 空でない文字列でない値や、見出し・部扉・ボックスのデザインに書いた値は`unknownConfigValue`として報告し、要素はキーがないものとして描きます。`postext check`は、本のどのページブロックにもない属性を`when`や`unless`が指していると、注記`conditionNeverMet`を出します。その要素は一度も描かれないか、常に描かれます。何も設定しない`{attr.x}`も同様で、常に空になります。
-- 本を組み終えると、同じテンプレート・同じ側のページの多くが描くノンブルや柱（`header` や `footer` のテキスト、または `{pageNumber}`、柱の名前、`{attr.x}` を読む装飾のテキスト）を何も描かないページが `folioMissing` として、ページ、テンプレート、要素とともに報告されます。ブロックがその要素を消しているページと、テンプレートにその要素がないページは数えません。postext 1.53 から。
-- Sandboxでは、柱とノンブルやテンプレートの装飾の要素カードごとに**ページが指定したときに描く**と**ページが指定したときは描かない**の欄があり、本のページブロックが使う属性から選べます。
+- 非表示になった要素にアンカー固定された要素や、その要素までのサイズを参照する要素も連動して描かれなくなります。
+- `when`と`unless`の両方を指定した場合は、`when`の属性が有効かつ`unless`の属性が未指定のページでのみ描画されます。
+- 文書全体やセクションの柱・ノンブルでもこのキーが使えます。なお、テンプレートページではない通常の流し込みページにはページブロックがないため、どの属性も未設定として扱われます。見出し・部扉・ボックスのデザインではこれらのキーは無視されます。
+- 空でない文字列以外を指定した場合や、見出し・部扉・ボックスのデザインに記述した場合は`unknownConfigValue`が報告され、キーがなかったものとして描画されます。また`postext check`は、書籍内のどのページブロックでも一度も使われていない属性を`when`、`unless`、または`{attr.x}`が参照していると、`conditionNeverMet`という注記を出します（その要素は常に非表示になるか、常に描画される／空文字になるためです）。
+- 組版完了後、同じテンプレート・同じ側のページの大多数が描いているノンブルや柱（`header`や`footer`のテキスト、あるいは`{pageNumber}`・柱名・`{attr.x}`を参照する装飾テキスト）が特定のページで何も描かれなかった場合、ページ番号・テンプレート・要素とともに`folioMissing`として報告されます。ただし、ページブロックの属性で意図的に消しているページや、テンプレートにその要素がないページは除外されます。postext 1.53以降。
+- Sandboxでは、柱・ノンブルおよびテンプレート装飾の各要素カードに**ページが指定したときに描く**と**ページが指定したときは描かない**の項目があり、書籍のページブロックで使われている属性から選択できます。
 
 ### 割り付けに反映される設定
 
-割り付けに反映されるのは、各枠の配置と大きさ（グリッド、アンカー、`min`/`max`、`verticalAlign`）、スタイルと`padding`、`columns`、`rules`、`layer`、`rotate`、`exclude`（とその`wrap`）、`flow`、`takes`、`next`、`overflow.continueIn`（`"#frame"`、`"next-page"`、`"template:<id>"`、`"page:<id>"`）と`overflow.mark`、`overflow.fromMark`、枠の`fit`（組み直しの段階で文字と画像を縮める設定。[内容が収まらないとき](#内容が収まらないとき)を参照）、グループによる空間の配分（`grow`、`shrink`、`priority`、`pin`、グループの`gap`と`align`。[グループが空間を分け合うしくみ](#グループが空間を分け合うしくみ)を参照）、そしてテンプレートの`area`、`grid`、`decoration`、`header`、`footer`、`variants`、`spread`、`overflowTemplate`です。postext 1.42以降は、テンプレートの`palette`、枠の`look`、幅の`'auto'`（枠のいちばん長い行に合わせた幅）も反映されます。枠の`writingMode`と`direction`は、postext 1.39以降は反映されます。postext 1.48以降は、グリッドのグループとその`repeat`、モジュールのグループとモジュールのテンプレート、装飾のコネクターとパス要素、枠の`overlap`も反映されます。テンプレートの`bodyStyle`は読み込まれて検査されますが、まだ割り付けには反映されません。
+組版エンジンが割り付けで適用する設定は、各枠の位置とサイズ（グリッド、アンカー、`min`／`max`の上限・下限、`verticalAlign`）、囲み`style`と`padding`、`columns`、`rules`、`layer`、`rotate`、`exclude`（および`wrap`）、`flow`、`takes`、`next`、`overflow.continueIn`（`"#frame"`、`"next-page"`、`"template:<id>"`、`"page:<id>"`）と`overflow.mark`／`overflow.fromMark`、枠の`fit`（再調整時のテキスト・画像縮小。[内容が収まらないとき](#内容が収まらないとき)を参照）、グループ内の空間交渉（`grow`、`shrink`、`priority`、`pin`、グループの`gap`と`align`。[グループが空間を分け合うしくみ](#グループが空間を分け合うしくみ)を参照）、そしてテンプレートの`area`、`grid`、`decoration`、`header`、`footer`、`variants`、`spread`、`overflowTemplate`です。
+
+バージョンごとの対応拡張は次のとおりです。
+
+- **postext 1.39以降**：枠単位の`writingMode`と`direction`。
+- **postext 1.42以降**：テンプレートの`palette`、枠の`look`、および内容幅に合わせる`width: 'auto'`。
+- **postext 1.48以降**：`'grid'`グループと`repeat`、モジュールグループとモジュールテンプレート、装飾のコネクターとパス要素、枠の`overlap`。
+
+なお、テンプレートの`bodyStyle`は設定の読み込みと検証のみ行われ、割り付けにはまだ反映されません。
 
 ### 見開き
 
-見開きのテンプレートでは、すべての座標が2ページ分の版面の上にあり、のどがその中央に来ます。`area`、`grid`、`container`・`page`・`bleed`へのアンカー、`fill`のサイズは、どれも2倍の幅で読みます。`bleed`は天・地・左右の小口まで届き、のどには届きません。教科書の見開きの年表は1つのテンプレートで書けます。
+見開きテンプレート（`spread: true`）では、座標系が見開き2ページ分の連続した版面全体を覆い、のどがその中央を通ります。`area`、`grid`、`container`・`page`・`bleed`へのアンカー、`'fill'`サイズはいずれも2ページ分の全幅を基準に計算されます。`bleed`は天・地・左右の小口まで届きますが、のど側には広がりません。たとえば教科書の2ページぶち抜き年表も、1つのテンプレートでスマートに表現できます。
 
 ```ts
 pageTemplates: [{
@@ -752,13 +782,13 @@ pageTemplates: [{
 }]
 ```
 
-列の間隔を`gutter`より広くしておけば、左右対称のグリッドのカードはのどにかからず、どれも動きません。2本目の帯と絵の帯は`crossGutter`でのどをまたぎ、それぞれ中心のあるページで読まれ、両方のページに描かれます。タブに書く時代の名前も含め、ページの言葉はすべてMarkdownに置きます。
+列間隔（`columnGap`）を`gutter`より広く取っておけば、左右対称のグリッドに並んだカードがのどにかかることはなく、位置ずれも起きません。2本目の帯（`banda-2`）と絵の帯（`tira`）は`crossGutter: true`によりのどをまたいで配置されており、それぞれの中心が位置する側のページに属しつつ、左右両ページにわたって描画されます。タブに載せる時代名を含め、ページ内のテキストはすべてMarkdown側に置きます。
 
-縦組み（`vertical-rl`）の本では、見開きのテンプレートも1ページのテンプレートページと同じく、ページの文章の流れの座標で割り付けます。ページの「上」は紙の右端で、行は下へ進むので、テンプレートの`x`は紙を下へ、`y`は紙の右端から左へ進みます。見開きは`y`に沿って右ページ、次に左ページと並び、のどはテンプレートを横切る線になり、`gutter`、`crossGutter`、ページ間の切り分けはこの軸で読みます。装飾は従来どおり実際の紙の上に置かれ、のどで切られます。横組みの本のために描いた横長の年表は、縦組みの本では回転して出ます。縦組みの本のテンプレートは、文章の流れの座標で書いてください（postext 1.38以降）。紙面を横に読ませたいカードには`writingMode: 'horizontal-tb'`を指定します。横組みで組まれ、縦組みのページの上で正立します（postext 1.39以降）。
+縦組み（`vertical-rl`）の本では、見開きテンプレートも単ページと同様に文章の流れに沿った座標系で組まれます。縦組みページの「上」は紙面の右端にあたり、行は上から下へ進むため、テンプレート上の`x`は紙面を縦に下る方向、`y`は右端から左へ向かう方向になります。見開きでは`y`に沿って右ページ、続いて左ページの順に並び、のどはテンプレートを横に横切る境界線となるため、`gutter`や`crossGutter`、左右ページへの分割もこの軸で処理されます。装飾要素は従来どおり物理的な紙面座標に配置され、のどで分割されます。横組みの本向けに作った横長の年表をそのまま縦組みの本で使うと回転して出力されるため、縦組み用のテンプレートは必ず縦組みの流れの座標系で作成してください（postext 1.38以降）。そのうえで、縦組みの見開き内に横書きのカードを置きたい場合は、該当の枠に`writingMode: 'horizontal-tb'`を指定すると紙面上で正立して組まれます（postext 1.39以降）。
 
 ### コネクター
 
-コネクターは、枠どうしを結ぶ装飾の線です。樹形図の枝、組織図、年表から下ろす線、流れ図の矢印、注記から地図の一点を指す線などに使います。枠のボックスが確定してから置くので、長くなった文章、語の長い版、枠を動かしたグループにもついていきます。どの出力でもベクターの線として描くので、テンプレートに線の画像を用意する必要はありません。コネクターはページテンプレートかモジュールの`decoration`の要素です。柱と見出しのデザインには結ぶ枠がないので、そこに置いたコネクターは報告され（`unknownConfigValue`）、描かれません。postext 1.48以降。
+コネクターは、枠と枠をベクターの線で結ぶ装飾要素です。樹形図の枝や組織図、年表の目盛り線、フローチャートの矢印、あるいは注記から地図上の一点を指し示す引き出し線などに使えます。枠の位置と大きさがすべて確定したあとに線が引かれるため、文字が増えて枠が伸びたり、翻訳で文章量が変わったり、グループによって枠が移動したりしても、線は自動で追従します。どの出力形式でもシャープなベクター線として描画されるので、線画の画像素材を用意する必要はありません。コネクターはページテンプレートまたはモジュールの`decoration`内に記述します（柱や見出しデザインには接続先の枠が存在しないため、そこに置くと`unknownConfigValue`が出てスキップされます）。postext 1.48以降。
 
 ```ts
 decoration: {
@@ -783,90 +813,90 @@ decoration: {
       <td><code>kind</code>、<code>id</code></td>
       <td><code>'connector'</code>、<code>string</code></td>
       <td>必須</td>
-      <td>要素とそのidで、装飾のほかの要素と同じです。</td>
+      <td>装飾要素の種別（<code>'connector'</code>）と一意のidです。ほかの装飾要素と同じく指定します。</td>
     </tr>
     <tr>
       <td><code>from</code></td>
       <td><code>ConnectorEnd</code></td>
       <td>必須</td>
-      <td>線の一方の端です。木では親になります。</td>
+      <td>線の始点です。樹形図では親ノードになります。</td>
     </tr>
     <tr>
       <td><code>to</code></td>
       <td><code>ConnectorEnd | ConnectorEnd[]</code></td>
       <td>必須</td>
-      <td>もう一方の端、または複数の端です。それぞれに1本ずつ線を引くか、木の子になります。<code>'#card[*]'</code>は、ページにある<a href="#枠のセットを繰り返すグリッド">繰り返すグリッド</a>のすべてのカードを表します。</td>
+      <td>線の終点、または終点の配列です。複数の終点を指定すると、それぞれへ1本ずつ線を引くか、樹形図の子ノードとして結びます。<code>'#card[*]'</code>と書くと、ページ上の<a href="#枠のセットを繰り返すグリッド">繰り返しグリッド</a>にあるすべてのカードに接続します。</td>
     </tr>
     <tr>
       <td><code>routing</code></td>
       <td><code>'straight' | 'elbow' | 'tree'</code></td>
       <td><code>'elbow'</code></td>
-      <td><code>'straight'</code>は1本の線分です。<code>'elbow'</code>は、向かい合う辺の間では横切り、沿って進み、また横切る線で、直角に交わる辺の間ではL字になります。<code>'tree'</code>は、<code>from</code>から横棒までの幹、子の点にわたる横棒、各子への下ろし線です。</td>
+      <td>線の経路形状です。<code>'straight'</code>は直線、<code>'elbow'</code>は直交する折れ線（向かい合う辺のあいだではクランク状、直交する辺のあいだではL字型）、<code>'tree'</code>は<code>from</code>から共通の横棒へ幹を下ろし、そこから各子へ枝を伸ばす樹形を描きます。</td>
     </tr>
     <tr>
       <td><code>trunk</code></td>
       <td><code>number</code></td>
       <td><code>0.5</code></td>
-      <td>折れ線の中間部分や木の横棒を、端と端の間のどこに置くかです。<code>0</code>は<code>from</code>、<code>1</code>はいちばん近い<code>to</code>の位置です。<code>trunk: 0</code>の木は横棒を描かず、年表の目盛りのように、親の辺から各子へ線を下ろします。</td>
+      <td>折れ線の中間部分や樹形図の横棒を、始点と終点のあいだのどの位置に置くかの割合です。<code>0</code>が<code>from</code>側、<code>1</code>が最も近い<code>to</code>側になります。<code>trunk: 0</code>を指定した樹形図では横棒を描かず、年表の目盛りのように親の辺から各子へ直接線を伸ばします。</td>
     </tr>
     <tr>
       <td><code>radius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>折れ線や木の曲がり角を丸めます。</td>
+      <td><code>'elbow'</code>や<code>'tree'</code>の曲がり角に付ける丸み（角丸半径）です。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー</td>
-      <td>パレットにリンクした色は、罫線と同じく、テンプレート、ページブロック、部の<code>palette</code>に従います。アルファチャンネル付きの色（<code>#rrggbbaa</code>）は線と印を半透明に塗り、下の画像が透けて見えます（postext 1.49以降）。</td>
+      <td>線の色です。パレットにリンクした色は、罫線と同様にテンプレート・ページブロック・部の<code>palette</code>上書きに従います。アルファチャンネル付きの色（<code>#rrggbbaa</code>）を指定すると線と先端の印が半透明になり、下の絵が透けて見えます（postext 1.49以降）。</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>線と印の不透明度で、<code>0</code>から<code>1</code>まで、色自体のアルファに掛け合わされます。色とは別に持つので、パレットにリンクした色はリンクしたままです。縁取りした線は2本のコネクターで作ります。太く淡い線（<code>opacity: 0.6</code>）の上に破線を重ねます。postext 1.49以降。</td>
+      <td>線と先端マーカーの不透明度（<code>0</code>〜<code>1</code>）で、色自体のアルファ値に掛け合わされます。<code>color</code>と独立しているため、パレットにリンクした色を保ったまま透明度を変えられます。太く淡い線（例：<code>opacity: 0.6</code>）の上に破線のコネクターを重ねれば、縁取り線も作れます。postext 1.49以降。</td>
     </tr>
     <tr>
       <td><code>width</code>、<code>dash</code></td>
       <td><code>Dimension</code>、<code>Dimension[]</code></td>
       <td><code>0.75pt</code>、実線</td>
-      <td>線の太さと、破線のパターン（線、間隔、…）です。</td>
+      <td>線の太さと、破線のパターン（線長・空白長の配列）です。</td>
     </tr>
     <tr>
       <td><code>startCap</code>、<code>endCap</code></td>
       <td><code>'none' | 'dot' | 'arrow' | 'ring' | 'bar'</code></td>
       <td><code>'none'</code></td>
-      <td><code>from</code>とすべての<code>to</code>に付ける印です。端を中心とする塗りつぶした点か、先端が端に来る矢じりです。<code>'ring'</code>は端を中心とする中空の円で、線の太さで描かれ、線はその縁で止まります。<code>'bar'</code>は端で線を横切る短い線で、太さは線と同じです（どちらもpostext 1.49以降）。</td>
+      <td><code>from</code>側とすべての<code>to</code>側に付ける先端の印（キャップ）です。端を中心に描く塗りつぶしの<code>'dot'</code>、先端が端に接する<code>'arrow'</code>（矢じり）、線の太さで描かれた中空の円（線は円の縁で止まります）の<code>'ring'</code>、線に直交する短い線分の<code>'bar'</code>が選べます（<code>'ring'</code>と<code>'bar'</code>はpostext 1.49以降）。</td>
     </tr>
     <tr>
       <td><code>capSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>width</code>の3倍</td>
-      <td>点やリングの直径、矢じりやバーの長さです。</td>
+      <td>点やリングの直径、または矢じり・バーの長さです。</td>
     </tr>
     <tr>
       <td><code>over</code></td>
       <td><code>boolean</code></td>
       <td><code>anchor</code>の端を持つコネクターは枠の上に、ほかは枠の下に描かれる</td>
-      <td>線をページのすべての枠の後に描く（<code>true</code>）か、装飾と一緒に枠の下に描く（<code>false</code>）かを決めます。未指定のとき、<code>anchor</code>の端を持つコネクターは上に描かれるので、画像の中を指す線は画像の枠の上に見えます。枠どうしを結ぶ線は下のままです。</td>
+      <td>すべての枠の前面に描く（<code>true</code>）か、装飾として枠の背面に描く（<code>false</code>）かを指定します。省略時は、画像<code>anchor</code>を指すコネクターが自動的に前面（<code>true</code>）になって画像の上でも見やすく描かれ、枠どうしを結ぶコネクターは背面（<code>false</code>）に残ります。</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>内容が枠に与えたボックスではなく、テンプレートが宣言したボックスを結びます。</td>
+      <td><code>true</code>にすると、再配置後のボックスではなく、テンプレートで宣言された元のボックス同士を結びます。</td>
     </tr>
     <tr>
       <td><code>parity</code>、<code>pages</code>、<code>when</code>、<code>unless</code></td>
       <td>ほかの要素と同じ</td>
       <td><code>'all'</code></td>
-      <td>どのページに描くかです。</td>
+      <td>ほかの装飾要素と同じく、どのページに描画するかを制御するフィルターです。</td>
     </tr>
   </tbody>
 </table>
 
-それぞれの端（`ConnectorEnd`）は、ボックスと、その辺の1点を指定します。
+それぞれの端点（`ConnectorEnd`）では、接続先のボックスと、そのどの辺のどの位置に付けるかを指定します。
 
 <table>
   <thead>
@@ -882,38 +912,38 @@ decoration: {
       <td><code>to</code></td>
       <td><code>'#name'</code></td>
       <td>必須</td>
-      <td>枠、グループ、繰り返すグリッドのカード（<code>'#foto[2]'</code>）、または装飾のほかの要素です。</td>
+      <td>対象の枠、グループ、繰り返しグリッドのカード（<code>'#foto[2]'</code>）、またはほかの装飾要素を<code>'#name'</code>の形式で指定します。</td>
     </tr>
     <tr>
       <td><code>side</code></td>
       <td><code>'top' | 'bottom' | 'left' | 'right' | 'start' | 'end'</code></td>
       <td>もう一方の端に向いた辺</td>
-      <td>線がボックスから出る辺、またはボックスに届く辺です。<code>start</code>と<code>end</code>はページの行の方向に従います。指定しなければ、2つのボックスの間の広いほうの隙間をはさんで相手に向いた辺になります。木の子は親のほうを向きます。</td>
+      <td>線がボックスに接続する辺です。<code>start</code>と<code>end</code>はページの行の進行方向に従います。省略時は、2つのボックス間の広いほうの隙間を挟んで相手に向き合う辺が自動で選ばれます（樹形図の子は親のほうを向きます）。</td>
     </tr>
     <tr>
       <td><code>at</code></td>
       <td><code>'start' | 'center' | 'end' | number</code></td>
       <td><code>'center'</code></td>
-      <td>その辺に沿った点、または辺の始まりからの割合（0から1）です。横の辺はページの行が始まる側から、縦の辺は上から数えます。</td>
+      <td>辺に沿った接続位置で、名前または始点からの割合（<code>0</code>〜<code>1</code>）で指定します。横の辺は行の開始側から、縦の辺は上端から数えます。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>ボックスの縁（またはアンカーの点）と線の端の間のアキです。</td>
+      <td>ボックスの縁（またはアンカー点）と線の端とのあいだに空ける余白です。</td>
     </tr>
     <tr>
       <td><code>anchor</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>枠が収める画像のアンカーです。端は枠の辺の点ではなく画像のその点になり、ラベルと同じく画像のトリミング、セーフエリア、縮尺を通して求めます。<code>at</code>は読みません。<code>side</code>は線がどちらから届くかを示します（既定ではもう一方の端の側から）。</td>
+      <td>枠内の画像に定義されたアンカー名を指します。枠の辺ではなく画像上のその点に接続し、ラベルと同様にトリミング・セーフエリア・縮尺に自動で追従します。指定した場合<code>at</code>は無視され、<code>side</code>は線がどの方向から届くかを示します（既定では反対側の端の方向から）。</td>
     </tr>
   </tbody>
 </table>
 
-**ない端**：ページに表示されない枠（たたまれた枠、省略可能で空の枠、ページの項目数を超えたカード、枠に切り取られた画像の点）にある端は省かれます。木はほかの子を保ち、ページの再配置の記録にそのことが残ります（`connectorDropped`）。`from`か`to`が1つも残らなければ、何も描きません。
+**表示されない端点の扱い**：折りたたまれた枠、`optional`で空の枠、項目数を超えたカード、枠のトリミングで切り抜かれた画像アンカーなど、ページ上に実在しない端点がある場合はその端点だけが静かに省かれます。樹形図であれば残りの子への枝はそのまま描かれ、ページの再配置記録に`connectorDropped`が残ります。`from`または`to`の有効な端点が1つも残らない場合は、線自体を描きません。
 
-**描画**：コネクターはベクターのパスとして描かれます。キャンバス、PDF、HTMLビューアー、固定レイアウトのEPUBで描かれ、タグ付きPDFではレイアウトのアーティファクトになります。リフロー型EPUBは、ほかの装飾と同じく出力しません。`anchor`の端を持つコネクターはページのすべての枠の上に描かれるので、画像の中を指す線は、枠に`layer`を指定しなくても画像の枠の上に見えます。ほかのコネクターは装飾と一緒に枠の下に残ります。`over: true`は枠どうしを結ぶ線を上に出し、`over: false`は指す線を枠の下に置きます。見開きでは、2つのページの枠を結ぶコネクターはのどをまたぎ、ほかの装飾と同じくそこで切れます。右から左へ進むページでは、`start`と`end`は鏡像の流れに従います。
+**描画と出力形式**：コネクターはCanvas、PDF、HTMLビューアー、固定レイアウトEPUBでベクターパスとして描画され、タグ付きPDFではレイアウトアーティファクトとして扱われます（リフロー型EPUBではほかの装飾と同様に出力されません）。画像`anchor`を持つコネクターは既定で枠の前面に描かれるため、枠に`layer`を付けなくても画像の上を走る引き出し線が見え、枠どうしを結ぶ線は背面に残ります（`over: true`／`false`で明示的に切り替えられます）。見開きで左右の枠を結ぶコネクターはのどをまたいで描かれ、のどの位置で分割されます。右から左のページでは`start`と`end`が文の流れに合わせて反転します。
 
 ```ts
 frames: [
@@ -926,11 +956,11 @@ decoration: { elements: [
 ] },
 ```
 
-**検査**：`to`が何も指さない端は`frameAnchorUnknown`（`…/from/to`または`…/to/<k>/to`）になり、省かれます。`[*]`は`to`の中で、繰り返す枠に対してだけ使えます。枠のどの画像にもない`anchor`は、コネクターのidを添えて`labelAnchorUnknown`になります。`routing`、`startCap`、`endCap`、`side`の選択肢にない語と、0から1の範囲外の`at`は`unknownConfigValue`です。0から1の数でない`opacity`も`unknownConfigValue`です（範囲外の数は範囲内に収められます）。
+**検証**：`to`が存在しない対象を指す端点は`frameAnchorUnknown`（`…/from/to`または`…/to/<k>/to`）となり省略されます。ワイルドカード`[*]`は繰り返し枠の`to`でのみ有効です。枠内のどの画像にも存在しない`anchor`を指定すると、コネクターidとともに`labelAnchorUnknown`が出ます。`routing`、`startCap`、`endCap`、`side`の不正な値や、0〜1の範囲外の`at`や`opacity`（実行時は範囲内に丸められます）は`unknownConfigValue`になります。
 
 ## 枠の見た目
 
-写真カードのグリッドで札の色だけが違う場合や、1ページの囲みが十数色に分かれる場合でも、囲みスタイルとテンプレートは1つで済みます。色は名前の付いた見た目のリスト`frameLooks`に書き、Markdownはその見た目を使う内容ごとに名前を指定します。postext 1.50以降。
+写真カードの各ラベル色だけを変えたい場合や、1ページ内の囲みを十数種類のカラーで色分けしたい場合でも、わざわざ囲みスタイルやテンプレートを色数ぶん用意する必要はありません。色合いや字間をプリセットとして`frameLooks`に定義しておけば、Markdown側からコンテンツごとに名前を指定して適用できます。postext 1.50以降。
 
 ```ts
 frameLooks: [
@@ -950,29 +980,29 @@ frameLooks: [
   <tbody>
     <tr>
       <td><code>id</code></td>
-      <td>必須。内容が<code>look="…"</code>に書く語です。2つの見た目が同じidを持つときは、最初のものを使います。</td>
+      <td>必須。Markdownで<code>look="…"</code>に指定する識別子です。同じ<code>id</code>が重複した場合は最初の定義が優先されます。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
-      <td>Sandboxでだけ表示します。</td>
+      <td>SandboxのUI上に表示する名称です。</td>
     </tr>
     <tr>
       <td>枠の<code>look</code>の項目</td>
-      <td><code>background</code>、<code>border.color</code>、<code>stripe.color</code>、<code>icon.color</code>、<code>marker.color</code>、<code>marker.rule.color</code>、<code>titleStyle.color</code>、<code>body.color</code>、<code>body.boldColor</code>、<code>body.italicColor</code>、<code>body.letterSpacing</code>、<code>label.color</code>、<code>label.background</code>、<code>label.rule.color</code>。名前と入れ子は枠の<code>look</code>と同じです（<a href="#枠">枠</a>を参照）。<code>background</code>を書くとスタイルの塗りもオンになります。タブの色は、タブのあるスタイルにだけ働きます。</td>
+      <td>枠のインライン<code>look</code>と同じキーと入れ子構造を持ちます：<code>background</code>、<code>border.color</code>、<code>stripe.color</code>、<code>icon.color</code>、<code>marker.color</code>、<code>marker.rule.color</code>、<code>titleStyle.color</code>、<code>body.color</code>、<code>body.boldColor</code>、<code>body.italicColor</code>、<code>body.letterSpacing</code>、<code>label.color</code>、<code>label.background</code>、<code>label.rule.color</code>（<a href="#枠">枠</a>を参照）。<code>background</code>を指定するとスタイルの塗りも有効になり、タブの色はタブを持つスタイルでのみ機能します。</td>
     </tr>
   </tbody>
 </table>
 
-- **効く場所**：`:::frame{slot="…" look="<id>"}`の内容がその見た目になります。グリッドでは、項目の主な内容と、構成要素の入れ子の`:::frame`が、それぞれ自分の見た目を指定します（[テンプレートページ › 枠の見た目](/ja/docs/composed-pages#枠の見た目)を参照）。
-- **重ねる順**：見た目は、枠の囲みスタイルと、テンプレートの枠自身の`look`の上に、キーごとに重ねられます。塗りだけを指定した見た目では、文字の色はテンプレートのものが残ります。効くのはその内容だけです。そのテキストが続く枠（枠のつながりや、継続で加わるページ）も同じ見た目になります。
-- **パレット**：パレットの項目にリンクした色は、設定のほかの色と同じくパレットに従います。部のパレットやページの`palette`で色が替わります。
-- **検査**：`id`のない項目は無視され（`unknownConfigValue`）、見た目にないキーはどの深さでも`unknownConfigKey`になり、いちばん近い名前が示されます。どの項目にもないidを指定した内容は、枠の色のままで、`lookUnknown`を出します。
+- **適用方法**：Markdown側で`:::frame{slot="…" look="<id>"}`と書くとその見た目が適用されます。繰り返しグリッドでは、カードの主枠と入れ子の`:::frame`それぞれに別々の見た目を指定できます（[テンプレートページ › 枠の見た目](/ja/docs/composed-pages#枠の見た目)を参照）。
+- **重ね合わせの順序**：枠に適用された囲みスタイルとテンプレート枠自身の`look`の上に、キー単位でマージされます。たとえば`background`だけを指定した見た目なら、文字色はテンプレート側の設定が保たれます。効果はそのブロックのみに及びますが、枠の連結や継続ページにテキストがあふれた場合は、続きの枠にも同じ見た目が引き継がれます。
+- **パレット連携**：パレットエントリにリンクされた色は、ほかの設定色と同様に部やページの`palette`上書きに追従します。
+- **検証**：`id`を欠くエントリは無視され（`unknownConfigValue`）、どの階層であっても未定義のキーを書くと`unknownConfigKey`となって最も近い候補が提示されます。Markdownで存在しない`id`を指定した場合は枠の既定色が維持され、`lookUnknown`警告が出ます。
 
-Sandboxでは、見た目は**デザイン › 囲み › 枠の見た目**で編集します。そこでは見た目ごとに、それを指定している内容の数も数えます。エディターの**枠の見た目**ボタンは、カーソルのある内容に`look="…"`を書き込みます。
+Sandboxでは**デザイン › 囲み › 枠の見た目**から一覧・編集でき、各見た目がいくつのブロックから参照されているかも確認できます。エディターのツールバーにある**枠の見た目**ボタンを使えば、カーソル位置のブロックへ`look="…"`をすぐ挿入できます。
 
 ## ラベルスタイル
 
-`labelStyles`プロパティは、画像の上に置くラベルの見た目に名前を付けます。地図の海や町、図の各部の名前などです。ラベルは画像のアンカー（漫画の話者と同じく、リソースと一緒に保存する点）に立ち、アンカーまたはラベルが指定するスタイルを使います。Sandboxでは、**デザイン › 図と表 › ラベルスタイル**で編集します（postext 1.42以降）。そこでスタイルの名前を変えると、そのスタイルを指定しているアンカーと`::label`行も書き換えられます（postext 1.43以降）。
+`labelStyles`は、地図上の海・都市名や図解のパーツ名など、画像の上に直接配置するラベルの書体と装飾を定義します。ラベルは画像リソースに保存されたアンカー点（漫画の吹き出し話者と同じしくみ）に結び付き、アンカー側またはラベル側で指定したスタイルを適用します。Sandboxでは**デザイン › 図と表 › ラベルスタイル**から編集でき（postext 1.42以降）、そこでスタイル名を変更すると、参照しているアンカーや`::label`行も自動で書き換わります（postext 1.43以降）。
 
 ```ts
 labelStyles: [
@@ -996,31 +1026,31 @@ labelStyles: [
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>アンカーとラベルが使う名前です。</td>
+      <td>アンカーや<code>::label</code>行から参照される識別子です。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>idと同じ</td>
-      <td>Sandboxに表示する名前です。</td>
+      <td>Sandboxに表示する名称です。</td>
     </tr>
     <tr>
       <td><code>paragraphStyle</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>ラベルが書体の設定を借りる段落スタイルです。下の項目がそれを上書きします。</td>
+      <td>書体設定を引き継ぐベースの段落スタイルです。下の各項目を指定するとそちらで上書きされます。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code></td>
       <td><code>string</code>、<code>Dimension</code>、<code>number</code></td>
       <td>本文の値</td>
-      <td>ラベルの書体、サイズ、ウェイトです。</td>
+      <td>ラベルに使う書体、サイズ、ウェイトです。</td>
     </tr>
     <tr>
       <td><code>fontStyle</code></td>
       <td><code>'normal' | 'italic'</code></td>
       <td><code>'normal'</code></td>
-      <td>正体かイタリックかです。</td>
+      <td>正体（<code>'normal'</code>）かイタリック体（<code>'italic'</code>）かを指定します。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -1032,76 +1062,76 @@ labelStyles: [
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>大文字にします。地図で海や国の名前を組むときのような使い方です。</td>
+      <td>大文字変換を指定します。地図で海や国名をすべて大文字で組む場合などに便利です。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>文字のあいだに加えるアキで、単位はemです。</td>
+      <td>文字間に加えるトラッキング（字間）で、単位はemです。</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>&#123; color, width &#125;</code></td>
       <td>なし</td>
-      <td>文字の後ろに付ける縁取りで、込み入った絵の上でも読めるようにします。</td>
+      <td>文字の背後に引く縁取り（白抜き／ハロー）です。背景の絵柄が細かい地図や図版の上でも文字の可読性を保てます。</td>
     </tr>
     <tr>
       <td><code>background</code>、<code>padding</code></td>
       <td><code>ColorValue</code>、<code>Dimension</code></td>
       <td>なし</td>
-      <td>ラベルの後ろに敷く地と、文字のまわりのアキです。</td>
+      <td>ラベル背面の座布団（塗り）と、その周囲の内側余白です。</td>
     </tr>
     <tr>
       <td><code>minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.85</code></td>
-      <td>ラベルが幅に収まらないとき、どこまで小さく組んでよいかです。</td>
+      <td>指定された幅にラベルが収まりきらないとき、最小何倍まで縮小して組んでよいかの下限です。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>このスタイルのラベルを縦組みにします。文字は正立のまま1文字ずつ上から下へ、列は右から左へ並びます。中国語や日本語の地図の注記と同じ組み方です。アンカー自身の<code>writingMode</code>が優先されます。</td>
+      <td><code>'vertical-rl'</code>にするとこのスタイルのラベルを縦組みにします。文字は正立したまま1文字ずつ上から下へ、行は右から左へ並び、日本語や中国語の地図注記に適しています。アンカー側で<code>writingMode</code>が指定されている場合はそちらが優先されます。</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code>にすると、このスタイルのラベルは<code>labelOverlap</code>の検査から外れます。原稿で名前が接している地図向けです。アンカー自身の<code>overlap</code>が優先されます（postext 1.42以降）。</td>
+      <td><code>'allow'</code>にすると、このスタイルのラベルが<code>labelOverlap</code>の重なり検査から除外されます。原稿どおりに地名同士が接する緻密な地図向けです。アンカー側の<code>overlap</code>が優先されます（postext 1.42以降）。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td>アンカーがボックスを置く位置に従う</td>
-      <td>複数行のラベルで、ボックスの中の行をどうそろえるかです。<code>start</code>と<code>end</code>はラベルの書字方向に従います。指定しなければアンカーの<code>align</code>に従い（既定は中央）、凡例では<code>start</code>です（postext 1.48以降）。</td>
+      <td>複数行のラベルにおいて、ボックス内の行ぞろえを決めます。<code>start</code>と<code>end</code>はラベルの書字方向に連動します。省略時はアンカー側の<code>align</code>（既定は中央）、凡例（<code>'legend'</code>）の場合は<code>start</code>になります（postext 1.48以降）。</td>
     </tr>
     <tr>
       <td><code>border</code>、<code>radius</code></td>
       <td><code>&#123; color, width &#125;</code>、<code>Dimension</code></td>
       <td>なし</td>
-      <td>ラベルの下地（<code>padding</code>の分だけ広げたボックス）を囲む線と、下地の角の丸みです。<code>background</code>があってもなくても使え、地図の枠付きの凡例になります（postext 1.48以降）。</td>
+      <td>ラベルの下地ボックス（テキスト領域を<code>padding</code>ぶん広げた矩形）を囲む枠線と角丸の半径です。<code>background</code>の有無に関わらず使え、地図の囲み凡例などに重宝します（postext 1.48以降）。</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'legend'</code></td>
       <td>なし</td>
-      <td>地図の凡例です。ラベルの各行が1つの項目になり、項目の先頭の記号（<code>:icon</code>）は、いちばん幅の広い記号に合わせた列に並ぶので、どの項目の言葉も同じ位置から始まります。記号のない行はそのままです。縦組みのラベルでは使えません（postext 1.48以降）。</td>
+      <td><code>'legend'</code>を指定すると地図の凡例形式で組みます。各行が1項目となり、行頭の記号（<code>:icon</code>）が最も幅の広い記号に合わせた共通の列幅でそろうため、すべての項目の説明文の頭が垂直にピタリと並びます。記号のない行はそのまま組まれます。縦組みラベルでは使用できません（postext 1.48以降）。</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>&#123; color?, opacity?, width?, dash?, startCap?, endCap?, capSize?, routing? &#125;</code></td>
       <td>なし</td>
-      <td>このスタイルのラベルに付ける引き出し線の見た目で、ラベルのボックスからアンカーの点まで引く線です。既定では、色はラベルの色、太さは<code>0.75pt</code>、点の側に<code>endCap: 'dot'</code>、<code>startCap</code>なし、<code>capSize</code>は太さの3倍、<code>routing</code>は<code>'straight'</code>です（<code>'elbow'</code>なら、ボックスから直角に出て、1回曲がって点に届きます）。<code>leader</code>のあるスタイルで点から離して置いたラベル（<code>labelAt</code>）には線が付きます（postext 1.48以降）。<code>startCap</code>と<code>endCap</code>にはコネクターの印が使え、<code>'ring'</code>と<code>'bar'</code>も含みます。<code>opacity</code>（0から1）またはアルファチャンネル付きの色で線が半透明になります（postext 1.49以降）。</td>
+      <td>点から離して置いたラベル（<code>labelAt</code>）とアンカー点を結ぶ引き出し線の既定スタイルです。省略時は、ラベルと同じ色、太さ<code>0.75pt</code>、点の側に<code>endCap: 'dot'</code>、<code>startCap</code>なし、<code>capSize</code>は太さの3倍、<code>routing</code>は<code>'straight'</code>（<code>'elbow'</code>ではボックスから直角に出て一度曲がり点へ届きます）になります。<code>leader</code>を持つスタイルのラベルに<code>labelAt</code>を指定すると、自動で引き出し線が引かれます（postext 1.48以降）。postext 1.49以降、<code>startCap</code>と<code>endCap</code>で<code>'ring'</code>や<code>'bar'</code>を含むコネクターの全キャップが使え、<code>opacity</code>（0〜1）やアルファ付きカラーで半透明にもできます。</td>
     </tr>
   </tbody>
 </table>
 
-スタイルのないラベル、または書体を指定しないスタイルのラベルは、本文の書体、サイズ、ウェイト、色を使います。複数行のラベルの行送りはサイズの1.15倍、または借りた段落スタイルの行送りです。`paragraphStyle`を通じて、ラベルはその段落スタイルのイタリックと大文字化も受け継ぎます。段落スタイルを借りないスタイルには、`fontStyle: 'italic'`と`textTransform: 'uppercase'`でそれらを加えます。ラベルスタイルに`fontStyle: 'normal'`や`textTransform: 'none'`を書くと、借りた段落スタイルのイタリックや大文字化は無効になります（postext 1.40以降）。書かなければ段落スタイルの設定が残ります。収めるために縮小したラベルは、縁取りも同じ比率で縮みます。
+スタイル未指定のラベルや、書体項目を省略したスタイルのラベルは、本文の書体・サイズ・ウェイト・色を引き継ぎます。複数行ラベルの行送りは文字サイズの1.15倍、または`paragraphStyle`を指定している場合はその段落スタイルの行送りになります。`paragraphStyle`を参照するとイタリックや大文字化の指定も引き継がれますが、postext 1.40以降はラベルスタイル側に明示的に`fontStyle: 'normal'`や`textTransform: 'none'`を書くことで引き継ぎを打ち消せます（省略すれば段落スタイルの指定が残ります）。また、幅に収めるためにラベルが縮小されたときは、`halo`の縁取り幅も同じ比率で縮みます。
 
 ### アンカーのラベル項目
 
-画像のアンカー（`Resource.anchors`、漫画が話者に使う点）には、ラベルのための省略可能な項目をいくつか付けられます。どれも画像に対する割合なので、どの言語でも、画像をどう切り抜いても成り立ちます。漫画はこれらを無視します。
+画像のアンカー（`Resource.anchors`、漫画の話者指定と共通のデータ）には、ラベル配置用の任意項目を追加できます。座標や幅はすべて画像全体に対する割合（0〜1）で保持されるため、どの言語に翻訳されても、画像をどのようにトリミングしても正確な位置が保たれます（漫画ではこれらのラベル項目は無視されます）。
 
 <table>
   <thead>
@@ -1117,68 +1147,68 @@ labelStyles: [
       <td><code>width</code></td>
       <td><code>number</code></td>
       <td>ラベル自身の幅</td>
-      <td>ラベルの行長で、画像の幅に対する割合です。長い名前はその中で2行に折り返します。</td>
+      <td>ラベルの最大行長（画像の幅に対する割合）です。これより長い名前はこの幅の中で折り返します。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>ラベルのどちら側をアンカーの点に合わせるかです。</td>
+      <td>ラベルボックスの水平方向のどの辺をアンカー点に合わせるかを決めます。</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>ラベルのどの辺をアンカーの高さに合わせるかです。</td>
+      <td>ラベルボックスの垂直方向のどの辺をアンカー点の高さに合わせるかを決めます。</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>アンカーの点を中心にした時計回りの角度です。川の名前を流れに沿わせるときに使います。</td>
+      <td>アンカー点を中心とした時計回りの回転角度（度）です。川の流れに沿って川名を傾けるときなどに使います。</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td><code>labelStyles</code>のidです。ラベルが自分のスタイルを指定していれば、そちらが優先されます。</td>
+      <td>このアンカーの既定となる<code>labelStyles</code>のidです。Markdown側の<code>::label</code>が独自のスタイルを指定している場合はそちらが優先されます。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code>でラベルを縦組みにします。中国語や日本語の地図、本の背の文字と同じ組み方です。このとき<code>width</code>は絵の高さに対する割合になり、<code>align</code>は列に沿った向き（<code>start</code>が上端）、<code>verticalAlign</code>は列をまたぐ向き（<code>top</code>が最初の列、つまり右端の列）です。</td>
+      <td><code>'vertical-rl'</code>にすると縦組みになります（日本語・中国語の地図や本の背表紙など）。縦組み時は、<code>width</code>が画像の高さに対する割合になり、<code>align</code>が行に沿った向き（<code>start</code>が上端）、<code>verticalAlign</code>が行をまたぐ向き（<code>top</code>が最初の行＝右端の行）を指します。</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code>は、このアンカーに置いたラベルが、原稿の印刷どおりに隣のラベルへ接してよいことを表します。それを含む組には<code>labelOverlap</code>が出ません。スタイルの<code>overlap</code>より優先されます（postext 1.42以降）。</td>
+      <td><code>'allow'</code>にすると、このアンカーのラベルが原稿どおりに隣と接することを許容し、このラベルを含む組み合わせでは<code>labelOverlap</code>警告を出さなくなります。スタイル側の<code>overlap</code>より優先されます（postext 1.42以降）。</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>'keep' | 'cross'</code></td>
       <td><code>'keep'</code></td>
-      <td>見開きののどをまたぐ図で、<code>'keep'</code>はラベルをのどの帯から外し、点のある側へ寄せます。<code>'cross'</code>は点が決めた位置に置いたままにします。両ページにまたがる見出しに必要です（postext 1.43以降）。</td>
+      <td>見開きののどをまたぐ図版において、<code>'keep'</code>はラベルをのどの回避帯から外してアンカー点のある側のページへ寄せ、<code>'cross'</code>はのどをまたいだ元の位置のままに置きます（両ページにまたがる大きな見出しなどに使います。postext 1.43以降）。</td>
     </tr>
     <tr>
       <td><code>labelAt</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>点の位置</td>
-      <td>このアンカーに置くラベルを、点から離してどこに置くかを、画像全体に対する割合で指定します。海の上に置いた名前から、その名前の島へ線を引く場合などです。<code>align</code>、<code>verticalAlign</code>、<code>rotate</code>はこの点を基準にラベルを置きます。アンカー自身の点はそのまま残り、引き出し線とコネクターはそこで終わります（postext 1.48以降）。</td>
+      <td>ラベルをアンカー点から少し離して置く位置を、画像全体に対する割合で指定します（例：島を指すアンカー点の代わりに、周囲の広い海の上に島名を置く場合）。<code>align</code>、<code>verticalAlign</code>、<code>rotate</code>はこの<code>labelAt</code>を基準に働き、アンカー点そのものは変わらず引き出し線やコネクターの終点となります（postext 1.48以降）。</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>boolean | LeaderStyle</code></td>
       <td>下記を参照</td>
-      <td>ラベルのボックスからアンカーの点まで引く線です。<code>true</code>はラベルスタイルの<code>leader</code>の見た目で描き、オブジェクトはその見た目を項目ごとに変え、<code>false</code>は線を描きません。指定しなければ、点から離して置いたラベルは、スタイルに<code>leader</code>があるときに線が付きます。<code>::label</code>の<code>leader</code>属性が優先されます（postext 1.48以降）。</td>
+      <td>ラベルボックスとアンカー点を結ぶ引き出し線の制御です。<code>true</code>でラベルスタイルの<code>leader</code>設定を使い、オブジェクトで特定の項目だけを上書きでき、<code>false</code>で無効化します。省略時は、<code>labelAt</code>で点から離したラベルにスタイル側の<code>leader</code>があれば自動で線が引かれます。Markdown側の<code>::label</code>の<code>leader</code>属性が最優先されます（postext 1.48以降）。</td>
     </tr>
   </tbody>
 </table>
 
-`start`と`end`はラベルの書字方向に従います。アラビア語のラベルでは`start`が右端です。同じ地図の左から右の版と右から左の版で共有するアンカーは、ラベルを点の上か下に中央そろえで置くと読みやすくなります。`width`のあるラベルは語と語の間で折り返し、幅より広い語があるとラベル全体をスタイルの`minScale`まで縮小します。ラベルの描き方は[テンプレートページ](/ja/docs/composed-pages)で説明しています。
+`start`と`end`はラベルの書字方向に従います（アラビア語では`start`が右端）。1枚の地図を左から右の版と右から左の版で共用する場合は、アンカー点の上または下に中央ぞろえで置くとどの言語でもバランスよく収まります。`width`を指定したラベルは単語の区切りで折り返しますが、1語だけで幅を超える場合は、ラベル全体がスタイルの`minScale`まで縮小されます。ラベルの具体的な描画仕様は[テンプレートページ](/ja/docs/composed-pages)で解説しています。
 
-引き出し線は、ラベルのボックス（下地、なければ行）の辺のうち、広いほうの隙間をはさんで点に向いた辺の中央から出ます。そのため、回転したラベルでも、線がラベルの言葉を横切ることはありません。点がラベルのボックスの下にある場合や、引き出し線が端の印より短い場合は、何も描きません。引き出し線はラベルを描くどの出力でも、画像と一緒にラベルの下に描かれ、画像のトリミング、縮小、鏡像、見開きへの配置についていきます。
+引き出し線は、ラベルボックス（下地プレートがあればそのボックス、なければテキスト領域）の4辺のうち、アンカー点とのあいだの隙間が広い方向に向いた辺の中央から伸びます。そのため、回転させたラベルであっても線が文字を横切ることはありません。なお、アンカー点がラベルボックスの内側にある場合や、引き出し線の長さが先端キャップより短い場合は描画されません。引き出し線はラベルに対応したすべての出力形式で画像と一体となってラベルの下に描かれ、トリミング、拡大・縮小、左右反転、見開き配置にも自動で追従します。
 
 ```ts
 anchors: [
@@ -1189,9 +1219,9 @@ anchors: [
 
 ## ページテンプレートの警告
 
-ほかの設定では、エンジンは知らないキーを無視します。ページテンプレートとラベルスタイルはそうではなく検査され、問題はすべて設定の警告として`postext check`とSandboxの**検査**パネルに出ます。これらの警告の`path`は、問題のある項目を指すJSONポインターです。たとえば`/pageTemplates/3/frames/2/style`、`/pageTemplates/0/variants/recto/frames/1/next`、`/resources/4/anchors/0/style`です。項目が継承されたものなら、ポインターはそれを書いたテンプレートを指します。存在しないidや名前を指す警告は、存在するもののうち最も近いものも示します。
+Postextは多くの設定セクションで未知のキーを無視しますが、ページテンプレートとラベルスタイルではレイアウトのミスを早期に発見できるよう厳格な検証を行います。検出された問題はすべて設定警告として`postext check`やSandboxの**検査**パネルに表示され、問題の箇所を正確に指すJSONポインター（`path`）が付きます（例：`/pageTemplates/3/frames/2/style`、`/pageTemplates/0/variants/recto/frames/1/next`、`/resources/4/anchors/0/style`）。継承された項目に問題がある場合は、その設定を記述した親テンプレートを指し、存在しないidや名前が書かれた場合は最も近い候補も併せて提案します。
 
-テンプレート、枠、グループ、グリッド、`fit`、`overflow`、バリアント、ラベルスタイルのキーの綴り違いは`unknownConfigKey`になります。設定の選択肢にない語（`area`、`verticalAlign`、`exclude`、`wrap`、`takes`、`kind`、`align`、`writingMode`、`direction`、`fontStyle`、`textTransform`、`overlap`、`rowAlign`、コネクターの`routing`、端の印と`side`、引き出し線の端の印と`routing`）は`unknownConfigValue`になり、その設定は既定値のままです。`id`のないテンプレートや、`name`のない枠とグループは無視され、その項目に`unknownConfigValue`が出ます。枠の見た目（`frameLooks`）も同じように検査します。`id`のない見た目は無視され、枠の`look`にないキーは`unknownConfigKey`になります。
+テンプレート、枠、グループ、グリッド、`fit`、`overflow`、バリアント、ラベルスタイルに綴り違いのキーがあると`unknownConfigKey`になります。選択肢にない不正な値（`area`、`verticalAlign`、`exclude`、`wrap`、`takes`、`kind`、`align`、`writingMode`、`direction`、`fontStyle`、`textTransform`、`overlap`、`rowAlign`、コネクターの`routing`・キャップ・`side`、引き出し線のキャップ・`routing`）は`unknownConfigValue`となり、既定値が使われます。`id`のないテンプレートや`name`のない枠・グループも`unknownConfigValue`を出して無視されます。枠の見た目（`frameLooks`）も同様に検証され、`id`を欠くエントリは無視、未定義キーは`unknownConfigKey`となります。
 
 <table>
   <thead>
@@ -1204,72 +1234,72 @@ anchors: [
   <tbody>
     <tr>
       <td><code>templateDuplicate</code></td>
-      <td>2つのテンプレートが同じ<code>id</code>を使っています。最初のものを使い、後のものは無視します。</td>
-      <td>どちらかの名前を変えるか、複製を削除します。</td>
+      <td>2つのテンプレートが同じ<code>id</code>を持っています。最初の定義が有効になり、2つ目以降は無視されます。</td>
+      <td>いずれかの<code>id</code>を変更するか、重複した定義を削除してください。</td>
     </tr>
     <tr>
       <td><code>templateExtendsCycle</code></td>
-      <td><code>extends</code>をたどると同じテンプレートに戻ります（<code>a → b → a</code>）。輪の中のすべてのテンプレートと、そのどれかを拡張するすべてのテンプレートが捨てられ、どのページでも使えません。</td>
-      <td>輪の中のテンプレートのどれか1つから<code>extends</code>を外します。</td>
+      <td><code>extends</code>の継承関係が循環しています（<code>a → b → a</code>）。循環に関わるすべてのテンプレートと、それらを継承するテンプレートは破棄され、どのページでも使えなくなります。</td>
+      <td>循環内のいずれか1つのテンプレートから<code>extends</code>を外して輪を断ち切ってください。</td>
     </tr>
     <tr>
       <td><code>templateExtendsUnknown</code></td>
-      <td><code>extends</code>が、どのテンプレートにもないidを指しています。テンプレートは何も継承せず、単独で使われます。</td>
-      <td>idを直す（警告が最も近いidを示します）か、親のテンプレートを加えます。</td>
+      <td><code>extends</code>が存在しないテンプレート<code>id</code>を指定しています。継承は行われず、単独のテンプレートとして読み込まれます。</td>
+      <td>親の<code>id</code>を修正する（警告の候補を確認）か、不足している親テンプレートを定義してください。</td>
     </tr>
     <tr>
       <td><code>frameDuplicate</code></td>
-      <td>1つのリストの中の2つの枠または2つのグループが同じ<code>name</code>を使っているか、グループが枠と同じ名前を使っています。後の項目は無視され、その名前へのアンカーは枠を指します。</td>
-      <td>枠とグループにそれぞれ別の名前を付けます。継承した枠を変えるには、その名前の項目を1つだけ書きます。</td>
+      <td>同じリスト内で2つの枠または2つのグループが同じ<code>name</code>を持っているか、グループと枠で名前が重複しています。後の定義は無視され、アンカーは枠側を指します。</td>
+      <td>すべての枠とグループに固有の名前を付けてください。継承した枠を上書きする場合は、その名前の項目を1つだけ記述します。</td>
     </tr>
     <tr>
       <td><code>frameStyleUnknown</code></td>
-      <td>枠の<code>style</code>が、どの囲みスタイルも指していません。枠は囲みなしで描かれます。</td>
-      <td>idを直すか、<code>calloutStyles</code>にそのスタイルを加えます。</td>
+      <td>枠の<code>style</code>が<code>calloutStyles</code>のどの定義にも一致しません。枠は囲み装飾なしで描画されます。</td>
+      <td>スタイルidを修正するか、<code>calloutStyles</code>に該当スタイルを追加してください。</td>
     </tr>
     <tr>
       <td><code>frameAnchorUnknown</code></td>
-      <td>枠、グループ、装飾の要素が<code>'#name'</code>に固定されているのに、テンプレートにその名前の枠、グループ、要素がありません。または、枠とグループが互いに輪になって固定されています（自分では何にも固定せず、矩形が枠を囲む範囲になるグループを経由する場合も含みます）。アンカーは<code>'container'</code>、つまり領域として扱われます。何も指さないコネクターの端も同じように報告され、その端は省かれます。</td>
-      <td>存在する枠かグループに固定するか、どれか1つを領域に固定して輪を断ちます。</td>
+      <td>枠・グループ・装飾要素がテンプレートに存在しない<code>'#name'</code>にアンカー固定されているか、アンカー関係が循環しています（配置指定がなく枠からボックスが決まるグループを経由する場合も含む）。アンカーは領域（<code>'container'</code>）へフォールバックします。コネクターの端点が不明な対象を指す場合も同様に出力され、その端点は省略されます。</td>
+      <td>実在する枠・グループに固定するか、どれか1つをテンプレート領域に固定して循環を解消してください。</td>
     </tr>
     <tr>
       <td><code>frameMinMax</code></td>
-      <td>最小値が最大値より大きい（<code>minHeight 40mm &gt; maxHeight 30mm</code>）か、固定の<code>width</code>や<code>height</code>が範囲の外にあります。最小値が優先され、固定のサイズは範囲の中に収められ、<code>used</code>が枠の実際の値を示します。単位の違う長さはページの解像度で比べ、emは本文のサイズで換算します。</td>
-      <td>最小値を最大値以下にするか、固定のサイズと矛盾する制限を外します。</td>
+      <td>最小値が最大値を上回っている（例：<code>minHeight 40mm &gt; maxHeight 30mm</code>）か、固定の<code>width</code>・<code>height</code>が最小〜最大の範囲外にあります。最小値が優先され、固定サイズは範囲内に丸められ、<code>used</code>に実際の適用値が入ります。異なる単位間の比較はページの解像度で行い、emは本文文字サイズで換算します。</td>
+      <td>最小値を最大値以下にするか、固定サイズと矛盾する制約を外してください。</td>
     </tr>
     <tr>
       <td><code>groupFrameUnknown</code></td>
-      <td>グループの<code>frames</code>に、テンプレートの枠ではない名前があります（子のテンプレートやバリアントで取り除かれたのかもしれません）。グループはそれを飛ばします。</td>
-      <td>名前を直すか、リストから外します。</td>
+      <td>グループの<code>frames</code>に、テンプレート内に存在しない枠名が含まれています（子テンプレートやバリアントで<code>remove</code>された場合など）。グループはその項目をスキップします。</td>
+      <td>枠名を修正するか、グループの一覧から取り除いてください。</td>
     </tr>
     <tr>
       <td><code>groupFrameTwice</code></td>
-      <td>1つの枠が2つのグループに、または1つのグループに2回挙げられています。枠が属するグループは1つだけなので、後のほうは飛ばします。</td>
-      <td>枠を、一緒に動くべき1つのグループだけに残します。</td>
+      <td>1つの枠が複数のグループ、または同じグループ内に2回登録されています。1つの枠が属せるのは1グループのみのため、後の参照はスキップされます。</td>
+      <td>その枠の配置を実際に制御する1つのグループにだけ残してください。</td>
     </tr>
     <tr>
       <td><code>frameChainLoop</code></td>
-      <td>枠が<code>next</code>や<code>overflow.continueIn: '#frame'</code>で輪になって続いています（<code>a → b → a</code>）。輪を閉じるつながりが捨てられ、連鎖はその手前の枠で終わります。</td>
-      <td>連鎖を最後の枠で終わらせます。その<code>next</code>を外すか、次のページに続けます。</td>
+      <td>枠が<code>next</code>または<code>overflow.continueIn: '#frame'</code>によって循環して連結されています（<code>a → b → a</code>）。輪を閉じる連結が破棄され、手前の枠で連鎖が終わります。</td>
+      <td>最後の枠の<code>next</code>を外すか、別ページへの継続に変更してください。</td>
     </tr>
     <tr>
       <td><code>overflowTargetUnknown</code></td>
-      <td><code>next</code>がテンプレートのどの枠も指していない、<code>overflow.continueIn</code>がどの枠（<code>'#x'</code>）もテンプレート（<code>'template:x'</code>）も指していないか、<code>'#frame'</code>、<code>'next-page'</code>、<code>'template:&lt;id&gt;'</code>、<code>'page:&lt;id&gt;'</code>のどの形でもない、または<code>overflowTemplate</code>がどのテンプレートも指していない、のいずれかです。入りきらない中身はそこには続きません。</td>
-      <td>名前やidを直すか、4つの形のどれかで書きます。</td>
+      <td><code>next</code>が存在しない枠を指している、<code>overflow.continueIn</code>が不明な枠（<code>'#x'</code>）・不明なテンプレート（<code>'template:x'</code>）・未対応の書式（<code>'#frame'</code>、<code>'next-page'</code>、<code>'template:&lt;id&gt;'</code>、<code>'page:&lt;id&gt;'</code>以外）を使っている、あるいは<code>overflowTemplate</code>が不明なテンプレートを指しています。あふれた内容はそこへ続きません。</td>
+      <td>対象の名前やidを修正するか、サポートされている4つの形式のいずれかで記述してください。</td>
     </tr>
     <tr>
       <td><code>labelStyleUnknown</code></td>
-      <td>画像のアンカーが、<code>labelStyles</code>にない<code>style</code>を指しています。警告はリソースを示します。そのアンカーのラベルは既定の見た目になります。</td>
-      <td>アンカーのスタイルのidを直すか、<code>labelStyles</code>にそのスタイルを加えます。</td>
+      <td>画像のアンカーが<code>labelStyles</code>に存在しない<code>style</code>を指定しています。警告は該当リソースを指し、そのアンカーのラベルは既定の見た目で描画されます。</td>
+      <td>アンカーのスタイルidを修正するか、<code>labelStyles</code>に定義を追加してください。</td>
     </tr>
   </tbody>
 </table>
 
-コネクターの導入（postext 1.48）以来、設定のバージョンは16です。ページテンプレートの導入で15になっていました。それ以前に書かれたバンドルはこれまでどおり読み込めます。古い設定に書かれた内容の意味は何も変わらず、コネクターより古い読み手は、知らない装飾の要素を`unknownConfigValue`を出して省きます。
+コネクターの導入（postext 1.48）に伴い、設定スキーマのバージョンは**16**になりました（ページテンプレート導入時は**15**）。それ以前に作成されたバンドルも意味を変えることなくそのまま読み込めます。逆に古いバージョンのPostextでバージョン16のバンドルを開いた場合は、未知のコネクター要素に対して`unknownConfigValue`を出してスキップします。
 
 ### 重なり、繰り返し、モジュールの警告
 
-これらの警告はテンプレートだけでなく、割り付けやページのMarkdownから出るので、ページを示します。`postext check`（`--json`ではその項目が`data`に入ります）、Sandboxの検査パネル、文書の`contentWarnings`に挙がります。postext 1.48以降、`lookUnknown`はpostext 1.50以降です。
+以下の警告は静的な設定だけでなく、実際の組版結果やページのMarkdown内容に起因するため、具体的なページ番号とともに報告されます。`postext check`（`--json`出力では`data`フィールドに詳細が入ります）、Sandboxの検査パネル、および文書の`contentWarnings`に出力されます。postext 1.48で追加されました（`lookUnknown`はpostext 1.50以降）。
 
 <table>
   <thead>
@@ -1282,45 +1312,45 @@ anchors: [
   <tbody>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>枠のインキ（行、タブやタイトル、画像）が、その上に描かれたほかの枠の下にあります。<code>layer</code>が大きい枠か、同じレイヤーでテンプレートの順で後にある枠です。枠が覆うのは不透明な部分、つまり塗り、タブ、画像、行です。輪郭線だけでは何も覆わず、画像の上の言葉は報告しません。組ごとに1つの警告で、覆っている枠（<code>coveredBy</code>）、隠れた面積（<code>overlapMm2</code>）、覆われた最初の言葉か画像が付きます。<a href="/ja/docs/composed-pages#framecovered">テンプレートページ › frameCovered</a>を参照してください。</td>
-      <td>修正案を適用します。覆っている枠の<code>layer</code>を覆われた枠より下にする、覆っている枠に<code>exclude: 'push'</code>を付けてテキストを回り込ませる、ページの上で割り出した<code>move</code>を使う、のいずれかです。重なりが意図したもの（本文の上の絵）なら、どちらかの枠に<code>overlap: 'allow'</code>を指定します。</td>
+      <td>枠の描画内容（テキスト行、タブやタイトル、画像）が、より前面に描かれた別の枠（大きい<code>layer</code>を持つ枠、または同じレイヤーでテンプレートの後のほうに並ぶ枠）の下に隠れています。不透明な要素（塗り、タブ、画像、文字行）だけが覆い隠しとみなされ、枠線のみの重複や画像上のテキストは報告されません。重なるペアごとに1件ずつ報告され、覆っている枠（<code>coveredBy</code>）、隠れた面積（<code>overlapMm2</code>）、最初に隠れた語句や画像が付きます。<a href="/ja/docs/composed-pages#framecovered">テンプレートページ › frameCovered</a>を参照してください。</td>
+      <td>提示される修正案を適用してください（覆う側の<code>layer</code>を下げる、<code>exclude: 'push'</code>を付けて文字を回り込ませる、自動計算された<code>move</code>を適用する、のいずれか）。本文上に絵を重ねるなど意図的な重なりであれば、どちらかの枠に<code>overlap: 'allow'</code>を指定します。</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>枠がそれを収めるものの外へはみ出しています。テキストが仕上がり線を、塗りや画像が塗り足しを越えるか、枠のどこかが、その中にアンカーした枠やグループ（<code>'#name'</code>への9点のアンカーで、点がそのボックスの内側にあるもの）を越えています。<code>past</code>がどれを越えたかを、<code>excessMm</code>がその量を示します。<a href="/ja/docs/composed-pages#frameoutsidearea">テンプレートページ › frameOutsideArea</a>を参照してください。</td>
-      <td>修正案を適用します。枠の<code>maxHeight</code>、アンカーした先の枠の<code>minHeight</code>、高さを小さくしたうえでの<code>overflow.continueIn: 'next-page'</code>、または<code>move</code>です。わざとカードからはみ出させたバッジには<code>overlap: 'allow'</code>を指定します。</td>
+      <td>枠が許容境界の外にはみ出しています。テキストが仕上がり線を越えた、塗りや画像が塗り足しを越えた、あるいは枠がアンカー先の親枠・グループ（<code>'#name'</code>の9点アンカーで内側に配置されたボックス）からはみ出した場合に出ます。越えた境界（<code>past</code>）と超過量（<code>excessMm</code>）が報告されます。<a href="/ja/docs/composed-pages#frameoutsidearea">テンプレートページ › frameOutsideArea</a>を参照してください。</td>
+      <td>提示される修正案を適用してください（はみ出した枠への<code>maxHeight</code>追加、囲む親枠の<code>minHeight</code>引き上げ、高さを抑えての<code>overflow.continueIn: 'next-page'</code>、または<code>move</code>）。カードからわざと少しはみ出させるバッジには<code>overlap: 'allow'</code>を指定します。</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>枠のセットを繰り返すグリッドが受け取る項目は<code>repeat.max</code>までなのに、ページがそれより多く渡しています。超えた項目1つごとに、その<code>slot="…"</code>の位置で出ます。項目は流し込み枠（<code>flowFrame</code>）か、ページの後に入ります。</td>
-      <td><code>max</code>を上げるか外すか、余った項目を別のページへ移します。</td>
+      <td>繰り返しグリッドに<code>repeat.max</code>が設定されており、ページ側のMarkdownが上限を超える項目を渡しています。超過した項目ごとにその<code>slot="…"</code>の位置で報告され、余剰項目は流し込み枠（<code>flowFrame</code>）またはページ末尾へ送られます。</td>
+      <td><code>max</code>の上限を増やす（または削除する）か、余分な項目を別のページへ移してください。</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td><code>:::frame</code>が<code>look="…"</code>に、どの<code>frameLooks</code>の項目にもないidを書いています（<a href="#枠の見た目">枠の見た目</a>を参照）。枠は自分のスタイルとテンプレートの色を保ちます。属性の値の位置を指し、いちばん近いid（<code>suggestion</code>）を示します。</td>
-      <td>内容のidを直すか、そのidの見た目を<code>frameLooks</code>に加えます。</td>
+      <td><code>:::frame</code>の<code>look="…"</code>に、<code>frameLooks</code>に存在しないidが指定されています（<a href="#枠の見た目">枠の見た目</a>を参照）。枠は元の囲みスタイルとテンプレート色を保ちます。問題のある属性値の位置を指し、最も近い候補（<code>suggestion</code>）を提示します。</td>
+      <td>Markdown側のidを修正するか、<code>frameLooks</code>に該当の見た目を追加してください。</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>ページが配置しない<code>:::module&#123;template="…"&#125;</code>です。idがどのテンプレートも指していない（<code>reason: 'unknown'</code>）、モジュールでないテンプレートを指している（<code>'notModule'</code>）、またはページのテンプレートにモジュールのグループがない（<code>'noGroup'</code>）、のいずれかです。その内容は流し込み枠に入ります。</td>
-      <td>idを直すか、テンプレートに<code>role: 'module'</code>を指定するか、ページのテンプレートに<code>modules: true</code>のグループを加えます。</td>
+      <td>ページに配置できない<code>:::module&#123;template="…"&#125;</code>が書かれています。idがどのテンプレートにも該当しない（<code>reason: 'unknown'</code>）、モジュールではない通常のページテンプレートを指している（<code>'notModule'</code>）、またはページテンプレートにモジュールグループがない（<code>'noGroup'</code>）のいずれかが原因です。内容は流し込み枠へ送られます。</td>
+      <td>テンプレートidを修正するか、対象テンプレートに<code>role: 'module'</code>を付けるか、ページテンプレートに<code>modules: true</code>のグループを追加してください。</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>ページブロックがモジュールのテンプレートを指定しています。モジュールはページのモジュールのグループに配置するもので、ページにはなりません。不明なテンプレートと同じく、ブロックの内容は本文の流れに組まれます。</td>
-      <td>ページブロックにはページテンプレートを指定し、モジュールはその中に<code>:::module</code>として入れます。</td>
+      <td>ページブロック（<code>::::page</code>）でモジュールテンプレートを直接指定しています。モジュールはページのモジュールグループ内に配置する部品であり、単独のページとしては使えません。不明なテンプレートを指定した場合と同様、中身は通常の本文の流れに組まれます。</td>
+      <td><code>::::page</code>にはページテンプレートを指定し、モジュールはその内部に<code>:::module</code>として配置してください。</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td><code>:::module</code>がほかのモジュールの中にあります。これは使えず、そのブロックは外側のモジュールのものになります。</td>
-      <td>先に外側のモジュールを閉じるか、内側のブロックを外側のモジュールの枠として描きます。</td>
+      <td><code>:::module</code>が別のモジュールの中に入れ子になっています。現在のところモジュールの入れ子は使えないため、内側のブロックは外側のモジュールの一部として扱われます。</td>
+      <td>先に外側のモジュールを閉じるか、内側の要素を外側モジュール内の枠として設計してください。</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>モジュールの<code>name="…"</code>が、ページのほかのモジュールですでに使われている（<code>reason: 'taken'</code>）か、スペース、<code>.</code>、<code>#</code>、<code>[</code>、<code>]</code>を含んでいます（<code>'invalid'</code>）。モジュールは代わりに<code>used</code>の名前（<code>&lt;template&gt;[n]</code>）になり、その枠もその名前で指定します。</td>
-      <td>ページのモジュールにはそれぞれ、英字、数字、ハイフンでできた固有の名前を付けます。</td>
+      <td>モジュールの<code>name="…"</code>が同ページ内の別モジュールと重複している（<code>reason: 'taken'</code>）か、使用できない文字（スペース、<code>.</code>、<code>#</code>、<code>[</code>、<code>]</code>）を含んでいます（<code>'invalid'</code>）。代わりに<code>used</code>に示される生成名（<code>&lt;template&gt;[n]</code>）が割り当てられ、内部の枠もその名前で識別されます。</td>
+      <td>ページ内の各モジュールに、英数字とハイフンのみで構成された固有の名前を付けてください。</td>
     </tr>
   </tbody>
 </table>
 
-**`connectorDropped`（再配置の記録）**：ページに表示されない枠（たたまれた枠、省略可能で空の枠、ページの項目数を超えたカード、枠に切り取られた画像の点）に端があるコネクターは、その端を省きます。これは警告ではありません。ページの[再配置の記録](/ja/docs/composed-pages#再配置の記録)に「connector ramas left out izq (not on the page)」と記録されるので、枝が抜けたページと、計画どおりに描かれたページを見分けられます。端を残すには、その枠に内容を入れるか、ページにある枠へコネクターを向けます。
+**`connectorDropped`**（再配置の記録）：折りたたまれた枠、`optional`で空の枠、項目数を超えたカード、トリミングで切り抜かれた画像のアンカー点など、ページ上に存在しない枠や点に端を持つコネクターは、その端点を省きます。これはエラーや警告ではなく情報メッセージであり、ページの[再配置の記録](/ja/docs/composed-pages#再配置の記録)に「connector ramas left out izq (not on the page)」のように記録されるため、意図せず枝が欠けたのか計画どおりかを一目で判別できます。端点をつないだままにしたい場合は、その枠に内容を入れるか、ページ上に必ず存在する枠へコネクターを向けてください。

@@ -3,26 +3,26 @@
 export const metadata = {
   title: 'Format del document',
   sidebarTitle: 'Format del document',
-  description: 'Quina part del Markdown llegeix Postext: el frontmatter, els encapçalaments, les llistes i els blocs de codi; què hi ignora, i les normes per redactar els documents font',
+  description: 'El dialecte de Markdown que entén Postext: frontmatter, blocs de text, encapçalaments, llistes, codi, límits del format i consells de redacció.',
   lang: 'ca',
   lastUpdated: '2026-10-19',
   readingTime: '16 min',
   order: 26,
-  plainSummary: "Aquesta pàgina explica com s'escriu un text que Postext pugui compondre. S'escriu en Markdown, una manera senzilla d'escriure en què uns quants signes marquen els títols, les llistes, les negretes i els enllaços. Aquesta pàgina tracta les línies del començament del fitxer, els títols, les llistes, el codi i les marques que Postext no té en compte. Quatre pàgines més expliquen els blocs (com els requadres i les columnes), les marques dins de la línia, les notes i les referències, i les imatges i les taules. La pàgina acaba amb consells per escriure un text fàcil de llegir.",
+  plainSummary: "Aquesta guia explica com escriure els textos font perquè Postext els pugui maquetar sense sorpreses. Els documents es redacten en un dialecte senzill de Markdown, on unes quantes marques defineixen títols, llistes, èmfasis i enllaços. Aquí trobaràs el funcionament del frontmatter, els blocs bàsics, els atributs d'encapçalament, les caplletres i els blocs de codi, així com què queda fora del format. La resta de peces —directives de bloc, marques en línia, notes, referències, imatges i taules— tenen pàgines dedicades. Al final hi tens unes normes pràctiques i un exemple complet per començar amb bon peu.",
 };
 
 # Format del document
 
-**Postext llegeix un dialecte de Markdown reduït a propòsit.**
+**Postext utilitza un dialecte de Markdown deliberadament acotat**.
 
-L'analitzador és un tokenitzador escrit a mà, no una implementació completa de CommonMark, de manera que el format d'entrada és limitat i previsible. L'objectiu és doble: mantenir el motor petit i ràpid, i que els documents passin sense cap esforç de Postext a qualsevol altre lector de CommonMark (Obsidian, Pandoc, VS Code…). Tot el que no surt en aquesta pàgina es tracta com a text pla o s'elimina del text en línia.
+En lloc d'una implementació completa de CommonMark, el motor fa servir un analitzador escrit a mida perquè l'entrada sigui lleugera, ràpida i del tot previsible. Aquesta simplicitat té un avantatge pràctic: els teus fitxers continuen sent Markdown estàndard que pots obrir i editar sense fricció a Obsidian, Pandoc, VS Code o qualsevol altre editor. Tot allò que no figuri en aquesta documentació es tracta com a text literal o s'omet en el text en línia.
 
-Si construeixes el document per codi, la funció `parseMarkdown` (vegeu [Configuració › Anàlisi](/ca/docs/configuration-programmatic-usage#anàlisi)) et retorna exactament l'estructura de blocs que fa servir el motor de composició.
+Si generes documents per programa, la funció `parseMarkdown` (vegeu [Configuració › Anàlisi](/ca/docs/configuration-programmatic-usage#anàlisi)) et retorna exactament la mateixa estructura de blocs amb què treballa el motor de composició.
 
 
 ## Frontmatter
 
-Un document pot començar amb un bloc opcional de frontmatter YAML, delimitat per dues línies `---`:
+Pots encapçalar qualsevol document amb un bloc opcional de metadades YAML entre dues línies `---`:
 
 ```md
 ---
@@ -36,24 +36,24 @@ publishDate: 2026-04-15
 La història comença aquí…
 ```
 
-Crida `extractFrontmatter(source)` per separar el frontmatter del cos. Retorna l'objecte de metadades analitzades, el Markdown restant i la posició (en caràcters) on comença el cos, que et serveix si has de fer correspondre errors o posicions del cursor amb el document original.
+Si treballes des de codi, `extractFrontmatter(source)` separa les metadades del cos del text. Et retorna l'objecte analitzat, el Markdown restant i l'índex (en caràcters) on comença el cos, molt útil per alinear avisos o posicions del cursor amb el fitxer original.
 
-El frontmatter s'analitza amb [`gray-matter`](https://github.com/jonschlinkert/gray-matter), de manera que s'accepta qualsevol forma vàlida de YAML. Postext només consulta `title`, `subtitle`, `author` i `publishDate`; la resta de claus es conserven a `PostextContent.metadata` i les pots fer servir com vulguis.
+L'anàlisi va a càrrec de [`gray-matter`](https://github.com/jonschlinkert/gray-matter), així que hi cap qualsevol YAML vàlid. Postext consulta quatre camps integrats —`title`, `subtitle`, `author` i `publishDate`—, però conserva intactes totes les altres claus dins de `PostextContent.metadata` perquè les aprofitis als teus fluxos o plantilles.
 
-Un bloc que no és YAML vàlid (unes cometes sense tancar, text després d'un valor entre cometes) no atura la composició: `extractFrontmatter` no retorna cap metadada, retorna com a cos el text que hi ha després del `---` de tancament i deixa a `error` el motiu que dona l'analitzador. El document es compon sense metadades, i la construcció afegeix una entrada `invalidFrontmatter` a `contentWarnings` (el Sandbox la mostra com a **Frontmatter no vàlid**).
+Si el bloc conté YAML invàlid (per exemple, unes cometes sense tancar o text solt després d'un valor entre cometes), la composició no s'atura. En aquest cas, `extractFrontmatter` retorna les metadades buides, entrega com a cos el text posterior al `---` de tancament i desa a `error` el motiu de la fallada. El llibre es maqueta sense metadades i la compilació registra un avís `invalidFrontmatter` dins de `contentWarnings` (que el Sandbox mostra com a **Frontmatter no vàlid**).
 
-YAML assigna un tipus a cada valor: `1984` és un nombre; `2026-04-15`, una data, i `[Ana Gil, Luis Paz]`, una llista. Postext imprimeix aquests quatre camps com a text, siguin del tipus que siguin:
+Com que YAML tipifica els valors automàticament (`1984` és un nombre, `2026-04-15` una data i `[Ana Gil, Luis Paz]` una llista), Postext converteix aquests quatre camps a text abans d'imprimir-los:
 
-- un nombre, en forma decimal simple, i un booleà, com a `true` o `false` (`title: 1984` imprimeix *1984*). YAML llegeix el nombre com a valor, no xifra a xifra: `1.50` imprimeix *1.5*; `017` (octal), *15*, i `1:30` (base 60), *90*;
-- una data, com a dia del calendari escrit en la llengua del document (el paràmetre `locale` o, si no n'hi ha, la llengua de la partició de mots): `publishDate: 2026-04-15` imprimeix *15 de abril de 2026* en castellà, *April 15, 2026* en anglès i *15. April 2026* en alemany. Les dates en àrab fan servir el calendari gregorià llevat que l'etiqueta n'indiqui un altre (`ar-u-ca-islamic` imprimeix la data de l'hègira), amb les xifres que indiqui l'etiqueta (`ar-EG`: ١٥ أبريل ٢٠٢٦; `ar-u-nu-latn`: 15 أبريل 2026). Una data amb hora imprimeix el dia que correspon a l'hora UTC i descarta l'hora: `2026-09-24T23:30:00-05:00` són les 04:30 UTC del dia 25 i imprimeix *25 de septiembre de 2026*;
-- una llista, amb els elements separats per comes (`author: [Ana Gil, Luis Paz]` imprimeix *Ana Gil, Luis Paz*).
+- **Nombres i booleans**: s'imprimeixen en decimal simple o com a `true` / `false` (`title: 1984` dona *1984*). Com que YAML els interpreta com a valors i no pas xifra a xifra, `1.50` es converteix en *1.5*, `017` (octal) en *15* i `1:30` (base 60) en *90*.
+- **Dates**: es formaten en la llengua del document (segons `locale` o, si no n'hi ha, segons la llengua de partició de mots). Així, `publishDate: 2026-04-15` s'imprimeix com a *15 d'abril de 2026* en català, *April 15, 2026* en anglès i *15. April 2026* en alemany. En àrab s'aplica el calendari gregorià llevat que l'etiqueta n'indiqui un altre (`ar-u-ca-islamic` empra el calendari de l'hègira), respectant el sistema de xifres de l'etiqueta (`ar-EG`: ١٥ أبريل ٢٠٢٦; `ar-u-nu-latn`: 15 أبريل 2026). Si una data inclou hora, se'n pren el dia en UTC i es descarta l'hora: `2026-09-24T23:30:00-05:00` correspon a les 04:30 UTC del dia 25 i s'imprimeix com a *25 de setembre de 2026*.
+- **Llistes**: els elements s'uneixen separats per comes (`author: [Ana Gil, Luis Paz]` dona *Ana Gil, Luis Paz*).
 
-Posa el valor entre cometes per imprimir-lo exactament com està escrit (un nombre que hagi de conservar totes les xifres, una data que hagi de conservar el dia): `publishDate: "15/04/2026"`, `title: "1984"`. Aquest text arriba a `doc.metadata`, als marcadors (`{title}`, `{publishDate}`…) i al títol i l'autor del PDF. Si un d'aquests quatre camps no es pot convertir en text (un mapa niat, un `title:` buit), queda fora de `doc.metadata`. `extractFrontmatter` continua retornant els valors amb el tipus que els ha donat YAML; `metadataText(value, locale)` retorna el text que Postext imprimeix per a cadascun.
+Si vols que un valor s'imprimeixi exactament tal com l'has escrit —per conservar els zeros d'un nombre o un format de data concret—, envolta'l amb cometes: `publishDate: "15/04/2026"`, `title: "1984"`. Aquest text formatat és el que arriba a `doc.metadata`, als marcadors (`{title}`, `{publishDate}`…) i a les metadades del PDF. Si algun d'aquests quatre camps no es pot reduir a text (un objecte niat o un `title:` buit), s'omet de `doc.metadata`. Tingues present que `extractFrontmatter` manté els tipus originals de YAML, mentre que `metadataText(value, locale)` retorna el text final que imprimeix Postext.
 
 
 ## Construccions de bloc
 
-Postext reconeix set tipus de bloc de prosa i els blocs de codi, a més de les [directives](/ca/docs/document-format-directives) i les [insercions de recursos](/ca/docs/document-format-resources), que tenen una pàgina pròpia. Un bloc sempre s'acaba en una línia en blanc o on comença un altre bloc.
+Postext reconeix set tipus de bloc de prosa i els blocs de codi, a banda de les [directives](/ca/docs/document-format-directives) i les [insercions de recursos](/ca/docs/document-format-resources), que es detallen en pàgines pròpies. Un bloc acaba sempre que hi ha una línia en blanc o quan comença un bloc nou.
 
 <Illustration name="BlockTypesGallery" data='{"title": "Construccions de bloc de prosa d’un cop d’ull", "desc": "Els set tipus de bloc de prosa que reconeix Postext: encapçalament, paràgraf, cita, llista no ordenada, llista ordenada, llista de tasques i fórmula en bloc, cadascun amb la sintaxi Markdown corresponent. Les directives i les insercions de recursos es descriuen a part.", "caption": "Cada tipus de bloc de prosa i com s’escriu en Markdown.", "blocks": [{"name": "Encapçalament", "syntax": "# Títol", "color": "blue"}, {"name": "Paràgraf", "syntax": "Línies de text pla", "color": "orange"}, {"name": "Cita", "syntax": "> text citat", "color": "green"}, {"name": "Llista no ordenada", "syntax": "- element", "color": "purple"}, {"name": "Llista ordenada", "syntax": "1. element", "color": "pink"}, {"name": "Llista de tasques", "syntax": "- [x] fet", "color": "teal"}, {"name": "Fórmula en bloc", "syntax": "$$ \\int f(x) $$", "color": "blue"}]}' />
 
@@ -69,65 +69,70 @@ Postext reconeix set tipus de bloc de prosa i els blocs de codi, a més de les [
     <tr>
       <td>Encapçalament</td>
       <td><code># Títol</code> … <code>###### H6</code></td>
-      <td>D'un a sis caràcters <code>#</code> seguits d'un espai i del text de l'encapçalament. Els nivells 1–6 corresponen directament a la configuració <code>headings.levels</code>.</td>
+      <td>D'un a sis caràcters <code>#</code> seguits d'un espai i del text del títol. Els nivells 1–6 corresponen directament a <code>headings.levels</code>.</td>
     </tr>
     <tr>
       <td>Paràgraf</td>
       <td>Text pla en una o més línies</td>
-      <td>Les línies consecutives que no són buides ni especials s'uneixen amb un sol espai i formen un sol paràgraf. Entre dos caràcters xinesos o japonesos (ideogrames, kana, puntuació d'amplada completa, i les cometes tipogràfiques, les ratlles o els punts suspensius que els acompanyen), en canvi, el final de línia desapareix, com fa CSS, de manera que un paràgraf xinès es pot partir en qualsevol punt del codi font. Entre dos d'aquests signes (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>) decideixen els caràcters del costat: el final de línia desapareix si un d'ells és xinès o japonès, i <code>“hello”⏎“bye”</code> conserva l'espai. El coreà també conserva l'espai. Un salt de línia escrit al text no es conserva, tret que la línia acabi en una barra inversa (un salt de línia forçat, vegeu <a href="/ca/docs/document-format-directives#salts-de-línia">Salts de línia</a>); una línia en blanc comença un paràgraf nou. Un tabulador escrit al text també compta com a espai entre paraules, tret que l'estil del paràgraf defineixi tabulacions; <code>:tab</code> sempre és un tabulador (vegeu <a href="/ca/docs/document-format-inline#tabuladors-i-tabulacions">Tabuladors i tabulacions</a>). Un poema, amb línies que han de quedar tal com s'escriuen, va en un bloc <a href="/ca/docs/document-format-directives#verse"><code>:::verse</code></a>.</td>
+      <td>Les línies consecutives que no siguin buides ni obrin cap altre bloc s'uneixen amb un espai per formar un sol paràgraf. Entre dos caràcters xinesos o japonesos (ideogrames, kana, puntuació d'amplada completa, i les cometes tipogràfiques, guions o punts suspensius que els acompanyen), el salt de línia desapareix sense afegir-hi espai —com en CSS—, de manera que pots partir un paràgraf xinès allà on vulguis del fitxer font. Entre dos d'aquests signes (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>) manen els caràcters veïns: el salt desapareix si algun d'ells és xinès o japonès, mentre que <code>“hello”⏎“bye”</code> manté l'espai; el coreà també el manté. Un salt de línia escrit al font no es conserva tret que la línia acabi en barra inversa (vegeu <a href="/ca/docs/document-format-directives#salts-de-línia">Salts de línia</a>); per obrir un paràgraf nou cal una línia en blanc. Un tabulador literal actua com un espai entre paraules llevat que l'estil del paràgraf defineixi tabulacions, mentre que <code>:tab</code> sempre salta a la tabulació següent (vegeu <a href="/ca/docs/document-format-inline#tabuladors-i-tabulacions">Tabuladors i tabulacions</a>). Si vols compondre poesia respectant cada vers, utilitza un bloc <a href="/ca/docs/document-format-directives#verse"><code>:::verse</code></a>.</td>
     </tr>
     <tr>
       <td>Cita (blockquote)</td>
       <td><code>&gt; text citat</code></td>
-      <td>Cada línia de la cita ha de començar amb <code>&gt;</code> (seguit, si vols, d'un espai). Les línies de cita consecutives formen un sol bloc i s'uneixen com les d'un paràgraf. Es compon tal com indica <code>bodyText.blockquote</code>: en cursiva grisa i amb el sagnat de primera línia del cos, llevat que ho canviïs (vegeu <a href="/ca/docs/configuration-text#cites">Configuració › Cites</a>).</td>
+      <td>Cada línia ha de començar per <code>&gt;</code> (amb un espai opcional al darrere). Les línies consecutives formen un únic bloc i s'uneixen com les d'un paràgraf. L'estil es controla des de <code>bodyText.blockquote</code>: per defecte s'imprimeix en gris i cursiva, amb el sagnat de primera línia del text de cos (vegeu <a href="/ca/docs/configuration-text#cites">Configuració › Cites</a>).</td>
     </tr>
     <tr>
       <td>Llista no ordenada</td>
       <td><code>- element</code>, <code>* element</code>, <code>+ element</code></td>
-      <td>S'accepta qualsevol de les tres vinyetes. Un element queda niat sota el de dalt quan la marca té com a mínim dues columnes més de sagnat que la d'aquell element: dos espais sota <code>-</code>, dos o tres sota <code>1.</code> (la columna on comença el text, com a CommonMark), fins a una profunditat màxima de 5.</td>
+      <td>S'admet qualsevol de les tres vinyetes. Un element queda niat sota el de dalt quan la seva marca té almenys dues columnes més de sagnat (dos espais sota <code>-</code>, o dos o tres sota <code>1.</code>, seguint la columna d'inici del text de CommonMark), fins a 5 nivells de profunditat.</td>
     </tr>
     <tr>
       <td>Llista ordenada</td>
       <td><code>1. element</code>, <code>2) element</code></td>
-      <td>Xifres seguides de <code>.</code> o <code>)</code>: xifres europees, o les arabigoíndiques (<code>١.</code>) i perses (<code>۱.</code>) que escriu un teclat àrab o persa. Es conserva el número inicial (una llista pot començar pel 5 o pel 0). El separador que es renderitza a la sortida surt d'<code>orderedLists.separator</code>, no del codi font.</td>
+      <td>Xifres seguides de <code>.</code> o <code>)</code>: tant xifres europees com arabigoíndiques (<code>١.</code>) o perses (<code>۱.</code>) d'un teclat àrab o persa. Es respecta el número inicial (pots començar pel 5 o pel 0), però el separador visual surt d'<code>orderedLists.separator</code>, no del text font.</td>
     </tr>
     <tr>
       <td>Llista de tasques (GFM)</td>
       <td><code>- [ ] pendent</code>, <code>- [x] fet</code></td>
-      <td>Un element de llista no ordenada amb una casella entre claudàtors. Accepta <code>x</code> en minúscula o <code>X</code> en majúscula. El motor dibuixa la casella, amb una marca quan la tasca està feta; si indiques un caràcter a <code>taskCheckboxChar</code> / <code>taskCheckedChar</code>, es compon com a text en lloc de la casella.</td>
+      <td>Un element de llista no ordenada amb una casella entre claudàtors (s'accepta tant <code>x</code> com <code>X</code>). El motor dibuixa la casella i la marca de completat; si configures <code>taskCheckboxChar</code> o <code>taskCheckedChar</code>, es componen aquests caràcters de text en lloc de la casella gràfica.</td>
     </tr>
     <tr>
       <td>Fórmula en bloc</td>
       <td><code>$$ … $$</code></td>
-      <td>Una fórmula LaTeX composta com a bloc independent. Es renderitza centrada a la columna, ajustada a la retícula de base com un encapçalament, i es manté vectorial al PDF. La forma d'una sola línia i la forma delimitada en diverses línies es descriuen a <a href="/ca/docs/document-format-inline#fórmules-matemàtiques">Fórmules matemàtiques</a>.</td>
+      <td>Una equació LaTeX composta com a bloc independent. Se centra dins la columna, s'ajusta a la retícula de base com un encapçalament i es manté vectorial al PDF. Les formes d'una línia i de diverses línies es detallen a <a href="/ca/docs/document-format-inline#fórmules-matemàtiques">Fórmules matemàtiques</a>.</td>
     </tr>
     <tr>
       <td>Bloc de codi</td>
       <td><code>```js</code> … <code>```</code>, <code>~~~</code> … <code>~~~</code></td>
-      <td>Un llistat que es conserva tal com està escrit: cada espai, cada tabulador i cada salt de línia, sense llegir-ne res com a Markdown. Es compon línia a línia amb la lletra del codi, dins d'una caixa. Vegeu <a href="#blocs-de-codi">Blocs de codi</a>.</td>
+      <td>Un llistat literal: preserva cada espai, cada tabulador i cada salt de línia sense interpretar res com a Markdown. Es compon línia a línia amb la font de codi dins d'una caixa pròpia. Vegeu <a href="#blocs-de-codi">Blocs de codi</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Entre dos elements de llista s'admet una sola línia en blanc: la llista continua sent una. Dues o més línies en blanc seguides acaben la llista.
+Pots deixar una sola línia en blanc entre dos elements d'una llista i continuaran formant part de la mateixa llista; dues o més línies en blanc seguides, en canvi, la tanquen.
 
-S'accepten tipus de llista barrejats a la mateixa profunditat (pots passar de no ordenada a ordenada a mitja llista), però el motor numera cada tram per separat. A la pràctica, convé fer servir un sol tipus per profunditat, llevat que tinguis un motiu clar per barrejar-los.
+Tot i que es poden combinar llistes ordenades i no ordenades al mateix nivell de profunditat, el motor numera cada tram per separat. A la pràctica, convé mantenir un sol tipus per nivell llevat que tinguis un motiu editorial clar per alternar-los.
 
 <Illustration name="ListNesting" data='{"title": "Profunditat de les llistes niades", "desc": "Un element queda niat sota el de dalt quan té més sagnat que la marca d’aquell element: dos espais sota una vinyeta, fins a una profunditat màxima de cinc. Cada nivell té més sagnat i pot fer servir un estil de vinyeta diferent.", "caption": "Dos espais per nivell sota una vinyeta. Profunditat màxima: cinc.", "level1": "Nivell 1", "level2": "Nivell 2 — dos espais", "level3": "Nivell 3 — quatre espais", "indentNote": "Dos espais sota una vinyeta, tres sota 1. Profunditat màxima: 5."}' />
 
 ### Atributs d'encapçalament
 
-Una línia d'encapçalament pot acabar amb un bloc d'atributs entre claus, amb la mateixa sintaxi `clave="valor"` que fan servir les directives:
+Qualsevol encapçalament pot acabar amb un bloc d'atributs entre claus per afegir-hi metadades, assignar-li un estil o ajustar-ne el comportament editorial. Fa servir la mateixa sintaxi `clau="valor"` que les directives:
 
 ```markdown
 # El llarg camí {author="I. Zango Martín" year=1998}
 ```
 
-Les claus i el que contenen s'eliminen del text de l'encapçalament (el títol anterior es renderitza com *El llarg camí*) i es desen a l'encapçalament com a `attrs`. Les zones de disseny les poden fer servir com a marcadors `{attr.<clave>}`: a la zona de disseny avançat del mateix encapçalament, i a les capçaleres i els peus de pàgina, on prenen el valor de l'H1 del capítol actual. Només es reconeix un bloc equilibrat, sense claus niades, que sigui just al final de la línia, després d'un espai o, com que els títols xinesos s'escriuen sense espai, immediatament després d'un caràcter xinès o japonès (`# 回目{style="x"}`). El bloc només es llegeix com a atributs si la sintaxi d'atributs que es descriu més avall el pot llegir sencer: `{x, y}`, `{紅樓|hóng lóu}` i un `{}` solt es queden al títol, i també s'hi queden els indicadors sols enganxats al títol (`# 第一回{draft}`). Els atributs se separen amb espais, de manera que un bloc amb comes (`{a="1", b="2"}`) i el `{.clase}` de Pandoc també es queden al títol. L'identificador de Pandoc `{#id}`, en canvi, sí que es llegeix: equival a `id="…"` i dona nom a l'encapçalament per a les [referències creuades](/ca/docs/document-format-notes-references#referències-creuades-i-àncores). Una clau escrita en una altra escriptura es llegeix i es descarta amb un avís (vegeu més avall), de manera que `# 回目{style="x" 作者=曹雪芹}` continua aplicant `style`. Vegeu **Configuració → Capçaleres i peus**.
+El bloc entre claus desapareix del títol imprès (l'exemple anterior es compon com *El llarg camí*) i es desa dins de la propietat `attrs` de l'encapçalament. Després el pots recuperar en qualsevol zona de disseny amb el marcador `{attr.<clau>}`, tant al disseny avançat del mateix títol com a les capçaleres i els peus de pàgina (que llegeixen els atributs de l'H1 del capítol vigent). Vegeu **Configuració → Capçaleres i peus**.
 
-Un valor que s'imprimeix en un text del disseny pot ocupar diverses línies: els dos caràcters `\n` hi comencen una línia nova, sigui quin sigui l'`overflow` de l'element (`to="Firma X\nStrasse 1\n10115 Berlin"` imprimeix una adreça de tres línies). Si l'element té `inlineMarks`, també s'apliquen les marques en línia del valor: `authors="Ana Ruiz^1^, Luis Gil^2^"` compon els números de filiació com a superíndexs. Aquesta seqüència d'escapament només val per als valors d'atribut (i per a les plantilles del mateix disseny): els caràcters `\n` del text d'un encapçalament (dins de codi en línia, per exemple) s'imprimeixen tal com són.
+Per evitar falsos positius, Postext només interpreta el bloc si està ben equilibrat (sense claus niades), va just al final de la línia després d'un espai —o enganxat a un caràcter xinès o japonès, com a `# 回目{style="x"}`— i compleix íntegrament la sintaxi d'atributs. Així, construccions com `{x, y}`, `{紅樓|hóng lóu}`, un `{}` buit, els indicadors sols enganxats al títol (`# 第一回{draft}`), les llistes separades per comes (`{a="1", b="2"}`) o la sintaxi `{.classe}` de Pandoc es deixen intactes dins del títol. En canvi, l'identificador de Pandoc `{#id}` sí que s'accepta: equival a `id="…"` i et permet apuntar a l'encapçalament des de [referències creuades](/ca/docs/document-format-notes-references#referències-creuades-i-àncores). Si una clau està escrita en una altra escriptura, s'analitza i es descarta amb un avís, però la resta d'atributs continuen funcionant (`# 回目{style="x" 作者=曹雪芹}` aplica igualment `style`).
 
-Dos atributs tenen un significat especial. `style="<id>"` aplica a l'encapçalament un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) amb nom: per exemple, un pròleg o una llista d'autors amb un disseny d'obertura, unes capçaleres, una geometria de pàgina i una tipografia de cos propis, i sense número de capítol si l'estil declara `numbered: false`. `toc="false"` (o `"true"`) fixa si l'encapçalament apareix a `:::toc`, per sobre del que diguin el nivell o l'estil:
+Els valors d'atribut destinats a elements de disseny admeten múltiples línies i format en línia: la seqüència `\n` força un salt de línia sigui quin sigui l'`overflow` de l'element (`to="Firma X\nStrasse 1\n10115 Berlin"`), i si l'element activa `inlineMarks`, també s'hi interpreten marques com els superíndexs (`authors="Ana Ruiz^1^, Luis Gil^2^"`). Aquest tractament de `\n` només s'aplica als atributs i a les plantilles de disseny; dins del text mateix d'un encapçalament (per exemple, en codi en línia), `\n` s'imprimeix literalment.
+
+Dos atributs regulen l'estil i la presència a l'índex general:
+
+- `style="<id>"`: aplica a l'encapçalament un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) definit a la configuració. És ideal per a un pròleg o una relació d'autors amb obertura, capçaleres, geometria o tipografia pròpies, i sense número de capítol quan l'estil inclou `numbered: false`.
+- `toc="false"` (o `"true"`): decideix si l'encapçalament figura a `:::toc`, per damunt del que estableixin el nivell o l'estil.
 
 ```markdown
 # Pròleg {style="preliminar"}
@@ -135,19 +140,27 @@ Dos atributs tenen un significat especial. `style="<id>"` aplica a l'encapçalam
 # Índex {style="preliminar" toc="false"}
 ```
 
-N'hi ha uns altres que canvien el que imprimeix un encapçalament i com es compta. `hidden="true"` (o `"false"`) substitueix el `hidden` del nivell o de l'estil de l'encapçalament: un encapçalament ocult no imprimeix res ni ocupa espai (ni al flux ni dins d'un requadre `:::callout`), però continua obrint pàgina, compta i apareix a l'índex general, a les capçaleres amb `{chapterTitle}` i als marcadors del PDF. `jidori=N` reparteix un encapçalament d'una línia, amb espais iguals, fins que ocupa l'amplada de `N` dels seus caràcters (字取り: `# 序章 {jidori=3}` imprimeix 序　章), i `jidori=0` desactiva l'espaiat uniforme que fixin el nivell o l'estil (vegeu [Configuració › Configuració per nivell](/ca/docs/configuration-headings#configuració-per-nivell)). `indent=N` sagna un sol encapçalament `N` caràcters del text de cos des del principi de la línia (字下げ: `## 一 {indent=5}`) i té prioritat sobre l'`indent` del nivell o de l'estil; un nombre sense unitat compta quadratins del text de cos, `0` col·loca l'encapçalament al principi de la línia, i funciona igual en text vertical i horitzontal. `firstLineIndent=N` sagna només la primera línia d'un encapçalament i té prioritat sobre el `firstLineIndent` del nivell o de l'estil; les altres línies comencen on les col·loca `indent` (els títols de la GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`). Llegeix les longituds igual que `indent`, i `0` desactiva el del nivell. `startAt=N`, un enter positiu, posa a `N` el comptador del nivell de l'encapçalament en lloc de fer-lo avançar; els encapçalaments següents compten a partir d'aquí, també en els capítols posteriors, i els nivells inferiors es reinicien com sempre. Amb un estil d'encapçalament que numera els apèndixs amb lletres (`numberingTemplate: 'Apéndice {1:A}'`), el primer apèndix reinicia el compte, de manera que diu *Apèndix A* en lloc de continuar la numeració dels capítols:
+Altres atributs ajusten puntualment la visibilitat, l'espaiat o la numeració d'un encapçalament concret:
+
+- `hidden="true"` (o `"false"`): substitueix el valor `hidden` del nivell o de l'estil. Un encapçalament ocult no ocupa espai ni s'imprimeix (ni al flux ni dins d'un requadre `:::callout`), però manté el salt de pàgina, fa avançar el comptador i apareix a l'índex general, a les capçaleres (`{chapterTitle}`) i als marcadors del PDF.
+- `jidori=N`: reparteix un títol d'una sola línia amb espais uniformes fins a ocupar l'amplada de `N` dels seus caràcters (字取り: `# 序章 {jidori=3}` produeix 序　章). Amb `jidori=0` desactives el valor del nivell o de l'estil (vegeu [Configuració › Configuració per nivell](/ca/docs/configuration-headings#configuració-per-nivell)).
+- `indent=N`: sagna aquest encapçalament `N` quadratins del text de cos des de l'inici de la línia (字下げ: `## 一 {indent=5}`), tant en horitzontal com en vertical, substituint el del nivell o l'estil. Els nombres sense unitat es compten en quadratins del cos, i `0` l'alinea al marge inicial.
+- `firstLineIndent=N`: sagna únicament la primera línia del títol (per exemple, segons la norma GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`), mentre que les línies següents comencen a `indent`. Admet les mateixes unitats que `indent`, i `0` anul·la el valor del nivell.
+- `startAt=N`: assigna l'enter positiu `N` al comptador del nivell en lloc d'incrementar-lo; els encapçalaments següents continuen des d'aquest valor (també en capítols posteriors) i els subnivells es reinicien. Combinat amb un estil d'apèndixs (`numberingTemplate: 'Apèndix {1:A}'`), permet reiniciar el compte perquè el primer surti com *Apèndix A* en comptes de seguir la numeració dels capítols.
 
 ```markdown
 # A la meva mare {hidden="true" toc="false"}
 
-# Qüestionari {style="apendice" startAt=1}
+# Qüestionari {style="apendix" startAt=1}
 
-# Dades en brut {style="apendice"}
+# Dades en brut {style="apendix"}
 ```
 
 ### Caplletres
 
-Un paràgraf comença amb una caplletra quan ho fixen el nivell o l'estil del seu encapçalament, o l'estil de paràgraf del grup `:::paragraphs` on és (vegeu [Configuració › Caplletres](/ca/docs/configuration-text#caplletres)): la primera lletra es compon en gran al costat de les primeres línies, que s'escurcen per deixar-li lloc. El paràgraf no porta cap marcatge; el text s'escriu com sempre, i la lletra continua formant part de la paraula quan es copia, es cerca o es consulta el mapa d'origen. L'atribut `dropcap` l'activa o la desactiva per a un capítol o un grup:
+Una caplletra engrandeix la inicial d'un paràgraf i escurça les primeres línies adjacents per encabir-la. S'activa des de la configuració del nivell o de l'estil d'encapçalament, o des de l'estil de paràgraf d'un bloc `:::paragraphs` (vegeu [Configuració › Caplletres](/ca/docs/configuration-text#caplletres)). No cal embrutar el text amb cap marca: l'escrius com sempre, i la inicial continua formant part de la paraula quan el lector copia text, fa una cerca o inspecciona el mapa d'origen.
+
+Si vols activar, desactivar o ajustar la mida d'una caplletra en un capítol o grup concret, afegeix-hi l'atribut `dropcap`:
 
 ```markdown
 # Perduts {dropcap=false}
@@ -159,13 +172,13 @@ El fanal de la primera entrada comença amb una inicial.
 :::
 ```
 
-En una línia d'encapçalament, `dropcap=false` treu al paràgraf que hi ha després de l'encapçalament la caplletra que fixin el nivell o l'estil; `dropcap=N` la compon sobre `N` línies, i un `dropcap` sol dona caplletra a aquest paràgraf (de tres línies, amb la font del paràgraf) quan el nivell no en fixa cap. A la línia d'obertura d'un `:::paragraphs`, l'atribut fa el mateix amb el primer paràgraf del grup, o amb tots els paràgrafs si l'estil diu `each: true`. Per trobar el paràgraf que segueix un encapçalament, Postext salta les línies d'obertura i de tancament, les directives, les caixes que han sortit del flux i les figures flotants; un paràgraf dins d'una caixa, d'un element de llista, d'una cita o d'un poema no porta mai caplletra. Des de postext 1.23.
+En un encapçalament, `dropcap=false` suprimeix la caplletra que tindria el paràgraf següent; `dropcap=N` la fa abastar `N` línies; i `dropcap` tot sol hi afegeix una caplletra de tres línies amb la font del paràgraf quan el nivell no n'havia definit cap. A la línia d'obertura d'un `:::paragraphs`, fa exactament el mateix sobre el primer paràgraf del grup —o sobre tots si l'estil té `each: true`. Per localitzar el paràgraf que segueix un títol, Postext passa per alt obertures i tancaments de contenidors, directives, requadres fora del flux i figures flotants; en canvi, els paràgrafs dins d'un requadre, d'una llista, d'una cita o d'un poema mai no duen caplletra. Disponible des de postext 1.23.
 
-En una pàgina composta, els marcs són text corregut: `:::paragraphs{style="obertura" dropcap}` dins d'un marc obre amb la caplletra el primer paràgraf del marc. Dins d'un requadre `:::callout`, els paràgrafs no en porten, i si n'hi demanes una, Postext en dona un avís (`dropCap`).
+En una pàgina composta, els marcs es comporten com a text corregut: un bloc `:::paragraphs{style="obertura" dropcap}` dins d'un marc obre el primer paràgraf amb caplletra. Dins d'un requadre `:::callout`, en canvi, no s'hi admeten caplletres i demanar-ne una genera un avís (`dropCap`).
 
 ### Blocs de codi
 
-Un bloc de codi va entre una línia d'obertura i una línia de tancament de tres o més accents greus (o tres o més titlles), cadascuna en una línia pròpia i amb tres espais de sagnat com a màxim. Tot el que hi ha entre les dues línies es conserva tal com està escrit: els espais del principi i les sèries d'espais, els tabuladors, les línies en blanc i les línies que comencen per `#`, `-`, `1.`, `>`, `$` o `:::`. A dins no es llegeix res com a Markdown: ni èmfasis, ni `:ref`, ni fórmules, ni xips, ni directives, ni encapçalaments. La línia de tancament fa servir el mateix caràcter que la d'obertura i ha de ser com a mínim igual de llarga; per això, un bloc de codi que mostra una d'aquestes línies va delimitat per una de més llarga o per titlles:
+Per incloure fragments de codi o ordres sense que el motor alteri res, envolta'ls entre dues línies de tres o més accents greus (`` ``` ``) o tres o més titlles (`~~~`), amb un màxim de tres espais de sagnat inicial. Tot el que hi ha a dins es preserva al peu de la lletra —espais inicials, tabuladors, línies en blanc i caràcters com `#`, `-`, `1.`, `>`, `$` o `:::`— sense interpretar èmfasis, `:ref`, fórmules, xips, directives ni encapçalaments. La línia de tancament ha d'usar el mateix caràcter que la d'obertura i tenir com a mínim la mateixa longitud; així, si necessites mostrar marques de codi dins d'un exemple, només cal que l'envolti una delimitació més llarga o feta amb titlles:
 
 ~~~markdown
 ```bash {title="copia.sh" lineNumbers start=12 highlight="3,5-7"}
@@ -176,7 +189,7 @@ echo "fet: $(date)"
 ```
 ~~~
 
-El text que segueix la línia d'obertura indica el llenguatge (amb la primera paraula: `js`, `ts`, `python`, `bash`, `console`, `json`…), i la resta es llegeix com a atributs amb la [sintaxi dels atributs](/ca/docs/document-format-directives#valors-dels-atributs), entre claus o sense (`title="app.js" lineNumbers`). Qualsevol altra cosa que hi hagi després del llenguatge és el títol: ```` ```console Terminal ```` i ```` ```python normalize.py ```` imprimeixen *Terminal* i *normalize.py* damunt del llistat.
+La primera paraula després dels delimitadors indica el llenguatge (`js`, `ts`, `python`, `bash`, `console`, `json`…). La resta de la línia s'analitza com a atributs amb la [sintaxi dels atributs](/ca/docs/document-format-directives#valors-dels-atributs), tant entre claus com sense (`title="app.js" lineNumbers`). Qualsevol text lliure després del llenguatge actua directament com a títol del llistat: ```` ```console Terminal ```` i ```` ```python normalize.py ```` imprimiran *Terminal* i *normalize.py* damunt del codi.
 
 <table>
   <thead>
@@ -188,79 +201,81 @@ El text que segueix la línia d'obertura indica el llenguatge (amb la primera pa
   <tbody>
     <tr>
       <td><code>title="…"</code></td>
-      <td>Un títol damunt del llistat, en una fila de títol (o en una pestanya a la vora de la caixa, si hi ha <code>codeStyle.label</code>).</td>
+      <td>Mostra un títol damunt del llistat en una barra superior (o en una pestanya a la vora de la caixa si hi ha <code>codeStyle.label</code>).</td>
     </tr>
     <tr>
       <td><code>label="…"</code></td>
-      <td>El text de la pestanya de la caixa, com el d'un <code>:::callout</code> (amb <code>codeStyle.label</code>).</td>
+      <td>Defineix el text de la pestanya de la caixa, de manera anàloga a un <code>:::callout</code> (amb <code>codeStyle.label</code>).</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code>, <code>lineNumbers=false</code></td>
-      <td>Numera (o no) les línies d'aquest llistat, digui el que digui <code>codeStyle.lineNumbers</code>. Els números van en un marge davant del codi i no es copien amb el codi.</td>
+      <td>Activa o desactiva la numeració de línies en aquest llistat, al marge del que indiqui <code>codeStyle.lineNumbers</code>. Els números se situen en un marge lateral i queden fora del text copiat.</td>
     </tr>
     <tr>
       <td><code>start=N</code></td>
-      <td>El número de la primera línia (numera el llistat encara que res més no ho faci).</td>
+      <td>Estableix el número de la primera línia (i activa la numeració del llistat encara que estigui apagada per defecte).</td>
     </tr>
     <tr>
       <td><code>highlight="3,5-7"</code></td>
-      <td>Acoloreix el fons de les línies indicades (comptant des de la primera línia del llistat, que és la 1): línies soltes i intervals, separats per comes.</td>
+      <td>Ressalta el fons de les línies indicades —comptant des de la primera línia del bloc com a 1— mitjançant números solts o intervals separats per comes.</td>
     </tr>
     <tr>
       <td><code>span=page</code></td>
-      <td>En una pàgina de diverses columnes, el llistat les ocupa totes.</td>
+      <td>En pàgines de diverses columnes, fa que el llistat les abraci totes.</td>
     </tr>
     <tr>
       <td><code>placement=top</code>, <code>placement=bottom</code></td>
-      <td>Fa flotar el llistat fins a la primera banda lliure al capdamunt o al peu d'una columna, com un <code>:::callout</code> flotant.</td>
+      <td>Fa flotar el llistat fins a la primera posició lliure al capdamunt o al peu d'una columna, igual que un <code>:::callout</code> flotant.</td>
     </tr>
   </tbody>
 </table>
 
-Un bloc de codi acaba el paràgraf de damunt, hi hagi línia en blanc o no, i el text que hi ha després de la línia de tancament comença un paràgraf nou. Si un bloc de codi es queda sense línia de tancament, arriba fins al final del text i Postext en dona un avís (`unclosedCodeBlock`). Un bloc de codi dins d'un `:::callout` és una caixa niada dins del requadre; dins de `:::paragraphs`, el llistat conserva l'estil de codi, no el de paràgraf. Postext no continua els elements de llista, així que un bloc de codi després d'un element de llista tanca la llista. Les marques d'índex i les àncores escrites dins d'un llistat es queden tal com estan escrites.
+Un bloc de codi tanca el paràgraf anterior encara que no hi hagi línia en blanc entremig, i el text posterior obre sempre un paràgraf nou. Si t'oblides de la línia de tancament, el bloc s'estén fins al final del fitxer i Postext registra un avís (`unclosedCodeBlock`).
 
-El codi sagnat (quatre espais o un tabulador, després d'una línia en blanc) només es llegeix com a llistat quan `codeStyle.indentedCode` està activat: els textos de Postext sovint fan servir espais per sagnar, i són els espais del principi els que nien els elements de les llistes.
+Dins d'un `:::callout`, un bloc de codi es renderitza com una caixa niada; dins de `:::paragraphs`, conserva el seu propi estil de codi en lloc del de paràgraf. Com que Postext no continua elements de llista després d'altres blocs, posar un bloc de codi a continuació d'un element tanca la llista. Les marques d'índex i les àncores escrites dins d'un llistat queden com a text literal.
 
-L'aspecte d'un llistat (la lletra, la caixa, l'amplada del tabulador, què passa amb una línia més ampla que la caixa, els números de línia, els colors de cada element del codi) el fixa `codeStyle`; vegeu [Configuració › Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi). El codi en línia (`` `x` ``) es manté amb la lletra del text, llevat que `codeStyle.inline` n'hi assigni una. Un llibre desat abans de postext 1.23 que tingui blocs de codi al text els continua llegint com aleshores, com a Markdown (`codeStyle.blocks: false`). Des de postext 1.23.
+Els blocs de codi sagnats amb quatre espais o un tabulador després d'una línia en blanc només es reconeixen si actives `codeStyle.indentedCode`, perquè en Postext els espais inicials s'usen habitualment per sagnar i niar llistes.
+
+Tota la presentació visual del codi —font, caixa, amplada de tabulació, ajust de línies llargues, números de línia i colors de sintaxi— es configura a `codeStyle` (vegeu [Configuració › Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi)). El codi en línia (`` `x` ``) hereta la font del text de cos llevat que n'especifiquis una a `codeStyle.inline`. Per compatibilitat, un llibre desat abans de postext 1.23 amb blocs de codi els continua llegint com a Markdown corrent (`codeStyle.blocks: false`). Disponible des de postext 1.23.
 
 ## Què NO s'admet
 
-Postext no reconeix les característiques següents de CommonMark. O bé es tracten com a text pla (i, per tant, apareixen tal qual a la sortida), o bé es descarten sense cap avís:
+Les construccions següents de CommonMark no formen part del dialecte de Postext; apareixeran com a text literal o es descartaran sense avís:
 
-- **Encapçalaments de tipus setext**: la forma subratllada amb `===` / `---`. Fes servir encapçalaments ATX (`#`).
-- **HTML en brut**: les etiquetes `<tag>` no s'interpreten. Tampoc no s'admeten etiquetes a l'estil MDX; el codi font de Postext és Markdown pur.
+- **Encapçalaments de tipus setext**: les formes subratllades amb `===` o `---`. Fes servir sempre encapçalaments ATX (`#`).
+- **HTML en brut**: les etiquetes `<tag>` no s'interpreten, ni tampoc la sintaxi MDX; el codi font de Postext és Markdown pur.
 - **Línies horitzontals**: `---`, `***`, `___`.
-- **Taules**: les taules amb barres verticals no s'analitzen. Les taules es descriuen com a recursos estructurats a `PostextContent.resources`.
-- **Enllaços per referència**: `[texto][id]` amb el bloc de definició.
-- **Enllaços automàtics**: `<https://example.com>`.
-- **Salts de línia fets amb dos espais al final**: els espais s'eliminen. Acaba la línia amb una barra inversa (vegeu [Salts de línia](/ca/docs/document-format-directives#salts-de-línia)).
-- **Notes al marge**: no estan implementades, i el motor ignora `PostextContent.notes`, encara que els tipus ho admetin. Les notes a peu de pàgina i les de final de capítol s'escriuen amb `[^id]` (vegeu [Notes a peu de pàgina](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina)); fins a postext 1.5 calia compondre-les com a text.
+- **Taules en Markdown**: les taules fetes amb barres verticals no s'analitzen. Les taules es defineixen com a recursos estructurats dins de `PostextContent.resources`.
+- **Enllaços per referència**: la forma `[text][id]` amb bloc de definició separat.
+- **Enllaços automàtics**: adreces entre angles com `<https://example.com>`.
+- **Salts de línia amb dos espais finals**: els espais sobrers s'eliminen. Per forçar un salt de línia, acaba la línia amb una barra inversa (vegeu [Salts de línia](/ca/docs/document-format-directives#salts-de-línia)).
+- **Notes al marge**: encara no estan implementades i el motor ignora `PostextContent.notes` malgrat que existeixi als tipus. Les notes a peu de pàgina i de final de capítol s'escriuen amb `[^id]` (vegeu [Notes a peu de pàgina](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina)); fins a postext 1.5 s'havien de compondre manualment com a text.
 
-Aquesta llista s'anirà escurçant amb el temps. Mentrestant, tot el que no aparegui explícitament a la part de dalt s'ha de considerar text literal.
+Aquesta llista s'anirà reduint a mesura que evolucioni el motor. Mentrestant, assumeix que qualsevol sintaxi que no aparegui documentada es tractarà com a text pla.
 
-Més enllà de la sintaxi, l'àrab i les altres escriptures de dreta a esquerra es componen de dreta a esquerra, amb l'algorisme bidireccional i l'enquadernació a la dreta (vegeu [Composició àrab](/ca/docs/arabic-layout)). El xinès es compon en horitzontal i en vertical, amb el tall de línies, l'amplada de la puntuació, la justificació entre caràcters, les marques, el ruby i el warichu que demana cada regió (vegeu [Composició xinesa](/ca/docs/chinese-layout)). El japonès es compon amb les seves regles: kinsoku, espaiat dels yakumono, furigana, marques d'èmfasi, marques de kanbun i notes (vegeu [Composició japonesa](/ca/docs/japanese-layout)); el coreà passa pel mateix compositor amb les regles de la Xina continental. El rus i les altres llengües escrites en ciríl·lic prenen els costums de la seva pròpia impremta (vegeu [Composició en ciríl·lic](/ca/docs/cyrillic-layout)). Hi ha patrons de partició de mots per a vint-i-una llengües, entre elles el grec i dotze escrites en ciríl·lic, i textos integrats per a aquestes llengües, el xinès, el japonès i l'àrab. Vegeu [Llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures).
+Més enllà del Markdown, Postext incorpora motors de composició adaptats a cada sistema d'escriptura: l'àrab i altres llengües de dreta a esquerra disposen d'algorisme bidireccional i enquadernació a la dreta ([Composició àrab](/ca/docs/arabic-layout)); el xinès admet composició horitzontal i vertical amb les regles de tall, puntuació, justificació, marques, ruby i warichu pròpies de cada regió ([Composició xinesa](/ca/docs/chinese-layout)); el japonès aplica kinsoku, espaiat de yakumono, furigana, marques d'èmfasi, kanbun i notes ([Composició japonesa](/ca/docs/japanese-layout)), i el coreà passa pel mateix compositor amb les regles de la Xina continental; el rus i les llengües ciríl·liques segueixen les seves tradicions editorials ([Composició en ciríl·lic](/ca/docs/cyrillic-layout)). El motor inclou patrons de partició de mots per a vint-i-una llengües —entre les quals el grec i dotze llengües en ciríl·lic— i cadenes integrades per a totes aquestes escriptures. Consulta [Llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures) per a més detalls.
 
 
 ## Normes de redacció
 
-Unes quantes normes marquen la diferència entre un document que s'analitza sense problemes i un que et dona sorpreses:
+Aquestes regles pràctiques t'estalviaran sorpreses a l'hora d'analitzar i maquetar els teus documents:
 
-- **Deixa una línia en blanc entre blocs.** Dos paràgrafs separats per una línia en blanc són dos paràgrafs. Dos paràgrafs en línies consecutives es converteixen en un de sol: cada línia s'afegeix al paràgraf anterior.
-- **Les línies en blanc de més no afegeixen espai.** Tres línies en blanc separen dos blocs exactament igual que una. Si vols més aire entre els blocs, escriu una línia [`:::space`](/ca/docs/document-format-directives#space).
-- **Sagna un element niat fins al text de l'element de dalt.** Dos espais sota una vinyeta (`- `), tres sota `1. `, quatre sota `10. `, tal com nia les llistes CommonMark; dos espais sota `1.` també nien. Un element queda niat sota l'element obert més proper amb una marca que quedi com a mínim dues columnes a la seva esquerra; per això un sol espai no nia res i mai no se salta cap nivell, sigui quin sigui el pas (fins a postext 1.15 la profunditat era `floor(espais / 2) + 1`, i un `      1.` sota `   1.` sortia al nivell 4). Un tabulador arriba al múltiple de quatre columnes següent. La profunditat màxima és 5.
-- **No sagnis el primer element de la llista.** Els elements de nivell 1 comencen a la columna 0. El primer element d'una llista obre el nivell 1 encara que estigui sagnat (fins a postext 1.15, els espais del principi n'augmentaven la profunditat); per niar un element cal que n'hi hagi un altre a sobre.
-- **Les marques de tasca van entre claudàtors, amb un sol espai.** `[ ]`, `[x]`, `[X]`, sense variants. `[*]` o `[-]` no són marques de tasca: es renderitzen com a text literal.
-- **No s'admeten cites dins de llistes.** Comença la cita a la columna 0, fora de la llista.
-- **Les imatges i les taules van a `resources`.** L'`![alt](src)` en línia s'elimina precisament perquè les imatges en línia trenquen la col·locació, que té en compte les columnes. Declara cada imatge com a recurs i fes-hi referència per l'id: el motor decideix si flota, si trenca la columna o si passa al capdamunt de la pàgina següent.
-- **Escapa els signes de dòlar amb `\$` quan no siguin matemàtiques.** Postext interpreta `$…$` com a LaTeX en línia, de manera que un `$` solt a la prosa començaria una fórmula. Els preus, els indicadors d'ordres del shell i qualsevol altre dòlar literal s'han d'escriure com a `\$`.
-- **Posa una barra inversa davant d'un marcador que vulguis com a text.** Una línia que comença per `- `, `# `, `> ` o `1. ` és un element de llista, un encapçalament o una cita. Escrita `\- `, `\# `, `\> ` o `1\. ` (també `1\)`), és un paràgraf que comença per aquests caràcters, com a CommonMark. `\*` i `\+` fan el mateix amb els altres dos marcadors de llista, `\:::` amb els dos punts d'una línia d'obertura, `` \``` `` i `\~~~` amb la línia d'obertura d'un bloc de codi. L'escapament es llegeix al principi de cada línia d'un paràgraf i on comença el text d'un element de llista, d'una línia de cita o d'un encapçalament (`- \- x`, `# \# x`). A qualsevol altre lloc la barra s'imprimeix, igual que davant d'un caràcter que no obre cap bloc (`\|`). (Fins a postext 1.104 s'imprimia la barra davant de `-`, `#`, `>`, els dos punts i el punt o el parèntesi d'un número.)
-- **Posa una barra inversa davant d'un claudàtor, dels dos punts d'una directiva o d'una barra inversa que vulguis com a text.** `\[` i `\]` són els claudàtors mateixos: `\[a\](b)` imprimeix `[a](b)` sense enllaçar res, i `x\[^1\]` no crida cap nota. `\!` davant d'un claudàtor és un signe d'exclamació que no fa una imatge de l'enllaç que el segueix, i `\:` davant d'una lletra són dos punts que no obren cap directiva en línia (`\:index[x]` imprimeix `:index[x]`). On una barra escaparia el caràcter següent, dues en són una: `\\*paraula*` és una barra i la paraula en cursiva, `\\\*` una barra i un asterisc. Davant d'un espai o al final d'una línia, dues barres continuen sent el [salt de línia](/ca/docs/document-format-directives#salts-de-línia), i una sèrie més llarga es llegeix per parelles fins a arribar-hi: `a\\\\ b` és una barra i un salt, i un paràgraf que acaba en barra inversa es pot escriure `fi\\\`. En un títol, un peu o una cel·la, `\\` és el salt sigui on sigui. La barra davant de qualsevol altre caràcter s'imprimeix, i el codi en línia, les fórmules, les destinacions dels enllaços i els atributs de les directives conserven les seves tal com estan escrites. (Fins a postext 1.105 s'imprimia la barra davant d'un claudàtor o dels dos punts d'una directiva, i `\\*paraula*` componia una barra i els asteriscos.)
-- **Escriu el marcatge en ASCII, també en text xinès i japonès.** Un mètode d'entrada xinès o japonès produeix formes d'amplada completa: `：：：` per a una línia d'obertura, `＃` per a un encapçalament, `［＾1］` per a una crida de nota, `｛…｝` per als atributs, `＊＊` per a la negreta. S'imprimeixen com a text, i la construcció dona un avís `fullwidthMarkup` per a la línia, amb la forma ASCII que cal escriure. Els valors dels atributs poden anar en qualsevol escriptura i entre `“…”` o `「…」`; les claus continuen en ASCII.
+- **Separa els blocs amb una línia en blanc**. Dos paràgrafs separats per una línia en blanc són dos paràgrafs independents; escrits en línies seguides, es fusionen en un de sol.
+- **Múltiples línies en blanc no afegeixen espai vertical**. Tres línies en blanc equivalen exactament a una. Si necessites més aire entre dos blocs, insereix la directiva [`:::space`](/ca/docs/document-format-directives#space).
+- **Sagna cada element niat fins a l'inici del text de l'element superior**. Com a CommonMark, això vol dir dos espais sota `- `, tres sota `1. ` i quatre sota `10. ` (tot i que dos espais sota `1.` també nien). Un element queda niat sota l'element obert més proper la marca del qual quedi almenys dues columnes a l'esquerra: així un sol espai no nia mai i no se salta cap nivell intermedi (fins a postext 1.15 la profunditat era `floor(espais / 2) + 1`, de manera que `      1.` sota `   1.` saltava al nivell 4). Un tabulador avança fins al múltiple de quatre columnes següent. El límit és de 5 nivells.
+- **Comença el primer element de la llista a la columna 0**. Encara que sagnis el primer element d'una llista, sempre obre el nivell 1 (fins a postext 1.15, els espais inicials n'augmentaven la profunditat); per niar un element cal tenir-ne un altre a sobre.
+- **Escriu les caselles de tasca exactament amb un espai o una `x`**. Només s'admeten `[ ]`, `[x]` i `[X]`. Alternatives com `[*]` o `[-]` s'imprimeixen com a text literal.
+- **No niïs cites dins de llistes**. Escriu les cites sempre a la columna 0, fora de qualsevol llista.
+- **Declara imatges i taules dins de `resources`**. La sintaxi en línia `![alt](src)` s'elimina perquè trencaria el flux i el repartiment en columnes. Registra cada imatge com a recurs i insereix-la pel seu identificador perquè el motor decideixi si flota, parteix la columna o passa al capdamunt de la pàgina següent.
+- **Escapa els signes de dòlar literals amb `\$`**. Com que Postext interpreta `$…$` com a fórmula LaTeX en línia, un `$` solt obriria una expressió matemàtica. Escriu `\$` en preus, ordres de terminal o qualsevol altre ús no matemàtic.
+- **Escapa els marcadors d'inici de bloc amb una barra inversa**. Si un paràgraf ha de començar literalment per `- `, `# `, `> ` o `1. `, escriu `\- `, `\# `, `\> ` o `1\. ` (i `1\)` amb parèntesi), igual que a CommonMark. El mateix val per a `\*` i `\+` (llistes), `\:::` (directives) i `` \``` `` o `\~~~` (blocs de codi). Aquest escapament funciona a l'inici de qualsevol línia de paràgraf i just on comença el text d'un element de llista, una cita o un encapçalament (`- \- x`, `# \# x`). A la resta de posicions, o davant de caràcters que no obren bloc (`\|`), la barra s'imprimeix tal qual. (Fins a postext 1.104 s'imprimia la barra davant de `-`, `#`, `>`, `:::` i el punt o parèntesi d'un número.)
+- **Escapa claudàtors, directives en línia i barres inverses quan els vulguis literals**. `\[` i `\]` imprimeixen els claudàtors sense crear enllaços ni notes (`\[a\](b)` dona `[a](b)` i `x\[^1\]` no crida cap nota); `\!` davant d'un claudàtor evita tractar l'enllaç com una imatge, i `\:` davant d'una lletra desactiva una directiva en línia (`\:index[x]` imprimeix `:index[x]`). Allà on una barra escaparia el caràcter següent, dues barres produeixen una barra literal: `\\*paraula*` imprimeix una barra seguida de la paraula en cursiva, i `\\\*` imprimeix una barra i un asterisc. Davant d'un espai o al final d'una línia, `\\` continua essent el [salt de línia](/ca/docs/document-format-directives#salts-de-línia), i les sèries més llargues s'agrupen per parelles fins arribar-hi (`a\\\\ b` dona una barra i un salt; un paràgraf acabat en barra inversa s'escriu `fi\\\`). En títols, peus i cel·les, `\\` és sempre un salt. Davant de qualsevol altre caràcter la barra s'imprimeix literalment, i dins del codi en línia, les fórmules, les adreces d'enllaç i els atributs de directiva les barres es conserven intactes. (Fins a postext 1.105 s'imprimia la barra davant d'un claudàtor o dels dos punts d'una directiva, i `\\*paraula*` imprimia una barra i els asteriscos.)
+- **Escriu sempre el marcatge en ASCII, fins i tot en xinès o japonès**. Els mètodes d'entrada CJK generen sovint signes d'amplada completa —`：：：` per a directives, `＃` per a títols, `［＾1］` per a notes, `｛…｝` per a atributs o `＊＊` per a negretes— que s'imprimeixen com a text corrent i disparen l'avís `fullwidthMarkup` indicant l'equivalent ASCII. Els valors dels atributs sí que poden anar en qualsevol escriptura i entre cometes `“…”` o `「…」`, però les claus han de continuar en ASCII.
 
 
 ## Exemple complet
 
-Un document breu que fa servir totes les construccions admeses:
+Aquí tens un document breu que combina totes les construccions principals del format:
 
 ```md
 ---

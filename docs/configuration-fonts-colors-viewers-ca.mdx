@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: fonts, colors i sortida',
   sidebarTitle: 'Fonts, colors i sortida',
-  description: 'Com s’escriuen les unitats i els colors, la paleta, les fonts personalitzades, el visor HTML, el PDF i la producció per a impremta, el visor Folio i les ajudes de depuració',
+  description: 'Com definir dimensions, colors i paletes, carregar fonts personalitzades, triar estils de xifres i configurar el visor HTML, el PDF, la producció d’impremta, el visor Folio i les eines de revisió',
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '42 min',
   order: 20,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els paràmetres que comparteix tot el llibre i els de cada tipus de sortida. Explica com s'escriu una mida i un color, i com es dona nom als colors d'una paleta. Ensenya a afegir les teves pròpies fonts. Després tracta la vista web, el fitxer PDF, els fitxers que demana una impremta i el llibre en 3D. L'última secció explica com s'activen les guies i els avisos que t'ajuden mentre treballes.",
+  plainSummary: "Aquesta guia reuneix els ajustos compartits de tot el llibre i les opcions pròpies de cada sortida. Comença explicant com s'escriuen les mides i els colors, com es crea una paleta reutilitzable i com pots afegir les teves pròpies fonts i estils de xifres. Tot seguit recorre la lectura web, l'exportació a PDF, els fitxers preparats per a impremta i la presentació del llibre en 3D amb Folio. També detalla les comprovacions automàtiques de contrast i de contingut per assegurar que la maquetació surti impecable. Per acabar, mostra com activar les capes visuals i els avisos que t'acompanyen mentre edites.",
 };
 
 # Configuració: fonts, colors i sortida
@@ -19,7 +19,7 @@ export const metadata = {
 
 ### Dimensions
 
-Totes les mesures físiques de Postext fan servir el tipus `Dimension`, un valor acompanyat d'una unitat:
+Qualsevol mesura física de Postext —marges, format de caixa, cossos tipogràfics o gruixos de filet— s'expressa amb el tipus `Dimension`, un valor numèric acompanyat de la seva unitat:
 
 ```ts
 interface Dimension {
@@ -28,13 +28,12 @@ interface Dimension {
 }
 ```
 
-**Unitats absolutes** (`cm`, `mm`, `in`, `pt`, `px`): es converteixen en píxels segons els dpi configurats. A 300 DPI, `1 cm` equival aproximadament a 118 px.
-
-**Unitats relatives** (`em`, `rem`): es calculen a partir de la mida de font actual. Un `em` és relatiu a la mida de font del mateix element; `rem` és relatiu a la mida de font del text de cos.
+- **Unitats absolutes** (`cm`, `mm`, `in`, `pt`, `px`): es converteixen en píxels segons la resolució configurada (`page.dpi`). A 300 DPI, `1 cm` equival aproximadament a 118 px.
+- **Unitats relatives** (`em`, `rem`): es calculen a partir de la mida de la font. Un `em` pren com a referència la mida de font del mateix element, mentre que `rem` es refereix sempre al cos del text principal.
 
 ### Colors
 
-Els colors es desen amb una representació hexadecimal i amb el model de color de destinació:
+Els colors combinen una representació hexadecimal per a la pantalla amb el model de color previst per a la sortida:
 
 ```ts
 interface ColorValue {
@@ -48,13 +47,13 @@ interface ColorValue {
 }
 ```
 
-El camp `model` indica l'espai de color previst. Per a la renderització web, `'hex'` o `'rgb'` són els habituals. Per a fluxos de treball d'impressió, `'cmyk'` indica que el color es va especificar en CMYK, i `cmyk` en guarda els valors: una sortida d'impremta en CMYK els aplica tal com són, i `hex` n'és la representació en pantalla (vegeu [Colors definits en CMYK](/ca/docs/configuration-pdf-output#colors-definits-en-cmyk)). `'spot'` és una tinta plana, amb la seva tinta a `spot` (vegeu [Tintes planes](/ca/docs/configuration-pdf-output#tintes-planes)).
+El camp `model` declara l'espai de color de destinació. En sortides web s'usen habitualment `'hex'` o `'rgb'`. Per a impremta, `'cmyk'` indica que el color s'ha definit directament en quadricromia i desa els percentatges exactes a `cmyk`: un PDF d'impremta els aplica tal qual, mentre que `hex` en fa de representació en pantalla (consulta [Colors definits en CMYK](/ca/docs/configuration-pdf-output#colors-definits-en-cmyk)). De manera semblant, `'spot'` identifica una tinta plana definida a `spot` (consulta [Tintes planes](/ca/docs/configuration-pdf-output#tintes-planes)).
 
-Com que Postext busca una sortida de qualitat editorial, el color per defecte del text de cos és `model: 'cmyk'` (`#000000`). Els colors d'encapçalaments, negretes, cursives i llistes prenen per defecte el **Color principal** enllaçat a la paleta (`#295AA3`, `model: 'hex'`). El fons de pàgina i els indicadors d'interfície (retícula de base, marques de tall, indicadors de depuració) fan servir `model: 'hex'` per defecte. Si necessites un altre comportament en exportar, canvia `color.model` en qualsevol camp.
+Com que Postext pensa d'entrada en una sortida editorial, el text de cos surt per defecte en `model: 'cmyk'` (`#000000`). En canvi, encapçalaments, negretes, cursives i llistes apunten al **Color principal** de la paleta (`#295AA3`, `model: 'hex'`), i el fons de pàgina o les guies d'interfície (retícula de base, marques de tall, indicadors de depuració) fan servir `model: 'hex'`. Si necessites un altre comportament en exportar, pots canviar `color.model` en qualsevol camp.
 
 ### Transparència
 
-Un color pot ser translúcid. `hex` admet un canal alfa, com `#rgba` o `#rrggbbaa`. També admet un color `rgb()` / `rgba()`, amb la sintaxi de comes o la d'espais, i l'alfa com a nombre o com a percentatge. `transparent` és del tot transparent:
+Qualsevol color pot ser translúcid. El camp `hex` admet canal alfa en format `#rgba` o `#rrggbbaa`, i també accepta notacions CSS `rgb()` / `rgba()` —tant amb comes com amb espais, i amb l'alfa expressat com a nombre o com a percentatge—. El valor `transparent` fa el color del tot invisible:
 
 ```ts
 const config: PostextConfig = {
@@ -73,18 +72,22 @@ const config: PostextConfig = {
 };
 ```
 
-Els tres backends el pinten igual. El canvas i el visor HTML prenen el valor com un color CSS. El generador de PDF fixa l'opacitat del color com un alfa constant, un `ExtGState` amb `ca` per als emplenaments i `CA` per als traços. Això abasta el text, els filets, les caixes, els emplenaments i vores de les taules, els xips, les mostres de color i les fórmules. Un color translúcid es compon sobre el que s'ha pintat abans. Una caixa de la capçalera o del peu es pinta l'última, així que vela el text que té a sota; una caixa d'una banda d'obertura es pinta la primera, així que tenyeix la pàgina sota el text. Quan el PDF es força a un altre espai de color (`pdfGeneration.forceColorSpace` amb `colorSpace: 'cmyk'` o `'grayscale'`), el color es converteix i conserva l'alfa. Al Sandbox, el lliscador d'opacitat del selector de color escriu aquests valors com a `#rrggbbaa`, i el selector també llegeix les altres formes.
+Tots tres motors de sortida pinten la transparència de la mateixa manera. El canvas i el visor HTML interpreten el valor com un color CSS, mentre que el generador de PDF fixa l'opacitat com un alfa constant mitjançant un `ExtGState` (`ca` per als emplenaments i `CA` per als traços). Això abasta el text, els filets, les caixes, els fons i vores de taula, els xips, les mostres de color i les fórmules.
+
+Cada color translúcid es compon sobre tot el que ja s'havia dibuixat abans: una caixa de capçalera o peu es pinta l'última i vela el text inferior, mentre que una caixa d'obertura es pinta primera i tenyeix el fons sota el text. Si forces el PDF a un altre espai de color (`pdfGeneration.forceColorSpace` amb `colorSpace: 'cmyk'` o `'grayscale'`), el color es converteix però conserva la seva opacitat. Al Sandbox, el lliscador d'opacitat del selector de color escriu el valor en `#rrggbbaa`, tot i que llegeix igualment la resta de formats.
 
 
 ## Fonts personalitzades
 
-Postext busca cada `fontFamily` **en tots dos llocs**: el catàleg de Google Fonts i la llista `customFonts` del document. Si un nom coincideix, tenen prioritat les fonts personalitzades: si declares `customFonts: [{ name: 'Roboto', … }]`, Postext farà servir el teu fitxer en lloc de la «Roboto» de Google Fonts. El Sandbox pren de Fontsource les famílies que Google Fonts no té. No consulta mai Fontsource per un nom genèric (`serif`, `system-ui`) ni per una font que porta un sistema operatiu (Arial, Segoe UI, PingFang SC…): aquesta família es compon amb el que tingui l'equip del lector, el tauler **Fonts** la mostra com a *No trobada* i el PDF i les imatges SVG no en tenen cap fitxer per incrustar. Si el llibre s'hi compon, puja-la com a font personalitzada.
+Per a cada `fontFamily`, Postext cerca en **tots dos llocs**: el catàleg de Google Fonts i la llista `customFonts` del document. Si un nom coincideix, manen sempre les fonts personalitzades: si declares `customFonts: [{ name: 'Roboto', … }]`, el motor fa servir el teu fitxer en lloc de la Roboto de Google Fonts.
 
-Fes servir fonts personalitzades quan:
+Quan Google Fonts no té una família, el Sandbox la cerca a Fontsource. No consulta mai Fontsource, però, per noms genèrics (`serif`, `system-ui`) ni per fonts de sistema operatiu (Arial, Segoe UI, PingFang SC…): aquestes es componen amb el que tingui instal·lat l'equip del lector, apareixen com a *No trobada* al tauler **Fonts** i no disposen de fitxer per incrustar ni al PDF ni als SVG. Si el llibre necessita realment aquella lletra, puja-la com a font personalitzada.
 
-- El document necessita un tipus de lletra de marca o amb llicència que no és a Google Fonts.
-- L'entorn no té accés a les CDN de fonts, a jsDelivr (d'on el Sandbox pren els fitxers de Fontsource) ni a Google Fonts (sense connexió, en una intranet, per motius de privadesa).
-- Has de mantenir privat el fitxer de font i no el pots pujar a cap servei extern.
+Convé usar fonts personalitzades especialment quan:
+
+- El llibre requereix una tipografia corporativa o amb llicència que no és a Google Fonts.
+- Treballes en un entorn sense accés a CDN externes, a jsDelivr (d'on el Sandbox baixa Fontsource) ni a Google Fonts —per exemple, sense connexió, en una intranet o per polítiques de privadesa—.
+- Has de mantenir el fitxer de font en privat i no el pots allotjar en serveis de tercers.
 ### Esquema de configuració
 
 ```ts
@@ -112,55 +115,59 @@ interface PostextConfig {
 }
 ```
 
-El fitxer de cada variant **no** s'incrusta a la configuració. La configuració només desa referències `fileId`; els bytes es desen a part. Al Sandbox, això vol dir IndexedDB (un magatzem de claus i valors del navegador, privat del document). Un integrador que incrusti Postext en un altre entorn pot resoldre `fileId` com vulgui (un servei del servidor, la memòria cau d'un service worker, el que sigui), sempre que els bytes arribin al fil principal abans de `buildDocument`.
+Els bytes de cada variant **no** viuen dins la configuració: la configuració només desa identificadors `fileId`, i els fitxers es guarden a part. Al Sandbox s'emmagatzemen a IndexedDB, privats per a cada document. Si integres Postext en una altra aplicació, pots resoldre `fileId` des del magatzem que prefereixis (un servidor propi, la memòria cau d'un service worker, etc.), sempre que lliuris els bytes al fil principal abans de cridar `buildDocument`.
 
 ### Gestionar fonts personalitzades al Sandbox
 
-Obre el tauler **Fonts** des de la barra d'activitats de l'esquerra (entre Recursos i Disseny). La llista **Tipus de lletra d'aquest llibre** mostra cada família que fa servir el disseny, amb la funció que té i d'on ve: Google Fonts, Fontsource (si Google Fonts no té la família), un fitxer propi, o d'enlloc (*No trobada*). A **Els teus fitxers de font**, per a cada família:
+Obre el tauler **Fonts** des de la barra d'activitats de l'esquerra (entre Recursos i Disseny). L'apartat **Tipus de lletra d'aquest llibre** resumeix cada família usada al disseny, quin paper hi fa i d'on prové: Google Fonts, Fontsource (si Google Fonts no la té), un fitxer propi o enlloc (*No trobada*). A **Els teus fitxers de font**, disposes d'aquestes accions per a cada família:
 
-1. **Afegir una família de fonts**: crea una família buida; li pots canviar el nom allà mateix.
-2. **Pujar fitxer**: tria un pes (100–900) i un estil (normal / cursiva), i selecciona un *o diversos* fitxers `.woff2`, `.woff`, `.ttf` o `.otf`. Cada fitxer es converteix en una variant pròpia associada a la combinació de pes i estil seleccionada; el nom del fitxer es desa i es mostra a la fila per distingir les variants. En qualsevol moment pots canviar el pes o l'estil d'una variant amb els desplegables.
-3. **Es permeten variants duplicades.** Si dos fitxers tenen la mateixa combinació de pes i estil, es desen tots dos i apareix un avís **Variant de font duplicada** perquè corregeixis els que sobren.
-4. **Suprimir la variant** o **Suprimir la família**: elimina l'entrada de la configuració *i* els bytes desats a IndexedDB.
+1. **Afegir una família de fonts**: crea una família buida a la qual pots posar nom al moment.
+2. **Pujar fitxer**: escull pes (100–900) i estil (normal / cursiva), i selecciona un o diversos fitxers `.woff2`, `.woff`, `.ttf` o `.otf`. Cada fitxer crea la seva pròpia variant amb el nom original visible a la fila, i en qualsevol moment pots corregir el pes o l'estil amb els desplegables.
+3. **Variants duplicades permeses**: si dos fitxers comparteixen pes i estil, es desen tots dos i apareix l'avís **Variant de font duplicada** perquè netegis el que sobri.
+4. **Suprimir la variant** o **Suprimir la família**: esborra l'entrada de la configuració *i* elimina els bytes guardats a IndexedDB.
 
-Un cop declarada la família, tots els selectors de font la mostren al grup **Personalitzades**, per damunt de la llista de Google Fonts. Quan la tries, s'aplica a tots els camps `fontFamily` on la seleccionis.
+Un cop creada, la família apareix automàticament al grup **Personalitzades** de tots els selectors tipogràfics, per damunt de Google Fonts, a punt per aplicar-la a qualsevol camp `fontFamily`.
 
 ### Una família de substitució per a una de llicenciada
 
-Un llibre es pot compondre amb un tipus de lletra que el propietari no pot redistribuir. Marca la família amb `redistributable: false`, i el fitxer `.postext` en deixarà fora els fitxers. Si indiques a `fallback` una família oberta d'amplada semblant, el fitxer que s'obre sense aquests fitxers talla les línies a prop d'on les talla la lletra real, en lloc de desbordar els marcs amb una font de reserva més ampla. Les variants que la família no té en fitxer es componen amb les variants del `fallback` del mateix pes i inclinació, amb el nom de la família amb llicència, a les previsualitzacions, al worker de maquetació, al PDF i a la línia d'ordres. Una família amb fitxers els conserva i només pren del `fallback` la inclinació que no té, una cursiva per exemple; els pesos intermedis entre els seus fitxers es trien com en qualsevol família. Al tauler Fonts, el camp **Família de substitució** (dins de la família, sobre els fitxers) en rep el nom; si el deixes buit, la família queda com estava. El PDF d'un llibre compost així incrusta la font oberta, de manera que el PDF definitiu es fa amb els fitxers amb llicència. Des de postext 1.42. Des de postext 1.43, la família oberta també va allà on no pot anar la família amb llicència: un EPUB o una exportació HTML, des del Sandbox o des de `postext`, porta les variants de la família de substitució amb el nom de la família amb llicència, i també les imatges SVG amb text en aquella família, de manera que el sistema de lectura compon el llibre amb una font de l'amplada per a la qual es van tallar les línies. Els fitxers propis de la família no surten mai del llibre. Una família sense `fallback`, o amb una família de substitució que no té fitxer, s'indica sense fitxers, com abans; la pestanya EPUB del Sandbox llista les famílies compostes amb una substituta.
+Sovint compons un llibre amb una tipografia comercial que no pots redistribuir. Si marques la família amb `redistributable: false`, el paquet `.postext` deixa fora els fitxers de font perquè no surtin mai del teu entorn.
+
+Per evitar que el llibre canviï de paginació quan algú l'obre sense aquells fitxers, pots indicar a `fallback` una família oberta d'amplada semblant (des de postext 1.42). En comptes de desbordar els marcs amb una font genèrica massa ampla, totes les variants sense fitxer es componen amb les variants equivalents del `fallback` (mateix pes i inclinació) però sota el nom de la família amb llicència —a les previsualitzacions, al worker de maquetació, al PDF i a la línia d'ordres—. Si la família té alguns fitxers propis, els conserva i només pren del `fallback` les cares que li falten (per exemple, una cursiva), mentre que els pesos intermedis es resolen com en qualsevol altra família. Al tauler Fonts, aquest nom s'escriu al camp **Família de substitució** (dins la família, sobre la llista de fitxers); si el deixes buit, no s'aplica cap substituta. Tingues present que un PDF generat sense els fitxers originals incrusta la font oberta: el PDF final d'impremta sempre s'ha de generar amb els fitxers amb llicència.
+
+Des de postext 1.43, la família de substitució també acompanya el llibre en els formats distribuïbles on la tipografia amb llicència no pot viatjar: tant una exportació a EPUB o HTML (des del Sandbox o des de `postext`) com les imatges SVG amb text en aquella família incorporen les variants del `fallback` sota el nom de la família original, de manera que el lector manté els mateixos talls de línia. Els fitxers privats no s'exporten mai. Si una família no té `fallback` —o la substituta tampoc no té fitxer—, es tracta com una família sense fitxers, com abans; a més, la pestanya EPUB del Sandbox llista explícitament les famílies compostes amb substituta.
 
 ### Comportament de renderització
 
-Per dins:
+Per dins, el flux de càrrega manté sincronitzats tots els motors:
 
-- Quan `customFonts` canvia, cada família declarada es registra automàticament com a `FontFace` a `document.fonts`, de manera que el visor HTML, la previsualització Canvas (que mesura amb `document.fonts`) i qualsevol referència CSS directa fan servir la variant personalitzada sense que calgui obrir abans el selector de fonts.
-- El worker de composició rep els mateixos `ArrayBuffer` pel mateix canal amb què es transfereixen les fonts, així que la mesura (`buildFontString`, pretext) funciona igual que amb una família del catàleg.
-- Si canvies o suprimeixes una variant, el worker descarta la variant que tenia a la memòria cau per a aquella família i la torna a registrar en la construcció següent, de manera que les previsualitzacions es mantenen sincronitzades amb el conjunt actual de variants.
-- **Exportació a PDF**: els fitxers pujats passen pel mateix `PdfFontProvider`. Els `.woff2` es descomprimeixen; els `.ttf` i `.otf` es passen tal com són. Els `.woff` es rebutgen amb un missatge d'error clar (pdf-lib no pot incrustar WOFF sense descomprimir: torna'l a pujar com a `.woff2`/`.ttf`/`.otf`). L'OpenType amb taules CFF (`.otf` amb la signatura `OTTO`) s'incrusta **sense subconjunt**, perquè el generador de subconjunts CFF de pdf-lib recorre tots els glifs en fer `save()` i es pot quedar encallat durant minuts amb fonts reals; si no es fa el subconjunt, el PDF és una mica més gran, però el temps de renderitzat és constant. La font es declara com a CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`), de manera que el preflight d'impremta en reconeix el format; una font CFF amb claus CID (Source Han, els `.otf` de Noto CJK) manté la declaració TrueType.
+- Cada vegada que `customFonts` canvia, totes les famílies declarades es registren com a `FontFace` a `document.fonts`, de manera que el visor HTML, la previsualització Canvas (que mesura sobre `document.fonts`) i qualsevol regla CSS directa les usen a l'instant, sense haver d'obrir cap selector.
+- El worker de composició rep els mateixos `ArrayBuffer` pel canal de transferència de fonts, així que la mesura tipogràfica (`buildFontString`, pretext) funciona idènticament a una font de catàleg.
+- Si edites o suprimeixes una variant, el worker invalida la memòria cau d'aquella família i la torna a registrar a la següent composició perquè les previsualitzacions no quedin desfasades.
+- **Exportació a PDF**: els fitxers pujats passen pel mateix `PdfFontProvider`. Els `.woff2` es descomprimeixen al vol i els `.ttf` i `.otf` entren directament; els `.woff`, en canvi, es rebutgen amb un missatge clar perquè `pdf-lib` no pot incrustar WOFF sense descomprimir (puja'ls en `.woff2`, `.ttf` o `.otf`). Les fonts OpenType amb contorns CFF (`.otf` amb signatura `OTTO`) s'incrusten **sense subconjunt**, ja que el generador de subconjunts CFF de `pdf-lib` recorre tots els glifs en cridar `save()` i pot quedar bloquejat durant minuts en fonts reals: el PDF pesa una mica més, però el temps d'exportació és constant. A més, la font s'etiqueta com a CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`) perquè els preflights d'impremta la reconeguin correctament; les fonts CFF amb claus CID (com Source Han o els `.otf` de Noto CJK) mantenen la declaració TrueType.
 
 ### Avisos de fonts que falten
 
-El tauler **Revisió** del Sandbox mostra al grup *Fonts* tres errors propis de les fonts personalitzades (tots controlats pel mateix interruptor `debug.warnings.missingFont` que ja controla l'avís genèric de font no carregada):
+El tauler **Revisió** del Sandbox agrupa sota *Fonts* tres avisos dedicats a les fonts personalitzades (tots governats per l'interruptor `debug.warnings.missingFont`, el mateix que controla l'avís general de font no carregada):
 
-- **Família de fonts desconeguda**: un `fontFamily` fa referència a un nom que no tenen ni Google Fonts ni Fontsource i que no és una família personalitzada declarada en aquell moment. També apareix immediatament quan suprimeixes una família personalitzada a què encara fa referència algun camp `fontFamily`, sense esperar que se n'adoni el DOM.
-- **Falta una variant de font**: la família existeix, però el llibre li demana un pes i un estil dels quals no hi ha cap fitxer: encapçalaments en negreta, per exemple, en una família que només té la rodona. L'avís llista les combinacions que falten. Una inclinació que posa el `fallback` de la família no compta com a falta.
-- **Variant de font duplicada**: dos o més fitxers tenen la mateixa combinació de pes i estil dins d'una mateixa família. En renderitzar només se'n fa servir un; l'avís et recorda que corregeixis les entrades sobrants.
+- **Família de fonts desconeguda**: un `fontFamily` apunta a un nom absent tant de Google Fonts i Fontsource com de `customFonts`. També salta de seguida quan esborres una família personalitzada que encara fa servir algun estil, sense esperar que el DOM ho detecti.
+- **Falta una variant de font**: la família existeix, però el disseny demana un pes o un estil del qual no hi ha fitxer (per exemple, encapçalaments en negreta quan només has pujat la rodona). L'avís enumera les combinacions pendents; una cara coberta pel `fallback` de la família no compta com a falta.
+- **Variant de font duplicada**: dos o més fitxers comparteixen el mateix pes i estil dins una família. En renderitzar només s'usa el primer, i l'avís et recorda que eliminis el duplicat.
 
-Si fas clic en qualsevol d'aquests avisos, s'obre el tauler **Fonts** perquè hi pugis la variant que falta, hi tornis a afegir la família o resolguis els duplicats.
+Si fas clic a qualsevol d'aquests avisos, el Sandbox obre directament el tauler **Fonts** perquè puguis pujar la variant, restaurar la família o netejar duplicats.
 
-Quan ja hi ha una maquetació, el tauler també mostra l'avís del motor **Font substituïda a la composició** (`fontFallback`): una variant que les pàgines no han pogut fer servir en mesurar el text, perquè falta o perquè el navegador la dibuixa a partir d'un altre pes o d'una altra inclinació. Una família que ja surt com a desconeguda o amb una variant que falta no hi apareix dues vegades. Abans de la primera composició, n'ocupa el lloc una comprovació contra `document.fonts`.
+Un cop composta la maquetació, el tauler també mostra l'avís del motor **Font substituïda a la composició** (`fontFallback`): assenyala qualsevol variant que el navegador no ha pogut mesurar tal qual —perquè faltava o perquè l'ha sintetitzada a partir d'un altre pes o inclinació—. Una família ja marcada com a desconeguda o incompleta no es duplica; abans de la primera composició, aquesta comprovació es fa contra `document.fonts`.
 
-El quadre també mostra **Caràcters presos d'una altra font** (`glyphFallback`): caràcters que el text posa en una font que no té glif per a ells, un cop per font, amb la família genèrica que els ha dibuixat (`serif`, `sans-serif`, `monospace`) quan la comprovació ho pot saber.
+Finalment, el tauler recull **Caràcters presos d'una altra font** (`glyphFallback`), que llista —un cop per font— els caràcters absents del tipus triat, indicant la família genèrica que els ha dibuixat (`serif`, `sans-serif`, `monospace`) sempre que es pot determinar.
 
 ### Font de símbols
 
-Una font de text poques vegades té les lletres i els operadors matemàtics (∪, ℵ, ∀), el grec o les fletxes que l'autor escriu en un paràgraf. `symbolFont` anomena una família que els compon: totes les fonts del document la porten darrere de la seva, de manera que el llenç, el PDF, l'HTML i l'EPUB dibuixen aquests caràcters amb ella en lloc d'una caixa buida. `'Noto Sans Math'` cobreix gairebé tota la matemàtica. Al Sandbox és a **Text de cos → Font de símbols**. El fitxer de Word maquetat també posa aquests caràcters en trams d'ella. La seva cara rodona normal els dibuixa en tots els pesos i inclinacions del text.
+Poques tipografies de lectura inclouen operadors matemàtics (∪, ℵ, ∀), lletres gregues o fletxes tècniques. El camp `symbolFont` permet designar una família auxiliar per a tots aquests caràcters: Postext la posa automàticament darrere de totes les fonts del document perquè el canvas, el PDF, l'HTML i l'EPUB dibuixin el símbol correcte en comptes d'una caixa buida. `'Noto Sans Math'` cobreix gairebé tota la notació matemàtica; al Sandbox trobaràs l'opció a **Text de cos → Font de símbols**. L'exportació a Word maquetat també embolcalla aquests caràcters amb la font de símbols, i la seva cara rodona normal els dibuixa per a tots els pesos i inclinacions del text.
 
-La maquetació avisa de cada paràgraf que porta aquests caràcters amb `glyphFallbackAt`, amb la família que els dibuixa, o sense cap: el PDF els imprimeix llavors com a caixes buides. El Sandbox els marca a la pàgina, en violeta els que dibuixa la font de símbols i en vermell els que no dibuixa cap.
+Durant la composició, el motor registra cada paràgraf amb aquests caràcters a `glyphFallbackAt`, indicant quina família els ha resolt —o cap, cas en què el PDF imprimirà una caixa buida—. El Sandbox els destaca visualment a la pàgina: en violeta els resolts per la font de símbols i en vermell els que no ha dibuixat cap font.
 
 ## Estils de xifres
 
-`figureStyle` demana a la font d'un estil de text un joc de xifres concret, amb les funcions OpenType de la font: xifres elzevirianes al text corrent, xifres alineades tabulars a les taules. El camp és a `bodyText`, `paragraphStyles[]`, `headings` i `headings.levels[]`, `headingStyles[]`, `tableStyle` i `tableStyles[]` (cel·les de capçalera i de cos per igual), `captionStyle` (etiqueta i descripció, i el `captionStyle` d'un tipus de recurs) i els elements de text d'un disseny (capçaleres, folis, els textos d'una portadella o d'una pàgina de part). Al Sandbox és el camp **Xifres** del tauler Disseny, al costat del tipus de lletra de cadascun d'aquests estils (**Text de cos → Tipus de lletra** per al cos).
+Amb `figureStyle` pots demanar a la font un joc de xifres concret a través de les seves funcions OpenType: per exemple, xifres elzevirianes per integrar les dates al text corrent i xifres alineades tabulars perquè les columnes de les taules quedin ben enfilades. Aquest camp existeix a `bodyText`, `paragraphStyles[]`, `headings` i `headings.levels[]`, `headingStyles[]`, `tableStyle` i `tableStyles[]` (tant cel·les de capçalera com de cos), `captionStyle` (etiqueta, descripció i el `captionStyle` propi d'un tipus de recurs) i als elements de text d'un disseny (capçaleres, folis, portadelles o pàgines de part). Al Sandbox apareix com a **Xifres** al tauler Disseny, al costat del selector tipogràfic de cada estil (**Text de cos → Tipus de lletra** per al text principal).
 
 <table>
   <thead>
@@ -171,19 +178,21 @@ La maquetació avisa de cada paràgraf que porta aquests caràcters amb `glyphFa
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>'default'</code></td><td>cap</td><td>Les pròpies de la font. Treu les xifres que un estil hereta.</td></tr>
-    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>Xifres elzevirianes, amb ascendents i descendents com les minúscules: text corrent.</td></tr>
-    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>Xifres alineades, de l'alçada de les majúscules: encapçalaments, text en versals.</td></tr>
-    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>Totes les xifres amb la mateixa amplada, perquè els dígits d'una columna quedin en filera. La forma continua sent la de la font.</td></tr>
-    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>Cada xifra amb la seva amplada. La forma continua sent la de la font.</td></tr>
-    <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>Xifres elzevirianes amb una sola amplada.</td></tr>
-    <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>Xifres elzevirianes amb amplades pròpies.</td></tr>
-    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>Xifres alineades amb una sola amplada: taules, horaris, llistes de preus.</td></tr>
-    <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>Xifres alineades amb amplades pròpies.</td></tr>
+    <tr><td><code>'default'</code></td><td>cap</td><td>Les xifres per defecte de la font. Anul·la qualsevol estil de xifres heretat.</td></tr>
+    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>Xifres elzevirianes, amb ascendents i descendents com les minúscules: ideals per al text corrent.</td></tr>
+    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>Xifres alineades, de l'alçada de les majúscules: encapçalaments i text en versals.</td></tr>
+    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>Totes les xifres tenen la mateixa amplada per enfilar dígits en columna, conservant la forma de la font.</td></tr>
+    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>Cada xifra conserva la seva amplada natural i la forma de la font.</td></tr>
+    <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>Xifres elzevirianes amb amplada fixa.</td></tr>
+    <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>Xifres elzevirianes amb amplada proporcional.</td></tr>
+    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>Xifres alineades amb amplada fixa: taules, horaris i llistes de preus.</td></tr>
+    <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>Xifres alineades amb amplada proporcional.</td></tr>
   </tbody>
 </table>
 
-Un parell fixa una forma i una amplada. Una font que no té la funció conserva les seves xifres, així que comprova que la font té `onum` o `lnum` abans de comptar-hi. Una família de la qual l'amfitrió no té cap fitxer, com una font instal·lada només al sistema del lector (el Sandbox no les descarrega), no pren cap estil de xifres: el text conserva les xifres pròpies d'aquesta font, en la mateixa font. Un llibre que puja fitxers amb aquest nom sí que obté les xifres. Els talls que serveixen Google Fonts i Fontsource sovint deixen fora `onum` i `lnum` (el fitxer latin de Source Serif 4 només conserva `pnum` i `tnum`); amb un fitxer així, un estil que les demana conserva les xifres pròpies de la font. Els fitxers complets de la foneria les tenen: puja'ls per obtenir xifres elzevirianes o alineades. Una família genèrica (`serif`, `sans-serif`) no pren funcions. Un valor que no és a la llista es notifica com a valor de paràmetre desconegut (`unknownConfigValue`, vegeu [Avisos de configuració](#avisos-de-configuració)) i es llegeix com si no hi fos.
+Les opcions compostes fixen alhora la forma i l'amplada. Si una font no conté la funció demanada, conserva simplement les seves xifres habituals, així que convé comprovar que la tipografia admeti `onum` o `lnum` abans de comptar-hi.
+
+Tingues en compte també l'origen del fitxer de font. Una família sense fitxer disponible —com una font de sistema instal·lada només a l'equip del lector, que el Sandbox no descarrega— ni les famílies genèriques (`serif`, `sans-serif`) no apliquen funcions de xifres, tret que en pugis els fitxers com a font personalitzada. Igualment, els subconjunts web de Google Fonts i Fontsource sovint retallen `onum` i `lnum` (el subconjunt llatí de Source Serif 4, per exemple, només conserva `pnum` i `tnum`); per disposar de xifres elzevirianes o alineades completes, puja els fitxers íntegres de la foneria. Qualsevol valor fora de la taula genera un avís `unknownConfigValue` (consulta [Avisos de configuració](#avisos-de-configuració)) i s'ignora.
 
 ```ts
 const config: PostextConfig = {
@@ -194,42 +203,42 @@ const config: PostextConfig = {
 };
 ```
 
-El text compon els anys i els números de pàgina amb xifres elzevirianes, i també els peus i les llistes, que prenen la família del cos. Les cel·les de totes les taules i els paràgrafs de l'estil `timetable` alineen els dígits amb xifres alineades tabulars. Tots els nivells d'encapçalament posen xifres alineades en la família dels encapçalaments.
+En aquest exemple, el text corrent compon anys i números amb xifres elzevirianes —i també els peus i les llistes, que hereten la família del cos—. Les cel·les de totes les taules i els paràgrafs amb estil `timetable` enfilen les xifres amb alineades tabulars, mentre que tots els nivells d'encapçalament fan servir xifres alineades.
 
 ### Quines xifres pren cada estil
 
-- Un estil que pren la família d'un altre també en pren les xifres. Els estils de paràgraf, les taules, els peus, les llistes i el cos dels requadres prenen la família del cos quan no en nomenen cap altra, de manera que `bodyText.figureStyle` arriba a tots.
-- Un estil que nomena el seu `fontFamily` posa les xifres per defecte d'aquesta font, tret que també fixi `figureStyle`.
-- Un nivell d'encapçalament sense `figureStyle` propi pren `headings.figureStyle`, també en el seu `fontFamily` quan en nomena un. El `figureStyle` d'un estil d'encapçalament s'aplica a la família del nivell on es fa servir l'estil.
-- Un element de text d'un disseny nomena la seva família (`'EB Garamond'` per defecte), així que les xifres del cos no arriben a un foli: posa-hi `figureStyle: 'oldstyle'` perquè lligui amb un text en xifres elzevirianes.
-- `'default'` posa les xifres pròpies de la font i anul·la les heretades: `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` treu a aquest estil les xifres elzevirianes del cos.
+- Un estil que hereta la família d'un altre també n'hereta les xifres. Els estils de paràgraf, les taules, els peus, les llistes i el cos dels requadres prenen per defecte la família del cos, així que `bodyText.figureStyle` els arriba a tots.
+- Si un estil declara el seu propi `fontFamily`, torna a les xifres per defecte d'aquella nova font llevat que especifiqui també el seu `figureStyle`.
+- Un nivell d'encapçalament sense `figureStyle` propi hereta `headings.figureStyle` fins i tot quan canvia de `fontFamily`. El `figureStyle` d'un estil d'encapçalament s'aplica sobre la família del nivell on s'usa.
+- Els elements de text de les zones de disseny defineixen la seva pròpia família (`'EB Garamond'` per defecte), de manera que no hereten `bodyText.figureStyle`: si vols que un foli lligui amb un cos en xifres elzevirianes, posa-hi explícitament `figureStyle: 'oldstyle'`.
+- `'default'` recupera les xifres natives de la font i trenca l'herència: `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` desactiva les xifres elzevirianes del cos per a aquell estil.
 
 ### Les xifres a cada sortida
 
-El text es mesura amb les funcions, de manera que les línies tallen a les mateixes amplades a la previsualització del Canvas, l'HTML, el PDF i l'EPUB, en maquetació fixa i en maquetació fluida.
+Com que Postext mesura el text aplicant aquestes funcions, els talls de línia coincideixen entre el Canvas, l'HTML, el PDF i l'EPUB, tant en maquetació fixa com fluida:
 
-- **Previsualització del Canvas i worker de maquetació**: el navegador declara un altre cop els fitxers de la família base amb un nom de família amb funcions i el descriptor `featureSettings` de `FontFace`. El nom és la família seguida de les funcions després de `@` (`EB Garamond@onum`, `EB Garamond@lnum+tnum`), i apareix a les cadenes de font i en alguns avisos.
-- **HTML i EPUB** (maquetació fixa i fluida): la família base, amb `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
-- **PDF**: incrusta els fitxers de la família base i compon el text amb les funcions.
-- **Línia d'ordres**: Skia, el canvas amb què dibuixa `postext`, no aplica funcions. La línia d'ordres registra una còpia de la font el `cmap` de la qual porta cada caràcter que substitueixen les funcions, els dígits, al glif que trien. Només es prenen les substitucions simples; una font que arriba a les xifres amb substitucions contextuals hi conserva les seves.
+- **Previsualització del Canvas i worker de maquetació**: el navegador registra els fitxers de la família base sota un nom amb sufix de funcions i el descriptor `featureSettings` de `FontFace` (`EB Garamond@onum`, `EB Garamond@lnum+tnum`). Aquest nom compost pot aparèixer en cadenes de font i en alguns avisos.
+- **HTML i EPUB** (maquetació fixa i fluida): usen la família base amb la propietat CSS `font-variant-numeric` (`oldstyle-nums`, `lining-nums tabular-nums`).
+- **PDF**: incrusta els fitxers de la família base i compon el text activant les funcions OpenType corresponents.
+- **Línia d'ordres**: com que Skia (el motor de canvas de `postext`) no aplica funcions OpenType, la CLI registra una còpia de la font amb la taula `cmap` remapejada perquè cada dígit apunti directament al glif escollit. Aquest mecanisme cobreix substitucions simples; les fonts que resolen les xifres mitjançant substitucions contextuals conserven les seves xifres per defecte.
 
 ## Paleta de colors
 
-La propietat `colorPalette` de `PostextConfig` permet definir un conjunt reutilitzable de colors amb nom i fer-hi referència des de qualsevol `ColorValue` de la configuració. És l'equivalent a Postext de les propietats personalitzades de CSS o del tauler de mostres d'InDesign: canvia l'entrada una sola vegada i tots els colors que hi apuntin s'actualitzen al document.
+La propietat `colorPalette` de `PostextConfig` et permet definir un joc de colors amb nom i reutilitzar-los des de qualsevol `ColorValue` del llibre. Funciona com les variables CSS o el tauler de mostres d'InDesign: canvies una mostra un sol cop i tot el document s'actualitza automàticament.
 
 ```ts
 interface ColorPaletteEntry {
   id: string;       // identificador estable — referenciat per ColorValue.paletteId
-  name: string;     // etiqueta llegible que es mostra a les UI del sandbox
+  name: string;     // etiqueta llegible que es mostra a la interfície del Sandbox
   value: ColorValue;
 }
 ```
 
 ### La paleta per defecte
 
-Postext inclou una paleta per defecte amb una única entrada anomenada **Color principal** (`id: 'main-color'`, hex `#295AA3`). Diversos valors per defecte (el color dels encapçalaments, de les negretes i cursives del cos, dels `:ref`, de les vinyetes i dels números de les llistes) fan referència a aquesta entrada amb `paletteId: 'main-color'`, de manera que, si canvies aquesta sola mostra, canvia el color de tots els elements del document que la fan servir.
+Postext arrenca amb una paleta mínima d'una sola entrada, **Color principal** (`id: 'main-color'`, hex `#295AA3`). Diversos elements per defecte —encapçalaments, negretes i cursives del cos, `:ref`, vinyetes i números de llista— hi estan vinculats mitjançant `paletteId: 'main-color'`. Modificant aquesta única mostra pots donar personalitat cromàtica a tot el llibre en segons.
 
-Pots inspeccionar, clonar o comparar la paleta per defecte amb tres exportacions:
+Per inspeccionar, clonar o comparar la paleta per defecte des de codi, tens tres utilitats exportades:
 
 ```ts
 import {
@@ -249,7 +258,7 @@ const palette = cloneDefaultColorPalette();
 isDefaultColorPalette(palette); // true
 ```
 
-La paleta viu al nivell superior de la configuració:
+La paleta se situa a l'arrel de la configuració:
 
 ```ts
 const config: PostextConfig = {
@@ -264,22 +273,26 @@ const config: PostextConfig = {
 
 ### Fer referència a una entrada de la paleta
 
-Qualsevol `ColorValue` de la configuració pot portar un camp opcional `paletteId` que apunta a una entrada de `colorPalette`: fons de pàgina, colors del text de cos (inclòs el dels `:ref`), colors dels encapçalaments, filets de columna, colors de les llistes, colors de les taules, dels peus, dels xips i dels requadres (caixa, franja, icona, marcador, etiqueta, títol i cos), color de les marques de tall i de la retícula de base, indicadors de depuració, i tots els colors d'un disseny: les capçaleres i els peus, les obertures i els dissenys en columna dels encapçalaments, els dissenys i les capçaleres dels estils d'encapçalament, les pàgines de part i les files de part de l'índex (text, filet, farciment i vora de caixa, contorn, caplletra). Si hi és, el `hex` / `model` de l'entrada de la paleta tenen prioritat sobre el `hex` / `model` desats com a reserva. El valor de reserva només es fa servir si la paleta no hi és, és buida o no conté aquell id, cosa útil quan distribueixes una configuració que llegirà una eina que no entén les paletes.
+Qualsevol `ColorValue` de la configuració admet un `paletteId` opcional: fons de pàgina, colors del text de cos (inclòs `:ref`), encapçalaments, filets de columna, llistes, taules, peus, xips, requadres (caixa, franja, icona, marcador, etiqueta, títol i cos), marques de tall, retícula de base, indicadors de depuració i tots els colors de les zones de disseny (capçaleres, peus, obertures, dissenys en columna dels encapçalaments, estils d'encapçalament, pàgines de part i files de part de l'índex: text, filet, emplenament i vora de caixa, contorn i caplletra).
 
-**Canvi a postext 1.5.** Fins a postext 1.4, la paleta només arribava a una llista fixa de paràmetres. Els altres (els colors dels dissenys, com capçaleres, obertures, estils d'encapçalament, parts i files de l'índex; `bodyText.referenceColor`; els colors de les etiquetes dels requadres, i els de la negreta i la cursiva del cos dels requadres) conservaven el `hex` desat al costat del `paletteId`. Un document amb un valor desat que no coincideix amb l'entrada de la paleta (tots els editats al Sandbox després de canviar l'entrada, i tots els `:ref` quan el color principal no és `#295AA3`) ara imprimeix el color de la paleta, tal com indica l'enllaç. Per conservar un color tal com era, treu-ne el `paletteId`.
+Quan `paletteId` apunta a una entrada existent, el `hex` i el `model` de la paleta passen al davant dels que hi havia desats al camp. El valor local només fa de reserva si la paleta manca o no conté aquell `id`, cosa molt pràctica si comparteixes la configuració amb eines que no interpreten paletes.
 
-**Un tint d'una entrada de la paleta.** Amb `paletteId`, `tint` (0–100) pinta l'entrada a aquesta intensitat: `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` és el color principal al 8 %, un fons de requadre que segueix el color principal quan canvia la paleta. La paleta d'una part o d'una secció manté la intensitat a tot arreu on canvia el color: el text corregut, el color de la pàgina, els números de línia, les cel·les de taula, les zones de disseny i l'exportació a Word. El tint conserva el model de l'entrada: una entrada CMYK dona les seves tintes escalades (el 10 % de `100 60 0 10` imprimeix `10 6 0 1`), una entrada de tinta plana dona un tint de la mateixa tinta a la seva pròpia planxa, i un color de pantalla es barreja amb el color de la pàgina (`page.backgroundColor`, blanc si no es defineix; sota un tint CMYK, un color de pàgina definit en CMYK hi afegeix les seves tintes). `hex` desa el valor ja tintat, el de reserva sense l'entrada. Un tint de tinta plana porta una sola tinta: sobre una pàgina de color, buida el color de la pàgina tret que sobreimprimeixi. Al Sandbox, el selector d'un color vinculat té un camp **Tint**.
+**Canvi a postext 1.5**: fins a la versió 1.4, la paleta només arribava a un subconjunt fix de camps, mentre que la resta (colors de zones de disseny, `bodyText.referenceColor`, etiquetes dels requadres i negretes/cursives dins requadres) conservaven el `hex` desat al costat del `paletteId`. Ara qualsevol document amb un `paletteId` aplica fidelment el color de la paleta (inclosos els documents editats al Sandbox després de canviar la mostra i tots els `:ref` quan el color principal no és `#295AA3`). Si vols congelar un color concret tal com era, només n'has de retirar el `paletteId`.
+
+**Un tint d'una entrada de la paleta**: combinat amb `paletteId`, el camp `tint` (0–100) aplica l'entrada amb aquella intensitat. Per exemple, `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` pinta el color principal al 8 % —un fons de requadre suau que s'actualitza tot sol quan canvies la paleta—. Quan una part o secció sobreescriu la paleta, la intensitat del tint es respecta arreu: text corregut, color de pàgina, números de línia, cel·les de taula, zones de disseny i exportació a Word.
+
+El tint conserva sempre el model de l'entrada: una mostra CMYK escala proporcionalment les seves tintes (el 10 % de `100 60 0 10` imprimeix `10 6 0 1`), una tinta plana genera un tint a la seva pròpia planxa —i sobre una pàgina de color fa reserva llevat que sobreimprimeixi—, i un color de pantalla es mescla amb `page.backgroundColor` (blanc per defecte; sota un tint CMYK, un fons de pàgina definit en CMYK hi suma les seves tintes). El camp `hex` desa el color ja tintat com a reserva, i al Sandbox el selector de qualsevol color vinculat ofereix directament el control **Tint**.
 
 ### Com s'apliquen les paletes
 
-`buildDocument` aplica la paleta en dos moments perquè els colors enllaçats funcionin tant en els valors que hagis indicat tu com en els valors per defecte que s'afegeixen després:
+`buildDocument` resol la paleta en dues fases perquè els enllaços funcionin tant sobre els camps que has definit explícitament com sobre els valors per defecte que s'omplen després:
 
-1. `applyPaletteToConfig(config)`: resol cada `ColorValue` amb `paletteId` de la configuració original. És útil per veure què rebrà realment el motor.
-2. `applyPaletteToResolvedConfig(resolved, palette)`: s'executa *després* de resoldre els valors per defecte i reescriu els valors per defecte enllaçats a la paleta (color dels encapçalaments, de la negreta/cursiva del cos, dels `:ref`, de les llistes, els colors dels dissenys per defecte) perquè coincideixin amb la paleta activa.
+1. `applyPaletteToConfig(config)`: resol cada `ColorValue` amb `paletteId` de la configuració original; útil si vols inspeccionar què rebrà exactament el motor.
+2. `applyPaletteToResolvedConfig(resolved, palette)`: s'executa *després* de completar els valors per defecte i actualitza els valors predeterminats vinculats (encapçalaments, negreta/cursiva del cos, `:ref`, llistes i colors de disseny per defecte) segons la paleta activa.
 
-Totes dues recorren la configuració sencera, així que cap color enllaçat a la paleta no es queda enrere. La majoria dels colors del flux de text (cos, encapçalaments, llistes, taules, peus, xips, la caixa, el títol i el cos dels requadres) surten com a valors sense enllaç. Tots els altres —els colors dels dissenys, el dels `:ref`, les etiquetes dels requadres— agafen el `hex` / `model` de la paleta i **conserven el seu `paletteId`**. Aquest enllaç és el que l'atribut `palette` d'una part i el `palette` d'un estil d'encapçalament substitueixen a les seves pàgines (vegeu [Parts](/ca/docs/configuration-styles#parts)), així que ha de sobreviure. `htmlViewer.overrides` es deixa tal qual: el visor HTML el fusiona primer, i la paleta que porti s'aplica llavors a tot, dissenys inclosos.
+Totes dues funcions recorren l'arbre sencer de la configuració. La majoria de colors del flux principal (cos, encapçalaments, llistes, taules, peus, xips i caixa, títol i cos dels requadres) en surten ja resolts sense enllaç, mentre que els colors de disseny, el de `:ref` i les etiquetes dels requadres adopten el `hex` / `model` de la paleta però **conserven el `paletteId`** perquè l'atribut `palette` d'una part o d'un estil d'encapçalament pugui substituir-los en les seves pàgines (consulta [Parts](/ca/docs/configuration-styles#parts)). Pel que fa a `htmlViewer.overrides`, es deixa intacte fins que el visor HTML el fusiona i aplica la paleta resultant a tot, dissenys inclosos.
 
-Poques vegades cal cridar-les, però totes dues s'exporten perquè les puguis inspeccionar o reutilitzar:
+Tot i que normalment no cal cridar-les a mà, totes dues funcions —juntament amb `resolveColorValue` per a un color aïllat— s'exporten per si vols compondre o inspeccionar configuracions des de codi:
 
 ```ts
 import {
@@ -296,16 +309,16 @@ const flat = applyPaletteToConfig(config);
 // directament si construeixes un ResolvedConfig a mà i vols aplicar-hi la paleta.
 ```
 
-`resolveColorValue(value, palette, fallback)` és la variant per a un únic valor, útil quan compons configuracions de manera imperativa i has de resoldre un color solt.
+`resolveColorValue(value, palette, fallback)` resol un únic color i va molt bé quan generes configuracions de manera imperativa.
 
 ### Editar la paleta
 
-Un color amb un `paletteId` que no correspon a cap entrada imprimeix el `hex` / `model` desat, que pot ser anterior al color que li donava l'entrada. Per això, abans de suprimir una entrada, convé reescriure cada `ColorValue` enllaçat a ella com un color sense enllaç amb el valor actual de l'entrada. La secció *Paleta* del Sandbox (**Disseny → Colors**) ho fa quan esborres una entrada, sigui on sigui el color (dissenys i etiquetes de requadre inclosos), i el diàleg de confirmació llista tots els paràmetres que la fan servir, pel nom o per la ruta a la configuració (`header.elements[2].color`).
+Si elimines una entrada de la paleta sense desvincular-ne les referències, els colors amb aquell `paletteId` cauen al seu `hex` / `model` local, que podria estar desactualitzat. Per això convé convertir abans cada `ColorValue` vinculat en un color independent amb el valor vigent de la mostra. La secció *Paleta* del Sandbox (**Disseny → Colors**) se n'encarrega automàticament quan esborres una entrada —dissenys i etiquetes de requadre inclosos— i mostra un diàleg de confirmació amb tots els camps afectats, pel nom o per la seva ruta (`header.elements[2].color`).
 
 
 ## Visor HTML
 
-La propietat `htmlViewer` controla com el backend HTML disposa les pàgines a la pantalla. Només s'aplica quan renderitzes amb `renderToHtml` / `renderToHtmlIndexed`; el canvas i el PDF la ignoren completament, perquè fan servir directament els valors configurats de `page.width`, `page.height` i `page.dpi`.
+La propietat `htmlViewer` defineix com el visor HTML adapta les pàgines a la lectura en pantalla. Només intervé quan renderitzes amb `renderToHtml` o `renderToHtmlIndexed`; el canvas i el PDF la ignoren del tot perquè fan servir directament `page.width`, `page.height` i `page.dpi`.
 
 ```ts
 interface HtmlViewerConfig {
@@ -332,25 +345,25 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
       <td><code>maxCharsPerLine</code></td>
       <td><code>number</code></td>
       <td><code>70</code></td>
-      <td>Mesura objectiu de cada columna renderitzada, expressada en caràcters de la font del cos. El visor mesura una cadena representativa de text d'aquesta llargada per obtenir l'amplada real en píxels; així, el resultat s'adapta a qualsevol combinació de font proporcional i mida.</td>
+      <td>Amplada objectiu de cada columna en pantalla, expressada en caràcters de la font del cos. El visor mesura una cadena representativa d'aquesta llargada per calcular l'amplada real en píxels, de manera que la mesura s'adapta a qualsevol font proporcional i cos.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>number</code></td>
       <td><code>50</code></td>
-      <td>Espai horitzontal, en píxels CSS, entre columnes quan el visor és en mode de diverses columnes. S'ignora en mode d'una sola columna.</td>
+      <td>Espai horitzontal, en píxels CSS, entre columnes quan el visor mostra diverses columnes alhora. En vista d'una sola columna no té efecte.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Talla les línies del visor HTML amb Knuth–Plass, els mateixos talls òptims que fan el canvas i el PDF: l'edició en pantalla no perd qualitat davant de la impresa. Amb <code>true</code> el visor segueix <code>bodyText.optimalLineBreaking</code>, de manera que un document que compon el text línia a línia ho manté en pantalla. Posa'l a <code>false</code> per omplir cada línia abans de passar a la següent, més ràpid en un llibre molt llarg. Una configuració desada amb <code>configVersion</code> 21 o anterior que no l'indica es llegeix com a <code>false</code>, tal com es va maquetar aleshores.</td>
+      <td>Talla les línies del visor HTML amb Knuth–Plass —el mateix algorisme òptim del canvas i del PDF— perquè l'edició web no perdi qualitat davant l'impresa. Amb <code>true</code> segueix <code>bodyText.optimalLineBreaking</code>, així que un document que compon línia a línia manté aquest comportament en pantalla. Posa'l a <code>false</code> per fer un tall seqüencial més ràpid en llibres molt extensos. Les configuracions desades amb <code>configVersion</code> 21 o anterior que no inclouen aquest camp es llegeixen com a <code>false</code> per conservar la composició original.</td>
     </tr>
     <tr>
       <td><code>overrides</code></td>
       <td><code>HtmlViewerOverrides</code></td>
       <td>—</td>
-      <td>Una configuració parcial del document que només s'aplica a la pantalla. El visor HTML la fusiona sobre la configuració del document abans de compondre (<code>applyHtmlViewerOverrides</code>); canvas i PDF la ignoren. Els objectes es fusionen recursivament; una llista <code>levels</code> (encapçalaments, llistes, índex) es fusiona entrada a entrada per <code>level</code>; qualsevol altra llista (els <code>elements</code> d'una zona de disseny, <code>calloutStyles</code>, <code>colorPalette</code>…) substitueix completament la llista base. Ús típic: un inici de capítol sense les bandes de la versió impresa, o una pàgina de part amb un títol que es parteix en línies al costat del número en lloc d'una amplada fixa de la caixa de tall. El Sandbox l'edita com a JSON.</td>
+      <td>Configuració parcial que només afecta la pantalla. El visor HTML la fusiona sobre la configuració del document abans de compondre (<code>applyHtmlViewerOverrides</code>), mentre que canvas i PDF la ignoren. Els objectes es fusionen recursivament, les llistes <code>levels</code> (encapçalaments, llistes i índex) es fusionen entrada per entrada segons <code>level</code>, i la resta de llistes (<code>elements</code> d'una zona de disseny, <code>calloutStyles</code>, <code>colorPalette</code>…) substitueixen del tot la llista base. Serveix, per exemple, per suprimir bandes impreses a l'inici de capítol o per permetre que un títol de part es reparteixi en diverses línies en lloc de cenyir-se a una caixa fixa. Al Sandbox s'edita com a JSON.</td>
     </tr>
   </tbody>
 </table>
@@ -365,7 +378,7 @@ const config: PostextConfig = {
 };
 ```
 
-El resolver i l'stripper segueixen el mateix patró que les altres seccions:
+Les funcions per resoldre i netejar els valors per defecte segueixen el patró habitual de la configuració:
 
 ```ts
 import {
@@ -381,18 +394,18 @@ const minimal = stripHtmlViewerDefaults(config.htmlViewer);
 // => undefined quan tot coincideix amb els valors per defecte
 ```
 
-Consulta [Integrar el visor HTML](/ca/docs/configuration-html-folio-epub#integrar-el-visor-html) més avall per veure'n un exemple complet.
+Consulta [Integrar el visor HTML](/ca/docs/configuration-html-folio-epub#integrar-el-visor-html) per veure'n un exemple complet d'integració.
 
 
 
 ## Visor Canvas
 
-La propietat `canvasViewer` fixa l'espai entre les pàgines a la pestanya Canvas del Sandbox (des de postext 1.43). Pertany al visor, no al llibre: els valors són píxels de pantalla a qualsevol zoom, i canviar-los mou les pàgines en pantalla sense tornar a compondre el llibre, de manera que la paginació, les composicions desades i el PDF no canvien. El PDF, el visor HTML i les altres sortides l'ignoren. Un llibre amb imatges a doble pàgina fa servir `pageGap: 0`.
+La propietat `canvasViewer` controla l'espai visual entre pàgines a la pestanya Canvas del Sandbox (des de postext 1.43). Pertany exclusivament a la visualització, no al llibre: els valors són píxels de pantalla a qualsevol nivell de zoom i modificar-los reacomoda les pàgines a l'instant sense recompondre el document, sense alterar mai la paginació ni el PDF. La resta de sortides l'ignoren. En llibres amb fotografies o il·lustracions a doble pàgina, el més habitual és posar `pageGap: 0`.
 
 ```ts
 interface CanvasViewerConfig {
-  pageGap?: number; // Space between the two pages of a pair (px).
-  rowGap?: number;  // Space between one row of pages and the next (px).
+  pageGap?: number; // Espai entre les dues pàgines d'una doble pàgina (px).
+  rowGap?: number;  // Espai entre una fila de pàgines i la següent (px).
 }
 ```
 
@@ -410,13 +423,13 @@ interface CanvasViewerConfig {
       <td><code>pageGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>Espai, en píxels de pantalla, entre la pàgina esquerra i la dreta d'un parell a la vista de doble pàgina. Un enter de 0 a 200. Amb <code>0</code> les dues pàgines es toquen i el Canvas no dibuixa ombra ni cantonades arrodonides a la unió, de manera que una imatge o un disseny a doble pàgina es llegeix com un de sol. La vista de pàgina única no té parells.</td>
+      <td>Espai, en píxels de pantalla, entre la pàgina esquerra i la dreta a la vista de doble pàgina (enter de 0 a 200). Amb <code>0</code> les dues pàgines es toquen i el Canvas elimina l'ombra i els cantons arrodonits al llom, de manera que una imatge o un disseny a doble pàgina es perceben d'una peça. En vista de pàgina única no aplica.</td>
     </tr>
     <tr>
       <td><code>rowGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>Espai, en píxels de pantalla, entre una fila de pàgines i la següent, a les dues vistes. Un enter de 0 a 200.</td>
+      <td>Espai, en píxels de pantalla, entre una fila de pàgines i la següent en totes dues vistes (enter de 0 a 200).</td>
     </tr>
   </tbody>
 </table>
@@ -439,23 +452,23 @@ resolveCanvasViewerConfig(config.canvasViewer);
 // => { pageGap: 0, rowGap: 24 }
 
 stripCanvasViewerDefaults({ pageGap: 24, rowGap: 24 });
-// => undefined when everything matches the defaults
+// => undefined quan tot coincideix amb els valors per defecte
 ```
 
-Un valor que no sigui un enter de 0 a 200 es llegeix com l'enter més proper d'aquest rang, o com `24` si no és un número, i s'avisa com a valor d'ajust desconegut (`canvasViewer.pageGap`). El Sandbox té els dos camps a **Disseny › Exportació › Canvas (espai entre pàgines)**.
+Si introdueixes un valor fora del rang enter 0–200, el motor l'ajusta a l'enter vàlid més proper (o a `24` si no és numèric) i emet un avís de valor desconegut (`canvasViewer.pageGap`). Al Sandbox trobaràs tots dos controls a **Disseny › Exportació › Canvas (espai entre pàgines)**.
 
 
 ## Generació de PDF (configuració)
 
-La propietat `pdfGeneration` controla com genera el PDF final el generador de PDF. Aquests paràmetres els fa servir el paquet `postext-pdf` en el moment d'exportar; els visors canvas i HTML els ignoren. `forms` és l'excepció: el canvas també el llegeix, de manera que els seus camps de formulari coincideixen amb els del PDF.
+La propietat `pdfGeneration` ajusta com el paquet `postext-pdf` genera el fitxer PDF final. El visor HTML la ignora, i el canvas només llegeix `forms` perquè la vista prèvia dels camps de formulari coincideixi exactament amb el PDF exportat.
 
-`buildDocument` els passa al VDT, com a `doc.config.pdfGeneration`, i `renderToPdf` pren cada paràmetre del primer d'aquests llocs que el defineixi:
+`buildDocument` trasllada aquests paràmetres al VDT dins `doc.config.pdfGeneration`, i `renderToPdf` resol cada opció seguint aquest ordre de prioritat:
 
-1. les seves pròpies opcions (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`);
-2. el `pdfGeneration` del primer document que rep (en un llibre, els paràmetres del primer capítol valen per a tot el fitxer);
-3. els valors per defecte: marcadors i etiquetatge activats, color RGB.
+1. les opcions passades directament a `renderToPdf` (`outlines`, `accessible`, `colorSpace`, `baselineGrid`, `forms`);
+2. el `pdfGeneration` del primer document rebut (en un llibre multicapítol, mana la configuració del primer capítol);
+3. els valors per defecte: marcadors i etiquetatge d'accessibilitat activats, espai de color RGB.
 
-Així, `renderToPdf(doc, { fontProvider })` segueix la configuració, i una opció que es passa a `renderToPdf` només té prioritat en aquell paràmetre. `forceColorSpace` i `colorSpace` equivalen junts a l'opció `colorSpace`: el `colorSpace` de la configuració s'aplica mentre `forceColorSpace` està activat, i amb aquest desactivat el PDF surt en RGB. Les versions anteriors de `postext-pdf` només llegien les opcions; ara una configuració amb `pdfGeneration` canvia el PDF encara que es cridi sense opcions.
+D'aquesta manera, cridar `renderToPdf(doc, { fontProvider })` respecta automàticament la configuració del document, i passar una opció explícita només sobreescriu aquell camp concret. Els camps `forceColorSpace` i `colorSpace` treballen junts: `colorSpace` només s'aplica quan `forceColorSpace` és `true` (si és `false`, el PDF surt en RGB). A diferència de versions antigues de `postext-pdf`, ara n'hi ha prou de definir `pdfGeneration` a la configuració perquè el PDF reflecteixi aquests ajustos fins i tot sense passar opcions a la funció.
 
 ```ts
 type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
@@ -484,37 +497,37 @@ interface PdfGenerationConfig {
       <td><code>outlines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Emet outlines (marcadors) PDF a partir de la jerarquia d'encapçalaments, de manera que els lectors puguin saltar directament a qualsevol encapçalament des de la barra lateral del visor PDF. Desactiva'l per a documents en què l'arbre d'encapçalaments no aporta res (per exemple, pòsters d'una sola pàgina).</td>
+      <td>Genera marcadors (outlines) al PDF a partir de la jerarquia d'encapçalaments perquè el lector pugui navegar-hi des del panell lateral. Desactiva'l en peces on un índex lateral no té sentit, com pòsters o fullets d'una pàgina.</td>
     </tr>
     <tr>
       <td><code>forceColorSpace</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Quan és `true`, en exportar es converteixen a `colorSpace` tots els colors del PDF. Deixa'l desactivat en PDF per a pantalla si els colors d'entrada ja són a l'espai que vols; activa'l per garantir un sol espai de color quan els colors vénen d'orígens diferents.</td>
+      <td>Quan és `true`, converteix tots els colors del PDF a `colorSpace`. Deixa'l desactivat en PDF per a pantalla si els colors d'entrada ja són a l'espai adequat, i activa'l quan necessitis unificar colors que venen d'orígens diversos.</td>
     </tr>
     <tr>
       <td><code>colorSpace</code></td>
       <td><code>'rgb' | 'cmyk' | 'grayscale'</code></td>
       <td><code>'cmyk'</code></td>
-      <td>Espai de color de destinació que s'usa quan `forceColorSpace` està activat. Fes servir `'cmyk'` per a impremta òfset, `'rgb'` per a PDF només de pantalla i `'grayscale'` per a proves en blanc i negre. No té cap efecte si `forceColorSpace` és `false`. El CMYK se separa amb el perfil de sortida de [`print`](#producció-per-a-impremta-configuració) (FOGRA39 per defecte) i el seu tractament del negre, i també es converteixen les imatges RGB; una norma PDF/X definida allà escriu CMYK digui el que digui aquest paràmetre.</td>
+      <td>Espai de color de destinació quan `forceColorSpace` és `true`: `'cmyk'` per a impremta òfset, `'rgb'` per a pantalla i `'grayscale'` per a proves en blanc i negre. Sense efecte si `forceColorSpace` és `false`. En CMYK, la separació aplica el perfil de sortida de [`print`](#producció-per-a-impremta-configuració) (FOGRA39 per defecte) i la seva gestió del negre, i converteix també les imatges RGB; si defines una norma PDF/X a `print`, aquesta imposa sempre CMYK al marge d'aquest camp.</td>
     </tr>
     <tr>
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Genera un PDF accessible i etiquetat, orientat a PDF/UA-1: un arbre d'estructura lògica en ordre de lectura (encapçalaments que mai no salten cap nivell, paràgrafs, llistes, cites, requadres, taules amb cel·les de capçalera, figures amb el seu text alternatiu i el seu peu, fórmules, referències com a enllaços, l'índex d'un `:::toc` com un sol `TOC` amb un `TOCI` per fila: el número de la fila com a `Lbl`, el seu títol i la seva pàgina com un `Reference` que conté l'enllaç), el títol i la llengua del document (el `locale` de primer nivell), la identificació PDF/UA a les metadades XMP, i tots els elements decoratius (fons de pàgina, filets, retícula de base, capçaleres i peus de pàgina, marques de tall, capçaleres de taula repetides, el títol repetit i la marca de continuació d'un requadre partit) marcats com a artefactes perquè els lectors de pantalla els ometin. Una figura sense `altText` fa servir el peu i, si no en té, l'etiqueta. Una figura o una taula flotant es llegeix just després del text que la cita per primera vegada, o del text anterior a la seva línia `::resource`, i un requadre flotant, després del text anterior a la seva línia d'obertura, encara que el flotant quedi en una pàgina posterior; una llista o un índex que continuen després d'un flotant queden en un sol element, i una llista dins d'un requadre flotant o ancorat a la pàgina (`placement: 'fixed'`) és una sola llista. Desactiva'l només en originals d'impremta on l'estructura addicional no calgui.</td>
+      <td>Produeix un PDF etiquetat i accessible, orientat a PDF/UA-1. Inclou l'arbre d'estructura lògica en ordre de lectura (encapçalaments sense salts de nivell, paràgrafs, llistes, cites, requadres, taules amb cel·les de capçalera, figures amb text alternatiu i peu, fórmules, referències com a enllaços, i l'índex de `:::toc` com un sol `TOC` amb un `TOCI` per fila —número en `Lbl`, títol i pàgina dins un `Reference` amb enllaç—), el títol i la llengua del document (`locale` arrel), la marca PDF/UA a les metadades XMP i tots els elements decoratius (fons, filets, retícula, capçaleres i peus de pàgina, marques de tall, capçaleres de taula repetides i títols o avisos de continuació de requadres partits) etiquetats com a artefactes perquè els lectors de pantalla els ignorin. Si una figura no té `altText`, aprofita el peu o, si tampoc en té, l'etiqueta. Les figures i taules flotants es llegeixen just després del text que les cita per primer cop —o del paràgraf anterior a `::resource`—, i els requadres flotants després del text anterior a la seva obertura, encara que hagin passat a una pàgina posterior; una llista o índex interromputs per un flotant continuen com un sol element, igual que una llista dins un requadre flotant o ancorat (`placement: 'fixed'`). Desactiva'l només en originals d'impremta on l'etiquetatge no calgui.</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Dibuixa al PDF la retícula de base mentre <code>page.baselineGrid</code> està activada. Activat per defecte, com fins ara; amb <code>false</code> la retícula queda com a guia per comprovar la pàgina a la pantalla, fora del PDF, i el llenç i el visor HTML la continuen mostrant. Al Sandbox és <strong>Retícula de base al PDF</strong>, a la secció PDF.</td>
+      <td>Inclòs al PDF si <code>page.baselineGrid</code> està activada. Amb <code>false</code>, la retícula serveix únicament de guia visual al canvas i al visor HTML sense aparèixer al fitxer PDF exportat. Al Sandbox és l'opció <strong>Retícula de base al PDF</strong>, dins la secció PDF.</td>
     </tr>
     <tr>
       <td><code>forms</code></td>
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
-      <td>Com escriuen els nombres els camps de formulari i en quina lletra mostren els valors: `currency` (per defecte `€`), `currencyBefore` (per defecte `true`), `separatorStyle` (de `0` a `3`; si no es fixa, segons l'idioma del document) i `font` (`'chip'`, el valor per defecte, `'helvetica'` o `{ family, weight?, style? }`). L'opció `forms` de `renderToPdf` i del canvas té prioritat camp a camp. Només afecta la sortida: no canvia la composició. Vegeu [Camps de formulari](/ca/docs/configuration-pdf-output#camps-de-formulari).</td>
+      <td>Controla el format numèric i la tipografia dels camps de formulari: `currency` (`€` per defecte), `currencyBefore` (`true` per defecte), `separatorStyle` (de `0` a `3`, o deduït de la llengua del document) i `font` (`'chip'` per defecte, `'helvetica'` o `{ family, weight?, style? }`). L'opció `forms` passada a `renderToPdf` o al canvas té prioritat camp a camp. No afecta mai la composició. Consulta [Camps de formulari](/ca/docs/configuration-pdf-output#camps-de-formulari).</td>
     </tr>
   </tbody>
 </table>
@@ -528,7 +541,7 @@ pdfGeneration: {
 }
 ```
 
-El resolver i l'stripper segueixen el mateix patró que les altres seccions:
+Les funcions per resoldre i netejar els valors per defecte segueixen el mateix patró:
 
 ```ts
 import {
@@ -544,12 +557,12 @@ const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
 // => undefined quan tot coincideix amb els valors per defecte
 ```
 
-Consulta [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf) més avall per a la recepta completa d'exportació.
+Consulta [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf) per veure la recepta completa d'exportació.
 
 
 ## Producció per a impremta (configuració)
 
-La propietat `print` indica com es prepara un llibre per a la impremta: la norma PDF/X del fitxer, el perfil de sortida amb què se separa el CMYK, com s'imprimeix el negre i els llindars del preflight. La composició la ignora, així que canviar-la no mou mai cap línia. La fan servir tres components: `postext-pdf` quan escriu el fitxer, `preflightDocument` quan revisa un document maquetat, i la simulació d'impressió dels visors canvas i Folio.
+La propietat `print` concentra tot el que necessita un llibre abans d'enviar-lo a màquina: la norma PDF/X, el perfil de sortida CMYK, el tractament del negre i els llindars del preflight. No intervé en la composició tipogràfica, així que pots ajustar-la tranquil·lament sense por que es mogui cap línia. La consumeixen `postext-pdf` en exportar el PDF, `preflightDocument` en auditar el document i la simulació d'impressió dels visors canvas i Folio.
 
 ```ts
 type PdfXStandard = 'none' | 'pdfx1a' | 'pdfx4';
@@ -592,61 +605,61 @@ interface CustomOutputProfile {
       <td><code>standard</code></td>
       <td><code>'none' | 'pdfx1a' | 'pdfx4'</code></td>
       <td><code>'none'</code></td>
-      <td>La variant PDF/X del fitxer. `'pdfx1a'` escriu PDF/X-1a:2003: només CMYK i gris, sense transparències, i l'accepta qualsevol impremta. `'pdfx4'` escriu PDF/X-4: conserva les transparències i la gestió de color, per als fluxos actuals. Totes dues separen cada color amb el perfil de sortida, digui el que digui `pdfGeneration.colorSpace`.</td>
+      <td>Variant PDF/X del fitxer final. `'pdfx1a'` genera PDF/X-1a:2003 —només CMYK i gris, sense transparències—, compatible amb qualsevol impremta. `'pdfx4'` genera PDF/X-4, que conserva transparències i gestió de color per a fluxos moderns. Totes dues separen els colors amb el perfil de sortida al marge de `pdfGeneration.colorSpace`.</td>
     </tr>
     <tr>
       <td><code>outputProfile</code></td>
       <td><code>string</code></td>
       <td><code>'fogra39'</code></td>
-      <td>La condició d'impressió per a la qual se separa el CMYK: un id del [catàleg de perfils](#perfils-de-sortida), o `'custom'` per a `customProfile`. Un id que no és al catàleg, o `'custom'` sense fitxer, torna al valor per defecte i rep un avís de configuració.</td>
+      <td>Condició d'impressió per a la separació CMYK: un identificador del [catàleg de perfils](#perfils-de-sortida), o `'custom'` si aportes `customProfile`. Un identificador invàlid o `'custom'` sense fitxer torna al valor per defecte i emet un avís de configuració.</td>
     </tr>
     <tr>
       <td><code>customProfile</code></td>
       <td><code>CustomOutputProfile</code></td>
       <td>cap</td>
-      <td>Un perfil de sortida CMYK que aportes tu, el que et doni la impremta (el `PSOcoated_v3.icc` de l'ECI, per exemple). Els bytes es desen a part, com els d'una font; `renderToPdf` els rep a l'opció `outputProfile`. `registryName` s'escriu a la condició de sortida (output intent) com a identificador de la condició d'impressió.</td>
+      <td>Perfil CMYK propi facilitat per la teva impremta (per exemple, `PSOcoated_v3.icc` de l'ECI). Els bytes es desen fora de la configuració com les fonts, i s'entreguen a `renderToPdf` mitjançant l'opció `outputProfile`. `registryName` s'escriu a l'output intent com a identificador de la condició d'impressió.</td>
     </tr>
     <tr>
       <td><code>renderingIntent</code></td>
       <td><code>'relative' | 'perceptual'</code></td>
       <td><code>'relative'</code></td>
-      <td>El colorimètric relatiu manté exactes els colors que la màquina pot imprimir i porta la resta al color imprimible més proper; el perceptual comprimeix tota la gamma perquè els colors fora de gamma conservin les relacions entre ells.</td>
+      <td>El propòsit colorimètric relatiu conserva exactes els colors dins de gamma i ajusta els exteriors al to imprimible més proper; el perceptual comprimeix tota la gamma per preservar les relacions visuals entre colors.</td>
     </tr>
     <tr>
       <td><code>blackPointCompensation</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Amb el propòsit colorimètric relatiu, converteix el negre de la pantalla en el negre més fosc que imprimeix la màquina, perquè els tons més foscos conservin el detall en lloc d'empastar-se.</td>
+      <td>En mode colorimètric relatiu, fa correspondre el negre de pantalla amb el negre més profund de la premsa perquè les ombres mantinguin detall sense empastar-se.</td>
     </tr>
     <tr>
       <td><code>convertImages</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Separa en CMYK les imatges RGB amb el perfil. PDF/X-1a ho fa sempre. En PDF/X-4, `false` les deixa en RGB, etiquetades com a sRGB amb el `/DefaultRGB` de les pàgines, perquè les converteixi el RIP de la impremta. Els JPEG en CMYK i en gris s'insereixen sempre tal com són.</td>
+      <td>Separa a CMYK les imatges RGB amb el perfil de sortida (obligatori en PDF/X-1a). En PDF/X-4, posar-lo a `false` conserva les imatges en RGB etiquetades com a sRGB mitjançant `/DefaultRGB` perquè les separi el RIP de la impremta. Els JPEG que ja venen en CMYK o escala de grisos sempre s'insereixen intactes.</td>
     </tr>
     <tr>
       <td><code>inkLimit</code></td>
       <td><code>number</code></td>
       <td>el del perfil</td>
-      <td>El total més alt de C+M+Y+K, en percentatge, que accepta el preflight. Per defecte és el límit amb què separa el perfil (300 % a la majoria de condicions d'òfset, 230 % al paper de diari IFRA26).</td>
+      <td>Cobertura total màxima (C+M+Y+K, en percentatge) que tolera el preflight. Si no s'indica, s'agafa el del perfil (300 % a la majoria d'òfset, 230 % al paper de diari IFRA26).</td>
     </tr>
     <tr>
       <td><code>black</code></td>
       <td><code>PrintBlackConfig</code></td>
-      <td>vegeu <a href="#negre">Negre</a></td>
-      <td>Grisos només en K, sobreimpressió i negre enriquit.</td>
+      <td>consulta <a href="#negre">Negre</a></td>
+      <td>Tractament de grisos només en K, sobreimpressió i negre enriquit.</td>
     </tr>
     <tr>
       <td><code>preflight</code></td>
       <td><code>PrintPreflightConfig</code></td>
-      <td>vegeu <a href="/ca/docs/configuration-pdf-output#preflight">Preflight</a></td>
-      <td>Què revisa el preflight i amb quins llindars.</td>
+      <td>consulta <a href="/ca/docs/configuration-pdf-output#preflight">Preflight</a></td>
+      <td>Regles i llindars de comprovació abans d'imprimir.</td>
     </tr>
     <tr>
       <td><code>dieLine</code></td>
       <td><code>PrintDieLineConfig</code></td>
       <td><code>&#123; output: 'page', ink: 'Die' &#125;</code></td>
-      <td>La línia de troquel de les pàgines amb troquel (<code>dieCuts</code>): <code>output</code> (<code>'page'</code> o <code>'none'</code>), el nom de la planxa <code>ink</code>, el seu equivalent <code>cmyk</code> (100 % magenta) i el gruix del traç <code>width</code> (0,25 pt). Vegeu <a href="/ca/docs/special-inks-die-cuts#la-línia-de-troquel-al-pdf">La línia de troquel al PDF</a>.</td>
+      <td>Línia de troquel de les pàgines amb troquel (<code>dieCuts</code>): <code>output</code> (<code>'page'</code> o <code>'none'</code>), nom de la planxa <code>ink</code>, equivalent <code>cmyk</code> (100 % magenta) i gruix <code>width</code> (0,25 pt). Consulta <a href="/ca/docs/special-inks-die-cuts#la-línia-de-troquel-al-pdf">La línia de troquel al PDF</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -662,7 +675,7 @@ print: {
 
 ### Perfils de sortida
 
-`postext` inclou aquests perfils de sortida CMYK a la carpeta `icc/` (`postext/icc/<id>.icc` a qualsevol CDN de npm, i `/icc/<id>.icc` a postext.dev). Cap d'ells no té restriccions de drets d'autor conegudes (CC0): els perfils FOGRA, GRACoL, SWOP i de diari de colord, generats a partir de les dades de caracterització de cada condició, i FOGRA51 i FOGRA52, que postext ha construït amb ArgyllCMS a partir de les dades de la mateixa Fogra. Els perfils de l'ECI (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) descriuen les mateixes condicions però no es poden redistribuir; puja'ls com a perfil personalitzat si la teva impremta te'ls demana.
+El paquet `postext` inclou un catàleg de perfils CMYK llestos per usar a la carpeta `icc/` (`postext/icc/<id>.icc` a qualsevol CDN d'npm, i `/icc/<id>.icc` a postext.dev). Tots són lliures de restriccions de drets d'autor (CC0): els perfils FOGRA, GRACoL, SWOP i de diari de colord generats a partir de les dades oficials de caracterització, més FOGRA51 i FOGRA52 construïts amb ArgyllCMS sobre les dades de Fogra. Els perfils de l'ECI (ISO Coated v2, PSO Coated v3, PSO Uncoated v3) corresponen a les mateixes condicions però no es poden redistribuir; si la impremta t'exigeix aquell fitxer concret, puja'l com a perfil personalitzat.
 
 <table>
   <thead>
@@ -692,7 +705,7 @@ print: {
   </tbody>
 </table>
 
-`renderToPdf` llegeix els bytes del perfil de la seva opció `outputProfile`; si no els té, baixa el fitxer del catàleg de `profileBaseUrl` (per defecte `https://cdn.jsdelivr.net/npm/postext/icc/`). Una sortida PDF/X amb un perfil que no es pot carregar falla; una sortida CMYK normal fa servir la fórmula estàndard, amb un avís `outputProfileUnavailable`.
+`renderToPdf` pren els bytes del perfil de l'opció `outputProfile` i, si no li'ls passes, descarrega automàticament el fitxer del catàleg des de `profileBaseUrl` (per defecte `https://cdn.jsdelivr.net/npm/postext/icc/`). Si el perfil no es pot carregar, una exportació PDF/X falla immediatament, mentre que una exportació CMYK normal recorre a la conversió estàndard i emet l'avís `outputProfileUnavailable`.
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -707,18 +720,18 @@ const pdf = await renderToPdf(doc, {
 
 ### PDF/X-1a i PDF/X-4
 
-Totes dues normes escriuen:
+Totes dues normes incorporen al fitxer totes les garanties que demana un flux de preimpressió:
 
-- la condició de sortida (`GTS_PDFX`), que indica la condició d'impressió i incrusta el perfil de destinació;
-- la identificació al diccionari Info (`GTS_PDFXVersion`, `/Trapped /False`, el títol i les dates) i a les metadades XMP (`pdfxid:GTSPDFXVersion`, els identificadors del document i de la versió), fusionada amb la identificació PDF/UA quan el fitxer és etiquetat;
-- una TrimBox i una BleedBox a cada pàgina (la pàgina sencera quan no hi ha marques de tall);
-- l'`/ID` del tràiler;
-- cada color en DeviceCMYK (o en gris) a través del perfil, i les marques de tall en color de registre;
-- cap anotació d'enllaç: un fitxer per a impremta no en porta cap dins de la seva caixa de sang, així que els enllaços del PDF de pantalla queden fora (els marcadors es mantenen).
+- la condició de sortida (`GTS_PDFX`), que declara les condicions d'impressió i incrusta el perfil de destinació;
+- la identificació tant al diccionari Info (`GTS_PDFXVersion`, `/Trapped /False`, títol i dates) com a les metadades XMP (`pdfxid:GTSPDFXVersion`, identificadors de document i versió), combinada amb la identificació PDF/UA si el fitxer és etiquetat;
+- una `TrimBox` i una `BleedBox` a cada pàgina (la pàgina sencera quan no hi ha marques de tall);
+- l'identificador `/ID` al tràiler;
+- tots els colors en `DeviceCMYK` (o escala de grisos) a través del perfil, i les marques de tall en color de registre;
+- sense anotacions d'enllaç: com que un original d'impremta no pot contenir enllaços dins la caixa de sang, s'ometen (els marcadors laterals, en canvi, es conserven).
 
-PDF/X-1a:2003 és PDF 1.4 sense fluxos d'objectes i no admet transparències: un color translúcid es compon tal com s'imprimiria sobre el paper, l'alfa d'una imatge s'aplana sobre blanc i el negatiu de pàgina de depuració queda fora (amb un avís `pageNegativeIgnored`). PDF/X-4 és PDF 1.6: les transparències es mantenen, cada pàgina rep un grup de transparència que es fusiona en CMYK, i les imatges RGB que conserva `convertImages: false` s'etiqueten com a sRGB amb `/DefaultRGB`.
+**PDF/X-1a:2003** genera PDF 1.4 sense fluxos d'objectes ni transparències: els colors translúcids es componen tal com quedarien sobre el paper, el canal alfa de les imatges s'aplana sobre blanc i el negatiu de depuració s'omet amb l'avís `pageNegativeIgnored`. **PDF/X-4** genera PDF 1.6: manté les transparències, afegeix a cada pàgina un grup de transparència en CMYK i etiqueta amb `/DefaultRGB` (sRGB) les imatges RGB que conservis amb `convertImages: false`.
 
-Un original d'impremta en PDF (`svg.pdfFileId`) s'insereix tal com és, així que els colors, les fonts i les transparències són els del fitxer; el preflight informa del que hi aporta.
+Si insereixes un original extern en PDF (`svg.pdfFileId`), entra tal qual amb els seus propis colors, fonts i transparències; el preflight t'informarà de tot el que aporti.
 
 ### Negre
 
@@ -746,38 +759,40 @@ interface PrintBlackConfig {
       <td><code>kOnlyNeutrals</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un color neutre (`#000000`, `#808080`…) s'imprimeix només amb tinta negra, amb la K triada perquè la lluminositat coincideixi, mai com un gris de quadricromia que canvia amb el registre. Les imatges conserven la generació de negre del perfil.</td>
+      <td>Imprimeix els neutres (`#000000`, `#808080`…) exclusivament amb tinta negra, triant la K equivalent en lluminositat per evitar grisos de quadricromia sensibles al registre. Les imatges conserven la generació de negre del perfil.</td>
     </tr>
     <tr>
       <td><code>overprint</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>El que es pinta només amb 100 % K (text negre, filets, traços, formes negres petites) sobreimprimeix (`op`/`OP` amb `OPM 1`), així un error de registre de les planxes no deixa mai una vora blanca al voltant. Tota la resta reserva; les imatges i els degradats no sobreimprimeixen mai.</td>
+      <td>Fa sobreimprimir (`op`/`OP` amb `OPM 1`) els elements compostos només en 100 % K —text negre, filets, traços i formes petites— perquè un desajust mínim de registre entre planxes no deixi halos blancs. Tota la resta fa reserva; imatges i degradats no sobreimprimeixen mai.</td>
     </tr>
     <tr>
       <td><code>richBlack</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un emplenament negre amb un costat menor que arriba a `richBlackMinSize` (un fons, una banda, una caixa) s'imprimeix en `richBlackColor` i reserva, perquè es vegi profund i no gris fosc. El text no passa mai a negre enriquit.</td>
+      <td>Qualsevol massa negra amb un costat menor igual o superior a `richBlackMinSize` (fons, bandes o caixes) s'imprimeix en `richBlackColor` i fa reserva, aconseguint un negre dens i profund. El text no es converteix mai en negre enriquit.</td>
     </tr>
     <tr>
       <td><code>richBlackColor</code></td>
       <td><code>CmykPercent</code></td>
       <td><code>{`{ c: 60, m: 40, y: 40, k: 100 }`}</code></td>
-      <td>La recepta del negre enriquit, en percentatge. Mantén-ne el total per sota del límit de tinta; el preflight ho comprova.</td>
+      <td>Fórmula del negre enriquit en percentatges. Assegura't que la suma quedi per sota del límit de tinta; el preflight ho verifica.</td>
     </tr>
     <tr>
       <td><code>richBlackMinSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>6mm</code></td>
-      <td>El costat menor que necessita una massa negra per imprimir-se en negre enriquit.</td>
+      <td>Mida mínima del costat menor perquè una massa negra passi a negre enriquit.</td>
     </tr>
   </tbody>
 </table>
 
 ### Simulació de la impressió
 
-Una pàgina del canvas es pot pintar tal com s'imprimirà. `createPrintPreview(transform, print, { paper, dpi, grayscale })` construeix la prova en pantalla d'una configuració: cada píxel se separa amb el perfil (neutres només en K, com al PDF) i es torna a mostrar en pantalla, sobre el blanc del paper quan `paper` és true; les masses negres prou grans per al negre enriquit es veuen en negre enriquit. Amb `grayscale`, la prova és la d'una impressió en escala de grisos: un PDF forçat a escala de grisos imprimeix la luminància de cada color només en tinta negra, sense negre enriquit. Passa-la a `renderPageToCanvas` com a `printPreview`. Per a una vista de treball, no per a una prova, `guides` hi afegeix les línies del tall, de la sang i de la zona de seguretat, i `marksFor` encercla zones d'una pàgina (els `rect` del preflight); el Sandbox deixa fora totes dues coses, de manera que la seva previsualització mostra només el que s'imprimeix. `postext-folio` rep el mateix objecte com a `printPreview`; amb `paper: true`, dona mentrestant al llibre un to de paper neutre (`folio.paper.shade`), o el paper es tenyeix dues vegades.
+Pots previsualitzar qualsevol pàgina del canvas tal com sortirà de màquina. `createPrintPreview(transform, print, { paper, dpi, grayscale })` prepara la prova en pantalla: separa cada píxel pel perfil de sortida (respectant els neutres només en K, com al PDF) i el reconverteix a pantalla, simulant el blanc del paper si `paper` és `true` i mostrant en negre enriquit les masses que superin el llindar. Si actives `grayscale`, simula una impressió en escala de grisos on la luminància de cada color es tradueix únicament en tinta negra, sense negre enriquit.
+
+Només cal passar aquest objecte a `renderPageToCanvas` com a `printPreview`. Per a vistes de revisió tècnica —no per a una prova neta—, hi pots afegir `guides` (línies de tall, sang i zona de seguretat) i `marksFor` (per emmarcar els `rect` del preflight); el Sandbox deixa fora totes dues capes perquè vegis exactament el resultat imprès. `postext-folio` accepta el mateix objecte `printPreview`; si actives `paper: true`, dona al llibre un to de paper neutre (`folio.paper.shade`) perquè el paper no es tenyeixi dues vegades.
 
 ```ts
 import { createPrintPreview, renderPageToCanvas } from 'postext';
@@ -790,19 +805,19 @@ renderPageToCanvas(page, doc, canvas, {
 
 ### Motor de color
 
-La gestió de color que fa servir postext s'exporta per a les teves pròpies eines. Llegeix perfils ICC v2 i v4 (matriu/TRC i les taules de consulta `mft1`, `mft2`, `mAB`, `mBA`) en TypeScript pur, sense WebAssembly.
+El motor de gestió de color de Postext està escrit en TypeScript pur, sense dependre de WebAssembly, i s'exporta perquè el puguis aprofitar a les teves pròpies eines. Llegeix perfils ICC v2 i v4, tant matriu/TRC com taules de consulta (`mft1`, `mft2`, `mAB`, `mBA`):
 
-- `parseIccProfile(bytes)` llegeix un perfil; `deviceChannels(profile)` en dona el nombre de canals.
+- `parseIccProfile(bytes)` analitza un perfil i `deviceChannels(profile)` n'indica el nombre de canals.
 - `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` retorna `fromRgb(r, g, b)` (sRGB 0..1 → CMYK 0..1), `toLab(cmyk, paper?)` i `proof(cmyk, paper?)` (CMYK → sRGB de pantalla).
-- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` i `totalAreaCoverage` són les conversions soltes; `buildRgbLut` / `sampleRgbLut` creen i llegeixen taules denses per treballar amb píxels.
-- `OUTPUT_PROFILES`, `outputProfileInfo(id)` i `loadOutputProfile(id, baseUrl?)` donen el catàleg; `srgbProfileBytes()` escriu el perfil sRGB amb què PDF/X-4 etiqueta l'RGB; `authoredCmykColors(config)` llista els colors que una configuració defineix en CMYK.
+- `cmykToLab`, `labToCmyk`, `srgbToLab`, `labToSrgb`, `deltaE` i `totalAreaCoverage` ofereixen conversions directes, i `buildRgbLut` / `sampleRgbLut` creen i consulten taules denses per processar imatges a gran velocitat.
+- `OUTPUT_PROFILES`, `outputProfileInfo(id)` i `loadOutputProfile(id, baseUrl?)` exposen el catàleg; `srgbProfileBytes()` genera el perfil sRGB amb què PDF/X-4 etiqueta l'RGB; `authoredCmykColors(config)` recull els colors definits explícitament en CMYK.
 
-Les funcions de resolució i d'eliminació de valors per defecte segueixen el patró de les altres seccions: `resolvePrintConfig`, `stripPrintDefaults` i `profileInkLimit(config)` (el límit del perfil que indica una configuració, abans que cap `inkLimit` el substitueixi), amb `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` i `DEFAULT_RICH_BLACK`.
+Les funcions de resolució i neteja segueixen el mateix patró que la resta de seccions: `resolvePrintConfig`, `stripPrintDefaults` i `profileInkLimit(config)` (el límit de tinta del perfil abans que cap `inkLimit` el sobreescrigui), juntament amb `DEFAULT_PRINT_CONFIG`, `DEFAULT_PRINT_BLACK_CONFIG`, `DEFAULT_PRINT_PREFLIGHT_CONFIG` i `DEFAULT_RICH_BLACK`.
 
 
 ## Comprovació del contrast (configuració)
 
-La propietat `contrast` fixa la comprovació que diu si el text d'un llibre es pot llegir: cada color de text davant del fons sobre el qual es compon. La composició la ignora, així que canviar-la no mou mai cap línia. `contrastDocument` la fa servir quan revisa un document maquetat, el Sandbox llista les incidències a Revisió i mostra la ràtio al costat de cada camp de color, i `postext check` les imprimeix.
+La propietat `contrast` configura l'auditoria de llegibilitat del llibre, comprovant cada color de text sobre el seu fons real. Igual que `print`, no intervé en la composició tipogràfica, així que modificar-la no mou mai cap línia. L'executa `contrastDocument` sobre el document maquetat, el Sandbox mostra les incidències a **Revisió** (i la ràtio al costat de cada camp de color), i `postext check` les informa per consola.
 
 ```ts
 interface ContrastConfig {
@@ -829,22 +844,24 @@ interface ContrastConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Executa la comprovació.</td></tr>
-    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>El nivell de WCAG 2 que s'exigeix a les ràtios. Vegeu [Llindars](#llindars).</td></tr>
-    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>El mitjà que es comprova: `'screen'`, `'print'`, `'both'` o `'auto'`, que comprova sempre la pantalla i també la impremta en un llibre preparat per a impremta (una norma PDF/X a `print.standard`, un PDF en CMYK a `pdfGeneration` o marques de tall a `page.cutLines`).</td></tr>
-    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Informa del text calat a la comprovació per a impremta.</td></tr>
-    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>S'avisa del text calat per sota d'aquest cos.</td></tr>
-    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>El mateix per a cursives i pesos fins, de traç més prim.</td></tr>
-    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>Un pes igual o inferior a aquest compta com a fi.</td></tr>
-    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>Parells de colors que la comprovació accepta, cadascun amb la seva <code>reason</code>: pel color del text (<code>fg</code>) i el del fons (<code>bg</code>), per l'<code>style</code> amb què va el text, o per tots dos. Vegeu [Parells acceptats](#parells-acceptats).</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Activa o desactiva la comprovació de contrast.</td></tr>
+    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>Nivell WCAG 2 exigit a les ràtios de contrast. Consulta [Llindars](#llindars).</td></tr>
+    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>Mitjà que s'avalua: `'screen'`, `'print'`, `'both'` o `'auto'` (sempre comprova pantalla, i afegeix impremta automàticament si el llibre té una norma PDF/X a `print.standard`, sortida CMYK a `pdfGeneration` o marques de tall a `page.cutLines`).</td></tr>
+    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Avisa del text calat problemàtic en la comprovació d'impremta.</td></tr>
+    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>Cos mínim recomanat per al text calat; per sota s'emet un avís.</td></tr>
+    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>Cos mínim per a text calat en cursiva o en pesos fins, més delicats a màquina.</td></tr>
+    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>Pes màxim que es considera fi (tots els pesos iguals o inferiors entren en aquest llindar).</td></tr>
+    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>Parells de color acceptats explícitament, cadascun justificat amb la seva <code>reason</code>, filtrats per color de text (<code>fg</code>), color de fons (<code>bg</code>), <code>style</code> o una combinació. Consulta [Parells acceptats](#parells-acceptats).</td></tr>
   </tbody>
 </table>
 
-Un `level` o un `mode` escrit de qualsevol altra manera es llegeix com el valor per defecte i genera un avís de valor de paràmetre desconegut (vegeu [Avisos de configuració](#avisos-de-configuració)).
+Qualsevol valor desconegut a `level` o `mode` es resol al valor per defecte i genera un avís `unknownConfigValue` (consulta [Avisos de configuració](#avisos-de-configuració)).
 
 ### Parells acceptats
 
-Una adaptació conserva la paleta de l'original, i alguns dels seus parells queden sota el llindar: una tinta clara darrere del text d'un requadre, un color de marca en un titolet. `allow` els accepta sense apagar la comprovació (des de postext 1.52). Una entrada anomena el color del text `fg` i el del fons `bg` (en hexadecimal, tal com els escriu la configuració o com es pinten), o un `style`: l'id d'un estil de requadre (`calloutStyles`, o l'`style` d'un marc de pàgina composta), de paràgraf, de títol, d'etiqueta en línia o de rètol de figura. Tots els camps que dona una entrada han de coincidir, així que `{ style: 'note', fg: '#7a8a99' }` accepta aquest gris només dins dels requadres `note`. Una entrada que no dona cap dels tres no coincideix amb res.
+Quan adaptes una publicació existent, sovint has de respectar la paleta original encara que algun detall quedi sota el llindar —per exemple, una tinta suau en un requadre o un color corporatiu en un titolet—. Amb `allow` (des de postext 1.52) pots acceptar aquests casos concrets sense apagar tota la comprovació.
+
+Cada entrada pot especificar el color del text (`fg`), el del fons (`bg`) —en hexadecimal, tal com apareixen a la configuració o es pinten— o un `style` (l'`id` d'un estil de requadre de `calloutStyles`, l'`style` d'un marc de pàgina composta, un estil de paràgraf, d'encapçalament, d'etiqueta en línia o de rètol de figura). Tots els camps indicats han de coincidir alhora: `{ style: 'note', fg: '#7a8a99' }` només aprova aquell gris dins dels requadres `note`. Una entrada sense cap dels tres camps no coincideix mai amb res.
 
 ```ts
 contrast: {
@@ -855,11 +872,11 @@ contrast: {
 }
 ```
 
-Un parell acceptat es continua assenyalant: cada troballa que hi coincideix porta `accepted` (la `reason` de l'entrada, amb el seu `fg`, el seu `bg` i el seu `style`), i les troballes acceptades van després de les altres. El Sandbox les mostra a Comprovacions, sota Parells de contrast acceptats, amb el motiu, i no les compta; `postext check` les imprimeix com a notes, que no fan fallar `--strict`. Els mateixos colors fora del que anomena l'entrada continuen sent un avís.
+Un parell acceptat no desapareix de l'informe: les incidències que hi coincideixen porten `accepted` (amb la `reason`, `fg`, `bg` i `style` de la regla) i apareixen al final de la llista. El Sandbox les agrupa a **Comprovacions**, sota *Parells de contrast acceptats*, amb el motiu i sense sumar-les al comptador d'avisos; `postext check` les mostra com a notes que no fan fallar `--strict`. Els mateixos colors fora de l'àmbit definit a la regla continuen generant avís.
 
 ### Llindars
 
-La ràtio a què ha d'arribar un text depèn del seu cos i del seu pes, com a WCAG 2.
+La ràtio mínima exigida depèn del cos i del pes del text, seguint WCAG 2:
 
 <table>
   <thead>
@@ -875,35 +892,35 @@ La ràtio a què ha d'arribar un text depèn del seu cos i del seu pes, com a WC
   </tbody>
 </table>
 
-És text gran el de 18 pt o més, o el de 14 pt o més amb un pes de 700 o superior. Els cossos són els impresos, en punts. Un superíndex o un subíndex es jutja amb el cos del text al qual pertany.
+Es considera text gran el de 18 pt o més, o bé el de 14 pt o més amb pes 700 o superior (sempre mesurat en punts impresos). Els superíndexs i subíndexs s'avaluen amb el cos del text on pertanyen.
 
 ### Pantalla i impremta
 
-Postext compon les mateixes pàgines per a una pantalla i per a una màquina d'imprimir, i un color no es llegeix igual en totes dues.
+Com que Postext prepara les mateixes pàgines per llegir en pantalla i en paper, la comprovació té en compte que un mateix color no ofereix el mateix contrast en tots dos mitjans:
 
-- **Pantalla** és la ràtio de contrast de WCAG 2 dels colors sRGB, `(L1 + 0.05) / (L2 + 0.05)` sobre les seves luminàncies relatives: el que mostren el canvas, el visor HTML, un EPUB i un PDF en RGB.
-- **Impremta** és la mateixa fórmula sobre la luminància que cada color té sobre el paper. El color se separa amb el perfil de sortida del treball (un de definit en CMYK conserva els seus valors), la separació es torna a llegir a través del perfil i la seva luminància es pren en relació amb el paper sense imprimir, que és el blanc d'una pàgina impresa com el blanc del monitor és el d'una pantalla. La tinta no és mai un negre perfecte: el negre massís sobre blanc dona uns 14:1 en paper estucat (FOGRA39, FOGRA51), 8:1 en paper sense estucar (FOGRA47, FOGRA52) i 5:1 en paper de diari (IFRA26, SNAP), on una pantalla dona 21:1. Un gris que passa en pantalla pot fallar sobre el paper: `#767676` sobre blanc fa 4,54:1 en pantalla i uns 3,3:1 en paper estucat.
+- **Pantalla**: aplica la ràtio WCAG 2 sobre colors sRGB, `(L1 + 0.05) / (L2 + 0.05)` amb les seves luminàncies relatives —el que es veu al canvas, al visor HTML, a l'EPUB i a un PDF en RGB—.
+- **Impremta**: aplica la mateixa fórmula sobre la luminància real sobre el paper. Cada color se separa amb el perfil de sortida del treball (respectant els colors ja definits en CMYK), es torna a mesurar a través del perfil i es compara amb el paper sense imprimir, que fa de blanc de referència. Com que la tinta mai no és un negre absolut, el negre sòlid dona aproximadament 14:1 en paper estucat (FOGRA39, FOGRA51), 8:1 en paper sense estucar (FOGRA47, FOGRA52) i 5:1 en paper de diari (IFRA26, SNAP), davant el 21:1 d'un monitor. Per això un gris correcte en pantalla pot fallar en paper: `#767676` sobre blanc arriba a 4,54:1 en pantalla però cau al voltant de 3,3:1 en paper estucat.
 
-La ràtio d'impremta necessita la transformació del perfil de sortida (`options.transform`, construïda amb `outputTransform`). Sense aquesta transformació, per a impremta només es comprova el text calat.
+Per calcular la ràtio d'impremta cal passar la transformació del perfil (`options.transform`, obtinguda amb `outputTransform`). Si falta aquesta transformació, la comprovació d'impremta només avalua el text calat.
 
 ### Text calat
 
-El text clar calat sobre un fons de tinta s'empasta a màquina quan és petit o de traç fi: la tinta del fons s'escampa cap a dins de les lletres, i un fons fet de diverses tintes depèn també del registre de les planxes. La ràtio no ho mostra, perquè el blanc sobre blau fosc passa de 10:1. La comprovació per a impremta en dona un avís a part (`reversedText`) quan és per sota de `minSize`, o per sota de `minFineSize` si va en cursiva o amb un pes igual o inferior a `lightWeight`. Cada incidència diu amb quantes de les quatre tintes està fet el fons.
+Quan compons text clar calat sobre un fons fosc amb molta tinta, la tinta del fons tendeix a envair els traços fins a màquina, i un fons de quadricromia pateix a més qualsevol petit error de registre. La ràtio de contrast no detecta aquest risc (blanc sobre blau marí supera fàcilment 10:1), així que l'auditoria d'impremta emet un avís específic (`reversedText`) si el cos queda per sota de `minSize`, o per sota de `minFineSize` en cursiva o pesos iguals o inferiors a `lightWeight`. Cada incidència indica també quantes de les quatre tintes formen el fons.
 
 ### Què es llegeix
 
-La comprovació llegeix les línies de cada bloc amb els seus colors en línia (negreta, cursiva, referències, xips), els marcadors de llista, les caplletres, els peus, les notes i les cel·les de taula, i el text de les zones de disseny: capçaleres, obertures, dissenys d'encapçalament, títols de requadre. El fons és l'emplenament que hi ha immediatament sota el text: una caixa de disseny, un requadre, una barra de peu, una cel·la de taula, un xip o, si no n'hi ha cap, el color de la pàgina (`page.backgroundColor`, o el paper que la paleta d'una part dona a les seves pàgines). Un color translúcid es barreja amb el que té a sota. El text sobre una imatge se salta, perquè el seu fons no és un sol color, i també la retolació dels còmics, les lectures ruby i les fórmules. Les paraules dels rètols d'una figura es llegeixen sobre la seva placa o, si no, dins del seu halo; els rètols nus sobre la imatge s'ometen, com tot text sobre una imatge.
+La comprovació inspecciona les línies de cada bloc amb tots els seus colors en línia (negreta, cursiva, referències, xips), marcadors de llista, caplletres, peus, notes, cel·les de taula i textos de les zones de disseny (capçaleres, obertures, dissenys d'encapçalament i títols de requadre). Com a fons agafa l'emplenament immediatament inferior —una caixa de disseny, un requadre, una barra de peu, una cel·la, un xip o el color de la pàgina (`page.backgroundColor`, o el paper de la paleta d'una part)—, barrejant qualsevol color translúcid amb la capa de sota. S'ometen el text sobre imatges (on el fons no és uniforme), la retolació dels còmics, les lectures ruby i les fórmules. Els rètols d'una figura es mesuren sobre la seva placa o el seu halo, i s'ometen si van nus directament sobre la imatge.
 
-En una pàgina composta la comprovació segueix l'ordre en què es pinta la pàgina: els marcs per capa, amb la `decoration` de la plantilla a la capa 0. El text d'un marc es llegeix sobre la caixa del mateix marc quan el seu estil la pinta; si no, sobre la caixa de la decoració que té a sota (una imatge de la decoració el deixa fora, com qualsevol imatge), i si no, sobre el color de la pàgina. Així, unes lletres blanques sobre una pestanya de color de la decoració es mesuren contra aquella pestanya. Un marc girat o escalat es converteix a coordenades del full abans de llegir-ne el fons, i el text de la decoració mateixa es comprova igual. Des de postext 1.37.
+En una pàgina composta (des de postext 1.37), l'avaluació segueix l'ordre real de pintat: els marcs capa a capa, amb la `decoration` de la plantilla a la capa 0. El text d'un marc es compara contra la caixa del mateix marc si té fons, o contra la caixa de decoració subjacent (excepte si és una imatge), o en últim terme contra el color de la pàgina. Així, unes lletres blanques sobre una pestanya de color de la decoració es comproven contra aquella pestanya. Tant els marcs girats o escalats (convertits abans a coordenades de full) com el text propi de la decoració passen la mateixa comprovació.
 
 ### Executar la comprovació
 
-`contrastDocument(doc, options)` retorna les incidències d'un document maquetat, de la ràtio més baixa a la més alta. Cadascuna porta el `pageIndex` absolut dins del llibre, el `rect` al full (px de pàgina) i l'interval al text font de la primera aparició, els dos colors tal com es pinten (`color`, `background`), el `sizePt` més petit en què es compon amb el seu `weight` i el seu `italic`, un `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'` o `'label'`, les paraules dels rètols d'una figura), el `text` del primer fragment i el `count` de fragments compostos així. Cada parell de colors genera un sol avís per llindar, sigui quin sigui el nombre de línies que el fan servir.
+`contrastDocument(doc, options)` retorna totes les incidències d'un document maquetat, ordenades de menor a major ràtio. Cada incidència aporta el `pageIndex` absolut, el `rect` a la pàgina (en píxels), l'interval del text font de la primera aparició, els dos colors pintats (`color`, `background`), el `sizePt` més petit amb el seu `weight` i `italic`, el `role` (`'body'`, `'heading'`, `'caption'`, `'table'`, `'runningHead'`, `'design'`, `'chip'`, `'marker'` o `'label'` per als rètols de figura), el `text` del primer fragment i el `count` de fragments afectats. Cada parell de colors només emet un avís per llindar, encara que aparegui en desenes de línies.
 
-- `lowContrast` afegeix `level`, `large`, `required`, la ràtio a cada mitjà comprovat (`screen`, `print`) i `failing`, els mitjans que queden per sota de `required`.
+- `lowContrast` afegeix `level`, `large`, `required`, les ràtios mesurades (`screen`, `print`) i `failing` (els mitjans que no arriben a `required`).
 - `reversedText` afegeix `reasons` (`'small'`, `'italic'`, `'light'`), `minimumPt` i `inks`.
 
-Les opcions són `contrast` (els paràmetres resolts, quan no són els del document), `media` (els mitjans, digui el que digui `mode`) i `transform`.
+A `options` hi pots passar `contrast` (paràmetres resolts alternatius), `media` (per forçar el mitjà independentment de `mode`) i `transform`.
 
 ```ts
 import { contrastDocument, outputTransform, parseIccProfile } from 'postext';
@@ -916,22 +933,22 @@ for (const issue of contrastDocument(doc, { transform })) {
 }
 ```
 
-`contrastPairs(doc, options)` retorna tots els parells de text i fons que compon el document, passin o no, amb la seva ràtio `screen`, la ràtio `print` quan rep la transformació, la ràtio `required` i els colors tal com els escriu la configuració (`textColor`, `groundColor`): el que una eina de disseny mostra al costat d'un camp de color. S'executa digui el que digui `enabled`.
+Si vols consultar tots els parells de text i fons del document —superin o no el llindar—, crida `contrastPairs(doc, options)`, que retorna `screen`, `print` (si rep `transform`), `required` i els colors originals de configuració (`textColor`, `groundColor`). Funciona fins i tot si `enabled` és `false`, pensat per a eines de disseny que mostren la ràtio al costat de cada selector de color.
 
-Les mesures s'exporten per a les teves pròpies eines:
+També s'exporten les funcions de càlcul de baix nivell per integrar-les a les teves eines:
 
-- `contrastRatio(a, b)` i `relativeLuminance(color)` donen la ràtio i la luminància de WCAG 2 de colors sRGB.
-- `isLargeText(sizePt, weight)` i `contrastThreshold(level, large)` donen el llindar d'un cos i un pes.
-- `blendColors(top, under)` dona un color translúcid sobre un altre, com a `#rrggbb`.
-- `printContrastRatio(a, b, context)`, `printLuminance(color, context)` i `printSeparation(color, context)` donen el mateix sobre el paper. El context porta el `transform` i, com a `authored`, el resultat d'`authoredCmykColors(config)`.
-- `contrastMedia(doc.config, contrast)` dona els mitjans en què es resol `mode` per a un document.
+- `contrastRatio(a, b)` i `relativeLuminance(color)` calculen la ràtio i luminància WCAG 2 sobre sRGB.
+- `isLargeText(sizePt, weight)` i `contrastThreshold(level, large)` determinen el llindar per a un cos i pes concrets.
+- `blendColors(top, under)` compon un color translúcid sobre un altre i retorna `#rrggbb`.
+- `printContrastRatio(a, b, context)`, `printLuminance(color, context)` i `printSeparation(color, context)` fan el mateix càlcul sobre paper; `context` porta el `transform` i, a `authored`, el resultat d'`authoredCmykColors(config)`.
+- `contrastMedia(doc.config, contrast)` indica en quins mitjans es resol `mode` per a un document.
 
-Les funcions de resolució i d'eliminació de valors per defecte segueixen el patró de les altres seccions: `resolveContrastConfig` i `stripContrastDefaults`, amb `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS` i `CONTRAST_MODES`.
+Les funcions per resoldre i netejar els valors per defecte són `resolveContrastConfig` i `stripContrastDefaults`, amb les constants `DEFAULT_CONTRAST_CONFIG`, `DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`, `CONTRAST_LEVELS` i `CONTRAST_MODES`.
 
 
 ## Comprovació del contingut (configuració)
 
-La propietat `checks` aplega les comprovacions que llegeixen la mateixa configuració. Avui en té una, `contentInConfig`, que avisa quan un disseny desa el text del llibre. Una capçalera, el disseny d'un encapçalament, una pàgina de part i la fila d'una part a l'índex general són forma: contenen marcadors (`{chapterTitle}`, `{titleText}`, `{number}`) i com a molt una o dues paraules pròpies, com *Capítol* davant de `{chapterNumber}`. El text que forma part del llibre va al Markdown, on el veuen l'índex, la cerca, les traduccions, el PDF etiquetat i l'EPUB. La composició no la llegeix, així que canviar-la no mou mai cap línia.
+La propietat `checks` agrupa les auditories que revisen la pròpia configuració. Actualment inclou `contentInConfig`, una comprovació que t'avisa si has desat text real del llibre dins una zona de disseny. Una capçalera, un disseny d'encapçalament, una pàgina de part o una fila de part de l'índex són elements de *forma*: hi van marcadors (`{chapterTitle}`, `{titleText}`, `{number}`) i com a molt una etiqueta breu com *Capítol* davant `{chapterNumber}`. El contingut del llibre ha de viure al Markdown perquè el puguin indexar, cercar, traduir i exportar correctament el PDF etiquetat i l'EPUB. Aquesta comprovació no afecta la composició ni mou cap línia.
 
 ```ts
 interface ChecksConfig {
@@ -954,26 +971,26 @@ interface ChecksConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Fa la comprovació.</td></tr>
-    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Frases que un disseny pot repetir sense límit de llargada: el títol del llibre, el nom de l'editorial. Es comparen sense majúscules, espais ni la puntuació que envolta les paraules, i una frase que apareix dins d'un text més llarg es treu abans de comptar la resta.</td></tr>
-    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>Paraules que pot dur com a màxim un text de disseny a més dels marcadors.</td></tr>
-    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>Lletres i xifres que pot dur com a màxim un text de disseny a més dels marcadors. Un caràcter xinès, japonès, coreà o tai compta per tres, així que en passen uns vuit.</td></tr>
+    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Activa o desactiva la comprovació.</td></tr>
+    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Frases permeses als dissenys sense límit de llargada —per exemple, el títol del llibre o el nom de l'editorial—. Es comparen ignorant majúscules, espais i puntuació perifèrica, i s'eliminen abans de comptar la resta del text.</td></tr>
+    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>Màxim de paraules literals admeses en un text de disseny fora dels marcadors.</td></tr>
+    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>Màxim de lletres i xifres admeses fora dels marcadors. Els caràcters xinesos, japonesos, coreans i tais compten per tres (de manera que en passen uns vuit).</td></tr>
   </tbody>
 </table>
 
 ### Com es llegeix un text de disseny
 
-- El seu text literal és el `content` sense cap marcador (`{name}`, `{attr.key}`, `{firstMark.key}`), amb els escapaments `{{` i `}}` llegits com a claus i `\n` com a salt de línia.
-- Un text sense lletres ni xifres (una filera de punts guia, un ornament, un `·`) no és mai contingut.
-- Una paraula és el que queda entre espais i porta una lletra o una xifra: un `·` o una `|` solts no són paraules, i una adreça com `postext.dev` n'és una.
-- Primer es treuen les frases d'`allow`, i també el `title`, el `subtitle`, l'`author` i el `publisher` de les metadades del document (el seu front matter), que una capçalera sol repetir.
-- El que queda és contingut quan té més de `maxWords` paraules o més de `maxChars` lletres i xifres.
+- El text literal s'obté eliminant tots els marcadors (`{name}`, `{attr.key}`, `{firstMark.key}`), convertint `{{` / `}}` en claus literals i `\n` en salt de línia.
+- Qualsevol cadena sense lletres ni xifres (punts guia, ornaments o un `·`) no es considera mai contingut.
+- Una paraula és un bloc entre espais que conté com a mínim una lletra o xifra: un `·` o una `|` aïllats no compten, i `postext.dev` compta com una sola paraula.
+- Abans de comptar es descarten les frases d'`allow` i també `title`, `subtitle`, `author` i `publisher` de les metadades del document (front matter), habituals en títols corrents.
+- Si el que queda supera `maxWords` paraules o `maxChars` lletres i xifres, es marca com a contingut.
 
-Es llegeixen totes les zones de disseny: `header`, `footer`, l'`advancedDesign.slot` de cada nivell d'encapçalament, l'`advancedDesign.slot`, el `header` i el `footer` de cada estil d'encapçalament, `parts.design`, `parts.versoDesign`, `toc.parts.design`, i el mateix dins d'`htmlViewer.overrides`. `configDesignSlots(config)` les enumera amb els seus camins, i `designTextLiteral(content)` retorna el text literal d'una plantilla.
+La revisió recorre totes les zones de disseny: `header`, `footer`, l'`advancedDesign.slot` dels nivells d'encapçalament, l'`advancedDesign.slot`, `header` i `footer` de cada estil d'encapçalament, `parts.design`, `parts.versoDesign`, `toc.parts.design`, i les mateixes zones dins `htmlViewer.overrides`. Les funcions `configDesignSlots(config)` i `designTextLiteral(content)` exposen respectivament aquestes rutes i el text literal extret.
 
 ### L'avís
 
-`collectConfigWarnings` (i `VDTDocument.configWarnings`) dona un avís `contentInConfig` per cada paràmetre que desa contingut: un estil d'encapçalament (amb l'`id` a `ownerId`), un nivell d'encapçalament, la capçalera, el disseny de les parts. `path` indica el paràmetre, `count` els textos de disseny afectats, `chars` les seves lletres i xifres, `elements` el camí de cadascun (els 20 primers) i `value` el començament del primer (40 caràcters com a molt). Passa les metadades del document com a segon argument per permetre'n el títol i l'autor; una construcció ja ho fa sola.
+`collectConfigWarnings` (i `VDTDocument.configWarnings`) emet un avís `contentInConfig` per cada bloc afectat (un estil d'encapçalament amb el seu `ownerId`, un nivell, la capçalera o el disseny de parts), indicant `path`, el nombre de textos (`count`), el total de caràcters (`chars`), les primeres 20 rutes (`elements`) i un tast de fins a 40 caràcters del primer text (`value`). Si la crides directament, passa les metadades del document al segon argument per excloure el títol i l'autor (`buildDocument` ja ho fa sol).
 
 ```js
 import { collectConfigWarnings } from 'postext';
@@ -984,14 +1001,14 @@ collectConfigWarnings(config, { metadata: { title: 'A Year of Weather' } });
 //    count: 30, chars: 1017, elements: ['headingStyles[3].header.elements[2]', …] }]
 ```
 
-**Solució:** porta el text al Markdown, com a títol, requadre o paràgraf del capítol a què pertany, i deixa només marcadors al disseny. Un valor que canvia a cada capítol pot anar a la línia del títol i llegir-se amb `{attr.key}`: `# Mapes {kicker="Lliçó 4"}` i `{attr.kicker}` al disseny. Una frase que és forma, com el nom de l'editorial en un títol corrent, va a `allow`.
+**Solució**: trasllada el text al Markdown —com a títol, requadre o paràgraf del capítol— i deixa només marcadors al disseny. Si un text curt canvia a cada capítol, declara'l com a atribut a la línia del títol (`# Mapes {kicker="Lliçó 4"}`) i crida'l des del disseny amb `{attr.kicker}`. Si realment és un element fix de maquetació, com el nom de l'editorial en una capçalera, afegeix-lo a `allow`.
 
-El Sandbox mostra l'avís al tauler **Revisió** i té la comprovació a **Disseny → Avançat → Contingut a la configuració**; `postext check` l'imprimeix.
+Al Sandbox veuràs l'avís al tauler **Revisió** i podràs ajustar la regla a **Disseny → Avançat → Contingut a la configuració**; `postext check` també el mostra.
 
 
 ## Visor Folio (configuració)
 
-La propietat `folio` decideix com presenta el visor Folio (`postext-folio`) el llibre imprès en 3D: l'angle de la vista, el paper, l'enquadernació, la superfície sobre la qual reposa el llibre i la llum. La composició la ignora, igual que la sortida canvas, HTML i PDF. `buildDocument` passa els paràmetres resolts al VDT, com a `doc.config.folio`, quan la configuració en fixa algun, així que un document sense aquests paràmetres conserva el hash de la seva maquetació.
+La propietat `folio` controla la presentació en 3D del llibre imprès al visor Folio (`postext-folio`): punt de vista, paper, enquadernació, superfície i il·luminació. No intervé en la composició ni afecta les sortides canvas, HTML o PDF. `buildDocument` només copia `doc.config.folio` al VDT si has definit algun paràmetre, de manera que un document sense secció `folio` manté intacte el hash de la seva maquetació.
 
 ```ts
 interface FolioConfig {
@@ -1041,126 +1058,126 @@ interface FolioConfig {
       <td><code>tilt</code></td>
       <td><code>number</code></td>
       <td><code>22</code></td>
-      <td>Angle de la vista respecte a la vertical, en graus, limitat a 0–70. Amb 0 el llibre obert es veu pla des de dalt; amb un angle més gran el peu de les pàgines s'acosta i s'aprecia el gruix del bloc de pàgines.</td>
+      <td>Inclinació de la càmera respecte de la vertical, en graus (0–70). A 0° mires el llibre pla des de dalt; com més gran és l'angle, més s'aprecia el gruix del bloc de pàgines.</td>
     </tr>
     <tr>
       <td><code>yaw</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Quant gira la vista al voltant del llibre, en graus, portat a −180–180. Amb 0 el llibre es veu des del peu de les seves pàgines; un angle positiu porta la mirada cap a la seva dreta i un de negatiu cap a la seva esquerra. Juntament amb <code>tilt</code> és la vista amb què s'obre el visor i a la qual torna <code>resetView()</code>.</td>
+      <td>Gir horitzontal al voltant del llibre, en graus (−180 a 180). A 0° el veus de cara des del peu; valors positius giren cap a la dreta i negatius cap a l'esquerra. Juntament amb <code>tilt</code>, defineix la vista inicial i la posició de <code>resetView()</code>.</td>
     </tr>
     <tr>
       <td><code>paper.type</code></td>
       <td><code>FolioPaperType</code></td>
       <td><code>'uncoated'</code>; <code>'newsprint'</code> en un format de diari</td>
-      <td>El tipus de paper. Dona els valors per defecte dels cinc camps següents (vegeu la taula de papers). <code>cardStock</code> és cartolina de coberta; <code>board</code> és cartró rígid, com el d'un llibre de cartró, i els seus fulls passen sense doblegar-se.</td>
+      <td>Tipus de paper, que fixa els valors per defecte dels cinc camps següents (consulta la taula de papers). <code>cardStock</code> és cartolina de coberta, i <code>board</code> és cartró rígid com el d'un llibre de cartró, on els fulls passen sense doblegar-se.</td>
     </tr>
     <tr>
       <td><code>paper.grammage</code></td>
       <td><code>number</code></td>
       <td>el del paper</td>
-      <td>Gramatge en grams per metre quadrat, 20–2500. Un paper de més gramatge és més gruixut, més rígid i més opac: el full es corba més obert i transparenta menys el revers.</td>
+      <td>Gramatge en g/m² (20–2500). Un paper de més gramatge és més gruixut, rígid i opac: els fulls fan una corba més oberta i transparenten menys el revers.</td>
     </tr>
     <tr>
       <td><code>paper.bulk</code></td>
       <td><code>number</code></td>
       <td>el del paper</td>
-      <td>Mà: gruix per unitat de pes, en cm³/g, 0,5–3. El gruix d'un full en micres és gramatge × mà, i d'aquest valor i del nombre de pàgines en surt el llom del bloc.</td>
+      <td>Mà del paper: gruix per unitat de pes en cm³/g (0,5–3). El gruix d'un full en micres és <code>grammage × bulk</code>, i aquest càlcul combinat amb el nombre de pàgines determina el gruix del llom.</td>
     </tr>
     <tr>
       <td><code>paper.finish</code></td>
       <td><code>FolioPaperFinish</code></td>
       <td><code>'auto'</code></td>
-      <td>Sense estucar (fibra, sense brillantor) o estucat i calandrat fins a mat, semimat (<code>silk</code>, una brillantor suau) o brillant. A Folio, una pàgina brillant reflecteix el full que hi passa per sobre. <code>'auto'</code> agafa el del paper.</td>
+      <td>Acabat superficial: sense estucar (fibra mate), o estucat i calandrat en mat, semimat (<code>silk</code>, brillantor suau) o brillant (a Folio, una pàgina brillant reflecteix el full que gira per sobre). <code>'auto'</code> adopta l'acabat del tipus de paper.</td>
     </tr>
     <tr>
       <td><code>paper.texture</code></td>
       <td><code>FolioPaperTexture</code></td>
       <td><code>'auto'</code></td>
-      <td>El relleu de la superfície: <code>smooth</code> (llisa, calandrada), <code>vellum</code> (vitel·la, un gra fi), <code>wove</code> (la textura uniforme de gairebé tots els papers de llibre, formada sobre una tela metàl·lica teixida), <code>laid</code> (verjurat: verjures juntes creuades per corondells més separats), <code>linen</code> (tela, un gofrat de fils creuats), <code>felt</code> (les marques irregulars d'un feltre). <code>'auto'</code> agafa la del paper.</td>
+      <td>Relleu de la superfície: <code>smooth</code> (llisa, calandrada), <code>vellum</code> (vitel·la de gra fi), <code>wove</code> (uniforme, pròpia de la majoria de papers de llibre), <code>laid</code> (verjurat, amb verjures juntes i corondells), <code>linen</code> (gofrat tipus tela) i <code>felt</code> (marques irregulars de feltre). <code>'auto'</code> agafa la del paper.</td>
     </tr>
     <tr>
       <td><code>paper.textureStrength</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Quant es marca la textura amb la llum, 0–2.</td>
+      <td>Intensitat amb què la llum destaca la textura del paper (0–2).</td>
     </tr>
     <tr>
       <td><code>paper.shade</code></td>
       <td><code>ColorValue</code></td>
       <td>el del paper</td>
-      <td>El color del paper abans d'imprimir (blanc, natural, color d'os). Les pàgines s'imprimeixen damunt d'aquest color.</td>
+      <td>To del paper abans d'imprimir (blanc, natural, color d'os). Totes les pàgines s'imprimeixen sobre aquest fons.</td>
     </tr>
     <tr>
       <td><code>paper.showThrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>El revers de la pàgina es veu tènuement a través del paper fi. Després del paper bíblia, el paper de diari és el que més el deixa veure: la tinta penetra en el full.</td>
+      <td>Simula la lleugera transparència del revers en papers fins. Després del paper bíblia, el paper de diari és el que més deixa entreveure la tinta de l'altra cara.</td>
     </tr>
     <tr>
       <td><code>binding.type</code></td>
       <td><code>FolioBindingType</code></td>
       <td><code>'hardcover'</code>; <code>'folded'</code> en un format de diari</td>
-      <td><code>hardcover</code>: tapa dura (cartoné), tapes una mica més grans que les pàgines. <code>paperback</code>: rústica fresada (llom fresat i encolat), s'obre menys. <code>sewn</code>: rústica cosida. <code>layflat</code>: enquadernació plana, s'obre sense enfonsar-se al llom. <code>saddleStitch</code>: grapat a cavallet, fulls doblegats i grapats pel doblec, com una revista o un fullet; sense llom pla. <code>folded</code> (des de postext 1.18): un diari, fulls doblegats una vegada i posats l'un dins de l'altre sense res que els subjecti; sense grapes, sense llom i sense tapes, i la primera pàgina és la portada. Un tram <a href="/ca/docs/document-format-directives#paper"><code>:::paper</code></a> amb <code>shade</code> imprimeix una secció, per exemple les pàgines d'economia, en paper de diari salmó.</td>
+      <td><code>hardcover</code>: tapa dura (cartoné) amb tapes lleugerament més grans que les pàgines. <code>paperback</code>: rústica fresada i encolada, d'obertura més tensa. <code>sewn</code>: rústica cosida. <code>layflat</code>: obertura plana sense enfonsar-se al llom. <code>saddleStitch</code>: grapat a cavallet, com una revista o fullet sense llom pla. <code>folded</code> (des de postext 1.18): format de diari amb plecs encaixats sense grapes ni tapes, on la primera pàgina és la portada; pots combinar-lo amb un bloc <a href="/ca/docs/document-format-directives#paper"><code>:::paper</code></a> amb <code>shade</code> per imprimir, per exemple, les pàgines d'economia en paper salmó.</td>
     </tr>
     <tr>
       <td><code>binding.cover</code></td>
       <td><code>FolioCoverSource</code></td>
       <td><code>'case'</code></td>
-      <td>Les cobertes. <code>'case'</code> dibuixa una tapa al voltant de les pàgines. <code>'pages'</code> agafa la primera pàgina del llibre com a cartró davanter i l'última, si és parella, com a cartró posterior: el llibre està tancat fins que es passa la coberta, els cartrons giren rígids i no es dibuixa cap tapa.</td>
+      <td>Com es formen les cobertes: <code>'case'</code> genera una tapa al voltant del bloc, mentre que <code>'pages'</code> fa servir la primera pàgina com a tapa davantera i l'última (si és parella) com a contracoberta, obrint el llibre des de tancat amb tapes rígides.</td>
     </tr>
     <tr>
       <td><code>binding.coverMaterial</code></td>
       <td><code>FolioCoverMaterial</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> és tela en la tapa dura i cartolina (<code>'paper'</code>) en les altres enquadernacions.</td>
+      <td>Material de la coberta: <code>'auto'</code> selecciona tela en tapa dura i cartolina (<code>'paper'</code>) en la resta d'enquadernacions.</td>
     </tr>
     <tr>
       <td><code>binding.coverColor</code></td>
       <td><code>ColorValue</code></td>
       <td>blau fosc (<code>#2c3e57</code>)</td>
-      <td>El color del material de la coberta.</td>
+      <td>Color del material de la coberta.</td>
     </tr>
     <tr>
       <td><code>binding.spineImage</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>L'id d'un recurs de mapa de bits o SVG imprès al llom: el llom tal com es veu amb el llibre dret, el cap a dalt i la coberta a la dreta. S'ajusta fins a cobrir el llom, centrat. El grapat a cavallet i l'enquadernació plegada no el fan servir.</td>
+      <td>Identificador d'un recurs (mapa de bits o SVG) per imprimir al llom, orientat tal com es veu amb el llibre dret, el cap a dalt i la coberta a la dreta. S'ajusta centrat fins a cobrir el llom. No s'usa en grapat a cavallet ni en enquadernació plegada.</td>
     </tr>
     <tr>
       <td><code>surface.type</code></td>
       <td><code>FolioSurfaceType</code></td>
       <td><code>'oak'</code></td>
-      <td>Sobre què reposa el llibre. <code>'none'</code> deixa el fons de l'amfitrió.</td>
+      <td>Superfície on reposa el llibre. Amb <code>'none'</code> es veu directament el fons de la pàgina contenidora.</td>
     </tr>
     <tr>
       <td><code>surface.color</code></td>
       <td><code>ColorValue</code></td>
       <td>cap</td>
-      <td>Tenyeix la superfície; amb <code>'plain'</code> és el seu color.</td>
+      <td>Tenyeix la superfície escollida; amb <code>'plain'</code> n'és el color pla.</td>
     </tr>
     <tr>
       <td><code>lighting.environment</code></td>
       <td><code>FolioEnvironment</code></td>
       <td><code>'studio'</code></td>
-      <td>L'entorn que reflecteixen els papers estucats i brillants, juntament amb la llum principal que projecta les ombres.</td>
+      <td>Entorn lluminós que reflecteixen els papers estucats i brillants, juntament amb la font principal d'ombres.</td>
     </tr>
     <tr>
       <td><code>lighting.intensity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Exposició, 0,25–2.</td>
+      <td>Exposició general de la llum (0,25–2).</td>
     </tr>
     <tr>
       <td><code>lighting.shadows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ombres de la llum principal.</td>
+      <td>Activa o desactiva les ombres projectades per la llum principal.</td>
     </tr>
   </tbody>
 </table>
 
-Els papers i els valors que aporten (`FOLIO_PAPER_STOCKS`), habituals a les fitxes tècniques dels fabricants:
+Aquesta taula recull els papers predefinits (`FOLIO_PAPER_STOCKS`) amb valors representatius de les fitxes tècniques reals de fàbrica:
 
 <table>
   <thead>
@@ -1187,7 +1204,7 @@ Els papers i els valors que aporten (`FOLIO_PAPER_STOCKS`), habituals a les fitx
   </tbody>
 </table>
 
-Una novel·la en paper color d'os, en rústica fresada, damunt d'una taula de noguera sota un llum de lectura:
+Per exemple, una novel·la en paper color d'os i rústica fresada sobre una taula de noguera sota llum de lectura:
 
 ```ts
 folio: {
@@ -1198,7 +1215,7 @@ folio: {
 }
 ```
 
-Una pàgina amb format de diari (`page.sizePreset` `'broadsheet'`, `'berliner'`, `'tabloid'` o `'compact'`) es mostra com un diari quan la configuració no anomena paper ni enquadernació: paper `newsprint` i enquadernació `folded` (des de postext 1.18). El paper o l'enquadernació que anomeni la configuració es respecten, de manera que `paper: { type: 'uncoated' }` imprimeix un tabloide en paper òfset. Els camps del paper que es fixen sense anomenar el tipus (un `grammage`, un `shade`) s'apliquen al paper de diari. El resolvedor i el netejador reben el format com a segon argument, i `folioForTrim(folio, sizePreset)` escriu aquests dos valors a la configuració:
+Si la pàgina fa servir un format de diari (`page.sizePreset` igual a `'broadsheet'`, `'berliner'`, `'tabloid'` o `'compact'`), Folio aplica automàticament paper `newsprint` i enquadernació `folded` sempre que no indiquis el contrari (des de postext 1.18). Qualsevol valor explícit es respecta —així, `paper: { type: 'uncoated' }` mostra un tabloide en paper òfset—, i els ajustos solts com `grammage` o `shade` sense tipus explícit s'apliquen sobre el paper de diari. Tant `resolveFolioConfig` com `stripFolioDefaults` accepten el format com a segon argument, i `folioForTrim(folio, sizePreset)` escriu aquests dos valors a la configuració:
 
 ```ts
 resolveFolioConfig({ tilt: 30 }, 'tabloid');
@@ -1208,7 +1225,7 @@ stripFolioDefaults({ paper: { type: 'newsprint' }, binding: { type: 'folded' } }
 // => undefined
 ```
 
-Els colors segueixen els enllaços a la paleta com qualsevol altre color de la configuració (`paletteId`). El resolvedor i el netejador funcionen com a les altres seccions; el netejador treu els valors del paper que coincideixen amb els del tipus triat:
+Els colors de Folio admeten enllaços de paleta (`paletteId`) com qualsevol altre color del document. Les funcions per resoldre i netejar els valors per defecte funcionen igual que a la resta de seccions, i `stripFolioDefaults` elimina automàticament els camps del paper que coincideixen amb el tipus seleccionat:
 
 ```ts
 import { FOLIO_PAPER_STOCKS, DEFAULT_FOLIO_CONFIG, resolveFolioConfig, stripFolioDefaults } from 'postext';
@@ -1220,12 +1237,12 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-Al Sandbox aquests ajustos formen el grup **Folio** del tauler Disseny (**Disseny → Folio → Visor Folio (3D)**), i la pestanya Folio els mostra a mesura que els canvies, sense tornar a compondre el llibre. El visor en si es descriu a [Un llibre en 3D](/ca/docs/configuration-html-folio-epub#un-llibre-en-3d-postext-folio), i una tanda de pàgines en un altre paper, a [Format del document › `:::paper`](/ca/docs/document-format-directives#paper).
+Al Sandbox trobaràs tots aquests ajustos a **Disseny → Folio → Visor Folio (3D)**, amb actualització immediata a la pestanya Folio sense recompondre el llibre. Per a més detalls sobre el visor, consulta [Un llibre en 3D](/ca/docs/configuration-html-folio-epub#un-llibre-en-3d-postext-folio), i per canviar de paper en un tram concret del llibre, [Format del document › `:::paper`](/ca/docs/document-format-directives#paper).
 
 
 ## Depuració
 
-La propietat `debug` agrupa dos tipus d'ajudes per a l'autor: capes visuals que mantenen sincronitzats el text font i la composició renderitzada, i un conjunt d'avisos que mostren al tauler Revisió del Sandbox els problemes tipogràfics o estructurals del document. Cap dels dos no afecta la sortida exportada.
+La propietat `debug` reuneix dues famílies d'eines per treballar amb comoditat mentre maquetes: capes visuals que sincronitzen l'editor amb la pàgina composta i filtres d'avisos per al tauler **Revisió** del Sandbox. Cap de les dues no s'imprimeix mai als fitxers exportats.
 
 <table>
   <thead>
@@ -1239,27 +1256,27 @@ La propietat `debug` agrupa dos tipus d'ajudes per a l'autor: capes visuals que 
     <tr>
       <td><code>cursorSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>Cursor reflectit a la composició renderitzada; vegeu <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
+      <td>Cursor sincronitzat sobre la pàgina composta; consulta <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
     </tr>
     <tr>
       <td><code>selectionSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>Selecció del text font ressaltada a la pàgina; vegeu <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
+      <td>Ressaltat de la selecció del text font sobre la pàgina; consulta <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight</code></td>
       <td><code>LooseLineHighlightConfig</code></td>
-      <td>Capa sobre les línies justificades fluixes; vegeu <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
+      <td>Franja visual sobre les línies justificades massa fluixes; consulta <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
     </tr>
     <tr>
       <td><code>pageNegative</code></td>
       <td><code>{'{ enabled: boolean }'}</code></td>
-      <td>Negatiu d'alt contrast de la pàgina; vegeu <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
+      <td>Negatiu d'alt contrast per jutjar el gris tipogràfic i el ritme visual; consulta <a href="#superposicions-visuals">Superposicions visuals</a>.</td>
     </tr>
     <tr>
       <td><code>warnings</code></td>
       <td><code>WarningsToggleConfig</code></td>
-      <td>Un booleà per a cada tipus d'avís que mostra l'editor; vegeu <a href="#avisos">Avisos</a>.</td>
+      <td>Interruptor independent per a cada tipus d'avís del tauler Revisió; consulta <a href="#avisos">Avisos</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -1279,66 +1296,66 @@ La propietat `debug` agrupa dos tipus d'ajudes per a l'autor: capes visuals que 
       <td><code>cursorSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Mostra un cursor en la composició renderitzada que reflecteix la posició del cursor a la font.</td>
+      <td>Dibuixa sobre la composició un cursor que segueix la posició del cursor al Markdown.</td>
     </tr>
     <tr>
       <td><code>cursorSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#2563eb</code></td>
-      <td>Color d'aquest cursor.</td>
+      <td>Color del cursor sincronitzat.</td>
     </tr>
     <tr>
       <td><code>selectionSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ressalta l'interval renderitzat que coincideix amb la selecció a la font.</td>
+      <td>Ressalta sobre la pàgina el fragment seleccionat a l'editor de text font.</td>
     </tr>
     <tr>
       <td><code>selectionSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fde04780</code></td>
-      <td>Color del ressaltat; per defecte, un groc translúcid.</td>
+      <td>Color del ressaltat (groc translúcid per defecte).</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pinta una superposició sobre les línies justificades amb un espaiat entre paraules que supera <code>threshold</code> vegades l'amplada de l'espai normal.</td>
+      <td>Marca amb una franja translúcida les línies justificades on l'espai entre paraules supera <code>threshold</code> vegades l'espai normal.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ff000040</code></td>
-      <td>Color d'aquesta superposició.</td>
+      <td>Color de la franja de ressaltat.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.threshold</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Multiplicador de l'amplada de l'espai normal a partir del qual una línia justificada compta com a fluixa. L'avís <code>looseLines</code> fa servir el mateix llindar. Una línia justificada amb espais que passarien de 3 vegades la seva amplada es compon en bandera, de manera que amb el valor per defecte la capa i l'avís gairebé no troben res en el text corregut; abaixa'l (1.5 o 2) per veure les línies fluixes que continuen justificades.</td>
+      <td>Multiplicador de l'espai normal a partir del qual una línia es considera fluixa (compartit amb l'avís <code>looseLines</code>). Com que una línia justificada que passaria de 3 vegades l'espai normal ja passa automàticament a composició en bandera, amb el valor 3 gairebé no saltarà res al text corregut; abaixa'l a 1,5 o 2 per detectar línies encara justificades però massa obertes.</td>
     </tr>
     <tr>
       <td><code>pageNegative.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza un negatiu d'alt contrast sobre la pàgina, útil per revisar d'un cop d'ull la forma general d'una doble pàgina (densitat del text, equilibratge de columnes, espai en blanc) sense que et distregui el detall dels glifs.</td>
+      <td>Mostra un negatiu d'alt contrast sobre la pàgina per avaluar d'un cop d'ull la silueta de la doble pàgina —densitat del gris tipogràfic, equilibri de columnes i blancs— sense distreure't amb les lletres.</td>
     </tr>
     <tr>
       <td><code>fitMarks</code></td>
       <td><code>'all' | 'problems' | 'none'</code></td>
       <td><code>'problems'</code></td>
-      <td>Quines marques d’ajust dibuixa el canvas del Sandbox sobre les pàgines compostes per a qui no hagi triat a la barra del canvas: totes, només els marcs que no hi caben i els aspectes desconeguts, o cap. Mana la tria del lector. Des de postext 1.52.</td>
+      <td>Determina quines marques d’ajust mostra inicialment el canvas del Sandbox sobre les pàgines compostes abans que l'usuari triï manualment a la barra del canvas: totes, només els marcs desbordats i aspectes desconeguts, o cap. La selecció manual del lector sempre té prioritat. Des de postext 1.52.</td>
     </tr>
     <tr>
       <td><code>fitMarksMinScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Un marc compost a aquesta escala o més gran no porta distintiu d’escala (amb <code>0.95</code> només es marquen els que queden per sota del 95 %). El text i les imatges es miren per separat.</td>
+      <td>Llindar d'escala a partir del qual un marc no mostra distintiu d'escala (per exemple, amb <code>0.95</code> només es marquen els que baixen del 95 %). Text i imatges s'avaluen per separat.</td>
     </tr>
   </tbody>
 </table>
 
-Cada `SyncIndicatorConfig` és `{ enabled: boolean; color?: ColorValue }`. `LooseLineHighlightConfig` és `{ enabled: boolean; color?: ColorValue; threshold?: number }`. `pageNegative` és un simple interruptor `{ enabled: boolean }`.
+Cada `SyncIndicatorConfig` té la forma `{ enabled: boolean; color?: ColorValue }`, `LooseLineHighlightConfig` és `{ enabled: boolean; color?: ColorValue; threshold?: number }`, i `pageNegative` és `{ enabled: boolean }`.
 
 ```ts
 debug: {
@@ -1349,11 +1366,11 @@ debug: {
 }
 ```
 
-Aquestes capes les dibuixa el Sandbox sobre la previsualització Canvas. No formen part de la pàgina: ni `renderPage`, ni la sortida HTML, ni el PDF no les pinten mai.
+Aquestes capes són exclusives de la previsualització Canvas del Sandbox: ni `renderPage`, ni el visor HTML ni el PDF no les pinten mai.
 
 ### Línies fluixes al teu propi canvas
 
-El motor exporta el ressaltat de línies fluixes com a dues funcions auxiliars, per a una pàgina que pintes tu:
+Si renderitzes pàgines en un canvas propi, el motor exporta dues utilitats per detectar i dibuixar les línies fluixes:
 
 ```ts
 import { buildDocument, renderPageToCanvas, drawLooseLines, findLooseLines } from 'postext';
@@ -1369,15 +1386,15 @@ for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
 }
 ```
 
-- **`findLooseLines(doc, { threshold?, pageIndex? })`** retorna, en ordre de lectura, cada línia justificada amb un espaiat entre paraules que supera `threshold`: `{ block, line, ratio, x, y, width, height }`. `ratio` és `lineWordSpacing(line)`: l'espaiat tal com el fiten `minWordSpacing` i `maxWordSpacing` (`justifiedSpaceLimitRatio` quan la línia conté espais d'un altre estil, i si no `justifiedSpaceRatio`), de manera que una línia composta al límit amb un espai en negreta no surt amb un llindar igual a `maxWordSpacing`. El rectangle, en píxels de pàgina, és la franja que cobreix el ressaltat: tota l'amplada del bloc a l'alçada de la línia. Són les línies que el Sandbox ressalta i per a les quals el tauler Revisió dona l'avís `looseLine`.
-- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** omple aquestes franges en una pàgina i retorna les línies que ha pintat. Dibuixa en píxels de pàgina amb la transformació actual del context, així que crida-la just després de `renderPage` o `renderPageToCanvas` sobre el mateix canvas: totes dues deixen el context escalat a la pàgina. `color` és qualsevol estil d'emplenament del canvas.
-- **Valors per defecte.** Les dues funcions fan servir el llindar (3) i el color (`#ff000040`) per defecte, no el `debug.looseLineHighlight` del document: aquest paràmetre és del Sandbox. Per seguir una configuració, passa `resolveDebugConfig(config.debug).looseLineHighlight.threshold` i `.color.hex`.
+- **`findLooseLines(doc, { threshold?, pageIndex? })`**: retorna, en ordre de lectura, cada línia justificada que supera `threshold` amb `{ block, line, ratio, x, y, width, height }`. El camp `ratio` prové de `lineWordSpacing(line)` —l'espaiat que controlen `minWordSpacing` i `maxWordSpacing` (`justifiedSpaceLimitRatio` quan hi ha espais d'un altre estil, o `justifiedSpaceRatio` si no)—, de manera que una línia just al límit amb un espai en negreta no genera un fals positiu en fixar el llindar a `maxWordSpacing`. El rectangle (en píxels de pàgina) abasta tota l'amplada del bloc a l'altura de la línia, coincidint amb el ressaltat i l'avís `looseLine` del Sandbox.
+- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`**: pinta aquestes franges sobre una pàgina i retorna la llista de línies dibuixades. Treballa en coordenades de pàgina aprofitant la transformació vigent del context, així que crida-la immediatament després de `renderPage` o `renderPageToCanvas` sobre el mateix canvas. `color` accepta qualsevol color d'emplenament vàlid de Canvas.
+- **Valors per defecte**: totes dues funcions fan servir el llindar `3` i el color `#ff000040`, sense llegir automàticament `debug.looseLineHighlight` (que és propi del Sandbox). Si vols seguir la configuració del document, passa-hi `resolveDebugConfig(config.debug).looseLineHighlight.threshold` i `.color.hex`.
 
 ### Avisos
 
-`debug.warnings` controla quins problemes d'autoria apareixen al tauler **Revisió** del Sandbox (s'edita a **Disseny → Avançat → Avisos**). Cada clau és un interruptor booleà independent; posa'n una a `false` per silenciar aquell avís concret sense desactivar els altres.
+`debug.warnings` decideix quins avisos d'autoria es mostren al tauler **Revisió** del Sandbox (editable a **Disseny → Avançat → Avisos**). Cada camp és un interruptor independent perquè puguis silenciar un avís concret sense perdre els altres.
 
-Aquests interruptors només filtren el tauler del Sandbox. Els avisos que registra el mateix motor (les caixes que desborden la columna, a `doc.warnings`; els ids de recurs, directives, insercions i ids d'estil desconeguts i les graelles de taula irregulars, a `doc.contentWarnings`) hi són diguin el que diguin els interruptors, i els renderitzadors comuniquen les imatges que pinten com a requadre buit; vegeu [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document).
+Aquests filtres només afecten la interfície del Sandbox. Els avisos propis del motor —caixes que desborden la columna a `doc.warnings`, i identificadors de recurs, directives, insercions, estils desconeguts o graelles de taula irregulars a `doc.contentWarnings`— s'emeten sempre, igual que els avisos dels renderitzadors quan una imatge surt com a requadre buit (consulta [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
 
 ```ts
 interface WarningsToggleConfig {
@@ -1404,37 +1421,37 @@ interface WarningsToggleConfig {
       <td><code>missingFont</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Avisa quan una font referenciada per la configuració no s'ha pogut carregar al navegador. Detecta errades a `fontFamily` i paquets `@fontsource/...` que falten abans que acabin substituïts sense avís per una font de reserva a la sortida.</td>
+      <td>Avisa quan una font referenciada a la configuració no s'ha pogut carregar al navegador, detectant errades a `fontFamily` o paquets `@fontsource/...` absents abans que passin desapercebuts amb una font de reserva.</td>
     </tr>
     <tr>
       <td><code>looseLines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Avisa de les línies justificades amb un espaiat entre paraules que supera `debug.looseLineHighlight.threshold`. Complementa la capa de ressaltat: l'avís les llista al tauler, i la capa les mostra al seu lloc.</td>
+      <td>Llista les línies justificades que superen `debug.looseLineHighlight.threshold`, complementant la capa visual amb un índex navegable al tauler.</td>
     </tr>
     <tr>
       <td><code>headingHierarchy</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Avisa de nivells d'encapçalament que se salten un nivell; per exemple, un H1 seguit directament d'un H3. Els salts en la jerarquia solen indicar una errada en el nivell de l'encapçalament o una confusió sobre l'estructura del document.</td>
+      <td>Detecta salts en la jerarquia d'encapçalaments (per exemple, passar directament d'un H1 a un H3), que solen delatar un error d'estructura o un nivell mal marcat.</td>
     </tr>
     <tr>
       <td><code>consecutiveHeadings</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Avisa quan un encapçalament va seguit immediatament d'un altre encapçalament, sense cap paràgraf ni llista entremig. Desactivat per defecte perquè els encapçalaments encadenats són legítims en moltes plantilles (títol + subtítol, capítol + epígraf); activa'l en manuscrits on cada encapçalament ha d'introduir prosa.</td>
+      <td>Avisa quan dos encapçalaments van seguits sense cap paràgraf ni llista entremig. Ve desactivat per defecte perquè és habitual combinar títol + subtítol o capítol + epígraf; activa'l en obres on cada títol ha d'obrir prosa.</td>
     </tr>
     <tr>
       <td><code>listAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Avisa quan una llista comença immediatament després d'un encapçalament, sense paràgraf introductori. Desactivat per defecte perquè el material de referència sol fer-ho; activa'l en escriptura narrativa on cada llista hauria d'estar emmarcada per prosa.</td>
+      <td>Avisa quan una llista arrenca just sota un encapçalament sense frase introductòria. Desactivat per defecte perquè en guies de referència és molt freqüent; activa'l en assaig o narrativa si prefereixes introduir sempre les llistes.</td>
     </tr>
     <tr>
       <td><code>designIssues</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Avisa de problemes d'integritat a les zones de disseny: capçaleres, peus de pàgina, l'obertura de part i la pàgina parella en blanc que la segueix, les files de part de l'índex, zones de disseny avançat dels encapçalaments, i el disseny i les capçaleres i peus de secció de cada estil d'encapçalament. Detecta cadenes d'ancoratge circulars i ancoratges trencats (un element ancorat a un <code>#id</code> que ja no existeix), un encapçalament a amplada de pàgina amb el <code>breakBefore</code> desactivat, i un disseny avançat habilitat amb elements que no renderitzen mai <code>{'{titleText}'}</code>.</td>
+      <td>Revisa la integritat de totes les zones de disseny: capçaleres, peus de pàgina, obertura de part i pàgina parella en blanc, files de part de l'índex, disseny avançat dels encapçalaments, i dissenys o capçaleres/peus de secció de cada estil d'encapçalament. Detecta ancoratges circulars o trencats (un element ancorat a un <code>#id</code> inexistent), encapçalaments a amplada de pàgina amb <code>breakBefore</code> desactivat i dissenys avançats que no inclouen mai <code>{'{titleText}'}</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -1452,27 +1469,27 @@ debug: {
 }
 ```
 
-A més d'aquests, el tauler mostra sempre els avisos que emet la mateixa maquetació (`VDTDocument.warnings`), com ara un requadre que desborda la columna (`calloutOverflow`), i els valors de configuració que el motor va substituir (`VDTDocument.configWarnings`, o `collectConfigWarnings(config)`; vegeu [Avisos de configuració](#avisos-de-configuració) més avall).
+A banda d'aquests interruptors, el tauler mostra sempre els avisos de la pròpia maquetació (`VDTDocument.warnings`, com ara `calloutOverflow` quan un requadre desborda la columna) i els ajustos de configuració que el motor ha hagut de corregir (`VDTDocument.configWarnings` o `collectConfigWarnings(config)`; consulta [Avisos de configuració](#avisos-de-configuració)).
 
 ### Avisos de configuració
 
-Aquests errors de la mateixa configuració no passen mai sense avís, i cap interruptor no els amaga, llevat del que s'indica a l'últim punt. El motor no falla per cap d'ells: substitueix el valor, o prescindeix del paràmetre, i ho indica.
+Els errors dins la mateixa configuració es notifiquen sempre i no es poden silenciar (tret de l'últim cas). El motor mai no falla per culpa seva: aplica un valor segur o omet la clau errònia i et deixa constància del canvi.
 
-- **Format de numeració desconegut**: un `numberFormat` de llista numerada, un `page.pageNumbering.format` o el `counterFormat` d'un tipus de recurs que no és cap de les [grafies dels formats de numeració](/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració). Numera en decimal.
-- **Llista de fonts en una família**: un `fontFamily` (o qualsevol `…FontFamily`) que conté una llista de fonts CSS. El text es compon en la primera família de la llista (vegeu [Una sola família per `fontFamily`](/ca/docs/configuration-text#una-sola-família-per-fontfamily)).
-- **Columna lateral sense lloc**: un `sideColumnPercent` d'una disposició `'oneAndHalf'` (la del document, o el `layout` propi d'un estil d'encapçalament) que deixaria alguna de les columnes per sota de l'1% de l'amplada de l'àrea de contingut, o que no és un nombre. Les columnes es tallen al valor més proper que admeten totes dues, i `used` ho indica (`sideColumnPercentClamped`; vegeu la [disposició `'oneAndHalf'`](/ca/docs/configuration-page-layout#tipus-de-disposició)).
-- **Nombre de columnes fora de rang**: un `columnCount` d'una disposició `'multiple'` (la del document, o el `layout` propi d'un estil d'encapçalament) que no és un nombre enter de 3 a 8. La pàgina es divideix en el nombre vàlid més proper (3 si el valor no és un nombre), i `used` l'indica (`columnCountClamped`; vegeu la [disposició `'multiple'`](/ca/docs/configuration-page-layout#tipus-de-disposició)).
-- **Retícula de caràcters massa gran**: un `cjk.grid` amb més caràcters per línia o més línies per pàgina dels que caben entre els marges. La retícula es compon amb els que hi caben, i `used` n'indica el nombre (`cjkGridClamped`; vegeu [Retícula de caràcters](/ca/docs/configuration-east-asian#retícula-de-caràcters)).
-- **Paràmetre d'encapçalament desconegut**: una clau que no existeix a `headings`, `headings.balancing`, un nivell d'encapçalament, un estil d'encapçalament o un estil de paràgraf: un `letterSpacng` mal escrit, un `tracking` pres d'una altra eina, un `level` en un estil d'encapçalament, un `fontStyle: 'italic'` en un estil de paràgraf (que porta `italic: true`). Una tabulació es comprova igual (un `leaders` per `leader`), i també una caplletra, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle` i els paràmetres de còmic. El motor la ignora (fins a postext 1.4 ho feia sense dir res). `value` és la clau, `used` és buit i `suggestion` indica el paràmetre al qual s'assembla més, quan se'n diferencia en una o dues lletres o només en les majúscules (`unknownConfigKey`).
-- **Valor de paràmetre desconegut**: un paràmetre que admet unes poques paraules en conté una altra, com ara `direction: 'right'` (admet `auto`, `ltr` o `rtl`). El motor llegeix en el seu lloc el valor per defecte, i `used` diu en què ha quedat: per a `direction`, la direcció de la llengua del document (`unknownConfigValue`). L'`align` d'una tabulació que no és cap de les seves quatre paraules es llegeix com a `'start'`, i una `position` que no és una longitud, `'end'` ni un percentatge deixa fora la tabulació (`used` és `'none'`). També es comproven les paraules dels paràmetres de còmic ([Còmics › Avisos de còmic](/ca/docs/comics#avisos-de-còmic)): `used` és el valor en què s'ha resolt el paràmetre (el valor per defecte propi d'un estil de bafarada, si és un estil integrat), i `suggestion` indica la paraula a què més s'assembla el valor, quan n'hi ha una de propera. El `level` i el `mode` de la comprovació del contrast es comproven igual: `used` és `'AA'` o `'auto'`. `canvasViewer.pageGap` i `canvasViewer.rowGap` es comproven igual: `used` és l'enter de 0 a 200 amb què es va llegir el valor (des de postext 1.43). També `print.standard`, `print.outputProfile` i `print.renderingIntent` (`used` és el que va donar el valor per defecte), i un `maxWords` o `maxChars` de `checks.contentInConfig` que no sigui un enter igual o més gran que 0.
-- **Números de línia en text vertical**: `lineNumbers.enabled: true` en un document compost en vertical (`layout.writingMode: 'vertical-rl'`). Les pàgines verticals no porten números de línia, i `used` és `false` (`lineNumbersUnsupported`; vegeu [Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies)).
-- **Text al voltant en escriptura vertical**: el `defaultPlacement.wrap` d'un tipus de recurs en un document compost en vertical. Les pàgines verticals no componen text al costat d'una figura, i `used` és `none` (`wrapUnsupported`; vegeu [Format del document › Ajust del text](/ca/docs/document-format-resources#ajust-del-text)). Un `wrap` que no indica cap costat és un valor de paràmetre desconegut.
-- **Estil de requadre basat en un altre**: un estil de requadre amb un `extends` que no correspon a cap estil de `calloutStyles` (`calloutStyleExtendsUnknown`, amb l'id més semblant a `suggestion`), o amb una cadena d'`extends` que torna a l'estil (`calloutStyleExtendsCycle`, amb el bucle `a → b → a` a `value`). L'estil queda independent, amb els valors per defecte en el que no fixa (vegeu [Estils basats en un altre](/ca/docs/configuration-callouts#estils-basats-en-un-altre)).
-- **Configuració del llibre en un estil de capítol**: un estil de capítol el `config` del qual fixa una cosa que comparteix tot el llibre: la mida, la resolució, les marques de tall o l'enquadernació de `page`, la llengua, les fonts registrades, la producció d'impremta, la generació del PDF, els visors o les comprovacions. L'estil hi conserva el valor del llibre; `path` assenyala l'ajust (`chapterStyles[0].config.locale`) i `value` l'anomena (`chapterStyleBookSetting`; vegeu [Estils de capítol](/ca/docs/configuration-styles#estils-de-capítol)).
-- **Plantilles de pàgina i estils de rètol**: un problema a `pageTemplates` o `labelStyles`: un id o un nom repetit, `extends`, ancoratges o marcs encadenats que formen un bucle, un estil, marc o plantilla que no existeix, un mínim més gran que el seu màxim, un estil de rètol d'una àncora que `labelStyles` no té (es comprova quan es passen els recursos: `collectConfigWarnings(config, { resources })`). El seu `path` és un punter JSON (`/pageTemplates/3/frames/2/style`); cada tipus apareix amb la causa i la solució a [Avisos de les plantilles de pàgina](/ca/docs/configuration-composed-pages#avisos-de-les-plantilles-de-pàgina).
-- **Contingut en un disseny**: un element de text de disseny amb un text que, sense comptar els marcadors, és més llarg que una etiqueta breu, és a dir, text del llibre desat a la configuració. Un avís per paràmetre (un estil d'encapçalament, la capçalera, el disseny de les parts), amb el camí de cada text (`contentInConfig`; vegeu [Comprovació del contingut](#comprovació-del-contingut-configuració)). A diferència dels altres, es pot desactivar: `checks.contentInConfig.enabled: false`.
+- **Format de numeració desconegut**: un `numberFormat` de llista numerada, un `page.pageNumbering.format` o un `counterFormat` de tipus de recurs fora de les [grafies dels formats de numeració](/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració). Es compon en decimal.
+- **Llista de fonts en una família**: un `fontFamily` (o qualsevol `…FontFamily`) escrit com una pila CSS de diverses fonts. El text pren únicament la primera família de la llista (consulta [Una sola família per `fontFamily`](/ca/docs/configuration-text#una-sola-família-per-fontfamily)).
+- **Columna lateral sense lloc**: un `sideColumnPercent` en disposició `'oneAndHalf'` (global o dins el `layout` d'un estil d'encapçalament) no numèric o que deixaria alguna columna per sota de l'1 % de la caixa. S'ajusta al valor vàlid més proper i s'indica a `used` (`sideColumnPercentClamped`; consulta la [disposició `'oneAndHalf'`](/ca/docs/configuration-page-layout#tipus-de-disposició)).
+- **Nombre de columnes fora de rang**: un `columnCount` en disposició `'multiple'` (global o d'un estil d'encapçalament) que no sigui un enter entre 3 i 8. S'ajusta a l'enter vàlid més proper (o a 3 si no és un nombre) i ho registra a `used` (`columnCountClamped`; consulta la [disposició `'multiple'`](/ca/docs/configuration-page-layout#tipus-de-disposició)).
+- **Retícula de caràcters massa gran**: un `cjk.grid` amb més caràcters per línia o més línies per pàgina dels que caben dins dels marges. Es limita al màxim que hi cap i ho indica a `used` (`cjkGridClamped`; consulta [Retícula de caràcters](/ca/docs/configuration-east-asian#retícula-de-caràcters)).
+- **Paràmetre d'encapçalament desconegut**: una clau inexistent a `headings`, `headings.balancing`, un nivell o estil d'encapçalament o un estil de paràgraf —per exemple, `letterSpacng` mal escrit, `tracking` copiat d'una altra eina, `level` dins d'un estil d'encapçalament o `fontStyle: 'italic'` en un estil de paràgraf (que fa servir `italic: true`)—. La mateixa comprovació cobreix tabulacions (`leaders` per `leader`), caplletres, `lineNumbers`, `canvasViewer`, `checks`, `codeStyle` i els paràmetres de còmic. El motor la ignora (fins a postext 1.4 ho feia en silenci): `value` recull la clau, `used` queda buit i `suggestion` proposa el nom vàlid més proper si només difereix en una o dues lletres o en majúscules (`unknownConfigKey`).
+- **Valor de paràmetre desconegut**: una opció amb llista tancada de valors que en rep un de no reconegut —com `direction: 'right'` en lloc d'`auto`, `ltr` o `rtl`—. El motor aplica el valor per defecte i informa a `used` del resultat (`unknownConfigValue`). També valida `align` (cau a `'start'`) i `position` (s'omet amb `used: 'none'`) a les tabulacions, les opcions de còmic ([Còmics › Avisos de còmic](/ca/docs/comics#avisos-de-còmic), incloent `suggestion`), `contrast.level` (`'AA'`) i `contrast.mode` (`'auto'`), `canvasViewer.pageGap` i `canvasViewer.rowGap` (enter de 0 a 200, des de postext 1.43), `print.standard`, `print.outputProfile`, `print.renderingIntent`, i `maxWords` / `maxChars` de `checks.contentInConfig` quan no són enters iguals o superiors a 0.
+- **Números de línia en text vertical**: `lineNumbers.enabled: true` en un document vertical (`layout.writingMode: 'vertical-rl'`). Les pàgines verticals no admeten numeració de línies i `used` queda a `false` (`lineNumbersUnsupported`; consulta [Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies)).
+- **Text al voltant en escriptura vertical**: `defaultPlacement.wrap` d'un tipus de recurs en un document vertical. Com que el text vertical no envolta figures, `used` passa a `none` (`wrapUnsupported`; consulta [Format del document › Ajust del text](/ca/docs/document-format-resources#ajust-del-text)). Un valor de `wrap` que no indiqui cap costat es notifica com a valor desconegut.
+- **Estil de requadre basat en un altre**: un `extends` que apunta a un estil inexistent de `calloutStyles` (`calloutStyleExtendsUnknown`, amb `suggestion` a l'id més proper) o una cadena d'`extends` circular (`calloutStyleExtendsCycle`, amb el bucle `a → b → a` a `value`). L'estil queda independent amb valors per defecte en els camps no definits (consulta [Estils basats en un altre](/ca/docs/configuration-callouts#estils-basats-en-un-altre)).
+- **Configuració del llibre en un estil de capítol**: un estil de capítol el `config` del qual intenta sobreescriure paràmetres globals de tot el llibre (mida, resolució, marques de tall o enquadernació de `page`, llengua, fonts registrades, producció d'impremta, generació de PDF, visors o comprovacions). Es manté el valor del llibre; `path` assenyala la clau (`chapterStyles[0].config.locale`) i `value` l'anomena (`chapterStyleBookSetting`; consulta [Estils de capítol](/ca/docs/configuration-styles#estils-de-capítol)).
+- **Plantilles de pàgina i estils de rètol**: incidències a `pageTemplates` o `labelStyles`, com ara identificadors o noms duplicats, cicles en `extends`, ancoratges o marcs encadenats, referències a estils, marcs o plantilles inexistents, mínims superiors a màxims, o estils de rètol d'una àncora absents de `labelStyles` (validats quan passes els recursos a `collectConfigWarnings(config, { resources })`). El camp `path` usa punter JSON (`/pageTemplates/3/frames/2/style`); trobaràs totes les causes i solucions a [Avisos de les plantilles de pàgina](/ca/docs/configuration-composed-pages#avisos-de-les-plantilles-de-pàgina).
+- **Contingut en un disseny**: un element de text d'una zona de disseny que conté més text literal que una etiqueta breu, delatant contingut del llibre desat a la configuració. S'emet un avís per paràmetre amb la llista de rutes afectades (`contentInConfig`; consulta [Comprovació del contingut](#comprovació-del-contingut-configuració)). A diferència dels anteriors, es pot desactivar amb `checks.contentInConfig.enabled: false`.
 
-El Sandbox els mostra al tauler **Revisió** amb la ruta del paràmetre. En codi, `buildDocument` els deixa al document com a `configWarnings` (absent quan la configuració està neta), i `collectConfigWarnings(config)` els retorna sense maquetar res:
+El Sandbox llista tots aquests avisos al tauler **Revisió** juntament amb la ruta del paràmetre. Des de codi, `buildDocument` els afegeix a `doc.configWarnings` (absent si no n'hi ha cap), i `collectConfigWarnings(config)` et permet validar la configuració a l'instant sense maquetar el document:
 
 ```js
 import { buildDocument, collectConfigWarnings } from 'postext';
@@ -1486,6 +1503,6 @@ doc.configWarnings;
 collectConfigWarnings(config); // la mateixa llista
 ```
 
-També es revisa cada configuració parcial niada: estils d'encapçalament, les llistes dins de les parts, `htmlViewer.overrides`, elements de disseny.
+La validació revisa igualment totes les configuracions parcials niades: estils d'encapçalament, llistes dins de parts, `htmlViewer.overrides` i elements de disseny.
 
-`formatWarning` (vegeu [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)) també els descriu, amb la ruta del paràmetre al davant (`bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)`), de manera que un amfitrió pot registrar en un sol bucle les tres llistes que retorna la composició.
+Finalment, `formatWarning` (consulta [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)) també sap formatar-los amb la ruta al davant (`bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`, `headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)`), de manera que pots registrar en un sol bucle les tres llistes d'avisos de la composició.

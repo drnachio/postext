@@ -3,49 +3,50 @@
 export const metadata = {
   title: 'Configuration: notes and references',
   sidebarTitle: 'Notes and references',
-  description: 'Footnotes, line numbers, cross-references and citations, the table of contents and the back-of-book index',
+  description: 'Configure footnotes, margin line numbers, cross-references, citations and bibliographies, print links and QR codes, tables of contents, and back-of-book indexes.',
   lang: 'en',
   lastUpdated: '2026-10-31',
   readingTime: '27 min',
   order: 12,
   parent: 'configuration',
-  plainSummary: "This page covers the settings for the parts of a book that point somewhere else. Footnotes sit at the bottom of the page, and line numbers stand in the margin. Cross-references name a figure, a section or a page, and citations name the works you quote. The table of contents lists the chapters, and the index at the back lists terms with their pages. Each section says how these pieces look and how they are numbered.",
+  plainSummary: "This page configures the navigation and scholarly apparatus of your publication—the elements that guide readers across pages and sources. You can control where footnotes sit, how margin line numbers count, and how cross-references, citations, and print links display. It also covers the typography and grouping rules for tables of contents and back-of-book indexes. Every counter, label, and page reference recalculates automatically whenever your manuscript changes.",
 };
 
 # Configuration: notes and references
 
+<Illustration name="NotesReferencesMap" data='{"title":"How Postext links footnotes, margin notes, references, and indexes","desc":"In-text calls link automatically to footnotes, margin glosses, cross-references, and index page numbers.","caption":"Every note, callout, and index recalculates automatically whenever a single line changes.","pageLabel":"Composed page","bodyText":"Main text with inline calls","refCall":":ref{id=\"fig-1\"}","footnoteCall":"Footnote [^1]","marginNote":"Margin note","footnoteBox":"1. Footnote placed at the foot of its column","tocIndex":"Indexes & citations"}' />
 
 ## Footnotes
 
-The `footnotes` property sets where the notes cited with `[^id]` go, how they are numbered and how they look. The markup is described in [Document format](/en/docs/document-format-notes-references#footnotes).
+Footnotes keep commentary and sources close to the text without cluttering the main prose. The `footnotes` property controls where notes cited with `[^id]` land, how they are numbered, and how their markers, rules, and typography look. For the Markdown syntax, see [Document format](/en/docs/document-format-notes-references#footnotes).
 
 ```ts
 interface FootnotesConfig {
-  placement?: 'column' | 'chapterEnd' | 'spread'; // Foot of the citing column, after the chapter, or beside the text of a spread.
-  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // Start again at each chapter, run on, or start again on each page / column / spread.
+  placement?: 'column' | 'chapterEnd' | 'spread'; // Foot of the citing column, end of chapter, or across a vertical spread.
+  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // Reset per chapter, run continuously, or reset per page / column / spread.
   numberFormat?: string;      // decimal, lower-roman, circled-decimal (①)…
-  symbols?: string[];         // The note symbols of numberFormat: 'symbols'.
-  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // Raised, on the baseline, beside the word, or right of a vertical line.
-  markerSize?: Dimension;     // Inline, side or right marker size; em is the text around it.
-  markerTemplate?: string;    // How the number is written: '({n})' gives «(١)».
-  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // The note's own number, raised or on the line.
-  numberGap?: 'en' | 'em';    // Space after the note's own number.
-  chapterEndAlign?: 'foot' | 'text';   // chapterEnd: notes at the column foot, or under the text.
-  fontSize?: Dimension;       // Note size; em is the body size.
-  lineHeight?: Dimension;     // Note leading; em is the note size.
-  color?: ColorValue;         // Note colour; the body colour when unset.
-  textAlign?: TextAlign;      // The body alignment when unset.
-  wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
-  hangingIndent?: Dimension;  // Indent of a note's turnover lines.
-  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
-  spaceBetween?: Dimension;   // Space between two notes.
-  spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
-  spaceBelowRule?: Dimension; // Space between the rule and the first note.
+  symbols?: string[];         // Custom sequence used with numberFormat: 'symbols'.
+  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // Raised, on the baseline, beside a word, or right of a vertical line.
+  markerSize?: Dimension;     // Size of inline, side, or right markers; em is relative to surrounding text.
+  markerTemplate?: string;    // Pattern wrapping the number: '({n})' produces «(١)».
+  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // Whether the note's own opening number is raised or on the baseline.
+  numberGap?: 'en' | 'em';    // Fixed gap after the note's opening number.
+  chapterEndAlign?: 'foot' | 'text';   // For chapterEnd: pin notes to the column foot or set directly below the text.
+  fontSize?: Dimension;       // Note text size; em is relative to body size.
+  lineHeight?: Dimension;     // Note leading; em is relative to note size.
+  color?: ColorValue;         // Note color; defaults to body text color.
+  textAlign?: TextAlign;      // Defaults to body alignment.
+  wordBreak?: 'normal' | 'keep-all'; // Defaults to the document's cjk.wordBreak.
+  hangingIndent?: Dimension;  // Indent for a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent for a note's first line, including its number.
+  spaceBetween?: Dimension;   // Vertical gap between consecutive notes.
+  spaceAbove?: Dimension;     // Gap between body text and the separator rule; em is relative to body size.
+  spaceBelowRule?: Dimension; // Gap between the separator rule and the first note.
   separator?: {
-    enabled?: boolean;        // Draw the rule.
-    width?: number;           // Rule length, a fraction of the column width.
-    lineWidth?: Dimension;    // Rule thickness.
-    color?: ColorValue;       // The note colour when unset.
+    enabled?: boolean;        // Draw the separator rule.
+    width?: number;           // Rule length as a fraction of column width.
+    lineWidth?: Dimension;    // Rule stroke weight.
+    color?: ColorValue;       // Defaults to note color.
   };
 }
 ```
@@ -64,145 +65,145 @@ interface FootnotesConfig {
       <td><code>placement</code></td>
       <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
       <td><code>'column'</code> (Japanese vertical books: <code>'chapterEnd'</code>)</td>
-      <td><code>'column'</code> sets each note at the foot of the column that holds the line citing it, under a short rule; in a one-column layout that is the foot of the page. <code>'chapterEnd'</code> sets every note of a chapter after its last block, in citation order. <code>'spread'</code> (傍注, vertical text only) sets the notes cited on both pages of a spread at the end of its odd page, the left page of a right-bound book, under the rule: notes cited on the even page wait for it, a note that would leave the odd page less than one line of text stays at the foot of the even page with the ones after it, and a chapter that ends on an even page keeps its waiting notes there. In horizontal text it falls back to <code>'column'</code> with an <code>unknownConfigValue</code> warning. Since postext 1.16.</td>
+      <td><code>'column'</code> places each note at the foot of the column that cites it, beneath a short rule (in a single-column layout, the foot of the page). <code>'chapterEnd'</code> collects all notes for a chapter after its final block in citation order. <code>'spread'</code> (傍注, vertical text only) gathers notes from both pages of a spread at the end of its odd page (the left page in a right-bound book) under the rule: notes from the even page wait for the odd page unless placing them there would leave fewer than one line of body text, in which case they stay on the even page with any subsequent notes; if a chapter ends on an even page, waiting notes stay there too. In horizontal text, <code>'spread'</code> falls back to <code>'column'</code> with an <code>unknownConfigValue</code> warning. Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (Japanese horizontal books, and notes at the column foot in Russian and the languages that share its customs: <code>'page'</code>; with <code>placement: 'spread'</code>: <code>'spread'</code>; with <code>numberFormat: 'symbols'</code> at the column foot: <code>'page'</code>)</td>
-      <td><code>'chapter'</code> starts again at 1 under each level-1 heading and at the start of each document. <code>'document'</code> runs on through the document and, in a book laid out chapter by chapter, from one chapter to the next (<code>continuationAfter</code> carries the last number as <code>continuation.footnoteNumber</code>). <code>'page'</code> starts again at 1 on every page and <code>'column'</code> in every column, counting the notes where the layout sets them (the columns of a page in reading order): the usual 页下注 of a Chinese book. The document is laid out, numbered where its notes landed and laid out again until the numbers hold (at most three more builds). Both apply to notes at the column foot: with <code>placement: 'chapterEnd'</code> the notes are numbered by chapter. <code>'spread'</code> starts again on every spread (pages 2–3, 4–5…), in citation order, for <code>placement: 'spread'</code>.</td>
+      <td><code>'chapter'</code> (Japanese horizontal books, and column-foot notes in Russian and languages sharing its conventions: <code>'page'</code>; with <code>placement: 'spread'</code>: <code>'spread'</code>; with <code>numberFormat: 'symbols'</code> at the column foot: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> restarts at 1 under every level-1 heading and at the start of each document. <code>'document'</code> runs continuously through the document and across chapter-by-chapter book builds (<code>continuationAfter</code> carries the last value as <code>continuation.footnoteNumber</code>). <code>'page'</code> restarts on each page and <code>'column'</code> in each column (following reading order across columns—the standard 页下注 convention in Chinese books); Postext builds, renumbers by final position, and rebuilds until numbers stabilize (up to three extra passes). Both apply only at the column foot—with <code>placement: 'chapterEnd'</code>, notes are always numbered by chapter. <code>'spread'</code> restarts on each spread (pages 2–3, 4–5…) in citation order for <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>string</code></td>
       <td><code>'decimal'</code></td>
-      <td>How the numbers are written, in any spelling the numbering settings take: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (or <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>… The marker and the number that opens the note both use it. <code>circled-decimal</code> writes numbers past 50 in decimal. An unknown name numbers in decimal, with an <code>unknownNumberFormat</code> warning. <code>'symbols'</code> (or <code>'&#42;'</code>) marks the notes with reference symbols, <code>symbols</code> in turn: &#42; † ‡ § ‖ ¶, then doubled (&#42;&#42; †† ‡‡…) and tripled; the notes are then counted again on every page unless <code>numbering</code> is set. Since postext 1.19.</td>
+      <td>Formatting style for both in-text markers and note numbers, accepting any standard numbering spelling: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (or <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>, and so on. <code>circled-decimal</code> falls back to decimal past 50; unknown names fall back to decimal with an <code>unknownNumberFormat</code> warning. <code>'symbols'</code> (or <code>'&#42;'</code>) cycles through <code>symbols</code> (&#42; † ‡ § ‖ ¶), then doubles (&#42;&#42; †† ‡‡…) and triples them, automatically defaulting to per-page numbering unless <code>numbering</code> is set explicitly. Since postext 1.19.</td>
     </tr>
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (Russian and the languages that share its customs: <code>['&#42;']</code>)</td>
-      <td>The sequence <code>numberFormat: 'symbols'</code> writes, doubled and then tripled once it runs out. The Latin files of Google Fonts and Fontsource carry &#42; † § ¶ (the dagger in <code>latin-ext</code>) but neither ‡ nor ‖, which the PDF then draws as the face's <code>.notdef</code> glyph with a <code>missingGlyph</code> warning: with such a face, leave them out (<code>['&#42;', '†', '§', '¶']</code>) or set the notes in a face that has them. Empty strings are dropped and an empty list keeps the default. Since postext 1.19.</td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (Russian and languages sharing its conventions: <code>['&#42;']</code>)</td>
+      <td>Custom symbol sequence for <code>numberFormat: 'symbols'</code>, repeated in doubles and triples once exhausted. Note that Google Fonts and Fontsource Latin subsets include &#42; † § ¶ (dagger in <code>latin-ext</code>) but omit ‡ and ‖, causing PDFs to render <code>.notdef</code> with a <code>missingGlyph</code> warning; omit those characters (<code>['&#42;', '†', '§', '¶']</code>) or choose a typeface that carries them. Empty strings are stripped, and an empty array restores the default. Since postext 1.19.</td>
     </tr>
     <tr>
       <td><code>markerPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'superscript'</code> raises the marker in the text and the number that opens the note, at a reduced size. <code>'inline'</code> sets them on the baseline: the marker at <code>markerSize</code>, the note's number at the note size; in vertical text an inline circled marker stands upright in a cell of its own. <code>'right'</code> sets a reduced marker flush with the right side of a vertical line, as Japanese vertical books set （1）; in horizontal text it is a superscript. <code>'side'</code> (合印) sets a small marker beside the marked word, on the side of its ruby, ending where the word's last character ends; it takes no room in the line, which breaks and justifies as if it were not there, and a line gap too narrow for it is reported as <code>rubyExceedsLeading</code>. <code>'auto'</code> is inline for <code>circled-decimal</code>, <code>'right'</code> in a Japanese vertical book, and superscript otherwise. Either way the marker stays with the character before it and never opens a line.</td>
+      <td><code>'superscript'</code> raises both the in-text marker and the note's opening number at a reduced size. <code>'inline'</code> sets them on the baseline (in-text at <code>markerSize</code>, note number at note size); in vertical text, inline circled markers stand upright in their own cell. <code>'right'</code> aligns a reduced marker flush to the right edge of a vertical line, matching Japanese vertical （1） markers (falls back to superscript in horizontal text). <code>'side'</code> (合印) sets a compact marker beside the cited word on the ruby side, flush with its last character, taking zero line width so justification is unaffected (reported as <code>rubyExceedsLeading</code> if interline space is too tight). <code>'auto'</code> resolves to inline for <code>circled-decimal</code>, <code>'right'</code> in Japanese vertical books, and superscript otherwise. In all modes, markers stay attached to the preceding character and never open a line.</td>
     </tr>
     <tr>
       <td><code>markerSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code>; <code>0.6em</code> for <code>'side'</code>, <code>0.7em</code> for <code>'right'</code></td>
-      <td>Size of an inline, side or right marker; <code>em</code> is the size of the text around it (<code>0.75em</code> is a common reduction). No effect on a superscript marker.</td>
+      <td>Size of inline, side, or right markers, where <code>em</code> is relative to the surrounding text (<code>0.75em</code> is a typical reduction). Ignored for superscript markers.</td>
     </tr>
     <tr>
       <td><code>numberGap</code></td>
       <td><code>'en' | 'em'</code></td>
-      <td><code>'en'</code> (Japanese notes after the chapter: <code>'em'</code>)</td>
-      <td>The space after the number that opens a note: an en space, or a full note em (an ideographic space when the number or the note holds CJK text), never stretched or broken. Since postext 1.16.</td>
+      <td><code>'en'</code> (Japanese chapter-end notes: <code>'em'</code>)</td>
+      <td>Non-breaking, non-stretching space after a note's opening number: an en space, or a full note em (an ideographic space when the number or note contains CJK text). Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>markerTemplate</code></td>
       <td><code>string</code></td>
       <td><code>'&#123;n&#125;'</code> (Japanese vertical books: <code>'（&#123;n&#125;）'</code>)</td>
-      <td>How a note's number is written, <code>&#123;n&#125;</code> standing for it in the number format and the document's digits: <code>'(&#123;n&#125;)'</code> gives the parenthesised markers of Arabic books, «(١)». It writes the marker in the text and the number that opens the note alike. A template without <code>&#123;n&#125;</code> is read as the default.</td>
+      <td>Template wrapping both the in-text marker and the note number, substituting the formatted number (in the document's numeral system) for <code>&#123;n&#125;</code>. For example, <code>'(&#123;n&#125;)'</code> produces Arabic parenthesized markers like «(١)». Templates omitting <code>&#123;n&#125;</code> fall back to the default.</td>
     </tr>
     <tr>
       <td><code>noteNumberPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline'</code></td>
       <td><code>'auto'</code></td>
-      <td>Where the number that opens the note stands, raised or on the line at the note size. <code>'auto'</code> follows <code>markerPosition</code>. Arabic books raise the marker in the text and set the note's own number on the line.</td>
+      <td>Controls whether the note's own opening number is raised or set on the baseline at note size. <code>'auto'</code> mirrors <code>markerPosition</code>. Arabic books typically raise the in-text marker while setting the note's own number inline.</td>
     </tr>
     <tr>
       <td><code>chapterEndAlign</code></td>
       <td><code>'foot' | 'text'</code></td>
       <td><code>'foot'</code></td>
-      <td>With <code>placement: 'chapterEnd'</code>: <code>'foot'</code> sets the notes that close a column at its foot, leaving the spare lines between the text and the notes, as with notes at the column foot. <code>'text'</code> sets them right under the text.</td>
+      <td>Used with <code>placement: 'chapterEnd'</code>. <code>'foot'</code> pins notes at the foot of the closing column (leaving spare vertical space between body text and notes, like column footnotes); <code>'text'</code> sets them immediately below the final paragraph.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Size of the note text. <code>em</code> and <code>rem</code> are the body size. The notes use the body family and weights.</td>
+      <td>Font size for note text (<code>em</code> and <code>rem</code> are relative to body size). Notes inherit the body typeface and weights.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.25em</code></td>
-      <td>Leading of the note text; <code>em</code> is the note size. The notes are off the baseline grid: they stack up from the foot of the column, and the text above them stays on the grid.</td>
+      <td>Leading for note text, where <code>em</code> is relative to note size. Notes sit off the baseline grid, stacking upward from the foot of the column while body text above stays locked to the grid.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>body colour</td>
-      <td>Colour of the note text.</td>
+      <td>body color</td>
+      <td>Text color for footnotes.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>TextAlign</code></td>
       <td>body alignment</td>
-      <td>Alignment of the note text.</td>
+      <td>Paragraph alignment for footnotes.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>Where the notes break between Chinese, Japanese and Korean characters, independently of the body (see <a href="/en/docs/configuration-east-asian#east-asian-typography"><code>cjk.wordBreak</code></a>). <code>'keep-all'</code> keeps a run of such characters whole: the readings an English note quotes (<code>看月光</code>) no longer need a word joiner between every two characters, while the poems of the page go on breaking between any two. <code>'normal'</code> does the reverse under a document that sets <code>'keep-all'</code>. Notes at the foot of the column, at the end of the chapter and beside a spread take it. Since postext 1.28.</td>
+      <td>Controls CJK line-breaking inside notes independently from body text (see <a href="/en/docs/configuration-east-asian#east-asian-typography"><code>cjk.wordBreak</code></a>). Setting <code>'keep-all'</code> keeps quoted CJK phrases (<code>看月光</code>) unbroken in English notes without manual word joiners, while body poems still break freely between characters; <code>'normal'</code> does the inverse when the document uses <code>'keep-all'</code>. Applies to column, chapter-end, and spread notes. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Indent of a note's second and later lines, so they align past its number.</td>
+      <td>Indent for second and subsequent lines of a note so turnover lines align cleanly past the note number.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td><code>0</code> (Russian and the languages that share its customs: <code>1.5em</code>)</td>
-      <td>Indent of a note's first line, its number included. A <code>hangingIndent</code> sets the note hanging instead. Since postext 1.100; see <a href="/en/docs/cyrillic-layout#notes-counted-by-page">Notes counted by page</a>.</td>
+      <td><code>0</code> (Russian and languages sharing its conventions: <code>1.5em</code>)</td>
+      <td>First-line indent for a note, including its opening number. Overridden if <code>hangingIndent</code> is set. Since postext 1.100; see <a href="/en/docs/cyrillic-layout#notes-counted-by-page">Notes counted by page</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Space between two notes.</td>
+      <td>Extra vertical space between consecutive notes.</td>
     </tr>
     <tr>
       <td><code>spaceAbove</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Space between the last line of text and the rule; <code>em</code> is the body size. With <code>'chapterEnd'</code> and <code>chapterEndAlign: 'text'</code>, <code>spaceAbove</code> + <code>spaceBelowRule</code> is the space between the text and the first note.</td>
+      <td>Space between the last line of body text and the separator rule (<code>em</code> is relative to body size). With <code>placement: 'chapterEnd'</code> and <code>chapterEndAlign: 'text'</code>, <code>spaceAbove</code> + <code>spaceBelowRule</code> sets the total gap between body text and the first note.</td>
     </tr>
     <tr>
       <td><code>spaceBelowRule</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.4em</code></td>
-      <td>Space between the rule and the first note.</td>
+      <td>Space between the separator rule and the first note.</td>
     </tr>
     <tr>
       <td><code>separator.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Draw the rule above the notes of each column. With <code>false</code> the spaces above stay.</td>
+      <td>Draws the rule above each column's footnotes. Setting <code>false</code> hides the rule while preserving the vertical spacing.</td>
     </tr>
     <tr>
       <td><code>separator.width</code></td>
       <td><code>number</code></td>
       <td><code>0.3</code></td>
-      <td>Length of the rule as a fraction of the column width (0–1), from the column's left edge.</td>
+      <td>Length of the rule as a fraction of the column width (0–1), drawn from the column's start edge.</td>
     </tr>
     <tr>
       <td><code>separator.lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Thickness of the rule.</td>
+      <td>Stroke thickness of the rule.</td>
     </tr>
     <tr>
       <td><code>separator.color</code></td>
       <td><code>ColorValue</code></td>
-      <td>note colour</td>
-      <td>Colour of the rule.</td>
+      <td>note color</td>
+      <td>Stroke color of the rule.</td>
     </tr>
   </tbody>
 </table>
@@ -216,48 +217,48 @@ footnotes: {
 }
 ```
 
-**Japanese books.** A Japanese document (`locale: 'ja'`, since postext 1.16) gives the fields it leaves unset the values of JLReq §4.2. A vertical book sets its notes after the chapter (`placement: 'chapterEnd'`, 後注), numbered by chapter, with markers `（{n}）` right of the line (`markerPosition: 'right'`, digits upright by `cjk.uprightDigits`); a horizontal one sets them at the foot of the page, numbered per page, with superscript markers. Both draw the rule a third of the measure long (`separator.width: 1/3`), and notes after the chapter take `numberGap: 'em'` and a two-em hanging indent. An explicit value wins and is kept on save (`stripFootnotesDefaults` compares with the document's own defaults); Chinese, Arabic and Latin documents resolve as before. `footnoteDocumentDefaults(locale, writingMode, placement?)` returns these values. Write a marker before a sentence-final 。 (`先生[^1]。`): it stays with the character before it, and 。 never opens a line. See [Japanese layout › Notes](/en/docs/japanese-layout#notes).
+**Japanese defaults.** For Japanese documents (`locale: 'ja'`, since postext 1.16), any omitted footnote settings follow JLReq §4.2 automatically. Vertical books place notes at chapter end (`placement: 'chapterEnd'`, 後注), numbered per chapter, with `（{n}）` markers set flush right of the vertical line (`markerPosition: 'right'`, digits upright via `cjk.uprightDigits`), `numberGap: 'em'`, and a 2 em hanging indent. Horizontal books place notes at the foot of the page, numbered per page, with superscript markers. Both draw a rule spanning one-third of the measure (`separator.width: 1/3`). Explicit values always take precedence and are preserved when saving (`stripFootnotesDefaults` compares against the document's own defaults), while Chinese, Arabic, and Latin documents continue using standard defaults. Call `footnoteDocumentDefaults(locale, writingMode, placement?)` to inspect these resolved values. Place markers before sentence-final punctuation (`先生[^1]。`) so the marker stays bound to the preceding character and `。` never opens a line. See [Japanese layout › Notes](/en/docs/japanese-layout#notes).
 
-How the notes are laid out at the column foot:
+How column-foot notes interact with pagination:
 
-- **Note and citation share a column.** Before it places a line, the layout adds the height of the notes that line cites for the first time (and the rule, for the first note of the column). A line whose notes do not fit under it goes to the next column with the rest of its paragraph, under the orphan and widow rules. The column's text area shrinks by the notes' height, so the column balancing and the closing band of a chapter count only the text.
-- **Several notes** in one column stack in citation order under one rule. A note cited again later keeps its number and is not set again.
-- **Bottom floats.** A figure that takes the foot of a column after its notes were set goes above them; notes set after the figure go above it. On the closing page of a chapter, where page-wide figures move up under the last text (`layout.hugClosingFloats`), the notes at the foot of a column go up with the figure and stay above it.
-- **Boxes.** A note cited inside a callout (inline, floated or fixed) goes to the foot of the column the line citing it stands in, when it fits under what that column holds; the text after the box usually goes on in that column, above the note. When the column has no room left for it, the note goes to the foot of the column where the text goes on. A box that closes a chapter keeps its notes on its own page.
-- **Limits.** A note is never split: one taller than a column overflows it. Markers in captions, table cells and headings are not read (they print as written).
-- **Output.** Canvas, HTML and PDF paint the notes, the markers (a superscript number) and the rule. In the PDF each marker links to its note, and a tagged PDF sets each note as a `Note` element with a unique `/ID` listed in the structure tree's `/IDTree` (PDF/UA-1). The notes are `VDTBlock`s with `footnoteNote` set, in `page.floats`; the rules are in `page.footnoteAreas`.
-- **Warnings.** `undefinedFootnote` (a marker with no definition: the number prints over an empty note) and `unusedFootnote` (a definition no marker cites: it is not set).
+- **Citation and note stay together.** Before committing a line, the layout engine reserves the height of any footnotes cited on that line for the first time (plus the separator rule for the column's first note). If a line and its notes cannot fit, the line moves to the next column together with its paragraph under the usual orphan and widow rules. Because footnotes reduce the column's available text height, column balancing and chapter-closing bands measure only the body text.
+- **Stacking and repeat citations.** Multiple notes in a column stack in citation order beneath a single rule. Citing the same note again later reuses its original number without duplicating the note text.
+- **Bottom floats.** A bottom float placed after existing footnotes sits above them; footnotes cited after a bottom float sit above the float. On chapter-closing pages where page-wide floats pull up beneath the last text (`layout.hugClosingFloats`), column footnotes move up with the float and remain above it.
+- **Callout boxes.** A footnote cited inside an inline, floated, or fixed box goes to the foot of that column if space allows, letting subsequent prose continue above it; if the column is full, the note moves to the foot of the column where prose resumes. A box closing a chapter keeps its footnotes on its own page.
+- **Limits.** Footnotes never split across columns—a single note taller than a column will overflow. Markers inside captions, table cells, and headings are not processed and print literally.
+- **Output and accessibility.** Canvas, HTML, and PDF renderers all paint the notes, markers, and separator rules. PDFs turn each marker into an internal link to its note; tagged PDFs emit each note as a `Note` structure element with a unique `/ID` registered in `/IDTree` for PDF/UA-1 compliance. In the VDT, notes appear as `VDTBlock` entries with `footnoteNote` set inside `page.floats`, and separator rules appear in `page.footnoteAreas`.
+- **Warnings.** `undefinedFootnote` flags a citation with no matching definition (printing the number over an empty note), and `unusedFootnote` flags a definition that is never cited (omitted from output).
 
-The resolver and the stripper work as in the other sections:
+Helper exports follow the same resolve/strip pattern as other config sections:
 
 ```ts
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
 
-resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields take the Japanese vertical defaults
+resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // fills unset fields with Japanese vertical defaults
 ```
 
 
 ## Line numbers
 
-The `lineNumbers` property prints the number of every fifth line (or every Nth) in the margin beside it, as critical editions, anthologies of poetry, legal texts and school editions do. It counts the lines of `:::verse` poems, or every line of the text. It is off by default. Each number is painted on the baseline of its line, in a size of its own, and never moves a line: the page is laid out exactly as it would be without numbers. Since postext 1.23.
+Critical editions, poetry anthologies, legal statutes, and classroom texts often number every fifth line in the margin so readers can cite exact passages. The `lineNumbers` property enables margin line numbers for `:::verse` poems or across all body text. Disabled by default, line numbers paint cleanly on each line's baseline in their own size without ever disturbing line breaks or pagination. Since postext 1.23.
 
 ```ts
 interface LineNumbersConfig {
   enabled?: boolean;        // Off by default.
-  count?: 'verse' | 'all';  // The lines of poems, or every line of the text.
-  interval?: number;        // Print the multiples of N.
-  numberFirst?: boolean;    // Also print the first line after each restart.
-  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // Where the count starts again.
-  startAt?: number;         // The number of the first line after a restart.
+  count?: 'verse' | 'all';  // Count only :::verse lines, or all body lines.
+  interval?: number;        // Print multiples of N.
+  numberFirst?: boolean;    // Also print the first counted line after each restart.
+  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // Counter reset boundary.
+  startAt?: number;         // Starting number after each restart.
   position?: 'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side';
-  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Pages of two or more columns.
-  gap?: Dimension;          // From the text to the number; em is the number's size.
+  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Placement on multi-column pages.
+  gap?: Dimension;          // Distance from text edge to number; em is relative to number size.
   align?: 'auto' | 'left' | 'right';
-  fontFamily?: string;      // The body family when unset.
-  fontSize?: Dimension;     // em is the body size.
-  fontWeight?: number;      // The body weight when unset.
+  fontFamily?: string;      // Defaults to body family.
+  fontSize?: Dimension;     // em is relative to body size.
+  fontWeight?: number;      // Defaults to body weight.
   italic?: boolean;
-  color?: ColorValue;       // The body colour when unset.
+  color?: ColorValue;       // Defaults to body color.
   format?: string;          // decimal, lower-roman, arabic-indic, 一…
 }
 ```
@@ -276,97 +277,97 @@ interface LineNumbersConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Print line numbers. A vertical document (<code>layout.writingMode: 'vertical-rl'</code>) gets none, and <code>true</code> there is reported as <code>lineNumbersUnsupported</code>.</td>
+      <td>Turns margin line numbering on. Vertical documents (<code>layout.writingMode: 'vertical-rl'</code>) do not support line numbers and emit a <code>lineNumbersUnsupported</code> warning if enabled.</td>
     </tr>
     <tr>
       <td><code>count</code></td>
       <td><code>'verse' | 'all'</code></td>
       <td><code>'verse'</code></td>
-      <td><code>'verse'</code> counts the lines of <code>:::verse</code> poems, each line of verse once: a turnover (the rest of a line too long for the measure, set on the next line) takes no number, and the space between stanzas is not counted. A poem in the classical Arabic layout counts one line per bayt; the second line of a staggered bayt is not counted. <code>'all'</code> counts every line of body paragraphs, list items, blockquotes and verse, in reading order: page by page, column by column, top to bottom.</td>
+      <td><code>'verse'</code> counts logical lines inside <code>:::verse</code> blocks: wrapped turnover lines and blank stanza breaks are skipped, and classical Arabic poems count one line per bayt (skipping the second line of a staggered bayt). <code>'all'</code> counts every rendered line of body paragraphs, list items, blockquotes, and verse in reading order—page by page, column by column, top to bottom.</td>
     </tr>
     <tr>
       <td><code>interval</code></td>
       <td><code>number</code></td>
       <td><code>5</code></td>
-      <td>Print the number of every line that is a multiple of this one (5, 10, 15…). A poem whose first line is 37 prints 40, 45… A poem's fence may set its own (<code>interval=N</code>).</td>
+      <td>Prints numbers that are multiples of this interval (5, 10, 15…). A poem starting at line 37 prints 40, 45, and so on. Individual poems can override this via <code>interval=N</code> on the fence.</td>
     </tr>
     <tr>
       <td><code>numberFirst</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Also print the number of the first counted line after each restart.</td>
+      <td>Always prints the first counted line after each restart, even if it is not a multiple of <code>interval</code>.</td>
     </tr>
     <tr>
       <td><code>restart</code></td>
       <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
       <td><code>'poem'</code> with <code>count: 'verse'</code>, <code>'page'</code> with <code>count: 'all'</code></td>
-      <td>Where the count starts again: never (<code>'document'</code>, which runs on through the chapters of a book), at every level-1 heading (<code>'chapter'</code>), at every level-1 or level-2 heading (<code>'section'</code>), on every page (<code>'page'</code>) or at every <code>:::verse</code> poem (<code>'poem'</code>). A poem's <code>lineStart=N</code> and the <code>:::numbering</code> directive's <code>lines=N</code> restart it anywhere, in any mode.</td>
+      <td>Where the counter resets: never (<code>'document'</code>, running continuously across book chapters), at level-1 headings (<code>'chapter'</code>), at level-1 or level-2 headings (<code>'section'</code>), on every page (<code>'page'</code>), or at every <code>:::verse</code> block (<code>'poem'</code>). You can also reset the counter anywhere using <code>lineStart=N</code> on a poem fence or <code>lines=N</code> on a <code>:::numbering</code> directive.</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>The number of the first line after a restart.</td>
+      <td>Initial line number assigned after each restart.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
       <td><code>'outer'</code></td>
-      <td>The side the numbers stand on. <code>'outer'</code> is away from the spine: the right of an odd page and the left of an even one, the other way round in a book bound on the right. <code>'inner'</code> is the spine side. <code>'left'</code> and <code>'right'</code> are the same on every page. <code>'start'</code> and <code>'end'</code> follow the document's direction: <code>'start'</code> is the right in a right-to-left book. <code>'side'</code> sets them in the side column of a <code>'oneAndHalf'</code> layout with <code>layout.sideColumnRole: 'floats'</code>, flush with the side column's edge next to the text (<code>gap</code> is not used); on a page with no side column it falls back to <code>'outer'</code>.</td>
+      <td>Margin side holding the numbers. <code>'outer'</code> sits away from the spine (right on odd pages, left on even pages; mirrored in right-bound books), while <code>'inner'</code> sits toward the spine. <code>'left'</code> and <code>'right'</code> stay fixed on every page. <code>'start'</code> and <code>'end'</code> follow reading direction (<code>'start'</code> is right in RTL books). <code>'side'</code> places numbers in the side column of a <code>'oneAndHalf'</code> layout with <code>layout.sideColumnRole: 'floats'</code>, flush against the edge next to body text (ignoring <code>gap</code>), falling back to <code>'outer'</code> on pages without a side column.</td>
     </tr>
     <tr>
       <td><code>multiColumn</code></td>
       <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
       <td><code>'outer-edges'</code></td>
-      <td>Pages with two or more text columns side by side. <code>'outer-edges'</code> puts the first column's numbers on its left and the last column's on its right; the columns between them follow <code>'each'</code>. <code>'gutter'</code> puts them in the gutters: the first column's on its right, the others' on their left. <code>'each'</code> puts every column's numbers on the <code>position</code> side.</td>
+      <td>Placement on pages with two or more columns. <code>'outer-edges'</code> places the first column's numbers to its left, the last column's to its right, and inner columns per <code>'each'</code>. <code>'gutter'</code> places numbers inside column gutters (right of the first column, left of the others). <code>'each'</code> places every column's numbers on its <code>position</code> side.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>The distance from the edge of the column to the number; <code>em</code> is the number's own size.</td>
+      <td>Horizontal clearance between the text column and the line number (<code>em</code> is relative to the number's own size).</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> sets each number flush toward the text: right-aligned in a left margin, left-aligned in a right one. <code>'left'</code> and <code>'right'</code> align the numbers within the width of the widest number on the page.</td>
+      <td><code>'auto'</code> aligns numbers toward the text (right-aligned in a left margin, left-aligned in a right margin). <code>'left'</code> and <code>'right'</code> align numbers within the width of the widest number on the page.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>body family</td>
-      <td>Typeface of the numbers. It is loaded and embedded like any other family.</td>
+      <td>Typeface for line numbers; loaded and embedded like any other font family.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Size of the numbers; <code>em</code> is the body size.</td>
+      <td>Size of line numbers (<code>em</code> is relative to body size).</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>body weight</td>
-      <td>Weight of the numbers.</td>
+      <td>Font weight for line numbers.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Set the numbers in italics.</td>
+      <td>Sets line numbers in italics.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>body colour</td>
-      <td>Colour of the numbers. A colour linked to the palette follows the palettes of parts and sections.</td>
+      <td>body color</td>
+      <td>Color of line numbers; palette-linked colors automatically follow part and section palettes.</td>
     </tr>
     <tr>
       <td><code>format</code></td>
       <td><code>string</code></td>
       <td>decimal</td>
-      <td>How the numbers are written, in any of the <a href="/en/docs/configuration-page-layout#numbering-format-spellings">numbering format spellings</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). Decimal numbers are written in the document's digits (<code>numerals</code>). An unknown name numbers in decimal, with an <code>unknownNumberFormat</code> warning.</td>
+      <td>Formatting style using any of the <a href="/en/docs/configuration-page-layout#numbering-format-spellings">numbering format spellings</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). Decimal output honors the document's <code>numerals</code> setting; unknown names fall back to decimal with an <code>unknownNumberFormat</code> warning.</td>
     </tr>
   </tbody>
 </table>
@@ -376,47 +377,49 @@ lineNumbers: {
   enabled: true,
   count: 'verse',
   interval: 5,
-  restart: 'document',          // one count through the whole book
+  restart: 'document',          // continuous numbering across the whole book
   position: 'outer',
   fontSize: { value: 0.75, unit: 'em' },
   italic: true,
 }
 ```
 
-What is counted, and what is not:
+What gets counted—and what does not:
 
-- **Never counted**: headings, captions, tables and pictures, display formulas, design text (openers, running heads), footnotes and chapter-end notes, the contents, the entries of the index and of the bibliography, and blank pages.
-- **Boxes and prose.** The text of a callout is not counted, and under `count: 'verse'` neither is prose, unless the paragraph style it is set in says `lineNumbers: true`; a style with `lineNumbers: false` is never counted (see [Paragraph styles](/en/docs/configuration-styles#paragraph-styles)).
-- **One poem.** A poem's fence takes `numbered=false` (its lines are not counted), `lineStart=N` (its first line is N, and the count starts again there) and `interval=N`. `:::numbering{lines=N}` numbers the next counted line N, wherever it stands. See [Document format › `:::verse`](/en/docs/document-format-directives#verse) and [`:::numbering`](/en/docs/document-format-directives#numbering).
+- **Always excluded:** headings, captions, tables, figures, display math, design-slot text (openers, running heads), footnotes and chapter-end notes, tables of contents, index and bibliography entries, and blank pages.
+- **Callouts and prose:** Callout text is skipped by default, as is prose under `count: 'verse'`—unless its paragraph style sets `lineNumbers: true`. Conversely, any paragraph style with `lineNumbers: false` is never counted (see [Paragraph styles](/en/docs/configuration-styles#paragraph-styles)).
+- **Per-poem overrides:** A `:::verse` fence supports `numbered=false` (skip counting), `lineStart=N` (reset to N), and `interval=N`. Anywhere in the manuscript, `:::numbering{lines=N}` resets the next counted line to N. See [Document format › `:::verse`](/en/docs/document-format-directives#verse) and [`:::numbering`](/en/docs/document-format-directives#numbering).
 
-In a book laid out chapter by chapter, `restart: 'document'` carries the count from one chapter to the next through `continuation.lineNumber`. `continuationAfter` counts the lines of verse from the text; with `count: 'all'` the count depends on the layout, so the host passes on the `lastLineNumber` of the previous chapter's document, as the Sandbox does.
+In chapter-by-chapter book builds, `restart: 'document'` threads the counter between chapters via `continuation.lineNumber`. For verse, `continuationAfter` derives the count directly from the text; for `count: 'all'`, line counts depend on layout, so the host forwards `lastLineNumber` from the previous chapter's document (just as the Sandbox does).
 
-With `position: 'side'` the numbers share the side column with side boxes, side captions and side figures. A number that overlaps one of them is painted anyway, neither of them moves, and the build reports a `lineNumberOverlap` content warning that points at the numbered line.
+When `position: 'side'` shares a side column with side boxes, captions, or figures, any overlapping line number is still painted without shifting either element, and the build emits a `lineNumberOverlap` warning pointing to the affected line.
 
-**Output.** The canvas, the PDF, the HTML viewer and the fixed-layout EPUB paint the numbers. In a tagged PDF they are layout artifacts and each one carries an empty `/ActualText`, so copied or extracted text runs from line to line without them. The HTML output hides them from assistive technology (`aria-hidden`), from selection and from copied text. The reflowable EPUB, whose lines are set by the reading system, keeps the numbers of verse only: a `pt-line-number` span (also `aria-hidden`) in the start margin of the stanza, beside each line that carries a number in print. In the VDT the numbers are a design slot of each page (`page.lineNumbers`, its text blocks flagged `artifact`) and a list of marks (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); the document records `lastLineNumber`.
+**Output and accessibility.** Canvas, PDF, HTML, and fixed-layout EPUB render all configured line numbers. Tagged PDFs mark them as layout artifacts with empty `/ActualText` so copy-paste and text extraction flow cleanly across lines; HTML output applies `aria-hidden` and excludes them from selection and copy. Because reflowable EPUBs break lines dynamically on the reader's device, they keep line numbers only for verse, emitting an `aria-hidden` `pt-line-number` span in the stanza's start margin beside each numbered line. In the VDT, each page exposes `page.lineNumbers` (blocks flagged `artifact`) and `page.lineNumberMarks` (`number`, `label`, `columnIndex`, `blockId`, `lineIndex`), while the document records `lastLineNumber`.
 
-**Not supported**: line numbers in vertical text, a cross-reference that prints the number of a line, notes keyed to line numbers, and numbers for the lines of table cells, captions or code listings.
+**Current limitations:** vertical writing mode, cross-references resolving to line numbers, footnotes keyed to line numbers, and line numbering inside table cells, captions, or code blocks are not supported.
 
-In the Sandbox these settings are the **Line numbers** section of the Design panel. The resolver and the stripper work as in the other sections; the font, the weight and the colour come from the body text:
+In the Sandbox, these controls live under **Line numbers** in the Design panel. Programmatic helpers resolve unset typography fields from the resolved body text:
 
 ```ts
 import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
 
-resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, weight and colour follow the body
+resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, weight, and color inherit from body text
 ```
 
 
 ## Cross-references
 
-The `crossRefs` property sets the words a [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, `第{n}章` / `{n}節` / `{n}ページ` in Japanese, `الفصل {n}` / `القسم {n}` / `ص {n}` in Arabic, and so on for French, German, Italian, Portuguese, Catalan, Dutch, Greek and the languages written in Cyrillic (*глава / раздел / с.* in Russian).
+Cross-references keep every mention of a chapter, section, figure, or page accurate as your manuscript evolves. The `crossRefs` property controls the phrasing wrapped around a [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors) number or page label, as well as the default style when a `:ref` omits `style=`.
+
+Each template places `{n}` where the resolved number belongs; if `{n}` is omitted, Postext appends the number after a non-breaking space (`"§"` produces *§ 3.2*). Unset templates automatically follow the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, `第{n}章` / `{n}節` / `{n}ページ` in Japanese, `الفصل {n}` / `القسم {n}` / `ص {n}` in Arabic, and native equivalents for French, German, Italian, Portuguese, Catalan, Dutch, Greek, and Cyrillic languages (*глава / раздел / с.* in Russian).
 
 ```ts
 interface CrossRefsConfig {
-  chapter?: string;  // Words around a level-1 heading's number: "chapter {n}".
-  section?: string;  // Around any other heading's number: "section {n}".
-  page?: string;     // Around a page number: "p. {n}".
-  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // A :ref without style=.
-  breakLabels?: boolean; // A label of words breaks at its spaces.
+  chapter?: string;  // Phrase wrapping a level-1 heading's number: "chapter {n}".
+  section?: string;  // Phrase wrapping any other heading's number: "section {n}".
+  page?: string;     // Phrase wrapping a page number: "p. {n}".
+  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // Fallback when :ref omits style=.
+  breakLabels?: boolean; // Allow multi-word reference labels to wrap at spaces.
 }
 ```
 
@@ -434,56 +437,56 @@ interface CrossRefsConfig {
       <td><code>chapter</code></td>
       <td><code>string</code></td>
       <td>by language</td>
-      <td>A reference to a level-1 heading: <code>"chapter &#123;n&#125;"</code>. A heading number whose template already spells the word (<code>Chapter &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>) prints as it is.</td>
+      <td>Template for references to level-1 headings, such as <code>"chapter &#123;n&#125;"</code>. If the heading's own numbering template already includes a prefix word (such as <code>Chapter &#123;1&#125;</code> or <code>第&#123;1:一&#125;章</code>), it prints as is without duplicating the word.</td>
     </tr>
     <tr>
       <td><code>section</code></td>
       <td><code>string</code></td>
       <td>by language</td>
-      <td>A reference to a heading of level 2 to 6: <code>"section &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
+      <td>Template for references to level 2–6 headings, such as <code>"section &#123;n&#125;"</code> or <code>"§ &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>page</code></td>
       <td><code>string</code></td>
       <td>by language</td>
-      <td>A page reference (<code>style=page</code>): <code>"p. &#123;n&#125;"</code>, <code>"page &#123;n&#125;"</code>.</td>
+      <td>Template for page references (<code>style=page</code>), such as <code>"p. &#123;n&#125;"</code> or <code>"page &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>defaultStyle</code></td>
       <td><code>'default' | 'number' | 'title' | 'page'</code></td>
       <td><code>'default'</code></td>
-      <td>What a <code>:ref</code> to a heading or an anchor prints without <code>style=</code>. <code>'default'</code>: a numbered heading by its word and number, an unnumbered one by its title, an anchor by its text. A reference that sets <code>style</code> keeps it, and references to figures and tables are not affected.</td>
+      <td>Output chosen when a <code>:ref</code> to a heading or anchor omits <code>style=</code>. Under <code>'default'</code>, numbered headings print their label and number, unnumbered headings print their title, and anchors print their text. Explicit <code>style=</code> attributes always win, and figure or table references are unaffected.</td>
     </tr>
     <tr>
       <td><code>breakLabels</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Let a line break at the spaces of a reference whose label is words: the text of a <code>[words]{'{#id}'}</code> anchor, the title of a heading or a box, a <code>text="…"</code> override (on a reference to a figure or a table too). The label's spaces then stretch and shrink with the line, and the reference stays one link; its words are not hyphenated. A number, a Roman numeral or a single letter inside such a label keeps to the word before it (<code>Fig. 1a</code>, <code>plate IV</code>). A label with a number or a page (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) never breaks, even when its template holds an ordinary space. <code>false</code> sets every label as one word that no line breaks inside, as up to postext 1.27. A configuration stored before <code>configVersion</code> 12 whose text holds a reference is read with <code>false</code>, so its lines stay where they were (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
+      <td>Allows lines to wrap at spaces inside word-based reference labels—including <code>[words]{'{#id}'}</code> anchors, heading or callout titles, and <code>text="…"</code> overrides (on figures and tables as well). Spaces justify naturally with the line, the entire phrase stays a single clickable link, and words inside the label are not hyphenated. Numbers, Roman numerals, and single letters stay glued to the preceding word (<code>Fig. 1a</code>, <code>plate IV</code>), while numeric or page labels (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) never break even with a regular space in their template. Setting <code>false</code> treats every label as an unbreakable unit (matching postext 1.27 and earlier); configurations saved before <code>configVersion</code> 12 containing references automatically load with <code>false</code> so existing line breaks stay intact (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
     </tr>
   </tbody>
 </table>
 
-References take the colour, weight and slant of every reference (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
+Cross-references inherit their color, weight, and slant from `bodyText.referenceColor`, `referenceBold`, and `referenceItalic`.
 
 ## Citations
 
-The `citations` property chooses the citation style and how citations and the bibliography look. The markup is described in [Citations and bibliography](/en/docs/document-format-notes-references#citations-and-bibliography); the style is applied by the `postext-citeproc` package.
+Academic monographs, textbooks, and essays rely on strict citation conventions. The `citations` property selects your CSL citation style and controls how inline markers, note citations, and the generated bibliography are formatted. Formatting is powered by `postext-citeproc`; for the Markdown citation syntax, see [Citations and bibliography](/en/docs/document-format-notes-references#citations-and-bibliography).
 
 <YouTubeVideo film="citationStyles" />
 
 ```ts
 interface CitationsConfig {
   style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… or 'custom'
-  customStyle?: string;    // a whole CSL style (.csl XML), used with style: 'custom'
-  locale?: string;         // CSL locale; the document language when unset
-  link?: boolean;          // citations link to their entries
+  customStyle?: string;    // Full CSL XML string, used when style is 'custom'
+  locale?: string;         // CSL locale; defaults to the document language
+  link?: boolean;          // Link citations to their bibliography entries
   marker?: 'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner';
   collapseRanges?: boolean;
   notes?: 'footnote' | 'warichu';
   numbering?: 'book' | 'chapter';
-  hyphenateNames?: boolean; // false: the cited authors' names are never divided
+  hyphenateNames?: boolean; // false prevents hyphenating cited author surnames
   bibliography?: {
-    title?: string;        // unset: the document language's word; '' or ' ': none
+    title?: string;        // unset: localized default; '' or ' ': no title
     scope?: 'book' | 'chapter';
     auto?: boolean;
     fontSize?: Dimension;
@@ -513,151 +516,151 @@ interface CitationsConfig {
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td><code>'apa'</code></td>
-      <td>A bundled style id (see <a href="/en/docs/document-format-notes-references#styles">Styles</a>) or <code>'custom'</code>. The style decides what citations and entries say: names, dates, order, punctuation, and whether citations are notes.</td>
+      <td>A bundled CSL style ID (see <a href="/en/docs/document-format-notes-references#styles">Styles</a>) or <code>'custom'</code>. The style determines author/date formatting, sorting, punctuation, and whether citations render inline or as notes.</td>
     </tr>
     <tr>
       <td><code>customStyle</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>A whole CSL style, the XML of a <code>.csl</code> file, used when <code>style</code> is <code>'custom'</code>. The Sandbox loads it from a file.</td>
+      <td>Full contents of a custom <code>.csl</code> XML file, used when <code>style</code> is <code>'custom'</code>. In the Sandbox, you can upload a <code>.csl</code> file directly.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>document language</td>
-      <td>The CSL locale the style writes its words in (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). A Japanese document reads as <code>ja-JP</code>: narrative citations join two authors with と and shorten more with ほか.</td>
+      <td>CSL locale used for localized terms and conjunctions (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). For example, a Japanese document defaults to <code>ja-JP</code>, joining two narrative authors with と and abbreviating more with ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A citation links to its entry in the bibliography (PDF link, HTML anchor, Sandbox click).</td>
+      <td>Links each in-text citation directly to its entry in the bibliography (PDF internal links, HTML anchors, and clickable navigation in the Sandbox).</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
       <td><code>'style'</code></td>
-      <td>How a numbered style marks a citation: as the style writes it, <code>[1]</code>, <code>(1)</code>, a superscript, or <code>〔1〕</code> (upright in vertical text). A locator follows the number.</td>
+      <td>Marker enclosure for numbered citation styles: use the CSL style's native format, <code>[1]</code>, <code>(1)</code>, superscript, or <code>〔1〕</code> (set upright in vertical text). Any locator follows the number.</td>
     </tr>
     <tr>
       <td><code>collapseRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Consecutive numbers as a range: <code>1–3</code> in a marker of its own, <code>[2]–[4]</code> in IEEE's. <code>false</code> keeps them apart.</td>
+      <td>Compresses consecutive citation numbers into ranges—<code>1–3</code> in standalone markers or <code>[2]–[4]</code> in IEEE. Set to <code>false</code> to list every number individually.</td>
     </tr>
     <tr>
       <td><code>notes</code></td>
       <td><code>'footnote' | 'warichu'</code></td>
       <td><code>'footnote'</code></td>
-      <td>Where a note style sets its citations: footnotes (placed and numbered as <code>footnotes</code> says), or two-row notes inside the line (夹注).</td>
+      <td>How note-based styles render citations: as standard footnotes (governed by <code>footnotes</code> placement, numbering, and styling) or as inline two-row warichu notes (夹注).</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Citations through the book, or each chapter on its own (each document, and each level-1 heading after a citation): a numbered style numbers each chapter from 1 and a work cited in two chapters takes each chapter's number; a note style writes a work in full at its first citation in each chapter. Meant with <code>bibliography.scope: 'chapter'</code>, whose lists then take the chapter's numbers.</td>
+      <td>Counts citations continuously across the book or resets per chapter (at each document and each level-1 heading after a citation). In <code>'chapter'</code> mode, numbered styles restart from 1 per chapter—works cited in multiple chapters get each chapter's number—and note styles give full citations on first mention in each chapter. Pairs naturally with <code>bibliography.scope: 'chapter'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateNames</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Let the dictionary divide the names of the cited authors. <code>false</code> keeps whole the family name of every person in the references (authors, editors, translators) and every name given as one string, wherever it stands with its capital: in a citation, in the running text and in the list, so no line ends on <code>(Lup-</code>. A double name is read part by part, and an author called Baker does not keep the word <code>baker</code> whole. See <a href="/en/docs/configuration-language#words-kept-whole">Words kept whole</a>.</td>
+      <td>Allows the hyphenation dictionary to break cited authors' names. Setting <code>false</code> protects the surnames of every author, editor, and translator in your bibliography—as well as single-string institutional names—wherever they appear capitalized in citations, body prose, or the bibliography, preventing awkward breaks like <code>(Lup-</code>. Compound names are protected part by part, and matching is case-sensitive (an author named Baker does not stop lowercase <code>baker</code> from hyphenating). See <a href="/en/docs/configuration-language#words-kept-whole">Words kept whole</a>.</td>
     </tr>
     <tr>
       <td><code>bibliography.title</code></td>
       <td><code>string</code></td>
       <td>by language</td>
-      <td>Title above the list, a bold paragraph. Blank: none. A heading of your own goes above <code>:::bibliography</code>.</td>
+      <td>Bold paragraph heading inserted above the bibliography. Set to an empty or blank string to omit it—useful when you place your own Markdown heading above <code>:::bibliography</code>.</td>
     </tr>
     <tr>
       <td><code>bibliography.scope</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>One list of every work the book cites, or one per chapter with the works it cites. In a document of several chapters each H1 starts a new chapter list; with <code>auto</code> a chapter that places no <code>:::bibliography</code> gets its list at its end.</td>
+      <td>Prints a single bibliography for the entire book or separate bibliographies per chapter. In multi-chapter documents, each H1 starts a fresh chapter scope; with <code>auto: true</code>, chapters without an explicit <code>:::bibliography</code> append their list automatically at chapter end.</td>
     </tr>
     <tr>
       <td><code>bibliography.auto</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Set the list after the text (the last chapter, for a book-wide list) when no <code>:::bibliography</code> places it.</td>
+      <td>Automatically appends the bibliography at the end of the text (or final chapter for book-wide lists) when no <code>:::bibliography</code> directive is present.</td>
     </tr>
     <tr>
       <td><code>bibliography.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>Size of the entries; em is the body size.</td>
+      <td>Font size for bibliography entries (<code>em</code> is relative to body size).</td>
     </tr>
     <tr>
       <td><code>bibliography.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>body leading</td>
-      <td>Leading of the entries.</td>
+      <td>Line height for bibliography entries.</td>
     </tr>
     <tr>
       <td><code>bibliography.hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Indent of the turnover lines of an unnumbered entry.</td>
+      <td>Hanging indent applied to turnover lines of unnumbered bibliography entries.</td>
     </tr>
     <tr>
       <td><code>bibliography.entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Space between two entries.</td>
+      <td>Vertical spacing between bibliography entries.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelWidth</code></td>
       <td><code>Dimension</code></td>
       <td>longest label</td>
-      <td>Width of the column the numbers of a numbered list stand in: every entry’s text starts this far in, on its first line as on its turnover lines, so <code>9.</code> and <code>10.</code> share the column. The label stays part of the entry’s text.</td>
+      <td>Column width reserved for labels in numbered bibliographies: every entry's text begins at this offset on both its first and turnover lines so labels like <code>9.</code> and <code>10.</code> align cleanly, while staying part of the entry text.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelAlign</code></td>
       <td><code>'left' | 'right'</code></td>
       <td><code>'left'</code></td>
-      <td>Where a label sits in its column: against its left edge, or against the text (<code>9.</code> and <code>10.</code> end together).</td>
+      <td>Horizontal alignment of numbered labels inside <code>labelWidth</code>: flush left, or flush right against the text column so <code>9.</code> and <code>10.</code> line up on their periods.</td>
     </tr>
     <tr>
       <td><code>bibliography.doi</code></td>
       <td><code>'link' | 'text' | 'hide'</code></td>
       <td><code>'link'</code></td>
-      <td>DOIs and URLs as links, as plain text, or left out.</td>
+      <td>Renders DOIs and URLs as clickable links, plain text, or omits them completely.</td>
     </tr>
     <tr>
       <td><code>bibliography.includeUncited</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>List every reference, cited or not (like <code>nocite: "@*"</code>).</td>
+      <td>Includes every work in your reference database even if never cited in prose (equivalent to <code>nocite: "@*"</code>).</td>
     </tr>
     <tr>
       <td><code>bibliography.groupByLanguage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Works in Chinese, Japanese and Korean first, then the others. Author-date and author-page styles only: a numbered list keeps the order of its numbers.</td>
+      <td>Lists Chinese, Japanese, and Korean works first, followed by entries in other scripts. Applies to author-date and author-page styles only; numbered bibliographies always preserve citation order.</td>
     </tr>
   </tbody>
 </table>
 
 ## Links in print
 
-The `links` property decides what a printed page shows of the address behind a link written `[text](https://…)`. The link stays clickable in every output that can follow it (the Sandbox canvas, the PDF, HTML, EPUB, SCORM and Folio); on paper only its text would show, so the reader would not know where it goes. How links are written is described in [Document format](/en/docs/document-format-notes-references#links-in-print). Since postext 1.65.
+A Markdown link written `[text](https://…)` stays clickable across digital outputs—the Sandbox canvas, PDF, HTML, EPUB, SCORM, and Folio—but on paper, its destination disappears unless you surface it explicitly. The `links` property lets you reveal web addresses in print as parenthetical URLs, footnotes, or scannable QR codes without changing a single word of your Markdown. For link syntax, see [Document format](/en/docs/document-format-notes-references#links-in-print). Since postext 1.65.
 
 ```ts
 interface LinksConfig {
-  print?: 'none' | 'inline' | 'notes'; // Nothing, the address in parentheses, or a note.
-  show?: 'url' | 'qr' | 'both';        // print: 'notes': what the note prints.
-  urlDisplay?: 'full' | 'short';       // short: no https://, no leading www., no trailing /.
-  repeat?: 'every' | 'first';          // first: an address noted earlier in the chapter reuses that note.
-  visibleUrls?: 'skip' | 'note';       // A link whose text is its own address.
+  print?: 'none' | 'inline' | 'notes'; // Hide URL, append in parentheses, or emit a footnote.
+  show?: 'url' | 'qr' | 'both';        // For print: 'notes': what the footnote contains.
+  urlDisplay?: 'full' | 'short';       // short omits https://, leading www., and trailing /.
+  repeat?: 'every' | 'first';          // first reuses the earlier note when a URL repeats in a chapter.
+  visibleUrls?: 'skip' | 'note';       // Handling for links whose visible text is already the URL.
   qr?: {
-    size?: Dimension;                  // Side of the code with its quiet zone.
+    size?: Dimension;                  // Side length of the QR code including its quiet zone.
     errorCorrection?: 'L' | 'M' | 'Q' | 'H';
-    quietZone?: number;                // Light modules around the code (0–8).
-    color?: ColorValue;                // The note colour when unset.
-    side?: 'start' | 'end';            // Where the code stands beside the note's lines.
-    gap?: Dimension;                   // Space between the code and the lines; em is the note size.
+    quietZone?: number;                // Light border modules around the code (0–8).
+    color?: ColorValue;                // Defaults to footnote color.
+    side?: 'start' | 'end';            // Side of the footnote where the QR code sits.
+    gap?: Dimension;                   // Gap between QR code and note lines; em is relative to note size.
   };
-  style?: LinkStyleConfig;             // How a link's text looks (below).
+  style?: LinkStyleConfig;             // Visual styling of link text (see below).
 }
 ```
 
@@ -675,72 +678,72 @@ interface LinksConfig {
       <td><code>print</code></td>
       <td><code>'none' | 'inline' | 'notes'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> prints the link text alone, as the screen shows it. <code>'inline'</code> adds the address in parentheses after the link text, in the emphasis of the text around it; the address is itself a link and breaks as a URL does. <code>'notes'</code> adds a note marker after the link text and sets a note that prints the address, a QR code or both (<code>show</code>). Link notes are footnotes: they share the numbers of the notes written with <code>[^id]</code> and follow <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> and the note style.</td>
+      <td><code>'none'</code> prints only the link text. <code>'inline'</code> appends the URL in parentheses right after the link text, matching surrounding emphasis; the URL itself remains clickable and wraps cleanly at URL break points. <code>'notes'</code> inserts a footnote marker after the link text and generates a footnote containing the URL, a QR code, or both (controlled by <code>show</code>). Link notes share numbering, placement, formatting, and styling with standard <code>[^id]</code> footnotes.</td>
     </tr>
     <tr>
       <td><code>show</code></td>
       <td><code>'url' | 'qr' | 'both'</code></td>
       <td><code>'url'</code></td>
-      <td>With <code>print: 'notes'</code>: the address, a QR code that opens it, or both. With a code, the note's lines run beside it and the note is at least as tall as the code. Vertical text prints the address without a code.</td>
+      <td>Used with <code>print: 'notes'</code>: prints the URL, a scannable QR code, or both. When a QR code is present, note lines flow beside it and the note expands to at least the code's height. Vertical text always prints the URL without a QR code.</td>
     </tr>
     <tr>
       <td><code>urlDisplay</code></td>
       <td><code>'full' | 'short'</code></td>
       <td><code>'full'</code></td>
-      <td>How the address is written. <code>'short'</code> drops <code>https://</code> or <code>http://</code>, a leading <code>www.</code> and a trailing <code>/</code>: <code>https://www.example.com/</code> prints <code>example.com</code>. The link keeps the full address.</td>
+      <td>Controls printed URL verbosity. <code>'short'</code> strips <code>https://</code> or <code>http://</code>, any leading <code>www.</code>, and a trailing <code>/</code> (<code>https://www.example.com/</code> prints as <code>example.com</code>), while preserving the full target behind the clickable link.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>'every' | 'first'</code></td>
       <td><code>'every'</code></td>
-      <td>With <code>print: 'notes'</code>: every link takes a note of its own, or (<code>'first'</code>) a link to an address that an earlier link of the same chapter already noted prints that note's number and adds no note. The count starts again at each level-1 heading.</td>
+      <td>Used with <code>print: 'notes'</code>. <code>'every'</code> generates a fresh note for each link; <code>'first'</code> reuses the footnote number of the first mention within the same chapter (resetting at each level-1 heading) without duplicating the note.</td>
     </tr>
     <tr>
       <td><code>visibleUrls</code></td>
       <td><code>'skip' | 'note'</code></td>
       <td><code>'skip'</code></td>
-      <td>A link whose text is already its address, <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> leaves it as it is, except that with <code>show: 'qr'</code> or <code>'both'</code> it still takes a note for the code. <code>'note'</code> treats it like any other link.</td>
+      <td>Controls links whose visible text already equals their URL, such as <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> leaves them untouched—except under <code>show: 'qr'</code> or <code>'both'</code>, where a note is still created for the QR code. <code>'note'</code> processes them like any other link.</td>
     </tr>
     <tr>
       <td><code>qr.size</code></td>
       <td><code>Dimension</code></td>
       <td><code>15mm</code></td>
-      <td>Side of the code, quiet zone included. The code never takes more than 40&nbsp;% of the column. Keep each module at least a third of a millimetre wide so a phone camera reads it: a long address needs more modules, so a larger code.</td>
+      <td>Side length of the QR code, quiet zone included, capped at 40&nbsp;% of the column width. Keep individual modules at least 0.33 mm wide for reliable phone scanning—longer URLs produce denser grids and benefit from a larger size.</td>
     </tr>
     <tr>
       <td><code>qr.errorCorrection</code></td>
       <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
       <td><code>'M'</code></td>
-      <td>Error-correction level. The encoder raises it when the address leaves room for a higher level at the same number of modules.</td>
+      <td>Minimum QR error-correction level. The encoder automatically upgrades it whenever the URL leaves spare capacity at the same module count.</td>
     </tr>
     <tr>
       <td><code>qr.quietZone</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Light modules around the code, 0 to 8. One is enough on the page: the paper of the note and the gap beside the code complete it.</td>
+      <td>Width of the light border around the QR code, in modules (0–8). A single module is typically plenty on paper because the surrounding page margin and <code>qr.gap</code> extend the clear zone.</td>
     </tr>
     <tr>
       <td><code>qr.color</code></td>
       <td><code>ColorValue</code></td>
-      <td>note colour</td>
-      <td>Colour of the dark modules, <code>footnotes.color</code> when unset. Keep it dark against the paper.</td>
+      <td>note color</td>
+      <td>Color of the dark QR modules (defaults to <code>footnotes.color</code>). Keep high contrast against the paper background.</td>
     </tr>
     <tr>
       <td><code>qr.side</code></td>
       <td><code>'start' | 'end'</code></td>
       <td><code>'end'</code></td>
-      <td>Where the code stands beside the note's lines: at the end of the line (the right in left-to-right text) or at its start. The code is set level with the note's first line.</td>
+      <td>Which side of the footnote lines the QR code sits on: line end (right in LTR text) or line start, aligned with the note's first line.</td>
     </tr>
     <tr>
       <td><code>qr.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Space between the code and the note's lines; <code>em</code> is the note size.</td>
+      <td>Horizontal space between the QR code and the footnote text (<code>em</code> is relative to note size).</td>
     </tr>
   </tbody>
 </table>
 
-A print edition that sends readers to the web with a code and a short address:
+A typical print edition bridging readers to the web with compact URLs and QR codes:
 
 ```ts
 links: {
@@ -752,20 +755,20 @@ links: {
 }
 ```
 
-- **Which links.** Only `http:` and `https:` addresses. A `mailto:`, a `tel:` and a link to a place in the book print as they are. Postext reads `<https://…>` and a bare address as plain text, already visible, so they get nothing.
-- **Where.** Paragraphs, list items, blockquotes and the text of boxes. Headings (their text goes to the contents and the running heads) and bibliography entries (whose DOIs and URLs follow `citations.bibliography.doi`) are left alone. A link inside a footnote gets its address in parentheses, whatever `print` says, since a note cannot carry a note of its own.
-- **One configuration per edition.** A publisher usually keeps `print: 'none'` in the digital edition and sets `print: 'notes'` with `show: 'both'` in the print edition's config; the Markdown is the same in both.
-- **PDF.** The code is drawn as vectors and is a link to the address. A tagged PDF sets it as a `Figure` inside a `Link`, with the address as its alternative text.
+- **Eligible links:** Only `http:` and `https:` links are expanded. `mailto:`, `tel:`, and internal book links print as written. Autolinks (`<https://…>`) and bare URLs are already visible in text and are left untouched.
+- **Eligible contexts:** Paragraphs, list items, blockquotes, and callout boxes. Headings (which feed tables of contents and running heads) and bibliography entries (governed by `citations.bibliography.doi`) are left untouched. Links inside footnotes always print their URL in parentheses regardless of `print`, because a footnote cannot generate another footnote.
+- **Single-source editions:** Keep `print: 'none'` in your digital config and enable `print: 'notes'` with `show: 'both'` in your print config—the Markdown stays identical across both editions.
+- **PDF output:** QR codes render as crisp vectors wrapped in clickable links. In tagged PDFs, each code is emitted as a `Figure` inside a `Link` with the URL as alternative text.
 
 ### Link style
 
-`links.style` sets how the text of a link looks: a colour and a line under it. The style is painted, not measured, so a page lays out the same with or without it, and each output can show it or not. The usual setup colours and underlines links in the outputs a reader clicks in (HTML, EPUB, SCORM) and leaves paper to `print: 'notes'`. Since postext 1.68.
+`links.style` colors and underlines clickable link text across chosen outputs. Because it only affects painting—never glyph widths or metrics—every output shares the exact same pagination and line breaks. A common pattern is coloring and underlining links in interactive formats (HTML, EPUB, SCORM) while letting paper rely on `print: 'notes'`. Since postext 1.68.
 
 ```ts
 interface LinkStyleConfig {
-  color?: ColorValue;                                  // The text's colour when unset.
+  color?: ColorValue;                                  // Defaults to surrounding text color.
   underline?: 'none' | 'solid' | 'dotted' | 'dashed';
-  underlineColor?: ColorValue;                         // The link colour when unset.
+  underlineColor?: ColorValue;                         // Defaults to link color.
   outputs?: ('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[];
 }
 ```
@@ -783,31 +786,31 @@ interface LinkStyleConfig {
     <tr>
       <td><code>style.color</code></td>
       <td><code>ColorValue</code></td>
-      <td>text colour</td>
-      <td>Colour of the link's text. Unset, a link keeps the colour of the text around it (the bold or italic colour inside them). A colour linked to the palette follows it.</td>
+      <td>text color</td>
+      <td>Color of link text. When unset, links keep the surrounding text color (including bold or italic color overrides). Palette-linked colors follow part and section palettes.</td>
     </tr>
     <tr>
       <td><code>style.underline</code></td>
       <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
       <td><code>'none'</code></td>
-      <td>The line under the link's text: none, solid, dotted or dashed.</td>
+      <td>Underline style drawn beneath link text.</td>
     </tr>
     <tr>
       <td><code>style.underlineColor</code></td>
       <td><code>ColorValue</code></td>
-      <td>link colour</td>
-      <td>Colour of the underline; the link colour when unset, else the text's.</td>
+      <td>link color</td>
+      <td>Color of the underline, falling back to <code>style.color</code> and then surrounding text color.</td>
     </tr>
     <tr>
       <td><code>style.outputs</code></td>
       <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
       <td><code>['html', 'epub', 'scorm']</code></td>
-      <td>Where the style is painted: the Sandbox canvas, Folio, the PDF, the HTML viewer and <code>renderToHtml</code>, an EPUB and a SCORM package. The other outputs set links like the text around them; an empty list paints the style nowhere.</td>
+      <td>Outputs where link styling is painted: the Sandbox canvas, Folio, PDF, HTML viewer / <code>renderToHtml</code>, EPUB, and SCORM. Unlisted outputs set links in surrounding text style; an empty array disables styling everywhere.</td>
     </tr>
   </tbody>
 </table>
 
-A print edition with QR notes whose digital outputs colour and underline the links:
+Combine print QR notes with styled digital links in one configuration:
 
 ```ts
 links: {
@@ -820,13 +823,13 @@ links: {
 }
 ```
 
-- **Which links.** Every Markdown link: web addresses, `mailto:`, `tel:` and links to a place in the book. A citation linked to its bibliography entry, a `:ref` and an index page number keep their own colours.
-- **The underline.** It runs 0.13 em under the baseline, 0.06 em thick, under the link's words and the spaces between them; a link broken over two lines is underlined on each. Vertical text takes the colour without the underline.
-- **Weight and slant.** They are not part of the style: they change the width of the words, and outputs that share one layout could no longer differ.
-- **Hosts.** A host that paints pages itself says which output it paints: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. The PDF, EPUB and SCORM writers set it themselves. `linkStyleFor(doc.config.links, output)` gives the style an output takes, or `undefined`.
-- **Reflowable EPUB.** Without a style its links stay underlined in the text's colour, as before. A style that lists `epub` sets their colour and line in the stylesheet.
+- **Scope:** Applies to every Markdown link (`http:`, `https:`, `mailto:`, `tel:`, and internal anchors). Citations linked to bibliography entries, `:ref` cross-references, and index page numbers retain their own dedicated colors.
+- **Underline geometry:** Drawn 0.13 em below the baseline at 0.06 em thickness across both words and spaces, continuing cleanly across line breaks. Vertical text applies link color without underlines.
+- **No weight or italic changes:** Bold and italic are intentionally excluded from `links.style` because changing character widths would break shared pagination across outputs.
+- **Custom hosts:** Hosts rendering pages directly specify the target output via `renderPageToCanvas(page, doc, canvas, { output: 'folio' })` or `renderToHtml(doc, { output: 'epub' })` (the built-in PDF, EPUB, and SCORM writers pass their output automatically). Call `linkStyleFor(doc.config.links, output)` to resolve the active style or `undefined`.
+- **Reflowable EPUB:** Without a configured style, links keep standard browser underlines in body text color. Including `'epub'` in `outputs` writes your link color and underline style into the EPUB stylesheet.
 
-The resolver and the stripper work as in the other sections:
+Programmatic helpers match the rest of the configuration API:
 
 ```ts
 import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
@@ -834,7 +837,9 @@ import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkS
 
 ## Table of contents
 
-The `toc` property configures what a `:::toc` directive prints (see [Document format](/en/docs/document-format-directives#toc)). The contents are assembled from the document's **outline** — every heading with its number and page label, every `:::part` — so they follow the chapters: rename one, move it to another part, change its authors, and the entries change with it. An entry is the heading's number in a column of its own, the title, a leader and the page label at the right edge, then an optional subtitle line; a part is a row designed by `parts.design`.
+The `toc` property styles everything generated by a `:::toc` directive (see [Document format](/en/docs/document-format-directives#toc)). Because entries are built directly from the document's **outline**—every heading with its number and printed page label, plus every `:::part`—renaming a chapter, moving it across parts, or editing its author metadata updates the contents automatically.
+
+Each entry lays out a dedicated number column, the heading title, an optional dot leader, and the right-aligned page label, followed optionally by a subtitle line. Part dividers render using your custom `parts.design` layout.
 
 <YouTubeVideo film="contents" />
 
@@ -869,105 +874,105 @@ const config: PostextConfig = {
       <td><code>levels</code></td>
       <td><code>TocLevelConfig[]</code></td>
       <td>level 1</td>
-      <td>Heading levels listed, each with its entry typography: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (defaults to the body leading, so the contents sit on the grid), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (of the whole entry), <code>numberWidth</code> / <code>numberGap</code> (the number column the title starts after; numbers are right-aligned in it, and a number wider than <code>numberWidth</code>, such as <code>الفصل الحادي عشر</code> or <code>Chapter 12</code>, widens the column of its level to the widest one), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, <code>marginBottom</code>. Unset fields inherit the body text. The number sits on the baseline of the title's first line, whatever its face and size, on canvas, in HTML and in the PDF (up to postext 1.4 it was centred on the x-height like a list bullet, so a display face or a larger size rode above the title). A renderer of your own finds that baseline in the entry block's <code>bulletBaselineY</code>; <code>bulletY</code> is still the number's em-box midpoint, as in 1.4, so a renderer that predates the new field draws the numbers where it always did.</td>
+      <td>Heading levels included in the contents and their entry typography: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (defaults to body leading so entries lock to the baseline grid), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (for the whole entry), <code>numberWidth</code> / <code>numberGap</code> (column reserved before the title; numbers align right, and any label wider than <code>numberWidth</code>—such as <code>الفصل الحادي عشر</code> or <code>Chapter 12</code>—widens the column for that level automatically), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, and <code>marginBottom</code>. Unset fields inherit from body text. Numbers sit on the baseline of the title's first line across canvas, HTML, and PDF regardless of typeface or size (prior to postext 1.4 they centered on x-height like bullets). Custom renderers can read this baseline from <code>bulletBaselineY</code> on the entry block, while <code>bulletY</code> retains the 1.4 em-box midpoint for backward compatibility.</td>
     </tr>
     <tr>
       <td><code>unnumbered</code></td>
       <td><code>TocEntryStyleConfig</code></td>
       <td>—</td>
-      <td>Overrides for headings whose style has <code>numbered: false</code> (a preface): they print no number and start flush at the level's <code>indent</code>.</td>
+      <td>Style overrides for headings with <code>numbered: false</code> (such as a preface). They omit the number column and start flush at the level's <code>indent</code>.</td>
     </tr>
     <tr>
       <td><code>pageNumber</code></td>
       <td>object</td>
       <td>level-1 face, body weight</td>
-      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> of the page label, and <code>width</code> (default <code>2em</code>): the column reserved for it at the right edge, where it is right-aligned.</td>
+      <td>Controls <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, and <code>width</code> (default <code>2em</code>) for the right-aligned page label column at the trailing edge.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
-      <td><code>char</code> is repeated across the gap between the title and the page number, right-aligned so the dots of consecutive entries line up (<code>'. '</code> spaces them out); <code>gap</code> is the least room kept between the title and the leader. The leader takes as many characters as fit, measured as a whole run in its face, so a face that kerns consecutive full stops apart gets fewer dots rather than dots that reach the page number. (Up to postext 1.4 the count was taken from one dot, and in such a face the leader ran from the title into the number.) A title that would leave the label no room wraps a little earlier. A leader is set with three characters or more: where only one or two fit, the row has none, since a lone dot before the page number reads as a full stop. In a tagged PDF the dots are artifacts, left out of the extracted text. Body text sets the same leaders at its <a href="/en/docs/configuration-text#tab-stops">tab stops</a>.</td>
+      <td>Repeats <code>char</code> across the gap between the title and the page number (use <code>'. '</code> for open dot leaders), right-aligned so dots stack cleanly in vertical columns; <code>gap</code> sets the minimum clearance between the title and the first dot. Postext measures the full repeated run in its actual typeface—so fonts with wide kerning between periods never collide with page numbers (prior to postext 1.4, dot counts were estimated from a single character). Titles wrap early enough to protect the page number column, and leaders require at least three characters (fewer are suppressed so a lone dot never looks like a stray period). In tagged PDFs, leader dots are marked as artifacts and excluded from extracted text. Body text uses the same leaders on <a href="/en/docs/configuration-text#tab-stops">tab stops</a>.</td>
     </tr>
     <tr>
       <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>the page number's</td>
-      <td>The leader in a colour, face, size and weight of its own (since postext 1.52), as a source's contents set small coloured dots apart from the page numbers. Each one left out keeps what the dots are set in without it: the page number's on an entry row. <code>fontSize</code> in <code>em</code> is of that size. Unless <code>parts.leader</code> sets its own, a part row's <code>{'{leader}'}</code> takes them too.</td>
+      <td>Styles the leader independently from the page number (since postext 1.52)—ideal for delicate tinted dots. Omitted fields inherit from the page number on entry rows (with <code>fontSize</code> in <code>em</code> relative to that size) and also carry into a part row's <code>{'{leader}'}</code> unless overridden by <code>parts.leader</code>.</td>
     </tr>
     <tr>
       <td><code>subtitle</code></td>
       <td>object</td>
       <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
-      <td>A second line under the entry taken from a heading attribute (<code>attr</code>) — the chapter authors — with its own <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (default <code>true</code>), <code>color</code> and extra <code>indent</code>. The line shares the entry's leading and never separates from its title.</td>
+      <td>Adds a secondary line below each entry sourced from a heading attribute (<code>attr</code>, such as chapter authors), with its own <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (default <code>true</code>), <code>color</code>, and extra <code>indent</code>. Inherits the entry's leading and never orphans away from its title.</td>
     </tr>
     <tr>
       <td><code>parts.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether part dividers get a row.</td>
+      <td>Includes part divider rows in the table of contents.</td>
     </tr>
     <tr>
       <td><code>parts.breakBefore</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Open a fresh page before every part row but the first, so each part's chapters are listed on a page of their own. In a frame of a composed page it cuts the frame there when the frame can go on. Since postext 1.43.</td>
+      <td>Starts a fresh page before every part row after the first so each part lists its chapters on its own page. Inside a composed-page frame that can flow onward, breaks the frame there. Since postext 1.43.</td>
     </tr>
     <tr>
       <td><code>parts.design</code></td>
       <td><code>DesignSlot</code></td>
       <td>empty</td>
-      <td>Row design; its container is the row (column width × <code>height</code>). Placeholders: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> and <code>{'{pageNumber}'}</code> (the part page's label; with <code>parts.page: false</code>, which opens no part page, the label of the page the part's content starts on, where its running heads switch to it; in a book laid out chapter by chapter, a fence that closes its chapter points at the first content page of the next chapter). Palette-linked colours take the part's own <code>palette</code>, so each section's row comes in its colour. When empty, <code>{'{number} {titleText}'}</code> (the H1's <code>numberSeparator</code> between them) and the page number are set in the level-1 entry typography. <code>{'{leader}'}</code> sets the contents' <code>leader</code> between the text before it and the text after it, in one text element: <code>{'{number} {titleText}{leader}{pageNumber}'}</code> puts the title at the row's start, the page number at its end and the dots between, flush with the number and <code>gap</code> from either text, as an entry row sets them. The element then takes the row's whole width (an <code>auto</code> width fills to the container's edge); a title too long for the row is cut, never the number, and a leader turned off (<code>leader.enabled: false</code>) leaves the room blank. Outside a part row, and on a vertical page, <code>{'{leader}'}</code> prints nothing. In a tagged PDF and in HTML the dots are left out of the text read.</td>
+      <td>Custom design slot sized to column width × <code>height</code>. Supports <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code>, and <code>{'{pageNumber}'}</code> (resolving to the part opener's page label, or—when <code>parts.page: false</code>—the first content page where that part's running heads begin; in chapter-by-chapter builds, a part fence closing a chapter points to the first content page of the following chapter). Palette-linked colors automatically resolve from each part's <code>palette</code>. If left empty, renders <code>{'{number} {titleText}'}</code> (joined by the H1 <code>numberSeparator</code>) and the page number in level-1 typography. Inside a single text element, <code>{'{leader}'}</code> draws the contents leader between preceding and following text (for example, <code>{'{number} {titleText}{leader}{pageNumber}'}</code>), expanding <code>auto</code> width to the container edge, truncating overly long titles rather than the page number, and leaving clean space when <code>leader.enabled: false</code>. Ignored outside part rows and in vertical layouts; leader dots are excluded from tagged PDF and HTML text extraction.</td>
     </tr>
     <tr>
       <td><code>parts.leader</code></td>
       <td>object</td>
       <td>—</td>
-      <td>The face of a part row's <code>{'{leader}'}</code>: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (<code>em</code> of the element's size) and <code>fontWeight</code>, field by field over the face of <code>leader</code>; a field neither sets keeps the text element's own. Since postext 1.52. To set the page number in an element of its own (another face, a box), make the row three elements: the title anchored to the row's left, the page number to its right, and the leader between them in an element whose content is <code>{'{leader}'}</code> alone, anchored <code>{"{ to: '#title', edge: 'right-of' }"}</code> with <code>{"width: { to: '#page', edge: 'left' }"}</code>. Its dots stop the leader's <code>gap</code> short of the page number element, wherever that element ends up.</td>
+      <td>Typography overrides for a part row's <code>{'{leader}'}</code>: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (<code>em</code> relative to the element's size), and <code>fontWeight</code>, layered field by field over <code>leader</code> and falling back to the text element itself. Since postext 1.52. If you want the page number in a separate element (for a distinct font or badge), split the row into three elements: the title anchored left, the page number anchored right, and a standalone <code>{'{leader}'}</code> element anchored <code>{"{ to: '#title', edge: 'right-of' }"}</code> with <code>{"width: { to: '#page', edge: 'left' }"}</code> so dots always stop <code>leader.gap</code> short of the page number.</td>
     </tr>
     <tr>
       <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code>, <code>0</code>, <code>0</code></td>
-      <td>Row height and the space around it. <code>em</code> is the body text size, so the default row is twice the body size tall, not two body lines: with a 9.5/13.5 pt body it is 19 pt. For a row of two body lines, give the height in <code>pt</code> (<code>27pt</code> there).</td>
+      <td>Row height and vertical margins. Because <code>em</code> is relative to body font size, the default <code>2em</code> equals twice the body size—not two body lines (19 pt for 9.5/13.5 pt body text). To match two exact grid lines, specify the height in <code>pt</code> (such as <code>27pt</code>).</td>
     </tr>
     <tr>
       <td><code>groups.keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Keep each block of the contents on one column and page: a head row (see <code>groups.head</code>) and every entry under it, down to the next head of the same or a higher rank. A block that does not fit in the room left in its column opens the next column or page, its head row with it, and the column it leaves ends short. The headings right above the contents (its own title) go with the first block when it moves. A block taller than a full column is cut: it starts where its head and <code>groups.minEntriesAfterHead</code> entries fit, and each column it goes on in opens with its head row again (<code>groups.continuation</code>). Every block cut between columns is reported as a <code>tocGroupSplit</code> warning (see <a href="/en/docs/configuration-programmatic-usage#warnings-in-the-document">Warnings in the document</a>). A <code>:::toc{'{keep="…"}'}</code> overrides it for one contents (see <a href="/en/docs/document-format-directives#toc">Document format</a>). Since postext 1.34.</td>
+      <td>Keeps each logical contents group intact in a single column or page—a head row (configured via <code>groups.head</code>) plus all entries beneath it up to the next equal or higher head. If a group will not fit, the entire block moves to the next column or page (pulling any preceding contents heading along with the first block). Groups taller than a full column split only once the head and at least <code>groups.minEntriesAfterHead</code> entries fit, repeating the head row in subsequent columns (<code>groups.continuation</code>) and emitting a <code>tocGroupSplit</code> warning (see <a href="/en/docs/configuration-programmatic-usage#warnings-in-the-document">Warnings in the document</a>). Can be overridden per directive with <code>:::toc{'{keep="…"}'}</code> (see <a href="/en/docs/document-format-directives#toc">Document format</a>). Since postext 1.34.</td>
     </tr>
     <tr>
       <td><code>groups.head</code></td>
       <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
       <td><code>'part'</code></td>
-      <td>What heads a block: a part row (<code>'part'</code>: a part and its chapters), or the entry of a heading level (<code>1</code>: a chapter and its sections, which needs <code>levels</code> or <code>:::toc{'{levels="1-2"}'}</code> to list the sections). With a heading level, a part row right above the head goes with its block, so a part row is never left alone at the foot of a column; entries of a higher rank than the head (a chapter when the head is <code>2</code>) stand alone. A head with no entry under it makes no block. Any other value is read as <code>'part'</code> and reported.</td>
+      <td>Defines what starts a group: a part row (<code>'part'</code>, grouping a part with its chapters) or a heading level (<code>1</code> groups a chapter with its sections, requiring <code>levels</code> or <code>:::toc{'{levels="1-2"}'}</code> to include those sections). When set to a heading level, any part row immediately preceding the head moves with the group so it is never stranded at the foot of a column; higher-rank entries stand alone, and heads with no children form no group. Invalid values fall back to <code>'part'</code> with a warning.</td>
     </tr>
     <tr>
       <td><code>groups.minEntriesAfterHead</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>The fewest entries a cut block keeps with its head row: when the head and that many entries do not fit in the room left, the block starts in the next column. <code>0</code> lets a head close a column on its own.</td>
+      <td>Minimum entries that must remain beneath a group head before splitting across columns; if fewer fit, the entire group moves to the next column. Setting <code>0</code> allows a head to close a column alone.</td>
     </tr>
     <tr>
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>The head row repeated at the top of each column a cut block goes on in: its number and title followed by <code>mark</code>, in italics, with no leader and no page number (in a part row the mark is part of <code>{'{titleText}'}</code>, set in the design's own typography, and <code>{'{pageNumber}'}</code> prints nothing). <code>mark</code> defaults to the continued-table suffix of the document's language: <em>(cont.)</em> in English, Spanish, Catalan and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic, <em>(συνέχεια)</em> in Greek, <em>(продолжение)</em> in Russian. A mark that opens with a wide character is set solid after the title. The repeat is left out of the EPUB navigation and of the reflowable contents. <code>enabled: false</code> cuts the block with no repeat.</td>
+      <td>Controls the repeated head row placed at the top of each continuation column when a group splits: prints the head's number and title followed by <code>mark</code> in italics, without leader or page number (in custom part rows, <code>mark</code> appends to <code>{'{titleText}'}</code> in the design's own typography and <code>{'{pageNumber}'}</code> is blank). <code>mark</code> defaults to the document language's continuation suffix: <em>(cont.)</em> in English, Spanish, Catalan, and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic, <em>(συνέχεια)</em> in Greek, and <em>(продолжение)</em> in Russian (wide opening characters set flush without a leading space). Repeated heads are excluded from EPUB navigation and reflowable TOCs. Set <code>enabled: false</code> to split without repeating heads.</td>
     </tr>
   </tbody>
 </table>
 
-The page labels are the ones the document prints. `buildDocument()` lays out a document with a `:::toc` again, using the labels of the previous pass, until they settle (at most three extra passes); a host laying a book out chapter by chapter supplies the whole book's outline as `PostextContent.outline` instead, assembled from `contentOutline()` (headings and parts from the text alone) and `outlineFromDoc()` (the same entries with the page labels of a layout), and lays the contents chapter out again whenever `outlineKey()` of that outline changes. Each heading entry carries the `number` the contents print and, for a numbered heading, its `counter`: the level's running count after any `startAt`, whatever the template prints — what a host shows beside a chapter in its own lists.
+All page labels reflect the document's actual printed folios. In single-document builds, `buildDocument()` automatically runs extra layout passes (up to three) until table-of-contents page numbers stabilize. In chapter-by-chapter book builds, the host supplies the whole book's outline via `PostextContent.outline`—combining `contentOutline()` (headings and parts parsed from source) with `outlineFromDoc()` (live page labels from laid-out chapters)—and rebuilds the contents chapter whenever `outlineKey()` changes. Every heading outline entry includes both its formatted `number` and, for numbered headings, its raw numeric `counter` (after any `startAt` offset), ready for sidebar chapter lists in host applications.
 
 ## Back-of-book index
 
-The `index` property configures what a `:::index` directive prints (see [Document format](/en/docs/document-format-notes-references#back-of-book-index)): the terms marked with `:index[…]` and `:index{term="…"}` in the text, sorted, grouped by first letter (by pinyin initial or stroke count in Chinese, by gojūon row in Japanese, see `groupBy`), each with the pages it falls on. An entry is its term, a separator and its page numbers; its sub-entries follow, one indent step per level, and wrapped lines hang by `turnoverIndent` so they never line up with a sub-entry.
+The `index` property controls everything generated by a `:::index` directive (see [Document format](/en/docs/document-format-notes-references#back-of-book-index)). Terms marked with `:index[…]` and `:index{term="…"}` are automatically collated, grouped under script-appropriate headings—letters in alphabetic scripts, pinyin initials or stroke counts in Chinese, or gojūon rows in Japanese (see `groupBy`)—and paired with their exact page numbers. Sub-entries indent cleanly by level, while wrapped lines hang by `turnoverIndent` so they can never be mistaken for a sub-entry.
 
 ```ts
 const config: PostextConfig = {
   headingStyles: [
-    // The index in two columns, under its own heading.
+    // Set the index in two columns under its own unnumbered heading.
     { id: 'index', numbered: false, layout: { layoutType: 'double', gutterWidth: { value: 6, unit: 'mm' } } },
   ],
   index: {
@@ -993,111 +998,111 @@ const config: PostextConfig = {
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
       <td>—</td>
       <td>the body text</td>
-      <td>Entry typography. Every line of the index, letter heads included, is set on <code>lineHeight</code>; the index keeps its own rhythm and does not snap to the baseline grid.</td>
+      <td>Base typography for index entries. Every line in the index—including group headings—sets on <code>lineHeight</code> using its own tight rhythm rather than snapping to the body baseline grid.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Indent of each sub-entry level.</td>
+      <td>Indentation step added for each sub-entry level.</td>
     </tr>
     <tr>
       <td><code>turnoverIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Extra indent of an entry's wrapped lines, beyond its own level.</td>
+      <td>Additional hanging indent for wrapped continuation lines, measured beyond the entry's own level indent.</td>
     </tr>
     <tr>
       <td><code>entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Space above each main entry.</td>
+      <td>Extra vertical space inserted above each top-level main entry.</td>
     </tr>
     <tr>
       <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
       <td><code>string</code></td>
       <td><code>', '</code>, <code>', '</code>, <code>'–'</code>; the first two <code>'، '</code> in Arabic script</td>
-      <td>What is printed between the term and its first page, between two pages, and between the ends of a range.</td>
+      <td>Punctuation placed between a term and its first page number, between separate page numbers, and between the bounds of a page range.</td>
     </tr>
     <tr>
       <td><code>mergeRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Join consecutive pages of one numbering format into a range: <code>12, 13, 14</code> prints <code>12–14</code>. Main pages are never joined.</td>
+      <td>Collapses consecutive pages within the same numbering format into ranges (<code>12, 13, 14</code> becomes <code>12–14</code>). Principal entries marked <code>main</code> are never merged into ranges.</td>
     </tr>
     <tr>
       <td><code>rangeFormat</code></td>
       <td><code>'full' | 'chicago'</code></td>
       <td><code>'full'</code></td>
-      <td>How the second number of a range is written: in full (<code>234–237</code>) or with the digits it shares with the first dropped, as <em>The Chicago Manual of Style</em> (9.64) asks: <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Roman labels are always written in full.</td>
+      <td>Formats the second number in a page range either in full (<code>234–237</code>) or elided according to <em>The Chicago Manual of Style</em> (§9.64): <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Roman numerals are always printed in full.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
       <td><code>{'{ bold?, italic? }'}</code></td>
       <td>bold</td>
-      <td>How a principal page (<code>main</code> on the mark) is set.</td>
+      <td>Emphasis applied to principal page locators tagged with <code>main</code>.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
       <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
       <td>by language, italic (upright in Arabic script and in Japanese)</td>
-      <td>The words before a cross-reference. Unset, they follow the document language: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 in Traditional Chinese)… A Chinese index sets the reference after a full stop, with no space: <code>贾琏 12。见贾政</code>.</td>
+      <td>Phrasing and styling for cross-references inside the index. Defaults automatically to the document language: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 in Traditional Chinese), and so on. Chinese indexes set references flush after a full stop (<code>贾琏 12。见贾政</code>).</td>
     </tr>
     <tr>
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> by language</td>
-      <td>What is printed before a cross-reference. A full stop in English, Spanish and Arabic, as <em>The Chicago Manual of Style</em> sets it (<code>Firearms. See weapons</code>); a comma in French, Italian, German, Greek and the Slavic languages written in Cyrillic (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); a space in Portuguese, as ABNT NBR 6034 asks (<code>Aviação ver Aeronáutica</code>), and in Catalan, as the IEC's <em>Manual d'estil</em> does; <code>'。'</code> in Chinese and an ideographic space in Japanese. The index's own <code>locale</code> decides, else the document's. A built-in label takes the case the separator asks for: a capital after a full stop, <code>!</code> or <code>?</code>, a small letter after anything else (<code>scree, see talus</code> with <code>', '</code> in English). A label of your own prints as written.</td>
+      <td>Punctuation preceding a <em>See</em> / <em>See also</em> reference. Defaults by locale convention: a period in English, Spanish, and Arabic per <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); a comma in French, Italian, German, Greek, and Cyrillic Slavic languages (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); a space in Portuguese (ABNT NBR 6034: <code>Aviação ver Aeronáutica</code>) and Catalan (IEC <em>Manual d'estil</em>); <code>'。'</code> in Chinese; and an ideographic space in Japanese. Uses the index's <code>locale</code> if set, otherwise the document's. Built-in labels adjust capitalization automatically—capitalized after <code>.</code>, <code>!</code>, or <code>?</code>, lowercase otherwise (<code>scree, see talus</code> with <code>', '</code>)—while custom labels print verbatim.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>the document's</td>
-      <td>The language whose alphabetical order sorts the entries (a BCP 47 tag, read by <code>Intl.Collator</code>). In Spanish <em>ñ</em> sorts after <em>n</em> and heads a group of its own; accents never change the order.</td>
+      <td>BCP 47 locale tag passed to <code>Intl.Collator</code> to determine alphabetical sorting. For example, Spanish collates <em>ñ</em> after <em>n</em> under its own group heading while accents do not alter sort order.</td>
     </tr>
     <tr>
       <td><code>groupBy</code></td>
       <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>What the group heads are. <code>'letter'</code>: the first letter of the sort key. <code>'pinyin'</code>: an entry that starts with a Han character files under the Latin initial of its pinyin reading (贾宝玉 under <code>J</code>), and a Latin sort key under its letter, after that letter's Chinese entries (the collator sets Latin letters after Chinese characters): <code>sort="jia mu"</code> ends the <code>J</code>. <code>'stroke'</code>: under the stroke count of the first character, <code>一畫</code>, <code>二畫</code>… (<code>一画</code>… in Simplified Chinese). <code>'gojuon'</code>: a kana entry files under its gojūon row, あ行, か行 … わ行, and <code>'kana'</code> under its first kana (katakana and hiragana sharing heads), in the JIS X 4061 order of a Japanese index: by the reading (<code>yomi</code> of the mark, else the kana reading of its ruby, else <code>sort</code>, else the text), katakana as hiragana, small kana as large ones, ー as the vowel before it, 清 before 濁 before 半濁; symbols, then numbers by value, then Latin words under their letters, then kana; an entry still headed by a kanji is reported as <code>indexReadingMissing</code> and set after the kana under no head. <code>'none'</code>: no heads; symbols, numbers and words are set apart by <code>groups.marginTop</code> only. <code>'auto'</code> groups a Japanese index (<code>ja</code>, <code>ja-*</code>) by gojūon row, a Simplified Chinese index (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) by pinyin, a Traditional one (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) by strokes, and every other language by letter. The entries sort in the collation the heads come from: a <code>zh-Hant</code> index grouped by pinyin sorts by pinyin. The readings and stroke counts are the collator's (CLDR); where it reads a character wrongly (重 as <em>zhòng</em> in 重阳, 行 as <em>xíng</em> in 行业), give the mark a <code>sort</code> key in characters that have only the reading you want, which sorts in place: <code>sort="崇阳"</code> for 重阳, <code>sort="航业"</code> for 行业. A browser without Chinese collation data prints a pinyin or stroke index with no heads.</td>
+      <td>Controls how entries are grouped and collated. <code>'letter'</code> groups by initial letter. <code>'pinyin'</code> files Han characters under their Latin pinyin initial (贾宝玉 under <code>J</code>), placing Latin sort keys under the same letter after Han entries (so <code>sort="jia mu"</code> sorts at the end of <code>J</code>). <code>'stroke'</code> groups by first-character stroke count (<code>一畫</code>, <code>二畫</code>… or <code>一画</code>… in Simplified Chinese). <code>'gojuon'</code> files Japanese kana entries by gojūon row (あ行, か行…わ行) and <code>'kana'</code> by individual kana (sharing heads across hiragana and katakana) in JIS X 4061 order: sorted by reading (<code>yomi</code>, then ruby kana, then <code>sort</code>, then text), normalizing katakana to hiragana, small kana to full-size, ー to the preceding vowel, and ordering 清 before 濁 before 半濁; symbols come first, then numbers by numeric value, then Latin words, then kana (kanji entries lacking a reading emit <code>indexReadingMissing</code> and appear ungrouped at the end). <code>'none'</code> omits headings and separates symbols, numbers, and words using <code>groups.marginTop</code> only. <code>'auto'</code> selects gojūon for Japanese (<code>ja</code>, <code>ja-*</code>), pinyin for Simplified Chinese (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>), stroke count for Traditional Chinese (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>), and letter otherwise. Entry sorting always matches the active grouping collation (so a <code>zh-Hant</code> index grouped by pinyin sorts by pinyin). When CLDR assigns the wrong reading to a polyphonic character (such as 重 as <em>zhòng</em> in 重阳 or 行 as <em>xíng</em> in 行业), pass a homophone <code>sort</code> key with an unambiguous reading (<code>sort="崇阳"</code>, <code>sort="航业"</code>). Environments lacking Chinese collation data render pinyin/stroke indexes without group heads.</td>
     </tr>
     <tr>
       <td><code>ignoreArticle</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> in Arabic</td>
-      <td>Sort and group Arabic entries as if a leading article <code>ال</code> (<code>ٱل</code>) were not there: البصرة files under ب, between بدر and بغداد, and prints as written. <code>الله</code> keeps its article, and an entry with its own <code>sort</code> key sorts by that key as given. Whatever this says, an Arabic index ignores the vowel signs and the tatweel, files أ إ آ ٱ under ا, and sorts ؤ as و, ئ and ى as ي, ة as ه.</td>
+      <td>Ignores a leading Arabic definite article <code>ال</code> (or <code>ٱل</code>) when sorting and grouping—filing البصرة under ب between بدر and بغداد while printing it unchanged. <code>الله</code> retains its article, and explicit <code>sort</code> keys sort verbatim. Regardless of this flag, Arabic indexing always strips diacritical vowels and tatweel, files أ إ آ ٱ under ا, and normalizes ؤ to و, ئ and ى to ي, and ة to ه.</td>
     </tr>
     <tr>
       <td><code>groups.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Print a head above each group of entries (<code>A</code>, <code>B</code>…, or the stroke count, <code>0–9</code> for numbers, <code>Symbols</code> for the rest; <code>数字</code> / <code>數字</code> and <code>符号</code> / <code>符號</code> in Chinese).</td>
+      <td>Displays a heading above each group (<code>A</code>, <code>B</code>…, stroke count, <code>0–9</code> for numbers, <code>Symbols</code> for punctuation/symbols; <code>数字</code> / <code>數字</code> and <code>符号</code> / <code>符號</code> in Chinese).</td>
     </tr>
     <tr>
       <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
       <td>—</td>
       <td>the entries', weight <code>700</code></td>
-      <td>The letter head's face. It is set on the entries' line pitch.</td>
+      <td>Typography for group headings, set on the index's <code>lineHeight</code> pitch.</td>
     </tr>
     <tr>
       <td><code>groups.marginTop</code></td>
       <td><code>Dimension</code></td>
       <td>one line of the index</td>
-      <td>Space above each group, with or without a head; none above the first group, whose distance from the heading is the heading's, and none at the top of a column.</td>
+      <td>Space above each group (with or without a visible head); suppressed above the first group (which uses the heading's spacing) and at the top of a column.</td>
     </tr>
     <tr>
       <td><code>groups.splitMinEntries</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>When a column or a page ends inside a group, the fewest entries of the group left at the foot of the column and the fewest carried to the head of the next. With <code>2</code> no entry stands alone under its head at a column's foot and none opens a column alone before the next group: a group of two or three entries moves whole, and one of four or more is divided only where two stay and two go. An entry is one entry block (a main entry or a sub-entry, with the head and the page-less entries set above it); a group taller than a column is divided where it must be. The level cut of a closing band follows the rule too, so a last group that cannot be shared can leave the columns uneven by its lines. <code>1</code> lets a column end between any two entries, as up to postext 1.27. Since postext 1.28; documents stored earlier that print an index keep <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
+      <td>Minimum entries kept together at the foot of a column and carried to the top of the next when a column breaks inside a group. With <code>2</code>, no lone entry sits orphaned under a group head at a column foot or starts a column alone before the next group: 2- or 3-entry groups stay whole, and groups of 4+ split only with at least 2 entries on each side (counting each main or sub-entry block together with any heading or page-less parent above it; groups taller than a column break where necessary). Closing-band balancing obeys this rule too, so an unsplittable final group may leave columns slightly uneven. Setting <code>1</code> allows breaks between any two entries (matching postext 1.27 and earlier). Since postext 1.28; older documents printing an index automatically keep <code>1</code> via <code>pinLegacyIndexGroupSplit</code>.</td>
     </tr>
     <tr>
       <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
       <td><code>string</code></td>
       <td>by language; <code>'0–9'</code>, <code>'数字'</code> / <code>'數字'</code> in Chinese</td>
-      <td>The heads of the entries that start with a symbol and with a digit.</td>
+      <td>Custom group headings for entries beginning with a symbol or a digit.</td>
     </tr>
   </tbody>
 </table>
 
-The page numbers come from the book's outline, as the contents' do: `computeOutline()` and `contentOutline()` list the index marks of a text as entries of kind `'indexMark'` (with `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` and `index`), and `outlineFromDoc()` gives each the page it landed on, which the build records in `doc.indexMarks` (`{ sourceStart, pageIndex }` per mark). `buildDocument()` lays out a document that prints its own index again until the numbers settle; a host laying out a book chapter by chapter hands the chapter holding `:::index` the whole book's outline as `PostextContent.outline`. `tocOutline()` and `indexOutline()` split an outline into what the contents and the index read, so a host can key each chapter to the part it prints: the Sandbox lays the index chapter out again only when a mark moves, and the contents chapter only when a heading does. `contentOutline()` also says whether a text prints an index (`hasIndex`).
+Index page numbers flow through the same book outline pipeline as the table of contents. `computeOutline()` and `contentOutline()` extract every index mark as an `'indexMark'` entry (carrying `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range`, and `index`), and `outlineFromDoc()` attaches each mark's final page label from `doc.indexMarks` (`{ sourceStart, pageIndex }`). In single-document builds, `buildDocument()` re-runs layout until page numbers settle. For chapter-by-chapter books, pass the full book outline as `PostextContent.outline` to the chapter containing `:::index`. Use `tocOutline()` and `indexOutline()` to slice the outline cleanly—allowing hosts like the Sandbox to rebuild the index chapter only when index marks shift and the contents chapter only when headings move—and check `contentOutline().hasIndex` to detect whether a chapter renders an index.

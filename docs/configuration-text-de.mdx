@@ -3,20 +3,20 @@
 export const metadata = {
   title: 'Konfiguration: Fließtext',
   sidebarTitle: 'Fließtext',
-  description: 'Die Typografie des Fließtexts: Schrift, Größe und Zeilenabstand, Farben, Einzüge, Zitate, Verse, Tabulatoren und Initialen',
+  description: 'Typografie und Satzregeln für den Fließtext: Schrift, Schriftgrad, Durchschuss, Farben, Einzüge, Blocksatz, Zitate, Verse, Tabulatoren und Initialen',
   lang: 'de',
   lastUpdated: '2026-11-10',
   readingTime: '25 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Diese Seite behandelt die Einstellungen für den Haupttext eines Buchs. Sie wählen seine Schrift, seine Größe und den Abstand zwischen seinen Zeilen sowie die Farben fetter und kursiver Wörter. Sie legen den Einzug der ersten Zeile und den Abstand zwischen Absätzen fest. Die Seite behandelt außerdem abgesetzte Zitate, Gedichte, Tabulatoren für Text in Spalten und den großen Anfangsbuchstaben, mit dem manche Kapitel beginnen. Silbentrennung, Überschriften und Listen haben eigene Seiten.",
+  plainSummary: "Auf dieser Seite finden Sie alle Einstellungen für den laufenden Haupttext Ihrer Publikation. Sie bestimmen hier Schriftfamilie, Schriftgrad und Durchschuss sowie die Farben für fette, kursive und verweisende Textstellen. Außerdem legen Sie Einzüge, Absatzabstände, Blocksatzgrenzen und feintypografische Umbruchregeln fest. Eigene Abschnitte zeigen, wie Sie abgesetzte Zitate, strophische Gedichte, Tabulatoren für ausgerichtete Spalten und dekorative Initialen gestalten. Silbentrennung, Überschriften und Listen werden auf eigenen Referenzseiten beschrieben.",
 };
 
 # Konfiguration: Fließtext
 
 ## Fließtext
 
-Die Eigenschaft `bodyText` steuert die Typografie aller Absätze.
+Der Abschnitt `bodyText` bildet das typografische Fundament Ihrer Publikation – von Schriftfamilie, Schriftgrad und Durchschuss über Einzüge und Blocksatzgrenzen bis hin zu feintypografischen Umbruchregeln.
 
 <Illustration name="TypographyScale" data='{"title": "Schriftgrößenskala", "desc": "Typografische Hierarchie von der H1 bis zum kleinen Text mit den relativen Größen von Überschriften, Fließtext und Legenden.", "caption": "Eine durchgängige Skala macht die Hierarchie auf einen Blick lesbar.", "rows": [{"role": "H1", "sample": "Überschrift 1", "size": "32px"}, {"role": "H2", "sample": "Überschrift 2", "size": "24px"}, {"role": "H3", "sample": "Überschrift 3", "size": "20px"}, {"role": "Fließtext", "sample": "Fließtext", "size": "16px"}, {"role": "Klein", "sample": "Legende / Anmerkung", "size": "13px"}]}' />
 
@@ -36,320 +36,320 @@ Die Eigenschaft `bodyText` steuert die Typografie aller Absätze.
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>Schriftfamilie des Fließtexts. Jede Google-Schrift, Systemschrift oder eigene Familie, die in [`customFonts`](/de/docs/configuration-fonts-colors-viewers#eigene-schriften) deklariert ist. Eine einzige Familie, kein CSS-Font-Stack (siehe unten).</td>
+      <td>Schriftfamilie für den Fließtext – jede Google-Schrift, lokale Systemschrift oder eigene Familie aus [`customFonts`](/de/docs/configuration-fonts-colors-viewers#eigene-schriften). Geben Sie genau eine einzelne Familie an, keinen CSS-Font-Stack (siehe unten).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>die der Schrift</td>
-      <td>Die Ziffern des Fließtexts: <code>'oldstyle'</code> für die Prosa eines Buchs. Absatzformate, Tabellen, Legenden, Listen und der Inhalt von Kästen, die die Familie des Grundtexts übernehmen, übernehmen sie auch. Siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten).</td>
+      <td>Ziffernstil für den Fließtext, etwa <code>'oldstyle'</code> (Mediävalziffern) für klassischen Buchsatz. Absatzformate, Tabellen, Legenden, Listen und Kasteninhalte, die die Grundschrift erben, übernehmen diese Einstellung ebenfalls. Siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>8 pt</code></td>
-      <td>Grundschriftgröße des Fließtexts.</td>
+      <td>Grundschriftgrad des Fließtexts.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Vertikaler Abstand zwischen den Zeilen. Relative Einheiten (em, rem) wachsen mit der Schriftgröße.</td>
+      <td>Vertikaler Abstand zwischen den Grundlinien (Durchschuss). Relative Einheiten (<code>em</code>, <code>rem</code>) skalieren automatisch mit dem Schriftgrad.</td>
     </tr>
     <tr>
       <td><code>paragraphSpacing</code></td>
       <td><code>boolean | Dimension</code></td>
       <td><code>false</code></td>
-      <td>Der Abstand zwischen zwei Absätzen. <code>true</code> fügt eine Leerzeile (so hoch wie <code>lineHeight</code>) ein, wie es Verlage zur Trennung von Absätzen tun; eine Länge wie <code>&#123; value: 2, unit: 'mm' &#125;</code> oder <code>0.33em</code> der Schriftgröße setzt genau diesen Abstand, im Fließtext, in Kästen und in den Rahmen komponierter Seiten. Eine Länge, die keine ganze Zahl von Zeilen ist, nimmt die Absätze aus dem Grundlinienraster; der nächste Block, der sich daran ausrichtet (eine Überschrift, der letzte Punkt einer Liste, eine abgesetzte Formel), bringt den Text zurück. Es ist derselbe Abstand wie <code>paragraphStyles[].spaceBetween</code>, das ihn in einem Container <code>:::paragraphs</code> ersetzt. Ein Kasten setzt seinen eigenen in <code>calloutStyles[].body.paragraphSpacing</code>.</td>
+      <td>Zusätzlicher vertikaler Abstand zwischen aufeinanderfolgenden Absätzen. <code>true</code> fügt eine volle Leerzeile in Höhe von <code>lineHeight</code> ein; eine explizite Länge wie <code>&#123; value: 2, unit: 'mm' &#125;</code> oder <code>0.33em</code> (bezogen auf den Schriftgrad) setzt exakt diesen Abstand – im Fließtext, in Kästen und in den Rahmen komponierter Seiten. Längen, die kein ganzes Vielfaches des Zeilenabstands sind, verlassen das Grundlinienraster, bis der nächste rastergebundene Block (eine Überschrift, das Ende einer Liste oder eine abgesetzte Formel) die Ausrichtung wiederherstellt. In einem <code>:::paragraphs</code>-Container hat <code>paragraphStyles[].spaceBetween</code> Vorrang; Kästen nutzen ihr eigenes <code>calloutStyles[].body.paragraphSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lässt jeden Absatz des Fließtexts und jedes Zitat auf einer Rasterlinie beginnen: Der Abstand darüber wird bis zur nächsten aufgerundet, wie auch immer der Block davor endete (eine Überschrift außerhalb des Rasters, ein Kasten oder eine Abbildung mit genauen Abständen). <code>false</code> lässt den Absatz dort, wo der Block davor ihn ließ. Ein Absatz in einem <code>:::paragraphs</code>-Container folgt stattdessen dem <code>snapTopToGrid</code> seines Stils, Verse dem ihres Absatzstils oder, ohne einen, diesem. Um das Raster nur unter einer Überschrift außerhalb des Rasters wiederzufinden, dient deren <code>regainGrid</code>. Im Sandbox: <strong>Absätze auf einer Rasterlinie beginnen</strong>.</td>
+      <td>Lässt jeden Fließtextabsatz und jedes Zitat auf einer Grundlinienraster-Linie beginnen: Der Abstand darüber wird bis zum nächsten Rasterschritt aufgerundet, unabhängig davon, wo der vorherige Block endete (etwa eine nicht eingerastete Überschrift, ein Kasten oder eine Abbildung). Bei <code>false</code> schließt der Absatz direkt an den vorherigen Block an. Absätze in <code>:::paragraphs</code> folgen stattdessen dem <code>snapTopToGrid</code> ihres eigenen Stils; Verse richten sich nach ihrem Absatzstil oder übernehmen andernfalls diesen Wert. Um das Raster gezielt nur unter einer Überschrift wiederherzustellen, verwenden Sie deren Option <code>regainGrid</code>. In der Sandbox: <strong>Absätze auf einer Rasterlinie beginnen</strong>.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Textfarbe.</td>
+      <td>Grundfarbe des Fließtexts.</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Hauptfarbe (<code>#295AA3</code>)</td>
-      <td>Farbe fetter (bold/strong) Textstellen. Sie wird aus dem Eintrag <code>main-color</code> der Standardpalette aufgelöst; ändern Sie die Palettenfarbe, färben sich alle fetten Stellen im ganzen Dokument neu.</td>
+      <td>Farbe für fette (bold/strong) Textstellen. Sie ist an den Paletteneintrag <code>main-color</code> gekoppelt – ändern Sie die Hauptfarbe in der Palette, färben sich alle fetten Passagen im gesamten Dokument automatisch um.</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Hauptfarbe (<code>#295AA3</code>)</td>
-      <td>Farbe kursiver (italic/emphasis) Textstellen. Derselbe an die Palette gebundene Standard wie bei <code>boldColor</code>.</td>
+      <td>Farbe für kursive (italic/emphasis) Textstellen. Nutzt dieselbe palettengebundene Vorgabe wie <code>boldColor</code>.</td>
     </tr>
     <tr>
       <td><code>referenceColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Hauptfarbe (<code>#295AA3</code>)</td>
-      <td>Farbe der Inline-Bezeichnungen von <code>:ref</code> (Verweise auf Ressourcen). Derselbe an die Palette gebundene Standard wie bei <code>boldColor</code>. Seit postext 1.5 folgt sie der Palette; bis 1.4 blieb sie <code>#295AA3</code>, gleich welche Hauptfarbe galt.</td>
+      <td>Farbe für Inline-Bezeichnungen von <code>:ref</code>-Ressourcenverweisen. Nutzt seit postext 1.5 ebenfalls die palettengebundene Vorgabe (bis 1.4 blieb sie unabhängig von der Hauptfarbe auf <code>#295AA3</code> festgelegt).</td>
     </tr>
     <tr>
       <td><code>referenceBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Setzt die Inline-Bezeichnungen von <code>:ref</code> in der fetten Schrift. Ein Verweis behält die Hervorhebung des umgebenden Texts (innerhalb von <code>***…***</code> bleibt er bei beiden Werten fett kursiv); diese Option fügt nur Fett hinzu.</td>
+      <td>Setzt Inline-Bezeichnungen von <code>:ref</code> halbfett bzw. fett. Ein Verweis behält stets die Auszeichnung seiner Umgebung (innerhalb von <code>***…***</code> bleibt er bei beiden Werten fett-kursiv); diese Option fügt lediglich Fett hinzu, wo es noch nicht aktiv ist.</td>
     </tr>
     <tr>
       <td><code>referenceItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt die Inline-Bezeichnungen von <code>:ref</code> kursiv. Ein Verweis in kursivem Text bleibt bei beiden Werten kursiv.</td>
+      <td>Setzt Inline-Bezeichnungen von <code>:ref</code> kursiv. Steht ein Verweis ohnehin in kursivem Text, bleibt er in beiden Fällen kursiv.</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'bold' | 'color' | 'overline'</code></td>
       <td><code>'auto'</code></td>
-      <td>Wie <code>*…*</code> gesetzt wird: kursiv, in der fetten Schrift und in <code>boldColor</code>, aufrecht in <code>italicColor</code> oder aufrecht mit einer Linie über den Wörtern. <code>'auto'</code> ist in einem Dokument in arabischer Schrift <code>'bold'</code> und in jedem anderen <code>'italic'</code>. Siehe <a href="/de/docs/configuration-language#arabischer-text">Arabischer Text</a>.</td>
+      <td>Legt fest, wie <code>*…*</code> dargestellt wird: kursiv, fett (in <code>boldColor</code>), aufrecht in <code>italicColor</code> oder aufrecht mit Überstreichung (<code>'overline'</code>). <code>'auto'</code> wählt in Dokumenten in arabischer Schrift <code>'bold'</code> und in allen anderen <code>'italic'</code>. Siehe <a href="/de/docs/configuration-language#arabischer-text">Arabischer Text</a>.</td>
     </tr>
     <tr>
       <td><code>tashkil</code></td>
       <td><code>'keep' | 'strip' | 'strip-vowels'</code></td>
       <td><code>'keep'</code></td>
-      <td>Arabische Vokalzeichen: wie geschrieben gesetzt, alle entfernt oder bis auf die Schadda entfernt. Siehe <a href="/de/docs/configuration-language#arabischer-text">Arabischer Text</a>.</td>
+      <td>Steuerung arabischer Vokalzeichen: unverändert belassen, alle entfernen oder nur die Vokalzeichen bis auf die Schadda ausblenden. Siehe <a href="/de/docs/configuration-language#arabischer-text">Arabischer Text</a>.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'justify'</code></td>
-      <td>Textausrichtung. <code>'left'</code> (oder <code>'start'</code>) ist die Seite, an der eine Zeile beginnt: in einem Absatz von rechts nach links die rechte (siehe <a href="/de/docs/configuration-language#schreibrichtung">Schreibrichtung</a>). <code>'right'</code> (oder <code>'end'</code>) ist die Seite, an der sie endet, und <code>'center'</code> zentriert jede Zeile. Blocksatz verteilt den Weißraum über jede Zeile, sodass beide Kanten gerade sind. Die letzten Zeilen von Absätzen im Blocksatz laufen in ihrer natürlichen Breite aus – außer wenn Knuth-Plass eine überlange letzte Zeile in Kauf genommen hat, die auf das Stauchen des Leerraums angewiesen ist; dann werden die Wortabstände gestaucht, bis die Zeile genau die Satzbreite füllt (die Leimsetzung von TeX, im Canvas-, HTML- und PDF-Backend identisch angewendet).</td>
+      <td>Horizontale Ausrichtung. <code>'left'</code> und <code>'start'</code> richten an der Anfangskante der Leserichtung aus (bei Absätzen von rechts nach links also rechts; siehe <a href="/de/docs/configuration-language#schreibrichtung">Schreibrichtung</a>), <code>'right'</code> und <code>'end'</code> an der Endkante, und <code>'center'</code> zentriert jede Zeile. <code>'justify'</code> verteilt den Wortzwischenraum über jede Zeile für bündige Ränder im Blocksatz. Ausgangszeilen laufen in ihrer natürlichen Breite aus – es sei denn, Knuth-Plass hat eine überlange Schlusszeile durch Stauchen des Leerraums eingepasst; dann schließen die Wortabstände exakt auf Satzbreite (TeX-Leimsemantik, identisch im Canvas-, HTML- und PDF-Renderer).</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code></td>
-      <td>Schriftstärke des normalen Texts (100–900).</td>
+      <td>Schriftstärke des Grundschnitts (100–900).</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Schriftstärke des fetten (bold/strong) Texts (100–900).</td>
+      <td>Schriftstärke für fetten Text (100–900).</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>HyphenationConfig</code></td>
       <td>aktiviert, <code>'en-us'</code></td>
-      <td>Einstellungen der automatischen Silbentrennung. Siehe unten.</td>
+      <td>Einstellungen der automatischen Silbentrennung. Alle Optionen finden Sie unter <a href="/de/docs/configuration-language#silbentrennung">Silbentrennung</a>.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Einzug der ersten Zeile jedes Absatzes (oder aller Zeilen außer der ersten, wenn der hängende Einzug aktiviert ist).</td>
+      <td>Erstzeileneinzug jedes Absatzes – beziehungsweise Einzug aller Zeilen <em>außer</em> der ersten, wenn <code>hangingIndent</code> aktiviert ist.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Wenn aktiviert, gilt der Einzug für alle Zeilen außer der ersten (hängender Einzug).</td>
+      <td>Kehrt <code>firstLineIndent</code> um: Die erste Zeile beginnt stumpf am Rand, alle folgenden Zeilen werden eingezogen (hängender Einzug).</td>
     </tr>
     <tr>
       <td><code>indentAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Mit <code>false</code> wird der erste Absatz direkt nach einer Überschrift ohne Erstzeileneinzug gesetzt – eine typografische Konvention, die in wissenschaftlichen Publikationen und vielen Buchgestaltungen üblich ist. Dasselbe gilt für einen Absatz direkt nach einer Zeile <a href="/de/docs/document-format-directives#space"><code>:::space</code></a>. Ein Kasten, der außerhalb des Texts dazwischen steht – in der Seitenspalte (<code>span: 'side'</code>), an Kopf oder Fuß einer Seite gleitend oder fixiert –, und eine gleitende Abbildung werden übergangen: In seiner Spalte folgt der Absatz weiterhin der Überschrift und wird stumpf gesetzt. Ein im Text gesetzter Kasten (<code>placement: 'here'</code>) zählt, und der Absatz danach wird eingezogen. Ohne Wirkung, wenn <code>hangingIndent</code> aktiviert ist.</td>
+      <td>Mit <code>false</code> wird der erste Absatz unmittelbar nach einer Überschrift stumpf, also ohne Erstzeileneinzug, gesetzt – eine bewährte Konvention im Buch- und Wissenschaftssatz. Dasselbe gilt direkt nach einer Direktive <a href="/de/docs/document-format-directives#space"><code>:::space</code></a>. Dazwischenliegende Elemente außerhalb des Textflusses – Seitenspalten-Kästen (<code>span: 'side'</code>), gleitende oder fixierte Kästen sowie gleitende Abbildungen – werden übersprungen, sodass der Absatz weiterhin stumpf bleibt. Ein im Textfluss platzierter Kasten (<code>placement: 'here'</code>) unterbricht diese Nachbarschaft, wodurch der nachfolgende Absatz wieder eingezogen wird. Ohne Wirkung bei aktivem <code>hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Obergrenze des Wortabstands im Blocksatz, als Vielfaches der normalen Leerzeichenbreite. Knuth-Plass hält jede Zeile darunter, bei der der Absatz es zulässt, und trennt dafür zuerst ein Wort oder verteilt den Überschuss auf die Nachbarzeilen; eine Zeile, die keine Wahl der Umbrüche darunter hält, wird darüber hinaus gedehnt, und eine über das 3-Fache des normalen Leerzeichens hinaus wird im Flattersatz gesetzt. Zeilen, die dieses Verhältnis überschreiten, gelten als „locker“: Siehe <a href="/de/docs/justification#zeilen-die-der-umbruch-nicht-füllen-kann">Zeilen, die der Umbruch nicht füllen kann</a>, und <code>maxJustifyTracking</code>, damit sie stattdessen etwas Laufweite aufnehmen.</td>
+      <td>Obergrenze für den Wortabstand im Blocksatz als Vielfaches der normalen Leerzeichenbreite. Knuth-Plass bleibt unter diesem Schwellenwert, wann immer der Absatz es zulässt – durch Worttrennung oder Umverteilung auf Nachbarzeilen. Nur wenn keine Umbruchwahl ausreicht, wird die Zeile weiter gedehnt; ab dem 3-Fachen des normalen Leerzeichens fällt sie in den Flattersatz zurück. Zeilen jenseits dieser Grenze gelten als „locker“: Siehe <a href="/de/docs/justification#zeilen-die-der-umbruch-nicht-füllen-kann">Zeilen, die der Umbruch nicht füllen kann</a>, oder setzen Sie <code>maxJustifyTracking</code>, damit ein Teil des Überschusses in die Laufweite fließt.</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Untergrenze des Wortabstands im Blocksatz, als Vielfaches der normalen Leerzeichenbreite. Beide Grenzen beschränken die Änderung jedes Leerzeichens gegenüber seiner eigenen Breite, gezählt in Leerzeichen des normalen Schnitts: Eine Zeile mit einem kursiven oder fetten Leerzeichen, das schmaler oder breiter ist als das normale, wird einige Hundertstel eines Leerzeichens unter oder über der Grenze gezeichnet, innerhalb derer sie umbrochen wurde. <code>lineWordSpacing(line)</code> liefert die Zahl, die die Grenzen beschränken; siehe <a href="/de/docs/justification#die-umsetzung-in-postext">Blocksatz</a>.</td>
+      <td>Untergrenze für den Wortabstand im Blocksatz als Vielfaches der normalen Leerzeichenbreite. Beide Grenzen beziehen sich auf das Leerzeichen des Grundschnitts – enthält eine Zeile schmalere oder breitere kursive bzw. fette Leerzeichen, kann sie beim Zeichnen einige Hundertstel unter oder über der nominalen Grenze liegen. <code>lineWordSpacing(line)</code> liefert das genaue Verhältnis; siehe <a href="/de/docs/justification#die-umsetzung-in-postext">Blocksatz</a>.</td>
     </tr>
     <tr>
       <td><code>maxJustifyTracking</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Höchste Laufweite, die eine Blocksatzzeile aufnehmen darf, in Tausendstel eines Gevierts in beide Richtungen (die InDesign-Einheit: 10 = 0,01 em pro Zeichen), wenn ihre Wortabstände allein über <code>maxWordSpacing</code> hinaus gedehnt oder unter <code>minWordSpacing</code> gestaucht würden. Der Teil der Anpassung jenseits der Grenze geht in die Buchstaben, sodass die Leerzeichen einer lockeren Zeile auf <code>maxWordSpacing</code> zurückkommen und eine enge Zeile bei <code>minWordSpacing</code> passt. Knuth-Plass berücksichtigt sie bei der Wahl der Umbrüche, und zwar nur für die Zeilen, die der Wortabstand allein über die Grenzen brächte: Die übrigen, die letzte Zeile eines Absatzes (sofern sie nicht überläuft), eine Zeile aus einem Wort und eine Zeile mit einem Chip nehmen keine auf. Die Zeile speichert sie als <code>letterSpacing</code>, und Canvas, HTML und PDF zeichnen sie. Erfordert <code>optimalLineBreaking</code>. <code>0</code> schaltet sie ab. Siehe <a href="/de/docs/justification#laufweite-als-letztes-mittel">Laufweite als letztes Mittel</a>.</td>
+      <td>Maximale Laufweitenanpassung in Tausendstel Geviert in beide Richtungen (entsprechend der InDesign-Einheit: <code>10</code> = <code>0,01 em</code> pro Zeichen), wenn der Wortabstand allein <code>maxWordSpacing</code> überschreiten oder <code>minWordSpacing</code> unterschreiten würde. Nur der Überschuss jenseits der Grenze wird auf die Zeichenabstände verteilt, sodass lockere Zeilen auf <code>maxWordSpacing</code> zurückkehren und enge Zeilen bei <code>minWordSpacing</code> passen. Knuth-Plass bezieht diese Reserve bereits in die Umbruchwahl ein und wendet sie ausschließlich auf betroffene Zeilen an – nie auf reguläre Zeilen, normale Ausgangszeilen, Ein-Wort-Zeilen oder Zeilen mit einem Chip. Der Wert wird als <code>letterSpacing</code> gespeichert und in Canvas, HTML und PDF identisch gezeichnet. Setzt <code>optimalLineBreaking</code> voraus; <code>0</code> schaltet die Option ab. Siehe <a href="/de/docs/justification#laufweite-als-letztes-mittel">Laufweite als letztes Mittel</a>.</td>
     </tr>
     <tr>
       <td><code>kashida</code></td>
       <td><code>'auto' | 'none'</code></td>
       <td><code>'auto'</code> in einem Dokument in arabischer Schrift, sonst <code>'none'</code></td>
-      <td>Blocksatz mit Kaschida: Eine Blocksatzzeile in arabischer Schrift nimmt ihren Überschuss in den Wortabständen auf (bis zu einem Viertel ihrer Breite) und danach in Kaschidas, ganzen Tatwils (U+0640), die zwischen zwei verbundenen Buchstaben eingefügt werden, nie als Sperrung. Knuth-Plass zählt die Dehnung jedes Worts als dehnbaren Raum. Nie in lateinischen Wörtern, Ziffern, Überschriften, Flattersatzzeilen oder der letzten Zeile eines Absatzes. Die Tatwils werden gezeichnet, aber aus reinem und kopiertem Text herausgelassen. Siehe <a href="/de/docs/justification#kaschida-in-arabischem-text">Kaschida in arabischem Text</a>.</td>
+      <td>Aktiviert den Blocksatz mit Kaschida für arabische Schrift: Eine Blocksatzzeile fängt den Überschuss zuerst über die Wortabstände auf (bis zu einem Viertel ihrer Breite) und dehnt danach geeignete Buchstabenverbindungen mit ganzen Tatwils (U+0640), niemals durch Sperren. Knuth-Plass berücksichtigt das Dehnungspotenzial jedes Worts beim Umbruch. In lateinischen Wörtern, Ziffern, Überschriften, Flattersatzzeilen und Absatzschlusszeilen erscheinen nie Kaschidas; sie werden gezeichnet, bleiben aber in reinem und kopiertem Text außen vor. Siehe <a href="/de/docs/justification#kaschida-in-arabischem-text">Kaschida in arabischem Text</a>.</td>
     </tr>
     <tr>
       <td><code>kashidaPatterns</code></td>
       <td><code>'auto' | 'naskh' | 'simple' | 'nastaliq'</code></td>
       <td><code>'auto'</code></td>
-      <td>Welche Verbindungen eine Kaschida erhalten und in welcher Reihenfolge: die klassischen Naschi-Regeln, die Prioritäten von Microsoft oder die für Nastaʿlīq angepassten Naschi-Regeln (nach raqim-kashida). <code>'auto'</code> liest die Fließtextschrift: keine in einer Ruqʿa- oder Dīwānī-Schrift (Aref Ruqaa), Nastaʿlīq-Regeln in einer Nastaʿlīq-Schrift, sonst Naschi.</td>
+      <td>Bestimmt, welche Buchstabenverbindungen in welcher Rangfolge eine Kaschida erhalten: klassische Naschi-Regeln, die Prioritäten von Microsoft (<code>'simple'</code>) oder für Nastaʿlīq angepasste Naschi-Regeln (nach raqim-kashida). <code>'auto'</code> prüft die Grundschrift: deaktiviert bei Ruqʿa- oder Dīwānī-Schriften (etwa Aref Ruqaa), Nastaʿlīq-Regeln bei Nastaʿlīq-Schriften, sonst Naschi.</td>
     </tr>
     <tr>
       <td><code>kashidaPerWord</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Höchstzahl der Dehnungen in einem Wort.</td>
+      <td>Höchstzahl an Kaschida-Dehnungen innerhalb eines einzelnen Worts.</td>
     </tr>
     <tr>
       <td><code>kashidaMaxLength</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Längste Dehnung an einer Verbindung, in Geviert; sie nimmt so viele ganze Tatwils auf, wie hineinpassen.</td>
+      <td>Maximale Dehnung an einer einzelnen Verbindung in Geviert; sie wird mit so vielen ganzen Tatwils gefüllt, wie hineinpassen.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Verwendet den optimalen Zeilenumbruch nach Knuth-Plass statt des gierigen First-Fit-Verfahrens. Ergibt gleichmäßigere Wortabstände über den ganzen Absatz. Ein chinesischer, japanischer oder koreanischer Absatz (siehe <a href="/de/docs/configuration-east-asian#ostasiatische-typografie">Ostasiatische Typografie</a>) oder einer mit einem Wort, das breiter als die Spalte ist, wird weiterhin Zeile für Zeile gesetzt; ein lateinischer Absatz, der ein paar CJK-Wörter zitiert, behält ihn. Flattersatz nutzt ihn mit <code>optimalRagged</code> ebenfalls. Siehe <a href="/de/docs/justification">Silbentrennung und Blocksatz</a>.</td>
+      <td>Aktiviert den absatzweiten optimalen Zeilenumbruch nach Knuth-Plass anstelle des gierigen zeilenweisen First-Fit-Verfahrens und sorgt so für spürbar gleichmäßigere Wortabstände im ganzen Absatz. Chinesische, japanische und koreanische Absätze (siehe <a href="/de/docs/configuration-east-asian#ostasiatische-typografie">Ostasiatische Typografie</a>) sowie Absätze mit einem Wort breiter als die Spalte brechen weiterhin Zeile für Zeile um; lateinische Absätze mit einzelnen zitierten CJK-Wörtern behalten Knuth-Plass. Bei aktivem <code>optimalRagged</code> profitiert auch Flattersatz davon. Siehe <a href="/de/docs/justification">Silbentrennung und Blocksatz</a>.</td>
     </tr>
     <tr>
       <td><code>optimalRagged</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Umbricht auch den laufenden Text im Flattersatz mit Knuth-Plass: Fließtext, Zitate und Listenpunkte, die links- oder rechtsbündig oder zentriert gesetzt sind, sowie Absatzformate im Flattersatz, Kastentexte und die Texte von Teilen und Abschnittsformaten. Die Wortabstände behalten ihre Breite. Der Umbruch bewertet, wie weit jede Zeile hinter der Satzbreite zurückbleibt (eine um 3 em zu kurze Zeile kostet so viel wie eine Blocksatzzeile bei <code>maxWordSpacing</code>), und gleicht so die Kante aus, statt jede Zeile vor der nächsten zu füllen; die Regeln für zu kurze Ausgangszeilen (<code>avoidRunts</code>, <code>tightenRunts</code>) und <code>hyphenateAcrossColumns</code> wirken im Flattersatz wie im Blocksatz. Mit <code>hyphenation.ragged</code> entscheidet weiterhin die Zone, welche Silben eine Zeile beenden dürfen (siehe <a href="/de/docs/configuration-language#flattersatz">Flattersatz</a>). Überschriften, Legenden, Anmerkungen, Tabellenzellen und das Inhaltsverzeichnis im Flattersatz werden weiterhin Zeile für Zeile gesetzt. Erfordert <code>optimalLineBreaking</code>. <code>false</code> setzt Flattersatz Zeile für Zeile wie bis postext 1.4; früher gespeicherte Konfigurationen, die laufenden Text im Flattersatz setzen, werden damit gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
+      <td>Überträgt den Knuth-Plass-Umbruch auch auf laufenden Text im Flattersatz – links-, rechts- oder mittelbündige Fließtextabsätze, Zitate, Listenpunkte, Absatzformate, Kasteninhalte sowie Teil- und Abschnittstexte. Die Wortabstände behalten ihre natürliche Breite, während der Algorithmus bewertet, wie stark jede Zeile hinter der Satzbreite zurückbleibt (eine um 3 em zu kurze Zeile wiegt so viel wie eine Blocksatzzeile bei <code>maxWordSpacing</code>), und so eine ruhige, ausgewogene Flatterkante formt. Regeln gegen zu kurze Ausgangszeilen (<code>avoidRunts</code>, <code>tightenRunts</code>) sowie <code>hyphenateAcrossColumns</code> wirken wie im Blocksatz; bei <code>hyphenation.ragged</code> entscheidet weiterhin die Trennzone (siehe <a href="/de/docs/configuration-language#flattersatz">Flattersatz</a>). Überschriften, Legenden, Anmerkungen, Tabellenzellen und das Inhaltsverzeichnis im Flattersatz brechen weiterhin Zeile für Zeile um. Setzt <code>optimalLineBreaking</code> voraus. Mit <code>false</code> bleibt das zeilenweise Verhalten bis postext 1.4 erhalten (ältere Konfigurationen mit laufendem Flattersatz werden automatisch so geladen; siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
     </tr>
     <tr>
       <td><code>breakAfterDashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt ein Zeilenende nach einem Geviert- oder Halbgeviertstrich, der ohne Abstand zwischen Wörtern steht: <code>say—that’s</code>, <code>riddles.—I</code>, <code>Hamburg–Berlin</code>, auch wenn das Wort nach dem Strich in einem anderen Stil gesetzt ist (<code>see—*and*</code>). Knuth-Plass behandelt die Stelle wie einen Wortzwischenraum, und die Zeile endet ohne Zusatz auf dem Strich. Nie nach einem Strich, der einen Einschub oder eine Dialogzeile eröffnet (<code>—dijo</code>, <code>said "—Hola</code>, <code>sagte »—Ich</code>: ein Leerzeichen oder ein Leerzeichen und ein Anführungszeichen vor dem Strich; nach einem Anführungszeichen, das ein Wort schließt, wie in <code>"no"—and</code>, deutsch <code>„nein“—und</code> oder französisch <code>« non »—et</code>, darf die Zeile enden), vor Satzzeichen (<code>él—,</code>), vor einem Anführungszeichen oder einer Klammer (<code>thinking—" and</code>, <code>says—“no”</code>, <code>says—(no)</code>: Ein Anführungszeichen nach einem Strich schließt oft die Rede, die der Strich abgebrochen hat), innerhalb einer Folge von Strichen oder innerhalb eines Zahlenbereichs mit Halbgeviertstrich (<code>1914–1918</code>). <code>false</code> behält die Umbrüche von 1.4: Knuth-Plass bricht nie nach einem Strich um, und der zeilenweise Umbruch von formatiertem oder getrenntem Flattersatz nur zwischen zwei Buchstaben; früher gespeicherte Konfigurationen, deren Text einen solchen Strich setzt, werden damit gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Gilt für laufenden Text, Überschriften, Listen, Zitate und Kästen. Legenden, Anmerkungen, Tabellenzellen und das Inhaltsverzeichnis behalten die Umbrüche von 1.4, und ein einfacher Absatz im Flattersatz, der Zeile für Zeile gesetzt wird, folgt in jedem Fall den eigenen Regeln von Pretext.</td>
+      <td>Erlaubt ein Zeilenende nach einem direkt zwischen Wörtern stehenden Geviert- oder Halbgeviertstrich ohne Leerzeichen (<code>say—that’s</code>, <code>riddles.—I</code>, <code>Hamburg–Berlin</code>, auch bei Stilwechsel wie <code>see—*and*</code>). Knuth-Plass behandelt diese Stelle wie einen Wortzwischenraum und schließt die Zeile sauber auf dem Strich ab. Nie gebrochen wird nach einem einleitenden Gedanken- oder Dialogstrich (<code>—dijo</code>, <code>said "—Hola</code>, <code>sagte »—Ich</code>, also nach Leerzeichen oder Leerzeichen plus Anführungszeichen; nach schließenden Anführungszeichen wie <code>"no"—and</code>, <code>„nein“—und</code> oder <code>« non »—et</code> ist der Umbruch erlaubt), vor Satzzeichen (<code>él—,</code>), vor Anführungszeichen oder Klammern (<code>thinking—" and</code>, <code>says—“no”</code>, <code>says—(no)</code>, die oft eine abgebrochene Rede schließen), innerhalb einer Strichfolge oder innerhalb eines Zahlenbereichs mit Halbgeviertstrich (<code>1914–1918</code>). Mit <code>false</code> bleibt das Verhalten von postext 1.4 erhalten (Knuth-Plass bricht nie nach Strichen um; ältere Konfigurationen mit solchen Strichen werden automatisch so geladen; siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Gilt für Fließtext, Überschriften, Listen, Zitate und Kästen; Legenden, Anmerkungen, Tabellenzellen und Inhaltsverzeichnisse behalten das 1.4-Verhalten, und unformatierter zeilenweiser Flattersatz folgt stets den eigenen Regeln von Pretext.</td>
     </tr>
     <tr>
       <td><code>breakAfterHyphens</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt ein Zeilenende nach dem Bindestrich eines Kompositums, einem Bindestrich zwischen zwei Buchstaben (<code>well-</code> · <code>known</code>, <code>vencer-</code> · <code>se</code>), in jedem Absatz, den Knuth-Plass umbricht. Die Zeile endet auf dem Bindestrich, und nichts wird hinzugefügt; der Umbruch kostet so viel wie eine Silbe. Nie nach einem Bindestrich neben einer Ziffer oder einem Zeichen (<code>COVID-19</code>, <code>-5 °C</code>). Ein Absatz im Blocksatz ohne Inline-Formatierung bricht dort nur mit zwei Buchstaben auf jeder Seite des Bindestrichs um, sodass keine Zeile auf dem <code>e-</code> von <code>e-mail</code> endet. <code>false</code> behält die Umbrüche von 1.4: Ein Absatz im Blocksatz ohne Inline-Formatierung bricht dort nie um, während derselbe Absatz mit einem einzigen kursiven Wort darin, ein Absatz im Flattersatz und ein zeilenweise gesetzter Absatz es tun; früher gespeicherte Konfigurationen, deren Text ein Kompositum setzt, werden damit gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Gilt für laufenden Text, Überschriften, Listen, Zitate und Kästen. Siehe <a href="/de/docs/justification#zusammengesetzte-wörter">Zusammengesetzte Wörter</a>.</td>
+      <td>Erlaubt in allen von Knuth-Plass umbrochenen Absätzen ein Zeilenende nach dem Bindestrich eines Kompositums zwischen zwei Buchstaben (<code>well-</code> · <code>known</code>, <code>vencer-</code> · <code>se</code>). Die Zeile endet auf dem vorhandenen Bindestrich; die Stelle wird wie eine normale Trennfuge bewertet. Neben Ziffern oder Symbolen (<code>COVID-19</code>, <code>-5 °C</code>) wird nie umbrochen, und unformatierte Blocksatzabsätze verlangen auf beiden Seiten mindestens zwei Buchstaben, damit kein einzelnes <code>e-</code> von <code>e-mail</code> stehen bleibt. Mit <code>false</code> bleibt das 1.4-Verhalten erhalten (unformatierte Blocksatzabsätze brechen dort nie um, formatierte, im Flattersatz oder zeilenweise gesetzte schon; ältere Konfigurationen mit Komposita werden automatisch so geladen; siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Gilt für Fließtext, Überschriften, Listen, Zitate und Kästen. Siehe <a href="/de/docs/justification#zusammengesetzte-wörter">Zusammengesetzte Wörter</a>.</td>
     </tr>
     <tr>
       <td><code>breakAfterSlashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Lässt eine Zeile formatierten Texts nach einem Schrägstrich zwischen zwei Wörtern enden (<code>Input/</code> · <code>Output</code>, <code>ACC/</code> · <code>AHA</code>): auf jeder Seite mindestens drei Buchstaben oder Ziffern in Folge, nicht zwei Ziffern, sodass <code>km/h</code>, <code>kg/m³</code>, <code>1/2</code> und <code>10/03/2026</code> ganz bleiben. Die Zeile endet auf dem Schrägstrich, und nichts wird hinzugefügt. Ein Wort, das breiter ist als seine Zeile, wird zuerst nach einem Schrägstrich geteilt. Gilt überall, wo formatierter Text gesetzt wird: im Fließtext, in Bildunterschriften, Tabellenzellen, Fußnoten und Literaturverzeichnissen; ein Absatz ohne Inline-Formatierung bricht in beiden Fällen nach jedem Schrägstrich um. <code>false</code> behält die Umbrüche von postext 1.51, nach einem Schrägstrich nur innerhalb einer Webadresse; Konfigurationen, die vor <code>configVersion</code> 19 gespeichert wurden, werden damit gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Siehe <a href="/de/docs/justification#wie-die-silbentrennung-mit-knuth-plass-zusammenspielt">Wie die Silbentrennung mit Knuth-Plass zusammenspielt</a>.</td>
+      <td>Erlaubt formatiertem Text ein Zeilenende nach einem Schrägstrich zwischen zwei Wörtern (<code>Input/</code> · <code>Output</code>, <code>ACC/</code> · <code>AHA</code>), sofern auf beiden Seiten mindestens drei Buchstaben oder Ziffern stehen und es sich nicht um ein reines Zahlenpaar handelt – so bleiben <code>km/h</code>, <code>kg/m³</code>, <code>1/2</code> und <code>10/03/2026</code> ungetrennt. Überlange Ausdrücke teilen sich bevorzugt zuerst am Schrägstrich. Gilt überall, wo formatierter Text gesetzt wird (Fließtext, Legenden, Tabellenzellen, Fußnoten und Literaturverzeichnisse); unformatierte Absätze brechen ohnehin nach jedem Schrägstrich um. <code>false</code> stellt das Verhalten von postext 1.51 wieder her (Umbruch nach Schrägstrich nur innerhalb von Webadressen; Konfigurationen vor <code>configVersion</code> 19 werden entsprechend geladen; siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Siehe <a href="/de/docs/justification#wie-die-silbentrennung-mit-knuth-plass-zusammenspielt">Wie die Silbentrennung mit Knuth-Plass zusammenspielt</a>.</td>
     </tr>
     <tr>
       <td><code>repeatHyphen</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Beginnt die Zeile nach einem Umbruch am Bindestrich eines Kompositums ebenfalls mit einem Bindestrich: <code>vencer-</code> · <code>-se</code>, wie es die portugiesische Rechtschreibung verlangt, und <code>léxico-</code> · <code>-semántico</code>, wie es die Regeln der Spanischen Akademie seit 2010 verlangen. Der wiederholte Bindestrich wird mit seiner Zeile gemessen und gezeichnet, die ihn als <code>repeatedHyphen</code> speichert; ihre Werte <code>plainStart</code> und <code>sourceStart</code> zeigen hinter ihn, sodass Links, lebende Kolumnentitel und die Sandbox das Wort so lesen, wie es geschrieben ist. Das PDF zeichnet ihn unter einem <code>/ActualText</code>, das ihn auslässt, sodass aus dem PDF kopierter oder extrahierter Text das Wort einmal enthält. Eine Webadresse erhält nie einen. Gilt für laufenden Text, Überschriften, Listen, Zitate und Kästen; ein Absatz ohne Formatierung, der ein Kompositum enthält, wird dann von dem Umbruchverfahren umbrochen, das formatierten Text setzt.</td>
+      <td>Wiederholt den Bindestrich eines Kompositums am Anfang der Folgezeile (<code>vencer-</code> · <code>-se</code> im Portugiesischen oder <code>léxico-</code> · <code>-semántico</code> nach den Regeln der Spanischen Akademie seit 2010). Der wiederholte Strich wird als <code>repeatedHyphen</code> mitgemessen und gezeichnet, während <code>plainStart</code> und <code>sourceStart</code> dahinter zeigen, sodass Links, lebende Kolumnentitel und die Sandbox das Wort unverfälscht lesen. Im PDF sorgt ein <code>/ActualText</code>-Eintrag dafür, dass der Strich beim Kopieren nicht verdoppelt wird. Webadressen erhalten nie einen wiederholten Strich. Gilt für Fließtext, Überschriften, Listen, Zitate und Kästen (unformatierte Absätze mit Komposita wechseln bei Aktivierung zum Umbruchverfahren für formatierten Text).</td>
     </tr>
     <tr>
       <td><code>stacks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Wiederholungen: zwei Zeilen hintereinander eines Absatzes in derselben Spalte, die auf dasselbe Wort oder auf dieselben letzten <code>stackMinCharacters</code> Zeichen enden, Leerzeichen mitgezählt (<code>-ung</code> / <code>-ung</code>, <code>in der</code> / <code>von der</code>), oder die mit demselben Wort oder denselben ersten Zeichen beginnen (<code>in der</code> / <code>in den</code>). <code>'allow'</code> setzt die Zeilen, wie der Algorithmus sie findet, und meldet nichts. <code>'warn'</code> setzt sie ebenso und meldet jede Wiederholung als Inhaltswarnung <code>stack</code>, die die Sandbox unter Prüfung aufführt und auf der Seite markiert. <code>'avoid'</code> addiert <code>stackPenalty</code> zu den Strafpunkten jeder Wiederholung, sodass der Algorithmus den Absatz anders setzt, wo der Wortabstand es erlaubt, und meldet die Wiederholungen, die er behält. Akzente und Groß- und Kleinschreibung zählen nicht („sól“ ist „sol“). Wörter werden nur in Schriften verglichen, die sie mit Leerzeichen trennen: Chinesischer, japanischer, thailändischer, laotischer, Khmer-, birmanischer und tibetischer Text hat keine Wiederholungen. Eine Formel, ein Chip oder ein Farbfeld am Rand einer Zeile wird nie verglichen. Unter <code>'avoid'</code> werden Bildunterschriften, Anmerkungen und Tabellenzellen, im Blocksatz oder im Flattersatz, ganz mit Knuth–Plass umbrochen, um der Regel zu folgen; der Rahmen einer komponierten Seite setzt seinen Text ohne sie. Die Regel gilt auch für Verszeilen, die umbrochen werden, und für mehrzeilige Einträge im Inhaltsverzeichnis und im Register, die genauso gesetzt werden, sowie für Flattersatz ohne <code>optimalRagged</code>. Ein Absatz, den Knuth–Plass nicht innerhalb seiner Satzbreite setzen kann (ein Wort breiter als die Spalte), und jeder Text mit ausgeschaltetem <code>optimalLineBreaking</code> wird Zeile für Zeile gesetzt: Dieser Umbruch beendet die Zeile an einem früheren Wortzwischenraum, wenn sie sonst auf dem Wort oder den Zeichen enden würde, auf denen die Zeile darüber endet, sofern die kürzere Zeile ihren Wortabstand innerhalb von <code>maxWordSpacing</code> hält (im Flattersatz mindestens die halbe Satzbreite). <code>'warn'</code> und <code>'avoid'</code> melden auch die Wiederholungen in Bildunterschriften, Anmerkungen und Tabellenzellen, mit der Ressource und dem Teil, in dem sie stehen. Beim Portieren eines Buchs bleibt sie auf <code>'allow'</code>, oder <code>'warn'</code> für Korrekturabzüge: Die Portierung gibt die Umbrüche des Originals wieder.</td>
+      <td>Verhindert oder meldet Wortstapel („Stacks“): zwei aufeinanderfolgende Zeilen eines Absatzes in derselben Spalte, die auf dasselbe Wort oder dieselben letzten <code>stackMinCharacters</code> Zeichen inklusive Leerzeichen enden (<code>-ung</code> / <code>-ung</code>, <code>in der</code> / <code>von der</code>) oder mit demselben Wort bzw. denselben Anfangszeichen beginnen (<code>in der</code> / <code>in den</code>). <code>'allow'</code> greift nicht ein. <code>'warn'</code> belässt den Umbruch und meldet jede Stelle als Inhaltswarnung <code>stack</code> (in der Sandbox unter Prüfung gelistet und auf der Seite markiert). <code>'avoid'</code> addiert <code>stackPenalty</code> zu den Strafpunkten, sodass Knuth-Plass den Absatz umbricht, wo es der Wortabstand erlaubt, und nur verbleibende Fälle meldet. Der Vergleich ignoriert Groß-/Kleinschreibung sowie Akzente („sól“ gilt wie „sol“), gilt nur für Schriften mit Wortzwischenräumen (nicht für Chinesisch, Japanisch, Thailändisch, Laotisch, Khmer, Birmanisch und Tibetisch) und übergeht Formeln, Chips und Farbfelder am Zeilenrand. Bei <code>'avoid'</code> werden auch Legenden, Anmerkungen, Tabellenzellen, umbrochene Verszeilen, mehrzeilige Inhalts- und Registereinträge sowie Flattersatz ohne <code>optimalRagged</code> mit Knuth-Plass umbrochen (Rahmen komponierter Seiten bleiben ausgenommen). Muss ein Absatz Zeile für Zeile umbrochen werden (etwa wegen eines überlangen Worts oder bei <code>optimalLineBreaking: false</code>), weicht er auf einen früheren Wortzwischenraum aus, sofern die kürzere Zeile innerhalb von <code>maxWordSpacing</code> bleibt (im Flattersatz mindestens halbe Satzbreite). Beide Stufen <code>'warn'</code> und <code>'avoid'</code> nennen bei Legenden, Anmerkungen und Tabellenzellen Ressource und Teil. Beim Portieren gedruckter Bücher belassen Sie die Option auf <code>'allow'</code> oder nutzen <code>'warn'</code> für den Korrekturabzug, um die Originalumbrüche beizubehalten.</td>
     </tr>
     <tr>
       <td><code>stackMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Zeichen, Leerzeichen mitgezählt, die derselbe Rand zweier Zeilen hintereinander teilen muss, damit eine Wiederholung vorliegt (<code>stacks</code>). Satzzeichen ganz am Rand zählen nicht, und dasselbe Wort ist immer eine Wiederholung.</td>
+      <td>Mindestzahl übereinstimmender Randzeichen (inklusive Leerzeichen) zweier aufeinanderfolgender Zeilen, ab der ein Stapel (<code>stacks</code>) erkannt wird. Satzzeichen ganz außen bleiben unberücksichtigt; ein identisches wiederholtes Wort zählt unabhängig von seiner Länge immer.</td>
     </tr>
     <tr>
       <td><code>stackPenalty</code></td>
       <td><code>number</code></td>
       <td><code>3000</code></td>
-      <td>Was eine Wiederholung den Algorithmus unter <code>stacks: 'avoid'</code> kostet, als Strafpunkte, die zu denen des Absatzes addiert werden, auf der Skala von <code>consecutiveHyphenDemerit</code> (zwei getrennte Zeilen hintereinander kosten 3000). Ein wiederholtes einsilbiges Wort („in“, „und“, „der“, mit den Vokalen der lateinischen, griechischen und kyrillischen Schrift) kostet doppelt so viel. Ein höherer Wert vermeidet mehr Wiederholungen um den Preis lockererer Zeilen; 0 behält alle.</td>
+      <td>Strafpunkte pro Stapel bei <code>stacks: 'avoid'</code> auf der Skala von <code>consecutiveHyphenDemerit</code> (zwei getrennte Zeilen hintereinander kosten 3000). Ein wiederholtes einsilbiges Wort („in“, „und“, „der“, gezählt anhand lateinischer, griechischer und kyrillischer Vokale) kostet doppelt so viel. Höhere Werte vermeiden mehr Stapel auf Kosten lockererer Wortabstände; <code>0</code> schaltet die Vermeidung ab.</td>
     </tr>
     <tr>
       <td><code>citationBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Eine Zeile, die mit einem nummerierten Zitat in eckigen oder runden Klammern nach einem Wort beginnt oder mit einem Teil davon: <code>Autoren [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code>, auch die Marke, die ein nummerierter Stil für <code>[@key]</code> setzt (<code>[3, S. 12]</code>). Nie nach einer Zahl: <code>2016 (3)</code> ist ein Jahr und ein Heft. <code>'allow'</code> setzt die Zeilen, wie der Algorithmus sie findet, und meldet nichts. <code>'warn'</code> setzt sie ebenso und meldet jeden solchen Umbruch als Inhaltswarnung <code>citationBreak</code>, die die Sandbox unter Prüfung auflistet. <code>'avoid'</code> addiert <code>citationBreakPenalty</code> zu den Strafpunkten eines Umbruchs am Leerzeichen vor einem Zitat oder darin, sodass der Algorithmus den Absatz anders setzt, wo der Wortabstand es erlaubt, und meldet die Umbrüche, die bleiben. Das Leerzeichen bleibt ein Wortzwischenraum und dehnt sich mit den anderen; am Text ändert sich nichts. Absätze, Listen, Zitate, Kästen, Anmerkungen, Bildunterschriften und Tabellenzellen im waagerechten Satz; jedes Zitat wird in der Schrift seiner Umgebung gelesen, und Text von rechts nach links sowie CJK-Text bleiben, wie sie sind. Bei <code>'avoid'</code> werden Flattersatz, Bildunterschriften, Anmerkungen und Zellen mit dem Knuth–Plass-Algorithmus gesetzt, damit auch sie der Regel folgen; der Rahmen einer gestalteten Seite setzt seinen Text ohne sie. Die Regel gilt auch für Verszeilen, die umbrochen werden, und für mehrzeilige Einträge im Inhaltsverzeichnis und im Register, die genauso gesetzt werden. Ein Absatz, den Knuth–Plass nicht innerhalb seiner Satzbreite setzen kann (ein Wort breiter als die Spalte), und jeder Text mit ausgeschaltetem <code>optimalLineBreaking</code> wird Zeile für Zeile gesetzt: Dieser Umbruch beendet die Zeile an einem früheren Wortzwischenraum, wenn der Umbruch sonst einen Zitatverweis oder einen freistehenden Operator an den Zeilenrand brächte, sofern die kürzere Zeile ihren Wortabstand innerhalb von <code>maxWordSpacing</code> hält (im Flattersatz mindestens die halbe Satzbreite). <code>'warn'</code> und <code>'avoid'</code> melden diese Umbrüche auch in Bildunterschriften, Anmerkungen und Tabellenzellen, mit der Ressource und dem Teil, in dem sie stehen. Um zwei bestimmte Wörter unabhängig von der Regel zusammenzuhalten, setzen Sie ein geschütztes Leerzeichen.</td>
+      <td>Verhindert oder meldet Zeilen, die nach einem Wort mit einem nummerierten Zitatverweis in eckigen oder runden Klammern beginnen oder innerhalb eines solchen umbrechen – etwa <code>Autoren [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code> oder durch <code>[@key]</code> erzeugte Nummernmarken (<code>[3, S. 12]</code>). Nach Zahlen wird nicht gebunden, damit Angaben wie <code>2016 (3)</code> (Jahr und Heft) frei umbrechen dürfen. <code>'allow'</code> lässt die Umbrüche unverändert; <code>'warn'</code> meldet jeden Fall als <code>citationBreak</code> in der Sandbox-Prüfung; <code>'avoid'</code> belegt Leerzeichen vor und innerhalb eines Zitats mit <code>citationBreakPenalty</code>, sodass Knuth-Plass Verweise beim zugehörigen Wort hält, soweit es der Wortabstand erlaubt, und verbleibende Fälle meldet. Der Text und das Leerzeichen bleiben unverändert (ein normales dehnbares Leerzeichen). Gilt im waagerechten Satz für Absätze, Listen, Zitate, Kästen, Anmerkungen, Legenden, Tabellenzellen sowie umbrochene Vers-, Inhalts- und Registerzeilen (RTL- und CJK-Text bleiben unberührt). Unter <code>'avoid'</code> werden Flattersatz, Legenden, Anmerkungen und Tabellenzellen ebenfalls mit Knuth-Plass umbrochen (Rahmen komponierter Seiten bleiben ausgenommen); beim zeilenweisen Rückfall weicht der Umbruch auf ein früheres Leerzeichen aus, sofern <code>maxWordSpacing</code> (im Flattersatz mindestens halbe Satzbreite) eingehalten wird. Für einzelne unzertrennliche Wortpaare setzen Sie ein geschütztes Leerzeichen im Text.</td>
     </tr>
     <tr>
       <td><code>citationBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>Was ein Umbruch vor oder in einem Zitat den Algorithmus bei <code>citationBreaks: 'avoid'</code> kostet, als Strafpunkte, die zu denen des Absatzes addiert werden. Standardmäßig so viel wie eine bis an die Grenze des Wortabstands gedehnte Zeile, sodass der Algorithmus diese Grenze nie überschreitet, um ein Zitat bei seinem Wort zu halten. Ein höherer Wert hält mehr Zitate, um den Preis lockererer Zeilen; 0 lässt jeden Umbruch durch.</td>
+      <td>Strafpunkte für einen Umbruch vor oder innerhalb eines Zitatverweises bei <code>citationBreaks: 'avoid'</code>. Der Standardwert 10000 entspricht genau einer bis an <code>maxWordSpacing</code> gedehnten Zeile – der Umbruch hält Zitate also zusammen, ohne die Wortabstandsgrenze zu sprengen. Höhere Werte binden strenger auf Kosten lockererer Zeilen; <code>0</code> lässt jeden Umbruch zu.</td>
     </tr>
     <tr>
       <td><code>operatorBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Eine Zeile, die auf ein Relations- oder Rechenzeichen zwischen Leerzeichen endet oder damit beginnt (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>): <code>LR+ = 18,29</code>, <code>p &lt; 0,05</code>. Die Stufen sind die von <code>citationBreaks</code>, die Warnung heißt <code>operatorBreak</code> (mit dem Rand, Ende oder Anfang), und <code>'avoid'</code> bepreist die Leerzeichen zu beiden Seiten des Zeichens, in denselben Blöcken. Eine Konfiguration aus postext 1.78 mit <code>bindCitations: true</code> oder <code>bindOperators: true</code> wird in der entsprechenden Regel als <code>'avoid'</code> gelesen.</td>
+      <td>Meldet oder vermeidet Zeilen, die mit einem von Leerzeichen umgebenen Relations- oder Rechenzeichen beginnen oder enden (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>), etwa <code>LR+ = 18,29</code> oder <code>p &lt; 0,05</code>. Nutzt dieselben drei Stufen wie <code>citationBreaks</code>, erzeugt die Warnung <code>operatorBreak</code> (mit Angabe von Anfangs- oder Endkante) und belegt bei <code>'avoid'</code> die Leerzeichen zu beiden Seiten des Operators in denselben Blocktypen. Konfigurationen aus postext 1.78 mit <code>bindCitations: true</code> oder <code>bindOperators: true</code> werden automatisch als <code>'avoid'</code> eingelesen.</td>
     </tr>
     <tr>
       <td><code>operatorBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>Was ein Umbruch neben einem freistehenden Zeichen den Algorithmus bei <code>operatorBreaks: 'avoid'</code> kostet, als Strafpunkte, die zu denen des Absatzes addiert werden, auf der Skala von <code>citationBreakPenalty</code>.</td>
+      <td>Strafpunkte für einen Umbruch neben einem freistehenden Operator bei <code>operatorBreaks: 'avoid'</code> auf derselben Skala wie <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'avoid'</code> in einem Dokument, dessen <code>locale</code> kyrillisch geschrieben wird, sonst <code>'allow'</code></td>
-      <td>Die Wörter, die eine solche Sprache zusammenhält: eine kurze Präposition, Konjunktion oder Partikel mit dem nächsten Wort (<code>в лесу</code>), ein Enklitikon mit dem vorigen (<code>сказал бы</code>), Initialen mit dem Nachnamen, eine Zahl mit ihrer Einheit, <code>№</code>, <code>§</code> und eine Abkürzung mit dem, was sie ankündigen, die Teile von <code>и т. д.</code>, die Gruppen einer großen Zahl und einen Gedankenstrich mit dem Wort davor. Die Stufen sind die von <code>citationBreaks</code>, die Warnung heißt <code>wordTie</code> (bei <code>'avoid'</code> wird ein kurzes Wort am Zeilenende nicht gemeldet). Auch Überschriften, Legenden, Anmerkungen und Zellen. Bei <code>'avoid'</code> behält der Strich, der eine Dialogzeile eröffnet, sein Leerzeichen in dessen eigener Breite. In den anderen Sprachen ohne Wirkung. Siehe <a href="/de/docs/cyrillic-layout#wörter-die-zusammenbleiben">Wörter, die zusammenbleiben</a>. Seit postext 1.100.</td>
+      <td>Setzt traditionelle feste Wortbindungen der kyrillischen Typografie durch: kurze Präpositionen, Konjunktionen und Partikeln mit dem Folgewort (<code>в лесу</code>), Enklitika mit dem Vorgängerwort (<code>сказал бы</code>), Initialen mit dem Nachnamen, Zahlen mit ihrer Einheit, <code>№</code>, <code>§</code> und Abkürzungen mit dem Bezugswort, Bestandteile von <code>и т. д.</code>, Zifferngruppen großer Zahlen sowie Gedankenstriche mit dem vorangehenden Wort. Verwendet dieselben Stufen wie <code>citationBreaks</code> und meldet <code>wordTie</code> (unter <code>'avoid'</code> wird ein verbliebenes kurzes Wort am Zeilenende nicht bemängelt). Gilt auch für Überschriften, Legenden, Anmerkungen und Tabellenzellen; bei <code>'avoid'</code> behält ein einleitender Dialogstrich sein festes natürliches Leerzeichen. In nicht-kyrillischen Sprachen ohne Wirkung. Siehe <a href="/de/docs/cyrillic-layout#wörter-die-zusammenbleiben">Wörter, die zusammenbleiben</a>. Seit postext 1.100.</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
       <td><code>number</code></td>
       <td><code>50000</code></td>
-      <td>Was ein Umbruch zwischen zwei solchen Wörtern den Algorithmus bei <code>wordTies: 'avoid'</code> kostet, als Strafpunkte, die zu denen des Absatzes addiert werden, auf der Skala von <code>citationBreakPenalty</code>; ein kurzes Wort kostet die Hälfte.</td>
+      <td>Strafpunkte für das Trennen einer festen Wortbindung bei <code>wordTies: 'avoid'</code> auf der Skala von <code>citationBreakPenalty</code>; eine kurze Präposition oder Konjunktion kostet die Hälfte.</td>
     </tr>
     <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Liest einen Backslash am Ende einer Quellzeile und <code>{'\\\\'}</code> vor einem Leerzeichen als erzwungenen Zeilenumbruch innerhalb eines Absatzes, eines Zitats oder eines Listenpunkts (der harte Umbruch von CommonMark): Die folgenden Wörter beginnen eine neue Zeile desselben Absatzes, und die Zeile davor wird wie eine letzte Zeile in ihrer natürlichen Breite gesetzt. Ein Backslash am Ende des Absatzes erscheint im Text, und zwei Leerzeichen am Zeilenende sind kein Umbruch (siehe <a href="/de/docs/document-format-directives#zeilenumbrüche">Dokumentformat › Zeilenumbrüche</a>). <code>false</code> behält die Lesart von 1.22: Die Backslashes erscheinen im Text, und die Zeilen werden mit einem Leerzeichen verbunden; früher gespeicherte Konfigurationen, deren Text einen solchen Backslash enthält, werden damit gelesen (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Titel, Legenden, Anmerkungen und Tabellenzellen brechen in jedem Fall bei <code>{'\\\\'}</code> um.</td>
+      <td>Interpretiert einen Backslash am Ende einer Quellzeile sowie <code>{'\\\\'}</code> vor einem Leerzeichen als erzwungenen Zeilenumbruch innerhalb von Absätzen, Zitaten und Listenpunkten (CommonMark Hard Break). Der nachfolgende Text beginnt eine neue Zeile desselben Absatzes; die Zeile davor läuft wie eine Ausgangszeile in ihrer natürlichen Breite aus. Ein Backslash am Absatzende erscheint wörtlich im Text, und zwei Leerzeichen am Zeilenende erzwingen keinen Umbruch (siehe <a href="/de/docs/document-format-directives#zeilenumbrüche">Dokumentformat › Zeilenumbrüche</a>). <code>false</code> stellt das Verhalten bis postext 1.22 wieder her (Backslashes erscheinen wörtlich, Zeilen werden per Leerzeichen verbunden; ältere Konfigurationen mit solchen Backslashes werden automatisch so geladen; siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Titel, Legenden, Anmerkungen und Tabellenzellen brechen in jedem Fall bei <code>{'\\\\'}</code> um.</td>
     </tr>
     <tr>
       <td><code>justifyHardBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Im Blocksatz die Zeile vor einem erzwungenen Zeilenumbruch ausschließen, wie es Layoutprogramme tun: Sie wird auf Satzbreite gesetzt wie die Zeilen, die der Umbruch selbst beendet, und nur die letzte Zeile des Absatzes in ihrer natürlichen Breite. Ein Buch, dessen Zeilen anderswo festgelegt wurden (ein Import, der die Zeilenumbrüche der Vorlage behält, eine Übertragung, die einer gedruckten Ausgabe Zeile für Zeile folgt), wird damit richtig gesetzt. Eine Zeile, die für ihre Wortabstände zu kurz ist, wird im Flattersatz gesetzt und gemeldet, wie jede Blocksatzzeile, die der Umbruch nicht füllen konnte; eine Zeile mit Tabulator behält ihre Breiten. Flattersatz und zwischen den Zeichen ausgeschlossener Text (Chinesisch, Japanisch) werden wie ohne die Einstellung gesetzt. Seit postext 1.76.</td>
+      <td>Schließt im Blocksatz die Zeile vor einem erzwungenen Zeilenumbruch auf volle Satzbreite aus – genau wie in klassischen Satzprogrammen –, sodass nur die echte Absatzschlusszeile im Flattersatz bleibt. Unverzichtbar beim Import vorab umbrochener Zeilen oder beim zeilengetreuen Nachbau gedruckter Ausgaben. Ist eine solche Zeile zu kurz für die zulässigen Wortabstände, fällt sie in den Flattersatz zurück und löst eine Warnung aus; Zeilen mit Tabulatoren behalten ihre definierten Breiten. Ohne Wirkung bei Flattersatz und zeichenweise ausgetriebenem CJK-Text. Seit postext 1.76.</td>
     </tr>
     <tr>
       <td><code>plusUnderline</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>++Text++</code> als unterstrichenen Text lesen, zusätzlich zu <code>:underline[Text]</code>, das immer gelesen wird. Jedes Paar aus zwei Pluszeichen auf jeder Seite unterstreicht, auch <code>use ++i rather than i++</code>; <code>{'\\+\\+'}</code> setzt ein wörtliches Paar, ein Buchstabe oder eine Ziffer direkt an den Zeichen lässt sie als Text stehen (<code>C++</code>, <code>g++</code>), und Inline-Code und Codeblöcke werden nie unterstrichen. Es gilt überall, wo Inline-Auszeichnungen gelesen werden: im Fließtext, in Überschriften, Listen, Legenden, Tabellenzellen, Anmerkungen und Chips. <code>false</code>: Die Pluszeichen erscheinen als Text. Siehe <a href="/de/docs/document-format-inline#unterstrichener-text">Dokumentformat › Unterstrichener Text</a>.</td>
+      <td>Erkennt <code>++Text++</code> als Unterstreichung – zusätzlich zu <code>:underline[Text]</code>, das immer aktiv ist. Jedes umschließende Doppelplus unterstreicht den eingeschlossenen Bereich (auch in <code>use ++i rather than i++</code>); für wörtliche Doppelpluszeichen schreiben Sie <code>{'\\+\\+'}</code>. Stehen Pluszeichen direkt an einem Buchstaben oder einer Ziffer (<code>C++</code>, <code>g++</code>), bleiben sie wörtlich, und Inline-Code sowie Codeblöcke werden nie unterstrichen. Gilt überall, wo Inline-Auszeichnungen gelesen werden (Fließtext, Überschriften, Listen, Legenden, Tabellenzellen, Anmerkungen und Chips). Bei <code>false</code> erscheinen Pluszeichen unverändert als Text. Siehe <a href="/de/docs/document-format-inline#unterstrichener-text">Dokumentformat › Unterstrichener Text</a>.</td>
     </tr>
     <tr>
       <td><code>scriptContext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Formt ein Wort ohne Buchstaben (<code>46.</code>, <code>1367)</code>, <code>».</code>: nur Ziffern, Satzzeichen oder Symbole) in der Schrift des umgebenden Texts. Eine Schriftart kann solche Zeichen je nach Schriftsystem zeichnen (Amiri setzt Punkt und Klammern in lateinischem Text lateinisch und sonst arabisch, in anderen Breiten), und ein Shaper, dem man das Wort allein übergibt, wählt das Schriftsystem nach einer eigenen Regel, die sich zwischen Browserversionen und dem PDF unterscheidet. Ist die Option an, nimmt das Wort das Schriftsystem des nächsten Buchstabens davor in seinem Einschub an (sonst danach), das des nächsten Buchstabens von rechts nach links, wenn es von rechts nach links gezeichnet wird, und das der Dokumentsprache, wenn kein Buchstabe in der Nähe ist; das Layout misst es in diesem Schriftsystem, und Canvas, HTML, EPUB mit festem Layout und PDF zeichnen diese Formen in dieser Breite. Die Option wirkt in lateinischem, griechischem, kyrillischem, arabischem und hebräischem Umfeld und nur in einer Schriftart, deren Satzzeichen oder Ziffern sich mit dem Schriftsystem ändern; ein in arabischer Schrift geformtes Wort erhält keine Sperrung. Ein buchstabenloses Stück eines Worts, das Buchstaben hat (<code>10.1006/</code> und <code>.2001</code> einer DOI, die eine Zeile an ihren Fugen beendet), nimmt das Schriftsystem an, das es innerhalb des Worts hat. In einem chinesischen oder japanischen Dokument behalten ein doppeltes Auslassungszeichen oder ein doppelter Strich (<code>……</code>, <code>——</code>), die in einem Satz eines anderen Schriftsystems zitiert werden, die Formen des Han-Texts. Listenmarken, die Bezeichnungen von Querverweisen, Gestaltungstexte, Comic-Lettering und vom CJK-Setzer gesetzte Absätze bleiben unberührt. <code>false</code> formt ein solches Wort allein, wie bis postext 1.27; eine vor <code>configVersion</code> 12 gespeicherte Konfiguration wird damit gelesen (<code>pinLegacyScriptContext</code>). Siehe <a href="/de/docs/arabic-layout#wörter-ohne-buchstaben">Wörter ohne Buchstaben</a>.</td>
+      <td>Formt rein aus Ziffern, Satzzeichen oder Symbolen bestehende Tokens (etwa <code>46.</code>, <code>1367)</code> oder <code>».</code>) im Schriftsystem des umgebenden Texts. Viele Schriften variieren Formen und Breiten dieser Zeichen je nach Schriftsystem (Amiri setzt Punkt und Klammern im lateinischen Umfeld lateinisch, im arabischen dagegen arabisch), und ein isoliert aufgerufener Shaper wählt nach Heuristiken, die sich zwischen Browsern und PDF unterscheiden. Ist die Option aktiv, übernimmt das Token das Schriftsystem des nächsten vorangehenden Buchstabens in seinem Bidi-Einschub (sonst des nächsten folgenden, bei RTL-Ausgabe des nächsten RTL-Buchstabens, oder der Dokumentsprache), sodass Canvas, HTML, EPUB mit festem Layout und PDF identische Glyphen und Breiten liefern. Wirkt in lateinischem, griechischem, kyrillischem, arabischem und hebräischem Umfeld bei Schriften mit schriftabhängiger Zeichensetzung; arabisch geformte Tokens erhalten nie Sperrung. Buchstabenlose Bruchstücke geteilter Wörter (<code>10.1006/</code>, <code>.2001</code> bei einer umbrochenen DOI) behalten das Schriftsystem des Gesamtworts; in chinesischen und japanischen Dokumenten bewahren doppelte Auslassungszeichen und Striche (<code>……</code>, <code>——</code>) in fremdsprachigen Zitaten ihre Han-Form. Listenmarken, Querverweisbezeichnungen, Gestaltungstexte, Comic-Lettering und CJK-gesetzte Absätze bleiben unberührt. <code>false</code> stellt die isolierte Formung bis postext 1.27 wieder her (Konfigurationen vor <code>configVersion</code> 12 werden per <code>pinLegacyScriptContext</code> entsprechend geladen). Siehe <a href="/de/docs/arabic-layout#wörter-ohne-buchstaben">Wörter ohne Buchstaben</a>.</td>
     </tr>
     <tr>
       <td><code>shapingLanguage</code></td>
       <td><code>'document' | 'host'</code></td>
       <td><code>'document'</code></td>
-      <td>Die Sprache, in der der Text geformt wird: gemessen, gezeichnet und eingebettet. Eine Schrift antwortet unter einer Sprache mit anderen Glyphen (OpenType <code>locl</code>): Noto Serif SC setzt ihre Ziffern im Chinesischen anders, eine Schrift mit katalanischer Form zeichnet <code>l·l</code> anders, eine mit der türkischen Regel hält <code>fi</code> getrennt. <code>'document'</code> (Standard seit postext 1.30): die Sprache des Dokuments (<code>locale</code>, sonst die Sprache der Silbentrennung; ein Dokument, das keine nennt, ist Englisch, <code>en-US</code>, und eines, dessen <code>locale</code> keine Sprachkennung ist, wird in keiner Sprache geformt) und die eines Textstücks, das eine eigene angibt (<code>:ltr[…]&#123;lang=en&#125;</code>). Das Layout setzt sie auf jedem Kontext, mit dem es misst, sodass ein Dokument seine Zeilen auf einer Seite in jeder Sprache und in einem Layout-Worker gleich umbricht; das Canvas zeichnet in ihr, der HTML-Betrachter und das EPUB deklarieren sie für das Dokument und für jede Seite, und das PDF formt mit dem OpenType-Sprachsystem der Sprache. Seit postext 1.30 wird der Text unter ihr gemessen, so wie er gezeichnet wird. Eine Zeichenkette hat eine Breite, gleich was vor ihr gemessen wurde: Chrome merkt sich die Wörter, die es geformt hat, und Noto Serif SC setzt <code>2026</code> in einer Zeichenkette ohne Zeichen jenseits von U+00FF 2,20 em breit und in einer mit einem solchen Zeichen 2,23 em, deshalb werden die beiden Arten von Zeichenketten auf getrennten Kontexten gemessen. Ein Wort von rechts nach links wird in jeder Schrift von rechts nach links gemessen. Ein Wort, das der Zeilenumbruch teilen darf (an einer Silbe oder einem Bindestrich), wird ganz gemessen und ganz gesetzt, wo es auf einer Zeile bleibt, im Canvas, im HTML-Betrachter und im PDF, in jedem Absatz (seit postext 1.31: bis 1.30.1 maß ein Absatz ohne Formatierung jedes Stück eines solchen Worts für sich, sodass das, was eine Schrift über eine Trennstelle hinweg zeichnet, das <code>ff</code> von <code>of·fice</code> in EB Garamond oder der breite katalanische Punkt von Crimson Pro in <code>l·l</code>, in einem Wort eines Absatzes mit einer Kursiven darin erschien und im selben Wort eines einfachen Absatzes nicht). Unter <code>'host'</code> misst ein Absatz ohne Formatierung weiterhin jedes Stück eines solchen Worts für sich. Von einem am Zeilenende getrennten Wort wird jeder Teil so gemessen, wie der Text gezeichnet wird: der Teil, der die nächste Zeile eröffnet, als eigener Text, und der erste Teil eines katalanischen <code>col·lecció</code> als <code>col-</code>. Ein Gestaltungstext (ein lebender Kolumnentitel, ein Kapitelauftakt, eine Überschriftengestaltung) wird Abschnitt für Abschnitt gemessen, jeder in der Richtung, in der er gezeichnet wird. Das PDF formt Wort für Wort wie das Canvas des Browsers (ein Wort endet an einem Leerzeichen, einem Tabulator, U+3000 oder U+200B und vor einem Han-Zeichen), setzt die chinesischen und japanischen Zeichen, die das Layout einzeln gemessen hat, einzeln und nimmt jedes Zeichen aus der Schriftdatei, aus der der Browser es genommen hat, sofern der Font-Provider das angibt (siehe <a href="/de/docs/configuration-pdf-output#chinesische-japanische-und-koreanische-schriften">Chinesische, japanische und koreanische Schriften</a>). <code>'host'</code>: wie bis postext 1.28 misst das Layout in der Sprache der Seite, die es einbettet (in einem Worker in keiner), und das Canvas zeichnet in derselben Sprache; der HTML-Betrachter deklariert die Sprache eines chinesischen, japanischen, koreanischen oder von rechts nach links laufenden Dokuments. Ein Dokument mit <code>'host'</code> behält seine Breiten und sein PDF; in einem Absatz mit Formatierung setzen Canvas und HTML-Betrachter ein Wort, das auf einer Zeile bleibt, ebenfalls ganz (bis postext 1.29.2 malten sie es Stück für Stück). Darunter wird der Teil eines getrennten Worts, der die nächste Zeile eröffnet, als das ganze Wort ohne seinen ersten Teil gemessen, sodass eine Schrift, deren Form für die Sprache die Buchstaben auf beiden Seiten der Trennung braucht (das katalanische <code>l·l</code> von Crimson Pro, ein breiter Punkt, der nur zwischen zwei <code>l</code> gesetzt wird), nach dem Rest des Worts eine Lücke lässt, in dieser Schrift ein Drittelgeviert, auf einer Seite in dieser Sprache. Der Standard war <code>'document'</code> allein in postext 1.29.0, dessen Canvas und PDF der Messung nicht folgten, <code>'host'</code> in 1.29.1 und 1.29.2 und ab 1.30.0 wieder <code>'document'</code>. Eine vor <code>configVersion</code> 14 gespeicherte Konfiguration, die die Einstellung nicht nennt, erhält <code>'host'</code> ausgeschrieben (<code>pinLegacyShapingLanguage</code>), sodass ein gespeichertes Dokument seine Zeilen behält; eine, die einen Wert nennt, behält ihn. Ein Browser, dessen Canvas kein <code>lang</code> hat (Chrome vor 136 sowie Firefox und Safari, wo es fehlt), erhält keine Sprache und behält die Formen, die er immer gemessen hat, und die Kommandozeile setzt immer mit <code>'host'</code> (siehe <a href="/de/docs/command-line#unterschiede-zur-sandbox">Unterschiede zur Sandbox</a>).</td>
+      <td>Legt den OpenType-Sprachkontext beim Messen, Zeichnen und Einbetten fest. Viele Schriften tauschen sprachabhängige Glyphen über das OpenType-Feature <code>locl</code> aus (Noto Serif SC variiert Ziffern im Chinesischen, katalanisch gepflegte Schriften formen <code>l·l</code>, türkische Regeln halten <code>fi</code> unverbunden). Mit <code>'document'</code> (Standard seit postext 1.30) formt Postext in der Dokumentsprache (<code>locale</code>, sonst Silbentrennungssprache, sonst <code>en-US</code>; Nicht-Sprach-Tags formen sprachneutral) und achtet Sprachattribute einzelner Passagen (<code>:ltr[…]&#123;lang=en&#125;</code>). Jeder Messkontext erhält diese Sprache – so entstehen in jedem Browser und in Web Workern identische Zeilenumbrüche; Canvas zeichnet in ihr, HTML und EPUB deklarieren sie für Dokument und Seiten, und das PDF bettet das passende OpenType-Sprachsystem ein. Messung und Ausgabe decken sich exakt: Zeichenketten mit und ohne Zeichen oberhalb von U+00FF werden auf getrennten Kontexten gemessen, damit Chromes Wortcache die Breiten nicht verfälscht (Noto Serif SC setzt <code>2026</code> rein lateinisch mit 2,20 em, neben Han-Zeichen mit 2,23 em); RTL-Wörter werden stets RTL gemessen; trennbare Wörter werden als Ganzes gemessen und gezeichnet, solange sie auf einer Zeile bleiben (seit postext 1.31 – bis 1.30.1 maßen unformatierte Absätze Silbenstücke einzeln, was silbenübergreifende Ligaturen wie <code>ff</code> in <code>of·fice</code> oder den katalanischen Punkt in <code>l·l</code> verdeckte); getrennte Worthälften werden jeweils so gemessen, wie sie gedruckt stehen (katalanisch <code>col·lecció</code> beginnt als <code>col-</code>); Gestaltungstexte messen abschnittsweise in Zeichenrichtung; und das PDF formt Wort für Wort wie das Canvas-Backend (Umbruch an Leerzeichen, Tab, U+3000, U+200B sowie vor Han-Zeichen), setzt einzeln gemessene CJK-Zeichen einzeln und übernimmt die Fallback-Schriftdatei des Browsers, sofern der Font-Provider sie meldet (siehe <a href="/de/docs/configuration-pdf-output#chinesische-japanische-und-koreanische-schriften">Chinesische, japanische und koreanische Schriften</a>). Mit <code>'host'</code> (Verhalten bis postext 1.28) erben Layout und Canvas die Sprache der einbettenden Seite (keine im Worker), HTML deklariert eine Sprache nur für CJK- und RTL-Dokumente, unformatierte Absätze messen Silbenstücke einzeln, und umbrochene Wortreste werden durch Subtraktion vom Gesamtwort gemessen – was bei kontextabhängigen Formen wie katalanischem <code>l·l</code> in Crimson Pro eine Lücke von etwa einem Drittelgeviert hinterlässt (formatierte Absätze malen unter <code>'host'</code> ungebrochene Wörter dennoch ganz). Versionshinweis: <code>'document'</code> erschien erstmals in 1.29.0 (noch ohne Abgleich in Canvas/PDF), fiel in 1.29.1–1.29.2 auf <code>'host'</code> zurück und ist seit 1.30.0 fester Standard; Konfigurationen vor <code>configVersion</code> 14 ohne expliziten Wert werden mit <code>'host'</code> (<code>pinLegacyShapingLanguage</code>) geladen, um bestehenden Umbruch zu wahren. Browser ohne Canvas-<code>lang</code>-Unterstützung (Chrome vor 136 sowie Firefox und Safari, sofern nicht unterstützt) formen sprachneutral; die Kommandozeile nutzt stets <code>'host'</code> (siehe <a href="/de/docs/command-line#unterschiede-zur-sandbox">Unterschiede zur Sandbox</a>).</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td>nicht gesetzt</td>
-      <td>Tabulatoren jedes Absatzes, Listenpunkts und Zitats: wohin ein Tabulator (<code>:tab</code> oder ein Tabulatorzeichen im Text) die folgenden Wörter rückt. Ein Absatzformat oder ein Kastentext, der eigene setzt, ersetzt sie. Ohne Wert ist ein Tabulatorzeichen ein Wortzwischenraum, wie bisher, und ein <code>:tab</code> ohne erreichbaren Tabulator ebenfalls. Siehe <a href="#tabulatoren">Tabulatoren</a>. Seit postext 1.23.</td>
+      <td>Dokumentweite Tabulatoren für Absätze, Listenpunkte und Zitate: Sie legen fest, wohin <code>:tab</code>-Marker oder echte Tabulatorzeichen den nachfolgenden Text ausrichten. Eigene <code>tabStops</code> eines Absatzformats oder Kasteninhalts ersetzen sie innerhalb ihres Bereichs. Ohne Wert wirken Tabulatorzeichen und unerreichbare <code>:tab</code>-Marker als normale Wortzwischenräume. Siehe <a href="#tabulatoren">Tabulatoren</a>. Seit postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td>nicht gesetzt</td>
-      <td>Standardtabulatoren in diesem Abstand vom Anfang der Satzbreite, jenseits des letzten von <code>tabStops</code>. Ohne Wert ist ein Tabulator nach dem letzten Tabstopp ein Wortzwischenraum. Seit postext 1.23.</td>
+      <td>Regelmäßige Standardtabulatoren in festem Abstand vom Anfang der Satzbreite jenseits des letzten Eintrags in <code>tabStops</code>. Ohne Wert wird ein Tabulator nach dem letzten Tabstopp zum normalen Wortzwischenraum. Seit postext 1.23.</td>
     </tr>
     <tr>
       <td><code>blockquote</code></td>
       <td><code>BlockquoteConfig</code></td>
       <td>siehe unten</td>
-      <td>Wie Markdown-Zitate (<code>&gt; …</code>) gesetzt werden: Farbe, Kursive und Einzüge. Siehe <a href="#zitate">Zitate</a>.</td>
+      <td>Gestaltung von Markdown-Blockzitaten (<code>&gt; …</code>): Textfarbe, Kursivierung und Einzüge. Siehe <a href="#zitate">Zitate</a>.</td>
     </tr>
     <tr>
       <td><code>verse</code></td>
       <td><code>VerseConfig</code></td>
       <td>siehe unten</td>
-      <td>Wie <code>:::verse</code>-Gedichte gesetzt werden, die Vers für Vers stehen: Einzüge, Umbrüche zu langer Verse, Abstand zwischen Strophen und Strophen, die ganz bleiben. Siehe <a href="#vers">Vers</a>.</td>
+      <td>Vorgaben für zeilenweise gesetzte <code>:::verse</code>-Gedichte: Einzüge, Umbrüche überlanger Verse, Strophenabstand und Zusammenhalten kurzer Strophen. Siehe <a href="#vers">Vers</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Satzkonventionen
 
-Die Satzregeln von `bodyText` (die Regeln der Silbentrennung, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` und ihre Grenzen und Strafwerte) sind standardmäßig aus, ausgenommen `wordTies` in einer kyrillisch geschriebenen Sprache. Ein Buch, das in einer typografischen Tradition gesetzt ist, kann sie gemeinsam übernehmen: Die Engine bringt die Regeln von sechs Traditionen als Satzkonventionen mit (seit postext 1.80), Gestaltungen, die nur den Teil `composition` enthalten (siehe [Gestaltungsdateien](/de/docs/configuration-bundles#gestaltungsdateien)). Jede setzt eine Regel nur dort, wo die Tradition sie vorgibt; die übrigen bleiben auf ihren Standardwerten, und die Strafwerte sind die der Engine.
+In `bodyText` sind die feintypografischen Satzregeln (Silbentrennungsregeln, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` samt Grenzen und Strafpunkten) ab Werk ausgeschaltet – einzige Ausnahme ist `wordTies` in kyrillisch geschriebenen Sprachen. Statt jede Regel einzeln zu konfigurieren, können Sie für Bücher in einer bestimmten typografischen Tradition auf sechs mitgelieferte **Satzkonventionen** zurückgreifen (seit postext 1.80): reine `composition`-Gestaltungen, die bewährte Regeln nationaler Satzkunst bündeln (siehe [Gestaltungsdateien](/de/docs/configuration-bundles#gestaltungsdateien)). Jede Konvention setzt nur die Regeln, die ihre Tradition verlangt, und belässt alle übrigen Einstellungen sowie Strafwerte auf den Vorgaben der Engine.
 
 <table>
   <thead>
@@ -365,11 +365,11 @@ Die Satzregeln von `bodyText` (die Regeln der Silbentrennung, `stacks`, `citatio
   </tbody>
 </table>
 
-Eine Konvention ändert von sich aus nichts. In der Sandbox stehen die sechs in der Galerie der Gestaltungen, und die Gruppe Satzregeln bietet die der Sprache des Buchs an (siehe [Bedienfeld Gestaltung](/de/docs/sandbox-design-checks)); auf der Kommandozeile setzt `--composition` eine (siehe [Kommandozeile](/de/docs/command-line#design)); im Code `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Eine Konvention anzuwenden setzt ihre Regeln und stellt die übrigen Satzregeln auf ihre Standardwerte zurück; die Typografie, die Sprache der Silbentrennung und die Wortausnahmen bleiben, wie sie sind. Katalanisch, Italienisch und Portugiesisch haben noch keine.
+Eine Konvention greift nie von selbst. In der Sandbox stehen alle sechs in der Gestaltungsgalerie bereit, und die Gruppe **Satzregeln** schlägt automatisch die zur Buchsprache passende Konvention vor (siehe [Bedienfeld Gestaltung](/de/docs/sandbox-design-checks)). Auf der Kommandozeile aktivieren Sie sie über `--composition` (siehe [Kommandozeile](/de/docs/command-line#design)), im Code über `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Beim Anwenden werden die definierten Regeln gesetzt und alle übrigen Satzregeln auf ihre Standardwerte zurückgestellt; Typografie, Silbentrennungssprache und Wortausnahmen bleiben unangetastet. Eigene Konventionen für Katalanisch, Italienisch und Portugiesisch sind derzeit noch nicht enthalten.
 
 ### Zitate
 
-Ein Zitat (Zeilen, die mit `>` beginnen) übernimmt Familie, Größe, Zeilenabstand, Schriftstärken, Ausrichtung und Silbentrennung des Fließtexts. `bodyText.blockquote` legt den Rest fest; ohne Wert sieht ein Zitat aus wie bis postext 1.4: grau, kursiv, mit dem Erstzeileneinzug des Fließtexts und ohne seitlichen Einzug.
+Markdown-Blockzitate (Zeilen mit führendem `>`) übernehmen automatisch Schriftfamilie, Schriftgrad, Durchschuss, Schriftstärken, Ausrichtung und Silbentrennung des Fließtexts. Über `bodyText.blockquote` gestalten Sie die Abweichungen. Ohne eigene Angaben behalten Zitate das klassische Aussehen bis postext 1.4: grau, kursiv, mit dem Erstzeileneinzug des Fließtexts und ohne seitlichen Einzug.
 
 <table>
   <thead>
@@ -385,25 +385,25 @@ Ein Zitat (Zeilen, die mit `>` beginnen) übernimmt Familie, Größe, Zeilenabst
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#666666</code></td>
-      <td>Textfarbe. Eine an einen Paletteneintrag gebundene Farbe (<code>paletteId</code>) folgt diesem Eintrag, wie überall; Fett-, Kursiv- und Verweisfarbe des Fließtexts gelten in einem Zitat nicht.</td>
+      <td>Textfarbe für Zitate. Eine an einen Paletteneintrag gebundene Farbe (<code>paletteId</code>) folgt diesem Eintrag wie gewohnt; Fett-, Kursiv- und Verweisfarbe des Fließtexts überschreiben Zitate nicht.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Setzt den Text kursiv. Eine Stelle <code>*…*</code> darin wird wieder aufrecht; mit <code>false</code> ist sie kursiv wie in einem Absatz.</td>
+      <td>Setzt Zitate kursiv. Auszeichnungen mit <code>*…*</code> wechseln darin zurück in die Aufrechte; bei <code>false</code> setzen sie Wörter wie im normalen Absatz kursiv.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Einzug jeder Zeile von der linken Kante der Spalte oder des Kastens. Die Satzbreite verringert sich um ihn, sodass Blocksatzzeilen an der rechten Kante enden. <code>em</code> ist die Größe des Fließtexts.</td>
+      <td>Einzug jeder Zeile ab der Anfangskante der Spalte oder des Kastens. Die Satzbreite verringert sich entsprechend, sodass Blocksatzzeilen bündig am rechten Rand schließen. <code>em</code> bezieht sich auf den Schriftgrad des Fließtexts.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>der des Fließtexts</td>
-      <td>Einzug der ersten Zeile jedes zitierten Absatzes, gezählt ab <code>indent</code> (mit <code>hangingIndent</code> des Fließtexts der Einzug jeder Zeile außer der ersten). Ohne Wert: <code>bodyText.firstLineIndent</code>.</td>
+      <td>Erstzeileneinzug jedes zitierten Absatzes, gemessen ab <code>indent</code> (bei aktivem <code>hangingIndent</code> des Fließtexts der Einzug aller Folgezeilen). Ohne Angabe gilt <code>bodyText.firstLineIndent</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -411,16 +411,16 @@ Ein Zitat (Zeilen, die mit `>` beginnen) übernimmt Familie, Größe, Zeilenabst
 ```ts
 bodyText: {
   firstLineIndent: { value: 1.5, unit: 'em' },
-  // Upright verse in the body colour, set in by 2 em, no first-line indent.
+  // Aufrechtes Zitat in Textfarbe, 2 em eingezogen, ohne Erstzeileneinzug.
   blockquote: { color: { hex: '#241f26', model: 'hex' }, italic: false, indent: { value: 2, unit: 'em' }, firstLineIndent: { value: 0, unit: 'em' } },
 }
 ```
 
-In der Sandbox ist das die Gruppe **Blockzitate** des Abschnitts **Grundtext**.
+In der Sandbox finden Sie diese Einstellungen in der Gruppe **Blockzitate** im Abschnitt **Grundtext**.
 
 ### Vers
 
-Ein Gedicht `:::verse`, dessen Zeilen keinen Halbverstrenner enthalten, wird Zeile für Zeile gesetzt (siehe [Dokumentformat › `:::verse`](/de/docs/document-format-directives#verse)). `bodyText.verse` liefert die Standardwerte solcher Gedichte; ein gleichnamiges Attribut in der öffnenden Zeile eines Gedichts legt den Wert für dieses Gedicht fest.
+Enthält ein `:::verse`-Gedicht keinen Halbverstrenner (`||`), setzt Postext es Zeile für Zeile (siehe [Dokumentformat › `:::verse`](/de/docs/document-format-directives#verse)). `bodyText.verse` legt die Standardwerte für solche Gedichte fest; über gleichnamige Attribute in der öffnenden Zeile lässt sich jeder Wert für ein einzelnes Gedicht überschreiben.
 
 <table>
   <thead>
@@ -436,68 +436,68 @@ Ein Gedicht `:::verse`, dessen Zeilen keinen Halbverstrenner enthalten, wird Zei
       <td><code>layout</code></td>
       <td><code>'auto' | 'bayt'</code></td>
       <td><code>'auto'</code></td>
-      <td>Wie ein Gedicht gesetzt wird, dessen öffnende Zeile kein Layout angibt. <code>'auto'</code>: als Bayts (Verse aus zwei Halbversen), wenn eine Zeile einen Trenner (<code>||</code>) enthält, sonst Zeile für Zeile. <code>'bayt'</code>: immer als Bayts, ein Gedicht ohne Trenner als zentrierte einzelne Halbverse, wie bis postext 1.22.</td>
+      <td>Standardlayout, wenn die öffnende Zeile des Gedichts keines angibt. <code>'auto'</code> setzt zweigeteilte Bayts, sobald eine Zeile <code>||</code> enthält, und sonst zeilenweise Verse. <code>'bayt'</code> nutzt immer das Bayt-Layout und zentriert trennerlose Zeilen als einzelne Halbverse (wie bis postext 1.22).</td>
     </tr>
     <tr>
       <td><code>indentStep</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Breite eines führenden Leerzeichens einer Verszeile (ein Tabulator zählt vier, ein ideografisches Leerzeichen zwei); <code>em</code> ist die Größe des Gedichts.</td>
+      <td>Einrückung pro führendem Leerzeichen einer Verszeile (ein Tabulator zählt wie vier, ein ideografisches Leerzeichen wie zwei); <code>em</code> skaliert mit dem Schriftgrad des Gedichts.</td>
     </tr>
     <tr>
       <td><code>turnover</code></td>
       <td><code>'hang' | 'right'</code></td>
       <td><code>'hang'</code></td>
-      <td>Wie eine Zeile, die breiter als die Satzbreite ist, umbricht: hängend auf der nächsten Zeile oder bündig mit dem Ende der Satzbreite hinter <code>turnoverMark</code>.</td>
+      <td>Bestimmt, wie eine überlange Verszeile umbricht: <code>'hang'</code> rückt die Fortsetzung hängend unter dem Zeilenanfang ein, <code>'right'</code> setzt sie rechtsbündig hinter <code>turnoverMark</code>.</td>
     </tr>
     <tr>
       <td><code>hang</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Einzug einer hängenden Fortsetzungszeile vom Anfang ihrer Zeile, wenn das Absatzformat des Gedichts kein <code>hangingIndent</code> setzt.</td>
+      <td>Einzug einer hängenden Fortsetzungszeile ab dem Zeilenanfang, sofern der Absatzstil des Gedichts kein <code>hangingIndent</code> definiert.</td>
     </tr>
     <tr>
       <td><code>turnoverMark</code></td>
       <td><code>string</code></td>
       <td><code>'['</code></td>
-      <td>Das Zeichen vor einer rechtsbündig gesetzten Fortsetzung.</td>
+      <td>Eröffnungszeichen vor einer rechtsbündig gesetzten Fortsetzungszeile.</td>
     </tr>
     <tr>
       <td><code>stanzaSpace</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Abstand zwischen Strophen, in Zeilen des Zeilenabstands des Gedichts. Auf dem Grundlinienraster ergibt er ganze Rasterzeilen; ein Absatzformat mit <code>snapToGrid: false</code> hält ihn genau.</td>
+      <td>Abstand zwischen zwei Strophen, gemessen in Zeilen des Gedicht-Durchschusses. Auf dem Grundlinienraster rundet sich der Wert auf ganze Rasterzeilen; ein Absatzstil mit <code>snapToGrid: false</code> erhält das exakte Maß.</td>
     </tr>
     <tr>
       <td><code>keepStanzas</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Hält jede Strophe mit höchstens so vielen Verszeilen ungeteilt in einer Spalte. <code>0</code> ist aus.</td>
+      <td>Hält jede Strophe mit höchstens so vielen Verszeilen ungeteilt in einer Spalte zusammen. <code>0</code> schaltet den Strophenschutz aus.</td>
     </tr>
     <tr>
       <td><code>tighten</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Staucht die Wortabstände einer Zeile, die etwas breiter als die Satzbreite ist, bis auf <code>bodyText.minWordSpacing</code> ihrer natürlichen Breite und hält sie auf einer Zeile; nur eine Zeile, die dann noch zu breit ist, bricht um. Die Buchstaben werden dafür nie gesperrt. <code>false</code> bricht jede Zeile um, die breiter als die Satzbreite ist, wie postext 1.23. Das umfließende EPUB, dessen Zeilen das Lesesystem umbricht, staucht nicht.</td>
+      <td>Staucht die Wortabstände geringfügig zu breiter Verszeilen bis auf <code>bodyText.minWordSpacing</code>, sodass sie auf einer Zeile Platz finden; erst noch längere Zeilen brechen um. Die Buchstaben werden dafür nie gesperrt. Mit <code>false</code> bricht jede Zeile jenseits der Satzbreite um (Verhalten von postext 1.23). Im umfließenden EPUB übernimmt das Lesegerät den Umbruch, weshalb dort nicht gestaucht wird.</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 bodyText: {
-  // Turnovers flush right behind a bracket; tankas kept whole.
+  // Überlange Verse rechtsbündig hinter eckiger Klammer; fünfzeilige Tankas ungeteilt.
   verse: { turnover: 'right', keepStanzas: 5 },
 }
 ```
 
-Eine vor diesen Einstellungen gespeicherte Konfiguration (`configVersion` 8 oder älter), die ein Gedicht ohne Trenner setzt, wird mit `layout: 'bayt'` gelesen, sodass das Gedicht die zentrierten Zeilen behält, die postext 1.22 ihm gab. Eine von postext 1.23 gespeicherte (`configVersion` 9), die ein Gedicht Zeile für Zeile setzt, wird mit `tighten: false` gelesen, sodass ihre Zeilen dort umbrechen, wo 1.23 sie umbrach.
+Abwärtskompatibilität ist automatisch gewahrt: Konfigurationen vor diesen Optionen (`configVersion` 8 oder älter) mit einem Gedicht ohne Trenner werden mit `layout: 'bayt'` eingelesen, sodass die zentrierten Zeilen aus postext 1.22 erhalten bleiben. Konfigurationen aus postext 1.23 (`configVersion` 9) mit zeilenweisem Satz laden mit `tighten: false`, um exakt dieselben Umbrüche beizubehalten.
 
-In der Sandbox ist das die Gruppe **Verse** des Abschnitts **Grundtext**.
+In der Sandbox finden Sie diese Einstellungen in der Gruppe **Verse** im Abschnitt **Grundtext**.
 
 
 ### Tabulatoren
 
-`bodyText.tabStops` listet die Tabstopps auf, zu denen ein Tabulator springt: `:tab` oder ein Tabulatorzeichen in einem Absatz mit Tabstopps (siehe [Dokumentformat › Tabulatoren und Tabstopps](/de/docs/document-format-inline#tabulatoren-und-tabstopps) für die Auszeichnung und dafür, wie eine Zeile gesetzt wird). Die `tabStops` eines Absatzformats ersetzen sie für dessen Absätze und `body.tabStops` eines Kastenstils in dessen Kästen; eine leere Liste setzt keine. Jeder Tabstopp ist ein `TabStop`:
+Mit `bodyText.tabStops` definieren Sie spaltengenaue Tabstopps für `:tab`-Marker und echte Tabulatorzeichen in Absätzen, Listenpunkten und Zitaten (die Syntax im Manuskript beschreibt [Dokumentformat › Tabulatoren und Tabstopps](/de/docs/document-format-inline#tabulatoren-und-tabstopps)). Die `tabStops` eines Absatzformats oder das `body.tabStops` eines Kastenstils überschreiben die Grundvorgaben in ihrem jeweiligen Geltungsbereich; ein leeres Array schaltet Tabulatoren dort aus. Jeder Eintrag ist ein `TabStop`-Objekt:
 
 ```ts
 bodyText: {
@@ -523,46 +523,46 @@ bodyText: {
       <td><code>position</code></td>
       <td><code>{"Dimension | 'end' | `${number}%`"}</code></td>
       <td>erforderlich</td>
-      <td>Wo der Tabstopp steht, gemessen von der Anfangskante der Satzbreite des Absatzes (nach dem <code>indent</code> eines Absatzformats; <code>em</code> ist die eigene Größe des Absatzes): eine Länge, <code>'end'</code> für die Endkante der Satzbreite oder ein Anteil der Satzbreite (<code>'50%'</code>). In Text von rechts nach links ist die Anfangskante die rechte.</td>
+      <td>Horizontale Position des Tabstopps, gemessen ab der Anfangskante der Absatz-Satzbreite (hinter dem <code>indent</code> eines Absatzformats; <code>em</code> skaliert mit dem Schriftgrad des Absatzes). Akzeptiert eine Länge, <code>'end'</code> für die Endkante oder einen Prozentwert der Satzbreite (<code>'50%'</code>). Bei Text von rechts nach links liegt die Anfangskante rechts.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'end' | 'center' | 'decimal'</code></td>
       <td><code>'start'</code></td>
-      <td>Wie der Text nach dem Tabulator am Tabstopp steht: Er beginnt dort, endet dort (der Text bis zum nächsten Tabulator oder zum Ende des Absatzes), ist darauf zentriert oder hat sein Dezimaltrennzeichen dort (Text ohne Dezimaltrennzeichen endet dort).</td>
+      <td>Ausrichtung des Texts nach dem Tabulator: Er beginnt am Tabstopp, endet dort (bis zum nächsten Tabulator oder Absatzende), wird darauf zentriert oder richtet sein Dezimaltrennzeichen dort aus (Zahlen ohne Trennzeichen schließen bündig am Stopp ab).</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>string</code></td>
       <td>keine</td>
-      <td>Füllzeichen, das über den Raum vor dem Tabstopp wiederholt wird: <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> oder ein beliebiger kurzer Text, in Schrift und Farbe des Absatzes; <code>'rule'</code> zieht eine Linie etwas unterhalb der Grundlinie. Die Füllzeichen enden bündig mit dem Ende ihres Raums, sodass die Füllzeichen mehrerer Zeilen fluchten. Sie werden als zusammenhängendes Textstück gemessen, wie die einer Zeile des Inhaltsverzeichnisses.</td>
+      <td>Wiederholtes Füllzeichen für den Raum vor dem Tabstopp – etwa <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> oder eine beliebige kurze Zeichenfolge in Schrift und Farbe des Absatzes; <code>'rule'</code> zieht eine durchgehende Linie knapp unterhalb der Grundlinie. Füllzeichen schließen bündig am Ende ihres Raums ab, sodass Punkte über mehrere Zeilen hinweg sauber fluchten, und werden wie im Inhaltsverzeichnis als zusammenhängender Lauf gemessen.</td>
     </tr>
     <tr>
       <td><code>leaderGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Raum, der zwischen den Füllzeichen und dem Text auf beiden Seiten frei bleibt, wie <code>leader.gap</code> des Inhaltsverzeichnisses. Keiner vor den Füllzeichen, wenn der Tabulator seine Zeile eröffnet, keiner danach, wenn nichts folgt.</td>
+      <td>Freiraum zwischen Füllzeichen und Text auf beiden Seiten, analog zu <code>leader.gap</code> im Inhaltsverzeichnis. Entfällt davor, wenn der Tabulator die Zeile eröffnet, und danach, wenn kein Text folgt.</td>
     </tr>
     <tr>
       <td><code>decimalChar</code></td>
       <td><code>string</code></td>
       <td>das der Dokumentsprache</td>
-      <td>Das Trennzeichen, an dem ein Tabstopp <code>'decimal'</code> ausrichtet: <code>.</code> im Englischen, Chinesischen, Japanischen und Arabischen, <code>,</code> im Spanischen, Katalanischen, Portugiesischen, Französischen, Deutschen und anderen.</td>
+      <td>Dezimaltrennzeichen für Tabstopps vom Typ <code>'decimal'</code>: <code>.</code> im Englischen, Chinesischen, Japanischen und Arabischen; <code>,</code> im Deutschen, Spanischen, Katalanischen, Portugiesischen, Französischen und weiteren Sprachen.</td>
     </tr>
   </tbody>
 </table>
 
-`tabInterval` fügt jenseits des letzten Tabstopps der Liste Tabstopps in diesem Abstand vom Anfang der Satzbreite hinzu; ohne die Option ist ein Tabulator nach dem letzten Tabstopp ein Wortzwischenraum. Ein im Text getipptes Tabulatorzeichen ist nur in einem Absatz ein Tabulator, dessen Format Tabstopps oder einen Abstand hat, eigene oder die des Fließtexts; überall sonst bleibt es der Wortzwischenraum, der es immer war, sodass ein gespeichertes Dokument wie bisher gesetzt wird und keine Fixierung braucht.
+`tabInterval` erzeugt jenseits des letzten Eintrags in `tabStops` fortlaufende Standardtabulatoren in festem Abstand vom Anfang der Satzbreite; fehlt diese Angabe, wirkt jeder Tabulator nach dem letzten Stopp als normaler Wortzwischenraum. Echte Tabulatorzeichen im Markdown werden ausschließlich in Absätzen als Tabulator interpretiert, deren wirksamer Stil `tabStops` oder `tabInterval` definiert – überall sonst bleiben sie Wortzwischenräume, damit bestehende Dokumente ihr Layout nicht unerwartet verschieben.
 
-Die Tabstopps werden mit dem Rest der Konfiguration geprüft (siehe [Konfigurationswarnungen](/de/docs/configuration-fonts-colors-viewers#konfigurationswarnungen)): Ein unbekannter Schlüssel in einem Tabstopp (`leaders`) wird als `unknownConfigKey` mit dem nächstliegenden Schlüssel gemeldet; ein `align`, das keiner der vier Werte ist, als `unknownConfigValue`, und der Tabstopp wird als `'start'` gesetzt; eine `position`, die weder Länge noch `'end'` noch Prozentwert ist, als `unknownConfigValue` mit `used: 'none'`, und der Tabstopp entfällt.
+Tabstopps werden zusammen mit der übrigen Konfiguration geprüft (siehe [Konfigurationswarnungen](/de/docs/configuration-fonts-colors-viewers#konfigurationswarnungen)): Ein unbekannter Schlüssel (wie `leaders`) löst `unknownConfigKey` samt nächstgelegenem Namen aus; ein ungültiges `align` meldet `unknownConfigValue` und fällt auf `'start'` zurück; eine ungültige `position` meldet `unknownConfigValue` mit `used: 'none'` und verwirft den Stopp.
 
-Farbe und Schrift der Füllzeichen sind die des Absatzes; eine eigene Einstellung dafür gibt es noch nicht.
+Füllzeichen übernehmen derzeit Farbe und Schrift des Absatzes; eine eigene Stileinstellung für `leader` ist noch nicht verfügbar.
 
 ### Initialen
 
-Ein Absatz des Fließtexts kann mit einer Initiale beginnen: Sein erster Buchstabe wird groß neben seine ersten Zeilen gesetzt, die um die Breite des Buchstabens und einen Abstand verkürzt und wie alle anderen Zeilen gesetzt werden (nach Knuth-Plass umbrochen, im Blocksatz, mit Silbentrennung). Ein Absatzformat gibt dem ersten Absatz jeder Gruppe `:::paragraphs` des Formats eine (mit `each: true` jedem Absatz, etwa für einen Katalog von Einträgen); eine Überschriftenebene oder ein Überschriftenstil gibt dem ersten Absatz des Fließtexts nach der Überschrift eine (siehe das Feld `dropCap` unter [Überschreibungen pro Ebene](/de/docs/configuration-headings#überschreibungen-pro-ebene), [Absatzformate](/de/docs/configuration-styles#absatzformate) und [Überschriftenstile](/de/docs/configuration-styles#überschriftenstile)). Der Absatz nach der Überschrift wird über die öffnenden und schließenden Zeilen von Containern, über Direktiven, aus dem Textfluss genommene Kästen und gleitende Abbildungen hinweg gesucht, so wie `indentAfterHeading` ihn findet; ein Absatz in einem Kasten, einem Listenpunkt, einem Zitat, einem Gedicht oder einer Anmerkung erhält nie eine. Im Text schalten `{dropcap}`, `{dropcap=false}` und `{dropcap=N}` in einer Überschriftenzeile oder in der öffnenden Zeile eines `:::paragraphs` sie für dieses Kapitel oder diese Gruppe ein oder aus oder setzen ihre Zeilenzahl (siehe [Dokumentformat › Initialen](/de/docs/document-format#initialen)). Seit postext 1.23.
+Eine Initiale hebt den Anfangsbuchstaben eines Absatzes groß über mehrere Zeilen hinweg hervor. Die nebenstehenden Zeilen verkürzen sich um die Breite des Buchstabens plus einen kleinen Abstand und werden ansonsten ganz regulär im Knuth-Plass-Blocksatz mit Silbentrennung gesetzt. Sie können `dropCap` einer Überschriftenebene oder einem Überschriftenstil zuweisen (für den ersten Fließtextabsatz danach) sowie einem Absatzformat (für den ersten Absatz jeder `:::paragraphs`-Gruppe – oder mit `each: true` für jeden Absatz, etwa in Wörterbüchern und Katalogen); siehe [Überschreibungen pro Ebene](/de/docs/configuration-headings#überschreibungen-pro-ebene), [Absatzformate](/de/docs/configuration-styles#absatzformate) und [Überschriftenstile](/de/docs/configuration-styles#überschriftenstile). Wie bei `indentAfterHeading` überspringt Postext bei der Suche nach dem ersten Absatz nach einer Überschrift Container-Grenzen, Direktiven, Kästen außerhalb des Textflusses und gleitende Abbildungen; Absätze in Kästen, Listenpunkten, Zitaten, Gedichten und Anmerkungen erhalten nie eine Initiale. Im Manuskript selbst schalten `{dropcap}`, `{dropcap=false}` und `{dropcap=N}` an einer Überschrift oder `:::paragraphs`-Zeile die Initiale gezielt ein, aus oder legen ihre Zeilenzahl fest (siehe [Dokumentformat › Initialen](/de/docs/document-format#initialen)). Seit postext 1.23.
 
-Ein Rahmen einer zusammengesetzten Seite ist kein Kasten: Er ist Fließtext, und seine Absätze erhalten Initialen wie die des Textflusses: durch eine `:::paragraphs`-Gruppe, ein Absatzformat oder die Ebene einer Überschrift im selben Rahmen (eine Überschrift, die die Vorlage in einen eigenen Rahmen leitet, `takes: 'h1'`, gibt die Initiale ihrer Ebene an den Absatz weiter, der ihr im Markdown folgt, wenn dieser Absatz den Text des Flussrahmens eröffnet; seit postext 1.39). Eine Gruppe, die in einem `:::callout`-Kasten eine Initiale verlangt, wird ohne Initiale gesetzt und löst eine `dropCap`-Warnung aus (`inBox`). Seit postext 1.38. Ein Absatz mit Initiale wird nie vor der letzten Zeile der Initiale geschnitten, weder in einer Rahmenkette (`next`) noch in einem Rahmen, der auf einer anderen Seite weitergeht, wie im Textfluss: Er wandert als Ganzes weiter und wird dort nur geschnitten, wenn er einen Rahmen eröffnet, der für diese Zeilen zu niedrig ist, mit einer `dropCap`-Warnung (`split`). Seit postext 1.39.
+Rahmen komponierter Seiten verhalten sich wie regulärer Fließtext, nicht wie Kästen: Ihre Absätze erhalten Initialen aus `:::paragraphs`-Gruppen, Absatzformaten oder einer Überschrift im selben Rahmen – und seit postext 1.39 sogar von einer Überschrift, die das Layout in einen eigenen Rahmen umleitet (`takes: 'h1'`), sofern der unmittelbar folgende Absatz den Flussrahmen eröffnet. Fordert eine Gruppe innerhalb eines `:::callout`-Kastens eine Initiale an, wird sie weggelassen und löst eine `dropCap`-Warnung (`inBox`, seit postext 1.38) aus. Über verkettete Rahmen (`next`) oder Seitenwechsel hinweg wird ein Absatz mit Initiale nie vor deren letzter Zeile getrennt: Er rückt geschlossen weiter, es sei denn, er beginnt bereits in einem zu niedrigen Rahmen – dann teilt er sich mit einer `dropCap`-Warnung (`split`, seit postext 1.39).
 
 ```ts
 headings: {
@@ -586,89 +586,89 @@ headings: {
       <td><code>lines</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Zeilen, über die sich die Initiale erstreckt, von der Oberkante ihrer Versalien bis zu ihrer Grundlinie. <code>1</code> mit einer größeren <code>fontSize</code> ist eine aufgesetzte Initiale, die auf der ersten Grundlinie steht.</td>
+      <td>Höhe der Initiale in Textzeilen, gemessen von ihrer Versaloberkante bis zur Grundlinie. <code>1</code> mit einer größeren <code>fontSize</code> ergibt eine aufgesetzte Initiale, die auf der ersten Grundlinie steht.</td>
     </tr>
     <tr>
       <td><code>sink</code></td>
       <td><code>number</code></td>
       <td><code>lines</code></td>
-      <td>Zeilen, um die die Initiale in den Text absinkt: Sie steht auf der Grundlinie der Zeile <code>sink</code>, und diese Zeilen werden verkürzt. Weniger als <code>lines</code> hebt sie über die erste Zeile.</td>
+      <td>Anzahl der Zeilen, um die die Initiale in den Absatz absinkt: Sie steht auf der Grundlinie von Zeile <code>sink</code>, und diese Zeilen werden eingezogen. Ein Wert unter <code>lines</code> hebt die Initiale über die erste Zeile hinaus.</td>
     </tr>
     <tr>
       <td><code>characters</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Groß gesetzte Graphem-Cluster: <em>É</em>, ein Buchstabe mit einem kombinierenden Zeichen oder ein Zeichen außerhalb der Basic Multilingual Plane zählt als eins. Nicht über das erste Wort hinaus.</td>
+      <td>Anzahl vergrößerter Graphem-Cluster: Akzentbuchstaben wie <em>É</em>, kombinierende Zeichenfolgen oder Zeichen außerhalb der Basic Multilingual Plane zählen als eins. Reicht nie über das erste Wort hinaus.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code>, <code>italic</code></td>
       <td><code>string</code>, <code>number</code>, <code>boolean</code></td>
       <td>die des Absatzes; <code>false</code></td>
-      <td>Schrift der Initiale. Sie wird mit den übrigen Schriften des Dokuments geladen und eingebettet.</td>
+      <td>Schriftgestaltung der Initiale. Wird automatisch zusammen mit den übrigen Schriften des Dokuments geladen und eingebettet.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>siehe unten</td>
-      <td>Größe der Initiale. Ohne Wert: die Größe, bei der die Oberkante ihrer Versalien auf der Höhe der Versalien der ersten Zeile liegt, während sie <code>lines</code> Zeilen tiefer steht.</td>
+      <td>Expliziter Schriftgrad der Initiale. Ohne Angabe berechnet Postext exakt die Größe, bei der die Versaloberkante auf Höhe der Versalien der ersten Zeile liegt, während die Grundlinie um <code>lines</code> Zeilen tiefer ruht.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>die des Absatzes</td>
-      <td>Eine an die Palette gebundene Farbe folgt den Paletten von Teilen und Abschnitten.</td>
+      <td>Farbe der Initiale. Palettengebundene Farben folgen automatisch den Paletten von Teilen und Abschnitten.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Abstand zwischen der Initiale und den verkürzten Zeilen; <code>em</code> ist die Textgröße.</td>
+      <td>Horizontaler Abstand zwischen der Initiale und den eingezogenen Zeilen; <code>em</code> skaliert mit dem Schriftgrad des Fließtexts.</td>
     </tr>
     <tr>
       <td><code>punctuation</code></td>
       <td><code>'with-cap' | 'hang' | 'text'</code></td>
       <td><code>'with-cap'</code></td>
-      <td>Ein öffnendes Anführungszeichen, <code>¿</code>, <code>¡</code> oder eine Klammer vor dem Buchstaben: groß als Teil der Initiale gesetzt, in Textgröße außerhalb der Satzbreite davor hängend oder in Textgröße am Anfang der ersten Zeile nach der Initiale gesetzt.</td>
+      <td>Behandlung öffnender Satzzeichen vor dem ersten Buchstaben (Anführungszeichen, <code>¿</code>, <code>¡</code> oder Klammern): zusammen mit der Initiale vergrößert (<code>'with-cap'</code>), in Textgröße davor in den Rand gehängt (<code>'hang'</code>) oder in Textgröße am Beginn der ersten Zeile nach der Initiale gesetzt (<code>'text'</code>).</td>
     </tr>
     <tr>
       <td><code>leadIn</code></td>
       <td><code>&#123; words, smallCaps, uppercase &#125;</code></td>
       <td>keiner</td>
-      <td>Die ersten <code>words</code> Wörter nach der Initiale in Kapitälchen (Standard) oder in Versalien (<code>uppercase: true</code>); <code>words: 'line'</code> nimmt die Wörter der ersten Zeile. Ein Auftakt über die erste Zeile wird in einem ersten Satzlauf gezählt und in einem zweiten gesetzt: In Kapitälchen kann die Zeile dann ein Wort mehr fassen, das wie geschrieben gesetzt wird.</td>
+      <td>Setzt die ersten <code>words</code> Wörter nach der Initiale in Kapitälchen (Standard) oder Versalien (<code>uppercase: true</code>); <code>words: 'line'</code> erfasst die gesamte erste Zeile. Ein Zeilenauftakt wird in einem ersten Satzlauf gezählt und in einem zweiten gesetzt – passt durch die Kapitälchen ein weiteres Wort in diese Zeile, bleibt es im normalen Schnitt.</td>
     </tr>
     <tr>
       <td><code>shortParagraph</code></td>
       <td><code>'reserve' | 'shrink' | 'skip'</code></td>
       <td><code>'reserve'</code></td>
-      <td>Ein Absatz mit weniger Zeilen als <code>sink</code>: den Block <code>sink</code> Zeilen hoch halten, damit der nächste Block unter der Initiale beginnt, die Initiale über die eigenen Zeilen des Absatzes setzen oder den Absatz ohne Initiale setzen. Jeder Fall löst eine Inhaltswarnung <code>dropCap</code> aus.</td>
+      <td>Verhalten bei Absätzen mit weniger Zeilen als <code>sink</code>: den Block auf <code>sink</code> Zeilenhöhe halten, damit der Folgeblock unter der Initiale startet (<code>'reserve'</code>), die Initiale auf die tatsächliche Zeilenzahl verkleinern (<code>'shrink'</code>) oder weglassen (<code>'skip'</code>). Alle drei Fälle melden eine Inhaltswarnung <code>dropCap</code>.</td>
     </tr>
     <tr>
       <td><code>each</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Nur Absatzformate: Jeder Absatz der Gruppe beginnt mit der Initiale, nicht nur der erste.</td>
+      <td>Nur für Absatzformate: Versieht jeden Absatz der <code>:::paragraphs</code>-Gruppe mit einer Initiale statt nur den ersten.</td>
     </tr>
   </tbody>
 </table>
 
-Wie der Buchstabe gesetzt wird:
+So setzt Postext Initialen im Detail:
 
-- **Größe.** Beide Versalhöhen, die des Texts und die der Initiale, werden an ihren Schriften gemessen (am tatsächlichen Glyphenumriss eines `H`; im chinesischen oder japanischen Text an der Initiale selbst), und eine Schrift ohne Angaben zu ihren Glyphenumrissen zählt ihre Versalien als 0,72 ihrer Größe. Die Standardgröße passt zu jedem Schriftpaar, eine Korrektur pro Schrift ist also nicht nötig. Das `dropCap` eines Gestaltungstexts behält seine festen 0,72 (siehe [Textelemente](/de/docs/configuration-headers-footers#textelemente)).
-- **Der Buchstabe und sein Wort.** Die Initiale nimmt ganze Graphem-Cluster. Der Rest des ersten Worts folgt ohne Zwischenraum; ein Wort aus einem Buchstaben (*A*, *Y*) behält seinen Wortzwischenraum am Anfang der ersten Zeile. Der eigene Erstzeileneinzug des Absatzes entfällt. Kopieren, Suche, die Quellenzuordnung und die Einfügemarke der Sandbox lesen den Absatz wie geschrieben: Der reine Text des Blocks enthält den Buchstaben, `plainStart` der ersten Zeile zählt über ihn hinaus, und `VDTBlock.dropCap` enthält seinen Bereich und seine Geometrie auf dem Fragment mit der ersten Zeile.
-- **Eine aufgesetzte Initiale** (`lines: 1` mit einer größeren `fontSize` oder `sink` unter `lines`) ragt über die erste Zeile hinaus, und der Absatz hält über sich diesen Überstand in ganzen Rasterzeilen frei, sodass sie den Text darüber nicht überdruckt.
-- **Umbruch.** Der Absatz bricht nie vor der Zeile `sink` um: Er rückt stattdessen ganz in die nächste Spalte oder auf die nächste Seite, es sei denn, er steht allein in einer leeren Spalte, die diese Zeilen nicht fassen kann; dann bricht er trotzdem um und löst eine Warnung `dropCap` aus. Eine Überschrift, die mit ihrem Text zusammengehalten wird, behält diese Zeilen unter sich. Der Teil, der in der nächsten Spalte weitergeht, hat keine Initiale und hat Zeilen in voller Breite; wird er für eine Spalte anderer Breite erneut umbrochen, behalten die ersten Zeilen ihren Einzug. Der Spaltenausgleich darf den Absatz wie jeden anderen lockerer oder enger setzen und fügt nie Abstand zwischen den verkürzten Zeilen ein.
-- **Schriftsysteme.** Die Zeilen werden auf der Anfangsseite verkürzt: links in lateinischem Text, rechts im Arabischen und Hebräischen. Ein Buchstabe, der mit dem nächsten verbunden wird (Arabisch, Syrisch, N’Ko), wird nicht abgesetzt, und der Absatz löst eine Warnung `dropCap` aus; horizontales Chinesisch und Japanisch nehmen eine Initiale aus einem Zeichen (首字下沉). Vertikaler Text nimmt keine (Warnung). Ein Absatz, der ohne Buchstaben oder Ziffer beginnt (ein Verweis, eine Formel, ein Anmerkungszeichen), nimmt ebenfalls keine (Warnung).
-- **Ausgabeformate.** Canvas, HTML-Betrachter und EPUB mit festem Layout zeichnen die Initiale neben die Zeilen; das HTML schreibt sie unmittelbar vor den Text der ersten Zeile, ohne etwas dazwischen, sodass ein Screenreader das Wort ganz liest. In einem getaggten PDF ist die Initiale Teil des `P` des Absatzes und bildet mit dem Rest ihres Worts einen `Span`, dessen `/ActualText` das Wort ist: Die Textextraktion liest *Long before*, nie *L ong before*. Ein umfließendes EPUB setzt sie als CSS-`initial-letter` (lines, sink), gleitend, wo das Lesesystem das nicht unterstützt.
+- **Automatische Größenberechnung.** Die Versalhöhen von Grundschrift und Initialschrift werden am realen Glyphenumriss gemessen (am `H` bei alphabetischen Schriften, an der Initiale selbst im Chinesischen und Japanischen). Liefert eine Schrift keine Umrissdaten, nimmt Postext `0,72` des Schriftgrads an. Durch diese reale Messung harmonieren beliebige Schriftpaare ohne manuelles Nachjustieren. (Das `dropCap`-Element von Gestaltungstexten behält die festen `0,72`; siehe [Textelemente](/de/docs/configuration-headers-footers#textelemente).)
+- **Wortzusammenhalt und Auswahl.** Die Initiale erfasst ganze Graphem-Cluster. Der Rest des ersten Worts schließt unmittelbar an; ein einbuchstabiges Wort (*A*, *Y*) behält sein Leerzeichen am Beginn der ersten Zeile. Der Erstzeileneinzug des Absatzes entfällt. Kopieren, Suche, Quellenzuordnung und der Cursor in der Sandbox sehen den unversehrten Text: Der reine Blocktext enthält den Buchstaben, `plainStart` der ersten Zeile beginnt dahinter, und `VDTBlock.dropCap` speichert Bereich und Geometrie auf dem ersten Fragment.
+- **Aufgesetzte Initialen.** Ragt eine Initiale über die erste Zeile hinaus (`lines: 1` mit größerem `fontSize`, oder `sink` kleiner als `lines`), hält Postext über dem Absatz den nötigen Freiraum in ganzen Rasterzeilen frei, damit nichts in den vorangehenden Text druckt.
+- **Spalten- und Seitenumbruch.** Ein Absatz mit Initiale bricht nie vor der Zeile `sink` um, sondern wechselt geschlossen in die nächste Spalte oder auf die nächste Seite – es sei denn, er öffnet bereits eine leere Spalte, die diese Zeilen nicht fassen kann; dann bricht er um und meldet eine `dropCap`-Warnung. Überschriften, die mit ihrem Folgeabsatz zusammengehalten werden, nehmen alle `sink` Zeilen mit. Die Fortsetzung in der nächsten Spalte trägt keine Initiale und läuft in voller Breite; wird sie bei geänderter Spaltenbreite neu umbrochen, behalten die ersten Zeilen ihre Einzüge. Der Spaltenausgleich darf den Absatz normal lockern oder straffen, fügt aber nie vertikalen Zusatzabstand zwischen den eingezogenen Zeilen ein.
+- **Schriftsysteme.** Die Zeilen rücken an der Anfangskante ein: links im Lateinischen, Griechischen und Kyrillischen, rechts im Arabischen und Hebräischen. Verbundene Anfangsbuchstaben in Kursivschriften (Arabisch, Syrisch, N’Ko) werden nie abgetrennt und lösen stattdessen eine `dropCap`-Warnung aus. Horizontales Chinesisch und Japanisch unterstützen einzeichenige Initialen (首字下沉), während vertikaler Text sie mit Warnung übergeht. Absätze, die nicht mit Buchstabe oder Ziffer beginnen (etwa Verweise, Formeln oder Anmerkungszeichen), verzichten ebenfalls mit Warnung auf die Initiale.
+- **Ausgabeformate.** Canvas, HTML-Betrachter und EPUB mit festem Layout zeichnen die Initiale neben den eingezogenen Zeilen; im HTML steht sie ohne trennendes Zeichen direkt vor dem übrigen Wort, sodass Screenreader das Wort flüssig vorlesen. Im getaggten PDF ist die Initiale Teil des Absatz-`P` und bildet mit dem Wortrest einen `Span` mit `/ActualText`: Die Textextraktion liest *Long before*, nie *L ong before*. Ein umfließendes EPUB nutzt CSS `initial-letter` (`lines`, `sink`), mit Float-Fallback für ältere Lesesysteme.
 
-Die Einstellungen werden mit dem Rest der Konfiguration geprüft (siehe [Konfigurationswarnungen](/de/docs/configuration-fonts-colors-viewers#konfigurationswarnungen)): Ein unbekannter Schlüssel in einer Initiale oder ihrem Auftakt wird als `unknownConfigKey` gemeldet, eine `punctuation` oder ein `shortParagraph`, das keines seiner Wörter ist, oder ein `lines`, `sink` oder `characters`, das keine ganze Zahl ab 1 ist, als `unknownConfigValue`, und der Standardwert wird verwendet. Initialen sind standardmäßig aus, daher ändert sich kein gespeichertes Dokument.
+Alle Optionen werden zusammen mit der übrigen Konfiguration geprüft (siehe [Konfigurationswarnungen](/de/docs/configuration-fonts-colors-viewers#konfigurationswarnungen)): Unbekannte Schlüssel in `dropCap` oder `leadIn` melden `unknownConfigKey`, ungültige Werte für `punctuation` oder `shortParagraph` sowie nicht-ganzzahlige oder Werte unter `1` bei `lines`, `sink` oder `characters` melden `unknownConfigValue` und fallen auf den Standard zurück. Da Initialen ab Werk deaktiviert sind, verändern sich gespeicherte Dokumente nicht.
 
 ### Eine Familie pro `fontFamily`
 
-`fontFamily` – hier und in jedem anderen Feld für Schriftfamilien (`headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, `fontFamily` eines Chip-Stils oder eines Gestaltungselements …) – gibt **eine** Familie an. Canvas, HTML-Ausgabe und PDF müssen dieselbe Schrift setzen, und das PDF bettet eine Schrift pro Familie ohne Ersatzkette ein, sodass ein CSS-Font-Stack nichts hätte, worauf er zurückfallen könnte. Ein Stack wird in seiner ersten Familie gesetzt und als [Konfigurationswarnung](/de/docs/configuration-fonts-colors-viewers#konfigurationswarnungen) gemeldet:
+Jedes `fontFamily`-Feld in Postext – darunter `bodyText.fontFamily`, `headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily` sowie Schriftangaben in Chip-Stilen und Gestaltungselementen – akzeptiert **genau eine** Schriftfamilie. Canvas, HTML und PDF müssen exakt dieselben Glyphenmetriken verwenden, und das PDF bettet pro Familie genau eine Schriftdatei ohne Ersatzkette ein – ein CSS-Font-Stack liefe hier ins Leere. Übergeben Sie dennoch eine kommagetrennte Liste, verwendet Postext ausschließlich die erste Familie und meldet eine [Konfigurationswarnung](/de/docs/configuration-fonts-colors-viewers#konfigurationswarnungen):
 
 ```ts
-bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
+bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // setzt ausschließlich EB Garamond
 ```
 
-Laden Sie diese Familie vor dem Setzen (siehe [Eigene Schriften](/de/docs/configuration-fonts-colors-viewers#eigene-schriften) und den Font-Provider unter [PDFs erzeugen](/de/docs/configuration-pdf-output#pdfs-erzeugen)); fehlt sie, misst der Browser mit seiner Standardschrift, gleich was der Rest des Stacks angibt. Ein Komma in Anführungszeichen ist Teil eines Namens (`'"Foo, Bar"'` ist eine Familie).
+Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (siehe [Eigene Schriften](/de/docs/configuration-fonts-colors-viewers#eigene-schriften) und den Font-Provider unter [PDFs erzeugen](/de/docs/configuration-pdf-output#pdfs-erzeugen)). Fehlt sie, weicht der Browser auf seine Systemschrift aus – unabhängig von den übrigen Namen im Stack. Kommas innerhalb von Anführungszeichen gehören zum Namen (`'"Foo, Bar"'` zählt als eine einzige Familie).
 

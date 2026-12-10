@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Exercises',
   sidebarTitle: 'Exercises',
-  description: 'How Postext sets the exercises of a textbook or a workbook: the :::exercise fence, its twelve kinds from multiple choice to long division, answers written in the Markdown, numbering, solutions after the exercise, upside down, at the end of the chapter or of the book, the teacher\'s edition, the checks, exercises answered on screen in HTML and EPUB, limits for a test, and results sent to an LMS in a SCORM package',
+  description: 'Author textbook and workbook exercises in Postext using :::exercise fences—covering twelve exercise types from multiple choice to long division, inline answers, flexible solution placement, teacher editions, validation checks, interactive HTML and EPUB playback, assessment limits, and SCORM LMS reporting',
   lang: 'en',
   lastUpdated: '2026-10-25',
   readingTime: '16 min',
   order: 38,
-  plainSummary: "This page explains how to write exercises in a Postext book: questions with options to choose, true or false statements, sentences with blanks, pairs to join, words to find in a grid, sums to work out and more. You write each exercise and its answers in the text of the chapter, and Postext prints it in the right form: the number, the options, the lines to fill in. The answers can be printed after the exercise, upside down, at the end of the chapter or not at all, and the same text can give a teacher's edition with every answer filled in. On screen, in the HTML viewer and in EPUB books, readers can answer the exercises and check them, and a SCORM package sends the results to a school's or a company's learning platform.",
+  plainSummary: "This guide shows how to author textbook and workbook exercises in Postext—from multiple choice, true or false, and fill-in-the-blanks to matching, word searches, crosswords, and column arithmetic. You write each question together with its answers right inside the chapter Markdown, and Postext formats the numbering, options, and writing lines automatically. The same source can print a clean student workbook, an answer key at the end of a chapter or book, or a teacher's edition with every answer filled in. In HTML and EPUB editions, readers can answer and check exercises interactively on screen, and SCORM packages report scores straight to a learning management system.",
 };
 
 # Exercises
 
-**The questions and their answers are in the Markdown; how they print is an exercise style.**
+**Keep questions and answers together in Markdown; let exercise styles control how every edition prints.**
 
-An exercise is a block of the chapter written between `:::exercise` and `:::`. Inside it go the instruction, the questions, the options, the blanks and their answers, and a worked solution when there is one. Postext reads the answers from the text, prints the exercise for the pupil (blank lines, empty boxes, shuffled items), builds the answer key, and puts the solutions where the book wants them. The number badge, the option labels, the look of a blank and the ruling of a writing area come from [`exerciseStyles`](/en/docs/configuration-exercises#exercise-styles); where the solutions go and which edition is printed come from [`exercises`](/en/docs/configuration-exercises#book-settings). The same Markdown therefore gives the pupil's book, the teacher's book and an interactive edition on screen.
+An exercise is a chapter block enclosed between `:::exercise` and `:::`. Inside that block you write the prompt, questions, answer choices, blanks with their expected answers, and an optional worked solution. Postext extracts the answers automatically—typesetting clean student pages (blank lines, empty checkboxes, shuffled items), generating the answer key, and placing solutions wherever your book design calls for them.
 
-An exercise is set as a box of ordinary paragraphs, chips and drawings, so it is placed, split between columns and pages, tagged in an accessible PDF and painted in every output as any box is. A book with no `:::exercise` lays out as before.
+Visual presentation—number badges, option labels, blank styling, and ruled writing areas—is governed by [`exerciseStyles`](/en/docs/configuration-exercises#exercise-styles), while solution placement and edition mode live under [`exercises`](/en/docs/configuration-exercises#book-settings). One Markdown source thus produces the student workbook, the teacher's edition, and an interactive digital version without duplicating a single line of text.
+
+<Illustration name="ExercisesVariants" data='{"title":"One Markdown file produces both student and teacher editions","desc":"From :::exercise and :::solution blocks, Postext composes a blank workbook on one side and a solved answer key on the other.","caption":"Write an exercise once and generate both the classroom workbook and the teacher’s key.","sourceTitle":"One Markdown source","sourceSub":"workbook.md","studentTitle":"Student edition","studentLines":["• Shows gaps and clean writing lines","• Hides solutions and teaching notes","• Numbering and scoring ready to print"],"teacherTitle":"Teacher edition","teacherLines":["• Fills in the correct answers automatically","• Shows explanations and teaching notes in colour","• Builds the answer key with zero file duplication"]}' />
+
+Under the hood, an exercise composes as a standard box of paragraphs, chips, and vector drawings. It flows cleanly across columns and page breaks, carries full PDF/UA accessibility tags, and renders consistently across every output target. Books without `:::exercise` blocks are completely unaffected.
 
 <YouTubeVideo film="exercises" />
 
@@ -33,9 +37,9 @@ Choose the right answer.
 :::
 ```
 
-The paragraphs at the head of the exercise, up to its first list, blank or bank, are the **instruction**. They are set in the style's instruction type (bold by default) after the exercise number. Everything after them is the body: what the exercise asks.
+Any opening paragraphs before the first list, blank, or word bank serve as the **instruction**. They are typeset in the style's instruction typography (bold by default), immediately following the exercise number. Everything that follows forms the exercise body.
 
-The fence takes these attributes:
+You can configure each fence with the following attributes:
 
 <table>
   <thead>
@@ -45,35 +49,37 @@ The fence takes these attributes:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>type</code></td><td>The kind of exercise (below). It can be left out when the content says it: a task list is <code>choice</code>, a list of <code>-&gt;</code> pairs is <code>match</code>, a text with <code>[[…]]</code> is <code>gaps</code>, anything else is <code>open</code>. A few other spellings are read too (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>…).</td></tr>
-    <tr><td><code>style</code></td><td>The id of an exercise style. Absent, or unknown, the first style of <code>exerciseStyles</code>.</td></tr>
-    <tr><td><code>title</code></td><td>A title printed in bold after the number.</td></tr>
-    <tr><td><code>#id</code></td><td>An anchor, as on a box: <code>:::exercise&#123;#volcanoes&#125;</code>.</td></tr>
-    <tr><td><code>n</code></td><td>A fixed number, to keep the numbering of a printed edition. The next exercises count on from it.</td></tr>
-    <tr><td><code>level</code></td><td>Difficulty from 1 up to the style's maximum (3 by default), printed as marks after the number: <code>level=2</code> prints ●●○.</td></tr>
-    <tr><td><code>icon</code></td><td>The ids of activity icons the style defines, separated by spaces: <code>icon="pencil pair"</code>.</td></tr>
-    <tr><td><code>example</code></td><td>The first item is printed answered, as a model, and is not asked.</td></tr>
-    <tr><td><code>columns</code></td><td>Choice: the options side by side, that many to a row.</td></tr>
-    <tr><td><code>select</code></td><td>Choice: <code>one</code> or <code>many</code>, how many options the reader may tick on screen. More than one <code>[x]</code> already means <code>many</code>.</td></tr>
-    <tr><td><code>shuffle=false</code></td><td>Match and order: print the items in the written order instead of shuffling them.</td></tr>
-    <tr><td><code>bank</code></td><td>Gaps: print the answers as a word bank.</td></tr>
-    <tr><td><code>lines</code>, <code>area</code></td><td>Open: how many lines to write on, and the ruling of the space.</td></tr>
-    <tr><td><code>mark</code></td><td>Mark: how the answer marks a word: <code>circle</code> (the default), <code>box</code>, <code>underline</code> or <code>highlight</code>.</td></tr>
-    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Word search: the grid's side, the directions the words run in, and no word list under the grid.</td></tr>
+    <tr><td><code>type</code></td><td>Sets the exercise kind (detailed below). You can omit it whenever the body makes the kind clear: a task list infers <code>choice</code>, a list of <code>-&gt;</code> pairs infers <code>match</code>, prose containing <code>[[…]]</code> infers <code>gaps</code>, and anything else defaults to <code>open</code>. Common aliases are also accepted (<code>mcq</code>, <code>tf</code>, <code>cloze</code>, <code>matching</code>, and so on).</td></tr>
+    <tr><td><code>style</code></td><td>Selects an exercise style by ID. If omitted or unrecognised, Postext uses the first entry in <code>exerciseStyles</code>.</td></tr>
+    <tr><td><code>title</code></td><td>Prints a bold title immediately after the exercise number.</td></tr>
+    <tr><td><code>#id</code></td><td>Assigns a cross-reference anchor, just like a callout box: <code>:::exercise&#123;#volcanoes&#125;</code>.</td></tr>
+    <tr><td><code>n</code></td><td>Pins a specific exercise number (useful when preserving print-edition numbering); subsequent exercises increment from it.</td></tr>
+    <tr><td><code>level</code></td><td>Sets difficulty from 1 up to the style's maximum (3 by default), rendered as markers after the number: <code>level=2</code> prints ●●○.</td></tr>
+    <tr><td><code>icon</code></td><td>Space-separated IDs of activity icons defined in the style, such as <code>icon="pencil pair"</code>.</td></tr>
+    <tr><td><code>example</code></td><td>Prints the first item already solved as a worked model and excludes it from grading.</td></tr>
+    <tr><td><code>columns</code></td><td>Choice exercises: arranges options side by side across the given number of columns per row.</td></tr>
+    <tr><td><code>select</code></td><td>Choice exercises: <code>one</code> or <code>many</code>, controlling how many options a reader can tick on screen. Marking more than one <code>[x]</code> implies <code>many</code> automatically.</td></tr>
+    <tr><td><code>shuffle=false</code></td><td>Match and order exercises: keeps items in their authored sequence instead of shuffling them.</td></tr>
+    <tr><td><code>bank</code></td><td>Gaps exercises: displays the expected answers inside a shuffled word bank.</td></tr>
+    <tr><td><code>lines</code>, <code>area</code></td><td>Open exercises: sets how many writing lines to print and the ruling pattern of the writing space.</td></tr>
+    <tr><td><code>mark</code></td><td>Mark exercises: sets how correct words are indicated in solutions—<code>circle</code> (default), <code>box</code>, <code>underline</code>, or <code>highlight</code>.</td></tr>
+    <tr><td><code>size</code>, <code>directions</code>, <code>hidden</code></td><td>Word search: sets the grid dimension, allowed word directions, and hides the word list below the grid.</td></tr>
   </tbody>
 </table>
 
-Two fences go inside an exercise. `:::solution` … `:::` holds a worked or model solution in any Markdown; it never prints inside the exercise and goes where the [solutions](#solutions) go. `:::hint` … `:::` holds a hint the screen editions offer on demand; print leaves it out.
+Two nested fences may appear inside an exercise:
+- `:::solution` … `:::` holds a worked explanation or model answer in full Markdown. It never appears inside the student exercise itself; instead, it renders wherever your [solutions](#solutions) are placed.
+- `:::hint` … `:::` provides an on-demand hint in interactive screen editions; print outputs omit it.
 
 ## Kinds of exercise
 
-Shuffles are seeded: an exercise is shuffled the same way in the canvas, the PDF, the HTML viewer, the EPUB and the answer key. Change `exercises.seed` to print another version of a test.
+All shuffling is deterministic and seeded, so an exercise presents the exact same order across canvas previews, PDFs, the HTML viewer, EPUBs, and the answer key. Change `exercises.seed` whenever you want to generate an alternate version of a test.
 
 ### Choice and true or false
 
 #### Choice
 
-A task list, the right options ticked:
+Write options as a standard Markdown task list, checking the correct one(s) with `[x]`:
 
 ```md
 :::exercise
@@ -85,7 +91,7 @@ Which planet is closest to the Sun?
 :::
 ```
 
-The options print one to a line, labelled a), b), c), the turnover lines hung under the text. Several questions in one exercise are an ordered list whose items are the stems, each with its task list indented under it; the stems are numbered 1., 2. and their options set under them:
+By default, options stack one per line—labelled `a)`, `b)`, `c)` with hanging indents for wrapped lines. To group several multiple-choice questions inside a single exercise, write the stems as an ordered list and indent each question's task list beneath it:
 
 ```md
 :::exercise{columns=3}
@@ -102,7 +108,7 @@ Choose the right answer.
 :::
 ```
 
-`columns=3` sets the options three to a row. The labels and their suffix follow the document language: a) in English and the Romance languages, A. in Chinese, ア イ ウ in Japanese, أ) ب) ج) in Arabic. A style can add a box or a ring to tick before each option (`options.marker`), or, as Chinese and Japanese tests do, a bracket （　） after the stem to write the letter in (`options.bracket`).
+Adding `columns=3` arranges options three across. Option labels and punctuation adapt automatically to the document language: `a)` in English and Romance languages, `A.` in Chinese, `ア イ ウ` in Japanese, and `أ) ب) ج)` in Arabic. An exercise style can also place a checkbox or circle before each option (`options.marker`), or print a response bracket `（　）` after each stem as in Chinese and Japanese exams (`options.bracket`).
 
 #### True or false
 
@@ -115,11 +121,11 @@ True or false?
 :::
 ```
 
-Each statement is numbered and ends with the two answers at the end of the line, each with a box: T □ F □. A ticked item is true. The letters follow the language: T/F in English, V/F in Spanish, Catalan, French, Italian and Portuguese, R/F in German, √/× in Chinese, ○/× in Japanese, صح/خطأ in Arabic, Σ/Λ in Greek, В/Н in Russian. A style can print one blank to write the answer on instead (`trueFalse.look: 'bracket'`).
+Each statement is numbered and followed at the right margin by two checkable boxes: `T □ F □`. Ticked items (`[x]`) evaluate as true. The labels localize automatically: `T/F` in English, `V/F` in Spanish, Catalan, French, Italian, and Portuguese, `R/F` in German, `√/×` in Chinese, `○/×` in Japanese, `صح/خطأ` in Arabic, `Σ/Λ` in Greek, and `В/Н` in Russian. Set `trueFalse.look: 'bracket'` in your style to print a single blank for writing the answer instead.
 
 ### Gaps and word banks
 
-`[[answer]]` is a blank, printed as a line to write on:
+Wrap any expected answer in double brackets (`[[answer]]`) to turn it into a fill-in-the-blank line:
 
 ```md
 :::exercise{bank}
@@ -133,15 +139,17 @@ Complete the sentences with the words in the box.
 :::
 ```
 
-- `[[colour | color]]`: a blank with several accepted answers. The first is the one the key prints.
-- `[[go | (goes) | going]]`: an **inline choice**. The options print in the line, `(go / goes / going)`, and the one in parentheses is right: the reader circles it.
-- `[[went]]{width=6}`: a blank six ems wide.
-- `[[{春天|chūn tiān}]]`: a ruby in a blank prints its reading over the blank, in the pupil's book too, so the pupil writes the characters under their pinyin (看拼音写词语) or their kana (漢字の書き取り).
-- `\|` is a literal bar inside an answer, and `\[[` a literal pair of brackets.
+A few shorthand conventions handle common classroom variations:
 
-Every blank of an exercise is as wide as its longest answer plus 1.5 em, so the length of a line does not give its answer away (`blank.width` changes it). `bank` prints the answers in a framed word bank, shuffled, under the instruction. A `::bank[stones | wind]` line puts the bank where it is written and adds its words as distractors; the line alone asks for the bank. `[[…]]` is read only inside an exercise: two brackets anywhere else in a book stay as written.
+- `[[colour | color]]` accepts multiple valid answers; the answer key prints the first one.
+- `[[go | (goes) | going]]` creates an **inline choice**, printing `(go / goes / going)` in the line so students circle the correct form (the one enclosed in parentheses).
+- `[[went]]{width=6}` sets an explicit blank width of 6 em.
+- `[[{春天|chūn tiān}]]` places ruby readings above the blank—even in the student edition—for exercises where learners write characters beneath pinyin (看拼音写词语) or kana (漢字の書き取り).
+- Use `\|` for a literal vertical bar inside an answer, and `\[[` for literal opening brackets.
 
-An exercise that opens with its text instead of an instruction runs its number into the first paragraph:
+To prevent blank lengths from giving away the answers, every gap in an exercise shares the width of the longest answer plus 1.5 em (configurable via `blank.width`). Adding the `bank` attribute displays all answers shuffled inside a framed word bank right beneath the instruction. Placing a `::bank[stones | wind]` directive positions the bank at that exact spot and mixes in extra distractor words; writing `::bank[…]` enables the bank on its own without needing the `bank` attribute. Outside `:::exercise` blocks, `[[…]]` has no special meaning and renders literally.
+
+If an exercise begins directly with gapped prose rather than a separate instruction, the exercise number runs straight into the opening paragraph:
 
 ```md
 :::exercise
@@ -153,7 +161,7 @@ Seven days make a [[week]], and twelve months make a [[year]].
 
 #### Match
 
-Pairs written with `->` (or `→`):
+Write pairs separated by `->` (or `→`):
 
 ```md
 :::exercise
@@ -167,7 +175,7 @@ Match each animal with its home.
 :::
 ```
 
-The left column prints in the written order and the right column shuffled, with a dot beside each item to join with a line. `- -> Den` adds an item to the right column that matches nothing. With `match.look: 'letters'` the right column is lettered and each left item gets a bracket for the letter. `shuffle=false` keeps the right column as written.
+The left column preserves your authored order while the right column is shuffled, with connecting dots beside each entry for drawing lines. A line with nothing before the arrow (`- -> Den`) adds an unmatched distractor to the right column. Set `match.look: 'letters'` to label the right column with letters and place matching brackets beside the left items, or pass `shuffle=false` to keep the right column in its written order.
 
 #### Sort
 
@@ -181,7 +189,7 @@ Sort the foods by the part of the plant they come from.
 :::
 ```
 
-All the items go into a word bank, shuffled, and each category gets a column (up to four) with its name and ruled lines under it. Items may be separated by commas, semicolons, `、`, `，` or `،`.
+Postext gathers every item into a shuffled word bank and renders one headed column with ruled writing lines for each category (up to four columns across). Separate items with commas, semicolons, `、`, `，`, or `،`.
 
 ### Ordering
 
@@ -198,7 +206,7 @@ Put the stages in order.
 :::
 ```
 
-The list is written in the right order and printed shuffled, each item with a box for its number.
+Author the list in its correct sequence; Postext shuffles the items and prints a numbered response box beside each one.
 
 #### Scramble
 
@@ -211,7 +219,7 @@ Put the words in order to make sentences.
 :::
 ```
 
-Each sentence is cut at its slashes (at its spaces when it has none), its pieces printed shuffled with slashes between them, and a line under it to write the sentence on.
+Each line splits on slashes (or on spaces if no slashes are given), shuffles the chunks separated by slashes, and prints a writing line underneath for the student's sentence.
 
 ### Marking words
 
@@ -221,7 +229,7 @@ Circle the verbs: The girl [[waters]] the plants and the Sun [[warms]] them.
 :::
 ```
 
-The text prints as it is; the words in `[[…]]` are the ones to mark. In the answers they are ringed, or boxed, underlined or highlighted with `mark=box|underline|highlight` on the fence, or one word at a time with `[[waters]]{mark=underline}`. On screen every word of the text can be marked, and a word marked by mistake counts as a wrong answer.
+The passage prints cleanly without blanks, while words inside `[[…]]` identify the targets. In the teacher's edition and solutions, those targets are circled by default—or styled via `mark=box|underline|highlight` on the fence, or per word with `[[waters]]{mark=underline}`. In interactive digital editions, every word in the passage is clickable, and marking a non-target word counts as an error.
 
 ### Open questions and writing areas
 
@@ -235,9 +243,11 @@ They use light to make their food.
 :::
 ```
 
-Ruled lines to write on follow the instruction: three by default, `lines=4` here. When the body is a list, each item gets its own lines. `area` changes the ruling: `lines`, `dots`, `grid` (squared paper), `seyes` (French school ruling), `tianzige` (田字格, the squares Chinese pupils write characters in), `box` (an empty frame, for a drawing) or `none`. The `:::solution` is the model answer, printed with the solutions and written on the lines in a teacher's edition. On screen, `area=none` on the fence leaves nothing to type in, for an exercise done aloud or with a classmate; a style whose `area.kind` is `none` only draws the area bare.
+Open exercises print ruled writing lines beneath the prompt (three lines by default; `lines=4` overrides the count). When the body contains a list of sub-questions, each item receives its own writing area.
 
-`cells` sizes the squares (`grid` or `tianzige`, squared paper when the style rules lines) to so many cells: `cells=4`. Several numbers set groups side by side a square apart, one for each word, wrapping at the end of the line: `cells="2 2 3"`. A teacher's edition writes the model answer a character to a square, group after group.
+The `area` attribute selects the ruling style: `lines`, `dots`, `grid` (squared paper), `seyes` (French school ruling), `tianzige` (田字格, Chinese character-practice squares), `box` (an open frame for sketching), or `none`. Any `:::solution` block serves as the model answer—collected in the solutions section and typeset directly on the writing lines in the teacher's edition. On screen, setting `area=none` on the fence omits the text input altogether (ideal for oral or pair work), whereas setting `area.kind: 'none'` in a style merely draws an unruled writing area.
+
+For character or grid writing, `cells` fixes the number of squares (`grid` or `tianzige`, defaulting to squared paper when the style uses lines), such as `cells=4`. Passing multiple numbers—for example `cells="2 2 3"`—creates word groups separated by one blank square that wrap naturally at the end of the line. In the teacher's edition, Postext writes the model answer one character per square across each group.
 
 ### Word searches and crosswords
 
@@ -254,7 +264,7 @@ Find these words.
 :::
 ```
 
-The words are placed in a grid of letters and the list is printed under it (`hidden` leaves the list out). The grid grows to fit the longest word; `size` sets its side. `directions` takes `across`, `down`, `diagonal` and `backwards`; the default is across, down and diagonal. Letters are set in capitals unless the style says otherwise. A word that cannot be placed is reported.
+Postext places the words into a letter grid and prints the word list underneath (add `hidden` to omit the list). The grid expands automatically if needed to fit the longest word, or you can specify an exact side length with `size`. The `directions` attribute accepts `across`, `down`, `diagonal`, and `backwards` (defaulting to across, down, and diagonal). Letters appear in uppercase unless your style configures otherwise, and any word that cannot fit into the grid triggers a warning.
 
 #### Crossword
 
@@ -269,7 +279,7 @@ Solve the crossword.
 :::
 ```
 
-Each entry is a word and its clue. The engine builds the grid, numbers the first cell of each word and prints the clues under it in two lists headed in the document's language (Across and Down, Horizontales y Verticales, ヨコのカギ・タテのカギ).
+List each entry as `WORD: clue`. The engine constructs the interlocking grid, numbers the starting square of every word, and typesets the clues below in two lists with localised headings (*Across* and *Down*, *Horizontales* and *Verticales*, *ヨコのカギ* and *タテのカギ*, and so on).
 
 ### Operations in columns
 
@@ -284,33 +294,35 @@ Work out.
 :::
 ```
 
-Each operation is set in cells, as a pupil writes it: the digits in columns, the sign on the left, a rule, and empty cells for the result, up to four operations to a row. On a right-to-left page each operation keeps its digits left to right, and the operations follow one another from right to left. The signs read are `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:` and `/`, with whole numbers or decimals (`12,5 + 3,75`): in an addition or a subtraction the decimal marks stand one under the other, and a division by a decimal is not read. Long division follows the school convention of the document language, and `arithmetic.division` picks another:
+Postext sets each calculation on a neat digit grid just as students work it on paper: aligned columns, operator on the left, horizontal rule, and empty answer cells, laid out up to four operations per row. On right-to-left pages, digits within each operation remain left-to-right while the operations themselves progress from right to left.
 
-- `bracket`: the divisor on the left, the dividend under a bracket, the quotient above it. English, Chinese, Japanese and Arabic books.
-- `potence`: the dividend on the left, the divisor on the right under an L, the quotient under the divisor, the remainder at the foot. Spanish, Catalan, French, Italian and Portuguese books.
-- `inline`: `864 : 4 =` and the cells of the quotient on the same line, the steps written under it. German books.
+Recognised operators are `+`, `-`, `−`, `×`, `x`, `*`, `·`, `⋅`, `÷`, `:`, and `/`, supporting both integers and decimals (`12,5 + 3,75`). Addition and subtraction align on the decimal separator; division by a decimal is not parsed. Long division adapts automatically to the school convention of the document language, or you can pick a notation explicitly with `arithmetic.division`:
 
-A multiplication by a number of two digits or more prints a row for each partial product, each a place further left, and the result under a second rule (`arithmetic.partialProducts: false` leaves the result only). Under a long division the style keeps rows for the working: the product of each step and what is left, or what is left only where the subtraction is done in the head, as Spanish, Catalan and Italian books write it (`arithmetic.working`).
+- `bracket`: divisor on the left, dividend inside the bracket, quotient on top (English, Chinese, Japanese, and Arabic books).
+- `potence`: dividend on the left, divisor on the right inside an L-frame, quotient beneath the divisor, remainder at the bottom left (Spanish, Catalan, French, Italian, and Portuguese books).
+- `inline`: `864 : 4 =` followed by quotient cells on the same line, with intermediate steps written underneath (German books).
+
+Multi-digit multiplication includes a shifted row for every partial product plus a second rule above the final sum (set `arithmetic.partialProducts: false` to show only the final result). Long division reserves working rows below the dividend—either showing both the intermediate product and remainder, or only the remainder for regions where subtraction is done mentally, such as Spain, Catalonia, and Italy (`arithmetic.working`).
 
 ### A first item answered
 
-`example` prints the first item solved, in the answers' colour: the first blank filled, the first question's right option ringed, the first pair joined, the first sentence written out. That item is not asked on screen, and its answer is left out of the word bank.
+Adding the `example` attribute renders the first item already completed in the answers' colour: the first blank filled in, the first question's correct option circled, the first pair connected, or the first sentence written out. That example item is skipped during interactive grading and excluded from the word bank.
 
 ## Numbers, references and difficulty
 
-Exercises are numbered 1, 2, 3 in each chapter. The style decides the rest: a number set bare and bold with a full stop (the default) or in a disc, a square or a rounded square (`number.shape`), a word before it ("Exercise 3" with `number.label: true`, in the document's language), the numerals (`number.format`, such as Chinese 一、二、), a template that adds the chapter (`'{h1}.{n}'`), and where the count starts again (`number.resetOn`: each chapter, each section or never). Styles that name the same `number.counter` share one count, and a book carries it from chapter to chapter.
+By default, exercises number sequentially (`1`, `2`, `3`…) within each chapter. Your style controls the presentation: plain bold numerals with a full stop (the default) or enclosed in a disc, square, or rounded square (`number.shape`); a localised prefix such as "Exercise 3" (`number.label: true`); regional numeral systems (`number.format`, such as Chinese `一、二、`); composite templates incorporating the chapter number (`'{h1}.{n}'`); and reset scope (`number.resetOn`: per chapter, per section, or never). Styles that share a `number.counter` name share a continuous sequence across chapters.
 
-`n=12` on a fence gives that exercise the number 12, and the next ones go on from 13. `#id` makes the exercise a target of `:ref`, which prints its name, "Exercise 3" (the style's `number.label` word when it sets one, else the document language's word). `style=number` prints 3, `style=title` the fence's `title` (the name when it has none) and `style=page` its page. A reference reaches exercises in other chapters of the book too. `level` and `icon` print after the number: the difficulty marks and the activity icons the style defines.
+To preserve numbering from an existing print book, set `n=12` on a fence; subsequent exercises continue from 13. Adding `#id` turns an exercise into a `:ref` target: a plain reference prints its labelled name, such as "Exercise 3" (using the style's `number.label` text when configured, or the document language's default term). Modifiers work just as they do for figures and sections—`style=number` prints `3`, `style=title` prints the fence's `title` (falling back to the labelled name), and `style=page` prints its page number—including across chapters. Optional `level` badges and `icon` markers appear immediately after the exercise number.
 
 ## Solutions
 
 ### The answer key
 
-Every graded exercise has a key made from its answers: the right option (`b) Mercury`), the blanks in order (`1 water · 2 food · 3 insects`), T or F per statement, the pairs, the order, the sentences, the words of a crossword with their numbers, the results of the operations. With the `full` layout (the default) the key is followed by the exercise's `:::solution`. An open exercise has no key: its model answer is the solution.
+Every auto-gradable exercise generates a concise key from its Markdown answers: the winning option (`b) Mercury`), blanks in sequence (`1 water · 2 food · 3 insects`), T/F verdicts per statement, matched pairs, item order, unscrambled sentences, numbered crossword answers, or arithmetic results. Under the default `full` layout, the exercise's `:::solution` block prints right after its key. Open questions have no auto-generated key—their `:::solution` block is their model answer.
 
 ### Where the solutions print
 
-`exercises.solutions.placement` decides, for the whole book; a style can change it for its own exercises.
+`exercises.solutions.placement` sets solution placement for the whole book, and individual exercise styles can override it:
 
 <table>
   <thead>
@@ -320,15 +332,15 @@ Every graded exercise has a key made from its answers: the right option (`b) Mer
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>No solutions in print (the default). The screen editions still have them.</td></tr>
-    <tr><td><code>after</code></td><td>The solution right after its exercise, in smaller type.</td></tr>
-    <tr><td><code>inverted</code></td><td>The same box turned upside down, as puzzle books and children's magazines print it.</td></tr>
-    <tr><td><code>chapterEnd</code></td><td>Every solution of the chapter at its end, under a heading in the document language (Solutions, Soluciones, Lösungen, 参考答案…), each one after its exercise number.</td></tr>
-    <tr><td><code>directive</code></td><td>Only where the chapter writes <code>:::solutions</code>.</td></tr>
+    <tr><td><code>none</code></td><td>Omits solutions from print (the default). Digital editions still retain them.</td></tr>
+    <tr><td><code>after</code></td><td>Prints the solution in smaller type immediately below the exercise.</td></tr>
+    <tr><td><code>inverted</code></td><td>Prints the same solution box upside down, in the tradition of puzzle books and children's magazines.</td></tr>
+    <tr><td><code>chapterEnd</code></td><td>Collects all chapter solutions at the end of the chapter under a localised heading (<em>Solutions</em>, <em>Soluciones</em>, <em>Lösungen</em>, <em>参考答案</em>…), keyed by exercise number.</td></tr>
+    <tr><td><code>directive</code></td><td>Prints solutions only where you place a <code>:::solutions</code> directive in the chapter.</td></tr>
   </tbody>
 </table>
 
-With `directive`, a `:::solutions` line prints the solutions of the exercises before it that have not been printed yet; `title="…"` changes its heading. `:::solutions{scope="book"}`, in a chapter of its own at the end, prints the key and the solutions of every exercise of the book, chapter by chapter:
+Under `directive` mode, each `:::solutions` line flushes all preceding unprinted solutions; pass `title="…"` to customise its heading. To assemble a complete back-of-book answer section grouped by chapter, place `:::solutions{scope="book"}` in its own closing chapter:
 
 ```md
 # Answers
@@ -338,31 +350,37 @@ With `directive`, a `:::solutions` line prints the solutions of the exercises be
 
 ### Teacher's edition
 
+Switching a single configuration option generates the solved teacher's edition:
+
 ```json
 { "exercises": { "edition": "teacher" } }
 ```
 
-prints every answer in its slot, in the answers' colour (a magenta red unless the style sets `answers.color`): the blanks filled, the right options ringed or their boxes filled, the T or F box filled, the matching lines drawn, the numbers in the order boxes, the sentences and the sorted words on their lines, the model answer of an open question on its lines, the words of the crossword and the results of the operations in their cells.
+Every answer renders directly inside its slot in the answers' colour (magenta red by default, customisable via `answers.color`): blanks filled in, correct choices circled or checked, T/F boxes marked, matching lines drawn, ordering boxes numbered, unscrambled sentences and sorted words written on their lines, model answers placed on open writing lines, and crossword letters and arithmetic results filled into their grids.
 
 ## Checks
 
-The Sandbox's **Checks** panel and `collectContentWarnings` report what the engine cannot read:
+The Sandbox's **Checks** panel and `collectContentWarnings` flag malformed exercises before they reach press:
 
-- `exerciseUnknownType`: a `type` that is not one of the twelve.
-- `exerciseUnknownStyle`: a `style` that names no exercise style (the first style is used).
-- `exerciseNoAnswer`: a graded exercise with nothing to grade: a question without a ticked option, gaps without `[[…]]`, a match without pairs.
-- `exerciseUnreadItem`: a list item its kind cannot read, such as a match item without `->` or an operation that is not two whole numbers and a sign.
-- `exerciseWordUnplaced`: a word a word search or a crossword could not place.
-- `exerciseNested`: an exercise inside another.
-- `solutionOutside`: a `:::solution` or `:::hint` outside an exercise. It prints nothing.
+- `exerciseUnknownType`: a `type` value that is not one of the twelve built-in kinds.
+- `exerciseUnknownStyle`: a `style` ID that matches no entry in `exerciseStyles` (Postext falls back to the first style).
+- `exerciseNoAnswer`: a gradable exercise with no answer to check—for instance, a choice question without `[x]`, a gaps block without `[[…]]`, or a match block without pairs.
+- `exerciseUnreadItem`: a list item whose syntax does not fit its exercise kind, such as a match entry missing `->` or an arithmetic line that is not two whole numbers with an operator.
+- `exerciseWordUnplaced`: a word that could not fit into a word search or crossword grid.
+- `exerciseNested`: an exercise placed inside another exercise.
+- `solutionOutside`: a `:::solution` or `:::hint` block written outside an exercise (it produces no output).
 
 ## Exercises in HTML and EPUB
 
-In the HTML viewer and in EPUB books the exercises can be answered. The reader types in the blanks and clicks options, statements, dots to join and the cells of a grid, then checks the answers, shows the solution or starts again. Right and wrong answers are shown with a colour and a mark (`digital.correctColor`, `digital.wrongColor`), and are announced to screen readers. The answers are kept in the browser, per book, so a reader finds them again on the next visit (`exercises.digital.persist`). `exercises.digital.check: 'instant'` checks each answer as it is given; `exercises.digital.interactive: false` leaves the pages as printed. The answer key is always in an EPUB, whatever the print placement, so a reading system that runs no scripts still has the answers. In a reflowable EPUB the grids and the writing areas grow with the reader's text, and on a right-to-left page the cells to answer follow the mirrored grid. Pairs are joined by clicking one dot and then the other, or by dragging from one to the other, and the words of a sort exercise are dragged to their column or chosen from a menu. The bar has only the buttons that do something: no Check when nothing can be checked, no Show solution without a solution, and no bar at all when there is nothing to answer.
+In the HTML viewer and EPUB exports, exercises become interactive automatically. Learners type into blanks, click options, toggle true/false boxes, connect matching dots, or fill grid cells—then check their work, reveal solutions, or reset and try again. Correct and incorrect responses display distinct colours and icons (`digital.correctColor`, `digital.wrongColor`) and are announced cleanly to screen readers.
 
-For a test, the book or an exercise style can limit an attempt: how many times it is checked (`digital.maxChecks`), whether and how many times it starts again (`digital.reset`, `digital.maxResets`) and when the solution shows (`digital.showSolution`). The buttons say how many checks and fresh starts are left. See [Assessment](/en/docs/configuration-exercises#assessment).
+Progress is saved per book in browser storage so learners pick up where they left off on their next visit (`exercises.digital.persist`). Set `exercises.digital.check: 'instant'` to validate answers as each one is entered, or `exercises.digital.interactive: false` to keep digital pages strictly static like print. EPUB exports always include the answer key regardless of print placement, ensuring readers on script-free devices still have access to the answers.
 
-The screen can give exercises a form of their own through `htmlViewer.overrides`, merged over the book's configuration before the HTML viewer lays out. Print keeps its own:
+On screen, interactive layouts adapt thoughtfully to the medium: in reflowable EPUBs, grids and writing areas expand as the learner types, and on right-to-left pages input grids mirror naturally. Matching pairs can be connected either by clicking two dots in turn or by dragging between them, while sorting items can be dragged into columns or assigned from a menu. The control bar stays uncluttered—showing **Check** only when gradable items exist, **Show solution** only when a solution is present, and hiding the bar entirely when nothing requires input.
+
+For graded assessments, either the book configuration or a specific exercise style can cap learner attempts: limiting how many times an exercise may be checked (`digital.maxChecks`), controlling whether and how many times it may be reset (`digital.reset`, `digital.maxResets`), and gating when solutions become visible (`digital.showSolution`). Action buttons display remaining checks and resets automatically. See [Assessment](/en/docs/configuration-exercises#assessment).
+
+If you want exercises to look or behave differently on screen without touching print layout, layer changes under `htmlViewer.overrides`—merged over your base configuration before HTML composition:
 
 ```ts
 const config: PostextConfig = {
@@ -380,7 +398,7 @@ const config: PostextConfig = {
 
 ## Exercises in a SCORM package
 
-A SCORM package (the **SCORM** tab of the sandbox, or `postext-scorm` from code) carries the exercises as the HTML viewer does, and sends their results to the learning management system the package runs in. Each part of the book the LMS tracks reports a score (the graded answers right out of all of them, from each exercise's last check), whether it is completed (every page seen and every exercise checked) and, with `exercises.digital.passingScore`, whether it is passed. Each check is also written as an interaction, with the reader's answer and the right one. The answers and the checks used are kept in the LMS, so the limits of an attempt hold from one visit and one device to the next. See [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm).
+A SCORM export (built from the Sandbox's **SCORM** tab or programmatically via `postext-scorm`) delivers the same interactive exercises as the HTML viewer while reporting learner activity to your learning management system. Each tracked unit reports a score (graded answers correct out of total, taken from each exercise's latest check), completion status (every page viewed and every exercise checked), and pass/fail status when `exercises.digital.passingScore` is set. Every check is also logged as a SCORM interaction recording both the learner's response and the expected answer. Because responses and attempt counts persist inside the LMS, check and reset limits remain enforced across sessions and devices. See [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm).
 
 ## Exercise styles
 
@@ -398,4 +416,4 @@ const config: PostextConfig = {
 };
 ```
 
-Every field of a style, its type and default are in [Configuration › Exercises](/en/docs/configuration-exercises). A style takes its frame from a [callout style](/en/docs/configuration-callouts) (`box`), so an exercise can sit in a tinted box with a stripe like any other box of the book. The [postext-port skill](/en/docs/skill) follows the same steps when it ports the exercises of a textbook or a workbook.
+For every style property, type, and default value, see [Configuration › Exercises](/en/docs/configuration-exercises). Each exercise style can also inherit its container chrome from any [callout style](/en/docs/configuration-callouts) via `box`, allowing exercises to sit inside tinted frames or accented borders just like other callouts in your book. The [postext-port skill](/en/docs/skill) follows these same conventions whenever it migrates exercises from an existing textbook or workbook.

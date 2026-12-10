@@ -3,32 +3,26 @@
 export const metadata = {
   title: 'Integração: início rápido',
   sidebarTitle: 'Início rápido',
-  description: 'De um projeto vazio a páginas diagramadas no postext-viewer: instalar do npm, do JSR ou do esm.sh, carregar fontes e imagens antes de pintar, transformar uma seleção em realce, guardá-lo como âncora com textAnchor e reencontrá-lo com resolveAnchor, em JavaScript puro, React e outros frameworks, com os estilos e uma política de segurança de conteúdo',
+  description: 'Vá de um projeto vazio a páginas diagramadas no postext-viewer: instale pelo npm, JSR ou esm.sh, carregue fontes e imagens antes de pintar, salve realces de leitores como âncoras duráveis e integre com React, Vue e políticas rigorosas de CSP.',
   lang: 'pt',
   lastUpdated: '2026-12-07',
   readingTime: '13 min',
   order: 57,
   parent: 'integration',
-  plainSummary: "Esta página é para desenvolvedores. Ela monta um exemplo pequeno desde o começo. Um capítulo é diagramado em páginas e mostrado em uma página web. Uma pessoa seleciona algumas palavras e aperta um botão, e as palavras ganham uma marca colorida. O exemplo salva a marca para que ela ainda encontre as suas palavras depois que o texto for corrigido. No fim, o mesmo exemplo aparece em React e em outros frameworks web.",
+  plainSummary: "Este início rápido guia desenvolvedores na criação de um exemplo completo de visualizador de páginas do zero. Você vai diagramar um capítulo em Markdown e exibi-lo em uma página web. Quando alguém selecionar palavras e clicar em um botão, o aplicativo aplica um realce e salva uma âncora durável que continua válida mesmo após edições futuras no texto. Por fim, o guia mostra a mesma integração em React, Vue e outros frameworks, além de estilos e regras de Política de Segurança de Conteúdo.",
 };
 
 # Início rápido
 
-**Um capítulo de Markdown, diagramado e mostrado como páginas, com um realce que uma pessoa faz na página e que o sistema guarda no próprio banco de dados.**
+**Leve um capítulo em Markdown até páginas interativas e diagramadas — já com realces feitos pelo leitor que sobrevivem a revisões e ficam salvos no seu banco de dados.**
 
-O exemplo desta página faz quatro coisas, nesta ordem: diagrama um capítulo,
-mostra as páginas no `postext-viewer`, transforma uma seleção em realce e
-guarda o realce de modo que ele reencontre as suas palavras em uma versão
-posterior do texto. Todos os nomes que ele usa estão no `postext` 1.112.0 e
-no `postext-viewer` 0.10.0.
+Neste passo a passo, você constrói uma integração completa em quatro etapas: diagrama um capítulo, exibe as páginas no `postext-viewer`, transforma uma seleção do leitor em um realce e salva essa marca como uma âncora durável para que ela continue apontando para as palavras certas depois que o texto mudar. Todas as APIs mostradas aqui estão disponíveis no `postext` 1.112.0 e no `postext-viewer` 0.10.0.
+
+<Illustration name="IntegrationOverview" data='{"title":"Peças principais ao integrar o Postext no código","desc":"Comece chamando buildDocument() para calcular páginas e escolha depois o visualizador, o editor ou o exportador de PDF de que precisa.","caption":"Comece com o núcleo e adicione apenas os pacotes de que seu produto precisa.","appTitle":"Seu projeto","appSub":"Web ou servidor","coreTitle":"Motor de cálculo","coreSub":"postext","surfaces":[{"title":"Pintar na tela","pkg":"canvas / HTML","desc":"Renderização imediata página por página"},{"title":"Visualizador completo","pkg":"postext-viewer","desc":"Controles de livro, zoom e índices"},{"title":"Exportação final","pkg":"postext-pdf","desc":"PDF gráfico e PDF/UA acessível"}]}' />
 
 ## Instalação
 
-Os dois pacotes estão no npm e no JSR, com o mesmo código e os mesmos
-números de versão. O `postext` diagrama o texto e responde a perguntas sobre
-as páginas; o `postext-viewer` mostra as páginas e informa o que uma pessoa
-faz nelas. O visualizador declara o `postext` como peer dependency, então
-instale os dois.
+Os dois pacotes estão publicados no npm e no JSR, com exatamente o mesmo código e os mesmos números de versão. O `postext` calcula a diagramação das páginas e responde a consultas sobre a geometria; o `postext-viewer` exibe essas páginas e notifica o que o usuário faz nelas. Como `postext-viewer` declara `postext` como *peer dependency*, instale ambos juntos:
 
 ```sh
 npm install postext postext-viewer
@@ -44,12 +38,12 @@ npm install postext postext-viewer
   </thead>
   <tbody>
     <tr>
-      <td>O motor</td>
+      <td>Motor de diagramação</td>
       <td><code>postext</code></td>
       <td><code>@postext/postext</code></td>
     </tr>
     <tr>
-      <td>O visualizador</td>
+      <td>Visualizador de páginas</td>
       <td><code>postext-viewer</code></td>
       <td><code>@postext/viewer</code></td>
     </tr>
@@ -61,23 +55,11 @@ deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
 pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 ou posterior
 ```
 
-Do JSR, os nomes importados são os do JSR: `postext/annotate` passa a ser
-`@postext/postext/annotate`, `postext-viewer/react` passa a ser
-`@postext/viewer/react`. Os exemplos destas páginas usam os nomes do npm. O
-arquivo de folha de estilo `postext-viewer/styles.css` só está no npm; o
-visualizador acrescenta os mesmos estilos por conta própria (veja [Estilos e
-uma política de segurança de conteúdo](#estilos-e-uma-política-de-segurança-de-conteúdo)).
+Ao instalar pelo JSR, importe usando os nomes de pacote do JSR: `postext/annotate` passa a ser `@postext/postext/annotate`, e `postext-viewer/react` passa a ser `@postext/viewer/react`. Os exemplos desta documentação usam os nomes do npm. Note também que a folha de estilo avulsa `postext-viewer/styles.css` existe apenas no npm — por padrão, o próprio visualizador injeta esse mesmo CSS automaticamente (veja [Estilos e uma política de segurança de conteúdo](#estilos-e-uma-política-de-segurança-de-conteúdo)).
 
-O motor guarda algum estado por cópia do módulo: as imagens registradas para
-a pintura, as fontes que ele já viu, os seus caches de medição. O sistema e o
-visualizador precisam usar a mesma cópia. `npx jsr add` e `bunx jsr add`
-instalam `@postext/postext` com um segundo nome (`@jsr/postext__postext`),
-que é o que o visualizador importa, e isso dá duas cópias. Com npm e Bun,
-instale os pacotes do npm; Deno e pnpm instalam uma só cópia a partir do JSR.
+**Mantenha uma única cópia do motor.** O `postext` guarda estado em nível de módulo — imagens registradas para pintura, metadados de fontes carregadas e caches de medição —, por isso seu aplicativo e o `postext-viewer` precisam compartilhar exatamente a mesma instância do módulo. Evite `npx jsr add` e `bunx jsr add`, pois eles instalam `@postext/postext` sob um segundo alias (`@jsr/postext__postext`), que o visualizador importa em separado, duplicando o motor na memória. Com npm e Bun, instale os pacotes do npm; Deno e pnpm já deduplicam instalações do JSR corretamente.
 
-Sem um bundler, importe os módulos do esm.sh. Fixe as duas versões, e fixe a
-cópia do motor que o visualizador usa na mesma versão com `?deps=`, para que
-a página carregue uma só cópia:
+Se você estiver trabalhando sem bundler, importe os módulos diretamente do esm.sh. Fixe as duas versões e passe `?deps=` na URL do visualizador para garantir que o navegador carregue uma única cópia compartilhada do `postext`:
 
 ```js
 import { buildDocument } from 'https://esm.sh/postext@1.112.0';
@@ -87,10 +69,7 @@ import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@
 
 ## Mostrar as páginas
 
-A página precisa de um contêiner com altura e das fontes que o projeto
-gráfico cita. Este exemplo compõe o corpo em EB Garamond e deixa os títulos
-na família de títulos padrão do motor, Open Sans; as duas vêm do Google
-Fonts.
+Para exibir páginas diagramadas, você precisa de um contêiner com altura explícita e das fontes definidas no seu projeto gráfico. Este exemplo compõe o texto do corpo em EB Garamond e mantém a família padrão do motor para os títulos, Open Sans — carregando ambas pelo Google Fonts:
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
@@ -110,7 +89,7 @@ const config = {
   bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
 };
 
-// O Postext mede o texto com as fontes que o navegador carregou.
+// O Postext mede o texto usando as fontes já carregadas pelo navegador.
 await Promise.all([
   document.fonts.load('16px "EB Garamond"'),
   document.fonts.load('italic 16px "EB Garamond"'),
@@ -121,30 +100,15 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 ```
 
-`buildDocument` diagrama o texto e devolve o documento: as páginas, cada
-linha delas e, para cada linha, as posições do Markdown de onde ela veio.
-`createViewer` mostra as páginas em uma coluna com rolagem, ajustadas à
-largura do contêiner (`zoom: 'fit-width'`). Ele pinta só as páginas visíveis
-e duas de cada lado, então um livro longo custa algumas páginas de canvas.
+`buildDocument` diagrama o capítulo e devolve o modelo completo de layout: as páginas, cada linha impressa nelas e as posições exatas do Markdown de onde cada linha veio. `createViewer` exibe essas páginas em uma coluna rolável ajustada à largura do contêiner (`zoom: 'fit-width'`). A renderização é virtualizada — ele pinta apenas as páginas visíveis e uma margem de duas páginas de cada lado —, de modo que mesmo um livro longo consome poucos elementos canvas.
 
-Passe ao visualizador o `markdown` além do documento. O visualizador lê nele
-o texto selecionado, encontra nele a palavra sob um clique duplo e o põe na
-área de transferência quando a pessoa copia.
+Passe sempre o `markdown` junto com o `document` ao visualizador. Ele usa o texto original para extrair o trecho selecionado, reconhecer limites de palavras no clique duplo e copiar texto limpo para a área de transferência.
 
 ### Fontes e imagens antes de pintar
 
-A diagramação mede cada palavra com as faces que o navegador tem carregadas
-no momento em que roda. Uma face que ainda está carregando é medida como uma
-fonte substituta, e as páginas quebram as linhas para essa fonte. Carregue as
-faces primeiro.
+O motor mede cada palavra com as fontes que o navegador já tem disponíveis no momento da diagramação. Se uma fonte web ainda estiver baixando, a medição cai para uma fonte substituta do sistema e as quebras de linha são calculadas para o desenho errado. Sempre carregue as fontes antes.
 
-O exemplo acima nomeia cada face com `document.fonts.load`, como fazem os
-pens destas páginas. `prepareFonts({ markdown }, config)` do `postext` faz o
-mesmo para cada face que os ajustes e o texto pedem (corpo, títulos, listas,
-cabeços, em cada peso e inclinação), e
-`buildDocumentWithFonts(content, config, options)` prepara as faces,
-diagrama o texto e o diagrama de novo se as páginas acabaram usando uma face
-que não estava lá:
+O exemplo acima solicita cada família manualmente com `document.fonts.load`, exatamente como fazem os CodePens interativos desta documentação. Em documentos reais, nos quais você não quer listar cada peso e variação à mão, `prepareFonts({ markdown }, config)` carrega automaticamente todas as fontes exigidas pela configuração e pelo conteúdo (corpo, títulos, listas e cabeços, em todos os pesos e inclinações). Mais prático ainda: `buildDocumentWithFonts(content, config, options)` prepara as fontes, diagrama o texto e refaz a diagramação automaticamente se alguma página tiver usado uma fonte que ainda não estava pronta:
 
 ```js
 import { buildDocumentWithFonts } from 'postext';
@@ -152,35 +116,22 @@ import { buildDocumentWithFonts } from 'postext';
 const doc = await buildDocumentWithFonts({ markdown }, config);
 ```
 
-As imagens são pintadas a partir de imagens que o sistema registra com o
-`fileId` que os seus recursos citam. A diagramação lê o tamanho de uma imagem
-no recurso dela e não precisa da imagem; a pintura precisa, e sem ela pinta
-no lugar uma caixa cinza marcada "Image". Registre cada imagem antes que o
-visualizador pinte:
+As imagens funcionam em duas etapas. A diagramação só precisa das dimensões informadas nos metadados do recurso, então `buildDocument` roda sem buscar os bitmaps. A pintura, porém, exige que cada imagem esteja registrada sob seu `fileId` — sem ela, o visualizador desenha uma caixa cinza provisória marcada com "Image". Registre cada imagem antes da pintura:
 
 ```js
 import { registerResourceImage } from 'postext';
 
 const bytes = await (await fetch('/media/hive.jpg')).blob();
-registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // o bitmap.fileId do recurso
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // corresponde ao bitmap.fileId do recurso
 ```
 
-Uma imagem ou uma face que chega depois que as páginas foram pintadas precisa
-de `viewer.repaint()`. Uma face que chega depois da diagramação precisa de
-uma nova diagramação e de `viewer.setDocument(doc, { markdown })`.
-[Carregar livros](/pt/docs/integration-books#fontes-e-imagens) conta a
-história inteira: arquivos de fonte que a página não declara, pacotes que
-trazem as próprias fontes e imagens, e fontes em um worker de diagramação.
+Se uma imagem ou fonte terminar de carregar depois que o visualizador já pintou, chame `viewer.repaint()`. Se uma fonte tiver chegado depois da *diagramação*, rode a diagramação novamente e passe o novo resultado para `viewer.setDocument(doc, { markdown })`. Para arquivos de fonte não declarados no CSS, pacotes `.ptx` autossuficientes e fontes em um Web Worker, consulte [Carregar livros](/pt/docs/integration-books#fontes-e-imagens).
 
 <CodePenExample name="viewer-basics" title="Postext · um visualizador de páginas incorporável" description="Selecione texto nas páginas, acrescente um realce ou uma nota e liste tudo, com o postext-viewer." height={640} />
 
 ## De uma seleção a uma marca
 
-O visualizador informa a seleção como um intervalo do Markdown,
-`{ start, end }`. As posições contam unidades de código UTF-16 na string a
-partir da qual o documento foi diagramado, contando o front matter. Um
-intervalo lido do visualizador pode ser recortado do Markdown com
-`markdown.slice(start, end)`.
+Quando um leitor arrasta o ponteiro pela página, o visualizador informa a seleção como um intervalo `{ start, end }` no Markdown de origem — contando unidades de código UTF-16 a partir do índice 0, incluindo o front matter. Você pode extrair exatamente o trecho selecionado com `markdown.slice(start, end)`.
 
 ```js
 let selected = null;
@@ -201,34 +152,21 @@ button.addEventListener('click', () => {
 });
 ```
 
-`selectionchange` dispara enquanto a pessoa arrasta, e mais uma vez quando a
-seleção é limpa. `select` dispara uma vez, quando uma seleção é feita: o
-ponteiro é solto, uma palavra recebe um clique duplo, Shift e uma seta movem
-o fim dela. Um sistema que abre um formulário para cada seleção escuta
-`select`.
+Escolha o evento adequado à sua interface: `selectionchange` dispara continuamente enquanto o usuário arrasta e mais uma vez quando a seleção é limpa, ao passo que `select` dispara uma única vez quando a seleção termina (ao soltar o ponteiro, dar um clique duplo em uma palavra ou mover o fim da seleção com `Shift` + seta). Se você quer abrir uma barra flutuante ou um formulário de comentário assim que a seleção termina, escute `select`.
 
-Uma marca é `{ id, kind, range }`, com `color`, `label` (o texto da bandeira
-de uma nota) ou `text` (as palavras novas de um `replace` ou de um `insert`)
-opcionais. Os tipos são `highlight`, `underline`, `strike`, `replace`,
-`insert`, `note` e `box`. `setAnnotations` substitui a lista inteira. O `id`
-é do sistema: o visualizador o devolve quando a pessoa clica na marca.
+Cada marca tem `{ id, kind, range }`, além dos campos opcionais `color`, `label` (o texto exibido na etiqueta de uma nota) ou `text` (o texto substituto ou inserido nos tipos `replace` e `insert`). Os tipos compatíveis são `highlight`, `underline`, `strike`, `replace`, `insert`, `note` e `box`. Chamar `setAnnotations` substitui toda a lista de marcas. Use o ID do próprio registro no seu aplicativo: o visualizador devolve esse mesmo `id` quando o usuário clica na marca:
 
 ```js
 viewer.on('annotationclick', ({ id }) => {
-  openRecord(id); // o código do próprio sistema
+  openRecord(id); // função do próprio aplicativo
 });
 ```
 
-Cada marca também é um botão na ordem de tabulação do teclado, com o nome do
-tipo e das palavras dela, e Enter ou Espaço sobre ela também disparam
-`annotationclick`.
+Cada marca também entra na ordem de tabulação do teclado como um botão acessível identificado pelo tipo e pelas palavras cobertas, então pressionar `Enter` ou `Espaço` sobre ela também dispara `annotationclick`.
 
 ## Guardar a marca
 
-Um intervalo só vale para o texto de onde foi lido. Quando o autor muda uma
-frase antes dele, as posições passam a apontar para outras palavras. Guarde
-em vez disso uma âncora: o intervalo, as palavras que ele cobria e até 32
-caracteres de cada lado.
+Um intervalo `{ start, end }` puro só vale enquanto o texto não mudar. Basta inserir uma frase antes do realce para que aquelas posições passem a apontar para outras palavras. Em vez disso, salve uma **âncora de texto** — guardando o intervalo, as palavras selecionadas e até 32 caracteres de contexto de cada lado:
 
 ```js
 import { textAnchor } from 'postext/annotate';
@@ -237,20 +175,19 @@ button.addEventListener('click', async () => {
   if (!selected) return;
   const anchor = textAnchor(markdown, selected);
   // { start, end, text: 'hives at dawn', before: '…', after: '…' }
-  const saved = await api.saveHighlight({ chapterId, anchor }); // a API do próprio sistema
+  const saved = await api.saveHighlight({ chapterId, anchor }); // API do próprio aplicativo
   marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
   viewer.setAnnotations(marks);
   viewer.setSelection(null);
 });
 ```
 
-Quando o capítulo é aberto de novo, talvez em uma versão posterior, cada
-âncora é procurada no Markdown como ele está agora:
+Da próxima vez que o capítulo for aberto — mesmo após várias revisões —, reencontre cada âncora salva no Markdown atual:
 
 ```js
 import { resolveAnchor } from 'postext/annotate';
 
-const records = await api.listHighlights(chapterId); // a API do próprio sistema
+const records = await api.listHighlights(chapterId); // API do próprio aplicativo
 const lost = [];
 marks = [];
 for (const record of records) {
@@ -268,48 +205,39 @@ viewer.setAnnotations(marks);
   <thead>
     <tr>
       <th>Status</th>
-      <th>Significa</th>
-      <th>O sistema</th>
+      <th>O que significa</th>
+      <th>Como o aplicativo deve reagir</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>As palavras estão onde estavam.</td>
-      <td>Mostra a marca.</td>
+      <td>As palavras continuam nas mesmas posições.</td>
+      <td>Exibe a marca normalmente.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>As palavras estão em outro lugar, no único ponto em que se encaixam com o seu contexto.</td>
-      <td>Mostra a marca e pode guardar as novas posições.</td>
+      <td>As palavras mudaram de lugar, e o contexto aponta um único novo trecho.</td>
+      <td>Exibe a marca no novo intervalo e, se quiser, salva a âncora atualizada.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>As palavras se encaixam em vários lugares e o contexto não os diferencia. <code>candidates</code> os lista.</td>
-      <td>Pergunta à pessoa, ou mostra o registro sem marca.</td>
+      <td>As palavras ocorrem em vários lugares e o contexto não os diferencia; <code>candidates</code> lista todas as ocorrências.</td>
+      <td>Pede ao usuário que escolha o local ou lista o registro sem marca na página.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>As palavras não estão mais no texto.</td>
-      <td>Mostra o registro sem marca.</td>
+      <td>As palavras ancoradas não existem mais no capítulo.</td>
+      <td>Mostra o registro na barra lateral ou na conversa, sem marca sobre a página.</td>
     </tr>
   </tbody>
 </table>
 
-Um livro tem um arquivo Markdown por capítulo, e as posições contam em um
-deles, então o sistema guarda o capítulo junto de cada âncora. Quando o
-próprio sistema muda o texto, `applyEdits` escreve a alteração e move todas
-as outras âncoras com ela. [Âncoras e edições](/pt/docs/integration-anchors)
-trata das duas coisas e traz um esquema de armazenamento.
+Como um livro com vários capítulos guarda um arquivo Markdown por capítulo, salve sempre o identificador do capítulo junto de cada âncora. Quando seu próprio aplicativo aplica edições no texto, `applyEdits` atualiza o Markdown e desloca automaticamente todas as outras âncoras em uma única passada. Veja [Âncoras e edições](/pt/docs/integration-anchors) para conhecer a API completa e um esquema pronto de banco de dados.
 
 ## React
 
-`postext-viewer/react` tem o visualizador como componente. As props dele são
-as opções do visualizador, e os eventos são props chamadas `onSelect`,
-`onSelectionChange`, `onAnnotationClick` e assim por diante. `document`,
-`markdown`, `annotations` e `selection` são aplicados ao visualizador em
-funcionamento quando mudam; os handlers podem ser funções novas a cada
-renderização.
+`postext-viewer/react` encapsula o visualizador em um componente React. As opções do visualizador correspondem diretamente às props, e os eventos viram props como `onSelect`, `onSelectionChange`, `onAnnotationClick` e assim por diante. Alterações em `document`, `markdown`, `annotations` e `selection` são aplicadas diretamente à instância ativa do visualizador, e não é necessário memoizar os handlers de eventos.
 
 ```jsx
 import { useEffect, useState } from 'react';
@@ -331,7 +259,7 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
   const [range, setRange] = useState(null);
   const [marks, setMarks] = useState([]);
 
-  // Primeiro as fontes, depois a diagramação. Um texto mais novo torna obsoleto o resultado anterior.
+  // Primeiro carregue as fontes, depois diagrame; descarte resultados antigos se as entradas mudarem no caminho.
   useEffect(() => {
     let current = true;
     buildDocumentWithFonts({ markdown }, config).then((next) => {
@@ -345,7 +273,7 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
   useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
 
   async function highlight() {
-    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // a API do próprio sistema
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // API do próprio aplicativo
     setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
     setRange(null);
   }
@@ -367,25 +295,13 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
 }
 ```
 
-O componente cria o visualizador uma vez, ao ser montado, e o destrói ao ser
-desmontado. Mantenha `config` como o mesmo objeto entre as renderizações (uma
-constante, um estado, um `useMemo`): um objeto novo a cada renderização
-diagrama o capítulo de novo. Uma `ref` no componente é o próprio
-visualizador, com todos os métodos do resultado de `createViewer`
-(`goToPage`, `revealAnnotation`, `pageToClient`…).
+`PostextViewer` cria uma instância do visualizador ao ser montado e a destrói ao ser desmontado. Mantenha `config` com referência estável entre renderizações (como constante de módulo, valor em estado ou `useMemo`) — passar um objeto literal novo a cada renderização dispara uma nova diagramação sem necessidade. Use uma `ref` no componente para chamar qualquer método imperativo do visualizador diretamente (`goToPage`, `revealAnnotation`, `pageToClient` e outros).
 
-`buildDocumentWithFonts` roda na thread principal da página. Para um capítulo
-longo, ou para um que muda enquanto uma pessoa digita, diagrame em um worker
-(veja [Diagramação em um worker](/pt/docs/integration-books#diagramação-em-um-worker)).
+Vale notar que `buildDocumentWithFonts` roda na thread principal da página. Para manuscritos extensos ou pré-visualização em tempo real enquanto alguém digita, delegue a diagramação para um Web Worker (veja [Diagramação em um worker](/pt/docs/integration-books#diagramação-em-um-worker)).
 
 ## Outros frameworks
 
-O visualizador é JavaScript puro e só precisa de um elemento. Em Vue,
-Svelte, Angular ou qualquer outro framework, crie-o no hook que roda quando o
-elemento já está no documento, passe as mudanças a ele pelos seus métodos e
-destrua-o no hook que roda quando o componente sai de cena.
-`viewer.destroy()` remove os seus elementos, os seus listeners e os seus
-canvas.
+Como `postext-viewer` é JavaScript puro e precisa apenas de um elemento DOM hospedeiro, integrá-lo ao Vue, Svelte, Angular ou a Web Components segue sempre o mesmo ciclo de três etapas: crie o visualizador quando o contêiner estiver montado, envie atualizações pelos métodos dele e chame `viewer.destroy()` na desmontagem para remover nós DOM, ouvintes de eventos e elementos canvas.
 
 ```vue
 <script setup>
@@ -396,12 +312,12 @@ import { createViewer } from 'postext-viewer';
 const props = defineProps({ markdown: String, config: Object, marks: Array });
 const emit = defineEmits(['select']);
 const pages = useTemplateRef('pages');
-// Uma variável comum: o visualizador não é estado reativo.
+// Guarde o visualizador em uma variável comum, não em estado reativo.
 let viewer = null;
 
 onMounted(async () => {
   const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
-  if (!pages.value) return; // desmontado enquanto a diagramação rodava
+  if (!pages.value) return; // garante proteção se desmontar durante a diagramação
   viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
   viewer.on('select', ({ range }) => emit('select', range));
 });
@@ -423,7 +339,7 @@ onBeforeUnmount(() => {
 </template>
 ```
 
-Os mesmos três passos, por framework:
+Os ganchos de ciclo de vida equivalentes em cada framework:
 
 <table>
   <thead>
@@ -442,7 +358,7 @@ Os mesmos três passos, por framework:
     <tr>
       <td>Svelte</td>
       <td><code>onMount</code></td>
-      <td>a função que <code>onMount</code> devolve</td>
+      <td>função de limpeza retornada por <code>onMount</code></td>
     </tr>
     <tr>
       <td>Angular</td>
@@ -457,85 +373,76 @@ Os mesmos três passos, por framework:
   </tbody>
 </table>
 
-Mantenha o visualizador fora do estado reativo do framework. O visualizador
-informa as suas mudanças pelos eventos, não pelas propriedades, então um
-proxy em volta dele não ganha nada.
+Mantenha sempre a instância do visualizador fora do sistema de reatividade do framework. O visualizador comunica mudanças por meio de eventos, não por propriedades mutáveis, portanto envolvê-lo em um proxy reativo só acrescenta sobrecarga sem trazer benefício algum.
 
 ## Estilos e uma política de segurança de conteúdo
 
-O visualizador acrescenta ao documento uma folha de estilo pequena, em um
-elemento `<style>`, na primeira vez que um visualizador é criado. A aparência
-é definida com propriedades personalizadas no contêiner ou em qualquer
-ancestral dele:
+Na primeira vez que um visualizador é inicializado, ele injeta um elemento `<style>` leve no documento. Você personaliza a aparência definindo propriedades personalizadas CSS no próprio contêiner ou em qualquer ancestral:
 
 ```css
 #pages {
-  --pv-background: #ecebe6;      /* atrás das páginas */
+  --pv-background: #ecebe6;      /* fundo atrás das páginas */
   --pv-selection: rgb(47 111 214 / .3);
-  --pv-focus: #2f6fd6;           /* o anel de foco do visualizador e de cada marca */
+  --pv-focus: #2f6fd6;           /* anel de foco do visualizador e de cada marca */
 }
 ```
 
-A lista completa de propriedades e classes está na [Referência do
-visualizador](/pt/docs/integration-viewer-reference#estilos).
+A lista completa de variáveis CSS e nomes de classe está na [Referência do visualizador](/pt/docs/integration-viewer-reference#estilos).
 
-Uma página cuja política de segurança de conteúdo recusa estilos inline tem
-dois caminhos:
+Se a Política de Segurança de Conteúdo (CSP) da sua página bloquear tags `<style>` inline, você tem duas saídas limpas:
 
-- dar ao visualizador o nonce da política: `createViewer(el, { document: doc, markdown, nonce })`, e o elemento `<style>` passa a trazê-lo;
-- ou carregar a folha de estilo como arquivo e dizer ao visualizador que não a acrescente: `import 'postext-viewer/styles.css'` (ou um `<link>` para ela), com `injectStyles: false`. O mesmo texto é a exportação `viewerStyles`, para um sistema que escreve a própria folha de estilo.
+- **Passar o nonce da CSP**: chame `createViewer(el, { document: doc, markdown, nonce })` e o visualizador inclui esse atributo `nonce` no elemento `<style>` injetado.
+- **Carregar a folha de estilo externamente**: inclua `import 'postext-viewer/styles.css'` (ou uma tag `<link>`) e passe `injectStyles: false`. Se você monta as folhas de estilo no próprio servidor, o texto exato do CSS também é exportado como `viewerStyles`.
 
-O resto da política segue o que a página carrega:
+Dependendo de como você carrega o Postext e os recursos do livro, configure as diretivas de CSP correspondentes:
 
 <table>
   <thead>
     <tr>
-      <th>O quê</th>
-      <th>Diretiva</th>
-      <th>Por quê</th>
+      <th>Recurso</th>
+      <th>Diretiva CSP</th>
+      <th>Por que é necessária</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Módulos do esm.sh</td>
+      <td>Módulos carregados do esm.sh</td>
       <td><code>script-src https://esm.sh</code></td>
-      <td>O motor e o visualizador são importados de lá.</td>
+      <td>Permite importar o motor e o visualizador diretamente do esm.sh.</td>
     </tr>
     <tr>
-      <td>Um worker de diagramação iniciado a partir do esm.sh ou de outra origem</td>
+      <td>Worker de diagramação de outra origem (ex.: esm.sh)</td>
       <td><code>worker-src blob:</code></td>
-      <td><code>createLayoutWorker</code> inicia um worker de outra origem por meio de um módulo de uma linha em uma URL <code>blob:</code> que o importa.</td>
+      <td><code>createLayoutWorker</code> inicia workers de outra origem usando um módulo wrapper de uma linha em uma URL <code>blob:</code>.</td>
     </tr>
     <tr>
-      <td>O quebrador de linhas</td>
+      <td>Quebrador de linhas em WebAssembly</td>
       <td><code>script-src 'wasm-unsafe-eval'</code></td>
-      <td>Os parágrafos são quebrados por um módulo WebAssembly. Sem ele, responde o quebrador em TypeScript, com as mesmas quebras.</td>
+      <td>Habilita o quebrador Knuth–Plass rápido em WebAssembly. Sem essa diretiva, o Postext recua automaticamente para a implementação em TypeScript, produzindo exatamente as mesmas quebras.</td>
     </tr>
     <tr>
       <td>Fontes web</td>
       <td><code>font-src</code>, <code>style-src</code></td>
-      <td>Os arquivos de fonte, e a folha de estilo que os declara, de onde quer que o sistema os sirva.</td>
+      <td>Permite carregar arquivos de fonte e suas folhas de estilo a partir do servidor onde estão hospedados.</td>
     </tr>
   </tbody>
 </table>
 
-As páginas são pintadas em elementos canvas; nenhum texto do Markdown é
-escrito na página como HTML.
+Como as páginas são pintadas estritamente em elementos `<canvas>`, nenhum texto do Markdown é injetado no DOM como HTML.
 
 ## Próximos passos
 
-- Para diagramar um livro inteiro, mantê-lo diagramado enquanto as pessoas escrevem e rodar a diagramação fora da thread principal da página: [Carregar livros](/pt/docs/integration-books).
-- Para ler onde um intervalo fica em uma página, ou o que está sob um ponto, sem o visualizador: [O texto na página](/pt/docs/integration-geometry).
-- Para projetar as tabelas que guardam os comentários e escrever no texto as alterações aceitas: [Âncoras e edições](/pt/docs/integration-anchors).
-- Para cada tipo de marca, em canvas ou SVG: [Marcas de anotação](/pt/docs/integration-marks).
-- Para o zoom do visualizador, as páginas duplas, as camadas do sistema, o teclado e os rótulos: [O visualizador de páginas](/pt/docs/integration-viewer), e cada opção e evento na [Referência do visualizador](/pt/docs/integration-viewer-reference).
-- Para o marca-texto e o caderno de um app de leitura: [Apps de leitura e outros visualizadores](/pt/docs/integration-readers).
-- Para deixar as pessoas escreverem nas páginas: [Edição na página](/pt/docs/integration-editing) e [O editor de páginas](/pt/docs/integration-page-editor).
-- Para imagens de página, PDFs e verificações em um servidor: [Servidor e pipelines](/pt/docs/integration-server).
-- Antes de entrar em produção: [Produção](/pt/docs/integration-production).
+- Para diagramar livros completos com vários capítulos, atualizá-los em tempo real e rodar o cálculo fora da thread principal: [Carregar livros](/pt/docs/integration-books).
+- Para consultar coordenadas de página, caixas delimitadoras e hit-testing direto sem usar o visualizador: [O texto na página](/pt/docs/integration-geometry).
+- Para modelar tabelas de comentários e gravar edições aceitas de volta no Markdown: [Âncoras e edições](/pt/docs/integration-anchors).
+- Para conhecer cada tipo de marca de anotação em canvas ou SVG: [Marcas de anotação](/pt/docs/integration-marks).
+- Para configurar modos de zoom, páginas duplas, camadas personalizadas, atalhos de teclado e rótulos: [O visualizador de páginas](/pt/docs/integration-viewer) e a [Referência do visualizador](/pt/docs/integration-viewer-reference).
+- Para montar marca-textos e cadernos de notas em aplicativos de leitura: [Apps de leitura e outros visualizadores](/pt/docs/integration-readers).
+- Para permitir que as pessoas editem diretamente nas páginas diagramadas: [Edição na página](/pt/docs/integration-editing) e [O editor de páginas](/pt/docs/integration-page-editor).
+- Para gerar imagens de páginas, PDFs gráficos e verificações automatizadas no servidor: [Servidor e pipelines](/pt/docs/integration-server).
+- Para revisar implantação, cache e desempenho antes de publicar: [Produção](/pt/docs/integration-production).
 
-As Receitas têm uma versão executável de cada passo, cada uma com o seu
-próprio CodePen:
+Quer testar código executável? As Receitas trazem exemplos prontos no CodePen para cada etapa:
 [um livro num visualizador de páginas](/pt/cookbook/book-in-a-page-viewer),
 [uma seleção lida como intervalo do Markdown](/pt/cookbook/selection-as-markdown-range)
 e [destaques a partir de uma lista de intervalos](/pt/cookbook/highlights-from-ranges).

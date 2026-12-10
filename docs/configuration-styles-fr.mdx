@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuration : styles et parties',
   sidebarTitle: 'Styles et parties',
-  description: 'Les styles nommés des paragraphes, des pastilles, des surlignages, des listings de code et des titres, et les pages qui ouvrent chaque partie',
+  description: 'Styles nommés réutilisables pour les paragraphes, pastilles, suites de caractères, surlignages, listings de code, titres, chapitres et pages de partie',
   lang: 'fr',
   lastUpdated: '2026-11-10',
   readingTime: '50 min',
   order: 15,
   parent: 'configuration',
-  plainSummary: "Cette page présente les styles nommés que vous définissez une fois et utilisez autant de fois que nécessaire. Un style de paragraphe règle un genre de texte, comme une bibliographie ou un glossaire. Un style de pastille dessine une petite étiquette dans une ligne, et un style de surlignage une bande de couleur derrière une expression ou un trait sous elle ou à travers elle ; un style de caractère compose quelques mots dans une autre police, un autre corps ou une autre couleur, et peut nommer un style de surlignage qui les accompagne. Les listings de code ont leur propre police, leur cadre et leurs couleurs. La page traite aussi des pages qui ouvrent chaque partie d’un livre, et des styles des titres particuliers. Les encadrés ont leur propre page.",
+  plainSummary: "Cette page montre comment définir vos styles une seule fois en configuration pour les réutiliser dans tout un ouvrage. Vous pouvez ainsi nommer des styles pour des suites de paragraphes, des pastilles en ligne, des segments de texte, des surlignages colorés, des blocs de code ou encore des titres particuliers. Elle détaille aussi les pages de partie, qui regroupent des chapitres sous une maquette d’ouverture et une palette propres, ainsi que les styles de chapitre pour varier colonnes, marges ou typographie d’un chapitre à l’autre. Séparer la mise en forme de votre manuscrit Markdown garantit des textes propres et faciles à recomposer d’une édition à l’autre. Les encadrés disposent quant à eux de leur propre page dédiée.",
 };
 
 # Configuration : styles et parties
 
+<Illustration name="CalloutAnatomy" data='{"title":"Styles nommés pour encadrés, pastilles, caractères et paragraphes","desc":"Définissez vos styles une seule fois en configuration et appliquez-les en Markdown avec :chip, :span ou :::paragraphs.","caption":"Séparez l’intention sémantique dans le Markdown de l’aspect visuel défini en configuration.","calloutTitle":"Encadré au style personnalisé","accentBar":"Bordure, fond et marges","headerTab":"Étiquette facultative","bodyCopy":"Typographie héritée ou dédiée","inlineTitle":"Styles nommés en action","chipLabel":"Pastilles et banques de mots","spanLabel":"Segments à style de caractère","paraStyleLabel":"Blocs de paragraphes mis en forme"}' />
 
 ## Styles de paragraphe
 
-La propriété `paragraphStyles` déclare des styles nommés qu’un document applique à une suite de paragraphes avec un conteneur `:::paragraphs{style="…"}` : bibliographies, glossaires, notes, tout bloc d’entrées qui demande sa propre police, sa graisse, son inclinaison, son corps, son interlignage, des capitales, des petites capitales ou un retrait suspendu. Chaque champ typographique est facultatif et hérite du texte courant s’il n’est pas défini : un style n’énonce que ce qui le distingue du texte courant.
+Un livre ne se limite pas au seul texte courant. Une bibliographie appelle un retrait suspendu, un glossaire demande un interlignage plus serré, des didascalies se composent en italique et une liste de personnages gagne à paraître en petites capitales. La propriété `paragraphStyles` vous permet de définir ces styles nommés une fois pour toutes en configuration, puis de les appliquer dans votre Markdown à n’importe quelle suite de paragraphes avec un conteneur `:::paragraphs{style="…"}`.
+
+Chaque champ typographique est facultatif et hérite de `bodyText` s’il reste omis : un style n’a donc besoin de déclarer que ce qui le distingue du texte courant.
 
 ```ts
 const config: PostextConfig = {
@@ -60,198 +63,198 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatoire</td>
-      <td>Identifiant référencé par <code>:::paragraphs&#123;style="…"&#125;</code>.</td>
+      <td>Identifiant appelé par <code>:::paragraphs&#123;style="…"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible, pour les interfaces d’édition uniquement.</td>
+      <td>Nom lisible, affiché uniquement dans les interfaces d’édition.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>police du texte courant</td>
-      <td>Famille de caractères. Ses graisses sont <code>fontWeight</code> / <code>boldFontWeight</code> plus bas (celles du texte courant si elles ne sont pas définies).</td>
+      <td>Famille de caractères du style. Ses graisses relèvent de <code>fontWeight</code> et <code>boldFontWeight</code> ci-dessous (elles héritent du texte courant si elles ne sont pas définies).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>ceux de sa famille</td>
-      <td>Les chiffres du style : <code>'lining-tabular'</code> pour une liste de dates ou d’heures. Non défini, le style prend les chiffres du corps du texte avec sa famille ; un style qui nomme sa propre <code>fontFamily</code> compose ceux de cette police. Voir [Styles de chiffres](/fr/docs/configuration-fonts-colors-viewers#styles-de-chiffres).</td>
+      <td>Style des chiffres du bloc — par exemple <code>'lining-tabular'</code> pour une liste de dates ou d’heures. S’il reste omis, un style composé dans la police du texte courant hérite de ses chiffres ; un style qui déclare sa propre <code>fontFamily</code> utilise ceux de cette police. Voir [Styles de chiffres](/fr/docs/configuration-fonts-colors-viewers#styles-de-chiffres).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>corps du texte courant</td>
-      <td>Corps.</td>
+      <td>Corps du texte.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>interlignage du texte courant</td>
-      <td>Interlignage. <code>em</code>/<code>rem</code> sont relatifs au corps propre du style : un <code>1.5em</code> hérité se resserre donc avec un corps plus petit.</td>
+      <td>Interlignage. Les unités relatives (<code>em</code>, <code>rem</code>) s’appuient sur le corps propre du style : un <code>1.5em</code> hérité se resserre donc proportionnellement si vous réduisez le corps.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>couleur du texte courant</td>
-      <td>Couleur du texte. Le gras et l’italique gardent les couleurs d’emphase du texte courant, sauf si <code>boldColor</code> / <code>italicColor</code> définissent celles du style.</td>
+      <td>Couleur de base du texte. Le gras et l’italique conservent les couleurs d’emphase du texte courant, sauf si vous définissez <code>boldColor</code> ou <code>italicColor</code> sur le style.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td>alignement du texte courant</td>
-      <td>Alignement horizontal. <code>'center'</code> et <code>'right'</code> composent chaque ligne en drapeau depuis l’autre côté : une dédicace, un bloc de signature. Dans un paragraphe de droite à gauche, <code>'left'</code> est son côté de début, la droite.</td>
+      <td>Alignement horizontal. Utilisez <code>'center'</code> ou <code>'right'</code> pour composer des blocs en drapeau, comme une dédicace ou une signature. Dans un paragraphe de droite à gauche, <code>'left'</code> s’aligne sur le bord de départ (la droite).</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.boldColor</code></td>
-      <td>Couleur du texte en gras (une liste d’auteurs dont les noms sont dans la couleur de la maison).</td>
+      <td>Couleur des passages en gras — pratique par exemple pour afficher les noms d’auteurs dans la couleur d’accentuation de la maison.</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.italicColor</code></td>
-      <td>Couleur du texte en italique (<code>*…*</code>) ; dans un style <code>italic</code>, celle des passages qui redeviennent romains. Elle ne suit pas <code>color</code> : un style coloré dont l’italique doit garder sa couleur définit les deux.</td>
+      <td>Couleur des passages en italique (<code>*…*</code>) — ou, dans un style déjà en <code>italic</code>, des passages qui reviennent au romain. Cette couleur ne suit pas <code>color</code> : si un style coloré doit garder son italique dans la même teinte, renseignez les deux propriétés.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.fontWeight</code></td>
-      <td>Graisse du texte normal (de 100 à 900) : une question en demi-gras dans une fiche d’exercices, une épigraphe en maigre.</td>
+      <td>Graisse du texte romain (de 100 à 900) : un énoncé en demi-gras dans une fiche d’exercices ou une épigraphe en maigre.</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.boldFontWeight</code></td>
-      <td>Graisse du texte en gras (<code>**…**</code>).</td>
+      <td>Graisse des passages en gras (<code>**…**</code>).</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Composer les paragraphes en italique : didascalies, épigraphe. Un passage en italique <code>*…*</code> à l’intérieur redevient romain, comme dans une citation en bloc.</td>
+      <td>Compose les paragraphes en italique — idéal pour des didascalies ou une épigraphe. À l’intérieur, tout passage marqué <code>*…*</code> repasse automatiquement en romain, comme dans une citation en bloc.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Composer les paragraphes en petites capitales : les minuscules en capitales à 70 % du corps, les capitales en pleine taille, dessinées de la même façon par tous les moteurs de rendu (voir <a href="/fr/docs/document-format-inline#petites-capitales">Petites capitales</a>) ; une liste des personnages, les entrées d’un glossaire.</td>
+      <td>Compose les paragraphes en petites capitales : les minuscules s’impriment en capitales à 70 % du corps et les capitales en pleine taille, avec un rendu uniforme sur tous les moteurs (voir <a href="/fr/docs/document-format-inline#petites-capitales">Petites capitales</a>). Pratique pour une liste de personnages ou les entrées d’un glossaire.</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td>césure du texte courant</td>
-      <td>Appliquer la césure en texte justifié (selon la langue du document).</td>
+      <td>Active la césure en texte justifié, selon la langue du document.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Retrait de chaque ligne depuis le bord gauche de la colonne (ou de l’encadré qui contient les paragraphes) ; <code>em</code> vaut le corps propre du style. Le retrait de première ligne et le retrait suspendu se mesurent à partir de lui : un vers en retrait peut ainsi renfoncer son retour (la suite d’un vers trop long pour la ligne) plus loin que son propre début. <code>indent: 1.5em</code> avec <code>hangingIndent: 2.5em</code> compose le vers à 1,5 em et son retour à 4 em. Une valeur négative compte comme <code>0</code>.</td>
+      <td>Retrait appliqué à chaque ligne depuis le bord gauche de la colonne (ou de l’encadré englobant) ; les valeurs en <code>em</code> se rapportent au corps propre du style. <code>firstLineIndent</code> et <code>hangingIndent</code> se mesurent à partir de ce décalage : un vers déjà en retrait peut ainsi renfoncer son retour encore plus loin (<code>indent: 1.5em</code> avec <code>hangingIndent: 2.5em</code> fait partir le vers à 1,5 em et son retour à 4 em). Toute valeur négative est ramenée à <code>0</code>.</td>
     </tr>
     <tr>
       <td><code>endIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Retrait de chaque ligne depuis le côté de fin (la droite d’une ligne horizontale, le pied d’une ligne verticale) ; <code>em</code> vaut le corps propre du style. Avec <code>textAlign: 'end'</code>, il compose une ligne à quelques caractères au-dessus du pied, le 地からN字上げ de la date ou de la signature d’une lettre japonaise. Depuis postext 1.16.</td>
+      <td>Retrait appliqué à chaque ligne depuis le bord de fin (la droite en composition horizontale, le pied en composition verticale) ; les valeurs en <code>em</code> utilisent le corps propre du style. Associé à <code>textAlign: 'end'</code>, il décale une ligne de quelques caractères avant le pied — la convention japonaise <em>地からN字上げ</em> pour la date ou la signature d’une lettre. Depuis postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>retrait de première ligne du texte courant</td>
-      <td>Retrait de la première ligne, à partir d’<code>indent</code>. Avec un <code>hangingIndent</code> non nul, il ne s’applique que si le style le définit lui-même : la première ligne commence à <code>indent + firstLineIndent</code> et les retours à <code>indent + hangingIndent</code> : un vers peut ainsi commencer à 1 em du bord et renfoncer son retour à 3 em. Hérité du texte courant, il cède la place au retrait suspendu et la première ligne commence à <code>indent</code>, comme jusqu’à postext 1.22 (dans une configuration enregistrée auparavant, le retrait explicite d’un tel style est supprimé).</td>
+      <td>Retrait de première ligne, mesuré à partir d’<code>indent</code>. Lorsqu’un <code>hangingIndent</code> non nul est également défini, <code>firstLineIndent</code> ne s’applique que s’il est déclaré explicitement sur le style : la première ligne part alors à <code>indent + firstLineIndent</code> et les retours à <code>indent + hangingIndent</code> (un vers peut ainsi s’ouvrir à 1 em et renfoncer son retour à 3 em). S’il est simplement hérité du texte courant, il s’efface devant le retrait suspendu pour que la première ligne parte net à <code>indent</code>, comme jusqu’à postext 1.22 (les configurations enregistrées avant la 1.22 voient leur retrait explicite supprimé sur les styles à retrait suspendu).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Retrait appliqué à chaque ligne sauf la première, à partir d’<code>indent</code> : la forme classique d’une bibliographie ou d’un glossaire, et le retour d’un vers. La première ligne commence à <code>indent</code>, ou au <code>firstLineIndent</code> propre au style s’il en définit un.</td>
+      <td>Retrait appliqué à toutes les lignes suivant la première, mesuré à partir d’<code>indent</code> — la silhouette classique d’une bibliographie, d’un glossaire ou d’un retour de vers. La première ligne part à <code>indent</code>, ou à <code>indent + firstLineIndent</code> si le style définit son propre retrait de première ligne.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espace vertical entre paragraphes consécutifs à l’intérieur du conteneur. <code>0</code> colle les entrées les unes aux autres.</td>
+      <td>Espace vertical entre paragraphes consécutifs à l’intérieur du conteneur. Réglez-le à <code>0</code> pour que les entrées se suivent sans intervalle.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espace au-dessus du premier paragraphe du conteneur. Fusionne avec l’espacement déjà en attente et disparaît en haut d’une colonne, comme toute autre marge.</td>
+      <td>Espace au-dessus du premier paragraphe du conteneur. Comme toute marge supérieure, il fusionne avec l’espacement en attente et disparaît en tête de colonne.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espace minimal sous le dernier paragraphe du conteneur. La façon dont il se combine avec l’espace du bloc qui suit le conteneur relève de <code>bodyText.paragraphContainerSpacing</code>.</td>
+      <td>Espace minimal sous le dernier paragraphe du conteneur. Son interaction avec l’espace supérieur du bloc suivant est régie par <code>bodyText.paragraphContainerSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Recaler le flux sur la grille de ligne de base sous le conteneur, l’espace en dessous étant un minimum. <code>false</code> garde l’espace exact : le texte qui suit le conteneur reste hors de la grille jusqu’au prochain bloc qui se recale (un titre, la fin d’une liste, une formule hors texte), pour un document qui ne suit pas la grille ou un groupe qui a son propre interlignage. À l’intérieur d’un encadré, qui n’a pas de grille, cela ne change rien.</td>
+      <td>Recale le flux sur la grille de ligne de base après le conteneur, en traitant l’espace inférieur comme un minimum. Passez à <code>false</code> pour conserver l’espacement exact : le texte suivant reste alors hors grille jusqu’au prochain bloc qui se recale (un titre, la fin d’une liste ou une formule hors texte), ce qui convient aux mises en page sans grille ou aux blocs dotés d’un interlignage propre. Sans effet dans un encadré, qui n’utilise pas de grille.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Fait commencer le premier paragraphe du conteneur sur une ligne de la grille, quelle que soit la fin du bloc précédent ; <code>marginTop</code> devient un minimum. Désactivé, le paragraphe commence là où le bloc précédent l’a laissé. Dans le Sandbox : <strong>Commencer sur une ligne de la grille</strong>.</td>
+      <td>Force le premier paragraphe du conteneur à s’ouvrir sur une ligne de la grille, quel que soit l’endroit où s’est arrêté le bloc précédent ; <code>marginTop</code> agit alors comme un minimum. Désactivé, le paragraphe démarre exactement là où le bloc précédent l’a laissé. Dans le Sandbox : <strong>Commencer sur une ligne de la grille</strong>.</td>
     </tr>
     <tr>
       <td><code>containerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td>non défini</td>
-      <td>La règle de l’espace sous les conteneurs de ce style, dans le texte courant et à l’intérieur d’un encadré : l’une des deux valeurs de <code>bodyText.paragraphContainerSpacing</code>, pour les conteneurs qui indiquent ce style. Non défini : ils suivent le document. Avec <code>'add'</code>, les groupes du style se terminent sur leur propre espace, sans ligne d’espacement de paragraphe ajoutée, tandis que le reste du document garde <code>'collapse'</code>. Depuis postext 1.28.</td>
+      <td>Surcharge <code>bodyText.paragraphContainerSpacing</code> pour les conteneurs de ce style, dans le texte courant comme dans un encadré. Non défini, il suit la règle du document. Avec <code>'add'</code>, les blocs du style se terminent sur leur propre espacement sans ajouter de ligne d’espacement de paragraphe, tandis que le reste du document conserve <code>'collapse'</code>. Depuis postext 1.28.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Casse des paragraphes : <code>'uppercase'</code> les compose en capitales (une liste des personnages, une indication de jeu de scène), y compris les mots d’une pastille et le libellé d’un <code>:ref</code>. La transformation conserve la longueur, pour que la correspondance avec la source dans l’éditeur reste caractère pour caractère : une lettre dont la capitale est plus longue (<code>ß</code>) reste telle qu’elle est écrite. Les mathématiques ne sont pas modifiées, et un titre courant qui lit le paragraphe comme une marque (<code>&#123;firstMark.<em>style</em>&#125;</code>) prend le texte tel qu’il est écrit ; le <code>textTransform</code> propre à un texte de maquette le compose en capitales.</td>
+      <td>Transformation de casse pour le bloc. <code>'uppercase'</code> compose les paragraphes en capitales — y compris le texte des pastilles et les libellés de <code>:ref</code> —, pratique pour une liste de personnages ou une indication scénique. Chaque caractère est converti un pour un afin que la correspondance avec la source reste exacte dans l’éditeur (les lettres dont la capitale est plus longue, comme <code>ß</code>, restent telles qu’écrites). Les mathématiques ne sont pas touchées, et les titres courants qui lisent le paragraphe via une marque (<code>&#123;firstMark.<em>style</em>&#125;</code>) reçoivent la casse d’origine ; appliquez <code>textTransform</code> sur le texte de maquette lui-même si vous les voulez en capitales.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Approche ajoutée après chaque lettre des paragraphes, comme le <code>letter-spacing</code> de CSS : une valeur positive espace les lettres (un titre de page en capitales, <code>&#123; value: 0.015, unit: 'em' &#125;</code> pour +15/1000 em), une valeur négative resserre un grand corps. Une valeur en <code>em</code> compte le <code>fontSize</code> du style lui-même. Elle entre dans la mesure des lignes : un paragraphe interlettré coupe là où tombent ses mots élargis ; les lignes justifiées répartissent leurs espaces entre mots en plus, et une ligne courte que la mise en page resserre (<code>bodyText.maxRuntTracking</code>) part de cette valeur. Canvas, HTML, PDF et EPUB la peignent de la même façon, et un export Word l’écrit comme l’espacement des caractères du style. Les mots d’une écriture liée (arabe, syriaque, n’ko) restent sans approche et déclenchent <code>joiningScriptLetterSpacing</code>. Depuis postext 1.37.</td>
+      <td>Approche ajoutée après chaque caractère, à la manière du <code>letter-spacing</code> CSS : une valeur positive aère des capitales (par exemple <code>&#123; value: 0.015, unit: 'em' &#125;</code> pour +15/1000 em), tandis qu’une valeur négative resserre un grand corps. Les valeurs en <code>em</code> se rapportent au <code>fontSize</code> du style. L’approche entre dans le calcul de la chasse des lignes : les coupures suivent les mots élargis, la justification répartit les espaces entre mots par-dessus, et le resserrement des fins de ligne courtes (<code>bodyText.maxRuntTracking</code>) s’ajuste à partir de cette base. Le rendu est identique sur canvas, HTML, PDF et EPUB, et l’export Word la traduit en espacement des caractères du style. Les écritures liées (arabe, syriaque, n’ko) restent sans approche et émettent l’avertissement <code>joiningScriptLetterSpacing</code>. Depuis postext 1.37.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>Où les lignes des paragraphes se coupent entre caractères chinois, japonais et coréens (voir <code>cjk.wordBreak</code>) : <code>'keep-all'</code> pour un abécédaire en kana espacé par groupes de mots cité dans un livre de prose ordinaire, <code>'normal'</code> pour l’inverse. Cela vaut pour un paragraphe d’un tel texte et pour les caractères qu’un paragraphe latin cite. Depuis postext 1.16.</td>
+      <td>Règle la coupure de ligne entre caractères chinois, japonais et coréens (voir <code>cjk.wordBreak</code>) : choisissez <code>'keep-all'</code> pour citer en prose ordinaire un abécédaire en kana espacé par groupes de mots, ou <code>'normal'</code> pour l’inverse. S’applique aussi bien aux paragraphes CJK qu’aux passages CJK cités dans un texte latin. Depuis postext 1.16.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td>non défini</td>
-      <td>Indique si la <a href="/fr/docs/configuration-notes-references#numéros-de-ligne">numérotation des lignes</a> compte les lignes des paragraphes. Non défini : comptées quand <code>lineNumbers.count</code> vaut <code>'all'</code>, et dans un poème composé dans ce style quand elle compte les vers. <code>true</code> : comptées aussi sous <code>'verse'</code>, et à l’intérieur d’un encadré, dont le texte n’est sinon jamais compté. <code>false</code> : jamais comptées. Depuis postext 1.23.</td>
+      <td>Indique si la <a href="/fr/docs/configuration-notes-references#numéros-de-ligne">numérotation des lignes</a> comptabilise ce style. Non défini : comptabilisé quand <code>lineNumbers.count</code> vaut <code>'all'</code> (ou pour des vers composés dans ce style en mode poésie). <code>true</code> : comptabilisé aussi sous <code>'verse'</code>, et même dans les encadrés (normalement exclus). <code>false</code> : toujours exclu. Depuis postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td><code>bodyText.tabStops</code></td>
-      <td>Taquets de tabulation des paragraphes du style (voir <a href="/fr/docs/configuration-text#taquets-de-tabulation">Taquets de tabulation</a>), mesurés à partir de l’<code>indent</code> du style. Un caractère de tabulation dans leur texte est une tabulation quand le style a des taquets ou un intervalle, les siens ou ceux du texte courant. Non défini : ceux du texte courant ; une liste vide n’en définit aucun. Depuis postext 1.23.</td>
+      <td>Taquets de tabulation propres au style (voir <a href="/fr/docs/configuration-text#taquets-de-tabulation">Taquets de tabulation</a>), mesurés à partir de l’<code>indent</code> du style. Les caractères de tabulation s’alignent dès que des taquets ou un intervalle existent sur le style ou sont hérités du texte courant. Laissez non défini pour hériter du texte courant, ou passez un tableau vide pour les supprimer. Depuis postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td><code>bodyText.tabInterval</code></td>
-      <td>Taquets par défaut au-delà du dernier de <code>tabStops</code>. Non défini : celui du texte courant. Depuis postext 1.23.</td>
+      <td>Intervalle répétitif des taquets par défaut au-delà du dernier taquet explicite de <code>tabStops</code>. Hérite du texte courant s’il n’est pas défini. Depuis postext 1.23.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap</code></td>
       <td>aucune</td>
-      <td>Une lettrine qui ouvre le premier paragraphe de chaque groupe <code>:::paragraphs</code> du style, ou chaque paragraphe avec <code>each: true</code> (voir <a href="/fr/docs/configuration-text#lettrines">Lettrines</a>). <code>&#123;dropcap=false&#125;</code> sur le délimiteur d’ouverture d’un groupe la désactive, <code>&#123;dropcap=2&#125;</code> fixe son nombre de lignes. Depuis postext 1.23.</td>
+      <td>Ajoute une lettrine au premier paragraphe de chaque bloc <code>:::paragraphs</code> de ce style — ou à chaque paragraphe avec <code>each: true</code> (voir <a href="/fr/docs/configuration-text#lettrines">Lettrines</a>). Surchargez par bloc sur le délimiteur avec <code>&#123;dropcap=false&#125;</code> pour la désactiver, ou <code>&#123;dropcap=2&#125;</code> pour fixer sa hauteur en lignes. Depuis postext 1.23.</td>
     </tr>
   </tbody>
 </table>
 
-Une pièce de théâtre compose ses didascalies en italique et sa liste des personnages en petites capitales :
+Dans une pièce de théâtre, vous composez ainsi les didascalies en italique et la distribution en petites capitales centrées :
 
 ```ts
 paragraphStyles: [
@@ -266,9 +269,9 @@ Elsinore. A platform before the castle. *Francisco* at his post.
 :::
 ```
 
-La didascalie s’imprime en italique et le nom qu’elle contient en romain ; les graisses, `italic` et `smallCaps` d’un style s’appliquent aussi à l’intérieur des encadrés.
+La didascalie s’imprime en italique tandis que le nom mis en relief repasse proprement en romain. Les graisses, `italic` et `smallCaps` fonctionnent exactement de la même manière à l’intérieur des encadrés.
 
-Un recueil de poésie met certains vers en retrait et renfonce le retour d’un vers trop long pour la ligne plus loin que le vers lui-même. `indent` décale vers l’intérieur chaque ligne du paragraphe, et le retrait suspendu se compte à partir de là :
+Dans un recueil de poésie, certains vers partent en retrait tandis que le retour d’un vers trop long se renfonce plus loin que le vers lui-même. Comme `hangingIndent` se mesure à partir d’`indent`, tous les retours s’alignent aisément au fil de la page :
 
 ```ts
 paragraphStyles: [
@@ -277,9 +280,9 @@ paragraphStyles: [
 ],
 ```
 
-Un vers en `verse-indented` commence à 1,5 em et son retour à 4 em, au même niveau que les retours des vers en `verse`. Sans `indent`, un style peut mettre en retrait la première ligne ou suspendre les autres, mais pas les deux : `firstLineIndent` est ignoré dès que `hangingIndent` est défini.
+Un vers en `verse-indented` s’ouvre à 1,5 em et son retour passe à 4 em, exactement à l’aplomb des retours de `verse`. Notez que sans `indent` explicite (ni `firstLineIndent` défini sur le style), un `firstLineIndent` hérité du texte courant est ignoré dès que `hangingIndent` est actif.
 
-Un menu aligne chaque prix sur la fin de la ligne, derrière des points de conduite :
+Pour un menu ou une liste de tarifs, associez un taquet de fin de ligne à des points de conduite :
 
 ```ts
 paragraphStyles: [
@@ -300,23 +303,27 @@ Grilled sea bream with fennel and lemon :tab 21.00
 :::
 ```
 
-Les points de chaque ligne s’arrêtent un demi-cadratin avant le prix (`leaderGap`). Un plat trop long pour sa ligne passe à la ligne, et sa dernière ligne garde les points de conduite et le prix ; quand le prix ne tient pas à côté du dernier mot, ce mot descend avec lui.
+Les points de conduite s’arrêtent à un demi-cadratin avant le prix (`leaderGap`). Si l’intitulé d’un plat déborde sur la ligne suivante, les points et le prix accompagnent la dernière ligne — et si le prix manque de place après le dernier mot, ce mot descend avec lui.
 
 ### Le conteneur `:::paragraphs`
 
-Une ligne `:::paragraphs{style="<id>"}` ouvre le conteneur et une ligne `:::` seule le ferme ; chaque paragraphe compris entre les deux prend le style nommé, tandis que les titres, les listes et les autres blocs à l’intérieur gardent leur style habituel. Les conteneurs peuvent s’imbriquer dans d’autres conteneurs délimités. Un identifiant de `style` inconnu n’est pas une erreur : les paragraphes se rendent comme du texte courant ordinaire, et le Sandbox signale l’identifiant.
+Encadrez n’importe quelle suite de paragraphes entre une ligne d’ouverture `:::paragraphs{style="<id>"}` et une ligne `:::` seule. Chaque paragraphe compris entre les deux prend le style nommé, tandis que les titres, listes et autres blocs conservent leur présentation propre. Les conteneurs peuvent s’imbriquer dans d’autres conteneurs délimités. Un identifiant de `style` inconnu ne bloque jamais la composition : les paragraphes se rendent comme du texte courant ordinaire, et le Sandbox vous signale l’identifiant manquant.
 
-Le délimiteur d’ouverture accepte aussi `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` et `endIndent` (les nombres seuls sont en em), avec ou sans style : avec un style, ils le surchargent ; sans style, ils s’appliquent par-dessus le style du conteneur englobant, ou par-dessus le style de texte de l’endroit où se trouve le délimiteur (le texte courant, une partie, une section stylée ou un encadré). `:::paragraphs{align=end}` compose un bloc aligné sur la fin de la ligne (地付き) et `:::paragraphs{align=end endIndent=1}` un caractère avant elle. Depuis postext 1.16.
+Le délimiteur d’ouverture accepte aussi des surcharges locales — `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` et `endIndent` (les nombres nus s’entendent en `em`) —, avec ou sans `style` nommé. Avec un style, elles le surchargent ; sans style, elles se superposent au style du conteneur englobant ou à celui du texte environnant (texte courant, partie, section stylée ou encadré). Ainsi, `:::paragraphs{align=end}` cale un bloc sur la fin de la ligne (地付き), et `:::paragraphs{align=end endIndent=1}` le ramène d’un caractère en retrait. Depuis postext 1.16.
 
-À l’intérieur du conteneur, le flux quitte la grille de ligne de base (une entrée de 7 pt avec un interlignage de 1,2 em ne peut pas tenir sur une grille de 8 pt/1,5 em) et le dernier paragraphe recale le flux sur la grille (la grille l’emporte ; l’espace en dessous est un minimum, la même convention que suivent les titres). Les entrées se coupent d’une colonne et d’une page à l’autre comme les paragraphes du texte courant, avec la même protection contre les orphelines et les veuves ; un titre placé juste avant le conteneur reste avec son premier paragraphe.
+**Grille de ligne de base et pagination.** À l’intérieur du conteneur, les paragraphes quittent provisoirement la grille de ligne de base — une notice bibliographique en corps 7 pt interlignée à 1,2 em ne peut pas tenir sur une grille de 8 pt / 1,5 em —, puis le dernier paragraphe recale le flux sur la grille à la sortie du conteneur. Comme pour les titres, la grille prévaut et l’espace défini en dessous sert de minimum. Les entrées se coupent d’une colonne ou d’une page à l’autre avec les mêmes règles contre les veuves et les orphelines que le texte courant, et un titre placé juste avant le conteneur reste solidaire de sa première entrée.
 
-L’espace sous le conteneur est le plus grand de `spaceBetween` et `marginBottom` du style et de l’espacement de paragraphe du texte qui l’entoure (une ligne quand `bodyText.paragraphSpacing` est actif), et il se fond avec l’espace que le bloc suivant garde au-dessus de lui, comme l’espace entre deux paragraphes du texte courant : un titre placé après une bibliographie se trouve à son propre `marginTop` sous la dernière entrée (ou à l’espace du style, s’il est plus grand), et un paragraphe qui suit un groupe d’entrées plus serrées garde l’espacement de paragraphe du texte. Le flux se recale d’abord sur la grille sous le texte, et ce que le recalage n’a pas couvert est reporté en lignes de grille entières : le texte qui suit le conteneur tombe ainsi sur la grille. Jusqu’à postext 1.4, l’espace du style se plaçait sous la dernière ligne avant le recalage, l’espace au-dessus du bloc suivant s’ajoutait en dessous, et l’espacement de paragraphe n’était pas pris en compte ; `bodyText.paragraphContainerSpacing: 'add'` garde cette règle, et les configurations enregistrées avant elle se lisent avec elle. Un style avec `snapToGrid: false` ne se recale pas : le texte qui suit le conteneur se place exactement à cet espace en dessous, hors de la grille jusqu’au prochain bloc qui se recale. Un conteneur qui se ferme sur une liste est composé comme dans la 1.4 avec l’une ou l’autre règle : la liste garde son propre espace en dessous, et `marginBottom` suit cet espace, en se fondant avec celui du bloc suivant.
+**Espacement sous le conteneur.** Par défaut (`'collapse'`), l’espace sous le conteneur correspond au plus grand de trois réglages : le `spaceBetween` du style, son `marginBottom`, et l’espacement de paragraphe du texte environnant (une ligne lorsque `bodyText.paragraphSpacing` est activé). Cet espace fusionne ensuite avec la marge supérieure du bloc suivant, exactement comme entre deux paragraphes ordinaires : un titre placé après une bibliographie se situe à son propre `marginTop` (sauf si l’espace de la bibliographie est supérieur), et un paragraphe ordinaire retrouve son espacement habituel.
 
-Un style peut fixer la règle de ses propres conteneurs avec `containerSpacing` : `'add'` sur le style d’un grand chiffre (un nombre composé en grand) ou d’une liste de références termine ses groupes sur l’espace propre du style, dans le texte comme à l’intérieur d’un encadré, tandis que tous les autres conteneurs du document gardent `'collapse'` ; `'collapse'` sur un style fait l’inverse dans un document qui se lit avec `'add'`. Un conteneur qui n’indique aucun style suit le document.
+Après la dernière ligne, le flux se recale d’abord sur la grille de ligne de base ; tout espace restant non absorbé par ce recalage est arrondi en lignes de grille entières afin que le texte suivant retombe juste sur la grille. Trois options permettent d’ajuster ce comportement :
 
-À l’intérieur d’un `:::callout`, le conteneur prend les marges de son style de la même façon : `marginTop` et `marginBottom` fusionnent avec l’espacement des blocs qui l’entourent (une valeur négative les rapproche), et un conteneur qui ouvre l’encadré ne prend pas de marge supérieure, comme en haut d’une colonne. Un encadré n’a pas de grille de ligne de base sur laquelle se recaler : l’espace sous le dernier paragraphe est donc le plus grand de `marginBottom`, de `spaceBetween` et de l’espacement de paragraphe propre à l’encadré (son `body.paragraphSpacing`, une ligne de son texte ; non pris en compte avec `paragraphContainerSpacing: 'add'`), ou la marge supérieure propre au bloc suivant, si elle est plus grande encore ; un `marginBottom` négatif remonte au contraire le bloc suivant. (Jusqu’à postext 1.4, un conteneur à l’intérieur d’un encadré ignorait les deux marges.)
+- **Espacement additif (`'add'`).** Jusqu’à postext 1.4, l’espace du style était placé directement sous la dernière ligne avant le recalage, la marge supérieure du bloc suivant s’ajoutait en dessous, et l’espacement de paragraphe n’entrait pas en compte. Réglez `bodyText.paragraphContainerSpacing: 'add'` pour conserver ce modèle (les configurations enregistrées avant la 1.4 se chargent automatiquement ainsi). À noter qu’un conteneur qui se termine par une liste suit toujours le comportement 1.4 quel que soit le mode : la liste garde son propre espace en dessous, suivi de `marginBottom` qui fusionne avec le bloc suivant.
+- **Surcharge par style (`containerSpacing`).** Définissez `containerSpacing` sur un style donné pour panacher les deux modes dans un même livre : par exemple `'add'` sur un grand chiffre d’appel ou une liste de références pour qu’il s’achève sur sa marge exacte (dans le texte courant comme dans un encadré) pendant que le reste du livre reste en `'collapse'`, ou l’inverse dans un livre en `'add'`. Les conteneurs sans style suivent le réglage du document.
+- **Rester hors grille (`snapToGrid: false`).** Supprime le recalage sur la grille après le conteneur : le bloc suivant se place exactement à la distance configurée et reste hors grille jusqu’au prochain élément qui se recale.
 
-Dans un encadré, les champs typographiques qu’un style laisse sans valeur viennent de l’encadré (depuis postext 1.52) : la police, la taille, l’interligne, les graisses et la couleur que le style laisse au texte sont ceux du texte de l’encadré, si bien que `:::paragraphs{style="centred"}` avec un style qui ne fixe que `textAlign: 'center'` se compose dans la linéale d’un encadré et dans le romain d’un autre. Les champs que le style fixe restent. `bodyText.paragraphStylesInBoxes: 'document'` garde plutôt le texte du document, comme jusqu’à postext 1.51.
+**À l’intérieur des encadrés.** Dans un `:::callout`, `marginTop` et `marginBottom` fusionnent de la même façon avec les blocs voisins (des marges négatives les rapprochent), et un conteneur qui ouvre l’encadré perd sa marge supérieure, comme en tête de colonne. Comme les encadrés n’ont pas de grille de ligne de base, l’espace sous le dernier paragraphe est simplement le plus grand entre `marginBottom`, `spaceBetween`, l’espacement de paragraphe propre à l’encadré (`body.paragraphSpacing`, ignoré en mode `'add'`) et la marge supérieure du bloc suivant — sauf si un `marginBottom` négatif fait remonter ce dernier. (Jusqu’à postext 1.4, les conteneurs dans un encadré ignoraient les deux marges.)
+
+Depuis postext 1.52, les champs typographiques laissés vides sur un style de paragraphe héritent du texte de l’encadré qui le contient plutôt que du texte courant du livre. Un simple style ne fixant que `textAlign: 'center'` s’adapte ainsi automatiquement à un encadré en linéale dans un chapitre et en elzévir dans un autre, tout en conservant les champs déclarés explicitement. Pour retrouver le comportement antérieur à la 1.52 où ces champs puisent toujours dans le corps du document, réglez `bodyText.paragraphStylesInBoxes: 'document'`.
 
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
@@ -329,7 +336,9 @@ const minimal  = stripParagraphStylesDefaults(config.paragraphStyles);
 
 ## Styles de pastille
 
-La propriété `chipStyles` déclare les styles nommés de la pastille en ligne `:chip[text]{style="…"}` : les petits cadres arrondis et teintés d’une banque de mots, d’une touche de clavier, d’une étiquette (la syntaxe et ses règles de coupure de ligne se trouvent dans la référence du format du document). Un style, `chip`, est fourni par défaut (un fond bleu pâle avec un filet extra-fin dans la couleur principale, légèrement arrondi, le texte comme les mots qui l’entourent) : `:chip[…]` fonctionne donc sans aucune configuration ; déclarer `chipStyles` remplace cette liste par défaut. Une pastille sans `style`, ou dont l’identifiant n’est déclaré par aucun style, prend le premier style (le Sandbox signale l’identifiant inconnu).
+Les étiquettes en ligne — termes d’une banque de mots, touches de clavier, étiquettes compactes ou champs à compléter — aident le lecteur à repérer d’un coup d’œil la structure d’un exercice ou d’un manuel technique. La propriété `chipStyles` définit les styles nommés de la directive `:chip[texte]{style="…"}` (consultez la référence du format du document pour sa syntaxe et ses règles de coupure de ligne).
+
+Un style, `chip`, est fourni par défaut (fond bleu pâle, filet extra-fin dans la couleur principale de la palette, coins légèrement arrondis et typographie identique au texte environnant) : `:chip[…]` fonctionne donc d’emblée sans aucune configuration. Déclarer `chipStyles` remplace cette liste intégrée. Toute pastille sans attribut `style`, ou dont l’identifiant est inconnu, se rabat sur le premier style déclaré (le Sandbox signale alors l’identifiant manquant).
 
 ```ts
 const config: PostextConfig = {
@@ -367,25 +376,25 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatoire</td>
-      <td>Identifiant référencé par <code>:chip[…]&#123;style="…"&#125;</code>.</td>
+      <td>Identifiant appelé par <code>:chip[…]&#123;style="…"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible, pour les interfaces d’édition uniquement.</td>
+      <td>Nom lisible, affiché uniquement dans les interfaces d’édition.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Peindre le fond du cadre.</td>
+      <td>Peindre ou non le fond du cadre.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#e8eef7</code></td>
-      <td>Fond du cadre (peut être lié à la palette).</td>
+      <td>Couleur de fond du cadre (peut être liée à la palette).</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
@@ -397,94 +406,96 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Épaisseur du contour ; <code>0</code> n’en trace aucun. Le contour est tracé à l’intérieur du bord du cadre.</td>
+      <td>Épaisseur du contour ; <code>0</code> n’en trace aucun. Le filet est tracé à l’intérieur du bord du cadre.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Rayon des coins, limité à la moitié de la hauteur du cadre (une grande valeur donne une forme de gélule).</td>
+      <td>Rayon des coins, plafonné à la moitié de la hauteur du cadre (une grande valeur produit une forme de gélule).</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Espace entre le contour et le texte, à gauche et à droite. Fait partie de la chasse de la pastille.</td>
+      <td>Espace horizontal entre le contour et le texte, de chaque côté. Intégré à la chasse de la pastille.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.1em</code></td>
-      <td>Espace au-dessus et au-dessous de la bande du texte. Peint hors de la boîte de ligne : il ne change jamais la hauteur de ligne.</td>
+      <td>Espace vertical au-dessus et au-dessous de la bande de texte. Peint hors de la boîte de ligne, il ne modifie jamais l’interlignage.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Espace au-dessus ou au-dessous de la bande du texte, chacun à la place de <code>paddingY</code>. La bande s’étend de 0,8 em au-dessus de la ligne de base à 0,25 em en dessous : son milieu se trouve donc à 0,275 em au-dessus de la ligne de base, plus bas que le milieu d’une capitale (environ 0,35 em dans la plupart des polices), et une capitale ou un chiffre dans une pastille ronde (<code>borderRadius: 1em</code>) paraît trop haut. Une marge supérieure qui dépasse l’inférieure du double de l’écart le centre : <code>paddingTop: 0.2em</code> avec <code>paddingBottom: 0.05em</code> pour un caractère dont les capitales mesurent 0,7 em.</td>
+      <td>Marges intérieures supérieure ou inférieure indépendantes, remplaçant chacune <code>paddingY</code>. La bande de texte s’étendant de 0,8 em au-dessus de la ligne de base à 0,25 em en dessous, son milieu géométrique se situe à 0,275 em — un peu plus bas que le centre optique d’une capitale (environ 0,35 em dans la plupart des polices) —, ce qui fait paraître une capitale ou un chiffre trop haut dans une pastille ronde (<code>borderRadius: 1em</code>). Ajouter le double de cet écart en haut les recentre visuellement : par exemple <code>paddingTop: 0.2em</code> avec <code>paddingBottom: 0.05em</code> pour une police dont les capitales mesurent 0,7 em.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>texte environnant</td>
-      <td>Famille du texte de la pastille. Les graisses suivent le texte qui l’entoure.</td>
+      <td>Famille de caractères de la pastille. Les graisses suivent celles du texte qui l’entoure.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>texte environnant</td>
-      <td>Corps du texte de la pastille ; <code>em</code> est relatif au texte environnant.</td>
+      <td>Corps du texte de la pastille ; les valeurs en <code>em</code> se rapportent au texte environnant.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>texte environnant</td>
-      <td>Couleur du texte de la pastille. Si elle n’est pas définie, le gras et l’italique gardent les couleurs d’emphase.</td>
+      <td>Couleur du texte dans la pastille. Non définie, le gras et l’italique conservent les couleurs d’emphase environnantes.</td>
     </tr>
     <tr>
       <td><code>bold</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Composer le texte de la pastille en gras, en plus de son propre balisage.</td>
+      <td>Compose le texte de la pastille en gras, en plus de son balisage interne éventuel.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Composer le texte de la pastille en italique, en plus de son propre balisage.</td>
+      <td>Compose le texte de la pastille en italique, en plus de son balisage interne éventuel.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25em</code></td>
-      <td>Espace minimal gardé entre le cadre et un mot ou une pastille voisins, de part et d’autre d’une espace entre mots ; une espace plus étroite est complétée à l’intérieur de la chasse de la pastille : la justification ne la réduit donc jamais. Rien n’est ajouté en bord de ligne ni contre une ponctuation collée.</td>
+      <td>Espace minimal préservé entre le contour de la pastille et un mot ou une pastille voisins à travers une espace. Si l’espace est plus étroite, le complément s’intègre à la chasse de la pastille afin que la justification ne la réduise jamais. Aucun espace n’est ajouté en bord de ligne ni contre une ponctuation collée.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Peint les lettres de la pastille en rangées de points à repasser, comme le <a href="/fr/docs/configuration-headers-footers#marques-en-ligne-et-contours"><code>dotted</code></a> d’un texte de maquette, ses longueurs en em rapportées au texte de la pastille. Sans fond, sans contour ni marge intérieure, la pastille devient un mot en pointillés dans la ligne : <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
+      <td>Dessine les caractères de la pastille en rangées de points à repasser, comme le réglage <a href="/fr/docs/configuration-headers-footers#marques-en-ligne-et-contours"><code>dotted</code></a> d’un texte de maquette, avec des longueurs en <code>em</code> relatives au corps de la pastille. Sans fond, ni contour ni marge intérieure, la pastille devient un mot en pointillés dans la ligne : <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td><code>'solid' | 'dotted' | 'dashed'</code></td>
       <td>—</td>
-      <td>Trace le contour en un simple trait sous le texte, de l’épaisseur <code>borderWidth</code> et de la couleur <code>borderColor</code>, au lieu d’en faire le tour : une ligne où écrire. Non défini : le contour complet.</td>
+      <td>Trace uniquement un filet inférieur sous le texte — d’épaisseur <code>borderWidth</code> et de couleur <code>borderColor</code> — au lieu d’un cadre complet, pratique pour une ligne à compléter. Non défini : contour complet.</td>
     </tr>
     <tr>
       <td><code>minWidth</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>La largeur minimale de la boîte, contour et marge intérieure compris ; un texte plus court y est centré. Les trous des exercices et les cases à cocher s’en servent. Non défini : la largeur du texte.</td>
+      <td>Largeur minimale totale de la boîte, contour et marges intérieures compris ; un texte plus court y est centré. Utile pour les blancs d’exercices et les cases à cocher. Non défini : le cadre s’ajuste au texte.</td>
     </tr>
   </tbody>
 </table>
 
-Les longueurs en em du cadre (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) sont relatives au corps propre de la pastille. Le cadre est une bande de 0,8 em au-dessus et de 0,25 em au-dessous de la ligne de base, agrandie de `paddingY` et du contour ; il est peint hors de la boîte de ligne et ne change jamais l’interlignage : la grille de ligne de base tient. Quand le cadre devient plus haut que le pas de ligne, une pastille peut empiéter sur une pastille de la ligne du dessus ou du dessous : le Sandbox affiche alors un avertissement « Pastilles touchant la ligne voisine » quand deux pastilles de lignes différentes se chevauchent, avec le chevauchement en points, pour que vous puissiez réduire `paddingY`, le contour ou `fontSize`. Une haute pastille sans pastille au-dessus ou au-dessous n’est pas signalée.
+**Dimensionnement du cadre et collisions entre lignes.** Toutes les longueurs géométriques en `em` (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) s’appuient sur le corps propre de la pastille. Le cadre couvre une bande de 0,8 em au-dessus de la ligne de base à 0,25 em en dessous, élargie de `paddingY` et du contour. Peint hors de la boîte de ligne, il ne perturbe jamais l’interlignage ni la grille de ligne de base.
 
-Une pastille dotée d’un attribut `field` est un champ de formulaire à remplir dans le PDF et un champ de formulaire InDesign dans l’export IDML. Son style donne au champ son apparence, et `minWidth` la place laissée à la saisie (voir [Sortie PDF › Champs de formulaire](/fr/docs/configuration-pdf-output#champs-de-formulaire)).
+Si une pastille dépasse en hauteur le pas de ligne, deux pastilles placées sur des lignes consécutives peuvent se toucher. Le Sandbox émet alors un avertissement « Pastilles touchant la ligne voisine » accompagné du chevauchement exact en points, afin que vous puissiez réduire `paddingY`, l’épaisseur du contour ou `fontSize`. Une pastille haute sans autre pastille au-dessus ni au-dessous n’est pas signalée.
 
-Dans le VDT, une pastille est un segment de ligne de `kind: 'chip'` dont le champ `chip` contient les segments de texte (chacun avec sa chaîne de police et sa largeur), la géométrie du cadre (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius`, les marges d’espacement) et ses couleurs ; le `text` du segment est un caractère de substitution unique : les positions en texte brut et les correspondances avec la source comptent donc une pastille comme un seul caractère.
+**Champs de formulaire interactifs.** Ajouter un attribut `field` à une pastille la transforme en champ de formulaire remplissable dans la sortie PDF et en champ de formulaire InDesign dans l’export IDML. Son style règle son apparence visuelle, tandis que `minWidth` détermine la largeur réservée à la saisie (voir [Sortie PDF › Champs de formulaire](/fr/docs/configuration-pdf-output#champs-de-formulaire)).
+
+**Représentation dans le VDT.** Dans le VDT, une pastille correspond à un segment de ligne de `kind: 'chip'` dont l’objet `chip` stocke les segments de texte (avec leur chaîne de police et leur chasse), la géométrie du cadre (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius` et marges d’espacement) ainsi que ses couleurs. Son champ `text` contient un caractère de substitution unique afin que les positions en texte brut et les correspondances avec la source comptent chaque pastille comme un seul caractère.
 
 ```ts
 const resolved = resolveChipStylesConfig(config.chipStyles);
@@ -500,7 +511,11 @@ const style = pickChipStyle(resolved, 'key');
 
 ## Styles de caractère
 
-La propriété `characterStyles` déclare les apparences nommées d’une suite de mots. Une suite en reçoit une avec la directive `:span`, `:span[quelques mots]{style="id"}`, seul moyen de donner une apparence nommée à une suite de mots. Un style de caractère règle le texte : une police (famille, corps, graisse, inclinaison), une couleur, une approche, des capitales ou des petites capitales. Une bande derrière les mots ou un trait sous eux ou à travers eux relève d’un [style de surlignage](#styles-de-surlignage), que le style de caractère nomme avec `mark`. Contrairement à une pastille, une suite stylée passe à la ligne et se coupe comme le texte qui l’entoure. Aucun style n’est livré par défaut, et un livre n’en a aucun tant qu’il n’en déclare pas. Une suite dont aucun style ne déclare l’id est composée comme le texte qui l’entoure, et le panneau Révision la signale (*Style de caractère inconnu*).
+Lorsqu’un ouvrage distingue régulièrement certaines expressions — noms de médicaments dans un manuel clinique, libellés d’interface, notions clés ou réponses barrées —, définir des styles de caractère nommés garde votre Markdown sémantique et votre typographie cohérente. La propriété `characterStyles` déclare ces styles, que vous appliquez en ligne grâce à `:span[quelques mots]{style="id"}` (la seule syntaxe dédiée aux styles de caractère).
+
+Un style de caractère règle la typographie des lettres : police, corps, graisse, inclinaison, couleur, approche, capitales et petites capitales. Les bandes de fond et les traits (soulignés ou barrés) relèvent des [styles de surlignage](#styles-de-surlignage), qu’un style de caractère peut associer via `mark`. Contrairement à une pastille, une suite stylée passe à la ligne et subit la césure exactement comme le texte qui l’entoure.
+
+Aucun style de caractère n’est livré par défaut : un livre n’en possède que ceux qu’il déclare. Si un `:span` appelle un identifiant inconnu, les mots sont composés normalement et le panneau Révision vous le signale (*Style de caractère inconnu*).
 
 ```ts
 const config: PostextConfig = {
@@ -535,7 +550,7 @@ const config: PostextConfig = {
 Le :span[traitement de première ligne]{style="marker"} est la :span[metformine]{style="drug"}, jamais :span[l’insuline d’emblée]{style="wrong"}.
 ```
 
-Propriétés (celles qui ne sont pas indiquées gardent celles du texte) :
+Toutes les propriétés à l’exception d’`id` sont facultatives et héritent du texte environnant lorsqu’elles restent omises :
 
 <table>
   <thead>
@@ -551,31 +566,31 @@ Propriétés (celles qui ne sont pas indiquées gardent celles du texte) :
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatoire</td>
-      <td>Identifiant écrit dans la directive : <code>:span[…]&#123;style="id"&#125;</code>. Lettres, chiffres, <code>-</code> et <code>_</code>.</td>
+      <td>Identifiant appelé dans la directive <code>:span[…]&#123;style="id"&#125;</code>. Lettres, chiffres, <code>-</code> et <code>_</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible, pour l’interface de l’éditeur seulement.</td>
+      <td>Nom lisible, affiché uniquement dans l’interface de l’éditeur.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>celle du texte</td>
-      <td>Famille de la suite.</td>
+      <td>Famille de caractères de la suite.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
-      <td>celle du texte</td>
-      <td>Corps de la suite ; <code>em</code> est relatif au texte qui l’entoure. Un corps plus grand ne change jamais l’interlignage : les lignes gardent leur grille, si bien qu’un corps beaucoup plus grand peut toucher la ligne du dessus.</td>
+      <td>celui du texte</td>
+      <td>Corps de la suite ; les valeurs en <code>em</code> se rapportent au texte environnant. Un corps plus élevé ne modifie jamais l’interlignage, afin de préserver la grille de ligne de base — un corps nettement plus grand peut donc frôler la ligne supérieure.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>celle du texte</td>
-      <td>Graisse des mots en romain de la suite (100–900, arrondie à la centaine) ; ses mots en gras gardent le gras.</td>
+      <td>Graisse du texte romain de la suite (100–900, arrondie à la centaine) ; les passages déjà en gras conservent leur graisse forte.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
@@ -587,19 +602,19 @@ Propriétés (celles qui ne sont pas indiquées gardent celles du texte) :
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>celle du texte</td>
-      <td>Couleur de la suite, mots en gras et en italique compris. Peinture seulement : elle ne change jamais la mise en page. Un surlignage qui fixe sa propre couleur de texte (le <code>mark</code> du style, ou un <code>:mark[…]</code> autour de la suite) l’emporte sur elle.</td>
+      <td>Couleur de la suite, passages en gras et en italique compris. Purement graphique, elle n’affecte jamais la justification ni la coupure des lignes. Si un surlignage (via <code>mark</code> ou un <code>:mark[…]</code> englobant) fixe sa propre couleur de texte, celle-ci l’emporte.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>aucune</td>
-      <td>Approche ajoutée après chaque caractère de la suite (en <code>em</code> du texte qui l’entoure ; négative, elle resserre). Mesurée avec la suite, si bien que la ligne se coupe là où elle est peinte.</td>
+      <td>Approche ajoutée après chaque caractère (en <code>em</code> du texte environnant ; négative, elle resserre). Prise en compte dans le calcul de la chasse, la coupure de ligne correspond exactement au rendu peint.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td><code>uppercase</code> compose la suite en capitales selon les règles de sa langue (un <em>i</em> turc devient <em>İ</em>, les capitales grecques perdent leurs accents). La source garde ses lettres : la recherche et la correspondance avec la source la lisent telle qu’elle est écrite, et le PDF donne aux capitales le mot écrit comme texte (<code>/ActualText</code>), si bien qu’en les copiant on retrouve les mots tels qu’ils ont été tapés. Le HTML et l’EPUB contiennent les capitales elles-mêmes.</td>
+      <td><code>'uppercase'</code> compose la suite en capitales selon les règles de la langue du document (un <em>i</em> turc devient <em>İ</em>, les capitales grecques perdent leurs accents). Le texte source reste intact : la recherche et les correspondances avec la source lisent la casse d’origine, et le PDF attache <code>/ActualText</code> afin que le copier-coller restitue les mots tels que saisis. Les sorties HTML et EPUB contiennent directement les caractères en capitales.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
@@ -611,20 +626,17 @@ Propriétés (celles qui ne sont pas indiquées gardent celles du texte) :
       <td><code>mark</code></td>
       <td><code>string</code></td>
       <td>aucun</td>
-      <td>L’id d’un <a href="#styles-de-surlignage">style de surlignage</a> tracé avec la suite : sa bande, son trait, sa couleur de texte. Un id qu’aucun style de surlignage ne déclare est abandonné, et la suite ne prend aucun surlignage.</td>
+      <td>Identifiant d’un <a href="#styles-de-surlignage">style de surlignage</a> peint avec la suite (bande, trait et couleur de texte). Si l’identifiant n’existe pas, il est ignoré et aucun surlignage n’est tracé.</td>
     </tr>
   </tbody>
 </table>
 
-**Un mécanisme pour chaque chose.** Un style de caractère règle les lettres ; un style de surlignage dessine ce qui les accompagne, une bande ou un trait, comme pour `:mark[…]`. Un simple soulignement reste `:underline[…]`, un simple barré `~~…~~` et un simple surlignage `:mark[…]` ; un style de caractère sert à une apparence que le livre nomme et réutilise. La forme à crochets et barres qu’emploient certains autres outils (`[mots]|id|`) n’est pas une syntaxe Postext : elle reste du texte, telle qu’elle est écrite.
+- **Un mécanisme pour chaque rôle.** Un style de caractère façonne les lettres ; un style de surlignage dessine les bandes et les filets qui les accompagnent, avec le même moteur que `:mark[…]`. Pour un simple effet ponctuel, continuez d’utiliser `:underline[…]`, `~~…~~` et `:mark[…]` ; réservez les styles de caractère aux apparences nommées que le livre réutilise. Notez que la syntaxe à crochets et barres d’autres outils (`[mots]|id|`) n’est pas reconnue par Postext et s’imprime telle quelle.
+- **Imbrication.** Une suite peut renfermer d’autres marques en ligne (`:span[un mot en **gras**]{style="marker"}`, un lien, un renvoi ou une formule mathématique) ainsi que d’autres suites imbriquées, auquel cas le style le plus intérieur l’emporte (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Une suite ne peut pas franchir les limites d’un paragraphe.
+- **Où ils s’appliquent.** Paragraphes, éléments de liste, citations, encadrés, notes de bas de page, légendes, notes et cellules de tableau, ainsi que dans les titres tant que `headings.inlineMarks` est activé. Les titres courants, la table des matières et les entrées d’index reprennent les mots bruts sans le style. En composition verticale (ouvrages chinois et japonais verticaux), la suite suit le fil du texte et tout trait de surlignage court le long du côté droit des caractères, à la manière d’un filet latéral.
+- **Formats de sortie.** Canvas, PDF, HTML et exports vectoriels (SVG, IDML) tracent le surlignage associé selon la même géométrie que `:mark[…]`. L’EPUB traduit chaque style de caractère en classe CSS (`pt-cs-<id>`) regroupant police, corps, graisse, inclinaison, couleur, approche et petites capitales — sans tracer de surlignage, tout comme pour `:mark[…]`. L’export Word crée des styles de caractère Word nommés *Postext Style: …* (traduisant la bande en trame de fond et le trait en soulignement Word le plus proche ou en barré), et l’import Word convertit automatiquement en `:span` tout style portant le nom d’un style du livre ou *Postext Style: …* dans n’importe quelle langue de l’interface.
 
-**Imbrication.** Une suite peut contenir d’autres marques en ligne (`:span[un mot en **gras**]{style="marker"}`, un lien, une référence, une formule) et d’autres suites : le style le plus intérieur l’emporte (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Une suite ne peut pas franchir un paragraphe.
-
-**Où.** Paragraphes, éléments de liste, citations, encadrés, notes de bas de page, légendes, notes et cellules de tableau, et titres tant que `headings.inlineMarks` est activé. Les titres courants, la table des matières et les entrées d’index prennent les mots sans le style. Sur une page verticale (livres chinois et japonais composés verticalement), la suite est composée comme le texte qui l’entoure, et le trait de son surlignage court à droite des caractères, comme un trait latéral.
-
-**Sortie.** Le canvas, le PDF, le HTML et les sorties vectorielles (SVG, IDML) dessinent le surlignage que nomme un style à partir de la même géométrie que chaque `:mark[…]`. L’EPUB traduit chaque style en une classe (`pt-cs-<id>`) avec sa police, son corps, sa graisse, son inclinaison, sa couleur, son approche et ses petites capitales ; il ne dessine aucun surlignage, pas plus qu’il ne dessine les `:mark[…]`. Un export Word fait de chaque style un style de caractère Word nommé *Postext Style: …*, la bande du surlignage devenant une trame et son trait le soulignement Word le plus proche ou un barré, et un import Word ramène à lui un style de caractère qui porte le nom d’un style du livre, ou *Postext Style: …* dans n’importe quelle langue du site.
-
-Dans le VDT, un segment stylé porte `charStyle: { id, style }` (la suite et l’id du style) ; sa police et son approche sont déjà dans `fontString` et `tracking`, sa couleur dans `color`, et un segment que le style a composé en capitales porte le texte écrit dans `sourceText`.
+Dans le VDT, un segment stylé porte `charStyle: { id, style }` ; sa police et son approche résolues figurent déjà dans `fontString` et `tracking`, sa couleur dans `color`, et tout segment passé en capitales conserve son texte d’origine dans `sourceText`.
 
 ```ts
 const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
@@ -639,7 +651,9 @@ const style = pickCharacterStyle(resolved, 'drug');
 
 ## Styles de surlignage
 
-La propriété `markStyles` déclare les styles nommés du `:mark[texte]{style="…"}` en ligne (et des surlignages que les styles de caractère nomment avec `mark`) : la bande de couleur derrière une phrase, et un trait sous elle ou à travers elle, comme un manuel surligne ses mots clés (la syntaxe et ses règles de coupure sont dans la référence du format de document). Un style est fourni par défaut, `mark` (une bande jaune pâle qui dépasse un peu de la phrase, aux extrémités droites, le texte dans sa propre couleur) : `:mark[…]` fonctionne donc sans aucune configuration ; déclarer `markStyles` remplace cette liste. Une marque sans `style`, ou avec un identifiant qu’aucun style ne déclare, prend le premier style (le Sandbox signale l’identifiant inconnu).
+Manuels scolaires, cahiers d’exercices et éditions annotées demandent souvent davantage qu’un simple trait de surligneur jaune : définitions clés sur fond vert tendre, mises en garde sur fond corail, traits de feutre dessinés à la main ou soulignements colorés. La propriété `markStyles` déclare des styles nommés pour `:mark[texte]{style="…"}` ainsi que pour la propriété `mark` des styles de caractère (consultez la référence du format du document pour la syntaxe et les règles de coupure de ligne).
+
+Un style par défaut, `mark`, est livré d’office — une bande jaune pâle aux extrémités droites qui déborde légèrement de l’expression sans altérer la couleur du texte — afin que `:mark[…]` fonctionne immédiatement. Déclarer `markStyles` remplace cette liste intégrée. Toute marque sans attribut `style`, ou portant un identifiant inconnu, reprend le premier style de la liste (et le Sandbox signale l’identifiant inconnu).
 
 ```ts
 const config: PostextConfig = {
@@ -675,84 +689,84 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatoire</td>
-      <td>Identifiant auquel renvoie <code>:mark[…]&#123;style="…"&#125;</code>.</td>
+      <td>Identifiant appelé par <code>:mark[…]&#123;style="…"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible, pour l’interface de l’éditeur seulement.</td>
+      <td>Nom lisible, affiché uniquement dans l’interface de l’éditeur.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff0a0</code></td>
-      <td>Couleur de la bande (peut être liée à la palette).</td>
+      <td>Couleur de la bande de surlignage (peut être liée à la palette).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>celle du texte</td>
-      <td>Couleur des mots marqués.</td>
+      <td>Couleur des mots surlignés.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Rayon des deux extrémités de la bande, limité à la moitié de sa hauteur. Les extrémités droites sont la norme à l'impression. Jusqu'à postext 1.51 la valeur par défaut était <code>0.2em</code> ; une configuration enregistrée alors dont le texte porte une marque est lue avec <code>0.2em</code> écrit dans chaque style qui ne donne pas de rayon.</td>
+      <td>Rayon d’arrondi aux deux extrémités de la bande, plafonné à la moitié de sa hauteur. Les extrémités droites (<code>0</code>) sont la norme en impression. Jusqu’à postext 1.51, la valeur par défaut était <code>0.2em</code> : les configurations enregistrées alors dont le manuscrit utilise des marques reçoivent automatiquement <code>0.2em</code> sur les styles qui omettent <code>borderRadius</code>.</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>De combien la bande dépasse la première et la dernière lettre de la phrase, dans l’espace voisin.</td>
+      <td>Débordement horizontal de la bande au-delà de la première et de la dernière lettre de l’expression, dans les espaces voisins.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>Espace au-dessus et au-dessous de la bande du texte.</td>
+      <td>Marge verticale au-dessus et au-dessous de la bande de texte.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Espace au-dessus et au-dessous, chacun à la place de <code>paddingY</code>. L’un et l’autre peuvent être négatifs : un <code>paddingTop</code> négatif descend le bord supérieur de la bande dans les lettres (environ <code>-0.35em</code> en couvre la moitié inférieure, comme un trait de marqueur), un <code>paddingBottom</code> négatif remonte son bord inférieur au-dessus des jambages descendants. Une bande qui n’a plus de hauteur n’est pas tracée.</td>
+      <td>Marges supérieure et inférieure indépendantes, remplaçant chacune <code>paddingY</code>. Toutes deux peuvent être négatives : un <code>paddingTop</code> négatif abaisse le bord supérieur dans les lettres (environ <code>-0.35em</code> en recouvre la moitié basse, tel un trait de marqueur), tandis qu’un <code>paddingBottom</code> négatif remonte le bord inférieur au-dessus des jambages descendants. Une bande réduite à une hauteur nulle n’est pas tracée.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Peint la bande. <code>false</code> laisse au style son trait et sa couleur de texte, pour une marque qui ne fait que souligner ou barrer.</td>
+      <td>Active ou non la bande de fond. Réglez à <code>false</code> pour ne conserver que le trait et la couleur de texte — utile pour un style qui se contente de souligner ou de barrer.</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>100</code></td>
-      <td>Opacité de la bande, en pourcentage (0–100). La bande est peinte derrière le texte, si bien que les lettres gardent leur couleur. Voir la note sur la transparence plus bas.</td>
+      <td>Opacité de la bande en pourcentage (0–100). Peinte derrière le texte, elle laisse les lettres intactes. Voir la note sur la transparence ci-dessous.</td>
     </tr>
     <tr>
       <td><code>rough</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>0–100 : <code>0</code> une bande nette ; des valeurs plus élevées font onduler ses bords haut et bas et coupent ses extrémités en biais, comme un marqueur tracé à la main. L’ondulation suit une graine tirée de la marque et de sa place, si bien qu’elle est la même à chaque rendu, sur le canvas, dans le PDF, en HTML et dans les sorties vectorielles. Word trace une bande nette.</td>
+      <td>Intensité d’irrégularité (0–100) : <code>0</code> trace une bande nette ; des valeurs plus élevées font onduler les bords haut et bas et biseautent les extrémités, tel un coup de marqueur à main levée. L’ondulation repose sur une graine déterministe tirée de la marque et de sa position, garantissant un rendu identique sur canvas, PDF, HTML et sorties vectorielles. L’export Word trace une bande nette.</td>
     </tr>
     <tr>
       <td><code>line</code></td>
       <td><code>MarkLineConfig</code></td>
       <td>aucun</td>
-      <td>Un trait tracé avec la marque, sous les mots ou à travers eux (voir plus bas).</td>
+      <td>Trait tracé avec la marque, sous les mots ou à travers eux (voir le tableau ci-dessous).</td>
     </tr>
     <tr>
       <td><code>decorationBreak</code></td>
       <td><code>'slice' | 'clone'</code></td>
       <td><code>'slice'</code></td>
-      <td>Comment la bande d'une expression qui passe à la ligne est coupée, comme <code>box-decoration-break</code> en CSS. <code>'slice'</code> : une seule bande, coupée droit à la fin de la ligne, avec la marge et les coins arrondis seulement au vrai début et à la vraie fin de l'expression. <code>'clone'</code> : chaque morceau de ligne reçoit une bande entière, avec <code>paddingX</code> et les coins à ses deux bouts, pour un titre posé sur une bande de couleur coupée ligne par ligne. La mise en page est la même dans les deux cas.</td>
+      <td>Comportement d’une bande coupée par un saut de ligne, à la manière de <code>box-decoration-break</code> en CSS. <code>'slice'</code> : une bande unique, tranchée net en bout de ligne, qui ne porte débordement horizontal et arrondis qu’au véritable début et à la véritable fin de l’expression. <code>'clone'</code> : chaque fragment de ligne reçoit une bande complète dotée de <code>paddingX</code> et d’arrondis aux deux bouts — idéal pour un titre posé sur une bande découpée ligne par ligne. La mise en page reste identique dans les deux cas.</td>
     </tr>
   </tbody>
 </table>
 
-`line` (les longueurs en em se rapportent au corps du texte marqué) :
+Réglages de `line` (les longueurs en `em` se rapportent au corps du texte surligné) :
 
 <table>
   <thead>
@@ -768,13 +782,13 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>position</code></td>
       <td><code>'under' | 'through'</code></td>
       <td><code>'under'</code></td>
-      <td>Sous les mots, là où la police place son soulignement, ou à travers eux, là où elle place son barré. Dans un texte chinois ou japonais, un trait à travers court sur l’axe central du cadratin ; sur une page verticale, un trait dessous court à droite des caractères, comme un trait latéral.</td>
+      <td>Sous les mots, à l’emplacement du soulignement prévu par la police, ou à travers eux, à la hauteur du barré. En texte chinois ou japonais, un trait traversant suit l’axe central du cadratin ; en composition verticale, un trait placé dessous longe le côté droit des caractères comme un filet latéral.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>'solid' | 'double' | 'dotted' | 'dashed' | 'wavy'</code></td>
       <td><code>'solid'</code></td>
-      <td>Façon de tracer le trait. Un trait double écarte son second trait des lettres ; points, tirets et ondulations sont dimensionnés d’après l’épaisseur et le corps du texte.</td>
+      <td>Tracé du trait. Un filet double écarte son second trait des lettres ; points, tirets et ondulations sont proportionnés à l’épaisseur du filet et au corps du texte.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -786,16 +800,18 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td>celle de la police</td>
-      <td>Épaisseur du trait ; non indiquée, l’épaisseur de soulignement ou de barré propre à la police.</td>
+      <td>Épaisseur du trait ; omise, elle reprend l’épaisseur de soulignement ou de barré de la police.</td>
     </tr>
   </tbody>
 </table>
 
-Le trait continue sous les espaces entre les mots de l’expression et s’arrête à sa dernière lettre là où l’expression passe à la ligne suivante. Ce sont les mêmes traits que tracent `:underline[…]` et `~~…~~`, si bien qu’un trait de marque se place là où se placent ceux-ci.
+Les traits se prolongent sans rupture sous les espaces entre mots et s’interrompent net au dernier caractère avant un retour à la ligne. Comme ils s’appuient sur la même géométrie que `:underline[…]` et `~~…~~`, tous les soulignements et barrés s’alignent de manière cohérente sur la page.
 
-**Transparence.** Une bande d’opacité inférieure à 100 % est translucide sur le canvas, en HTML, dans un PDF numérique et dans un PDF/X-4, qui admettent la transparence. Un PDF/X-1a n’en admet aucune : la bande y est composée telle qu’elle s’imprime sur papier blanc, une teinte de sa couleur, sur la plaque de son encre s’il s’agit d’un ton direct. L’export Word et les sorties vectorielles (SVG, IDML) la composent de la même façon, sur blanc ; sur une page de couleur ou sur une image, cette teinte diffère de la bande translucide.
+**Transparence et profils d’impression.** Une bande d’opacité inférieure à 100 % reste véritablement translucide sur le canvas, en HTML, dans un PDF numérique et en PDF/X-4. Le profil PDF/X-1a interdisant la transparence, la bande y est aplatie comme une teinte sur papier blanc (sur la plaque de son encre propre s’il s’agit d’un ton direct). Les exports Word, SVG et IDML l’aplatissent de la même manière sur fond blanc : gardez à l’esprit que sur un fond de page teinté ou une image, une teinte aplatie diffère d’une translucidité réelle.
 
-Les longueurs en em (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) se rapportent à la taille du texte marqué. La bande ne prend aucune place : le texte est composé comme sans la marque, la bande est peinte dessous, et sa marge empiète sur les espaces entre les mots et sur l’interligne. Dans le VDT, les segments des mots marqués ont un `mark` (`{ style, id, start?, end?, from?, to? }`) et chaque ligne garde ses bandes dans `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relatives au `bbox.x` et à la ligne de base de la ligne), que les moteurs de rendu canvas, PDF et HTML peignent avant le texte de la ligne ; les traits vont dans les `marks` de la ligne, marqués `markLine`, et sont peints après lui.
+**Mise en page et représentation dans le VDT.** Toutes les longueurs en `em` (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) se rapportent au corps du texte marqué. La bande n’ajoute aucune chasse ni aucune hauteur : le texte se compose exactement comme sans marque, la bande est peinte dessous, et ses débordements empiètent simplement sur les espaces entre mots et sur l’interlignage.
+
+Dans le VDT, les segments marqués portent `mark` (`{ style, id, start?, end?, from?, to? }`), chaque ligne stocke ses bandes de fond dans `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relatifs à `bbox.x` et à la ligne de base) pour que les moteurs les peignent avant le texte, et les traits rejoignent `marks` avec l’indicateur `markLine` afin d’être peints par-dessus.
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
@@ -811,7 +827,9 @@ const style = pickMarkStyle(resolved, 'key');
 
 ## Listings de code
 
-La propriété `codeStyle` règle l’aspect des listings de code : les blocs délimités ```` ``` ```` et `~~~` du texte (voir [Format du document › Blocs de code](/fr/docs/document-format#blocs-de-code)), et le code en ligne quand il demande une police de code. Un listing est composé ligne par ligne tel qu’il est écrit, dans une police à chasse fixe, dans un cadre : aucune ligne n’est coupée par césure ni justifiée, chaque espace garde sa largeur, et une tabulation passe au taquet suivant. Le cadre vient de la même mécanique qu’un `:::callout` : un listing se coupe donc entre deux lignes d’une colonne et d’une page à l’autre, chaque partie dans son propre cadre, et un bloc délimité à l’intérieur d’un encadré est un cadre imbriqué dans celui-ci. Toutes les propriétés sont facultatives. Depuis postext 1.23.
+Les ouvrages techniques, tutoriels et guides d’API exigent des blocs de code qui préservent fidèlement l’indentation, gardent leurs colonnes alignées et se coupent proprement d’une page à l’autre. La propriété `codeStyle` règle la mise en forme des blocs de code délimités par ```` ``` ```` ou `~~~` (voir [Format du document › Blocs de code](/fr/docs/document-format#blocs-de-code)), ainsi que celle du code en ligne en police à chasse fixe.
+
+Chaque listing est composé ligne par ligne dans un cadre en police à chasse fixe : les lignes ne subissent ni césure ni justification, chaque espace conserve sa chasse exacte, et les tabulations sautent au taquet suivant. Comme les blocs de code s’appuient sur la même mécanique que `:::callout`, un listing trop haut se coupe proprement entre deux lignes d’une colonne ou d’une page à l’autre — chaque morceau recevant son propre cadre —, et un bloc de code placé dans un encadré fonctionne sans réglage particulier. Toutes les propriétés sont facultatives. Depuis postext 1.23.
 
 ```ts
 const config: PostextConfig = {
@@ -847,200 +865,202 @@ const config: PostextConfig = {
       <td><code>blocks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Lire les blocs délimités comme des blocs de code. <code>false</code> lit un bloc délimité et ses lignes comme du Markdown, comme le faisait postext 1.22 ; une configuration enregistrée avant la 1.23 dont le texte contient un bloc délimité reçoit cette valeur (voir <a href="/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur">Paquets écrits par postext 1.4 ou antérieur</a>).</td>
+      <td>Interprète les blocs délimités comme des listings de code. À <code>false</code>, le bloc et son contenu sont lus comme du Markdown ordinaire (comme dans postext 1.22) ; les configurations enregistrées avant la 1.23 dont le manuscrit comporte des blocs délimités chargent automatiquement <code>false</code> (voir <a href="/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur">Paquets écrits par postext 1.4 ou antérieur</a>).</td>
     </tr>
     <tr>
       <td><code>indentedCode</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lire aussi comme un listing une suite de lignes en retrait de quatre colonnes (quatre espaces, ou une tabulation) après une ligne vide ; quatre colonnes sont retirées de chaque ligne. Désactivé par défaut : le texte Postext met souvent des retraits avec des espaces, et les éléments de liste imbriqués lisent les espaces en tête.</td>
+      <td>Interprète aussi comme un listing toute suite de lignes en retrait de quatre colonnes (quatre espaces ou une tabulation) après une ligne vide, en retirant quatre colonnes de retrait. Désactivé par défaut, car les manuscrits Postext emploient souvent des espaces pour l’indentation visuelle et les listes imbriquées.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Source Code Pro'</code></td>
-      <td>La police de code. Une police à chasse fixe garde les colonnes alignées ; pour des commentaires en chinois ou en japonais, choisissez-en une qui contient des kanji (BIZ UDGothic), dont les caractères pleine chasse occupent deux cellules.</td>
+      <td>Police des listings de code. Choisissez une police à chasse fixe pour garder les colonnes alignées ; si vos commentaires contiennent du chinois ou du japonais, optez pour une police dotée de kanji (telle que BIZ UDGothic), où chaque caractère pleine chasse occupe deux cellules.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.85em</code></td>
-      <td><code>em</code> vaut le corps du texte courant.</td>
+      <td>Corps du code ; <code>em</code> se rapporte au corps du texte courant.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code> / <code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code> / <code>700</code></td>
-      <td>Les graisses du code et des jetons en gras.</td>
+      <td>Graisses du code courant et des jetons syntaxiques en gras.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
-      <td>la ligne de grille du texte courant</td>
-      <td>L’interlignage des lignes de code ; <code>em</code> vaut le corps du code. S’il n’est pas défini, les lignes s’alignent sur la grille de ligne de base.</td>
+      <td>ligne de grille du texte courant</td>
+      <td>Interlignage des lignes de code ; <code>em</code> se rapporte au corps du code. S’il reste omis, les lignes s’alignent sur la grille de ligne de base du texte courant.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Le texte qui suit un listing revient sur la grille de ligne de base ; <code>false</code> garde le <code>marginBottom</code> exact, comme pour un encadré.</td>
+      <td>Recale le texte qui suit un listing sur la grille de ligne de base. Réglez à <code>false</code> pour conserver le <code>marginBottom</code> exact, comme pour un encadré.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>la couleur du texte courant</td>
-      <td>La couleur du code, que gardent les jetons sans couleur propre.</td>
+      <td>couleur du texte courant</td>
+      <td>Couleur de base du code et des jetons dépourvus de couleur propre.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Le fond du cadre.</td>
+      <td>Active et définit le fond du cadre.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width &#125;</code></td>
       <td>désactivé, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Le contour du cadre.</td>
+      <td>Contour facultatif du cadre.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Coins arrondis ; une partie d’un listing coupé les garde, comme un encadré coupé.</td>
+      <td>Rayon des coins du cadre ; les fragments d’un listing coupé conservent les mêmes coins arrondis que les encadrés.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.6em</code> chacun</td>
-      <td><code>em</code> vaut le corps du code.</td>
+      <td>Marges intérieures du cadre ; <code>em</code> se rapporte au corps du code.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>L’espace au-dessus et au-dessous du cadre.</td>
+      <td>Espace vertical au-dessus et au-dessous du cadre.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>Un listing sur toute la largeur de la page traverse toutes les colonnes d’une page à plusieurs colonnes, comme un encadré <code>span: 'page'</code>. Un bloc délimité définit le sien avec <code>span=page</code>.</td>
+      <td>Détermine si les listings restent dans une colonne ou s’étendent sur toute la largeur d’une page multicolonne, à la manière d’un encadré <code>span: 'page'</code>. Chaque bloc délimité peut le surcharger avec <code>span=page</code>.</td>
     </tr>
     <tr>
       <td><code>tabSize</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Une tabulation passe au multiple suivant de ce nombre de cellules de caractère (un caractère pleine chasse compte pour deux). Elle reste une tabulation : le texte copié la conserve.</td>
+      <td>Pas de tabulation en cellules de caractère (un caractère pleine chasse compte pour deux cellules). Les caractères de tabulation réels sont préservés lors de la copie.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'shrink' | 'clip'</code></td>
       <td><code>'wrap'</code></td>
-      <td>Une ligne plus large que le cadre. <code>'wrap'</code> : elle se coupe après la dernière espace ou ponctuation qui tient (entre deux caractères s’il n’y en a aucune), et la suite continue en dessous, à <code>wrapIndent</code> cellules du bord, derrière <code>wrapMarker</code> ; une partie d’un listing coupé ne commence jamais par une telle suite quand une autre coupe tient. <code>'shrink'</code> : tout le listing est composé plus petit jusqu’à ce que sa ligne la plus large tienne, jusqu’à <code>minFontScale</code>, et ce qui ne tient toujours pas passe à la ligne. <code>'clip'</code> : la ligne s’arrête au bord intérieur du cadre ; les caractères au-delà ne sont pas imprimés. Chaque cas déclenche un avertissement <code>codeOverflow</code>.</td>
+      <td>Comportement des lignes plus larges que le cadre. <code>'wrap'</code> : coupe après la dernière espace ou ponctuation qui tient (ou entre deux caractères si nécessaire) et place la suite en dessous, en retrait de <code>wrapIndent</code> cellules derrière <code>wrapMarker</code> ; lors d’une coupure de page, une partie évite de s’ouvrir sur une ligne continuée si une autre coupe convient. <code>'shrink'</code> : réduit le corps de tout le listing jusqu’à ce que la ligne la plus longue tienne (sans descendre sous <code>minFontScale</code>), en passant à la ligne ce qui dépasse encore. <code>'clip'</code> : tronque au bord intérieur du cadre. Chaque cas déclenche un avertissement <code>codeOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>wrapIndent</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Le retrait de la suite d’une ligne coupée, en cellules de caractère.</td>
+      <td>Retrait appliqué aux lignes continuées après retour à la ligne, en cellules de caractère.</td>
     </tr>
     <tr>
       <td><code>wrapMarker</code></td>
       <td><code>string</code></td>
       <td><code>'»'</code></td>
-      <td>Placé dans ce retrait, dans la couleur des numéros de ligne ; ne fait pas partie du texte (les copies l’omettent, un PDF balisé le peint comme un artefact). <code>''</code> n’en place aucun. <code>↪</code> manque dans la plupart des polices de code, où il s’imprime comme une case vide.</td>
+      <td>Glyphe placé dans ce retrait, dans la couleur <code>lineNumberColor</code>. Exclu du texte copié et balisé comme artefact dans le PDF. Réglez à <code>''</code> pour le masquer. (Évitez <code>↪</code>, absent de la plupart des polices à chasse fixe et souvent imprimé comme une case vide.)</td>
     </tr>
     <tr>
       <td><code>minFontScale</code></td>
       <td><code>number</code></td>
       <td><code>0.8</code></td>
-      <td>Avec <code>'shrink'</code>, la plus petite part de <code>fontSize</code> à laquelle un listing est composé.</td>
+      <td>Facteur de réduction minimal appliqué à <code>fontSize</code> lorsque <code>overflow: 'shrink'</code> est actif.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Numéroter les lignes de chaque listing, dans une marge placée avant le code. Un bloc délimité définit les siens avec <code>lineNumbers</code>, <code>lineNumbers=false</code> et <code>start=N</code>. La suite d’une ligne coupée n’a pas de numéro. Les numéros sont composés à côté du texte, pas dans le texte : la visionneuse HTML les exclut d’une sélection et des technologies d’assistance, un PDF balisé les peint comme des artefacts.</td>
+      <td>Affiche les numéros de ligne dans une marge à gauche du code. Chaque bloc peut l’ajuster avec <code>lineNumbers</code>, <code>lineNumbers=false</code> et <code>start=N</code>. Les lignes continuées ne sont pas numérotées. Placés hors du flux textuel, les numéros sont exclus de la sélection et des lecteurs d’écran en HTML, et marqués comme artefacts en PDF balisé.</td>
     </tr>
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#8a8a8a</code></td>
-      <td>La couleur des numéros (et celle de la marque de coupure).</td>
+      <td>Couleur des numéros de ligne et de la marque de retour à la ligne.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>L’espace entre le numéro le plus large et le code ; <code>em</code> vaut le corps du code.</td>
+      <td>Écart horizontal entre le numéro le plus large et le code ; <code>em</code> se rapporte au corps du code.</td>
     </tr>
     <tr>
       <td><code>highlightBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff4c2</code></td>
-      <td>La bande placée derrière les lignes qu’un bloc délimité désigne avec <code>highlight="3,5-7"</code>, sur toute la largeur du cadre.</td>
+      <td>Bande pleine largeur peinte derrière les lignes désignées sur le bloc par <code>highlight="3,5-7"</code>.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comme pour un style d’encadré : <code>false</code> coupe entre deux lignes un listing plus haut que la place restante ; <code>true</code> le déplace entier, et ne le coupe que s’il est plus haut qu’une colonne.</td>
+      <td>Identique aux encadrés : <code>false</code> coupe les longs listings entre deux lignes d’une colonne ou d’une page à l’autre, tandis que <code>true</code> déplace le bloc entier et ne le coupe que s’il dépasse la hauteur d’une colonne complète.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Le nombre minimal de lignes de chaque côté d’une coupure, pour qu’aucune partie ne contienne une seule ligne.</td>
+      <td>Nombre minimal de lignes conservées de part et d’autre d’une coupure, afin d’éviter les lignes isolées.</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Répéter le titre en tête de chaque partie, avec le suffixe « (cont.) » de la langue du document.</td>
+      <td>Répète le titre en tête de chaque cadre de suite avec le suffixe localisé « (cont.) ».</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code> / <code>continuesMarker</code></td>
       <td><code>boolean</code> / <code>string</code></td>
       <td><code>false</code> / « Continued »</td>
-      <td>Une mention sous la dernière ligne d’une partie qui continue.</td>
+      <td>Affiche une mention sous la dernière ligne de chaque fragment qui se poursuit sur la colonne ou la page suivante.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>CalloutTitleStyleConfig</code></td>
-      <td>la police de code, en gras, à 0,9 de son corps</td>
-      <td>La ligne de titre qu’imprime le <code>title</code> d’un bloc délimité (voir <a href="/fr/docs/configuration-callouts#styles-dencadré">Styles d’encadré</a> pour les champs).</td>
+      <td>police du code, en gras, corps 0,9×</td>
+      <td>Typographie et mise en page du bandeau de titre imprimé lorsqu’un bloc déclare <code>title</code> (voir <a href="/fr/docs/configuration-callouts#styles-dencadré">Styles d’encadré</a> pour les champs disponibles).</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>CalloutLabelConfig</code></td>
       <td>aucun</td>
-      <td>S’il est défini, le titre s’imprime plutôt dans un onglet d’étiquette posé sur le bord supérieur du cadre (dans la police et le corps du code, sauf si l’étiquette indique les siens).</td>
+      <td>Lorsqu’il est défini, affiche le titre sous forme d’onglet posé sur le bord supérieur du cadre (dans la police et le corps du code, sauf surcharge sur l’onglet).</td>
     </tr>
     <tr>
       <td><code>highlight</code></td>
       <td><code>'builtin' | 'none'</code></td>
       <td><code>'builtin'</code></td>
-      <td>Colorer les jetons avec l’analyseur intégré (et tout surligneur enregistré) ; <code>'none'</code> compose chaque listing en <code>color</code>.</td>
+      <td>Active la coloration syntaxique via l’analyseur intégré (et tout surligneur enregistré). Choisissez <code>'none'</code> pour tout composer dans la couleur unie <code>color</code>.</td>
     </tr>
     <tr>
       <td><code>tokens</code></td>
       <td><code>Partial&lt;Record&lt;CodeTokenKind, &#123; color?, bold?, italic? &#125;&gt;&gt;</code></td>
-      <td>une palette discrète</td>
-      <td>L’aspect de chaque type de jeton, fusionné type par type avec les valeurs par défaut (voir plus bas). Une couleur liée à la palette suit <code>colorPalette</code> et la palette d’une partie.</td>
+      <td>palette discrète</td>
+      <td>Style par genre de jeton, fusionné sélectivement avec les valeurs par défaut (voir ci-dessous). Les couleurs liées à la palette suivent automatiquement <code>colorPalette</code> et les palettes de partie.</td>
     </tr>
     <tr>
       <td><code>inline</code></td>
       <td><code>InlineCodeStyleConfig</code></td>
       <td>non défini</td>
-      <td>Le code en ligne dans une police de code (voir plus bas). S’il n’est pas défini, le code en ligne est composé dans la police du texte, comme avant la 1.23.</td>
+      <td>Met en forme le code en ligne entre accents graves dans une police de code (voir <a href="#code-en-ligne">Code en ligne</a> ci-dessous). Omis, le code en ligne reste composé dans la police du texte, comme avant la 1.23.</td>
     </tr>
   </tbody>
 </table>
 
 ### Coloration syntaxique
 
-Un petit analyseur lexical intégré au moteur identifie les jetons de `js` et `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (une session de terminal), `css`, `html` et `xml` (`svg`), `markdown` et `sql` ; un listing dans tout autre langage, ou sans langage, est composé en `color`. Il lit le listing entier : un commentaire ou une chaîne qui s’étend sur plusieurs lignes reste un seul jeton. Dans un listing `console`, une ligne qui commence par une invite (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) est ce que l’utilisateur a tapé (`prompt`) et toute autre ligne est ce que les programmes ont affiché (`output`).
+Postext embarque un analyseur lexical léger couvrant `js` et `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (sessions de terminal), `css`, `html` et `xml` (`svg`), `markdown` et `sql`. Tout autre langage — ou l’absence d’étiquette — est composé simplement dans la couleur `color`.
+
+Parce que l’analyseur parcourt le bloc d’un seul tenant plutôt que ligne par ligne, les commentaires et chaînes multilignes restent colorés avec justesse d’une ligne à l’autre. Dans un listing `console`, toute ligne commençant par une invite (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) reçoit le genre `prompt`, et toutes les autres le genre `output`.
 
 <table>
   <thead>
@@ -1051,22 +1071,22 @@ Un petit analyseur lexical intégré au moteur identifie les jetons de `js` et `
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>Mots réservés : <code>const</code>, <code>def</code>, <code>if</code>, <code>SELECT</code>, un nom de balise HTML, une règle @ CSS.</td></tr>
-    <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>Chaînes, littéraux de gabarit, valeurs d’attribut.</td></tr>
-    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>Nombres et constantes (<code>true</code>, <code>None</code>, <code>null</code>), couleurs, entités.</td></tr>
-    <tr><td><code>comment</code></td><td><code>#7a7f87</code>, italique</td><td>Commentaires.</td></tr>
-    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>Un nom suivi d’une parenthèse ; les commandes intégrées du shell.</td></tr>
-    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>Types et noms de classe avec majuscule initiale, sélecteurs CSS.</td></tr>
-    <tr><td><code>operator</code></td><td>la couleur du code</td><td>Opérateurs, tubes et redirections du shell.</td></tr>
-    <tr><td><code>punctuation</code></td><td>la couleur du code</td><td>Parenthèses et crochets, séparateurs.</td></tr>
-    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>Variables du shell, clés JSON, propriétés CSS, attributs HTML, <code>self</code>.</td></tr>
-    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>Décorateurs, options de ligne de commande (<code>-l</code>, <code>--all</code>), un doctype.</td></tr>
-    <tr><td><code>prompt</code></td><td>la couleur du code, en gras</td><td>La ligne tapée d’une session de terminal.</td></tr>
-    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>Ce que les programmes ont affiché.</td></tr>
+    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>Mots réservés : <code>const</code>, <code>def</code>, <code>if</code>, <code>SELECT</code>, noms de balises HTML et règles @ CSS.</td></tr>
+    <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>Chaînes de caractères, littéraux de gabarit et valeurs d’attributs.</td></tr>
+    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>Littéraux numériques, constantes (<code>true</code>, <code>None</code>, <code>null</code>), couleurs et entités.</td></tr>
+    <tr><td><code>comment</code></td><td><code>#7a7f87</code>, italique</td><td>Commentaires sur une ou plusieurs lignes.</td></tr>
+    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>Appels de fonction (identifiant suivi d’une parenthèse) et commandes internes du shell.</td></tr>
+    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>Annotations de type, noms de classes avec capitale initiale et sélecteurs CSS.</td></tr>
+    <tr><td><code>operator</code></td><td>couleur de base du code</td><td>Opérateurs, tubes et redirections du shell.</td></tr>
+    <tr><td><code>punctuation</code></td><td>couleur de base du code</td><td>Parenthèses, crochets, accolades et séparateurs.</td></tr>
+    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>Variables shell, clés JSON, propriétés CSS, attributs HTML et <code>self</code>.</td></tr>
+    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>Décorateurs, options de ligne de commande (<code>-l</code>, <code>--all</code>) et déclarations doctype.</td></tr>
+    <tr><td><code>prompt</code></td><td>couleur de base du code, en gras</td><td>Commandes saisies par l’utilisateur dans une session <code>console</code>.</td></tr>
+    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>Sortie affichée par les programmes dans une session <code>console</code>.</td></tr>
   </tbody>
 </table>
 
-Un hôte branche son propre surligneur (Shiki, Prism, highlight.js) avec `registerCodeHighlighter`. Les configurations sont des données sérialisables : la fonction s’enregistre donc auprès du moteur, elle ne s’écrit pas dans `codeStyle` :
+Pour prendre en charge d’autres langages ou brancher Shiki, Prism ou highlight.js, appelez `registerCodeHighlighter` à l’exécution. Les configurations Postext restant de pures données sérialisables, les surligneurs s’enregistrent directement auprès du moteur plutôt que dans `codeStyle` :
 
 ```ts
 import { registerCodeHighlighter } from 'postext';
@@ -1078,11 +1098,11 @@ registerCodeHighlighter('rust', (code) => code.split('\n').map((line) => [
 registerCodeHighlighter('*', null); // remove the one registered for every language
 ```
 
-Un surligneur enregistré pour un langage l’emporte sur un surligneur enregistré pour `'*'`, qui l’emporte lui-même sur l’analyseur intégré. Un segment indique soit un type de jeton, `token` (coloré par `tokens`), soit une `color` propre (un hexadécimal CSS). Un surligneur qui renvoie `undefined`, lève une exception ou renvoie des lignes qui ne reconstituent pas celles du listing est ignoré. La mise en page lit le registre au moment de composer un listing : enregistrez avant de construire, et dans un web worker (le Sandbox met en page dans l’un d’eux), enregistrez à l’intérieur du worker.
+La priorité va du plus spécifique au plus général : un surligneur dédié à un langage l’emporte sur le surligneur générique `'*'`, qui supplante lui-même l’analyseur intégré. Chaque segment renvoyé fournit soit un genre `token` (coloré via `tokens`), soit une `color` directe (hexadécimal CSS). Si un surligneur renvoie `undefined`, lève une exception ou produit des segments dont la concaténation ne reconstitue pas exactement les lignes d’origine, le moteur l’ignore sans erreur. Enregistrez vos surligneurs avant de lancer la mise en page — et si votre hôte exécute celle-ci dans un web worker (comme le Sandbox), enregistrez-les à l’intérieur du worker.
 
 ### Code en ligne
 
-`codeStyle.inline` compose le texte placé entre accents graves dans une police de code, dans une boîte comme celle d’une pastille. Une ligne peut couper le code à une espace ou après un trait d’union entre une lettre ou un chiffre et une lettre : la boîte est coupée en deux et rien n’est ajouté. Les espaces du code gardent la chasse de la police de code, et la justification de la ligne ne les étire pas. S’il n’est pas défini, le code en ligne garde la police du texte.
+Régler `codeStyle.inline` compose les passages entre accents graves dans une police à chasse fixe, accompagnés au choix d’un fond ou d’un contour discret à la manière d’une pastille. Contrairement aux pastilles, le code en ligne peut passer à la ligne sur une espace ou après un trait d’union reliant une lettre ou un chiffre à une lettre — le cadre se coupe alors proprement sans ajout de marque. Ses espaces gardent la chasse naturelle de la police de code et ne s’étirent jamais lors de la justification. Sans `codeStyle.inline`, le code en ligne conserve la police du texte courant.
 
 <table>
   <thead>
@@ -1094,28 +1114,30 @@ Un surligneur enregistré pour un langage l’emporte sur un surligneur enregist
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>La police.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td><code>em</code> vaut le corps du texte environnant.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>celle du texte</td><td></td></tr>
-    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>En plus des marques propres du texte (du code dans du gras est en gras).</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>aucun</td><td>Un fond derrière le passage.</td></tr>
-    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>aucune / <code>0.5pt</code></td><td>Un contour.</td></tr>
-    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td><code>em</code> vaut le corps du passage.</td></tr>
-    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> avec un fond ou un contour, sinon <code>0</code> / <code>0.1em</code></td><td>Espace à l’intérieur du fond ; la marge verticale est peinte hors de la boîte de ligne.</td></tr>
-    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>La police des caractères arabes, hébreux et CJK du code : celle du texte (<code>'text'</code>), car peu de polices de code les possèdent, ou celle du code (<code>'code'</code>), si elle les a.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>Police du code en ligne.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td>Corps du code en ligne ; <code>em</code> se rapporte au texte environnant.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>celle du texte</td><td>Couleur du texte.</td></tr>
+    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Ajoute le gras ou l’italique par-dessus l’emphase environnante (du code dans du texte gras reste gras).</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>aucun</td><td>Fond peint derrière le passage de code.</td></tr>
+    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>aucune / <code>0.5pt</code></td><td>Couleur et épaisseur d’un contour facultatif.</td></tr>
+    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td>Rayon des coins ; <code>em</code> se rapporte au corps du code en ligne.</td></tr>
+    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> avec fond ou contour, sinon <code>0</code> / <code>0.1em</code></td><td>Marges intérieures ; la marge verticale est peinte hors de la boîte de ligne afin de ne pas altérer l’interlignage.</td></tr>
+    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>Police utilisée pour les caractères arabes, hébreux et CJK dans le code en ligne : <code>'text'</code> emprunte la police du texte courant (recommandé, car peu de polices à chasse fixe couvrent ces écritures), tandis que <code>'code'</code> les garde dans la police de code si elle dispose de ces glyphes.</td></tr>
   </tbody>
 </table>
 
 ### Composition d’un listing
 
-- **Une ligne par ligne de source.** Les lignes sont construites à partir des chasses propres à la police de code, pas par l’algorithme de coupure des paragraphes : les espaces gardent leur largeur, une suite d’espaces est conservée, les espaces en tête créent un retrait. Un listing dans un livre de droite à gauche se lit de gauche à droite, ses lignes composées depuis le côté opposé du cadre comme une citation de gauche à droite, ses numéros dans la marge à leur gauche. Dans un livre vertical, un listing suit le flux vertical (son texte latin couché, comme le compose le texte vertical) et ne prend pas de numéros de ligne.
-- **Coupure.** Un listing plus haut que la place restante se coupe entre deux lignes d’une colonne et d’une page à l’autre, chaque partie encadrée séparément, sans jamais laisser moins de `splitMinLines` lignes d’un côté ; la suite d’une ligne coupée reste avec elle quand une autre coupe tient.
-- **Sorties.** Le canvas, la visionneuse HTML et le PDF peignent les lignes et le cadre tels qu’ils sont mis en page. La visionneuse HTML conserve les espaces (`white-space: pre`) : une sélection copie le listing avec son indentation et un saut de ligne après chaque ligne de source, sans numéros ni marques de coupure. Un PDF balisé compose chaque listing comme un paragraphe contenant un élément `Code`, avec de vrais glyphes d’espace, ses numéros et ses marques de coupure étant des artefacts. L’EPUB recomposable écrit `<pre><code class="language-…">` avec les couleurs des jetons et une feuille de style tirée de `codeStyle` ; l’EPUB à mise en page fixe reprend l’imprimé.
-- **Polices.** Le Sandbox et `configFontFamilies` chargent la police de code quand le texte contient un bloc délimité (ou que la configuration a une section `codeStyle`), en graisses normale et grasse, en romain et en italique ; le PDF incorpore les polices qu’utilisent les lignes.
+- **Une ligne par ligne de source.** Les lignes sont mesurées directement d’après les chasses de la police de code, sans passer par l’algorithme de coupure des paragraphes : chaque espace garde sa largeur, les séries d’espaces sont préservées et les espaces en tête créent l’indentation. Dans un livre de droite à gauche, un listing se lit toujours de gauche à droite — calé depuis le bord opposé du cadre comme une citation de gauche à droite, avec ses numéros de ligne dans la marge gauche. Dans un livre vertical, le listing suit le flux vertical (le texte latin couché à 90°) et n’affiche pas de numéros de ligne.
+- **Coupure entre colonnes et pages.** Tout listing plus haut que l’espace disponible se coupe proprement entre deux lignes en cadres distincts, en respectant `splitMinLines` de chaque côté et en évitant de détacher la suite d’une ligne continuée lorsqu’une autre coupure tient dans la place restante.
+- **Formats de sortie.** Le canvas, la visionneuse HTML et le PDF dessinent les lignes et le cadre exactement tels que mis en page. La visionneuse HTML préserve les espaces (`white-space: pre`) afin que la copie restitue fidèlement l’indentation et les sauts de ligne, sans numéros ni marques de coupure. Un PDF balisé place chaque listing dans un élément de structure `Code` avec de véritables glyphes d’espace, en marquant les numéros de ligne et les marques de coupure comme artefacts. L’EPUB recomposable génère `<pre><code class="language-…">` stylé avec les couleurs de `codeStyle`, tandis que l’EPUB à mise en page fixe suit fidèlement l’imprimé.
+- **Chargement des polices.** Le Sandbox et `configFontFamilies` chargent automatiquement la police de code configurée (romain et italique, en graisses normale et grasse) dès que le manuscrit renferme un bloc délimité ou que `codeStyle` est défini, et le PDF incorpore chaque fonte utilisée.
 
 ## Parties
 
-La propriété `parts` configure les pages de partie qu’un document ouvre avec un conteneur `:::part{number="…" title="…"}` : la page « Partie I — Fondements » qui regroupe une suite de chapitres. Une partie occupe toujours une page à elle seule : le conteneur saute à une nouvelle page de la parité configurée, la convertit en page à une seule colonne dont la zone de texte vient de `parts.margins`, pose la maquette d’ouverture sur toute la page, et saute de nouveau après le délimiteur de fermeture pour que le chapitre suivant (avec son propre `breakBefore.parity`) commence proprement ; avec les réglages par défaut du H1, on obtient la page de partie classique sur un recto, un verso blanc, et le chapitre sur le recto suivant.
+Les livres d’une certaine ampleur regroupent souvent leurs chapitres en grandes parties nommées, ouvertes chacune par une belle page de séparation du type *« Partie I — Fondements »*. La propriété `parts` régit la façon dont le conteneur `:::part{number="…" title="…"}` compose ces pages d’ouverture.
+
+Une partie occupe toujours une page à part entière. L’ouverture du conteneur saute vers une nouvelle page respectant `breakBefore.parity`, bascule cette page sur une colonne unique dimensionnée par `parts.margins`, pose votre `design` sur l’ensemble de la page, puis saute de nouveau après le `:::` de fermeture afin que le chapitre suivant reparte sur une page neuve. Conjugué au saut par défaut des titres H1, ce mécanisme produit le rythme classique de l’édition reliée : page de partie au recto, verso blanc, puis ouverture du chapitre sur le recto suivant.
 
 ```ts
 const config: PostextConfig = {
@@ -1166,89 +1188,96 @@ const config: PostextConfig = {
       <td><code>page</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Indique si un <code>:::part</code> ouvre une page de partie. Avec <code>false</code>, aucune page n’est ouverte et le contenu du conteneur n’est pas composé : le numéro, le titre et la palette de la partie s’appliquent à partir du contenu suivant, sans saut propre. Usage type : <code>htmlViewer.overrides.parts.page: false</code>, une édition pour écran sans pages de partie.</td>
+      <td>Indique si <code>:::part</code> crée une page de partie. À <code>false</code>, aucune page de séparation n’est ouverte et le contenu du conteneur est ignoré, tandis que le numéro, le titre et la palette de la partie s’appliquent dès le contenu suivant sans saut forcé — idéal pour une édition sur écran avec <code>htmlViewer.overrides.parts.page: false</code>.</td>
     </tr>
     <tr>
       <td><code>breakBefore.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'odd'</code></td>
-      <td>Parité de la page sur laquelle s’ouvre la partie. Mêmes valeurs et mêmes règles d’appartenance des pages blanches que le <a href="/fr/docs/configuration-headings#saut-avant">breakBefore</a> des titres : une page blanche insérée pour atteindre la parité appartient à la partie (son <code>{'{partTitle}'}</code> renvoie déjà à la nouvelle partie) ; la page de séparation obligatoire de <code>'always-*'</code> appartient au contenu précédent.</td>
+      <td>Parité de la page sur laquelle s’ouvre la partie. Suit les mêmes valeurs et les mêmes règles d’appartenance des pages blanches que <a href="/fr/docs/configuration-headings#saut-avant">breakBefore</a> sur les titres : une page blanche insérée pour atteindre la parité appartient à la nouvelle partie (son <code>{'{partTitle}'}</code> y renvoie déjà), tandis que la page de séparation obligatoire de <code>'always-*'</code> appartient au contenu précédent.</td>
     </tr>
     <tr>
       <td><code>breakAfter.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Renvoie sur une nouvelle page le contenu qui suit le délimiteur de fermeture. Avec <code>false</code>, il continue dans la colonne unique de la page de partie.</td>
+      <td>Renvoie sur une nouvelle page le contenu qui suit le délimiteur de fermeture. Réglez à <code>false</code> pour poursuivre aussitôt dans la colonne unique de la page de partie.</td>
     </tr>
     <tr>
       <td><code>breakAfter.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'any'</code></td>
-      <td>Parité de cette nouvelle page. Laissez-la à <code>'any'</code> et laissez le <code>breakBefore.parity</code> du chapitre suivant décider si un verso blanc suit. Le saut s’applique au placement du bloc suivant : une partie qui clôt le document ne laisse donc pas de page vide à la fin.</td>
+      <td>Parité de la page qui suit la partie. Laissez <code>'any'</code> pour laisser le <code>breakBefore.parity</code> du chapitre suivant décider s’il faut insérer un verso blanc. Le saut ne s’applique que si un autre bloc suit : une partie qui clôt l’ouvrage ne laisse jamais de page blanche en fin de livre.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>marges de la page</td>
-      <td>Zone de texte de la page de partie : la colonne unique dans laquelle s’écoulent les blocs du conteneur. Chaque côté hérite de la marge de la page quand il n’est pas défini ; <code>mirror</code> échange intérieur et extérieur sur les pages paires exactement comme les marges de la page.</td>
+      <td>Définit l’empagement (la colonne unique) des blocs placés dans le conteneur. Chaque côté omis hérite de <code>page.margins</code>, et <code>mirror</code> échange petit fond et grand fond sur les pages paires exactement comme pour les pages courantes.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>DesignSlot</code></td>
       <td>vide</td>
-      <td>Maquette d’ouverture. Son conteneur est la <strong>zone de rognage</strong> de la page : les ancrages au conteneur et les ancrages <code>'page'</code> coïncident donc, et <code>'bleed'</code> va jusqu’au fond perdu quand les traits de coupe sont activés. Purement décorative : elle ne réserve jamais d’espace de texte ; augmentez <code>margins.top</code> pour que le texte ne la chevauche pas. Quand elle est vide, un texte <code>{'{number} {titleText}'}</code> par défaut dans la typographie du H1 est généré en haut à gauche de la zone de texte, avec le <code>numberSeparator</code> du H1 entre le numéro et le titre.</td>
+      <td>Maquette d’ouverture de la partie. Son conteneur correspond à la <strong>zone de rognage</strong> de la page : les ancrages au conteneur coïncident donc avec les ancrages <code>'page'</code>, et <code>'bleed'</code> s’étend jusqu’au fond perdu lorsque les traits de coupe sont activés. Purement décorative, cette maquette ne repousse pas le flux : augmentez <code>margins.top</code> pour laisser la place au texte. Laissée vide, Postext génère un texte <code>{'{number} {titleText}'}</code> par défaut en haut à gauche de l’empagement, dans la typographie du H1 et avec son <code>numberSeparator</code>.</td>
     </tr>
     <tr>
       <td><code>versoDesign</code></td>
       <td><code>DesignSlot</code></td>
       <td>vide</td>
-      <td>Maquette du verso blanc qui suit une page de partie (le dos du feuillet de partie) : même conteneur et mêmes variables que <code>design</code>. Laissez-la vide pour un verso nu. Elle ne se peint que lorsque la page qui suit la page de partie reste blanche, ce qui demande un saut avec une parité : voir <a href="#la-maquette-du-verso">La maquette du verso</a> ci-dessous.</td>
+      <td>Maquette facultative peinte sur le verso blanc qui suit une page de partie (le dos du feuillet de partie), avec le même conteneur et les mêmes variables que <code>design</code>. Laissez-la vide pour un verso nu. Elle ne se peint que lorsqu’un saut avec parité laisse ce verso effectivement blanc : voir <a href="#la-maquette-du-verso">La maquette du verso</a> ci-dessous.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>color</code>, <code>textAlign</code></td>
       <td>comme dans <code>bodyText</code></td>
       <td>héritent de <code>bodyText</code></td>
-      <td>Typographie des paragraphes, citations et éléments de liste du conteneur. Les graisses, les couleurs d’emphase et la césure viennent du texte courant.</td>
+      <td>Typographie des paragraphes, citations et éléments de liste du conteneur. Graisses, couleurs d’emphase et césure héritent de <code>bodyText</code>.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.bulletColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>unorderedLists.color</code></td>
-      <td>Couleur des puces des listes à puces dans la partie.</td>
+      <td>Couleur des puces des listes non ordonnées dans la partie.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.numberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>orderedLists.color</code></td>
-      <td>Couleur des numéros des listes numérotées dans la partie. Les numéros sont toujours composés dans la graisse grasse du texte : une liste de chapitres se lit ainsi comme une table des matières.</td>
+      <td>Couleur des numéros des listes numérotées dans la partie. Ces numéros sont toujours composés dans la graisse grasse du texte afin qu’un sommaire de chapitres se lise naturellement comme une table des matières.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.unorderedLists</code></td>
       <td><code>UnorderedListsConfig</code></td>
       <td>—</td>
-      <td>Remplacements partiels appliqués par-dessus le <code>unorderedLists</code> du document dans la partie, après <code>bulletColor</code>. Les valeurs propres à toute la liste se propagent aux niveaux qui en héritaient ; les entrées de <code>levels</code> ne s’appliquent qu’à leur niveau.</td>
+      <td>Surcharges partielles appliquées par-dessus le <code>unorderedLists</code> du document dans la partie (après <code>bulletColor</code>). Les réglages généraux de la liste se propagent aux niveaux qui en héritent ; les entrées de <code>levels</code> ne touchent que leur niveau propre.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.orderedLists</code></td>
       <td><code>OrderedListsConfig</code></td>
       <td>—</td>
-      <td>Remplacements partiels appliqués par-dessus le <code>orderedLists</code> du document dans la partie, après <code>numberColor</code> et la graisse grasse : par exemple un <code>separator</code> <code>'•'</code> avec ses propres <code>separatorFontFamily</code> et <code>separatorColor</code> pour la liste des chapitres d’une ouverture de partie.</td>
+      <td>Surcharges partielles appliquées par-dessus le <code>orderedLists</code> du document dans la partie (après <code>numberColor</code> et le passage en gras) — par exemple un <code>separator</code> <code>'•'</code> doté de ses propres <code>separatorFontFamily</code> et <code>separatorColor</code> pour la liste des chapitres d’une ouverture de partie.</td>
     </tr>
   </tbody>
 </table>
 
 ### Variables de la maquette de partie
 
-La zone de maquette résout le jeu de variables des titres avec les valeurs propres à la partie : `{titleText}` est le `title` du délimiteur ; `{number}`, le `number` tel qu’il est écrit ; `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}` le reformatent. Le numéro est lu comme un nombre décimal, un chiffre romain ou des chiffres chinois, avec ou sans les mots qui les encadrent (`"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` et `"第四卷"` donnent tous `{numberDecimal}` = `4`), et ces variables valent `''` pour toute autre chose. `{partTitle}` / `{partNumber}`, `{chapterTitle}` / `{chapterNumber}` (le chapitre qui précède la partie), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}` et les variables de métadonnées sont aussi disponibles. `{attr.<key>}` lit les attributs du H1 du chapitre en cours.
+La zone de maquette résout les variables habituelles des titres à partir des attributs de la partie :
+
+- `{titleText}` — l’attribut `title` du délimiteur.
+- `{number}` — l’attribut `number` brut, tel qu’il est écrit.
+- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}` — les variantes reformatées de `number`. Postext reconnaît les chiffres arabes, les chiffres romains et les numéraux chinois même encadrés de mots (`"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` et `"第四卷"` donnent tous `{numberDecimal}` = `4`), et renvoie `''` pour toute autre chaîne.
+- `{partTitle}`, `{partNumber}`, `{chapterTitle}`, `{chapterNumber}` (le chapitre qui précède la partie), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, les variables de métadonnées du livre, ainsi que `{attr.<key>}` (depuis les attributs du H1 du chapitre en cours).
 
 ### La maquette du verso
 
-`versoDesign` décore la page qui suit immédiatement une page de partie quand cette page ne contient rien : le dos du feuillet de partie. La partie elle-même ne laisse jamais cette page blanche. `breakAfter.parity` vaut `'any'` par défaut : le contenu qui suit le délimiteur de fermeture commence donc sur la page suivante, sauf si quelque chose demande une parité :
+Utilisez `versoDesign` pour habiller le dos du feuillet de partie — un aplat pleine page jusqu’au fond perdu, un cartouche d’épigraphe ou un motif discret de collection — chaque fois que ce verso reste blanc.
 
-- **Le titre du chapitre suivant.** Le `breakBefore` par défaut du H1 est `'always-odd'`, et `'odd'` fait de même après une page de partie sur un recto : le chapitre passe au recto suivant et le verso reste blanc. La maquette du verso se peint.
-- **`parts.breakAfter: { enabled: true, parity: 'odd' }`.** La partie demande elle-même le recto suivant, quoi que fasse le titre suivant. Utilisez-le quand les chapitres peuvent s’ouvrir d’un côté comme de l’autre (`breakBefore.parity: 'any'`, ou `breakBefore.enabled: false`).
+Par défaut, une partie n’impose pas ce verso blanc puisque `breakAfter.parity` vaut `'any'`. Pour déclencher `versoDesign`, le chapitre suivant ou la partie elle-même doit demander un recto :
 
-Sans l’un ni l’autre, le chapitre s’ouvre sur le verso et aucune maquette de verso n’est dessinée. Avec `breakAfter.enabled: false`, le contenu continue sur la page de partie elle-même. Le verso prend la palette de la partie : un `palette="band=#…"` sur le délimiteur le recolore aussi.
+- **Par le titre du chapitre suivant.** Avec le `breakBefore` par défaut du H1 (`'always-odd'`, ou `'odd'` après une page de partie en recto), le chapitre suivant passe au recto suivant et laisse le verso blanc pour que `versoDesign` s’y peigne.
+- **Par `parts.breakAfter: { enabled: true, parity: 'odd' }`.** La partie exige alors elle-même le recto suivant, indépendamment des réglages de titres — pratique lorsque vos chapitres peuvent s’ouvrir indifféremment à gauche ou à droite (`breakBefore.parity: 'any'` ou `breakBefore.enabled: false`).
+
+Sans l’une de ces deux conditions, le chapitre suivant s’ouvre directement au verso et `versoDesign` est ignoré ; avec `breakAfter.enabled: false`, le flux continue sur la page de partie elle-même. Ce verso blanc hérite de la palette de la partie : un attribut `palette="band=#…"` sur le délimiteur `:::part` le recolore donc automatiquement.
 
 ```ts
 parts: {
@@ -1264,25 +1293,36 @@ parts: {
 }
 ```
 
-**Une partie qui clôt son chapitre.** Dans un livre mis en page chapitre par chapitre (le Sandbox, `buildBundle`), une partie `:::part` peut former un chapitre à elle seule, ou terminer un chapitre. Sa page de partie est alors la dernière page du chapitre, et le chapitre suivant reprend ce que la partie doit encore : il applique `breakAfter` avant son premier bloc et peint `versoDesign` sur sa première page quand cette page reste blanche. Les pages sortent comme elles sortiraient avec tout le livre dans un seul document. Seules des directives qui ne placent rien (`:::numbering`, `:::space`) peuvent suivre le délimiteur de fermeture ; tout le reste est du contenu du chapitre, qui prend alors le saut lui-même. Un chapitre vide juste après la partie est une page à lui seul : cette page est le verso. Un hôte qui met lui-même les chapitres en page obtient ce comportement de `continuationAfter()`, qui signale `afterPartPage: true` pour un chapitre qui se termine par une partie ; transmettez-le dans la `continuation` du chapitre suivant.
+**Quand une partie clôt un fichier de chapitre.** Dans un ouvrage composé chapitre par chapitre (dans le Sandbox ou via `buildBundle`), un bloc `:::part` peut former un chapitre à lui seul ou conclure un chapitre. Lorsque la page de partie est la dernière page de ce fichier, le chapitre suivant reprend automatiquement les obligations restantes de la partie : il applique `breakAfter` avant son premier bloc et peint `versoDesign` sur sa première page si celle-ci reste blanche, produisant exactement la même pagination qu’un manuscrit d’un seul tenant.
+
+Seules les directives qui ne posent rien sur la page (`:::numbering`, `:::space`) peuvent suivre le délimiteur de fermeture ; tout contenu visible appartient au chapitre courant et absorbe le saut à cet endroit. Un fichier de chapitre vide placé juste après la partie devient lui-même ce verso blanc. Un hôte qui orchestre les chapitres manuellement obtient cet état grâce à `continuationAfter()`, qui signale `afterPartPage: true` lorsqu’un chapitre se termine par une partie ; transmettez-le dans la `continuation` du chapitre suivant.
 
 ### Le conteneur `:::part`
 
-Une ligne `:::part{number="…" title="…"}` ouvre la partie et un `:::` seul la ferme ; les deux attributs sont facultatifs (ils valent `''` par défaut). Les blocs placés entre les deux (en général la liste des chapitres) s’écoulent dans la colonne unique de la page de partie avec `bodyStyle`, à partir de `margins.top` ; un contenu plus long que la page continue sur des pages ordinaires. La page est classée `role: 'part'` (`VDTPage.partInfo` contient le numéro et le titre) : les éléments d’en-tête et de pied de page peuvent donc la cibler ou l’éviter avec `pages: 'part'` / `pages: 'body'` ; le moteur PDF ajoute la partie aux signets, au-dessus de ses chapitres. Un contenu vide (`:::part{…}` directement suivi de `:::`) est le cas courant et produit quand même la page : des parties consécutives ne partagent jamais une page. Un `:::part` imbriqué dans une autre partie est aplati dans la partie extérieure.
+Ouvrez une partie avec `:::part{number="…" title="…"}` et refermez-la par une ligne `:::` seule. Les deux attributs sont facultatifs et valent `''` par défaut. Tout contenu Markdown placé à l’intérieur — en général un chapeau introductif ou une liste numérotée des chapitres — s’écoule dans la colonne unique de la page de partie avec `bodyStyle` à partir de `margins.top`, et déborde sur des pages ordinaires s’il dépasse une page.
 
-Deux autres attributs agissent sur les chapitres de la partie. `style="<id>"` les compose dans l’un des styles de chapitre du livre (voir *Une partie dans un style de chapitre* plus bas). `page=false` (ou `no`, `0`, `off`) n’imprime pas de page de partie pour cette partie, comme le fait `parts.page: false` pour toutes : le corps du conteneur n’est pas composé, et le numéro, le titre, la palette et le style de la partie s’appliquent à partir du contenu suivant, sans saut propre. Cela convient à une partie qui se poursuit sans page de séparation, comme les pages de fin d’un livre dont les autres parties en ont une. L’attribut ne peut que supprimer la page : quand `parts.page` vaut `false`, aucune ligne `:::part` n’en ouvre.
+Un conteneur vide (`:::part{…}` aussitôt suivi de `:::`) reste le cas le plus fréquent et génère tout de même une page d’ouverture complète ; deux parties consécutives ne partagent jamais la même page, et un `:::part` imbriqué dans un autre est aplati dans la partie extérieure. La page de partie porte `role: 'part'` (`VDTPage.partInfo` contient son numéro et son titre), ce qui permet aux en-têtes et pieds de page de la cibler ou de l’exclure via `pages: 'part'` ou `pages: 'body'`. En sortie PDF, la partie rejoint également les signets en tête de ses chapitres.
 
-Un troisième attribut, `palette="<id>=<hex>[, <id>=<hex>…]"`, donne à la partie ses propres couleurs : sur la page de partie et sur chaque page qui la suit, jusqu’à la partie suivante, chaque couleur de maquette (en-tête, pied de page, bandeau d’ouverture, maquettes de partie et de verso) liée à l’un de ces identifiants de palette prend la valeur de la partie au lieu de celle de la palette du document. C’est ainsi que les sections d’un livre recolorent l’onglet de coin, le point du titre courant et le bandeau d’ouverture de chapitre sans seconde maquette : `:::part{number="II" title="…" palette="band=#f6c297"}`. Le flux de texte suit aussi : sur les mêmes pages, toute couleur du flux égale à la valeur de base d’une entrée de palette remplacée (titres, couleurs du gras, de l’italique et des renvois, puces et numéros de liste, étiquettes et barres de légende, texte, filets et fonds des tableaux (en-tête, corps, lignes alternées et fond propre d’une cellule), encadrés (fond, bordure, bande, titre) et pastilles (fond, contour et texte)) prend la valeur de la partie : un `headings.levels[1].color` lié à `band` compose donc les titres de chaque section dans sa propre couleur. Les pastilles de couleur en ligne gardent la couleur écrite en elles. Les paires sont séparées par des virgules, des points-virgules ou des espaces, `=` ou `:` joint l’identifiant et la couleur, le `#` est facultatif. Une partie reste en vigueur après son délimiteur de fermeture : `{partTitle}`, `{partNumber}` et la palette suivent le flux dans les chapitres qui la suivent et, grâce à `continuation.part`, que signale `continuationAfter()`, dans les chapitres mis en page séparément : le deuxième chapitre d’une section affiche donc la section dans ses titres courants exactement comme le premier.
+**Attributs de comportement par partie.** Deux attributs supplémentaires modulent l’effet d’une partie sur les chapitres qu’elle encadre :
 
-Deux entrées de palette peuvent partager une valeur de base et prendre pourtant des valeurs différentes dans une partie, quand la partie remplace l’une et pas l’autre ou leur donne des couleurs différentes. La valeur seule ne dit pas de quelle entrée vient une couleur du flux : chaque couleur du flux est donc rapprochée des réglages dont elle peut venir, et prend la valeur à laquelle ces réglages sont liés. Sont distingués :
+- **`style="<id>"`** compose les chapitres de la partie selon l’un des styles de chapitre du livre (voir *Une partie dans un style de chapitre* ci-dessous).
+- **`page=false`** (ou `no`, `0`, `off`) supprime la page de séparation pour cette seule partie, comme le fait `parts.page: false` à l’échelle du livre. Le corps du conteneur est ignoré, et le numéro, le titre, la palette et le style de chapitre prennent effet dès le bloc suivant sans saut de page — pratique pour des annexes ou des pages de fin qui ne demandent pas de feuillet intercalaire. Cet attribut ne peut que désactiver la page : si `parts.page` vaut `false`, aucune ligne `:::part` n’en ouvrira.
 
-- les couleurs du texte d’un bloc : la couleur du texte, les couleurs du gras, de l’italique et des renvois, la marque de liste (une puce ou un numéro) et le séparateur qui suit un numéro. Avec `bodyText.color` lié à `ink` et `bodyText.boldColor` lié à `accent`, tous deux `#1a1a1a`, une partie avec `palette="accent=#b8413d"` recolore les passages en gras et laisse le texte ; avec plutôt `unorderedLists.color` lié à `accent`, elle recolore les puces et laisse le texte des éléments ;
-- chaque niveau de titre, et chaque style de titre qui fixe une couleur ;
-- le texte d’une ligne de la table des matières, son numéro, ainsi que son numéro de page et son sous-titre ;
-- dans chaque style d’encadré, les fonds (fond, bande, onglet), la bordure, les filets (marque et onglet) et le texte (titre, icône, glyphe de la marque, onglet) ;
-- chaque couleur de chaque style de tableau, de pastille et de légende. Un style de tableau nommé est distinct de `tableStyle`, et le style de légende d’un type de ressource de `captionStyle`. Le fond propre d’une cellule suit son propre lien.
+**Palettes de section (`palette`).** Donnez à chaque partie sa propre signature chromatique avec `palette="<id>=<hex>[, <id>=<hex>…]"`, par exemple `:::part{number="II" title="…" palette="band=#f6c297"}`. Séparez les paires par des virgules, des points-virgules ou des espaces, reliez identifiant et couleur par `=` ou `:` (le `#` est facultatif).
 
-Un cas se décide encore par la valeur : des réglages situés à des endroits différents qui fixent la même couleur d’un bloc. `bodyText.color`, `bodyText.blockquote.color`, le `color` d’un style de paragraphe et le `body.color` d’un style d’encadré fixent tous la couleur du texte d’un bloc, par exemple. Quand deux d’entre eux sont liés à des entrées qui partagent une valeur de base et que la partie les distingue, la couleur prend le remplacement (le dernier écrit, quand les deux sont remplacés). Donnez à ces entrées des valeurs de base qui leur sont propres.
+À partir de la page de partie et jusqu’à la partie suivante, toute couleur de maquette (en-têtes, pieds de page, bandeaux d’ouverture, maquettes de partie et de verso) liée à l’un de ces identifiants bascule vers la couleur de la partie sans nécessiter de gabarit supplémentaire. Le flux de texte suit automatiquement : toute couleur du flux égale à la valeur de base d’une entrée remplacée adopte la nouvelle teinte — qu’il s’agisse des titres, couleurs de gras, d’italique ou de renvois, puces et numéros de liste, étiquettes et filets de légende, texte, filets et fonds des tableaux (en-tête, corps, lignes alternées et fonds de cellule), encadrés (fond, bordure, bande, titre) ou pastilles (fond, contour et texte). Les pastilles de couleur en ligne conservent toujours leur couleur littérale.
+
+Parce qu’une partie reste active après sa ligne de fermeture, `{partTitle}`, `{partNumber}` et sa palette se prolongent dans tous les chapitres suivants — y compris lors d’une composition chapitre par chapitre grâce à `continuation.part` renvoyé par `continuationAfter()` — si bien que les titres courants du deuxième chapitre affichent exactement la même identité que le premier.
+
+**Lorsque deux entrées de palette partagent la même couleur de base.** Même si deux entrées partent d’un code hexadécimal identique (disons `#1a1a1a`), remplacer l’une sans l’autre — ou leur donner des teintes différentes dans une partie — les maintient distinctes dans presque tous les cas, car Postext sait de quel réglage provient chaque couleur :
+
+- **Rôles du texte de bloc :** couleur du texte courant, couleurs du gras, de l’italique et des renvois, marque de liste (puce ou numéro) et séparateur après un numéro sont tous distingués. Si `bodyText.color` pointe vers `ink` et `bodyText.boldColor` vers `accent` (tous deux `#1a1a1a`), `palette="accent=#b8413d"` recolore uniquement le gras sans toucher au texte courant ; lier `unorderedLists.color` à `accent` ne recolore que les puces.
+- **Titres :** chaque niveau de titre et chaque style de titre doté de sa propre couleur sont suivis séparément.
+- **Tables des matières :** texte d’entrée, numéro, folio et sous-titre sont distingués un à un.
+- **Encadrés :** au sein de chaque style d’encadré, fonds (fond, bande, onglet), bordure, filets (marque et onglet) et texte (titre, icône, glyphe, onglet) restent indépendants.
+- **Tableaux, pastilles et légendes :** chaque couleur de chaque style nommé de tableau (distinct de `tableStyle`), style de pastille et style de légende par type de ressource (distinct de `captionStyle`) est résolue séparément, et le fond propre d’une cellule suit son propre lien.
+
+Un seul cas se tranche encore uniquement par la valeur : lorsque deux réglages différents gouvernent le même rôle de texte de bloc — par exemple `bodyText.color`, `bodyText.blockquote.color`, le `color` d’un style de paragraphe et le `body.color` d’un style d’encadré. Si deux d’entre eux renvoient à des entrées de même valeur de base que la partie fait diverger, la couleur prend le remplacement (le dernier écrit lorsque les deux sont remplacés). Attribuez à ces entrées des couleurs de base distinctes si vous souhaitez les dissocier nettement.
 
 ```ts
 const resolved = resolvePartsConfig(config.parts, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1294,7 +1334,12 @@ const minimal = stripPartsDefaults(config.parts);
 
 ## Styles de titre
 
-La propriété `headingStyles` déclare des styles nommés qu’un document applique à un titre avec `# Title {style="<id>"}`. Un style fait deux choses. Il remplace la typographie, la maquette et la numérotation du niveau du titre (tous les champs d’une entrée de niveau sauf `level` : police, taille, couleur, `breakBefore`, `span`, `advancedDesign`, `textTransform`, `hidden`, `numberingTemplate`…) et il régit la **section** que le titre ouvre : ses pages, jusqu’au titre suivant de même niveau ou de niveau supérieur (de n’importe quel niveau avec `sectionEnd: 'heading'`), prennent les titres courants, la géométrie de page, la typographie du texte et la palette du style. C’est ainsi que les pages liminaires d’un livre (une préface sur une seule colonne large, avec des folios en chiffres romains et des bandeaux bleus) prennent place dans un manuel à deux colonnes numéroté en chiffres arabes, sans seconde configuration.
+Toutes les sections de premier niveau d’un livre ne suivent pas le modèle d’un chapitre ordinaire. Les pages liminaires peuvent se composer sur une seule colonne large avec folios en chiffres romains et bandeaux bleu acier au sein d’un manuel sur deux colonnes ; une annexe réclame une numérotation alphabétique ; une planche ou une carte pleine page ne doit pas détourner le titre courant. La propriété `headingStyles` déclare des styles nommés que vous appliquez à un titre via `# Title {style="<id>"}`.
+
+Un style de titre agit sur deux plans à la fois :
+
+1. **Le titre lui-même :** il surcharge n’importe quel réglage de niveau à l’exception de `level` — police, corps, couleur, `breakBefore`, `span`, `advancedDesign`, `textTransform`, `hidden`, `numberingTemplate`, etc.
+2. **La section qu’il ouvre :** il impose des titres courants, marges, colonnes, typographie de texte et palette propres à toutes ses pages, jusqu’au titre suivant de niveau égal ou supérieur (ou jusqu’au prochain titre de n’importe quel niveau avec `sectionEnd: 'heading'`).
 
 ```ts
 const config: PostextConfig = {
@@ -1333,84 +1378,86 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identifiant référencé par <code>{'{style="…"}'}</code> sur une ligne de titre. Un identifiant inconnu laisse le titre tel quel.</td>
+      <td>Identifiant appelé par <code>{'{style="…"}'}</code> sur une ligne de titre. Un identifiant inconnu laisse le titre dans son style normal.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible (interface de l’éditeur uniquement).</td>
+      <td>Nom lisible, affiché uniquement dans l’interface de l’éditeur.</td>
     </tr>
     <tr>
       <td><code>numbered</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Indique si le titre compte : il fait avancer le compteur de son niveau (les numéros de <code>numberingTemplate</code>, le <code>{'{h1}'}</code> des numéros de ressources), l’ordinal de chapitre derrière <code>{'{chapterNumber}'}</code> et le numéro imprimé dans la table des matières. <code>false</code> pour une préface, une liste d’auteurs, un index : le premier chapitre numéroté qui les suit reste le chapitre 1, et <code>{'{chapterNumber}'}</code> est vide sur leurs pages.</td>
+      <td>Indique si le titre incrémente le compteur de son niveau (ce qui alimente <code>numberingTemplate</code>, les compteurs de ressources tels que <code>{'{h1}'}</code>, l’ordinal <code>{'{chapterNumber}'}</code> et la table des matières). Réglez à <code>false</code> pour une préface, une liste d’auteurs ou un index : le premier vrai chapitre garde ainsi le numéro 1, et <code>{'{chapterNumber}'}</code> reste vide sur ces pages.</td>
     </tr>
     <tr>
       <td><code>toc</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Indique si <code>:::toc</code> liste le titre. Un titre le remplace par <code>{'{toc="false"}'}</code> / <code>{'{toc="true"}'}</code>.</td>
+      <td>Indique si <code>:::toc</code> répertorie ce titre. Chaque titre peut le surcharger localement avec <code>{'{toc="false"}'}</code> ou <code>{'{toc="true"}'}</code>.</td>
     </tr>
     <tr>
       <td><code>runningChapter</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Indique si un titre de niveau 1 de ce style devient le chapitre courant : le chapitre que désignent <code>{'{chapterTitle}'}</code>, <code>{'{chapterNumber}'}</code>, <code>{'{attr.<key>}'}</code> et leurs formes <code>…AtTop</code> sur sa page et les pages suivantes. <code>false</code> pour une planche, une carte ou une couverture composée comme un H1 à l’intérieur d’un chapitre : les titres courants l’ignorent, sur sa propre page aussi, et continuent de désigner le chapitre qu’elle interrompt ; elle ne fixe pas non plus de mot-repère <code>h1</code>. Le titre compte toujours quand <code>numbered</code> est actif (sa propre maquette lit son propre <code>{'{chapterNumber}'}</code>) et reste listé par <code>:::toc</code> quand <code>toc</code> l’est. Avec <code>toc: false</code> en plus, il n’a pas de signet PDF : la planche d’un chapitre, sur la page qui précède son ouverture, laisse les signets aux chapitres. Les titres des autres niveaux l’ignorent. Avec la valeur par défaut, les pages qui suivent une planche impriment le titre de la planche. Une préface ou un prologue avec <code>numbered: false</code> reste un chapitre à part entière et garde la valeur par défaut. L’option ne change que le chapitre que désignent les variables : le style ouvre toujours sa propre section, comme tout style de titre. Jusqu’au titre de niveau 1 suivant, les pages prennent donc les zones de titres courants, les marges, les colonnes, le style de texte et la palette du style de la planche (ceux du document quand le style n’en fixe pas), et non ceux d’une section stylée qu’aurait ouverte le chapitre interrompu. Dans un livre mis en page chapitre par chapitre, les titres courants ne passent pas d’un fichier de chapitre au suivant : une planche qui ouvre un fichier affiche des variables de chapitre vides jusqu’au premier titre de chapitre du fichier.</td>
+      <td>Indique si un titre de niveau 1 de ce style devient le chapitre courant suivi par <code>{'{chapterTitle}'}</code>, <code>{'{chapterNumber}'}</code>, <code>{'{attr.<key>}'}</code> et leurs variantes <code>…AtTop</code>. Réglez à <code>false</code> pour une planche, une carte ou une page intercalaire saisie en H1 au milieu d’un chapitre : les titres courants l’ignorent (y compris sur sa propre page), continuent d’afficher le chapitre interrompu, et aucun mot-repère <code>h1</code> n’est posé. Le titre reste compté si <code>numbered</code> vaut <code>true</code> (sa propre maquette lit son propre <code>{'{chapterNumber}'}</code>) et figure dans <code>:::toc</code> si <code>toc</code> est actif ; associez <code>toc: false</code> pour l’exclure aussi des signets PDF. Ignoré sur les niveaux autres que H1. Laissez <code>true</code> pour une préface ou un prologue avec <code>numbered: false</code>, qui constituent de véritables chapitres. À noter que cette option ne joue que sur les variables de chapitre : le style ouvre tout de même sa propre section, dont les pages adoptent jusqu’au H1 suivant les en-têtes, marges, colonnes, style de texte et palette de ce style (ou les valeurs du document plutôt que celles de la section interrompue). En composition chapitre par chapitre, les titres courants ne traversent pas les fichiers : une planche en tête de fichier affiche des variables de chapitre vides jusqu’au premier titre de chapitre.</td>
     </tr>
     <tr>
       <td><code>sectionEnd</code></td>
       <td><code>'level' | 'heading'</code></td>
       <td><code>'level'</code></td>
-      <td>Où se termine la section que le style ouvre. <code>'level'</code> : au titre suivant de même niveau ou de niveau supérieur. <code>'heading'</code> : au titre suivant de n’importe quel niveau. Une couverture ou une page de titre composée comme le seul titre de niveau 1 du livre, avec les chapitres au niveau 2, prend <code>'heading'</code> : ses titres courants (souvent vides), ses marges, ses colonnes, son style de texte et sa palette s’arrêtent au premier chapitre au lieu de couvrir tout le livre. La maquette, la numérotation et le chapitre courant du titre lui-même ne changent pas. Voir l’exemple sous ce tableau. Depuis postext 1.45.</td>
+      <td>Détermine où s’achève la section ouverte par ce style. <code>'level'</code> : au prochain titre de même niveau ou de niveau supérieur. <code>'heading'</code> : au prochain titre de n’importe quel niveau. Idéal pour une couverture ou une page de titre saisie comme unique titre de niveau 1 au-dessus de chapitres de niveau 2, afin que ses titres courants vides, ses marges et sa palette s’arrêtent au premier chapitre au lieu de s’étendre à tout l’ouvrage. Ne modifie ni la maquette, ni la numérotation, ni le chapitre courant du titre lui-même. Voir l’exemple ci-dessous. Depuis postext 1.45.</td>
     </tr>
     <tr>
       <td>champs de niveau</td>
       <td>comme dans <code>headings.levels[]</code></td>
-      <td>les valeurs du niveau</td>
-      <td><code>fontFamily</code>, <code>figureStyle</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>marginTop</code>, <code>marginBottom</code>, <code>snapToGrid</code>, <code>regainGrid</code>, <code>snapTopToGrid</code>, <code>numberSeparator</code>, <code>numberPosition</code>, <code>breakBefore</code>, <code>span</code>, <code>spanBreak</code>, <code>advancedDesign</code>, <code>textTransform</code>, <code>letterSpacing</code>, <code>lineSpan</code>, <code>indent</code>, <code>firstLineIndent</code>, <code>jidori</code>, <code>dropCap</code>, <code>hidden</code> : chacun, une fois défini, remplace la valeur du niveau de titre pour les titres de ce style (<code>dropCap: false</code> retire la lettrine du niveau). <code>breakBefore</code> se fusionne champ par champ avec celui du niveau : un style qui ne fixe que <code>parity</code> garde le <code>enabled</code> du niveau, et un style qui ne fixe que <code>enabled: true</code> garde sa parité (jusqu’à postext 1.4, le champ manquant venait plutôt de la valeur par défaut sans saut). Un <code>figureStyle</code> fixé ici s’applique à la famille du niveau sur lequel le style est employé (voir [Styles de chiffres](/fr/docs/configuration-fonts-colors-viewers#styles-de-chiffres)).</td>
+      <td>valeurs du niveau</td>
+      <td><code>fontFamily</code>, <code>figureStyle</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>marginTop</code>, <code>marginBottom</code>, <code>snapToGrid</code>, <code>regainGrid</code>, <code>snapTopToGrid</code>, <code>numberSeparator</code>, <code>numberPosition</code>, <code>breakBefore</code>, <code>span</code>, <code>spanBreak</code>, <code>advancedDesign</code>, <code>textTransform</code>, <code>letterSpacing</code>, <code>lineSpan</code>, <code>indent</code>, <code>firstLineIndent</code>, <code>jidori</code>, <code>dropCap</code> et <code>hidden</code> remplacent chacun le réglage correspondant du niveau (<code>dropCap: false</code> supprime la lettrine du niveau). <code>breakBefore</code> fusionne champ par champ : ne définir que <code>parity</code> conserve l’<code>enabled</code> du niveau, et ne définir que <code>enabled: true</code> conserve sa parité (jusqu’à postext 1.4, les champs omis revenaient à la valeur par défaut sans saut). Un <code>figureStyle</code> défini ici s’applique à la famille du niveau sur lequel le style est utilisé (voir [Styles de chiffres](/fr/docs/configuration-fonts-colors-viewers#styles-de-chiffres)).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
-      <td>celui du niveau</td>
-      <td>Modèle avec lequel sont numérotés les titres du style, à la place de celui de leur niveau (mêmes jetons que <a href="/fr/docs/configuration-headings#réglages-par-niveau"><code>levels[].numberingTemplate</code></a>). Le compteur reste celui du niveau : un style d’annexe avec <code>'Appendix {'{1:A}'}'</code> après cinq chapitres imprimerait <em>Appendix F</em> ; relancez donc le compte avec <code>{'{startAt=1}'}</code> sur la première annexe. <code>''</code> n’imprime aucun numéro alors que le titre compte toujours : pas même l’ordinal de chapitre que la table des matières et <code>{'{chapterNumber}'}</code> affichent pour un titre de niveau 1 sans modèle. Le numéro apparaît dans le flux, dans le <code>{'{number}'}</code> de la maquette du style, dans la table des matières et dans <code>{'{chapterNumber}'}</code>.</td>
+      <td>modèle du niveau</td>
+      <td>Remplace le modèle de numérotation du niveau avec les mêmes jetons que <a href="/fr/docs/configuration-headings#réglages-par-niveau"><code>levels[].numberingTemplate</code></a>. Le compteur reste partagé avec le niveau : un modèle d’annexe <code>'Appendix {'{1:A}'}'</code> après cinq chapitres imprimerait <em>Appendix F</em> si vous ne réinitialisez pas le compteur avec <code>{'{startAt=1}'}</code> sur la première annexe. Régler à <code>''</code> masque tout numéro affiché tout en continuant d’incrémenter le compteur (supprimant même l’ordinal de chapitre dans <code>:::toc</code> et <code>{'{chapterNumber}'}</code>). Le numéro formaté apparaît dans le flux, la variable <code>{'{number}'}</code> de maquette, la table des matières et <code>{'{chapterNumber}'}</code>.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot</code></td>
       <td>ceux du document</td>
-      <td>Titres courants des pages de la section, qui y remplacent <code>header</code> / <code>footer</code> (les filtres <code>parity</code> et <code>pages</code> des éléments s’appliquent toujours). Une zone vide les supprime.</td>
+      <td>Remplacent <code>header</code> ou <code>footer</code> sur toutes les pages de la section (les filtres <code>parity</code> et <code>pages</code> des éléments restent actifs). Passez une zone vide (<code>&#123; elements: [] &#125;</code>) pour supprimer les titres courants.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>marges de la page</td>
-      <td>Zone de texte des pages de la section ; chaque côté hérite de la marge de la page quand il n’est pas défini, <code>mirror</code> compris. S’applique aux pages que la section ouvre : associez-le à <code>breakBefore</code>.</td>
+      <td>Surcharge l’empagement des pages de la section ; chaque côté omis hérite de <code>page.margins</code>, <code>mirror</code> compris. Comme la géométrie s’applique aux pages entières ouvertes par la section, associez ce réglage à <code>breakBefore</code>.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>LayoutConfig</code></td>
       <td><code>layout</code></td>
-      <td>Disposition en colonnes des pages de la section (<code>layoutType</code>, <code>gutterWidth</code>…) : une seule colonne large pour une préface composée dans un livre à deux colonnes. Son <code>columnRule</code> est tracé sur les pages de la section, et chaque champ qu’il laisse non défini prend la valeur de <code>layout.columnRule</code> du document : une section qui ne change que ses colonnes garde le filet du document (voir <a href="/fr/docs/configuration-page-layout#filet-entre-colonnes">Filet de colonne</a>).</td>
+      <td>Surcharge la disposition en colonnes des pages de la section (<code>layoutType</code>, <code>gutterWidth</code>…) — par exemple une seule colonne large pour une préface dans un livre sur deux colonnes. Son <code>columnRule</code> est tracé sur ces pages en héritant de <code>layout.columnRule</code> pour tout sous-champ omis, si bien que changer le nombre de colonnes conserve votre filet (voir <a href="/fr/docs/configuration-page-layout#filet-entre-colonnes">Filet de colonne</a>).</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>PartsBodyStyleConfig</code></td>
       <td>hérite de <code>bodyText</code></td>
-      <td>Typographie des paragraphes, citations et listes de la section : les mêmes champs que <a href="#parties">parts.bodyStyle</a>.</td>
+      <td>Surcharge la typographie des paragraphes, citations et listes sur toute la section, avec exactement les mêmes champs que <a href="#parties">parts.bodyStyle</a>.</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>Record&lt;string, string&gt;</code></td>
       <td><code>{'{}'}</code></td>
-      <td>Remplacements de palette (id → hex) pour les pages de la section, par-dessus ceux de la partie en cours : le même mécanisme que l’attribut <code>palette</code> d’une partie, avec la même portée. Ils touchent les zones de maquette disposées sur ces pages (titres courants, bandeau d’ouverture : toute couleur liée à un id remplacé), mais aussi le flux de texte, par valeur : toute couleur du flux égale à la valeur de base d’une entrée remplacée (titres, couleurs du gras, de l’italique et des renvois, puces et numéros de liste, étiquettes et barres de légende, texte, filets et fonds des tableaux, encadrés (fond, bordure, bande, titre) et pastilles (fond, contour et texte)) prend la valeur de la section, comme sous une partie, y compris la règle pour deux entrées qui partagent une valeur de base (voir <a href="#le-conteneur-part">Le conteneur <code>:::part</code></a>). Les pastilles de couleur en ligne gardent la couleur écrite en elles. La couleur de la page suit aussi : quand <code>page.backgroundColor</code> est lié à une entrée remplacée (ou, non lié, a sa valeur de base), les pages de la section sont peintes dans la valeur de la section : les pages économie d’un journal s’impriment ainsi sur fond saumon tandis que les autres restent blanches. Depuis postext 1.18. Une couleur de page liée à une entrée ne suit que cette entrée : une autre entrée de même valeur de base que la section redéfinit laisse le papier tel quel (depuis postext 1.82.1).</td>
+      <td>Surcharges de palette propres à la section (id → hex) superposées à la palette de la partie en cours, avec exactement les mêmes règles et la même portée que l’attribut <code>palette</code> d’une partie : les zones de maquette (en-têtes, pieds de page, bandeaux d’ouverture) et les couleurs du flux correspondantes (titres, emphase, renvois, marques de liste, légendes, tableaux, encadrés et pastilles, y compris les règles de désambiguïsation exposées dans <a href="#le-conteneur-part">Le conteneur <code>:::part</code></a>) basculent automatiquement, tandis que les pastilles de couleur en ligne gardent leur couleur littérale. La teinte du papier suit également : si <code>page.backgroundColor</code> est lié à une entrée remplacée (ou possède sa valeur de base sans lien), les pages de la section prennent cette teinte — pratique pour des pages saumon dans un cahier économique. Depuis postext 1.18. Lorsqu’elle est explicitement liée à une entrée, <code>page.backgroundColor</code> ne suit que cette entrée et ignore les redéfinitions d’autres entrées partageant la même couleur de base (depuis postext 1.82.1).</td>
     </tr>
   </tbody>
 </table>
 
-Une section se ferme au titre suivant de même niveau ou de niveau supérieur : un `#` sans style après un titre stylé revient aux titres courants et à la géométrie du document ; un titre stylé ouvre sa propre section. Les pages que la section a laissées blanches pour la parité lui appartiennent, comme pour les titres de chapitre. Avec `sectionEnd: 'heading'`, la section se ferme au titre suivant de n’importe quel niveau, ce dont a besoin une couverture composée comme le seul titre de niveau 1 du livre :
+**Clore proprement une section.** En règle générale, une section stylée prend fin au titre suivant de même niveau ou de niveau supérieur : un `#` sans style rétablit les réglages du document, tandis qu’un autre `#` stylé ouvre sa propre section. Toute page blanche de parité rattachée à la section en hérite l’habillage.
+
+Lorsqu’un ouvrage ne comporte qu’un seul titre de niveau 1 (une page de couverture, par exemple) suivi de chapitres de niveau 2, réglez `sectionEnd: 'heading'` afin que la section se referme dès le premier chapitre :
 
 ```ts
 headingStyles: [
@@ -1426,9 +1473,11 @@ headingStyles: [
 …
 ```
 
-La page de la couverture n’imprime aucun titre courant, et à partir de *La chambre de la lanterne* les pages reprennent l’en-tête et le pied de page du document. Avec la valeur par défaut, `'level'`, la section de la couverture durerait jusqu’au titre de niveau 1 suivant, que ce livre n’a pas, et aucune de ses pages ne porterait de titre courant.
+Ici, la couverture s’imprime sans en-tête ni pied de page, et les titres courants du document reprennent dès *La chambre de la lanterne*. Avec la valeur par défaut `'level'`, la section de couverture resterait active jusqu’au prochain titre de niveau 1, privant tout le livre de titres courants.
 
-**Un saut de page ne remplace pas le saut propre au titre.** Un style hérite du `breakBefore` de son niveau (la valeur par défaut du niveau 1 est `{ enabled: true, parity: 'always-odd' }`), et un titre l’applique où qu’il se trouve, juste après un `:::pagebreak` aussi. Le saut de page ouvre une nouvelle page, puis le titre demande encore son côté de la double page. Avec `parity: 'odd'`, un saut qui tombe sur un verso est suivi d’une page blanche : le titre s’ouvre donc sur le recto suivant. Avec `'always-odd'`, la page blanche de séparation s’ajoute aussi, et le saut de page ne change rien, puisque le titre aurait de toute façon ouvert cette page. Un style destiné à commencer sur la page qu’ouvre un saut manuel, comme une page de table des matières après la page de titre, désactive son propre saut :
+**Sauts de page manuels et `breakBefore`.** Un style de titre hérite du `breakBefore` de son niveau (le niveau 1 vaut par défaut `{ enabled: true, parity: 'always-odd' }`), et l’applique même juste après un `:::pagebreak`. Le saut manuel ouvre d’abord une nouvelle page, puis le titre impose sa règle de parité par-dessus — ajoutant un verso blanc si `'odd'` tombe sur une page paire, ou rendant le saut manuel superflu sous `'always-odd'`.
+
+Si un titre stylé doit débuter exactement sur la page ouverte par un `:::pagebreak` manuel (comme un sommaire juste après la page de titre), désactivez son saut propre :
 
 ```ts
 headingStyles: [
@@ -1437,9 +1486,11 @@ headingStyles: [
 ],
 ```
 
-Pour garder une page à soi sans choisir de côté, réglez plutôt `breakBefore: { parity: 'any' }` et omettez le `:::pagebreak`.
+À l’inverse, pour isoler le titre sur une page neuve sans imposer de côté recto ou verso, choisissez `breakBefore: { parity: 'any' }` et omettez le `:::pagebreak`.
 
-**À quelle section appartient une page.** Les titres courants et la palette se choisissent par page, non par titre. Une page prend la section en vigueur après le dernier changement de section qu’elle contient : là où une section se termine et une autre commence sur la même page (deux courtes lettres d’un dictionnaire, par exemple), la page affiche les titres courants et la palette de la seconde ; là où une section stylée se termine au milieu de la page sur un titre sans style, la page revient à ceux du document. `{chapterTitle}` suit la même règle : une page où deux chapitres se rencontrent affiche le titre du second. Les pages blanches suivent la règle des [titres de chapitre](/fr/docs/configuration-headings#à-qui-appartiennent-les-pages-blanches) : une page blanche de parité (`blankForParity`) appartient à la section qui s’ouvre après elle, et la page de séparation qu’ajoute un saut `'always-odd'` / `'always-even'` (`blankForForce`) à la section qui la précède. Une page de partie ferme la section ouverte.
+**À quelle section appartient une page.** Les titres courants et la palette se résolvent à l’échelle de la page entière, d’après la section active après le *dernier* changement de section sur cette page. Si deux courtes sections démarrent sur la même page (par exemple deux lettres d’un dictionnaire), la page adopte les titres courants et la palette de la seconde ; si une section stylée s’achève en milieu de page sur un titre sans style, la page revient aux réglages du document. `{chapterTitle}` obéit à la même règle et affiche le dernier chapitre ouvert sur la page.
+
+Les pages blanches suivent les règles d’appartenance des [titres de chapitre](/fr/docs/configuration-headings#à-qui-appartiennent-les-pages-blanches) : une page blanche de parité (`blankForParity`) appartient à la section qui s’ouvre après elle, tandis qu’une page de séparation imposée par `'always-odd'` ou `'always-even'` (`blankForForce`) revient à la section précédente. Une page de partie clôt toujours toute section ouverte.
 
 ```md
 # A {style="letter"}
@@ -1451,9 +1502,9 @@ Aardvark, abacus.
 Babble, badger… (runs on to the next page)
 ```
 
-Les deux lettres commencent en page 1 : la page 1 prend donc les titres courants de la section `B`. Un onglet de tranche placé dans l’en-tête du style y affiche « B », et aucune page n’affiche l’onglet de « A ». Donnez à chaque section une page à elle (`breakBefore`) quand chacune a besoin de son onglet.
+Comme `A` et `B` s’ouvrent tous deux en page 1, cette page reçoit les titres courants de la section `B` (un onglet de tranche affiche « B », et aucune page n’affiche « A »). Ajoutez `breakBefore` au style dès que chaque section doit disposer de sa propre page et de son onglet.
 
-Des annexes désignées par des lettres après des chapitres numérotés, et une page de dédicace que la table des matières et les signets PDF listent, mais dont la page n’affiche pas le titre :
+**Annexes, dédicaces silencieuses et planches hors texte.** Combinez `numberingTemplate`, `hidden`, `numbered`, `toc` et `runningChapter` pour traiter proprement ces cas classiques d’édition :
 
 ```ts
 headingStyles: [
@@ -1476,7 +1527,7 @@ For M., who read every draft.
 # Raw data {style="appendix"}
 ```
 
-Avec `numberingTemplate: '{1}.'` au niveau 1, les chapitres impriment *1.*, *2.*…, les annexes *Appendix A* et *Appendix B*. La dédicace ouvre sa page (le `breakBefore` de son niveau), n’imprime que son paragraphe et apparaît malgré tout sous le nom *Dedication* dans `:::toc`, dans les titres courants `{chapterTitle}` et dans les signets du PDF ; ajoutez `toc: false` au style pour l’exclure de la table des matières. Une planche ou une carte composée comme un H1 au milieu d’un chapitre demande l’inverse de la dédicace : un style avec `runningChapter: false` (en général avec `numbered: false` et `toc: false`) garde les titres courants sur le chapitre qu’elle interrompt.
+Avec `numberingTemplate: '{1}.'` au niveau 1, les chapitres s’impriment *1.*, *2.*…, tandis que les annexes affichent *Appendix A* et *Appendix B*. La dédicace ouvre sa page grâce au `breakBefore` du niveau 1, n’imprime que son paragraphe, et figure pourtant sous le nom *Dedication* dans `:::toc`, dans `{chapterTitle}` et dans les signets PDF (ajoutez `toc: false` pour l’exclure de la table des matières). Une planche ou une carte insérée en plein chapitre demande l’inverse : `runningChapter: false` (généralement associé à `numbered: false` et `toc: false`) afin que les titres courants continuent de nommer le chapitre interrompu.
 
 ```ts
 const resolved = resolveHeadingStylesConfig(config.headingStyles, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1488,7 +1539,7 @@ const minimal = stripHeadingStylesDefaults(config.headingStyles);
 
 ## Styles de chapitre
 
-Un livre dont les chapitres n’ont pas tous la même allure (des annexes sur deux colonnes en caractères plus petits, une partie imprimée dans une autre couleur, un glossaire avec ses propres titres courants) déclare des **styles de chapitre**, et un chapitre en prend un en le nommant dans son en-tête YAML :
+Certains ouvrages changent nettement d’allure d’un chapitre à l’autre : annexes sur deux colonnes en corps plus serré, cahier de référence dans une autre couleur ou glossaire doté de titres courants dédiés. Déclarez ces variantes comme **styles de chapitre**, puis rattachez n’importe quel chapitre à un style dans son en-tête YAML :
 
 ```ts
 interface ChapterStyleConfig {
@@ -1520,17 +1571,21 @@ chapterStyle: appendix
 # Appendix A
 ```
 
-Le `config` d’un style se fusionne sur la configuration du livre comme la couche d’une langue (voir `mergeConfigLayers`) : les objets clé par clé, une couleur ou une longueur en bloc, les listes de styles entrée par entrée sur leur `id`, et `null` retire une valeur du livre. Ainsi, les colonnes et les marges, la typographie et les styles de paragraphe, de titre et d’encadré, les couleurs et les encres, les titres courants et les formats de folio peuvent changer d’un chapitre à l’autre, tandis que ce que le style ne nomme pas reste au livre. Ce que tout le livre partage reste au livre : dans `page`, le format, la résolution, les traits de coupe et la reliure ; et aussi la langue et le sens d’écriture, les chiffres, les polices déclarées et la police de symboles, les types de ressource, la production d’impression, la génération du PDF, les visionneuses et les vérifications. Un style qui en fixe un est ignoré sur ce point, et les avertissements de configuration le signalent par `chapterStyleBookSetting`. Dans le Sandbox, une modification de l’un de ces réglages faite pendant l’édition d’un style va au livre.
+**Fusion des surcharges.** Le champ `config` d’un style de chapitre se superpose à la configuration du livre exactement comme une couche de langue (voir `mergeConfigLayers`) : les objets fusionnent clé par clé, les couleurs et longueurs se remplacent en bloc, les listes de styles nommés fusionnent entrée par entrée sur `id`, et `null` supprime une valeur héritée du livre. Tout ce que le style omet reste hérité du livre.
 
-La numérotation des pages, les compteurs, les notes et la table des matières se poursuivent à travers le chapitre comme pour n’importe quel autre. Toutes les sorties le lisent : le canvas, le PDF, l’EPUB, le HTML et un paquet composé avec `buildBundle`, ainsi qu’un chapitre composé seul avec `buildDocument`, puisque le moteur applique le style que nomme son texte. Dans un livre, seul l’en-tête YAML du premier chapitre est celui du livre ; celui d’un chapitre ultérieur est effacé, sauf sa ligne `chapterStyle:`. Le `{style="…"}` d’un titre se superpose toujours au style du chapitre, pour une section.
+Les chapitres peuvent ainsi faire varier librement colonnes, marges, typographie, styles de paragraphe, de titre et d’encadré, couleurs et encres, titres courants et formats de folio. Les réglages propres à l’ouvrage entier restent verrouillés au niveau du livre : format fini, résolution, traits de coupe et reliure dans `page`, langue et sens d’écriture, style des chiffres, polices déclarées et police de symboles, types de ressource, production d’impression, génération PDF, visionneuses et vérifications prépresse. Si un style de chapitre en modifie un, Postext l’ignore sur ce point et émet un avertissement `chapterStyleBookSetting` (dans le Sandbox, agir sur l’un de ces réglages met directement le livre à jour).
 
-L’export Word le lit aussi. Dans le document mis en page, chaque chapitre est une section Word avec les marges, les colonnes et la numérotation des pages de son style, et chaque style de paragraphe ou de caractère dont le style de chapitre change le texte reçoit sa propre version, nommée d’après lui (*Normal (Appendix)*), qu’un aller-retour par Word conserve ; les lignes `chapterStyle:` et les lignes `:::part` reviennent de Word telles qu’elles étaient. Le document sémantique garde sa page A4 simple et ne nomme à part que les styles que la mise en page simple compose encore autrement. Dans le Sandbox, la visionneuse HTML qui lit le livre entier compose elle aussi chaque chapitre dans son style. Un programme qui compose un livre entier comme un seul document indique où se trouve chaque chapitre (`content.chapters`) : le moteur compose ensemble les chapitres d’un même style, et ceux du style suivant à partir d’une nouvelle page.
+**Pagination et formats de sortie.** La foliotation, les compteurs, les notes et la table des matières se poursuivent sans rupture d’un style de chapitre à l’autre. Toutes les sorties les respectent : canvas, PDF, EPUB, HTML, paquets complets (`buildBundle`) et chapitres isolés (`buildDocument`), puisque le moteur lit `chapterStyle:` directement dans l’en-tête du chapitre. Dans un livre complet, seul l’en-tête YAML du premier chapitre fournit les métadonnées du livre ; ceux des chapitres suivants sont ignorés, à l’exception de `chapterStyle:`. Les sections ouvertes par un titre `{style="…"}` continuent de se superposer proprement au style du chapitre.
 
-Dans le Sandbox, le menu de style de chapitre en haut du panneau Maquette (à côté du sélecteur de langues, dans un livre en plusieurs langues) choisit ce que le panneau modifie : le livre ou l’un de ses styles. Quand un style est choisi, le panneau l’affiche par-dessus le livre, et ce que vous modifiez est conservé dans le style comme sa différence avec le livre ; une ligne sous le menu renomme le style, le supprime et revient au livre, et **Nouveau style de chapitre**, dans le menu, en crée un nouveau. Un chapitre prend un style depuis son menu dans le panneau Chapitres, qui écrit pour lui la ligne `chapterStyle:` ; son entrée affiche le nom du style. Pendant qu’un style est modifié, un champ que le style fixe porte sa marque, dont le menu reprend la valeur du livre ou fait de celle du style celle du livre. Dans un livre en plusieurs langues, les styles sont conservés dans la couche que modifie le panneau : les réglages de toutes les langues ou l’édition à l’écran. Un chapitre composé dans le style de sa partie affiche ce style sur sa ligne, et le premier élément de son menu indique « Style de la partie : … ».
+L’export Word prend également en charge les styles de chapitre. Dans un `.docx` mis en page, chaque chapitre devient une section Word dotée des marges, colonnes et folios de son style, et tout style de paragraphe ou de caractère modifié reçoit une variante dédiée nommée d’après lui (*Normal (Appendix)*), si bien qu’un aller-retour par Word restitue fidèlement les lignes `chapterStyle:` et `:::part`. L’export sémantique conserve sa page A4 simple et ne dédouble que les styles dont la présentation diverge encore. Dans le Sandbox, la visionneuse HTML du livre entier affiche elle aussi chaque chapitre dans son style, et tout hôte composant un livre d’un seul tenant peut indiquer les limites des chapitres via `content.chapters` afin que le moteur regroupe les chapitres de même style et ouvre une nouvelle page à chaque changement.
+
+**Travailler avec les styles de chapitre dans le Sandbox.** Le sélecteur de style de chapitre en haut du panneau Maquette (à côté du menu des langues dans un livre multilingue) indique si vous éditez le livre de base ou un style particulier. Lorsqu’un style est actif, le panneau le prévisualise par-dessus le livre et n’enregistre dans le style que vos différences ; les commandes situées juste en dessous permettent de renommer ou supprimer le style, de revenir au livre ou de créer un **Nouveau style de chapitre**. Chaque champ surchargé affiche un repère muni d’un menu pour rétablir la valeur du livre ou promouvoir la valeur du style dans le livre.
+
+Affectez un style à un chapitre depuis son menu dans le panneau Chapitres, qui écrit la ligne `chapterStyle:` et affiche le nom du style sur la ligne du chapitre (un chapitre héritant du style de sa partie affiche ce style sur sa ligne avec « Style de la partie : … » en tête de menu). Dans un ouvrage multilingue, les styles de chapitre sont enregistrés dans la couche en cours d’édition dans le panneau — réglages communs à toutes les langues ou édition de la langue active.
 
 ### Une partie dans un style de chapitre
 
-Une partie peut composer tous ses chapitres dans un style : la ligne `:::part` le nomme avec `style`, et le chapitre que cette ligne ouvre et tous ceux qui le suivent, jusqu’à la partie suivante, sont composés dans ce style.
+Pour appliquer un même style de chapitre à toute une partie sans étiqueter chaque fichier, ajoutez l’attribut `style` sur la ligne d’ouverture `:::part`. Ce style s’applique alors au chapitre ouvert par cette ligne et à tous ceux qui suivent jusqu’à la partie suivante :
 
 ```markdown
 :::part{number="IV" title="Annexes" style="appendix"}
@@ -1539,4 +1594,8 @@ Une partie peut composer tous ses chapitres dans un style : la ligne `:::part` 
 # Annexe A
 ```
 
-Le `chapterStyle:` propre à un chapitre l’emporte sur celui de sa partie, et une partie qui ne nomme aucun style compose ses chapitres avec les réglages du livre. La ligne `:::part` se place en tête du chapitre qui ouvre la partie, avant son titre : si elle nomme un style après le début du texte du chapitre, elle déclenche un avertissement `partStyleMidChapter` et le style commence au chapitre suivant. Un chapitre composé seul reçoit le style de sa partie par sa continuation (`continuation.part.style`, que renvoie `continuationAfter()`), comme le titre et la palette de la partie. Un style que `chapterStyles` ne contient pas, nommé par `chapterStyle:` ou par une partie, déclenche un avertissement `chapterStyleUnknown`, et le chapitre est composé avec les réglages du livre. La ligne `::section{style="…"}` de postext 1.78, qui changeait de style à l’intérieur d’un chapitre, n’est plus lue : son texte reste dans le chapitre, avec les réglages du chapitre, et la ligne déclenche un avertissement `partStyleMidChapter` ; faites de ce texte un chapitre à part dans une partie de ce style, ou donnez-lui `chapterStyle:`.
+Un `chapterStyle:` propre à un chapitre l’emporte toujours sur le style de sa partie, et une partie sans attribut `style` ramène les chapitres aux réglages de base du livre.
+
+Placez la directive `:::part` en tête du chapitre qui ouvre la partie, avant son titre. Si elle nomme un style après le début du texte du chapitre, Postext émet un avertissement `partStyleMidChapter` et diffère le style au chapitre suivant. Un chapitre composé isolément reçoit le style de sa partie via `continuation.part.style` (renvoyé par `continuationAfter()`), tout comme le titre et la palette de la partie.
+
+Si `chapterStyle:` ou une partie désigne un identifiant absent de `chapterStyles`, Postext émet un avertissement `chapterStyleUnknown` et compose le chapitre avec les réglages du livre. Enfin, la directive `::section{style="…"}` introduite en postext 1.78 pour changer de style en milieu de chapitre n’est plus prise en charge : son contenu reste dans le style du chapitre courant et déclenche `partStyleMidChapter` — isolez plutôt ce passage dans un chapitre dédié au sein d’une partie stylée, ou attribuez-lui son propre en-tête `chapterStyle:`.

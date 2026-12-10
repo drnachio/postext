@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：正文',
   sidebarTitle: '正文',
-  description: '正文的字体排印：字体、字号与行距、颜色、缩进、引用块、诗歌、制表位和首字下沉',
+  description: '正文排版与字体排印设置：字体、字号与行距、配色、缩进、两端对齐、引文、诗歌、制表位与首字下沉',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '20分钟',
   order: 7,
   parent: 'configuration',
-  plainSummary: "本页讲一本书正文的设置。你可以选择正文的字体、字号和行距，以及粗体和斜体文字的颜色。你可以设定首行缩进和段落之间的距离。本页还讲与正文分开排的引文、诗歌、按列对齐文字用的制表位，以及有些章开头那个放大的首字。断词、标题和列表另有页面说明。",
+  plainSummary: "本页全面介绍决定全书正文版面与阅读节奏的核心设置。你可以统一设定正文字体、字号、行距，以及粗体、斜体和交叉引用的色彩搭配，也能细致调整段落缩进、段间距、两端对齐与断行微调规则。此外，文中还涵盖独立排版的引文块、逐行排印的诗歌、用于对齐栏目的制表位，以及章首常用的首字下沉。至于自动断词、各级标题与列表等专项配置，则分别在各自页面中说明。",
 };
 
 # 配置：正文
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 正文
 
-`bodyText`属性控制所有段落文字的排版。
+`bodyText` 是整本书排版的基础，从正文字体、字号、行距，到段落缩进、两端对齐上下限以及微排版断行规则，都在这里统一设定。全书的段落样式、列表和标注框正文默认也会以它为基准。
 
 <Illustration name="TypographyScale" data='{"title": "字号层级", "desc": "从H1到小号正文的字号层级，显示标题、正文和题注的相对大小。", "caption": "统一的字号层级让层次一眼可辨。", "rows": [{"role": "H1", "sample": "一级标题", "size": "32px"}, {"role": "H2", "sample": "二级标题", "size": "24px"}, {"role": "H3", "sample": "三级标题", "size": "20px"}, {"role": "正文", "sample": "正文文字", "size": "16px"}, {"role": "小号", "sample": "题注 / 附注", "size": "13px"}]}' />
 
@@ -37,13 +37,13 @@ export const metadata = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>正文字体。可以是任何Google字体、系统字体，或在[`customFonts`](/zh/docs/configuration-fonts-colors-viewers#自定义字体)中声明的自定义字体。只能写一个字体族，不能写CSS字体栈（见下文）。</td>
+      <td>正文字体。支持任意 Google 字体、本地系统字体，或在[`customFonts`](/zh/docs/configuration-fonts-colors-viewers#自定义字体)中注册的自定义字体。此处只能填写单个字体族名称，不能填写 CSS 字体回退栈（详见下文）。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>字体自身的数字</td>
-      <td>正文的数字：书籍正文用<code>'oldstyle'</code>。沿用正文字体族的段落样式、表格、题注、列表和标注框正文也一并取用。见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
+      <td>正文采用的数字样式，传统图书排版通常推荐<code>'oldstyle'</code>（旧体数字，与小写字母高度协调）。沿用正文字体族的段落样式、表格、图注、列表和标注框正文也会一并继承。详见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -55,79 +55,79 @@ export const metadata = {
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>行与行之间的垂直间距。相对单位（em、rem）随字号缩放。</td>
+      <td>行与行之间的垂直行距。使用相对单位（如<code>em</code>、<code>rem</code>）时会随字号等比缩放。</td>
     </tr>
     <tr>
       <td><code>paragraphSpacing</code></td>
       <td><code>boolean | Dimension</code></td>
       <td><code>false</code></td>
-      <td>两段之间的间距。<code>true</code>插入一个空行（高度等于<code>lineHeight</code>），即出版物常用的段间分隔方式；<code>&#123; value: 2, unit: 'mm' &#125;</code>这样的长度，或按正文字号计的<code>0.33em</code>，在正文、框和组版页面的版框中都按原值排。不是整行数的长度会让段落离开基线网格，下一个对齐网格的块（标题、列表的最后一项、独立公式）会把文字带回网格上。它与<code>paragraphStyles[].spaceBetween</code>是同一种间距，在<code>:::paragraphs</code>容器内由后者取代。框在<code>calloutStyles[].body.paragraphSpacing</code>中设置自己的间距。</td>
+      <td>相邻段落之间的垂直间距。设为<code>true</code>时会插入一整行空白（高度等于<code>lineHeight</code>），即现代出版物常见的空行分段方式；若传入具体长度（如<code>&#123; value: 2, unit: 'mm' &#125;</code>，或按正文字号计算的<code>0.33em</code>），则在正文、标注框和组版页面的版框中都按该数值留白。请注意，非整行倍数的段间距会使后续段落暂时脱离基线网格，直到下一个对齐网格的版块（如标题、列表末项或独立公式）重新拉回网格。该属性与<code>paragraphStyles[].spaceBetween</code>作用相同，在<code>:::paragraphs</code>容器内由后者取代；标注框则在<code>calloutStyles[].body.paragraphSpacing</code>中单独设定。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让每个正文段落和引文从网格线开始：无论前一个块在哪里结束（偏离网格的标题、边距精确的框或插图），上方间距都向上取整到下一条网格线。<code>false</code>让段落留在前一个块留下的位置。<code>:::paragraphs</code>容器中的段落改按其样式的<code>snapTopToGrid</code>，诗行按其段落样式的设定，没有段落样式时按此项。若只想在偏离网格的标题下方回到网格，请用该标题的<code>regainGrid</code>。在Sandbox中：<strong>段落从网格线开始</strong>。</td>
+      <td>让每个正文段落和引文都从基线网格线开始：无论前一个版块停在哪里（如未对齐网格的标题、边距精确的标注框或插图），段落上方的间距都会向上取整到下一条网格线。设为<code>false</code>时，段落紧接前一个版块结束的位置往下排。<code>:::paragraphs</code>容器内的段落遵循各自样式的<code>snapTopToGrid</code>，诗行遵循其段落样式的设定（未设段落样式时回退至此项）。若只想在脱离网格的标题下方重新回到网格，请改用该标题的<code>regainGrid</code>。在沙盒中对应开关：<strong>段落从网格线开始</strong>。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>文字颜色。</td>
+      <td>正文文字颜色。</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td>主色（<code>#295AA3</code>）</td>
-      <td>粗体（strong）片段的颜色。按默认调色板中的<code>main-color</code>条目解析，所以修改调色板颜色会重新着色整篇文档里的所有粗体文字。</td>
+      <td>粗体（strong）片段的颜色。默认关联调色板中的<code>main-color</code>条目，因此修改主色调会自动更新整篇文档中所有粗体文字的颜色。</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td>主色（<code>#295AA3</code>）</td>
-      <td>斜体（emphasis）片段的颜色。默认值与<code>boldColor</code>一样链接到调色板。</td>
+      <td>斜体（emphasis）片段的颜色。默认同样关联调色板中的主色。</td>
     </tr>
     <tr>
       <td><code>referenceColor</code></td>
       <td><code>ColorValue</code></td>
       <td>主色（<code>#295AA3</code>）</td>
-      <td>行内<code>:ref</code>标签（资源引用）的颜色。默认值与<code>boldColor</code>一样链接到调色板。从postext 1.5起它跟随调色板；1.4及更早的版本中，无论主色是什么，它都固定为<code>#295AA3</code>。</td>
+      <td>行内<code>:ref</code>交叉引用标签的颜色。自 postext 1.5 起默认跟随调色板主色；在 1.4 及更早版本中，无论主色为何值，它始终固定为<code>#295AA3</code>。</td>
     </tr>
     <tr>
       <td><code>referenceBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>用粗体字体渲染行内<code>:ref</code>标签。引用会保留周围文字的强调（在<code>***…***</code>中无论取何值都保持粗斜体）；此选项只在其上加粗。</td>
+      <td>是否以粗体渲染行内<code>:ref</code>标签。引用标签总会保留外围语境的强调状态（例如在<code>***…***</code>中无论此项取何值都保持粗斜体）；此选项仅在原本未加粗时额外加粗。</td>
     </tr>
     <tr>
       <td><code>referenceItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>用斜体渲染行内<code>:ref</code>标签。位于斜体文字中的引用无论取何值都保持斜体。</td>
+      <td>是否以斜体渲染行内<code>:ref</code>标签。位于斜体文本中的引用无论此项取何值都保持斜体。</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'bold' | 'color' | 'overline'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>*…*</code>的排法：斜体；粗体并用<code>boldColor</code>；正体并用<code>italicColor</code>；或正体并在词上加线。<code>'auto'</code>在用阿拉伯字母书写的文档中为<code>'bold'</code>，其他文档中为<code>'italic'</code>。见<a href="/zh/docs/configuration-language#阿拉伯文">阿拉伯文</a>。</td>
+      <td><code>*…*</code>强调语的排印方式：斜体；粗体并套用<code>boldColor</code>；正体并套用<code>italicColor</code>；或正体并在词上方加线。设为<code>'auto'</code>时，阿拉伯文书写的文档默认采用<code>'bold'</code>，其他语言文档默认采用<code>'italic'</code>。详见<a href="/zh/docs/configuration-language#阿拉伯文">阿拉伯文</a>。</td>
     </tr>
     <tr>
       <td><code>tashkil</code></td>
       <td><code>'keep' | 'strip' | 'strip-vowels'</code></td>
       <td><code>'keep'</code></td>
-      <td>阿拉伯文元音符号：照原样排；全部去掉；或去掉但保留shadda。见<a href="/zh/docs/configuration-language#阿拉伯文">阿拉伯文</a>。</td>
+      <td>阿拉伯文元音符号（tashkil）的处理方式：保留原样、全部省略，或只保留叠音符（shadda）而去掉其他元音符号。详见<a href="/zh/docs/configuration-language#阿拉伯文">阿拉伯文</a>。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'justify'</code></td>
-      <td>文字对齐方式。<code>'left'</code>（或<code>'start'</code>）是一行开始的一侧：从右到左的段落即右侧（见<a href="/zh/docs/configuration-language#文本方向">文本方向</a>）。<code>'right'</code>（或<code>'end'</code>）是一行结束的一侧，<code>'center'</code>使每行居中。两端对齐会把间距分配到每一行，使左右边缘整齐。两端对齐段落的末行按自然宽度齐左排出；例外是Knuth-Plass接受了一个依靠粘连收缩才排得下的超长末行，这时词间距会压缩，使这一行正好填满行长（这是TeX设定粘连的语义，Canvas、HTML和PDF三种后端的处理完全一致）。</td>
+      <td>水平对齐方式。<code>'left'</code>和<code>'start'</code>对齐行首一侧（从右向左排的段落即右侧，见<a href="/zh/docs/configuration-language#文本方向">文本方向</a>），<code>'right'</code>和<code>'end'</code>对齐行尾一侧，<code>'center'</code>使每行居中。<code>'justify'</code>（两端对齐）将多余空间分配到词间，使左右版边整齐；段落末行通常按自然宽度排齐起始边，唯一例外是 Knuth-Plass 断行算法借助弹性间距收缩勉强排下的超长末行——此时词距会压缩以正好填满行宽（这是 TeX 弹性间距的标准语义，Canvas、HTML 和 PDF 三种输出保持完全一致）。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code></td>
-      <td>常规文字的字重（100–900）。</td>
+      <td>常规正文的字重（100–900）。</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
@@ -139,218 +139,218 @@ export const metadata = {
       <td><code>hyphenation</code></td>
       <td><code>HyphenationConfig</code></td>
       <td>开启，<code>'en-us'</code></td>
-      <td>自动断词设置。见下文。</td>
+      <td>自动断词设置，详见断词专题页。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>每段首行的缩进（开启悬挂缩进时，则是除首行外所有行的缩进）。</td>
+      <td>每段首行的缩进量（开启<code>hangingIndent</code>时，则作用于除首行外的所有行）。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>开启后，缩进作用于除首行外的所有行（悬挂缩进，又称法式缩进）。</td>
+      <td>开启后，缩进改为作用于除首行外的所有行，即悬挂缩进（法式缩进）。</td>
     </tr>
     <tr>
       <td><code>indentAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>设为<code>false</code>时，紧跟在标题后面的第一段不做首行缩进，这是科技出版物和许多图书样式常用的排版惯例。紧跟在<a href="/zh/docs/document-format-directives#space"><code>:::space</code></a>行后面的段落同样如此。夹在两者之间、排在正文之外的框（位于侧栏<code>span: 'side'</code>、浮动到页首或页脚，或固定位置）以及浮动的图都会被跳过：在它所在的栏里，这个段落仍然算作紧跟标题，照样顶格排。排在正文中的框（<code>placement: 'here'</code>）则算数，它后面的段落会缩进。开启<code>hangingIndent</code>时此项不起作用。</td>
+      <td>设为<code>false</code>时，紧跟在标题后的第一段取消首行缩进——这是科技出版物和许多传统图书常用的排版惯例。紧跟在<a href="/zh/docs/document-format-directives#space"><code>:::space</code></a>空行指令后的段落也遵循同样规则。若标题与段落之间夹着脱离正文流的块——例如侧栏框（<code>span: 'side'</code>）、浮动或固定位置的标注框以及浮动插图——系统会跳过这些元素，该段在主栏中仍视为紧跟标题而顶格排；而随文排列的框（<code>placement: 'here'</code>）则会打断这种相邻关系，其后的段落照常缩进。开启<code>hangingIndent</code>时此项无效。</td>
     </tr>
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>两端对齐文字中词间距的上限，以正常空格宽度的倍数表示。只要段落允许，Knuth-Plass就让每一行都保持在这个上限之内，先尝试给一个词断词，或把多余的空白分摊到相邻各行；任何断点组合都无法控制在上限内的行会超出上限，超过正常空格3倍的行则改为齐左排出。超过这个比例的行视为“松散”行：见<a href="/zh/docs/justification#断行算法填不满的行">断行器填不满的行</a>；如果想让这些行改用少量字距补足，见<code>maxJustifyTracking</code>。</td>
+      <td>两端对齐时词间距的上限，以常规空格宽度的倍数计。只要段落条件允许，Knuth-Plass 都会优先通过断词或微调相邻行把词距控制在上限以内；若任何断点组合都无法避免拉宽，该行便会超出此限，而超出常规空格 3 倍的行将退回起始边对齐。超过此上限的行会被判定为“过松”（loose），详见<a href="/zh/docs/justification#断行算法填不满的行">断行算法填不满的行</a>；若希望借用微量字距来缓解过松的行，请参阅<code>maxJustifyTracking</code>。</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>两端对齐文字中词间距的下限，以正常空格宽度的倍数表示。上下限约束的都是每个空格相对于自身宽度的变化，以正体空格为单位计算：含有斜体或粗体空格的行，这种空格比正体的窄一些或宽一些，绘制出来会比断行时守住的那个限值低或高百分之几个空格宽度。<code>lineWordSpacing(line)</code>给出上下限所约束的那个数；见<a href="/zh/docs/justification#postext的实现">断词与两端对齐</a>。</td>
+      <td>两端对齐时词间距的下限，以常规空格宽度的倍数计。上下限都以正体空格宽度为基准来衡量伸缩幅度，因此包含斜体或粗体空格的行，实际绘出的比例可能比名义限值略高或略低几个百分点。可通过<code>lineWordSpacing(line)</code>查询受限后的实际比例；详见<a href="/zh/docs/justification#postext的实现">断词与两端对齐</a>。</td>
     </tr>
     <tr>
       <td><code>maxJustifyTracking</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>当一行两端对齐的文字只靠词间距会拉伸到超过<code>maxWordSpacing</code>，或压缩到低于<code>minWordSpacing</code>时，这一行最多可以使用的字距，单位为千分之一em，可正可负（InDesign的单位：10 = 每个字符0.01 em）。超出上下限的那部分调整量分配到字母之间，于是松散行的词间距回到<code>maxWordSpacing</code>，过紧的行则以<code>minWordSpacing</code>排进行长。Knuth-Plass在选择断点时会把它计入，但只用于单靠词间距会超出上下限的那些行：其他行、段落末行（除非它超长）、只有一个词的行以及含有行内标签的行都不加字距。该值作为<code>letterSpacing</code>记录在行上，Canvas、HTML和PDF都会按它绘制。需要开启<code>optimalLineBreaking</code>。设为<code>0</code>即关闭。见<a href="/zh/docs/justification#最后手段字距">字距作为最后手段</a>。</td>
+      <td>当两端对齐的某一行仅靠词距调整会拉宽到超过<code>maxWordSpacing</code>，或收紧到低于<code>minWordSpacing</code>时，允许额外借用的字距（字偶距）调整上限，单位为千分之一 em，正负皆可（与 InDesign 一致：10 即每字符 0.01 em）。系统仅把超出词距上下限的那部分差额分摊到字母之间，从而把过松的行拉回<code>maxWordSpacing</code>，把过紧的行放宽到<code>minWordSpacing</code>。Knuth-Plass 在筛选断点时会把这项余量计入，但只用在确实需要补救的行上——常规行、正常段落末行、单词行以及含行内标签的行都不会加字距。算出的值会作为<code>letterSpacing</code>记录在行数据中，Canvas、HTML 和 PDF 均一致渲染。需开启<code>optimalLineBreaking</code>；设为<code>0</code>表示禁用。详见<a href="/zh/docs/justification#最后手段字距">最后手段字距</a>。</td>
     </tr>
     <tr>
       <td><code>kashida</code></td>
       <td><code>'auto' | 'none'</code></td>
-      <td>用阿拉伯字母书写的文档中为<code>'auto'</code>，否则为<code>'none'</code></td>
-      <td>卡希达两端对齐：两端对齐的阿拉伯字母文字行先把空白分给词间空格（最多其宽度的四分之一），再分给卡希达，即插入两个相连字母之间的整个延长符（U+0640），绝不用字距。Knuth-Plass把每个词可拉长的量算作伸展量。拉丁词、数字、标题、不对齐的行和段落最后一行一律不加。延长符会被绘制，但不进入纯文本和复制的文字。见<a href="/zh/docs/justification#阿拉伯文的卡希达">阿拉伯文的卡希达</a>。</td>
+      <td>阿拉伯文文档中为<code>'auto'</code>，其余为<code>'none'</code></td>
+      <td>启用阿拉伯文的卡希达（kashida）两端对齐：对齐时先让词间空格吸收部分多余宽度（最多占其自身宽度的四分之一），再在相连字母之间插入完整的延长符（tatweel，U+0640）来拉长字形，而绝不使用字符间距。Knuth-Plass 会在断行时计入每个词可拉长的潜力。拉丁词、数字、标题、非两端对齐行及段落末行一律不加延长符；延长符仅用于视觉绘制，不会写入纯文本或剪贴板复制结果。详见<a href="/zh/docs/justification#阿拉伯文的卡希达">阿拉伯文的卡希达</a>。</td>
     </tr>
     <tr>
       <td><code>kashidaPatterns</code></td>
       <td><code>'auto' | 'naskh' | 'simple' | 'nastaliq'</code></td>
       <td><code>'auto'</code></td>
-      <td>哪些连笔可加卡希达、按什么顺序：古典纳斯赫体规则、微软的优先级，或为波斯体调整过的纳斯赫规则（依据raqim-kashida）。<code>'auto'</code>看正文字体：鲁格阿体或迪瓦尼体（Aref Ruqaa）不加，波斯体字体用nastaliq规则，其他用naskh。</td>
+      <td>指定哪些字母连笔允许拉长及优先级顺序：古典纳斯赫体（Naskh）规则、微软的简化优先级，或适配波斯体（Nastaʿlīq）的纳斯赫规则（依据 raqim-kashida）。设为<code>'auto'</code>时根据正文字体自动选用：鲁格阿体或迪瓦尼体（如 Aref Ruqaa）禁用卡希达，波斯体字体采用 nastaliq 规则，其余采用 naskh 规则。</td>
     </tr>
     <tr>
       <td><code>kashidaPerWord</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>一个词最多拉长几处。</td>
+      <td>单个词内最多允许拉长的连笔处数。</td>
     </tr>
     <tr>
       <td><code>kashidaMaxLength</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>一处连笔最长拉多少em；按能放下的整个延长符计。</td>
+      <td>单处连笔最多拉长的长度（以 em 为单位），实际以能容纳的整数个延长符填充。</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>使用Knuth-Plass最优断行，而不是贪心的逐行填充。整个段落的词间距会更均匀。中文、日文或韩文段落（见<a href="/zh/docs/configuration-east-asian#东亚排版">东亚排版</a>），以及含有比栏还宽的词的段落，仍然逐行排；只引用了少量CJK词语的拉丁文段落则照常使用最优断行。配合<code>optimalRagged</code>，非两端对齐的文字也使用它。见<a href="/zh/docs/justification">断词与两端对齐</a>。</td>
+      <td>采用 Knuth-Plass 全局最优段落断行，取代贪心式的逐行填充，使整段词距分布更加均匀。中文、日文、韩文段落（见<a href="/zh/docs/configuration-east-asian#东亚排版">东亚排版</a>）以及包含超宽长词（比栏宽还宽）的段落仍采用逐行断行；拉丁段落中若仅穿插少数中日韩词语，则照常使用最优断行。配合<code>optimalRagged</code>，非两端对齐的文字也可受益。详见<a href="/zh/docs/justification">断词与两端对齐</a>。</td>
     </tr>
     <tr>
       <td><code>optimalRagged</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>齐左、齐右或居中的连续正文也用Knuth-Plass断行：包括正文、引用块和列表项，以及非两端对齐的段落样式、框的正文和篇、节样式的正文。词间距保持原宽。断行器衡量每一行比行长短多少（短3 em的行，代价与一行词间距达到<code>maxWordSpacing</code>的两端对齐行相同），因此它会让边缘更均匀，而不是先填满一行再排下一行；孤字规则（<code>avoidRunts</code>、<code>tightenRunts</code>）和<code>hyphenateAcrossColumns</code>对非两端对齐文字的作用也与两端对齐文字相同。开启<code>hyphenation.ragged</code>时，仍由断词区决定哪些音节可以出现在行尾（见<a href="/zh/docs/configuration-language#非两端对齐的文字">非两端对齐的文字</a>）。非两端对齐的标题、题注、注释、表格单元格和目录仍然逐行排。需要开启<code>optimalLineBreaking</code>。设为<code>false</code>时，非两端对齐的文字逐行排，与postext 1.4及更早版本相同；早先保存、把部分连续正文设为非两端对齐的配置读取时采用这个值（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
+      <td>将 Knuth-Plass 最优断行扩展到齐左、齐右或居中的非两端对齐连续正文，覆盖普通正文、引文、列表项，以及非两端对齐的段落样式、标注框正文和篇/节正文。断行器保持词距为自然宽度，但会惩罚每行与行尾的落差（短 3 em 的代价等同于词距拉到<code>maxWordSpacing</code>的两端对齐行），从而让右边缘起伏更加平缓，避免出现锯齿状；孤字规则（<code>avoidRunts</code>、<code>tightenRunts</code>）和<code>hyphenateAcrossColumns</code>同样生效。开启<code>hyphenation.ragged</code>时，断词区依然决定行尾可断音节的范围（见<a href="/zh/docs/configuration-language#非两端对齐的文字">非两端对齐的文字</a>）。非两端对齐的标题、图注、注释、表格单元格和目录仍按逐行方式排。此项依赖<code>optimalLineBreaking</code>开启；设为<code>false</code>时退回逐行排法（与 postext 1.4 及更早版本一致，早先保存且含非两端对齐正文的旧配置读取时会自动锁定此值，见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
     </tr>
     <tr>
       <td><code>breakAfterDashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>允许在两个词之间紧排（前后无空格）的长破折号或短破折号之后断行：<code>say—that’s</code>、<code>riddles.—I</code>、<code>Hamburg–Berlin</code>，破折号后面的词换了样式时也一样（<code>see—*and*</code>）。Knuth-Plass把它当作一个词间空格处理，行在破折号处结束，不添加任何字符。以下情况从不在破折号后断行：破折号引出插入语或一句对话时（<code>—dijo</code>、<code>said "—Hola</code>、<code>sagte »—Ich</code>：破折号前有空格，或有空格加引号；如果前面的引号是收在一个词上的，比如<code>"no"—and</code>、德文<code>„nein“—und</code>或法文<code>« non »—et</code>，则可以断行）；破折号后面是标点（<code>él—,</code>）；破折号后面是引号或括号（<code>thinking—" and</code>、<code>says—“no”</code>、<code>says—(no)</code>：破折号后面的引号往往是在结束被破折号打断的话语）；在一串破折号内部；在用短破折号连接的数字范围内（<code>1914–1918</code>）。设为<code>false</code>时保留1.4的断行方式：Knuth-Plass从不在破折号后断行，而带格式或断词的非两端对齐文字所用的逐行断行器只在两个字母之间断行；早先保存、正文中含有这类破折号的配置读取时采用这个值（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。它作用于连续正文、标题、列表、引用块和框。题注、注释、表格单元格和目录保留1.4的断行方式，而逐行排的普通不齐行段落无论如何都遵循pretext自己的规则。</td>
+      <td>允许在两个词之间紧排（前后无空格）的长破折号（em dash）或短破折号（en dash）后断行，例如<code>say—that’s</code>、<code>riddles.—I</code>、<code>Hamburg–Berlin</code>，破折号后切换了样式也适用（<code>see—*and*</code>）。Knuth-Plass 会将该位置视同词间空格，行尾落在破折号上，不额外添加符号。以下情形从不在破折号后断行：破折号用于引出插语或对话（<code>—dijo</code>、<code>said "—Hola</code>、<code>sagte »—Ich</code>，即破折号前为空格或“空格+引号”；但若前方的引号收拢在一个词后，如<code>"no"—and</code>、德文<code>„nein“—und</code>或法文<code>« non »—et</code>，则允许断行）；破折号后紧接标点（<code>él—,</code>）；破折号后紧接引号或括号（<code>thinking—" and</code>、<code>says—“no”</code>、<code>says—(no)</code>，因为破折号后的引号通常用于收束被打断的话语）；连续破折号内部；以及用短破折号连接的数字范围（<code>1914–1918</code>）。设为<code>false</code>时保留 postext 1.4 的规则：Knuth-Plass 从不在破折号后断行，而带格式或断词的逐行非对齐正文只在两字母间断行（含这类破折号的早期配置读取时会自动锁定此值，见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。适用于正文、标题、列表、引文和标注框；图注、注释、表格单元格和目录维持 1.4 规则，而无格式的逐行非对齐段落始终遵循 Pretext 自身规则。</td>
     </tr>
     <tr>
       <td><code>breakAfterHyphens</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在Knuth-Plass断行的每个段落里，允许在复合词的连字符（夹在两个字母之间的连字符）之后断行（<code>well-</code> · <code>known</code>、<code>vencer-</code> · <code>se</code>）。行在连字符处结束，不添加任何字符；这个断点的代价与音节断点相同。与数字或符号相邻的连字符之后从不断行（<code>COVID-19</code>、<code>-5 °C</code>）。没有行内格式的两端对齐段落，只有连字符两侧各有两个字母时才在此断行，所以不会有一行结束在<code>e-mail</code>的<code>e-</code>上。设为<code>false</code>时保留1.4的断行方式：没有行内格式的两端对齐段落从不在此断行，而同一个段落只要任意位置有一个斜体词，以及非两端对齐的段落和逐行排的段落，都会在此断行；早先保存、正文中含有复合词的配置读取时采用这个值（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。它作用于连续正文、标题、列表、引用块和框。见<a href="/zh/docs/justification#复合词">复合词</a>。</td>
+      <td>在由 Knuth-Plass 断行的所有段落中，允许在复合词两个字母之间的连字符后断行（<code>well-</code> · <code>known</code>、<code>vencer-</code> · <code>se</code>）。行尾停在原有连字符上，不额外加符，断点代价与音节断词相同。相邻有数字或符号的连字符从不断开（<code>COVID-19</code>、<code>-5 °C</code>）。在没有行内格式的两端对齐段落中，连字符两侧至少各有两枚字母才允许断行，防止出现<code>e-mail</code>把单个<code>e-</code>留在行尾的尴尬情形。设为<code>false</code>时保留 postext 1.4 规则：无格式的两端对齐段落从不在复合词连字符处断行，而同一段只要含有一处斜体，或属于非对齐/逐行段落，便会在此断行（含复合词的早期配置读取时自动锁定此值，见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。适用于正文、标题、列表、引文和标注框。详见<a href="/zh/docs/justification#复合词">复合词</a>。</td>
     </tr>
     <tr>
       <td><code>breakAfterSlashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>允许带格式的文字在两个词之间的斜杠后断行（<code>input/</code> · <code>output</code>、<code>ACC/</code> · <code>AHA</code>）：斜杠两边各须至少三个连续的字母或数字，且不能两边都是数字，所以<code>km/h</code>、<code>kg/m³</code>、<code>and/or</code>、<code>1/2</code>和<code>10/03/2026</code>保持完整。行在斜杠处结束，不添加任何字符。比行宽还宽的词先在斜杠后拆开。适用于所有带格式文字的排版：正文、图注、表格单元格、注释和参考文献；没有行内格式的段落无论如何都会在任何斜杠后断行。<code>false</code>保留postext 1.51的断行，只在网址里的斜杠后断开；<code>configVersion</code> 19之前保存的配置以此值读取（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。见<a href="/zh/docs/justification#断词如何与knuth-plass结合">断词如何与Knuth-Plass结合</a>。</td>
+      <td>允许带格式的文字在两词之间的斜杠后断行（<code>input/</code> · <code>output</code>、<code>ACC/</code> · <code>AHA</code>），前提是斜杠两侧各有至少三个连续字母或数字，且不能两侧全为数字——因此<code>km/h</code>、<code>kg/m³</code>、<code>and/or</code>、<code>1/2</code>和<code>10/03/2026</code>都会保持完整。断行时行尾落在斜杠处，不添加任何字符；超长词会优先在斜杠处切分。适用于所有带格式文字的位置（正文、图注、表格单元格、注释和参考文献）；无格式段落本身就会在任何斜杠后断行。设为<code>false</code>则保留 postext 1.51 的行为，仅在网址内的斜杠后断开；<code>configVersion</code> 19 之前保存的配置读取时会自动锁定此值（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。详见<a href="/zh/docs/justification#断词如何与knuth-plass结合">断词如何与Knuth-Plass结合</a>。</td>
     </tr>
     <tr>
       <td><code>repeatHyphen</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在复合词的连字符处断行后，下一行也以连字符开头：<code>vencer-</code> · <code>-se</code>，这是葡萄牙语拼写的要求；<code>léxico-</code> · <code>-semántico</code>，这是西班牙皇家学院自2010年起的规则。重复的连字符随所在的行一起测量和绘制，行把它记录为<code>repeatedHyphen</code>；行的<code>plainStart</code>和<code>sourceStart</code>指向它之后的位置，因此链接、书眉和沙盒读到的是原样的词。PDF在一个不包含它的<code>/ActualText</code>下绘制它，所以从PDF复制或提取的文字里这个词只出现一次。网址从不添加重复连字符。它作用于连续正文、标题、列表、引用块和框；含有复合词的无格式段落，这时改由处理带格式文字的断行器来断行。</td>
+      <td>在复合词的连字符处断行后，下一行行首重复印出一个连字符：<code>vencer-</code> · <code>-se</code>（葡萄牙语拼写规范）或<code>léxico-</code> · <code>-semántico</code>（西班牙皇家学院自 2010 年起的正字法规范）。重复的连字符会随行一起测量和绘制（行数据中标记为<code>repeatedHyphen</code>），而<code>plainStart</code>与<code>sourceStart</code>仍越过它指向后方，保证链接、书眉和沙盒读取到完整原词。导出 PDF 时会用不包含它的<code>/ActualText</code>包裹，确保复制或提取文本时该词不会多出连字符。网址从不重复连字符。适用于正文、标题、列表、引文和标注框；开启后，包含复合词的无格式段落会改由支持格式的断行器处理。</td>
     </tr>
     <tr>
       <td><code>stacks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>行首行尾重复：段落中同一栏内相邻的两行以同一个词结尾，或以相同的最后<code>stackMinCharacters</code>个字符（含空格）结尾（<code>-ment</code> / <code>-ment</code>、<code>of the</code> / <code>in the</code>），或以同一个词或相同的开头字符开头（<code>of the</code> / <code>of a</code>）。<code>'allow'</code>按断行器找到的样子排行，不作报告。<code>'warn'</code>照样排行，并把每处重复报告为内容警告<code>stack</code>，Sandbox在“检查”中列出并在页面上标出。<code>'avoid'</code>为每处重复加上<code>stackPenalty</code>缺陷值，让断行器在词距允许的范围内换一种排法，并报告保留下来的重复。不区分重音和大小写（“sól”即“sol”）。只在用空格分词的文字中比较词：中文、日文、泰文、藏文等不以空格分词的文字没有重复。行边缘的公式、标签或色块从不比较。设为<code>'avoid'</code>时，图注、注释和表格单元格（两端对齐或左对齐）都用Knuth–Plass整体断行以遵循此规则；组版页面的框架排其文字时不用此规则。此规则同样适用于转行的诗行和占多行的目录、索引条目（排法相同），以及未开启<code>optimalRagged</code>的左对齐正文。Knuth–Plass无法在行宽内排好的段落（有比栏还宽的词），以及关闭<code>optimalLineBreaking</code>的所有文字，都逐行排：若断行会让本行以与上一行相同的词或字符结尾，只要较短的一行词距仍在<code>maxWordSpacing</code>以内（左对齐时至少半个行宽），就改在前面的词间空格处断行。<code>'warn'</code>和<code>'avoid'</code>也会报告图注、注释和表格单元格中的重复，并注明所在的资源和部分。移植书籍时请保持<code>'allow'</code>，或在校样时使用<code>'warn'</code>：移植要重现原书的断行。</td>
+      <td>控制<strong>行首行尾叠词</strong>（stacks）：同一栏同一段中，相邻两行以相同的词结尾、以相同的末尾<code>stackMinCharacters</code>个字符（含空格）结尾（如<code>-ment</code> / <code>-ment</code>、<code>of the</code> / <code>in the</code>），或以相同的词或相同开头字符起始（如<code>of the</code> / <code>of a</code>）。<code>'allow'</code>按算法原本结果排印且不报告；<code>'warn'</code>保持版面不变，在沙盒“检查”面板列出<code>stack</code>内容警告并在页面高亮标出；<code>'avoid'</code>则为每处重叠增加<code>stackPenalty</code>罚分，让 Knuth-Plass 在词距允许范围内重排段落，并报告未能避开的叠词。比较时忽略大小写与变音符号（“sól”匹配“sol”），仅在以空格分词的文字中生效（中文、日文、泰文、藏文等无空格分词的文字不触发），且跳过行边缘的公式、行内标签与色块。设为<code>'avoid'</code>时，图注、注释、表格单元格、转行诗行、多行目录/索引条目以及未开启<code>optimalRagged</code>的非对齐正文都会升格改用 Knuth–Plass 整体断行（组版页面的框仍不受此限）。遇到无法排入栏宽的超长词，或关闭<code>optimalLineBreaking</code>而回退到逐行断行时，若本行会与上一行撞尾，只要缩短后词距仍在<code>maxWordSpacing</code>内（非对齐时至少占满半栏宽），算法就会退回前一空格断行。<code>'warn'</code>和<code>'avoid'</code>还会按资源和部分标明图注、注释及单元格中的叠词。移植已有印刷书籍时建议设为<code>'allow'</code>（校样时可用<code>'warn'</code>），以忠实保留原书断行。</td>
     </tr>
     <tr>
       <td><code>stackMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>相邻两行的同一侧边缘须共有多少个字符（含空格）才算重复（<code>stacks</code>）。紧贴边缘的标点不计，同一个词总是算重复。</td>
+      <td>相邻两行同侧边缘至少须共有多少个字符（含空格）才算触发<code>stacks</code>。紧贴边缘的标点不计入；若为完全相同的词，无论长短一律算作重叠。</td>
     </tr>
     <tr>
       <td><code>stackPenalty</code></td>
       <td><code>number</code></td>
       <td><code>3000</code></td>
-      <td>设为<code>stacks: 'avoid'</code>时，每处重复给断行器增加的缺陷值（计入段落），与<code>consecutiveHyphenDemerit</code>同一尺度（连续两行以连字符结尾为3000）。重复的单音节词（按拉丁、希腊和西里尔字母的元音计）加倍。数值越高，避开的重复越多，代价是行更松；为0时全部保留。</td>
+      <td>启用<code>stacks: 'avoid'</code>时，每出现一处重叠给断行器增加的罚分，与<code>consecutiveHyphenDemerit</code>处于同一量级（连续两行断词为 3000）。重复的单音节词（按拉丁、希腊和西里尔元音计数）罚分加倍。数值越高越能消除叠词，代价是词距可能更松；设为<code>0</code>则不避让。</td>
     </tr>
     <tr>
       <td><code>citationBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>以词后方括号或圆括号中的编号引用开头的行，或以其中一部分开头的行：<code>authors [12]</code>、<code>[14, 16]</code>、<code>(12–15)</code>，以及编号式样式为 <code>[@key]</code> 印出的编号（<code>[3, p. 12]</code>）。数字之后的不算：<code>2016 (3)</code> 是年份和期号。<code>'allow'</code> 按断行算法找到的样子排行，不作报告。<code>'warn'</code> 照样排行，并把每处这样的断行报告为内容警告 <code>citationBreak</code>，Sandbox 在“检查”中列出。<code>'avoid'</code> 把 <code>citationBreakPenalty</code> 加到引用前空格处或引用内部断行的缺陷值上，让算法在词距允许的范围内重排段落，并报告保留下来的断行。该空格仍是词距，与其他词距一同伸缩；正文不作改动。适用于横排的段落、列表、引文、框、注释、图注和表格单元格；每处引用按其周围的文字判断，从右向左的文字和中日韩文字不受影响。为 <code>'avoid'</code> 时，齐左文字、图注、注释和单元格都用 Knuth–Plass 算法排，也遵循此规则；组版页面的框排其文字时不用此规则。此规则同样适用于转行的诗行和占多行的目录、索引条目（排法相同）。Knuth–Plass无法在行宽内排好的段落（有比栏还宽的词），以及关闭<code>optimalLineBreaking</code>的所有文字，都逐行排：若断行会把引用编号或单独的运算符留在行边，只要较短的一行词距仍在<code>maxWordSpacing</code>以内（左对齐时至少半个行宽），就改在前面的词间空格处断行。<code>'warn'</code>和<code>'avoid'</code>也会报告图注、注释和表格单元格中的这类断行，并注明所在的资源和部分。无论规则如何都要让两个词不分开时，请输入不换行空格。</td>
+      <td>防止词后的方括号或圆括号编号引用落到下一行开头，或被拆开在两行之间——例如<code>authors [12]</code>、<code>[14, 16]</code>、<code>(12–15)</code>，以及由<code>[@key]</code>生成的编号（如<code>[3, p. 12]</code>）。紧跟在数字后面的括号不计入，因此<code>2016 (3)</code>（年份与期号）仍可自然断开。<code>'allow'</code>不加干预；<code>'warn'</code>在沙盒“检查”中报告<code>citationBreak</code>内容警告；<code>'avoid'</code>在引用前的空格和引用内部断点加上<code>citationBreakPenalty</code>罚分，让断行算法在词距允许范围内把引用粘在前词后面，并报告实在无法避开的断点。该空格仍保持正常弹性词距，源文本也不会被修改。适用于横排段落、列表、引文、框、注释、图注、表格单元格、转行诗行及多行目录/索引条目（不作用于从右向左文字与中日韩文字）。设为<code>'avoid'</code>时，非对齐正文、图注、注释与单元格都会改用 Knuth–Plass 排印以遵守该规则（组版页面的框除外）；回退到逐行断行时，只要满足词距与半栏宽限制，也会退回前一空格断行。<code>'warn'</code>和<code>'avoid'</code>同样会标注图注、注释和单元格所在的资源及部分。若需要无条件锁死某两个词不分开，请在正文中直接输入不换行空格。</td>
     </tr>
     <tr>
       <td><code>citationBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td><code>citationBreaks: 'avoid'</code> 时，在引用之前或之中断一次行给算法增加的缺陷值（计入段落）。默认值相当于拉伸到词距上限的一行，因此算法不会为让引用留在前一个词旁边而排出超过上限的行。调高可保留更多引用，代价是行更松；为0时所有断行都放行。</td>
+      <td>启用<code>citationBreaks: 'avoid'</code>时，在引用前或引用内部断行的罚分。默认值<code>10000</code>恰好相当于把一行词距拉到<code>maxWordSpacing</code>上限的代价，因此算法会在不撑破词距上限的前提下尽量护住引用。调高可保住更多引用，代价是行距感变松；设为<code>0</code>则放行所有断点。</td>
     </tr>
     <tr>
       <td><code>operatorBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>以前后有空格的关系符号或运算符号（<code>=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>≤</code>、<code>≥</code>、<code>±</code>、<code>×</code>、<code>≈</code>、<code>≠</code>、<code>÷</code>、<code>−</code>、<code>+</code>、<code>·</code>、<code>→</code>）结尾或开头的行：<code>LR+ = 18.29</code>、<code>p &lt; 0.05</code>。级别与 <code>citationBreaks</code> 相同，警告为 <code>operatorBreak</code>（注明行尾或行首），<code>'avoid'</code> 在相同的块中给符号两侧的空格加上代价。postext 1.78 配置中的 <code>bindCitations: true</code>、<code>bindOperators: true</code> 按对应规则的 <code>'avoid'</code> 读取。</td>
+      <td>检测或避免行首、行尾出现前后带空格的关系符号或运算符号（<code>=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>≤</code>、<code>≥</code>、<code>±</code>、<code>×</code>、<code>≈</code>、<code>≠</code>、<code>÷</code>、<code>−</code>、<code>+</code>、<code>·</code>、<code>→</code>），如<code>LR+ = 18.29</code>或<code>p &lt; 0.05</code>。级别设置与<code>citationBreaks</code>一致，触发<code>operatorBreak</code>警告（并注明位于行首或行尾），设为<code>'avoid'</code>时会在相同范围的块内为符号两侧空格加上罚分。postext 1.78 旧配置中的<code>bindCitations: true</code>和<code>bindOperators: true</code>会自动映射为对应规则的<code>'avoid'</code>。</td>
     </tr>
     <tr>
       <td><code>operatorBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td><code>operatorBreaks: 'avoid'</code> 时，在单独符号旁断一次行给算法增加的缺陷值（计入段落），与 <code>citationBreakPenalty</code> 同一尺度。</td>
+      <td>启用<code>operatorBreaks: 'avoid'</code>时，在孤立符号旁断行的罚分，与<code>citationBreakPenalty</code>处于同一尺度。</td>
     </tr>
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td>文档<code>locale</code>用西里尔字母书写时为<code>'avoid'</code>，否则为<code>'allow'</code></td>
-      <td>这类语言连在一起的词：短的前置词、连词或语气词与后面的词（<code>в лесу</code>），后附语气词与前面的词（<code>сказал бы</code>），姓名缩写与姓氏，数字与单位，<code>№</code>、<code>§</code>和缩写与它们引出的内容，<code>и т. д.</code>的各部分，大数的各组，以及破折号与前面的词。级别与 <code>citationBreaks</code> 相同，警告为 <code>wordTie</code>（设为 <code>'avoid'</code> 时，留在行末的短词不报告）。标题、题注、注释和单元格同样适用。设为 <code>'avoid'</code> 时，一行对话开头的破折号后的空格保持自身宽度。对其他语言不起作用。见<a href="/zh/docs/cyrillic-layout#连在一起的词">连在一起的词</a>。postext 1.100起。</td>
+      <td>文档<code>locale</code>使用西里尔字母时为<code>'avoid'</code>，其余为<code>'allow'</code></td>
+      <td>执行西里尔字母排版中的传统连词不拆行规则：短前置词、连词或语气词不得留在行尾（<code>в лесу</code>），后附语气词不得落到下首（<code>сказал бы</code>），以及姓名缩写与姓氏、数字与单位、<code>№</code>/<code>§</code>/缩写与后随内容、<code>и т. д.</code>各部分、大数分组和破折号与前词都保持相连。级别与<code>citationBreaks</code>相同，警告名为<code>wordTie</code>（设为<code>'avoid'</code>时，确实无法避开的短词留在行尾不重复报警）。同样作用于标题、图注、注释和表格单元格；设为<code>'avoid'</code>时，对话开头破折号后的空格保持固定自然宽度。对非西里尔语言不起作用。详见<a href="/zh/docs/cyrillic-layout#连在一起的词">连在一起的词</a>。自 postext 1.100 起提供。</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
       <td><code>number</code></td>
       <td><code>50000</code></td>
-      <td><code>wordTies: 'avoid'</code> 时，在两个这样的词之间断一次行给算法增加的缺陷值（计入段落），与 <code>citationBreakPenalty</code> 同一尺度；短词只算一半。</td>
+      <td>启用<code>wordTies: 'avoid'</code>时，拆开一组相连词的罚分，与<code>citationBreakPenalty</code>同一尺度（短前置词或连词仅计一半罚分）。</td>
     </tr>
     <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>把源文本行末的反斜杠，以及后跟空格的<code>{'\\\\'}</code>，读作段落、引文或列表项内部的强制换行（CommonMark的硬换行）：后面的文字在同一段落中另起一行，换行前的一行按自然宽度排，与末行相同。段落末尾的反斜杠照样印出，行末两个空格不算换行（见<a href="/zh/docs/document-format-directives#段落内的换行">文档格式 › 段落内的换行</a>）。<code>false</code>保留1.22的读法：反斜杠照样印出，各行用空格连接；更早保存、文字中有这种反斜杠的配置按此读取（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。标题、题注、注释和表格单元格在两种设置下都在<code>{'\\\\'}</code>处换行。</td>
+      <td>将源码行尾的反斜杠，以及后接空格的<code>{'\\\\'}</code>识别为段落、引文或列表项内的强制换行（CommonMark 硬换行）：后续内容在同一段内另起一行，换行前那一行与末行一样按自然宽度排版。段落最末的反斜杠照原样印出，行尾两个空格不触发换行（见<a href="/zh/docs/document-format-directives#段落内的换行">文档格式 › 段落内的换行</a>）。设为<code>false</code>则保留 postext 1.22 的行为（反斜杠直接印出，换行转为空格；早先保存且正文中含此类反斜杠的配置加载时会自动锁定此值，见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。标题、图注、注释和表格单元格在两种设置下都会在<code>{'\\\\'}</code>处换行。</td>
     </tr>
     <tr>
       <td><code>justifyHardBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在两端对齐的文字里，强制换行之前的一行也两端对齐，与排版软件的做法相同：它像引擎断开的行一样排满版心，只有段落的最后一行按自然宽度排。行已在别处定好的书（保留原稿换行的导入、逐行跟随印刷版的移植）用它才排得对。词间空隙不够用的过短行不对齐并给出提示，与引擎填不满的其他对齐行一样；带制表位的行保持原有宽度。不对齐的文字，以及在字间调整对齐的文字（中文、日文），与不开启时相同。自postext 1.76起。</td>
+      <td>在两端对齐的文字中，强制换行前的那一行也像自动换行一样拉满版心，只有段落真正的最后一行保持自然宽度——这正是传统排版软件的习惯。导入已预先断行的文稿，或逐行复刻印刷版书稿时必须开启它。若强制换行前的行太短，无法在限度内撑满，则会退回非对齐并给出常规的过松提示；含制表位的行则保留其明确宽度。对非两端对齐文本或按字间对齐的中日文无效。自 postext 1.76 起提供。</td>
     </tr>
     <tr>
       <td><code>plusUnderline</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把 <code>++text++</code> 读作加下划线的文字；<code>:underline[text]</code> 始终有效。两边各两个加号的每一对都加下划线，<code>use ++i rather than i++</code> 也是；写 <code>{'\\+\\+'}</code> 原样印出一对加号，紧贴加号的字母或数字使其保持为文字（<code>C++</code>、<code>g++</code>），行内代码和代码块从不加下划线。凡是读取行内标记的地方都适用：正文、标题、列表、图注、表格单元格、注释和标签。<code>false</code>：加号照样印出。见<a href="/zh/docs/document-format-inline#下划线">文档格式 › 下划线</a>。</td>
+      <td>启用<code>++text++</code>作为下划线语法（<code>:underline[text]</code>则始终可用）。每一对双加号都会给中间的文字加上下划线，甚至<code>use ++i rather than i++</code>也不例外；若要原样印出双加号，请写成<code>{'\\+\\+'}</code>。紧贴字母或数字的加号保持原样（<code>C++</code>、<code>g++</code>），行内代码与代码块内永不加下划线。在所有解析行内标记的位置均生效（正文、标题、列表、图注、表格单元格、注释和标签）。设为<code>false</code>时，<code>++</code>按字面字符印出。详见<a href="/zh/docs/document-format-inline#下划线">文档格式 › 下划线</a>。</td>
     </tr>
     <tr>
       <td><code>scriptContext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>让没有字母的词（<code>46.</code>、<code>1367)</code>、<code>».</code>：只有数字、标点或符号）按周围文字的书写系统成形。字体可以按书写系统绘制这些符号（Amiri在拉丁文中用拉丁字形的句点和括号，其他情况下用阿拉伯字形，宽度不同），而排版引擎单独拿到这个词时各按自己的规则选书写系统，浏览器的不同版本和PDF并不一致。开启后，该词取所在隔离段内前面最近字母的书写系统（没有则取后面的）；从右到左绘制时取最近的从右到左字母的书写系统；附近没有字母时取文档语言的书写系统。排版按这个书写系统测量，Canvas、HTML、固定版式EPUB和PDF以这个宽度绘制这些字形。它作用于拉丁文、希腊文、西里尔文、阿拉伯文和希伯来文的上下文，并且只对标点或数字随书写系统变化的字体起作用；按阿拉伯文成形的词不加字距。含有字母的词里不含字母的一段（在连接处换行的DOI中的<code>10.1006/</code>和<code>.2001</code>）取它在词内的书写系统。在中文或日文文档里，在其他书写系统的句子中被引用的连用省略号和破折号（<code>……</code>、<code>——</code>）保持汉字文本的字形。列表标记、交叉引用的标签、设计文本、漫画文字和CJK排版器排的段落不受影响。<code>false</code>让这类词单独成形，与postext 1.27及更早版本相同；在<code>configVersion</code> 12之前保存的配置按此读取（<code>pinLegacyScriptContext</code>）。参见<a href="/zh/docs/arabic-layout#没有字母的词">没有字母的词</a>。</td>
+      <td>让不含字母的片段（如孤立的数字、标点或符号<code>46.</code>、<code>1367)</code>、<code>».</code>）继承周围文字的书写系统来成形。许多字体会根据书写系统切换标点或数字的字形与宽度（例如 Amiri 在拉丁语境下绘制拉丁句点和括号，在阿拉伯语境下则绘制阿拉伯形式），若孤立成形，浏览器和 PDF 往往各自为政、结果不一致。开启后，这类片段会自动取所在双向隔离段内最近的前方字母所属书写系统（没有则取后方字母；从右向左绘制时取最近的 RTL 字母；周围全无字母时取文档语言），从而保证 Canvas、HTML、固定版式 EPUB 与 PDF 的测量和绘制宽度完全一致。作用于拉丁、希腊、西里尔、阿拉伯及希伯来文语境（且仅影响字形随书写系统变化的字体）；按阿拉伯文成形的片段不加字距。被拆开的词中不含字母的部分（如折行的 DOI 中的<code>10.1006/</code>和<code>.2001</code>）保留所属词的书写系统。在中文或日文文档里，夹杂在其他书写系统句子中的双字省略号与破折号（<code>……</code>、<code>——</code>）依然保持汉字排印形态。列表标记、交叉引用标签、设计文本、漫画文字及 CJK 排版器排出的段落不受此项影响。设为<code>false</code>则恢复 postext 1.27 的孤立成形方式（<code>configVersion</code> 12 之前保存的配置自动通过<code>pinLegacyScriptContext</code>锁定为<code>false</code>）。参见<a href="/zh/docs/arabic-layout#没有字母的词">没有字母的词</a>。</td>
     </tr>
     <tr>
       <td><code>shapingLanguage</code></td>
       <td><code>'document' | 'host'</code></td>
       <td><code>'document'</code></td>
-      <td>文字成形所用的语言：测量、绘制和嵌入都按这种语言进行。字体在不同语言下给出不同的字形（OpenType <code>locl</code>）：Noto Serif SC的数字在中文下是另一套字形，带加泰罗尼亚语字形的字体把<code>l·l</code>画成另一种样子，带土耳其语规则的字体不把<code>fi</code>连成合字。<code>'document'</code>（postext 1.30起的默认值）：取文档自己的语言（<code>locale</code>，没有则取断词语言；两者都没有写明的文档算作英语<code>en-US</code>，<code>locale</code>不是语言标签的文档不带语言成形），一段文字写明了语言时取它自己的（<code>:ltr[…]&#123;lang=en&#125;</code>）。排版把这种语言设在用来测量的每个上下文上，所以一份文档在任何语言的页面上和在排版工作线程里断行都相同；Canvas按它绘制，HTML阅读器和EPUB把它声明在文档和每一页上，PDF用该语言对应的OpenType语言系统成形。postext 1.30起，用这个值时文字怎样绘制就怎样测量。一个字符串只有一个宽度，与此前测量过什么无关：Chrome会保存成形过的词，Noto Serif SC的<code>2026</code>在没有U+00FF以上字符的字符串里宽2.20 em，在有这类字符的字符串里宽2.23 em，所以这两类字符串分别在各自的上下文上测量。从右到左的词，不论用哪款字体，都从右到左测量。在任何段落里（不论有没有格式），断行器可能切开的词（在音节处或连字符处）测量时是整个词；留在同一行里的，Canvas、HTML阅读器和PDF都把它整个排出。从postext 1.31起如此：到1.30.1为止，没有格式的段落会把这种词的每一段各自测量，所以字体跨过断词点画出的东西，如EB Garamond里<code>of·fice</code>的<code>ff</code>、Crimson Pro里加泰罗尼亚语<code>l·l</code>的宽点，只出现在带有斜体的段落里的词上，不出现在没有格式的段落里的同一个词上。用<code>'host'</code>时，没有格式的段落仍把这种词的每一段各自测量。在行末断开的词，两部分都按绘制出来的文字测量：排在下一行开头的那一部分当作单独的一段文字，加泰罗尼亚语<code>col·lecció</code>的前一部分按<code>col-</code>测量。设计文本（书眉、章首页、标题设计）逐段测量，每一段按它绘制时的方向测量。PDF像浏览器的Canvas那样逐词成形（词在空格、制表符、U+3000或U+200B处结束，也在汉字之前结束），排版逐字测量的中文和日文字符逐字排出；字体提供函数说明了浏览器从哪个字体文件取字符时，PDF也从那个文件取（见<a href="/zh/docs/configuration-pdf-output#中文日文和韩文字体">中文、日文和韩文字体</a>）。<code>'host'</code>：与postext 1.28及更早版本相同，排版按宿主页面的语言测量（工作线程里没有语言），Canvas也按这同一种语言绘制；HTML阅读器声明中文、日文、韩文或从右到左的文档的语言。使用<code>'host'</code>的文档，宽度和PDF都保持原样；带格式的段落里留在同一行的词，它的Canvas和HTML阅读器也整个排出（到postext 1.29.2为止是一段一段绘制的）。用这个值时，断开的词排在下一行开头的那一部分，宽度按整个词减去前一部分来算，所以如果字体为该语言准备的字形要用到断开处两侧的字母（Crimson Pro的加泰罗尼亚语<code>l·l</code>，一个只排在两个<code>l</code>之间的宽点），在该语言的页面上，这个词余下的部分后面就会留出空隙，在这款字体里是三分之一个字宽。默认值只在postext 1.29.0是<code>'document'</code>，那一版的Canvas和PDF没有跟着测量走；1.29.1和1.29.2是<code>'host'</code>，1.30.0起又是<code>'document'</code>。在<code>configVersion</code> 14之前保存、又没有写明这项设置的配置会被写入<code>'host'</code>（<code>pinLegacyShapingLanguage</code>），所以已保存的文档断行不变；写明了值的配置保持它的值。Canvas没有<code>lang</code>的浏览器（136之前的Chrome，以及缺少它的Firefox和Safari）得不到语言，字形仍是它一直测量的那些，命令行始终用<code>'host'</code>排版（见<a href="/zh/docs/command-line#与沙盒的区别">与沙盒的区别</a>）。</td>
+      <td>指定文本测量、绘制与嵌入字体时使用的 OpenType 语言环境。字体常借由 OpenType <code>locl</code> 特性按语言替换字形（如 Noto Serif SC 在中文下使用特定数字宽度，加泰罗尼亚语字体优化<code>l·l</code>，土耳其语规则禁止<code>fi</code>连字）。设为<code>'document'</code>（自 postext 1.30 起为默认值）时，引擎按文档自身的<code>locale</code>成形（未设时取断词语言，二者皆空则按<code>en-US</code>；非语言标签则不带语言成形），并尊重局部标记的语言（如<code>:ltr[…]&#123;lang=en&#125;</code>）。每个测量上下文都统一绑定该语言，因此同一本书无论在何种宿主语言页面还是在 Web Worker 中断行都分毫不差；Canvas 按此绘制，HTML 和 EPUB 也在文档与各页声明该语言，PDF 则嵌入对应的 OpenType 语言系统。自 1.30 起测量与绘制完全同步：为避免 Chrome 词缓存干扰，含与不含 U+00FF 以上字符的字符串会分开测量（例如 Noto Serif SC 的<code>2026</code>在纯拉丁串中宽 2.20 em，混排非拉丁字符时宽 2.23 em）；从右向左的词一律按从右向左测量；任何段落中被断行器切分的词，只要最终留在同一行，Canvas、HTML 和 PDF 均整词排出（自 1.31 起生效——1.30.1 及以前的无格式段落会分段测量，导致 EB Garamond 中跨音节的<code>of·fice</code>连字或 Crimson Pro 中加泰罗尼亚语<code>l·l</code>宽点丢失）；跨行断开的词，前后两段均按实际绘出形态独立测量（如加泰罗尼亚语<code>col·lecció</code>前半段按<code>col-</code>测量）；设计文本（书眉、章首页、标题设计）逐段按绘制方向测量；PDF 则与浏览器 Canvas 一致逐词成形（在空格、制表符、U+3000、U+200B 及汉字前分界），CJK 排版器逐字测量的中日韩字符也逐字排出，且在提供字体回退函数时选用与浏览器相同的字体文件（见<a href="/zh/docs/configuration-pdf-output#中文日文和韩文字体">中文、日文和韩文字体</a>）。设为<code>'host'</code>（postext 1.28 及更早版本行为）时，排版与 Canvas 继承宿主页面语言（Worker 中无语言），HTML 仅在中日韩或 RTL 文档中声明语言，无格式段落分段测量断词碎片，且折行后半段通过“整词减前半”估算宽度——当语境字形横跨断点时（如 Crimson Pro 的加泰罗尼亚语<code>l·l</code>宽点），这可能在后半段后留下约三分之一字宽的空隙（不过在<code>'host'</code>下，带格式段落中留在同行的词如今也会在 Canvas 和 HTML 中整词绘制，区别于 1.29.2 及更早版本）。版本说明：<code>'document'</code>曾在 1.29.0 短暂设为默认（当时 Canvas 与 PDF 尚未同步），1.29.1–1.29.2 回调为<code>'host'</code>，1.30.0 起正式确立为默认值；<code>configVersion</code> 14 之前未显式指定此项的配置会锁定为<code>'host'</code>（<code>pinLegacyShapingLanguage</code>）以保持原有分页不变。不支持 Canvas <code>lang</code> 的旧版浏览器（Chrome 136 以前及部分 Firefox/Safari）会以无语言状态测量；命令行工具目前始终使用<code>'host'</code>（见<a href="/zh/docs/command-line#与沙盒的区别">与沙盒的区别</a>）。</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td>未设置</td>
-      <td>每个段落、列表项和引文的制表位：制表符（<code>:tab</code>，或文字中的制表符字符）把其后的文字送到哪里。段落样式或标注框正文设了自己的制表位时，替换这里的设置。未设置时，制表符字符与以前一样是词间空格，没有制表位可去的<code>:tab</code>也是。见<a href="#制表位">制表位</a>。自postext 1.23起。</td>
+      <td>全书段落、列表项与引文的默认制表位，决定<code>:tab</code>标记（及正文中实际的制表符字符）将后续文字对齐到何处。若段落样式或标注框正文定义了自己的<code>tabStops</code>，则会覆盖此项。未设置时，制表符字符与无对应目标的<code>:tab</code>标记均退化为普通词间空格。详见<a href="#制表位">制表位</a>。自 postext 1.23 起提供。</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td>未设置</td>
-      <td>在<code>tabStops</code>的最后一个制表位之后，从版心起始边起每隔这个距离设一个默认制表位。未设置时，越过最后一个制表位的制表符是词间空格。自postext 1.23起。</td>
+      <td>在<code>tabStops</code>最后一个制表位之后，从版心起始边起每隔固定间距自动生成的默认制表位步长。未设置时，超出最后一个制表位的制表符按普通词间空格处理。自 postext 1.23 起提供。</td>
     </tr>
     <tr>
       <td><code>blockquote</code></td>
       <td><code>BlockquoteConfig</code></td>
       <td>见下文</td>
-      <td>Markdown引用块（<code>&gt; …</code>）的排法：颜色、斜体和缩进。见<a href="#引用块">引用块</a>。</td>
+      <td>Markdown 引用块（<code>&gt; …</code>）的排版设置：文字颜色、是否斜体以及左右缩进。详见<a href="#引用块">引用块</a>。</td>
     </tr>
     <tr>
       <td><code>verse</code></td>
       <td><code>VerseConfig</code></td>
       <td>见下文</td>
-      <td>逐行排的<code>:::verse</code>诗歌如何排：缩进、超长诗行的转行、诗节间距以及不拆开的诗节。见<a href="#诗歌">诗歌</a>。</td>
+      <td>逐行排版的<code>:::verse</code>诗歌配置：空格缩进单位、超长诗行转行方式、诗节间距与整节不拆行设置。详见<a href="#诗歌">诗歌</a>。</td>
     </tr>
   </tbody>
 </table>
 
 ### 排版惯例
 
-`bodyText`的排版规则（断词规则、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`及其限度和惩罚）默认关闭，只有`wordTies`在用西里尔字母书写的语言中例外。按某种排版传统排的书可以一次采用这些规则：引擎以排版惯例的形式提供六种传统的规则（自postext 1.80起），它们是只含`composition`部分的设计（见[设计文件](/zh/docs/configuration-bundles#设计文件)）。每种惯例只设置该传统明确规定的规则；其他规则保持默认值，惩罚值取引擎的值。
+`bodyText` 中的精细排版规则——包括断词禁则、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns` 及其阈值与罚分——默认处于关闭状态（仅西里尔字母语言的 `wordTies` 例外）。如果您的图书遵循某种成熟的出版传统，大可不必逐项手动配置：自 postext 1.80 起，引擎内置了六种经典排版惯例，它们本质上是仅包含 `composition` 字段的设计预设（见[设计文件](/zh/docs/configuration-bundles#设计文件)）。每套惯例只启用该传统明确要求的规则，其余规则与罚分保持引擎默认值。
 
 <table>
   <thead>
@@ -366,11 +366,11 @@ export const metadata = {
   </tbody>
 </table>
 
-惯例本身不会改变任何东西。在沙盒中，六种惯例都在设计图库里，排版规则组会提供书的语言对应的惯例（见[版面设计面板](/zh/docs/sandbox-design-checks)）；命令行用`--composition`设置（见[命令行](/zh/docs/command-line#design)）；在代码中写作`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`。应用一种惯例会设置它的规则，并把其他排版规则恢复为默认值；字体排印、断词语言和单词例外保持不变。加泰罗尼亚语、意大利语和葡萄牙语还没有惯例。
+惯例在未主动套用前不会改变任何设置。在沙盒的设计图库中可以找到这六种惯例，“排版规则”分组也会优先推荐与本书语言匹配的预设（见[版面设计面板](/zh/docs/sandbox-design-checks)）；在命令行中可通过 `--composition` 参数指定（见[命令行](/zh/docs/command-line#design)）；在代码中则写作 `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`。套用某套惯例时，它会写入该惯例的规则并将其他排版规则重置为默认值，而字体、断词语言和自定义断词词典均保留不动。目前加泰罗尼亚语、意大利语和葡萄牙语暂未提供预设惯例。
 
 ### 引用块
 
-引用块（以`>`开头的行）沿用正文的字体族、字号、行距、字重、对齐方式和断词设置。其余由`bodyText.blockquote`设置；不设置时，引用块的样子与postext 1.4及更早版本相同：灰色、斜体，使用正文的首行缩进，没有侧缩进。
+引文段落（以 `>` 开头的 Markdown 块）会自动继承正文的字体族、字号、行距、字重、对齐方式和断词设置，其余视觉样式则由 `bodyText.blockquote` 单独控制。若未作配置，引用块将沿用 postext 1.4 及更早版本的默认风格：灰色斜体，沿用正文的首行缩进，不额外加两侧缩进。
 
 <table>
   <thead>
@@ -386,25 +386,25 @@ export const metadata = {
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#666666</code></td>
-      <td>文字颜色。链接到调色板条目（<code>paletteId</code>）的颜色跟随该条目，与其他地方一样；正文的粗体、斜体和引用颜色在引用块内不起作用。</td>
+      <td>引文颜色。若绑定了调色板条目（<code>paletteId</code>），会随调色板切换而联动；正文的粗体、斜体和交叉引用着色在引用块内不生效。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>用斜体排文字。其中的<code>*…*</code>片段会变回正体；设为<code>false</code>时，它与普通段落中一样是斜体。</td>
+      <td>默认以斜体排印引文。此时引文内部的<code>*…*</code>强调语会自动反转为正体；若此项设为<code>false</code>，引文中的<code>*…*</code>则与正文一样显示为斜体。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>每一行距栏或框左边缘的缩进。行长相应缩短，所以两端对齐的行仍然止于右边缘。<code>em</code>以正文字号为准。</td>
+      <td>引文每行相对栏边或框边的内缩进。行长会随之等量缩短，因此在两端对齐下每行依然能稳稳齐于右边界。<code>em</code>以正文字号为基准。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>正文的值</td>
-      <td>每个被引用段落首行的缩进，从<code>indent</code>算起（正文开启<code>hangingIndent</code>时，则是除首行外每一行的缩进）。不设置时取<code>bodyText.firstLineIndent</code>。</td>
+      <td>每个引用段落首行的附加缩进，自<code>indent</code>位置起算（当正文开启<code>hangingIndent</code>时，则作用于除首行外的其余各行）。未设置时沿用<code>bodyText.firstLineIndent</code>。</td>
     </tr>
   </tbody>
 </table>
@@ -412,16 +412,16 @@ export const metadata = {
 ```ts
 bodyText: {
   firstLineIndent: { value: 1.5, unit: 'em' },
-  // 正体诗行，使用正文颜色，缩进2 em，无首行缩进。
+  // 正体排印的引文诗行，沿用深色正文色，整体缩进 2 em，且取消首行缩进。
   blockquote: { color: { hex: '#241f26', model: 'hex' }, italic: false, indent: { value: 2, unit: 'em' }, firstLineIndent: { value: 0, unit: 'em' } },
 }
 ```
 
-在沙盒中，这些设置位于“正文”部分的**引用块**分组。
+在沙盒中，你可以在“正文”部分的**引用块**分组里直观调整这些参数。
 
 ### 诗歌
 
-各行不带半行分隔符的`:::verse`诗逐行排（见[文档格式 › `:::verse`](/zh/docs/document-format-directives#verse)）。`bodyText.verse`给出这类诗的默认值；诗的开始标记上同名的属性只对该诗生效。
+不含半行分隔符（`||`）的 `:::verse` 诗歌块默认按逐行方式排印（语法详见[文档格式 › `:::verse`](/zh/docs/document-format-directives#verse)）。`bodyText.verse` 设定全书诗歌的默认外观，也可以在单个诗歌块的起始标记上写入同名属性进行局部覆盖。
 
 <table>
   <thead>
@@ -437,68 +437,68 @@ bodyText: {
       <td><code>layout</code></td>
       <td><code>'auto' | 'bayt'</code></td>
       <td><code>'auto'</code></td>
-      <td>开始标记未指定排法的诗如何排。<code>'auto'</code>：某行带分隔符（<code>||</code>）时按对句排，否则逐行排。<code>'bayt'</code>：总是按对句排，没有分隔符的诗每行作为单独的半行居中，与postext 1.22及以前相同。</td>
+      <td>起始标记未显式指定排法时的默认布局。<code>'auto'</code>：只要诗中某行带有分隔符（<code>||</code>）就按阿拉伯对句（bayt）排，否则逐行排。<code>'bayt'</code>：一律按对句排，没有分隔符的诗行则各作独立半行居中，兼容 postext 1.22 及更早版本。</td>
     </tr>
     <tr>
       <td><code>indentStep</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>诗行行首一个空格的宽度（制表符算四个，全角空格算两个）；<code>em</code>为诗的字号。</td>
+      <td>诗行行首每输入一个空格所折算的缩进宽度（制表符按 4 个空格计，全角空格按 2 个计）；此处<code>em</code>以诗歌自身的字号为准。</td>
     </tr>
     <tr>
       <td><code>turnover</code></td>
       <td><code>'hang' | 'right'</code></td>
       <td><code>'hang'</code></td>
-      <td>比版心宽的诗行如何转行：悬挂在下一行，或贴齐版心末端、前加<code>turnoverMark</code>。</td>
+      <td>超出版心宽度的诗行如何转行：悬挂缩进到下一行（<code>'hang'</code>），或贴齐版心末端并在前方加上<code>turnoverMark</code>（<code>'right'</code>）。</td>
     </tr>
     <tr>
       <td><code>hang</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>诗的段落样式未设<code>hangingIndent</code>时，悬挂转行从该行起点缩进的量。</td>
+      <td>诗歌的段落样式未设定<code>hangingIndent</code>时，悬挂转行在下一行采用的缩进量。</td>
     </tr>
     <tr>
       <td><code>turnoverMark</code></td>
       <td><code>string</code></td>
       <td><code>'['</code></td>
-      <td>靠右转行前的标记。</td>
+      <td>采用靠右转行（<code>'right'</code>）时，置于转行片段前方的标记符号。</td>
     </tr>
     <tr>
       <td><code>stanzaSpace</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>诗节间距，以诗的行距为单位。在基线网格上取整到网格行；段落样式设<code>snapToGrid: false</code>时保持精确值。</td>
+      <td>诗节之间的空隙，以诗歌行距的倍数计。开启基线网格时会自动取整到网格线；若段落样式设定了<code>snapToGrid: false</code>，则保留精确数值。</td>
     </tr>
     <tr>
       <td><code>keepStanzas</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>不超过此行数的诗节整个留在一栏中。<code>0</code>为关闭。</td>
+      <td>行数不超过此上限的诗节尽量保持在同一栏或同一页内不拆开。设为<code>0</code>表示关闭。</td>
     </tr>
     <tr>
       <td><code>tighten</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>比版心稍宽的诗行收紧词间空格，最多收到其自然宽度的<code>bodyText.minWordSpacing</code>，保持一行；收紧后仍放不下的才转行。不为此调整字距。<code>false</code>：凡比版心宽的诗行都转行，与postext 1.23相同。流式EPUB的行由阅读系统断开，不收紧。</td>
+      <td>当诗行仅比版心略宽时，先尝试将词间空格收紧到不低于<code>bodyText.minWordSpacing</code>以保住单行；收紧后仍放不下的诗行才转行。此过程不会压缩字距。设为<code>false</code>时，凡是超出版心的诗行一律直接转行，与 postext 1.23 相同。流式 EPUB 由阅读器自行折行，不作收紧。</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 bodyText: {
-  // 转行靠右并加方括号；短歌不拆分。
+  // 转行靠右排印并加方括号；不超过 5 行的诗节保持整节不拆。
   verse: { turnover: 'right', keepStanzas: 5 },
 }
 ```
 
-在这些设置出现之前保存的配置（`configVersion`为8或更早），如果其中有不带分隔符的诗，读取时使用`layout: 'bayt'`，诗保持postext 1.22给出的居中排法。用postext 1.23保存的配置（`configVersion`为9），如果其中有逐行排的诗，读取时使用`tighten: false`，诗行仍在1.23转行的地方转行。
+兼容说明：在引入这些选项之前保存的配置（`configVersion` 8 及更早），若文中含有无分隔符的诗歌，加载时会自动锁定 `layout: 'bayt'`，以保持 postext 1.22 的居中排法；以 postext 1.23 保存的配置（`configVersion` 9）若含逐行诗歌，加载时则会锁定 `tighten: false`，使转行位置与原版完全一致。
 
-在沙盒中，这些设置位于“正文”部分的**诗歌**分组。
+在沙盒中，这些选项位于“正文”部分的**诗歌**分组。
 
 
 ### 制表位
 
-`bodyText.tabStops`列出制表符可去的制表位：`:tab`，或设有制表位的段落中的制表符字符（标记写法和一行如何排，见[文档格式 › 制表符与制表位](/zh/docs/document-format-inline#制表符与制表位)）。段落样式的`tabStops`在它的段落中替换这些制表位，标注框样式的`body.tabStops`在它的框内替换；空列表表示不设制表位。每个制表位是一个`TabStop`：
+如果需要在正文中对齐多列文字、价格或目录项，可以借助 `bodyText.tabStops` 设定全书通用的制表位——无论文中使用 `:tab` 标记还是直接输入制表符字符，都会跳到这些对齐位置（行内语法与排版机制详见[文档格式 › 制表符与制表位](/zh/docs/document-format-inline#制表符与制表位)）。如果段落样式设置了 `tabStops`，或标注框样式设置了 `body.tabStops`，它们会替换此处的全局制表位；传入空数组则表示清空制表位。每个制表位都是一个 `TabStop` 对象：
 
 ```ts
 bodyText: {
@@ -524,46 +524,48 @@ bodyText: {
       <td><code>position</code></td>
       <td><code>{"Dimension | 'end' | `${number}%`"}</code></td>
       <td>必填</td>
-      <td>制表位所在的位置，从段落版心的起始边量起（在段落样式的<code>indent</code>之后；<code>em</code>以段落自身的字号为准）：一个长度，表示版心末端的<code>'end'</code>，或版心宽度的一个比例（<code>'50%'</code>）。在从右到左的文字中，起始边是右边。</td>
+      <td>制表位所在位置，从段落版心起始边起算（已计入段落样式的<code>indent</code>，<code>em</code>以段落自身字号为准）：可填具体长度、代表版心末端的<code>'end'</code>，或版心宽度的百分比（如<code>'50%'</code>）。在从右向左排的文字中，起始边为右侧。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'end' | 'center' | 'decimal'</code></td>
       <td><code>'start'</code></td>
-      <td>制表符后的文字如何对齐制表位：从这里开始，在这里结束（到下一个制表符或段落末尾为止的文字），以它为中心，或把小数点对齐到这里（没有小数点的文字在这里结束）。</td>
+      <td>制表符后方的文字（直至下一个制表符或段落末尾）如何向制表位对齐：左齐起始（<code>'start'</code>）、右齐末端（<code>'end'</code>）、居中（<code>'center'</code>），或将小数点对齐到制表位（<code>'decimal'</code>，不含小数点的文字则齐于制表位）。</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>string</code></td>
       <td>无</td>
-      <td>在制表位前的空白中重复排出：<code>'.'</code>、<code>'. '</code>、<code>'·'</code>、<code>'_'</code>、<code>'-'</code>或任意一小段文字，使用段落的字体和颜色；<code>'rule'</code>在基线稍下方画一条线。前导符的末端与这段空白的末端齐平，所以各行的前导符上下对齐。它与目录行的前导符一样，作为一整串字符来测量。</td>
+      <td>填满制表位前方空白的引导符（前导符）：可设为<code>'.'</code>、<code>'. '</code>、<code>'·'</code>、<code>'_'</code>、<code>'-'</code>或任意短字符串，沿用段落的字体与颜色；设为<code>'rule'</code>则会在基线稍下方绘制一条细实线。前导符以整串字符为单位测量，末端与空白终点严丝合缝，保证跨行时上下对齐——机制与目录前导符一致。</td>
     </tr>
     <tr>
       <td><code>leaderGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>前导符与两侧文字之间保留的空白，与目录的<code>leader.gap</code>相同。制表符位于行首时前导符前面没有间隙，后面没有文字时后面也没有间隙。</td>
+      <td>前导符与左右文字之间留出的缓冲空白，与目录的<code>leader.gap</code>一致。当制表符位于行首时前导符左侧不留白；其后无文字时右侧也不留白。</td>
     </tr>
     <tr>
       <td><code>decimalChar</code></td>
       <td><code>string</code></td>
       <td>文档语言的小数点</td>
-      <td><code>'decimal'</code>制表位所对齐的小数点字符：英语、中文、日语和阿拉伯语为<code>.</code>，西班牙语、加泰罗尼亚语、葡萄牙语、法语、德语等为<code>,</code>。</td>
+      <td><code>'decimal'</code>制表位所对齐的小数点字符：英语、中文、日语和阿拉伯语默认为<code>.</code>，西班牙语、加泰罗尼亚语、葡萄牙语、法语、德语等默认为<code>,</code>。</td>
     </tr>
   </tbody>
 </table>
 
-`tabInterval`在列表的最后一个制表位之后，从版心起始边起每隔一个间隔再加一个制表位；没有它时，越过最后一个制表位的制表符是词间空格。文字中输入的制表符字符只在样式（它自己的或正文的）设了制表位或间隔的段落中才是制表符；在其他地方，它仍是原来的词间空格，所以保存过的文档版面不变，不需要锁定版本。
+`tabInterval` 用于在最后一个显式 `tabStops` 之后，从版心起始边起按固定步长无限续接默认制表位；若未设置它，超出最后一个制表位的制表符会退化为普通词间空格。需要注意的是，源文本中直接输入的制表符字符，**仅当**所在段落生效了 `tabStops` 或 `tabInterval` 时才发挥制表跳格作用；在其他段落中它们仍维持普通词间空格的旧行为，因此既有文档升级后不会意外走版。
 
-制表位与配置的其余部分一起检查（见[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)）：制表位中的未知键（`leaders`）报告为`unknownConfigKey`，并给出最接近的键；不属于四个取值的`align`报告为`unknownConfigValue`，该制表位按`'start'`排；既不是长度、`'end'`也不是百分比的`position`报告为`unknownConfigValue`，`used: 'none'`，该制表位被略去。
+配置校验同样会检查制表位（见[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)）：拼错的键名（如 `leaders`）会触发 `unknownConfigKey` 警告并提示最接近的正确键名；无效的 `align` 值会触发 `unknownConfigValue` 并回退为 `'start'`；既非长度、`'end'` 亦非百分比的 `position` 会报告 `unknownConfigValue`（`used: 'none'`），该制表位将被忽略。
 
-前导符的颜色和字体取段落的，目前还没有单独的设置。
+前导符目前统一沿用段落自身的字体与颜色，尚不支持单独设置前导符样式。
 
 ### 首字下沉
 
-正文段落可以以首字下沉开头：第一个字母放大，排在段落的前几行旁边，这几行让出字母的宽度和一段间隙，其余照常排（用Knuth-Plass断行、两端对齐、断词）。段落样式给样式中每个`:::paragraphs`组的第一段加上首字下沉（设`each: true`时每一段都加，适合条目式的目录）；标题级别或标题样式给标题后的第一个正文段落加上首字下沉（见[按级别覆盖](/zh/docs/configuration-headings#按级别覆盖)、[段落样式](/zh/docs/configuration-styles#段落样式)和[标题样式](/zh/docs/configuration-styles#标题样式)中的`dropCap`字段）。标题后的这一段与`indentAfterHeading`的找法相同，会越过容器的开始行和结束行、指令、不在正文中排的框和浮动图；框、列表项、引文、诗或注释中的段落从不带首字下沉。在文字中，写在标题行或`:::paragraphs`开始行上的`{dropcap}`、`{dropcap=false}`和`{dropcap=N}`为该章或该组开启、关闭首字下沉，或设定它的行数（见[文档格式 › 首字下沉](/zh/docs/document-format#首字下沉)）。自postext 1.23起。
+书籍章首常见的“首字下沉”效果，能把段落开头的第一个字符（或字母）显著放大，嵌入前几行的侧旁；受影响的前几行会自动让出字宽与间隙，同时依然完整参与 Knuth-Plass 断行、两端对齐与断词。
 
-模板页的框不是标注框：它是正文，其中的段落像文字流里的段落一样做首字下沉，来源可以是`:::paragraphs`组、段落样式，或同一框里标题所在级别的设置（模板用`takes: 'h1'`把标题送进单独的框时，如果Markdown中紧跟标题的段落正好是流文框正文的开头，该段落会得到标题级别的首字下沉，postext 1.39起）。在`:::callout`框里要求首字下沉的组不做首字下沉，并给出`dropCap`警告（`inBox`）。自postext 1.38起。带首字下沉的段落在框链（`next`）或接续到其他页面的框中，与文字流里一样，绝不在首字的最后一行之前切开：整段移走；只有当它开头的框矮得放不下这些行时才在那里切开，并给出`dropCap`警告（`split`）。自postext 1.39起。
+您可以在多处挂接 `dropCap` 配置：配置在**标题级别**或**标题样式**上时，会自动作用于紧随该标题之后的第一段正文；配置在**段落样式**上时，则作用于该样式下每个 `:::paragraphs` 块的首段（若开启 `each: true`，则块内每一段都会应用，非常适合词条或目录型版式）。详见[按级别覆盖](/zh/docs/configuration-headings#按级别覆盖)、[段落样式](/zh/docs/configuration-styles#段落样式)和[标题样式](/zh/docs/configuration-styles#标题样式)。查找标题后首段的逻辑与 `indentAfterHeading` 一致，会自动跳过容器起止标记、指令、脱离正文流的框及浮动插图；标注框、列表项、引文、诗歌与脚注内部从不生成首字下沉。作者也可以直接在 Markdown 的标题行或 `:::paragraphs` 起始行写上 `{dropcap}`、`{dropcap=false}` 或 `{dropcap=N}`，为单章或单个段落组开关下沉或指定下沉行数（见[文档格式 › 首字下沉](/zh/docs/document-format#首字下沉)）。自 postext 1.23 起提供。
+
+不同于普通标注框，**组版页面的版框属于正文流**，其中的段落与普通流文一样支持首字下沉——既可以来自 `:::paragraphs`、段落样式，也可以来自同一框内标题所在级别的设置（自 postext 1.39 起，即使模板用 `takes: 'h1'` 把标题抽进了独立版框，只要 Markdown 中紧随该标题的段落恰好落在流文框开头，依然会继承标题级别的首字下沉）。相反，若在 `:::callout` 框内强行启用首字下沉，引擎会略去下沉并给出 `dropCap` 警告（`inBox`，自 postext 1.38 起）。在串接框（`next`）或跨页续排的版框中，带首字下沉的段落与正文栏一样绝不会在首字最后一行之前被拆断，而是整段移往下一框；唯有当它所在的首个框本身就矮于下沉行数时，才会在原地拆断并报告 `dropCap` 警告（`split`，自 postext 1.39 起）。
 
 ```ts
 headings: {
@@ -587,89 +589,89 @@ headings: {
       <td><code>lines</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>首字跨越的行数，从它的大写字母顶端量到它的基线。<code>1</code>配上更大的<code>fontSize</code>，就是立在第一条基线上的升起首字。</td>
+      <td>首字纵向跨越的正文行数，从首字大写顶线量至其基线。若设为<code>1</code>并搭配更大的<code>fontSize</code>，即可做出立于首行基线之上的“升起首字”（raised initial）。</td>
     </tr>
     <tr>
       <td><code>sink</code></td>
       <td><code>number</code></td>
       <td><code>lines</code></td>
-      <td>首字沉入文字的行数：它立在第<code>sink</code>行的基线上，这几行都缩短。小于<code>lines</code>时，首字高出第一行。</td>
+      <td>首字下沉进正文的深度（行数）：首字立足于第<code>sink</code>行的基线，前<code>sink</code>行都会相应让出空间。当<code>sink</code>小于<code>lines</code>时，首字上方会高出正文第一行。</td>
     </tr>
     <tr>
       <td><code>characters</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>放大的字素簇个数：<em>É</em>、带组合符号的字母或基本多文种平面以外的字符都算一个。不超出第一个词。</td>
+      <td>放大的字素簇个数：重音字母（如<em>É</em>）、组合变音序列或增补平面字符均计为 1 个。放大范围绝不会越过第一个词的边界。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>、<code>fontWeight</code>、<code>italic</code></td>
       <td><code>string</code>、<code>number</code>、<code>boolean</code></td>
-      <td>段落的；<code>false</code></td>
-      <td>首字的字体。它与文档的其他字体一起加载和嵌入。</td>
+      <td>沿用段落；<code>false</code></td>
+      <td>首字的专属字体、字重与斜体设置，会随文档其他字体一并自动加载并嵌入。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>见说明</td>
-      <td>首字的字号。未设置：首字下沉<code>lines</code>行时，使其大写字母顶端与第一行大写字母顶端齐平的字号。</td>
+      <td>首字的显式字号。留空时，引擎会自动算出精准字号，使首字在跨越<code>lines</code>行时，其顶部与第一行大写字母顶线齐平。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>段落的</td>
-      <td>与调色板关联的颜色随篇和节的调色板变化。</td>
+      <td>沿用段落</td>
+      <td>首字颜色。关联到调色板的颜色会随篇、节调色板切换自动更新。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>首字与缩短的行之间的空白，<code>em</code>指文字的字号。</td>
+      <td>首字与旁边让位正文行之间的水平间隙，<code>em</code>以正文字号为准。</td>
     </tr>
     <tr>
       <td><code>punctuation</code></td>
       <td><code>'with-cap' | 'hang' | 'text'</code></td>
       <td><code>'with-cap'</code></td>
-      <td>字母前的开引号、<code>¿</code>、<code>¡</code>或括号：作为首字的一部分放大；按文字字号悬挂在首字前面的版心之外；或按文字字号排在第一行开头、首字之后。</td>
+      <td>首字前方带有开引号、<code>¿</code>、<code>¡</code>或括号时的处理方式：随首字一同放大（<code>'with-cap'</code>）；以正文字号悬挂在版心左侧之外（<code>'hang'</code>）；或以正文字号留在第一行行首、紧接在首字之后（<code>'text'</code>）。</td>
     </tr>
     <tr>
       <td><code>leadIn</code></td>
       <td><code>&#123; words, smallCaps, uppercase &#125;</code></td>
       <td>无</td>
-      <td>首字之后的前<code>words</code>个词排成小型大写字母（默认）或大写字母（<code>uppercase: true</code>）；<code>words: 'line'</code>取第一行的词。取第一行的引导词在第一遍排版时计数，第二遍时排出：排成小型大写字母后，这一行可能多容纳一个词，这个词按原样排。</td>
+      <td>将首字后的前<code>words</code>个词排成小型大写字母（默认）或全大写（<code>uppercase: true</code>）；若设为<code>words: 'line'</code>，则整第一行都套用引导词样式（第一遍排版计数，第二遍正式排印；若转成小型大写后第一行多容下了一个词，该词保持常规大小写）。</td>
     </tr>
     <tr>
       <td><code>shortParagraph</code></td>
       <td><code>'reserve' | 'shrink' | 'skip'</code></td>
       <td><code>'reserve'</code></td>
-      <td>行数少于<code>sink</code>的段落：保持块有<code>sink</code>行高，使下一块避开首字；把首字缩小到段落自身的行数；或不带首字排这一段。每种情况都会引发内容警告<code>dropCap</code>。</td>
+      <td>当段落总行数少于<code>sink</code>时的兜底策略：撑开段高至<code>sink</code>行以避免下一段撞到首字（<code>'reserve'</code>）；将首字缩小到段落自身的行数（<code>'shrink'</code>）；或直接取消该段的首字下沉（<code>'skip'</code>）。三种情况都会触发<code>dropCap</code>内容警告。</td>
     </tr>
     <tr>
       <td><code>each</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>仅用于段落样式：组中每一段都以首字下沉开头，而不只是第一段。</td>
+      <td>仅用于段落样式：让<code>:::paragraphs</code>组内的每一段都启用首字下沉，而不仅限于第一段。</td>
     </tr>
   </tbody>
 </table>
 
-首字的排法：
+引擎在底层处理首字下沉的细节如下：
 
-- **字号**：文字和首字的大写字母高度都从各自的字体中测量（取`H`的墨迹；在中文或日文文字中取首字本身的墨迹），不提供墨迹度量的字体按字号的0.72计算大写字母高度。默认字号适合任意一对字体，所以不需要逐个字体修正。设计文本的`dropCap`仍按固定的0.72计算（见[文本元素](/zh/docs/configuration-headers-footers#文本元素)）。
-- **首字与它所在的词**：首字取完整的字素簇。第一个词的其余部分紧接在它之后，不加空格；单字母词（*A*、*Y*）在第一行开头保留它的词间空格。段落自身的首行缩进取消。复制、搜索、源映射和沙盒的光标都按原文读这一段：块的纯文本包含这个字母，第一行的`plainStart`从它之后计数，`VDTBlock.dropCap`在含第一行的片段上记录它的范围和几何信息。
-- **升起首字**（`lines: 1`配上更大的`fontSize`，或`sink`小于`lines`）高出第一行，段落在上方为高出的部分留出整条网格线的空间，所以不会压到上方的文字。
-- **断开**：段落从不在第`sink`行之前断开，而是整段移到下一栏或下一页；只有当它单独位于一个放不下这几行的空栏中时，才照样断开，并引发`dropCap`警告。与正文保持在一起的标题会把这几行留在自己下面。在下一栏接排的部分不带首字，各行排满全宽；如果为另一宽度的栏再次断开，前几行保留缩进。各栏齐底可以像对待其他段落一样把这一段排松或排紧，但从不在缩短的行之间加空白。
-- **文字**：各行在起始一侧缩短：拉丁文字在左边，阿拉伯文和希伯来文在右边。与下一个字母相连的字母（阿拉伯文、叙利亚文、N'Ko）不单独排出，段落引发`dropCap`警告；横排的中文和日文取一个字的首字（首字下沉）。竖排文字不带首字下沉（给出警告）。不以字母或数字开头的段落（引用、公式、注释标记）也不带（给出警告）。
-- **输出**：Canvas、HTML阅读器和固定版式EPUB把首字画在各行旁边；HTML把它写在第一行文字的紧前面，中间不隔任何东西，所以屏幕阅读器把这个词作为一个整体读出。在带标签的PDF中，首字属于段落的`P`，并与它所在词的其余部分组成一个`Span`，其`/ActualText`就是这个词：提取文字时读出*Long before*，而不是*L ong before*。流式EPUB把它排成CSS的`initial-letter`（行数、下沉），阅读系统不支持时改为浮动。
+- **自动定字号**：正文与首字的大写高度均从各自字体的真实字形墨迹中测得（字母文字取 `H` 的墨迹高度，中文或日文直接取首字本身的墨迹）；若字体未提供墨迹度量，则按字号的 `0.72` 倍估算。正因基于真实墨迹对齐，混搭不同字体时也无需逐个手动微调。（设计文本元素中的 `dropCap` 仍沿用固定的 `0.72` 比例，见[文本元素](/zh/docs/configuration-headers-footers#文本元素)。）
+- **词连续性与文本选取**：首字按完整字素簇提取。首个词的其余部分紧随其后、不插空格；若首词本身是单字母词（如 *A*、*Y*），第一行开头会保留其原有的词间空格。段落原本的首行缩进会自动取消。无论是复制、全文检索、源码映射还是沙盒光标，读到的都是完整连贯的原文：块的纯文本仍包含首字，第一行的 `plainStart` 从首字之后起算，`VDTBlock.dropCap` 则在首片段上记录首字的范围与几何位置。
+- **升起首字**：当 `lines: 1` 搭配较大 `fontSize`，或 `sink` 小于 `lines` 时，首字顶端会高出第一行。系统会在段落上方预留取整到基线网格的净空，确保不会与上方正文重叠。
+- **分栏与分页**：段落绝不会在第 `sink` 行之前断开，而是整体移向下一栏或下一页；唯有当它本身已经位于空栏顶端且栏高不足以容纳这些行时，才在原地切分并触发 `dropCap` 警告。设置“与下段同页”的标题会连带把这 `sink` 行一同留住。跨栏续排的后半段不再带首字，恢复全栏宽；若因新栏宽度不同而重新断行，前几行仍保留让位缩进。各栏齐底时可正常松紧该段行距或词距，但绝不会在被缩短的前几行之间插空。
+- **多语言适应性**：缩进永远发生在阅读起始侧——拉丁、希腊、西里尔文在左侧，阿拉伯和希伯来文在右侧。阿拉伯文、叙利亚文、N'Ko 等连写文字若首字母需要与次字母相连，引擎不会强行拆开，而是略过下沉并触发 `dropCap` 警告；横排中文和日文支持单字首字下沉，竖排文字则会略过并给出警告；不以字母或数字开头的段落（如引号、公式、注释标记）同样略过并报警。
+- **多端输出**：Canvas、HTML 阅读器和固定版式 EPUB 将首字绘制在让位行侧旁；HTML 中首字紧贴词内后续字母输出、中间不隔任何节点，保证屏幕阅读器能整词连贯朗读。在带标签的 PDF 中，首字隶属于段落的 `P` 结构节点，并与同词其余部分共同包裹在带有 `/ActualText` 的 `Span` 中，因此提取文本时读出的是 *Long before* 而非 *L ong before*。流式 EPUB 则生成 CSS `initial-letter`（行数与下沉数），并在不支持的阅读器上优雅回退为浮动元素。
 
-这些设置与配置的其余部分一起检查（见[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)）：首字下沉或其引导词中的未知键报告为`unknownConfigKey`；不属于其取值的`punctuation`或`shortParagraph`，以及不是从1起的整数的`lines`、`sink`或`characters`，报告为`unknownConfigValue`，并使用默认值。首字下沉默认关闭，所以已保存的文档都不会改变。
+上述选项也会随整份配置一同校验（见[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)）：`dropCap` 或 `leadIn` 中出现未知键会触发 `unknownConfigKey`；无效的 `punctuation`、`shortParagraph`，以及非正整数的 `lines`、`sink` 或 `characters` 会触发 `unknownConfigValue` 并回退为默认值。首字下沉默认处于关闭状态，不会影响任何既有文档。
 
 ### 每个`fontFamily`只写一个字体族
 
-`fontFamily`，无论是这里还是其他任何字体族字段（`headings.fontFamily`、`tableStyle.bodyFontFamily`、`separatorFontFamily`、行内标签样式或设计元素的`fontFamily`……），都只指定**一个**字体族。Canvas、HTML输出和PDF必须使用同一款字体，而PDF对每个字体族只嵌入一款字体，没有回退链，所以CSS字体栈没有可以回退的对象。写成字体栈时，按其中第一个字体族排版，并报告一条[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)：
+无论是此处的 `bodyText.fontFamily`，还是全书其他任何字体字段（如 `headings.fontFamily`、`tableStyle.bodyFontFamily`、`separatorFontFamily`、行内标签样式或设计元素的 `fontFamily`），每次都只能填写**一个**字体族名称。因为 Canvas、HTML 输出与 PDF 必须使用完全一致的字形度量，而 PDF 对每个字体族只嵌入单一字体文件、不存在回退机制，所以 CSS 式的多字体回退栈在这里没有意义。若传入逗号分隔的字体栈，引擎只会采用第一个字体族，并触发一条[配置警告](/zh/docs/configuration-fonts-colors-viewers#配置警告)：
 
 ```ts
-bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // 用EB Garamond排版
+bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // 仅采用 EB Garamond 排版
 ```
 
-排版前要先加载这个字体族（见[自定义字体](/zh/docs/configuration-fonts-colors-viewers#自定义字体)，以及[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)中的字体提供函数）；如果缺少它，浏览器会用默认字体测量，不管字体栈其余部分写了什么。引号内的逗号是名称的一部分（`'"Foo, Bar"'`是一个字体族）。
+请务必在排版前加载所指定的字体族（见[自定义字体](/zh/docs/configuration-fonts-colors-viewers#自定义字体)以及[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)中的字体提供函数）；若字体尚未加载，不管后面写了多少备选名称，浏览器都只会直接退回系统默认字体。若某个字体族本身的名称里就带有逗号，用引号括起即可保留完整名称（例如 `'"Foo, Bar"'` 会被视作单个字体族）。
 

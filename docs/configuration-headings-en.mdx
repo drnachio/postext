@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: headings',
   sidebarTitle: 'Headings',
-  description: 'Heading defaults, the overrides for each level, page breaks before a heading, page-wide chapter openers and numbers spelled out in words',
+  description: 'Global heading defaults, per-level overrides, chapter page breaks, full-width openers, and spelled-out numbering',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '31 min',
   order: 9,
   parent: 'configuration',
-  plainSummary: "This page covers the settings for headings. You set a font, a size and a colour for all of them, and change any of them for one level, such as chapter titles. You decide whether a heading starts a new page, and whether that page must be on the left or on the right. A chapter title can open across the whole width of the page with its own design. Heading numbers can be written in words, such as Chapter One.",
+  plainSummary: "Configure how every heading looks and behaves across your publication. Set shared defaults for typography, spacing, and alignment, then fine-tune individual levels such as chapter titles or subheadings. Control whether headings open on a new page or a specific side of the spread, or span the full page width with custom chapter openers. You can also spell out automatic heading numbers in words, such as Chapter One.",
 };
 
 # Configuration: headings
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Headings
 
-The `headings` property controls typography for all heading levels (H1–H6). You can set general defaults that apply to all levels, then override specific properties per level.
+The `headings` object controls typography, spacing, and page breaks across all six heading levels (H1–H6). Define your shared typographic voice in the top-level defaults first, then override only what changes for specific levels in `levels`.
 
 ### General defaults
 
@@ -35,31 +35,31 @@ The `headings` property controls typography for all heading levels (H1–H6). Yo
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Open Sans'</code></td>
-      <td>Font family for all headings.</td>
+      <td>Font family applied to all headings unless overridden per level.</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>the font's own</td>
-      <td>The figures of every level: <code>'lining'</code> beside old-style text. A level's own <code>figureStyle</code> wins. See [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles).</td>
+      <td>Numeral style for all heading levels — for instance, <code>'lining'</code> numerals paired with old-style body text. Per-level <code>figureStyle</code> overrides this value. See [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles).</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.2 em</code></td>
-      <td>Line height for headings. Tighter than body text.</td>
+      <td>Line height for headings, set tighter than running body text.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Main Color (<code>#295AA3</code>)</td>
-      <td>Heading text color. Bound to the default palette's <code>main-color</code> entry, so swapping the palette colour retints every heading.</td>
+      <td>Heading text color. Linked to the default palette's <code>main-color</code> swatch, so changing that palette color updates every heading automatically.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alignment of every heading level (there is no per-level value): ragged right, justified, centred or ragged left. A justified heading sets its last line flush left, like a paragraph, so a one-line heading reads as <code>'left'</code>. Canvas, HTML and PDF place the lines the same way, a number prefix included. The default opener of a <code>span: 'page'</code> heading without an advanced design follows it too (justified sets flush left); an advanced design aligns its own text elements with their <code>align</code>.</td>
+      <td>Horizontal alignment shared by all heading levels (not configurable per level): flush left, justified, centered, or flush right. Justified headings set their final line flush left just like body paragraphs, so single-line headings appear left-aligned. Canvas, HTML, and PDF render alignment identically, including any number prefix. The default opener of a <code>span: 'page'</code> heading without an advanced design follows this setting as well (falling back to flush left when justified); an advanced design aligns each text element via its own <code>align</code> property.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
@@ -71,7 +71,7 @@ The `headings` property controls typography for all heading levels (H1–H6). Yo
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Space above headings. Dropped for a heading that opens a column (see <code>columnHeadSpace</code>).</td>
+      <td>Space above headings. Automatically dropped when a heading starts at the top of a column (see <code>columnHeadSpace</code>).</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
@@ -83,60 +83,60 @@ The `headings` property controls typography for all heading levels (H1–H6). Yo
       <td><code>keepWithNext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When <code>true</code>, a heading is never placed as the last element of a column or page. If the following block would not have at least <code>bodyText.widowMinLines</code> lines of room after the heading (or one line when <code>bodyText.avoidWidows</code> is <code>false</code>), the heading is pushed forward so it stays joined to its text. Interacts with <code>bodyText.keepColonWithList</code>: if that rule has to push a paragraph ending in a colon whole, any trailing heading(s) in the column travel with it rather than being left stranded. In a group set in columns (a composed page's frame with <code>columns</code>, a <code>:::columns</code> group) a column never ends right after a heading either: the heading goes on with the item after it.</td>
+      <td>Prevents orphaned headings at the foot of a column or page. If fewer than <code>bodyText.widowMinLines</code> lines of the following block fit below the heading (or fewer than one line when <code>bodyText.avoidWidows</code> is <code>false</code>), the heading moves forward with its text. Works alongside <code>bodyText.keepColonWithList</code>: when a colon-terminated lead-in paragraph moves as a whole, any preceding heading at the foot of the column moves with it. Inside multi-column containers (a composed-page frame with <code>columns</code> or a <code>:::columns</code> block), a column never ends immediately after a heading either.</td>
     </tr>
     <tr>
       <td><code>keepWithNextSpread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>With <code>keepWithNext</code>, still let a heading close the last text column of an even page, since its text then opens the facing odd page of the same spread (JLReq §4.1.7). The spreads are page 1 alone, then 2–3, 4–5…, counted with <code>pageIndexOffset</code>, in left- and right-bound books alike. Since postext 1.16.</td>
+      <td>When <code>keepWithNext</code> is enabled, allows a heading to end the final text column of an even page because its following text opens the facing odd page on the same spread (JLReq §4.1.7). Spreads pair page 1 alone, then 2–3, 4–5, and so on (respecting <code>pageIndexOffset</code>), in both left- and right-bound books. Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>keepWithNextSplit</code></td>
       <td><code>'rules' | 'fill'</code></td>
       <td><code>'rules'</code></td>
-      <td>How the paragraph under a heading splits when the heading ends up at the foot of a column and pushing the paragraph whole would leave the heading behind. <code>'rules'</code>: the most lines that fit, as long as at least <code>bodyText.widowMinLines</code> stay under the heading and at least <code>bodyText.orphanMinLines</code> go on to the next column; when no split keeps both, the heading moves on with its paragraph, and column balancing fills the room it leaves. <code>'fill'</code>: as many lines as fit, however few go on, so a four-line paragraph with room for three splits 3 + 1. Up to postext 1.4 every heading split this way, and configurations stored before <code>configVersion</code> 8 keep it (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). With <code>avoidWidows</code> or <code>avoidOrphans</code> off, that side of the rule is dropped.</td>
+      <td>Controls how the paragraph below a heading splits when the heading sits near the bottom of a column and pushing the whole paragraph forward would strand the heading. With <code>'rules'</code>, the engine places as many lines as fit provided at least <code>bodyText.widowMinLines</code> stay under the heading and at least <code>bodyText.orphanMinLines</code> continue to the next column; if no split satisfies both, the heading moves with its paragraph and column balancing absorbs the leftover space. With <code>'fill'</code>, as many lines as fit stay behind regardless of how few spill over (so a four-line paragraph with room for three splits 3 + 1). Up to postext 1.4, all headings used <code>'fill'</code>, and configurations stored before <code>configVersion</code> 8 preserve that behavior (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Disabling <code>avoidWidows</code> or <code>avoidOrphans</code> relaxes the corresponding constraint.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether the flow snaps back onto the baseline grid under a heading. With <code>true</code> the heading's <code>marginBottom</code> is rounded up to whole grid lines; with <code>false</code> the exact margin is kept and the text under the heading may sit off the grid until the next snap point (the end of a list, a <code>:::paragraphs</code> tail, display math) — the way many books set a line and a half under a heading. A level (<code>levels[].snapToGrid</code>) or a heading style can set its own value; this one is what they inherit.</td>
+      <td>Snaps body flow back onto the baseline grid after a heading by rounding <code>marginBottom</code> up to a whole number of grid lines. When <code>false</code>, the exact margin is preserved and subsequent text may run off-grid until the next snap point (the end of a list, a <code>:::paragraphs</code> tail, or display math) — a common book convention for setting one and a half lines below subheadings. Per-level (<code>levels[].snapToGrid</code>) and heading-style overrides inherit from this default.</td>
     </tr>
     <tr>
       <td><code>regainGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Read only when <code>snapToGrid</code> is <code>false</code>: the heading keeps its exact margins and its own leading, and the block after it (text, a list, a figure or table in the text, a box) starts at the next grid line, so the column regains the grid there instead of running off it until the next snap point. Keeping the heading with the lines after it counts that rounding, and column balancing can still add lines above the heading. A level (<code>levels[].regainGrid</code>) or a heading style can set its own value. In the Sandbox: <strong>Regain the grid at the text</strong>, under the grid switch.</td>
+      <td>Active only when <code>snapToGrid</code> is <code>false</code>. Lets the heading keep its exact margins and leading while snapping the very next block (text, list, inline figure or table, or box) onto the next baseline grid line — regaining the grid immediately instead of drifting until a later snap point. Keep-with-next calculations account for this rounding, and column balancing can still add space above the heading. Overridable per level (<code>levels[].regainGrid</code>) or per heading style. In the Sandbox: <strong>Regain the grid at the text</strong>, beneath the grid switch.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Open the heading on a grid line: the space above it is rounded up to the next one, however the block before it ended; <code>marginTop</code> is then a minimum. Off by default. A level (<code>levels[].snapTopToGrid</code>) or a heading style can set its own value; this one is what they inherit. In the Sandbox: <strong>Open headings on a grid line</strong>.</td>
+      <td>Starts the heading itself on a baseline grid line by rounding the space above it up to the next grid line, regardless of how the preceding block ended; <code>marginTop</code> then acts as a minimum. Overridable per level (<code>levels[].snapTopToGrid</code>) or per heading style. In the Sandbox: <strong>Open headings on a grid line</strong>.</td>
     </tr>
     <tr>
       <td><code>columnHeadSpace</code></td>
       <td><code>'none' | 'remainder'</code></td>
       <td><code>'none'</code></td>
-      <td>How much of its space above a heading that snaps to the grid keeps when it opens a column, at the head of the page or under a figure or table at the head of the column. <code>'none'</code>: the whole space is dropped and the heading stands on the column's first line, level with the column beside it; the grid snap then puts the part of a line it needs under the heading, so its text can stand further from it than after a paragraph. <code>'remainder'</code>: the space is dropped in whole grid lines only and the part of a line that is left stays above the heading, so the text under it starts at the same distance as after a paragraph; the heading starts a little lower than the column's head and no line of body text moves. It suits a book in one column, where no column head beside it shows the difference. Any other value reads as <code>'none'</code>. Not under a page-span opener, and not for a <code>span: 'page'</code>, <code>lineSpan</code>, hidden or designed (<code>advancedDesign</code>) heading. Since postext 1.28.</td>
+      <td>Determines how much top margin a grid-snapping heading keeps when it opens a column (either at the top of a page or immediately below a top-of-column figure or table). With <code>'none'</code>, all top margin is dropped so the heading sits flush with the top of adjacent columns; grid snapping then adds any needed fractional line below the heading, which can leave slightly more space under it than after a normal paragraph. With <code>'remainder'</code>, only whole grid lines are dropped and the fractional remainder stays above the heading — keeping the gap to the text below identical to mid-column headings without shifting any body lines. This works best in single-column books where there is no neighboring column top to compare against. Unrecognized values behave as <code>'none'</code>. Does not apply below a page-span opener, or to <code>span: 'page'</code>, <code>lineSpan</code>, hidden, or <code>advancedDesign</code> headings. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether a heading reads its inline marks as a paragraph does: <code>*italic*</code>, <code>**bold**</code>, <code>^superscript^</code>, <code>~subscript~</code>, <code>:smallcaps[…]</code> and links. An italic run flips the heading's slant, so it comes out upright in an italic heading; a bold run takes <code>bodyText.boldFontWeight</code>, or the heading's own weight when that is heavier. The contents list the bold and italic runs too; the running heads and the PDF bookmarks print the text only. With <code>false</code> the markers are dropped and the words print in the heading's own style, as up to postext 1.4. The default opener of a <code>span: 'page'</code> heading without a design sets the bold, italic, superscript and subscript runs too; a heading design (a designed opener band or an in-column <code>advancedDesign</code>) prints <code>{'{titleText}'}</code> as plain text either way, unless its text element reads inline marks (<code>inlineMarks: true</code>): there <code>{'{titleText}'}</code> keeps the heading's bold, italic and script runs (since postext 1.19). Configurations stored earlier whose headings carry marks are read with <code>false</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
+      <td>Parses inline Markdown formatting inside headings just like in paragraphs: <code>*italic*</code>, <code>**bold**</code>, <code>^superscript^</code>, <code>~subscript~</code>, <code>:smallcaps[…]</code>, and links. Italics invert the heading's slant (setting upright text inside an italic heading), and bold uses <code>bodyText.boldFontWeight</code> unless the heading's own weight is already heavier. Bold and italic runs appear in the table of contents, while running heads and PDF bookmarks stay plain text. When <code>false</code>, formatting markers are stripped and the heading renders uniformly, matching postext 1.4 behavior. The default opener of a <code>span: 'page'</code> heading without a design renders bold, italic, superscript, and subscript runs; an <code>advancedDesign</code> (opener band or in-column) renders <code>{'{titleText}'}</code> as plain text unless its text element sets <code>inlineMarks: true</code> (since postext 1.19). Stored configurations from earlier versions whose headings contain inline marks default to <code>false</code> (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
     </tr>
     <tr>
       <td><code>balancing</code></td>
       <td><code>ColumnBalancingConfig</code></td>
       <td>enabled (off in vertical text and on a character grid)</td>
-      <td>Vertical column balancing — extra space above headings so columns end flush with the page bottom. See <a href="/en/docs/configuration-page-flow#column-balancing">Column balancing</a>.</td>
+      <td>Vertical column balancing: distributes extra space above headings so columns align flush with the bottom margin. See <a href="/en/docs/configuration-page-flow#column-balancing">Column balancing</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Centred headings for poems or the acts of a play, with no design slot:
+For centered poetry titles or play acts without building a custom design slot:
 
 ```ts
 headings: {
@@ -145,11 +145,11 @@ headings: {
 }
 ```
 
-Passing a `headings` object keeps every level default you do not restate, the H1 page break included (see [Per-level overrides](#per-level-overrides)).
+Supplying a partial `headings` object preserves every per-level default you do not override — including H1's chapter page break (see [Per-level overrides](#per-level-overrides)).
 
 ### Per-level overrides
 
-Each heading level can override the general defaults via the `levels` array. Only `fontSize` (plus H1's `breakBefore`, noted below) differs by default — all other properties inherit from the general heading settings.
+Use the `levels` array to customize individual heading levels. By default, only `fontSize` (and H1's `breakBefore`, described below) varies by level — everything else inherits from the general heading defaults.
 
 <table>
   <thead>
@@ -169,9 +169,9 @@ Each heading level can override the general defaults via the `levels` array. Onl
   </tbody>
 </table>
 
-The H1 default models a book-style chapter layout: every top-level heading opens on a fresh right-hand (odd) page, with a mandatory blank separator page from the previous chapter. Override it on `levels[0].breakBefore` if your document is flatter than a book.
+H1 defaults to traditional book conventions: every chapter opens on a fresh right-hand (odd) page, separated from the previous chapter by at least one blank page. If you are typesetting an article, report, or flatter publication, override `levels[0].breakBefore`.
 
-A level's `breakBefore` is merged field by field over that default, and a `headings` object that does not mention it keeps it. `{ parity: 'odd' }` on H1 keeps the break and changes only the parity; `{ enabled: false }` lets chapters run on:
+Because `breakBefore` merges field by field over the level default, omitting it preserves the default break. Setting `{ parity: 'odd' }` on H1 keeps the break enabled and only relaxes the parity; setting `{ enabled: false }` lets chapters flow continuously:
 
 ```ts
 headings: {
@@ -182,15 +182,22 @@ headings: {
 headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // chapters run on
 ```
 
-**Changed in postext 1.5.** Up to postext 1.4, any `headings` object turned the H1 break off unless `levels[0].breakBefore` was restated, and a partial `breakBefore` filled its missing field from the no-break default. So a configuration written in code for 1.4 with a `headings` object and no H1 break now opens every chapter on a fresh recto, with blank versos where needed. To keep the chapters running on, give the H1 entry of `levels` one field:
+**Changed in postext 1.5.** Through postext 1.4, passing any `headings` object disabled the H1 page break unless `levels[0].breakBefore` was restated, and partial `breakBefore` objects filled missing fields from the no-break default. As a result, code written for 1.4 that defines `headings` without an H1 break now starts every chapter on a fresh recto (inserting blank versos as needed). To restore continuous flow, add one entry to `levels`:
 
 ```ts
 headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // as 1.4 laid it out
 ```
 
-When the configuration comes from storage, the engine can tell it is old and does this for you: the Sandbox for the books and configurations it saved then (see **Sandbox → Persistence**), and `openBundle` / `readBundle` for a `.postext` bundle written by postext 1.4 or earlier (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). A configuration you stored yourself can go through `migrateConfig(config)` from `postext/bundle`, which writes out the breaks 1.4 laid out (`pinLegacyHeadingBreaks`): `enabled: false` on an H1 that had no break, and `parity: 'any'` beside an `enabled: true` that named no parity, on H1 and on heading styles. It also pins the maths size, the space around inline figures (in boxes too), the headings' inline marks, the drop-cap sizes, the room under a line ending in a colon that introduces a list, the lines of a paragraph or list item that a cut in a box leaves, the line breaks at dashes, the line-by-line breaking of ragged text, the split of a paragraph under a heading, the line breaks at a compound's hyphen and the space under `:::paragraphs` containers, as 1.4 set them. Pass the book's markdown as a third argument, `{ content }`, and it leaves out the maths pin when the text has no `$`, the gap pins when no line embeds a resource (the box-gap pin when none does inside a box), the heading-marks pin when no heading carries a mark, the colon-line pin when no list follows a line ending in a colon, the box-cut pin when the text opens no `:::callout`, the dash pin when no dash is set closed up between words, the heading-split pin when the text has no heading, the container pin when the text opens no `:::paragraphs` container, and the compound pin when no hyphen stands between two letters; the ragged-breaking pin goes only to a configuration that sets some running text ragged, and the container pin only to one that declares a paragraph style (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). For the breaks alone, call `pinLegacyHeadingBreaks(config)`.
+When loading saved configurations, Postext detects older formats and preserves their original layout automatically — both in the Sandbox for previously saved books and configs (see **Sandbox → Persistence**) and in `openBundle` / `readBundle` for `.postext` bundles written by postext 1.4 or earlier (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)).
 
-Per-level overrides support the same properties as the general defaults — `fontSize`, `lineHeight`, `fontFamily`, `figureStyle`, `color`, `fontWeight`, `marginTop`, `marginBottom`, `snapToGrid` — plus these level-only fields (a [heading style](/en/docs/configuration-styles#heading-styles) takes them too):
+If you store configurations in your own backend, pass them through `migrateConfig(config)` from `postext/bundle`. It explicitly pins the 1.4 defaults:
+
+- **Heading breaks** (`pinLegacyHeadingBreaks`): adds `enabled: false` to an H1 that had no break, and `parity: 'any'` wherever `enabled: true` omitted parity (on H1 and on heading styles). Call `pinLegacyHeadingBreaks(config)` directly if you only want to pin breaks.
+- **Typography and layout defaults**: pins math sizing, spacing around inline figures (including inside boxes), heading inline marks, drop-cap sizing, spacing beneath colon-terminated list lead-ins, callout box splits, line breaks at closed-up dashes, line-by-line ragged text breaking, paragraph splits under headings, compound-word hyphen breaks, and trailing space below `:::paragraphs` containers.
+
+Pass the book's Markdown as a third argument (`{ content }`) to pin only what the document actually uses — skipping the math pin when there is no `$`, the figure-gap pins when no line embeds a resource (or none inside a box), the heading-marks pin when no heading uses inline marks, the colon-line pin when no list follows a colon, the box-cut pin when there is no `:::callout`, the dash pin when no dash sits closed up between words, the heading-split pin when there are no headings, the container pin when there is no `:::paragraphs` block, and the compound-word pin when no hyphen joins two letters. The ragged-breaking pin applies only when the configuration sets some running text ragged, and the container pin only when it declares a paragraph style (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)).
+
+Each entry in `levels` accepts the general properties — `fontSize`, `lineHeight`, `fontFamily`, `figureStyle`, `color`, `fontWeight`, `marginTop`, `marginBottom`, `snapToGrid` — plus these level-specific fields (all of which also work on a [heading style](/en/docs/configuration-styles#heading-styles)):
 
 <table>
   <thead>
@@ -206,79 +213,79 @@ Per-level overrides support the same properties as the general defaults — `fon
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Render the heading in italic. Applied on top of <code>fontWeight</code>.</td>
+      <td>Sets the heading in italics, combined with <code>fontWeight</code>.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Upper-cases the heading title (a numbering prefix is kept as written, and so are a chip and the label of a <code>:ref</code> in it). The change keeps the length, so the editor's source map stays 1:1: characters whose upper-case form expands (<code>ß</code> → <code>SS</code>) are left as they are. The transformed title also feeds the <code>&#123;titleText&#125;</code> placeholder of advanced designs and chapter openers. The PDF bookmarks keep the title as written — <em>Author contributions</em>, not <em>AUTHOR CONTRIBUTIONS</em> — the way CSS <code>text-transform</code> leaves the text itself alone (up to postext 1.4 they took the capitals).</td>
+      <td>Transforms the heading title to uppercase while leaving numbering prefixes, chips, and <code>:ref</code> labels untouched. Preserves string length so the editor's source map stays 1:1 — characters whose uppercase form expands (such as <code>ß</code> → <code>SS</code>) remain unchanged. The transformed text also feeds the <code>&#123;titleText&#125;</code> placeholder in advanced designs and chapter openers. PDF bookmarks retain the original casing (<em>Author contributions</em> rather than <em>AUTHOR CONTRIBUTIONS</em>), matching CSS <code>text-transform</code> (through postext 1.4, bookmarks were uppercased).</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Tracking after every glyph of the heading — spaces and the numbering prefix included — as CSS <code>letter-spacing</code>. Positive spreads the letters (capitals set with <code>textTransform: 'uppercase'</code> usually want a little: <code>&#123; value: 0.12, unit: 'em' &#125;</code>), negative tightens a display size. An <code>em</code> value is relative to the level's <code>fontSize</code>. The heading's lines are measured with it, so they wrap where the tracked text ends, and canvas, HTML and PDF paint it the same. Letter-spacing never changes the glyphs: the face's ligatures (fi, fl) stay, on every output. A centred or right-aligned line is placed by its letters: the tracking after its last glyph is left out, as in design text, so a centred heading lines up with the default opener of a <code>span: 'page'</code> heading. A level drawn from its <code>advancedDesign</code> ignores it, like the other typography fields here: each design text element has its own <code>letterSpacing</code>. A <a href="/en/docs/configuration-styles#heading-styles">heading style</a> sets it too, for the headings that use it. Up to postext 1.4 headings had no tracking, and the key was dropped without a word.</td>
+      <td>Extra tracking after every glyph in the heading — including spaces and the numbering prefix — matching CSS <code>letter-spacing</code>. Positive values open up uppercase headings (<code>&#123; value: 0.12, unit: 'em' &#125;</code> is a good starting point with <code>textTransform: 'uppercase'</code>), while negative values tighten large display sizes. Values in <code>em</code> scale with the level's <code>fontSize</code>. Line wrapping accounts for tracking, and canvas, HTML, and PDF render it identically without breaking font ligatures (such as fi or fl). Centered and right-aligned lines exclude trailing tracking after the final glyph so centered headings align cleanly with default <code>span: 'page'</code> openers. Ignored when <code>advancedDesign</code> is enabled (each design text element sets its own <code>letterSpacing</code>). Also supported on <a href="/en/docs/configuration-styles#heading-styles">heading styles</a>. Through postext 1.4, headings had no tracking and this key was silently ignored.</td>
     </tr>
     <tr>
       <td><code>lineSpan</code></td>
       <td><code>number</code></td>
       <td>unset</td>
-      <td>Lines taken (行取り, JLReq §4.1.6): the heading is set in a band of this many body lines, its characters centred in it, in place of <code>marginTop</code> and <code>marginBottom</code>; <code>3</code> is a 3行取り heading. The band starts on a body line when the heading snaps to the grid, and the text after it stays on the grid, in both writing modes and with <code>cjk.grid</code>; a heading whose lines need more lines takes the next whole number. The centre is that of the characters (the baseline minus the face's ideographic centre), as JLReq measures it, not that of the line boxes. Not applied to openers (<code>span: 'page'</code>), headings drawn from an <code>advancedDesign</code>, hidden headings or headings inside boxes. A heading style may set <code>0</code> to take its level's off. Since postext 1.16.</td>
+      <td>Line allocation (行取り, JLReq §4.1.6): reserves a vertical band of this many body lines and centers the heading within it, replacing <code>marginTop</code> and <code>marginBottom</code> (<code>3</code> produces a 3行取り heading). When grid snapping is on, the band begins on a body line and following text stays aligned to the grid in both writing modes and with <code>cjk.grid</code>; wrapped headings that require more space expand to the next whole number of lines. Centering uses the optical ideographic center (baseline minus the face's ideographic center) per JLReq, not raw line boxes. Does not apply to page-span openers (<code>span: 'page'</code>), <code>advancedDesign</code> headings, hidden headings, or headings inside boxes. A heading style can set <code>0</code> to turn off its level's <code>lineSpan</code>. Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Indent of the heading from the line start (字下げ), <code>em</code> being the <strong>body</strong> size, as Japanese books count heading indents in body characters (JLReq §4.1.3): <code>&#123; value: 6, unit: 'em' &#125;</code> is 6字下げ whatever the heading's size. The measure narrows by it, and a centred heading centres in the rest. Since postext 1.16.</td>
+      <td>Indents the entire heading from the line start (字下げ). Values in <code>em</code> are measured against the <strong>body</strong> font size, following Japanese book convention (JLReq §4.1.3): <code>&#123; value: 6, unit: 'em' &#125;</code> always equals 6字下げ regardless of the heading's size. Reduces the available measure accordingly, and centered headings center within the remaining width. Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Indent of the heading's first line only, measured from <code>indent</code> and, like it, in <strong>body</strong> ems: the lines a long heading wraps onto start at <code>indent</code> (at the line start when it is unset), as GB/T 9704 sets every heading level two cells in, with its turnover lines at the margin: <code>&#123; value: 2, unit: 'em' &#125;</code>. With <code>cjk.grid</code> on, two body ems are two cells of the grid. A numbered heading prints its number after the indent, so the numbering template needs no ideographic spaces, which would also print in the contents and the PDF bookmarks. It works in vertical text (from the top of the line), with the CJK composer (an opening bracket at the start of the heading follows the line-start rules, as in a paragraph) and with Knuth–Plass. A centred heading takes it as a centred paragraph does: its first line centres in the room after the indent. <code>&#123;firstLineIndent=N&#125;</code> after a heading's title sets one heading, and <code>&#123;firstLineIndent=0&#125;</code> takes its level's off. Since postext 1.24.</td>
+      <td>Indents only the first line of the heading, measured from <code>indent</code> in <strong>body</strong> ems. Wrapped lines return to <code>indent</code> (or the margin if <code>indent</code> is unset), matching GB/T 9704 style where every heading indents two character cells while wrapped lines sit flush with the margin (<code>&#123; value: 2, unit: 'em' &#125;</code> equals two grid cells under <code>cjk.grid</code>). Numbered headings print their number after the indent, eliminating the need for ideographic spaces in the numbering template that would otherwise leak into the table of contents and PDF bookmarks. Works in vertical text (measured from the top of the line), with the CJK composer (opening brackets obey line-start rules just like paragraphs), and with Knuth–Plass; centered headings center their first line in the remaining width. Override per heading with <code>&#123;firstLineIndent=N&#125;</code>, or disable with <code>&#123;firstLineIndent=0&#125;</code>. Since postext 1.24.</td>
     </tr>
     <tr>
       <td><code>jidori</code></td>
       <td><code>number</code></td>
       <td>unset</td>
-      <td>Even spacing (字取り): a one-line heading narrower than this many of its <strong>own</strong> ems is spaced evenly to exactly that width, so <code>3</code> sets 序章 as 序　章. Wider titles and headings of several lines are left as they are. <code>&#123;jidori=N&#125;</code> after a heading's title sets one heading, and <code>&#123;jidori=0&#125;</code> turns its level's off. Since postext 1.16.</td>
+      <td>Fixed-width character distribution (字取り): if a single-line heading is narrower than this many of its <strong>own</strong> ems, its characters are evenly spaced to fill that exact width (for example, <code>3</code> spreads 序章 to 序　章). Wider titles and multi-line headings are left untouched. Override per heading with <code>&#123;jidori=N&#125;</code>, or disable with <code>&#123;jidori=0&#125;</code>. Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap | false</code></td>
       <td>none</td>
-      <td>A drop cap opening the first body paragraph after a heading of this level (see <a href="/en/docs/configuration-text#drop-caps">Drop caps</a>): one setting gives every chapter its initial. A heading turns it off with <code>&#123;dropcap=false&#125;</code> or sets its lines with <code>&#123;dropcap=2&#125;</code>. Since postext 1.23.</td>
+      <td>Adds a drop cap to the first body paragraph following any heading of this level (see <a href="/en/docs/configuration-text#drop-caps">Drop caps</a>) — ideal for giving every chapter an opening initial in one place. Disable per heading with <code>&#123;dropcap=false&#125;</code>, or adjust line height with <code>&#123;dropcap=2&#125;</code>. Since postext 1.23.</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Template of the level's automatic number. A token <code>{'{1}'}</code> … <code>{'{6}'}</code> prints the running counter of that heading level, optionally formatted by a suffix — <code>{'{1:I}'}</code> upper roman, <code>{'{1:i}'}</code> lower roman, <code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> alphabetic, <code>{'{1:01}'}</code> zero-padded, <code>{'{1:words}'}</code> spelled out (<em>twenty-one</em>), <code>{'{1:ordinal}'}</code> as an ordinal (<em>twenty-first</em>), <code>{'{1:一}'}</code> in Chinese numerals (Japanese ones in a Japanese document: 第百一章), <code>{'{1:〇}'}</code> digit by digit, <code>{'{1:壹}'}</code> in financial numerals and <code>{'{1:①}'}</code> circled, or any name of <a href="/en/docs/configuration-page-layout#numbering-format-spellings">Numbering format spellings</a> — and any other text is literal (<code>'Chapter {'{1}'}. '</code>, <code>'{'{1}'}.{'{2}'}'</code>, <code>'第{'{1:一}'}回'</code> for 第一百二十回; a backslash escapes a literal brace). A token whose counter is still empty collapses together with its adjacent separator. Empty (the default) means no automatic number. The rendered number is prepended to the title in the flow, feeds the <code>{'{number}'}</code> placeholder of an advanced design slot (where the prefix itself is not prepended) and is printed in the table of contents. See <a href="#spelled-out-numbers">Spelled-out numbers</a> for the words, and <a href="/en/docs/configuration-styles#heading-styles">Heading styles</a> for a template of its own on some headings of a level.</td>
+      <td>Template for automatic heading numbers. Tokens <code>{'{1}'}</code> … <code>{'{6}'}</code> insert the running counter for that heading level, with optional format suffixes: <code>{'{1:I}'}</code> upper Roman, <code>{'{1:i}'}</code> lower Roman, <code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> alphabetic, <code>{'{1:01}'}</code> zero-padded, <code>{'{1:words}'}</code> cardinal words (<em>twenty-one</em>), <code>{'{1:ordinal}'}</code> ordinal words (<em>twenty-first</em>), <code>{'{1:一}'}</code> Chinese numerals (or Japanese in Japanese documents: 第百一章), <code>{'{1:〇}'}</code> digit-by-digit, <code>{'{1:壹}'}</code> financial numerals, <code>{'{1:①}'}</code> circled, or any format listed in <a href="/en/docs/configuration-page-layout#numbering-format-spellings">Numbering format spellings</a>. All other characters are literal (<code>'Chapter {'{1}'}. '</code>, <code>'{'{1}'}.{'{2}'}'</code>, <code>'第{'{1:一}'}回'</code> for 第一百二十回; escape literal braces with a backslash). Any token whose counter is still unset collapses along with its adjacent separator. Empty (default) disables numbering. The formatted number precedes the title in body flow, populates <code>{'{number}'}</code> in advanced designs (where it is not prepended to <code>{'{titleText}'}</code>), and appears in the table of contents. See <a href="#spelled-out-numbers">Spelled-out numbers</a> and <a href="/en/docs/configuration-styles#heading-styles">Heading styles</a>.</td>
     </tr>
     <tr>
       <td><code>numberSeparator</code></td>
       <td><code>string</code></td>
       <td><code>' '</code></td>
-      <td>What stands between the number and the title: in the column, in the default opener of a <code>span: 'page'</code> level, in the running heads that print the heading line and in the PDF bookmarks. The level-1 separator also joins a part's number and title in the default part page and in the default part row of the contents. Chinese chapter heads take an ideographic space or nothing (<code>'　'</code>: 第一回　甄士隱夢幻識通靈). The contents keep their own number column (<code>toc.levels[].numberGap</code>). A <a href="/en/docs/configuration-styles#heading-styles">heading style</a> may set its own. When a title is broken in two with <code>{'\\\\'}</code>, as the couplet titles of Chinese novels are, the single-line forms (the column, the contents, the running heads) join the halves with an ideographic space when both sides are Chinese or Japanese characters, and with a space otherwise.</td>
+      <td>Separator placed between the number and the title across column flow, default <code>span: 'page'</code> openers, running heads, and PDF bookmarks. The H1 separator also joins a part's number and title on default part pages and default part entries in the table of contents. Chinese chapter heads typically use an ideographic space (<code>'　'</code>: 第一回　甄士隱夢幻識通靈) or an empty string. The table of contents manages its own number column spacing via <code>toc.levels[].numberGap</code>. Overridable per <a href="/en/docs/configuration-styles#heading-styles">heading style</a>. When a title contains an explicit line break (<code>{'\\\\'}</code>), as in traditional Chinese couplet titles, single-line contexts (column headings, contents, running heads) join the halves with an ideographic space when both sides are Chinese or Japanese characters, and with a normal space otherwise.</td>
     </tr>
     <tr>
       <td><code>numberPosition</code></td>
       <td><code>'before' | 'replace'</code></td>
       <td><code>'before'</code></td>
-      <td>Where the generated number stands. <code>'before'</code>: before the title, joined by <code>numberSeparator</code>. <code>'replace'</code>: the number is the whole title and the title written in the source is not printed, so <code># Night</code> under <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> prints الليلة الثانية. The contents list the number as the entry's title (no number column), and the running heads (<code>&#123;chapterTitle&#125;</code>, <code>&#123;titleText&#125;</code>) and the PDF bookmarks read it too; <code>&#123;number&#125;</code> is empty for such a heading. Only for numbered headings with a template (the level's or their style's); any other keeps its title. A <a href="/en/docs/configuration-styles#heading-styles">heading style</a> may set its own, <code>'before'</code> to keep the titles its level would replace.</td>
+      <td>Controls how the generated number relates to the title. <code>'before'</code> places the number before the title, joined by <code>numberSeparator</code>. <code>'replace'</code> prints the generated number <em>as</em> the entire title and hides the Markdown title text — for example, <code># Night</code> with <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> renders simply as الليلة الثانية. In <code>'replace'</code> mode, the table of contents lists the number as the entry title (without a separate number column), running heads (<code>&#123;chapterTitle&#125;</code>, <code>&#123;titleText&#125;</code>) and PDF bookmarks use the generated string, and <code>&#123;number&#125;</code> is empty. Applies only to numbered headings with a template; all others keep their written title. A <a href="/en/docs/configuration-styles#heading-styles">heading style</a> can override this (for instance, setting <code>'before'</code> to preserve titles that the level would otherwise replace).</td>
     </tr>
     <tr>
       <td><code>breakBefore</code></td>
       <td><code>HeadingBreakBeforeConfig</code></td>
       <td>H1: <code>&#123; enabled: true, parity: 'always-odd' &#125;</code><br/>H2–H6: <code>&#123; enabled: false, parity: 'any' &#125;</code></td>
-      <td>Force a page break before every heading of this level. <code>parity: 'odd'</code> / <code>'even'</code> further constrains which side of the spread the heading opens on — a blank padding page is inserted when needed (still counted in the page numbering). <code>'always-odd'</code> / <code>'always-even'</code> additionally guarantee at least one mandatory blank separator page between the previous content and the new heading (the separator belongs to the previous chapter; any further parity padding belongs to the new one). When the heading is the very first block of the document and the first page is still empty, parity enforcement is skipped — the heading lands on page 1 as written. A field left unset keeps the level default: H1's <code>&#123; parity: 'odd' &#125;</code> still breaks.</td>
+      <td>Starts every heading of this level on a new page. Setting <code>parity</code> to <code>'odd'</code> or <code>'even'</code> constrains which side of the spread the heading opens on, inserting a blank padding page when needed (counted in page numbering). <code>'always-odd'</code> and <code>'always-even'</code> also guarantee at least one mandatory blank separator page between the previous content and the new heading (the separator belongs to the outgoing chapter; any additional parity page belongs to the new one). When the heading is the very first block of an empty first page, parity enforcement is skipped so the document opens cleanly on page 1. Unset fields inherit the level default, so setting <code>&#123; parity: 'odd' &#125;</code> on H1 keeps the break enabled.</td>
     </tr>
     <tr>
       <td><code>hidden</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>A structural heading: it prints nothing and takes no room in the column or in a callout box — no text, no margins, no opener band — but does everything else a heading does. Its <code>breakBefore</code> still opens a page, it opens its style's section, it counts (unless its style says <code>numbered: false</code>), and it is listed by <code>:::toc</code>, named by <code>{'{chapterTitle}'}</code> running heads and bookmarked in the PDF. Use it for a dedication, an epigraph page or a colophon that the contents and the reader's bookmarks need but the page does not show. Set it on a <a href="/en/docs/configuration-styles#heading-styles">heading style</a> rather than a whole level; a heading overrides it with <code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>.</td>
+      <td>Turns the heading into a structural marker that prints nothing and consumes zero space in columns or callout boxes — no text, margins, or opener band — while keeping all non-visual behavior. Its <code>breakBefore</code> still opens a new page, its style's section still activates, it still increments counters (unless <code>numbered: false</code>), and it still populates <code>:::toc</code>, <code>{'{chapterTitle}'}</code> running heads, and PDF bookmarks. Ideal for dedications, epigraphs, or colophons that belong in the table of contents and bookmarks without printing a visible title. Usually set on a <a href="/en/docs/configuration-styles#heading-styles">heading style</a> rather than an entire level; override per heading with <code>{'{hidden="true"}'}</code> or <code>{'{hidden="false"}'}</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -294,7 +301,7 @@ headings: {
 }
 ```
 
-`snapToGrid` works per level too. Unset, a level follows `headings.snapToGrid`; set, it overrides it — so one document can set its H2s a line and a half above their text, off the grid until the next snap point, while its H3s round the space under them up to whole grid lines. A heading style can set it as well, for the headings that use it.
+You can also toggle `snapToGrid` per level (or per heading style). When omitted, a level inherits `headings.snapToGrid`; when set, it overrides it — letting you set H2 subheadings a line and a half above their text while keeping H3s tightly snapped to the baseline grid:
 
 ```ts
 headings: {
@@ -308,9 +315,9 @@ headings: {
 
 ### Break before
 
-`breakBefore` is orthogonal to the numbering controls: turning it on forces a page break, but the numeric counter only resets when you explicitly insert a `:::numbering` directive. Blank parity pages count as real pages in the sequence and receive headers/footers according to their normal odd/even rules.
+Page breaks and page numbering are independent: enabling `breakBefore` pushes a heading onto a new page, while numeric counters reset only when you explicitly place a `:::numbering` directive. Any blank parity pages are counted as real pages in the sequence and receive normal odd/even headers and footers.
 
-A `:::pagebreak` right before such a heading does not replace its break: the heading still applies its parity after the page the directive opened, which can add a blank page. See [Heading styles](/en/docs/configuration-styles#heading-styles) for a heading that should start right after a manual break.
+Placing a manual `:::pagebreak` directly before a heading with `breakBefore` does not suppress the heading's own parity rule — Postext still enforces parity on the new page, which may insert an extra blank page. See [Heading styles](/en/docs/configuration-styles#heading-styles) if you need a heading that starts immediately after a manual break without re-applying parity.
 
 #### Parity values
 
@@ -324,43 +331,43 @@ A `:::pagebreak` right before such a heading does not replace its break: the hea
   <tbody>
     <tr>
       <td><code>'any'</code> (default)</td>
-      <td>No parity constraint. The heading just opens on the next page.</td>
+      <td>No parity constraint — the heading opens on the very next page.</td>
     </tr>
     <tr>
       <td><code>'odd'</code></td>
-      <td>Ensure the heading opens on an odd (right-hand) page. A single blank is inserted only when the natural next page is even.</td>
+      <td>Opens on an odd (right-hand / recto) page, inserting a single blank page only when the natural next page is even.</td>
     </tr>
     <tr>
       <td><code>'even'</code></td>
-      <td>Same but for an even (left-hand) page.</td>
+      <td>Opens on an even (left-hand / verso) page, inserting a single blank page only when the natural next page is odd.</td>
     </tr>
     <tr>
       <td><code>'always-odd'</code></td>
-      <td>Guarantee <strong>at least one mandatory blank separator page</strong> between the previous content and the new heading, then ensure odd parity. Useful when every chapter must start on a fresh spread.</td>
+      <td>Inserts <strong>at least one mandatory blank separator page</strong> after the previous content, then advances to an odd page. Ensures every chapter begins on a completely fresh spread.</td>
     </tr>
     <tr>
       <td><code>'always-even'</code></td>
-      <td>Same but for an even page.</td>
+      <td>Inserts at least one mandatory blank separator page, then advances to an even page.</td>
     </tr>
   </tbody>
 </table>
 
 #### Blank-page ownership
 
-Blank pages inserted by `breakBefore` carry chapter-title headers based on *why* they were inserted:
+Blank pages inserted by `breakBefore` inherit their `{chapterTitle}` running head according to *why* they exist:
 
-- Pages inserted to satisfy a parity constraint (`'odd'`, `'even'`, or the parity tail of `'always-*'`) belong to the **upcoming** chapter. Their `{chapterTitle}` header placeholder resolves to the new chapter's title — because the blank exists only to push the new chapter onto the correct parity.
-- The mandatory leading separator inserted by `'always-odd'` / `'always-even'` belongs to the **previous** chapter. It's a deliberate end-of-chapter breath, so the `{chapterTitle}` header still shows the old chapter's title.
+- **Parity padding pages** (inserted by `'odd'`, `'even'`, or the parity adjustment of `'always-*'`) belong to the **upcoming** chapter. Their `{chapterTitle}` resolves to the new chapter's title, since the blank exists solely to land the new chapter on the right side of the spread.
+- **Mandatory separator pages** (the leading blank guaranteed by `'always-odd'` or `'always-even'`) belong to the **previous** chapter. They act as a visual breath at the close of that chapter, so `{chapterTitle}` continues to display the outgoing chapter's title.
 
-The running heads and palette of a styled section (see [Heading styles](/en/docs/configuration-styles#heading-styles)) follow the same two rules on blank pages.
+Styled-section running heads and palettes follow the exact same ownership rules on blank pages (see [Heading styles](/en/docs/configuration-styles#heading-styles)).
 
 #### Document-start exception
 
-When the very first block of the document is a heading with `breakBefore` enabled — or the source opens with `:::pagebreak` — parity enforcement is skipped while the first page is still empty. The heading lands on page 1 as written, regardless of the configured parity, so a document that begins with a `# Chapter 1` configured `parity: 'odd'` doesn't inherit a spurious leading blank. Once any content has been placed, parity enforcement behaves normally.
+When the very first block of a document is a heading with `breakBefore` enabled — or when the source begins with `:::pagebreak` — parity enforcement is skipped while page 1 is still empty. The heading lands cleanly on page 1 regardless of parity, preventing a stray leading blank before `# Chapter 1`. Once any content has been placed on a page, parity rules apply normally.
 
 ### Span and advanced design
 
-Each heading level accepts two additional fields that control how the heading renders as a full page-wide chapter opener.
+For chapter openers, section dividers, or cover pages, a heading can break out of a single column to span the full page width — or hand off its rendering entirely to a free-composition design slot. Each heading level supports these layout and design fields:
 
 <table>
   <thead>
@@ -376,32 +383,34 @@ Each heading level accepts two additional fields that control how the heading re
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>When <code>'page'</code>, the heading is treated as a chapter opener and its advanced design (if enabled) is attached to the page as an opener band above the body. Pair with <code>breakBefore.enabled: true</code> so the opener reliably begins a new page. Without a design of its own, the title is painted by a default opener across the whole content area, in the level's typography and leading, with its bold, italic and script runs (<code>headings.inlineMarks</code>), and the band is measured at that width. The band holds every line the opener paints: where the opener takes more lines than the heading's own measure (a justified title whose spaces would shrink onto one line, a forced break <code>{'\\\\'}</code>), the band takes them too. Up to postext 1.4 the band was measured with the title wrapped at the column width, so a title that fits the content area on one line took a band two lines tall, with the line centred in it. The other columns start under the band as the heading's own column does. Text that opens one of them starts where text right under the opener would start, whatever follows the opener in its own column: the opener's <code>marginBottom</code> below its title or design, taken to the next grid line when the level snaps. A heading, a display formula or a contents row that opens one is set level with the first heading or display formula under the opener, margins included, as it would be there; when the opener's column goes on with anything else, it starts where that text does. A hidden heading under the opener does not count, and the space <a href="/en/docs/configuration-page-flow#column-balancing">column balancing</a> adds above the heading under the opener is not repeated in the other columns. What these columns snap to the grid lands on the page's grid. Up to postext 1.4 their first block sat at the band's foot: off the grid when the band ended between two lines, and right against the band, with no margin, when a heading followed the opener (a line higher than now when the band ended on the grid); a heading there also dropped the top margin the first column's heading kept.</td>
+      <td>Setting <code>'page'</code> promotes the heading to a full-width opener band spanning all columns above the body. Pair with <code>breakBefore.enabled: true</code> to ensure the opener always starts a fresh page. Without an <code>advancedDesign</code>, Postext renders a default opener across the full content width using the level's typography, leading, and inline marks (<code>headings.inlineMarks</code>), sized to fit every rendered line (including justified titles or forced <code>{'\\\\'}</code> breaks). Through postext 1.4, the band height was measured at single-column width instead, which could make a one-line wide title reserve two lines of vertical space. Subsequent columns on the page start cleanly beneath the opener band on the same baseline grid: plain text begins at <code>marginBottom</code> below the band (snapped to the grid when enabled), while a column opening with a heading, display equation, or TOC row aligns level with the first heading or display equation below the opener — ignoring hidden headings and without duplicating extra space added by <a href="/en/docs/configuration-page-flow#column-balancing">column balancing</a>. Through postext 1.4, secondary columns began flush at the band's bottom edge, which could push them off-grid or drop a leading heading's top margin.</td>
     </tr>
     <tr>
       <td><code>spanBreak</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Whether a <code>span: 'page'</code> heading starts a new page. <code>true</code> opens the next page (its side picked by <code>breakBefore</code>). <code>false</code>, with <code>breakBefore.enabled: false</code>, opens it where the text reaches, as a page-span box does: the columns above it end level (the band is balanced when <code>headings.balancing.trailing</code> is on), the heading's design or default opener is set across the content area under them, and the text goes on in every column below: for example, a bulletin's second article under the end of the first. When the room left would not hold the heading and the widow minimum of lines under it, it opens the next page as with <code>true</code>. The page's role stays the one its first block gives it. No effect on a <code>span: 'column'</code> heading. Also on a heading style. Since postext 1.19.</td>
+      <td>Controls whether a <code>span: 'page'</code> heading forces a new page. With <code>true</code>, it opens the next page (respecting <code>breakBefore</code> parity). With <code>false</code> (and <code>breakBefore.enabled: false</code>), the opener appears mid-page like a page-span box: the columns above end level (balanced when <code>headings.balancing.trailing</code> is on), the opener spans the content width beneath them, and multi-column flow resumes below — ideal for starting a second article partway down a newsletter or bulletin page. If the remaining room cannot hold the opener plus the widow minimum of lines below it, it advances to the next page just like <code>true</code>. Preserves the page's existing role. Has no effect on <code>span: 'column'</code> headings. Also supported on heading styles. Since postext 1.19.</td>
     </tr>
     <tr>
       <td><code>advancedDesign</code></td>
       <td><code>HeadingAdvancedDesignConfig</code></td>
       <td><code>{'{ enabled: false, slot: { elements: [] } }'}</code></td>
-      <td>Free-composition design slot for this level. When <code>enabled</code>, the slot's elements compose the opener. Use <code>{'{titleText}'}</code> inside a text element to render the heading's title text; use <code>{'{number}'}</code>, <code>{'{numberRoman}'}</code>, etc. to insert the formatted heading number.</td>
+      <td>Free-composition design slot for this level. When <code>enabled</code>, the slot's elements replace the default heading layout. Insert <code>{'{titleText}'}</code> in a text element to print the heading's title, and <code>{'{number}'}</code>, <code>{'{numberRoman}'}</code>, etc. for its formatted number.</td>
     </tr>
     <tr>
       <td><code>advancedDesign.minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>Minimum height reserved for the heading in the column flow. The heading takes <code>max(design content bottom, minHeight)</code>, then the heading's <code>marginBottom</code> under it (from its heading style, its level or <code>headings.marginBottom</code>; 0.5 em of the heading's size by default), and the sum is rounded up to the baseline grid when headings snap. So an opener can push the body text down (or claim the whole page) even when its elements are short or anchored to the page/bleed frames above the heading. For a band exactly <code>minHeight</code> tall, set that <code>marginBottom</code> to 0 and make <code>minHeight</code> a whole number of grid lines. Applies whenever <code>enabled</code> is true, even with an empty slot. See <a href="#reserved-height">Reserved height</a> for what the design content bottom counts.</td>
+      <td>Minimum vertical space reserved in the flow. Postext reserves <code>max(design content bottom, minHeight)</code> plus the heading's <code>marginBottom</code> (from its heading style, its level, or <code>headings.marginBottom</code>; default 0.5 em), rounded up to the baseline grid when headings snap. This lets an opener push body text down — or claim an entire page — even when its visual elements are short or anchored to page/bleed edges. For a band of exact height <code>minHeight</code>, set <code>marginBottom</code> to <code>0</code> and choose a whole multiple of grid lines. Applies whenever <code>enabled</code> is <code>true</code>, even with an empty slot. See <a href="#reserved-height">Reserved height</a> for how design content bottom is calculated.</td>
     </tr>
   </tbody>
 </table>
 
-**An opener as tall as the page.** When the reserved height reaches past the foot of the column — a cover whose `minHeight` is the page height, an image or a box anchored to the page or the bleed and running down to the trim — the opener claims the rest of the page: the text after it starts on the next page, in every column of a two-column or column-and-a-half layout alike. A cover therefore needs no `:::pagebreak` after it (one does no harm: it adds no blank page). An in-column heading (`span: 'column'`) whose design is taller than its column claims that column, and the text starts at the head of the next one. The heading's block then runs down to the foot of the column it claims, and its design is laid out against that band: elements anchored to the top stay where they are anchored, and those that follow the band — anchored to its middle or foot, or `'fill'` tall — keep to the room the heading claims, as they keep to the reserved height when it fits (up to postext 1.4 the block kept the height of its text, so those elements were laid out against a band one title tall, and the text after it ran on under the design). Page furniture that should not claim the page — a fore-edge stripe down the whole page, an ornament at the foot of the page — belongs in the header or footer design instead: anchored to `'page'` or `'bleed'` and shown with `pages: 'opener'`, it paints on the opener page and reserves no body space.
+**Full-page openers.** When a heading's reserved height extends past the bottom of the column — such as a cover page whose `minHeight` matches the page height, or a full-bleed image reaching the trim edge — the opener claims the entire page automatically. Following text starts on the next page across all columns (including two-column and column-and-a-half layouts), so you don't need a `:::pagebreak` after a cover (though adding one is harmless and inserts no blank page).
 
-Example — a minimalist chapter opener that shows "Chapter N" above the title:
+Similarly, an in-column heading (`span: 'column'`) whose design exceeds its column height claims the rest of that column, starting following text at the top of the next column. In both cases, the heading block stretches to the bottom of the claimed column so elements anchored to the middle, bottom, or `'fill'` height lay out against the full claimed band (through postext 1.4, the block remained text-height tall and body text could overlap the design). For page furniture that shouldn't reserve body space — like a fore-edge color stripe or a bottom ornament — place it in the header or footer design anchored to `'page'` or `'bleed'` with `pages: 'opener'` instead.
+
+Example — a minimalist chapter opener displaying "Chapter N" above the title:
 
 ```json
 {
@@ -452,20 +461,20 @@ Example — a minimalist chapter opener that shows "Chapter N" above the title:
 }
 ```
 
-Heading placeholders available inside a level's design slot:
+Placeholders available inside a heading level's design slot:
 
-- `{titleText}` — the heading's plain text (without numbering prefix). A forced break in the title (`\\`) is a line break here, in an opener band and in an in-column design alike (up to postext 1.4 an in-column design printed a space there, while its height was measured with the break). The lines the hidden heading wraps into in its column are joined back into the title as written: a word broken after its own hyphen keeps the hyphen with no space after it, a word the column divided is whole again without the hyphen the break added, a group glued by a no-break space that was wider than the column and was parted at that space gets its no-break space back (`Capítulo XVIII`, not `CapítuloXVIII`), and each other break gives back its one space. Up to postext 1.4 every line break became a space, so a title that wrapped at a hyphen printed `Word- Book`, and a forced break in such a title was dropped.
-- `{number}` — the formatted number per the level's `numberingTemplate`.
-- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}` — the heading's counter (its level's running count, whatever the template prints) in other numeral formats: the third chapter gives `3`, `III`, `iii`, `C`, `c`, with or without a `numberingTemplate`. An unnumbered heading (a style with `numbered: false`) leaves them empty.
-- `{numberWords}`, `{numberWordsLower}`, `{numberOrdinalWords}`, `{numberOrdinalWordsLower}` — the same counter spelled out, with a capital or in lower case: *Three* / *three*, *Third* / *third* (see [Spelled-out numbers](#spelled-out-numbers)).
-- `{numberHan}` — the same counter in Chinese numerals, in the script of the document's `locale`: an opener set with `第{numberHan}回` prints 第十二回 for the twelfth chapter while the contents list `12`.
-- `{chapterNumber}`, `{chapterTitle}`, `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, `{title}`, `{subtitle}`, `{author}`, `{publishDate}` — shared metadata placeholders.
-- `{attr.<key>}` — an attribute written on the heading line itself (`# Title {author="I. Zango Martín"}`), falling back to the current chapter's H1 attribute. Missing attributes resolve to an empty string with no warning.
-- `{boxText}`, `{boxText.<n>}` — a box's own content, read only by a box style's design (see [Callout boxes › Box designs](/en/docs/configuration-callouts#box-designs)); a heading design prints nothing for them.
+- `{titleText}` — the heading's plain text without any numbering prefix. Forced breaks (`\\`) render as real line breaks in both opener bands and in-column designs (through postext 1.4, in-column designs collapsed them to a space even while measuring height with the break). When Postext reconstructs the title from wrapped lines, it restores the original text faithfully: explicit hyphens stay intact without trailing spaces, automatic hyphenation breaks rejoin cleanly, broken no-break spaces keep their no-break space (`Capítulo XVIII`, never `CapítuloXVIII`), and ordinary wraps restore a single space. Through postext 1.4, every wrap became a space, turning a hyphen-wrapped word into `Word- Book` and dropping forced breaks.
+- `{number}` — the formatted number generated by the level's `numberingTemplate`.
+- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}` — the level's running counter in alternate numeral systems, whether or not a `numberingTemplate` is set (the third chapter resolves to `3`, `III`, `iii`, `C`, `c`). Empty on unnumbered headings (`numbered: false`).
+- `{numberWords}`, `{numberWordsLower}`, `{numberOrdinalWords}`, `{numberOrdinalWordsLower}` — the counter spelled out in words, capitalized or lowercase: *Three* / *three*, *Third* / *third* (see [Spelled-out numbers](#spelled-out-numbers)).
+- `{numberHan}` — the counter in Chinese numerals matching the script of `locale`, so an opener using `第{numberHan}回` prints 第十二回 for chapter 12 while the table of contents lists `12`.
+- `{chapterNumber}`, `{chapterTitle}`, `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, `{title}`, `{subtitle}`, `{author}`, `{publishDate}` — shared document and page metadata placeholders.
+- `{attr.<key>}` — an attribute attached to the heading line (`# Title {author="I. Zango Martín"}`), falling back to the current chapter's H1 attribute. Unset attributes resolve to an empty string without warning.
+- `{boxText}`, `{boxText.<n>}` — reserved for callout box designs (see [Callout boxes › Box designs](/en/docs/configuration-callouts#box-designs)); these evaluate to empty strings inside heading designs.
 
-`{chapterNumber}` prints what the running heads print for the chapter: the H1's number when its level (or style) has a `numberingTemplate`, else the chapter ordinal — `1`, `2`… continuing past the chapters laid out before this one — and nothing for an unnumbered chapter or a style whose template is `''`. A heading design reads the chapter its heading belongs to: a level-1 heading reads its own, and a lower heading the last level-1 heading before it. That holds where two chapters meet on one page too, while the running heads of that page print the later chapter. The height an opener reserves is measured with that same value. Up to postext 1.4 it was measured with the heading's number prefix (empty without a template), so a design whose height depends on `{chapterNumber}` could paint taller than the room it took; and the design printed the page's chapter, so the first of two chapters sharing a page showed the second one's number.
+`{chapterNumber}` matches what running heads print for the chapter: the H1's formatted number when a `numberingTemplate` is set, otherwise the running chapter ordinal (`1`, `2`, … across multi-chapter books), and empty for unnumbered chapters or an empty template (`''`). Each heading design reads its own chapter (H1 reads itself; lower levels read the preceding H1) — even when two chapters share a single page, where the page's running head shows the later chapter. Reserved opener height is measured using this exact value. Through postext 1.4, height measurement used the heading's number prefix (which was empty without a template) and designs read the page's final chapter, causing occasional height mismatches and wrong numbers on shared pages.
 
-The counter placeholders follow the book across chapters laid out one at a time (the counters `continuationAfter()` hands on), and a heading's `startAt` attribute restarts them (see **Document format → Heading attributes**). An opener that says *Chapter III* over a title numbered `3.` in the flow and the contents:
+Counter placeholders persist across chapters laid out one at a time via `continuationAfter()`, and respect any `startAt` attribute on a heading (see **Document format → Heading attributes**). Here is an opener that prints *Chapter III* above a title numbered `3.` in the body and table of contents:
 
 ```ts
 {
@@ -486,20 +495,20 @@ The counter placeholders follow the book across chapters laid out one at a time 
 
 #### Reserved height
 
-A heading with an advanced design takes room in the column like any block: the body text after it starts below that room. The room is the tallest of three heights, all measured down from the heading's top (the top of the content area for an opener that starts its page):
+A heading with an `advancedDesign` reserves vertical space in the column just like any block, pushing following text beneath it. That height is the largest of three values, measured down from the top of the heading (or from the top of the content area for a page-opening opener):
 
-1. the heading's own text, set in the level's typography (it is hidden under the design, but keeps its lines);
-2. the design content bottom — the lowest bottom edge among the elements that count (below);
+1. The heading's own text height in the level's typography (the underlying text is hidden beneath the design, but its line count still establishes a floor).
+2. The design content bottom — the lowest bottom edge of all reserving elements (explained below).
 3. `advancedDesign.minHeight`.
 
-The heading's `marginBottom` is added after it (from its heading style, its level or `headings.marginBottom`; 0.5 em by default), and the result is snapped up to the baseline grid when headings snap. For an opener (`span: 'page'`) the same band is kept free in every column of the page. For an in-column heading that fits its column, the design is laid out in the heading's box, which is exactly that tall.
+Postext then appends `marginBottom` (from the heading style, level, or `headings.marginBottom`; default `0.5 em`) and rounds up to the baseline grid when headings snap. For page-span openers (`span: 'page'`), this band is reserved across every column. For in-column headings that fit within the column, the design lays out inside a box of that exact height.
 
-**Which elements count.** Every element of the design counts — text, rules, boxes and pictures alike (up to postext 1.4 an `image` element never counted, so the text could start over a band picture unless `minHeight` held it off) — except:
+**Which elements count.** Every element in the design — text, rules, boxes, and images — contributes to the reserved height (through postext 1.4, `image` elements were excluded unless `minHeight` held text off), with two exceptions:
 
-- **elements with `reserve: false`** — decoration that may sit under the text;
-- **elements that follow the band itself** — anchored to the container's middle row (`left`, `center`, `right`) or bottom row (`bottom-left`, `bottom`, `bottom-right`), with a `'fill'` height against the container (a box or a vertical rule with no height fills it by default), and any element anchored to one of those. The container is the reserved band, so these sit on its foot or span it: a rule under the band, a tinted panel behind the title. They follow the height; they never set it. A text among them that keeps its own height still needs room: a title anchored to the foot of the band makes the band at least as tall as the title, so the title never starts above the heading's top. With `minHeight: 36mm` and the title anchored `bottom-left`, the heading's box is 36 mm plus its `marginBottom`, snapped up to the grid, and the title sits at the foot of that box, right above the text that follows; without `minHeight`, a title that takes more lines than the heading's own text makes the band as deep as the title. Up to postext 1.4 such a title was painted up over the text above the heading. Boxes, rules and pictures that follow the band set no such floor, so a panel anchored to the foot can reach above the heading.
+- **Elements with `reserve: false`**: background decoration intended to sit behind body text.
+- **Band-following elements**: elements anchored to the container's middle row (`left`, `center`, `right`) or bottom row (`bottom-left`, `bottom`, `bottom-right`), elements with `'fill'` height against the container (the default for boxes and vertical rules without an explicit height), and any element anchored to them. Because the container *is* the reserved band, these elements — such as an underline rule or tinted backdrop — follow the band's height rather than defining it. One safeguard applies to text: a bottom-anchored text element still enforces a minimum band height equal to its own height so it never spills upward over preceding text (for example, with `minHeight: 36mm` and a `bottom-left` title, the box is 36 mm + `marginBottom`, grid-snapped, with the title resting cleanly at the bottom; without `minHeight`, a multi-line title expands the band to fit). Through postext 1.4, bottom-anchored titles could paint upward over preceding text. Non-text band followers (boxes, rules, images) impose no floor, so a bottom-anchored panel can intentionally extend above the heading's top.
 
-Page- and bleed-anchored elements count by how far they reach below the heading's top. A band across the top of the page that ends above the heading counts nothing; a full-bleed picture that runs past it pushes the text down to its bottom edge. So does anything low on the page: a seal 25 mm above the page foot, a full-height side band or a frame reserves the page down to its bottom edge, and the text usually starts on the next page. Mark such decoration `reserve: false` — it still paints and elements can still anchor to it — and give the heading the room it needs with its text elements or `minHeight`:
+Elements anchored to `'page'` or `'bleed'` count according to how far they extend below the heading's top. A decorative top banner ending above the heading reserves nothing, whereas a full-bleed photo extending past it pushes body text below its lower edge. The same applies to low-placed accents like a bottom-right seal 25 mm above the page foot or a full-height margin stripe — without intervention, they reserve the entire page and push text to the next page. Mark decorative page-level accents with `reserve: false` (they still render and other elements can still anchor to them), and control body clearance via text elements or `minHeight`:
 
 ```json
 {
@@ -512,17 +521,21 @@ Page- and bleed-anchored elements count by how far they reach below the heading'
 }
 ```
 
-An element anchored to a non-reserving one still counts unless it is marked too (a caption set on the seal needs its own `reserve: false`).
+Note that `reserve: false` does not cascade: a caption anchored to that seal still reserves space unless it also sets `reserve: false`.
 
-**Where it paints.** An opener's design (`span: 'page'`) is drawn before the body, so decoration that reserves nothing lies under the text. An in-column heading's design is drawn with the heading block — over the blocks above it in the column, under those after it — wherever it is placed above the foot of its column: in the side margins, the top margin, the bleed and the neighbouring columns too. The foot of the column cuts it, in the canvas and the PDF, since the flow ends there (see **Taller than the column** below). Up to postext 1.4 the canvas and the PDF also cut it at the top of its column, so a band anchored to the top of the page or of the bleed ran into the side margins but stopped at the top margin. Decoration anchored to the foot of the page belongs in an opener, or in the footer design with `pages: 'opener'`.
+**Painting order and clipping.** Page-span openers (`span: 'page'`) paint *before* the body text, so non-reserving decoration sits cleanly behind prose. In-column heading designs paint in document order — over blocks above them and under blocks below them — anywhere above the column foot, including into side margins, the top margin, the bleed, and adjacent columns. Both canvas and PDF clip an in-column design at the column bottom where flow ends (see **Taller than the column** below; through postext 1.4, canvas and PDF also clipped at the top of the column). For decoration anchored to the page foot, use a page-span opener or a footer design with `pages: 'opener'`.
 
-**Taller than the column.** When the room reaches past the foot of the column — a `minHeight` as tall as the page, a picture or a frame running down to the trim — the heading claims the rest of its page (an opener, in every column) or of its column (an in-column heading), and the text after it starts on the next page or column. Its block then runs to the column's foot, never cut back to the height of its text, so the band its design is laid out against is the room it claims (`minHeight` included, up to the foot). A design taller than the page itself — a long lead on a small screen page — is still cut at the page's foot (an in-column design, at its column's): the Sandbox lists it in the **Checks** panel as *Heading design cut off*. The layout raises no warning for it — a cover that claims its page is the usual case and loses nothing — but any host can run the same check on the finished layout: `collectHeadingDesignCuts(doc)` returns one `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }` for each heading whose design text lies past the foot of the page's trim (`where: 'page'`, an opener) or of its column (`where: 'column'`), and `formatWarning` describes each one. See **An opener as tall as the page** under [Span and advanced design](#span-and-advanced-design).
+**Taller than the column.** When reserved space reaches past the bottom of the column — from a page-tall `minHeight` or a full-height image or frame — the heading claims the remainder of the page (for an opener, across every column) or of its column (for an in-column heading), and following text begins on the next page or column. The heading block expands to the column foot rather than shrinking back to text height, giving band-following elements the full claimed room.
 
-**A heading that fills its column.** An in-column heading (`span: 'column'`) whose reserved height reaches the foot of its column, so that the text after it starts in the next column or page, raises a `headingClaimsColumn` content warning (`level`, `element`). `element` is the id of the design element that reaches lowest; it is absent when `minHeight` sets the height. Put `reserve: false` on the element if it is decoration, lower `minHeight`, or give the level `span: 'page'` if the page is meant to be the heading's. A page-span opener claims its page on purpose and is not reported; nor is a heading on a page of one column, where the column is the page, nor one followed by an explicit break (`:::pagebreak`, a `breakBefore`, a column break). The Sandbox lists it in the **Checks** panel as *Heading design fills its column*. Since postext 1.43.
+If a design's own text overflows even the full page or column (for instance, a long lead on a small screen page), canvas and PDF clip it at the trim or column edge. The Sandbox flags this in the **Checks** panel as *Heading design cut off*. Because full-page covers intentionally claim their page, layout itself raises no warning, but hosts can detect clipped design text programmatically with `collectHeadingDesignCuts(doc)` — which returns `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }` entries (`where: 'page'` for openers, `'column'` for in-column headings) — and format them with `formatWarning`. See **Full-page openers** under [Span and advanced design](#span-and-advanced-design).
 
-**The side column.** In a one-and-a-half layout whose side column holds floats (`sideColumnRole: 'floats'`), an element of an in-column heading's design that stands in the side column — a chapter numeral anchored to the page in the outer margin column of a textbook opener — keeps the side stack off it. Each `span: 'side'` figure, table or box the page sets after the heading keeps one float gap clear of every such element: it stays where the stack puts it when it fits above the element, and otherwise goes under it — or waits for the next page when the rest of the side column cannot hold it there. So a numeral at the head of the channel holds the whole stack under it, while a section number hung in the margin beside a heading further down the page leaves the head of the channel to the figures the page cites (the marginal figure still sits at the top of its page). What the side column already holds when the heading is placed is not moved: a figure stacked earlier on the page that reaches down to the heading's element stays where it is, under the element, so a design whose element stands in the side column mid-page wants its figures cited after the heading. Elements with `reserve: false` leave the side column free, as they leave the text. An opener (`span: 'page'`) needs nothing of the kind: its band is reserved in every column, the side column included. Up to postext 1.4 a side figure cited on such an opener was set at the head of the side column, over the numeral.
+**A heading that fills its column.** When an in-column heading (`span: 'column'`) claims the entire remaining column and pushes following text to the next column or page, Postext emits a `headingClaimsColumn` content warning with `level` and `element` (the id of the lowest-reaching element, or omitted if `minHeight` caused it). To fix it, add `reserve: false` to decorative elements, reduce `minHeight`, or switch to `span: 'page'` if the heading is meant to own the page. No warning is raised for intentional `span: 'page'` openers, single-column pages (where column and page are identical), or headings immediately followed by an explicit break (`:::pagebreak`, `breakBefore`, or a column break). Shown in the Sandbox **Checks** panel as *Heading design fills its column*. Since postext 1.43.
 
-**Covers.** A cover heading that fills its page — `minHeight` as tall as the page, or a full-page picture in its design — therefore sends the text after it to the next page by itself, in single- and multi-column layouts alike. A `:::pagebreak` right after it is optional and does no harm: a page break on a page that is still empty does nothing, so it never adds a blank page. It is needed only when the cover's design stops short of the page foot and the text should still start on a fresh page.
+**Interaction with the side column.** In column-and-a-half layouts with a float side column (`sideColumnRole: 'floats'`), any reserving element of an in-column heading design that extends into the side column — such as a large chapter numeral anchored in the outer margin of a textbook — automatically deflects side floats. Every `span: 'side'` figure, table, or box placed after the heading stays at least one float gap clear of that element: it sits above the element if it fits, drops beneath it if not, or moves to the next page when space runs out.
+
+Accordingly, a numeral at the top of the side column holds the entire side stack below it, while a margin section number mid-page leaves the top of the side column open for figures cited earlier. Floats already placed before the heading are never moved retroactively, so mid-page margin elements work best when figures are cited after the heading. Marking an element `reserve: false` leaves the side column untouched, and `span: 'page'` openers reserve across all columns automatically. Through postext 1.4, a side figure on such an opener could overlap the margin numeral.
+
+**Covers.** Because a cover heading that fills the page (`minHeight` equal to page height, or a full-page image) claims the entire page automatically, subsequent content starts on the next page in both single- and multi-column layouts. A trailing `:::pagebreak` is optional and safe (page breaks on empty pages are no-ops), and is only necessary if your cover design stops short of the bottom margin:
 
 ```md
 # Annual report 2026 {style="cover"}
@@ -532,19 +545,19 @@ An element anchored to a non-reserving one still counts unless it is marked too 
 # Letter from the chair
 ```
 
-A contents page set in the running text, with the title in a heading design, shows the same thing: a box anchored to the bleed that runs down to the trim reserves the whole column, and the first entry of the contents moves to the next page, leaving the page empty. Mark the box `reserve: false`. Where the contents want a ground under the whole sheet, set them in a frame of a [composed page](/en/docs/composed-pages) instead: the template's decoration paints under the text, on every page the contents take.
+Watch for the same behavior on a table-of-contents page styled with a heading design: a full-bleed background box inside the heading design will reserve the entire column and push the first TOC entry onto the next page. Mark background boxes `reserve: false` — or, if you want a consistent backdrop across every page of a multi-page TOC, place the contents inside a [composed page](/en/docs/composed-pages) frame instead so the template's backdrop paints behind every page automatically.
 
 #### In boxes and frames
 
-A heading inside a callout, or inside a frame of a [composed page](/en/docs/composed-pages), is drawn by its design too: the `advancedDesign` of its level or of its heading style puts its tab, band, rules and `{titleText}` in place of its lines, as in a page column. The design is laid out against the heading's own box, as wide as the text of the box, and the box keeps the room the design takes: the tallest of the heading's text, the design content bottom and `minHeight` ([Reserved height](#reserved-height)). A box has no baseline grid, so that room is not rounded up to a grid line; the heading's `marginBottom` follows as after any heading in the box. An element anchored to the container with a negative offset reaches out of the heading's box, over the padding or the tab of the box; the box does not cut it, unless a frame's content runs past the frame's foot (a frame that overflows clips everything it holds). Elements anchored to `'page'` or `'bleed'` keep to the page.
+Headings inside callout boxes or [composed page](/en/docs/composed-pages) frames render their `advancedDesign` (from either their level or their heading style) just as they do in main columns — placing tabs, bands, rules, and `{titleText}` in place of plain text. The design lays out against the heading's own box at the width of the box's text area, reserving `max(text height, design content bottom, minHeight)` (see [Reserved height](#reserved-height)) plus `marginBottom`. Because boxes have no baseline grid, that height is not grid-snapped. Elements anchored to the container with negative offsets can bleed cleanly over box padding or tabs (clipping occurs only if a frame itself overflows its height), while `'page'`- and `'bleed'`-anchored elements stay aligned to the page.
 
-A `span: 'page'` heading inside a box is laid out as an in-column one, at the width of the box: a box opens no page and no opener band. Its heading style still gives the heading its look, but a heading inside a box opens no styled section: the running heads, the page's role and the chapter's `{attr.…}` values still come from the headings of the flow. A box is never cut between the lines of a heading its design draws.
+Inside a box, `span: 'page'` headings behave like in-column headings at the box's width — boxes never trigger page breaks, opener bands, or styled sections, so running heads, page roles, and chapter `{attr.…}` values remain governed by main-flow headings. A box never splits mid-heading across a break when drawn by an advanced design.
 
-In a frame whose text is scaled down by the reflow ladder (the steps that make content fit; `fit.minScale`), the design is scaled with the text and an element anchored to the page stays on the page's corner, its offsets at the same scale; a turned frame turns the design with it; on a spread, the half of a frame shown on the facing page shows the design too. A click on the title the design prints leads to the heading's Markdown (`sourceAt`). Up to postext 1.36 the headings of boxes were set as plain headings: a fixed, floated or composed-page box drew no design, a heading style's design was drawn in no box, and a level's design in a box of the column was squeezed into the height of the heading's text, over what came after it. Since postext 1.37.
+When a composed-page frame scales down via the reflow ladder (`fit.minScale`), heading designs scale proportionally with the text while page-anchored elements hold their page corner (with scaled offsets). Rotated frames rotate heading designs along with their content, split frames across spreads render their designs across both halves, and clicking a rendered design title navigates back to the heading's Markdown source (`sourceAt`). Through postext 1.36, headings in boxes fell back to plain text or overlapped content in column boxes. Since postext 1.37.
 
 ### Spelled-out numbers
 
-Two numbering-template suffixes write a counter in words, in the document language (the top-level `locale`, else the hyphenation locale — see [Document language](/en/docs/configuration-language#document-language)): `words` for the cardinal and `ordinal` for the ordinal. The case of the suffix sets the case of the words, as `A` / `a` does for letters:
+Two `numberingTemplate` suffixes format heading counters as words in the document's language (from top-level `locale`, falling back to the hyphenation locale — see [Document language](/en/docs/configuration-language#document-language)): `words` for cardinals and `ordinal` for ordinals. Just like `A` / `a` for letters, the capitalization of the suffix controls the casing of the output:
 
 <table>
   <thead>
@@ -565,15 +578,21 @@ Two numbering-template suffixes write a counter in words, in the document langua
   </tbody>
 </table>
 
-English, Spanish, French, Italian, German, Catalan, Portuguese, Greek, Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Chinese, Japanese and Arabic are spelled out; any other language takes the English words, as the built-in table continuation strings do. Chinese writes the informal numerals of `simp-chinese-informal` or `trad-chinese-informal`, after the script of `locale` (一万 / 一萬), with 第 before an ordinal; Han characters have no case, so the three spellings of a suffix print alike. English follows American usage (*one hundred five*, no *and*). Spanish uses masculine forms by default, as a *capítulo* or a *libro* is numbered (*capítulo primero*, *tercero*, *veintiuno*), and writes the ordinals from 13 to 29 as one word, as the RAE prefers (*decimotercero*, *vigesimoprimero*). Greek is monotonic and neuter by default, as a *κεφάλαιο* is numbered (*Κεφάλαιο πρώτο*, *είκοσι ένα*); `-feminine` and `-masculine` agree it with an *ενότητα* or a *τόμος* (*πρώτη*, *πρώτος*), capitals drop the accents (*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*), and Ancient Greek (`grc`) takes the same words. The six Slavic languages agree the words with the noun a chapter has in each, feminine in Russian and Bulgarian (*Глава первая*, *Глава двадесет и първа*), masculine in Ukrainian and Belarusian (*Розділ перший*, *Раздзел першы*), neuter in Serbian and Macedonian (*Поглавље прво*, *Поглавје прво*), and `-masculine`, `-feminine` or `-neuter` agree them with another (*Том первый*). Cardinals are spelled up to 999 999 and Spanish, Catalan, Portuguese, Greek and Slavic ordinals up to 999; larger numbers print in digits.
+Postext spells out numbers in 17 languages: English, Spanish, French, Italian, German, Catalan, Portuguese, Greek, Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Chinese, Japanese, and Arabic. Any other locale falls back to English words (just like built-in table continuation labels). Numbers above a language's supported range fall back to digits.
 
-French follows the traditional spelling (*vingt et un*, *soixante et onze*, *quatre-vingts*, *deux cent un*) and writes *premier* for one (*Chapitre premier*, but *vingt et unième*); Italian writes each number as one word (*ventuno*, *ventitré*, *duemilaventiquattro*; *primo*, *ventunesimo*), and so does German (*einundzwanzig*, *hunderteins*; *erste*, *einundzwanzigste*), with *ss* for *ß* in Swiss German (`de-CH`); Catalan follows the IEC (*vint-i-u*, *dos-cents*; *primer*, *cinquè*, *vint-i-unè*), and Portuguese is Brazilian (*dezesseis*) unless `locale` names another region (`pt-PT`: *dezasseis*), with the Latin ordinals (*vigésimo primeiro*). Catalan and Portuguese ordinals, like Spanish ones, are spelled up to 999.
+- **English**: follows American usage (*one hundred five*, without *and*). Cardinals run up to 999 999.
+- **Spanish**: defaults to masculine forms for *capítulo* / *libro* (*capítulo primero*, *tercero*, *veintiuno*), writing ordinals 13–29 as single words per RAE preference (*decimotercero*, *vigesimoprimero*). Cardinals run up to 999 999; ordinals up to 999.
+- **French**: uses traditional spelling (*vingt et un*, *soixante et onze*, *quatre-vingts*, *deux cent un*) and *premier* for 1 (*Chapitre premier*, *vingt et unième*).
+- **Italian**: joins compound numbers into single words (*ventuno*, *ventitré*, *duemilaventiquattro*; *primo*, *ventunesimo*).
+- **Catalan & Portuguese**: Catalan follows IEC orthography (*vint-i-u*, *dos-cents*; *primer*, *cinquè*, *vint-i-unè*). Portuguese defaults to Brazilian spelling (*dezesseis*) unless `locale` specifies another region (`pt-PT`: *dezasseis*), with Latin ordinals (*vigésimo primeiro*). Both spell ordinals up to 999.
+- **Romance gender modifiers**: append `-feminine` (`-f`) to agree with feminine nouns (`Parte {1:ordinal-f}` → Italian *Parte prima*; `{1:Ordinal-f} partie` → French *Première partie*; also *veintiuna*, *vint-i-una*, *duzentas*). Masculine (`-masculine` / `-m`) is the default.
+- **German**: joins compound numbers (*einundzwanzig*, *hunderteins*; *erste*, *einundzwanzigste*), substituting *ss* for *ß* in Swiss German (`de-CH`) and in all-caps (`{1:WORDS}`). Cardinals are invariable (*Kapitel eins*) and lowercase by default (`Kapitel {1:words}` → *Kapitel eins*; use `{1:Words}` to capitalize sentence-initial words). Ordinals without a modifier take the weak post-article ending (*Das erste Kapitel*); before a bare noun, use `-masculine` (*Erster Teil*), `-feminine` (*Erste Lektion*), or `-neuter` (`-n`, *Erstes Kapitel*).
+- **Greek**: uses monotonic neuter by default to match *κεφάλαιο* (*Κεφάλαιο πρώτο*, *είκοσι ένα*), dropping accents in uppercase (*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*). Use `-feminine` or `-masculine` for *ενότητα* or *τόμος* (*πρώτη*, *πρώτος*). Ancient Greek (`grc`) shares these forms. Ordinals run up to 999.
+- **Slavic languages**: default gender matches each language's word for chapter — feminine in Russian and Bulgarian (*Глава первая*, *Глава двадесет и първа*), masculine in Ukrainian and Belarusian (*Розділ перший*, *Раздзел першы*), and neuter in Serbian and Macedonian (*Поглавље прво*, *Поглавје прво*). Override with `-masculine`, `-feminine`, or `-neuter` for other nouns (*Том первый*). Cardinals run up to 999 999; ordinals up to 999.
+- **Chinese & Japanese**: Chinese uses `simp-chinese-informal` or `trad-chinese-informal` matching the script of `locale` (一万 / 一萬), prefixing 第 for ordinals. Because Han characters are caseless, all three suffix casings produce the same output.
+- **Arabic**: agrees in gender with `-feminine` (`-f`) or `-masculine` (`-m`, default), and supports `-classical` for traditional مائة hundreds (as in Bulaq and Egyptian editions) instead of modern مئة; modifiers combine (`{1:ordinal-f-classical}`). `{1:ordinal}` produces definite nominative ordinals (`الفصل {1:ordinal}` → *الفصل الأول*, *الفصل الحادي عشر*, *الفصل الحادي والعشرون*; `الليلة {1:ordinal-feminine}` → *الليلة الأولى*, *الليلة الحادية عشرة*, *الليلة الحادية والعشرون*, *الليلة المئتان*), using the classical "after" construction above 100 (*الليلة الخامسة والأربعون بعد الثلاثمئة*, *الليلة الحادية بعد الألف*). `{1:words}` outputs cardinals (واحد وعشرون; feminine إحدى عشرة, واحدة وعشرون). Ordinals run up to 9 999 and cardinals up to 99 999; Arabic is caseless, so suffix capitalization has no effect. (Other languages ignore `-classical`, and languages outside Romance/German/Greek/Slavic/Arabic ignore gender modifiers.) Note that design placeholders `{numberWords}` and `{numberOrdinalWords}` always use masculine forms; for a feminine Arabic opener, put the ordinal in the level's `numberingTemplate` and render it via `{number}`.
 
-The Romance languages read the gender modifier: `-feminine` (or `-f`) agrees the words with a feminine noun (`Parte {1:ordinal-f}` gives Italian *Parte prima*, `{1:Ordinal-f} partie` French *Première partie*; likewise *veintiuna*, *vint-i-una*, *duzentas*), and `-masculine` (`-m`) is the default. A German cardinal does not change (*Kapitel eins*), but an ordinal does: with no modifier it takes the ending it has after the article, the same in all three genders (`Das {1:ordinal} Kapitel` gives *Das erste Kapitel*); before a noun without an article, `-masculine` gives *Erster Teil*, `-feminine` *Erste Lektion* and `-neuter` (`-n`) *Erstes Kapitel*. German writes number words in lower case (`Kapitel {1:words}` gives *Kapitel eins*); `{1:Words}` capitalises the first letter, for a word that opens the heading, and `{1:WORDS}` writes ß as SS.
-
-Arabic numbers agree in gender with the noun they count, so the suffix takes a modifier: `-feminine` (or `-f`) for a feminine noun, `-masculine` (`-m`, the default) for a masculine one; `-classical` spells the hundreds مائة, as Bulaq and most Egyptian prints do, instead of the modern مئة. `{1:ordinal}` writes the definite nominative ordinal a heading uses: `الفصل {1:ordinal}` gives *الفصل الأول*, *الفصل الحادي عشر*, *الفصل الحادي والعشرون*; `الليلة {1:ordinal-feminine}` gives *الليلة الأولى*, *الليلة الحادية عشرة*, *الليلة الحادية والعشرون*, *الليلة المئتان*, and above a hundred the classical "after" formula: *الليلة الخامسة والأربعون بعد الثلاثمئة*, *الليلة الحادية بعد الألف*. `{1:words}` writes the cardinal (واحد وعشرون; feminine إحدى عشرة, واحدة وعشرون). Ordinals are spelled up to 9 999 and cardinals up to 99 999; the modifiers combine (`{1:ordinal-f-classical}`); the Romance languages and German read only the gender (see above), and other languages ignore them. Arabic has no capitals, so the case of the suffix changes nothing. The design placeholders `{numberWords}` and `{numberOrdinalWords}` write the masculine forms; for a feminine opener, put the ordinal in the level's template and print it with `{number}`.
-
-In a heading design, `{numberWords}` / `{numberWordsLower}` and `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` spell the heading's counter the same way, so the opener can say *Chapter One* while the contents list `1`. A text element's `textTransform: 'uppercase'` gives the capitals:
+Inside an advanced design, `{numberWords}` / `{numberWordsLower}` and `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` apply the exact same spelling rules — letting a chapter opener read *Chapter One* while the table of contents stays compact as `1`. Pair with `textTransform: 'uppercase'` for all-caps display labels:
 
 ```ts
 // Spanish novel: "CAPÍTULO PRIMERO" above the title, "1." in the contents.

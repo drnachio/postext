@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Document format: notes and references',
   sidebarTitle: 'Notes and references',
-  description: 'Footnotes, cross-references and anchors, citations and the bibliography, and the marks of the back-of-book index',
+  description: 'How to write footnotes, dynamic cross-references and anchors, Pandoc-style citations and bibliographies, print-friendly URL notes and QR codes, and back-of-book indexes in Postext Markdown.',
   lang: 'en',
   lastUpdated: '2026-10-31',
   readingTime: '14 min',
   order: 29,
   parent: 'document-format',
-  plainSummary: "This page covers the marks that point somewhere else in the book or outside it. A footnote mark sends the reader to a note at the bottom of the page. A cross-reference names a figure, a section or a page by its number. A citation names a book or an article you quote, and the bibliography lists them all. Index marks choose the words that the index at the back of the book lists with their pages.",
+  plainSummary: "This guide explains every Markdown marker that links one part of a book to another or points to outside sources. You will learn how to add footnotes that stay anchored to their column, insert dynamic cross-references that keep section and page numbers in sync, and cite works with automated bibliographies across dozens of academic styles. It also shows how to make web links readable on paper using inline URLs or QR codes. Finally, it covers marking terms in prose to build a fully paginated back-of-book index.",
 };
 
 # Document format: notes and references
 
+<Illustration name="NotesReferencesMap" data='{"title":"Notes, cross-references, and indexes driven from Markdown","desc":"From concise markers in prose, Postext places each note in position and keeps every page number in sync.","caption":"Write the reference in Markdown and Postext resolves numbering across the entire book.","pageLabel":"Chapter page","bodyText":"Paragraph with semantic links","refCall":":ref{id=\"ch-2\"}","footnoteCall":"Callout [^note]","marginNote":"Margin gloss","footnoteBox":"1. Footnote on the same page","tocIndex":":::toc / :::index"}' />
 
 ## Footnotes
 
-A footnote has two parts: the marker `[^id]` where the note is cited, and the definition, a paragraph of its own that opens with `[^id]:` anywhere in the chapter.
+A footnote has two parts: an inline marker `[^id]` right where you cite the note, and a matching definition paragraph starting with `[^id]:` anywhere in the same chapter.
 
 <YouTubeVideo film="footnotes" />
 
@@ -28,30 +29,30 @@ so he learned to count the steps in the dark.
 [^steps]: The cast-iron staircase has 112 steps; the tower was built in 1861.
 ```
 
-- **Marker.** `[^id]` prints the note's number as a superscript, glued to the word before it (write it after the punctuation, as above). The id takes letters, digits, `-`, `_`, `.` and `:`. The marker works in paragraphs, list items, blockquotes and callouts; in headings, captions and table cells it prints as written.
-- **Definition.** A paragraph that starts with `[^id]:`; its text runs to the next blank line and takes the usual inline marks (bold, italics, links, `:ref`, formulas, chips). Definitions leave the flow wherever they are written, so they can sit under the paragraph that cites them or all together at the end of the chapter. The first definition of an id wins.
-- **Numbers.** Notes are numbered in the order they are first cited, starting again at each chapter (a level-1 heading, and each document of a book); a note cited twice keeps its first number and is set once. `footnotes.numbering: 'document'` runs the numbers on through the book, and `'page'` starts them again on every page, as Chinese books do, `'column'` in every column and `'spread'` on every spread (the sidenotes of a Japanese book); `footnotes.numberFormat: 'circled-decimal'` writes ① ② ③ on the baseline. `footnotes.numberFormat: 'symbols'` marks them `*`, `†`, `‡`, `§`, `‖`, `¶`, then doubled, starting again on every page, as journals do.
-- **Japanese text.** Write the marker before a sentence-final 。 (`先生[^1]。`): it stays with the character before it, and 。 never opens a line. A Japanese vertical book sets its markers （1） right of the line and its notes after the chapter by default; `footnotes.markerPosition: 'side'` sets a small marker beside the word, taking no room in the line, and `footnotes.placement: 'spread'` sets the notes beside the text of each spread (see [Configuration › Footnotes](/en/docs/configuration-notes-references#footnotes)).
-- **Where the note goes.** By default at the foot of the column that holds the line citing it, under a short rule: the line and its note always share a column, and a line whose note does not fit moves on with it. In a one-column layout that is the foot of the page. `footnotes.placement: 'chapterEnd'` sets all the notes of a chapter after its last block instead, by default at the foot of the column they close. See [Footnotes](/en/docs/configuration-notes-references#footnotes) in the configuration reference for the sizes, the rule and the spacing.
-- **Checks.** A marker with no definition (`undefinedFootnote`) prints its number over an empty note; a definition no marker cites (`unusedFootnote`) is not set. The Sandbox lists both in the Checks panel.
+- **Inline marker.** `[^id]` renders a superscript number glued to the preceding word (place it after punctuation, as shown above). Identifiers may contain letters, digits, `-`, `_`, `.`, and `:`. Markers work inside paragraphs, list items, blockquotes, and callouts; inside headings, captions, and table cells they render literally.
+- **Definition.** Start a paragraph with `[^id]:` and write until the next blank line—standard inline formatting (bold, italics, links, `:ref`, math, chips) all work inside. Because definitions are pulled out of the main text flow, you can keep each note right beneath the paragraph that cites it or gather them all at the end of the chapter. If the same ID is defined twice, the first definition wins.
+- **Numbering.** Footnotes are numbered in order of first citation and restart with each chapter (every level-1 heading or separate book document); citing the same note twice reuses its number and prints the note only once. Use `footnotes.numbering: 'document'` to number continuously across the book, `'page'` to restart on every page (standard in Chinese books), `'column'` per column, or `'spread'` per spread (ideal for Japanese sidenotes). For alternate markers, `footnotes.numberFormat: 'circled-decimal'` sets baseline circled numerals (`①`, `②`, `③`), while `footnotes.numberFormat: 'symbols'` cycles through `*`, `†`, `‡`, `§`, `‖`, `¶` (then doubled), restarting on each page as scholarly journals do.
+- **Japanese typography.** Place markers *before* a sentence-final `。` (`先生[^1]。`) so the marker stays attached to the preceding character and `。` never begins a new line. In vertical Japanese books, Postext defaults to `（1）` to the right of the line with notes collected at chapter end; set `footnotes.markerPosition: 'side'` for a compact zero-width side marker and `footnotes.placement: 'spread'` to set notes beside each spread (see [Configuration › Footnotes](/en/docs/configuration-notes-references#footnotes)).
+- **Placement.** By default, notes appear at the foot of the column containing their marker beneath a short rule—so a citation and its note always share a column, and if the note won't fit, its citing line moves forward with it. In single-column layouts that simply means the bottom of the page. Set `footnotes.placement: 'chapterEnd'` to gather all chapter notes after the chapter's final block (anchored by default at the foot of the closing column). See [Footnotes](/en/docs/configuration-notes-references#footnotes) in the configuration reference for typography, rules, and spacing.
+- **Diagnostics.** A marker missing its definition (`undefinedFootnote`) prints its number over an empty note, while an uncited definition (`unusedFootnote`) is omitted. The Sandbox flags both in the Checks panel.
 
 
 ## Cross-references and anchors
 
-A cross-reference names a place in the book and prints its number, its title or its page: *see section 3.2*, *as chapter 4 explains*, *on p. 112*. The words and numbers follow the text, so moving a section, renumbering the chapters or reflowing the book updates every reference. In the PDF, the HTML and the Sandbox previews each reference is a link: a click takes the reader to its target, in another chapter too.
+Cross-references name another spot in your book and automatically insert its number, title, or page—*see section 3.2*, *as chapter 4 explains*, *on p. 112*. Because numbers resolve dynamically during layout, moving a section, inserting a chapter, or changing trim size updates every reference automatically. In PDF, HTML, and Sandbox previews, every cross-reference is a clickable link, even across chapters.
 
 <YouTubeVideo film="crossReferences" />
 
-**Anchors.** A reference needs something to point at:
+**Anchors.** Give any target an identifier so references can point to it:
 
-- **A heading** with an identifier: `## Method {#sec-method}` (Pandoc's form; `id="sec-method"` works too).
-- **A box or other container** opened with one: `:::callout{#box-safety title="Safety"}`. A box of a numbered style (a theorem) is referred to by its label and number: *Theorem 2*.
-- **A display formula** with a `\label{eq:x}` (see [Mathematical formulas](/en/docs/document-format-inline#mathematical-formulas)): a reference prints its number as the formula does, *(3)*.
-- **A point in the text**: `:anchor{#key-idea}` sets an invisible anchor; `[the key idea]{#key-idea}` keeps its words and names them.
+- **Headings:** append `{#sec-method}` (Pandoc syntax) or `{id="sec-method"}`, e.g., `## Method {#sec-method}`.
+- **Boxes and containers:** add an ID to the opening fence, such as `:::callout{#box-safety title="Safety"}`. Numbered box styles (like theorems) resolve to their label and number (*Theorem 2*).
+- **Display equations:** add `\label{eq:x}` inside the formula (see [Mathematical formulas](/en/docs/document-format-inline#mathematical-formulas)); references print the formatted equation number, *(3)*.
+- **Inline text spans:** `:anchor{#key-idea}` drops an invisible target, while `[the key idea]{#key-idea}` keeps the words visible and attaches an ID to them.
 
-An identifier takes letters, digits, `-`, `_`, `.` and `:`. It must be unique in the book: the Checks panel lists an identifier set twice (`duplicateAnchor`), and references go to the first place it is set.
+Identifiers accept letters, digits, `-`, `_`, `.`, and `:` and must be unique across the book. Duplicate IDs trigger a `duplicateAnchor` warning in the Checks panel, and links resolve to the first occurrence.
 
-**References.** `:ref{id="…"}` names an anchor the way it names a figure or a table:
+**Writing references.** Point to any anchor—just as you do for figures and tables—with `:ref{id="…"}`:
 
 ```md
 ## Method {#sec-method}
@@ -60,32 +61,32 @@ The results of :ref{id="sec-method"} hold on :ref{id="sec-method" style=page}.
 ```
 
 <table>
-<thead><tr><th><code>style</code></th><th>prints</th></tr></thead>
+<thead><tr><th><code>style</code></th><th>Output</th></tr></thead>
 <tbody>
-<tr><td><em>(none)</em></td><td>a numbered heading by its word and number (<em>section 3.2</em>, <em>chapter 4</em>), an unnumbered heading by its title, an anchor by its text, an equation by its number as printed (<em>(3)</em>), a numbered box by its label and number (<em>Theorem 2</em>)</td></tr>
-<tr><td><code>number</code></td><td>the number alone (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
-<tr><td><code>title</code></td><td>the heading's title, the anchor's text or the box's <code>title</code></td></tr>
-<tr><td><code>page</code></td><td>the page it landed on (<em>p. 112</em>)</td></tr>
-<tr><td><code>pageNumber</code></td><td>the page number alone (<em>112</em>)</td></tr>
+<tr><td><em>(default)</em></td><td>Numbered headings print label and number (<em>section 3.2</em>, <em>chapter 4</em>); unnumbered headings print their title; anchors print their text; equations print their formatted number (<em>(3)</em>); numbered boxes print label and number (<em>Theorem 2</em>).</td></tr>
+<tr><td><code>number</code></td><td>The bare number alone (<em>3.2</em>, <em>3</em>, <em>2</em>).</td></tr>
+<tr><td><code>title</code></td><td>The heading title, anchor text, or box <code>title</code>.</td></tr>
+<tr><td><code>page</code></td><td>The localized page reference (<em>p. 112</em>).</td></tr>
+<tr><td><code>pageNumber</code></td><td>The bare page number alone (<em>112</em>).</td></tr>
 </tbody>
 </table>
 
-LaTeX's `\eqref{x}` and `\ref{x}` work in the text too: `\eqref` as a reference with no style, `\ref` as `style=number`, so `\ref{thm:main}` prints *2* and `\ref{fig:map}` a figure's number. A `~` right before one is a no-break space (`Theorem~\ref{thm:main}`). Inside `$…$` they belong to the formula.
+LaTeX's `\eqref{x}` and `\ref{x}` work in running prose too: `\eqref` matches a default `:ref`, while `\ref` behaves like `style=number` (so `\ref{thm:main}` prints *2* and `\ref{fig:map}` prints the figure number). A `~` immediately before either command inserts a non-breaking space (`Theorem~\ref{thm:main}`). Inside `$…$`, both stay part of the math formula.
 
-`text="…"` prints your own words and still links; `case=capitalize` starts the label with a capital (*Section 3.2* at the start of a sentence). The words follow the document language (*sección 3.2*, *第3.2节*, *S. 112*) and can be changed in [Cross-references](/en/docs/configuration-notes-references#cross-references) in the configuration; a heading number whose template already spells out the word (*Chapter 4*, *第四章*) prints as it is.
+Pass `text="…"` to supply custom link text while keeping the live link, or `case=capitalize` to capitalize the label at the start of a sentence (*Section 3.2*). Generated words automatically adapt to the document language (*sección 3.2*, *第3.2节*, *S. 112*) and can be customized in [Cross-references](/en/docs/configuration-notes-references#cross-references). If a heading numbering template already includes its label word (*Chapter 4*, *第四章*), Postext prints it as-is without duplicating the word.
 
-**Line breaks.** A reference that prints words breaks at its spaces like the text around it: the text of an anchor (`[close the lever so that it points backwards]{#step}`), a title, your own `text="…"`. Its spaces are spaces of the line, so on a justified line they stretch with the others, and the reference stays one link, in two pieces when it runs over two lines. Its words are never hyphenated. Inside such a label a number, a Roman numeral or a single letter keeps to the word before it, so `text="Fig. 1a"` or `text="plate IV"` is never parted. A label that carries a number or a page (*section 3.2*, *p. 112*, *Fig. 1.7*, *Theorem 2*) never breaks, whatever space its template holds, and a no-break space inside a label holds its words together, as it does anywhere. `crossRefs.breakLabels: false` keeps every label whole, as postext did up to 1.27, when a label was one word that could not come up to the line before it; see [Cross-references](/en/docs/configuration-notes-references#cross-references).
+**Line breaking.** Prose-based reference labels—such as `[close the lever so that it points backwards]{#step}`, heading titles, or custom `text="…"`—wrap naturally at spaces, justify cleanly with the surrounding line, and remain a single clickable link across both lines (individual words inside a reference are never hyphenated). Numbers, Roman numerals, and single letters stay glued to the preceding word, so `text="Fig. 1a"` or `text="plate IV"` never split awkwardly across lines. Short numbered labels (*section 3.2*, *p. 112*, *Fig. 1.7*, *Theorem 2*) stay unbroken regardless of template spacing, and explicit non-breaking spaces hold words together everywhere. Set `crossRefs.breakLabels: false` if you prefer every label to stay completely unbreakable, matching Postext behavior up to version 1.27 (see [Cross-references](/en/docs/configuration-notes-references#cross-references)).
 
-**Page references** are known only once the book is laid out. The engine lays the document out again, with the pages found in the previous pass, until they stop changing, as it does for the contents; until then a page prints *?*.
+**Multi-pass page numbers.** Because target pages are only known after layout, Postext automatically runs extra layout passes—feeding discovered page numbers back in—until every page reference stabilizes (just like a table of contents). Until resolved, an unsettled page displays *?*.
 
-**pandoc-crossref.** Text written for pandoc-crossref reads the same: `@sec:method`, `[@fig:map]`, and `[-@tbl:data]` for the number alone. A capital prefix (`@Sec:method`) starts the label with a capital, as `case=capitalize` does. The prefix (`sec`, `fig`, `tbl`, `eq`, `lst`) may be part of the identifier (`{#sec:method}`) or left off it (`{#method}`). An `@` glued to a word, as in an e-mail address, stays text.
+**`pandoc-crossref` syntax.** Manuscripts written for `pandoc-crossref` work out of the box: `@sec:method`, `[@fig:map]`, and `[-@tbl:data]` (number only). Capitalizing the prefix (`@Sec:method`) capitalizes the output just like `case=capitalize`. Prefixes (`sec`, `fig`, `tbl`, `eq`, `lst`) may be included in the anchor ID (`{#sec:method}`) or omitted (`{#method}`). An `@` touching a preceding word (such as an email address) remains plain text.
 
-A reference to an id that nothing sets prints *?* and the Checks panel lists it (`unknownResourceId`). In the Sandbox editor, `@` offers the book's figures, tables, headings with an id and anchors.
+Referencing an unknown ID prints *?* and logs an `unknownResourceId` warning in Checks. In the Sandbox editor, typing `@` opens autocomplete for every figure, table, identified heading, and anchor in your book.
 
 
 ## Citations and bibliography
 
-Write citations the way Pandoc reads them, keep the references in the document, and choose the citation style in the settings: switching from APA to IEEE, or to Chicago notes, changes the style setting, not the text. Every citation links to its entry in the bibliography.
+Write citations in clean Pandoc syntax, keep your reference data inside the manuscript, and pick a CSL style in your configuration: switching an entire manuscript from APA to IEEE or Chicago notes is a one-line setting change. Every citation automatically links to its entry in the bibliography.
 
 <YouTubeVideo film="citations" />
 
@@ -96,18 +97,18 @@ As [@garcia2020, p. 33] shows, reading on paper is faster [see @lopez2019, chap.
 @garcia2020 [p. 4] says it plainly; the 2020 study [-@garcia2020] agrees.
 ```
 
-- **`[@key]`** cites in parentheses; several works go in one pair of brackets, separated by `;`.
-- **Locator:** after a comma, `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2`; a bare number is a page. Spanish (`pág.`, `cap.`) and Chinese (`页`, `章`) words work too. A range takes an en dash or the two hyphens of TeX: `pp. 4--6` prints *4–6*.
-- **Prefix and suffix:** text before the `@` (`see`) and after the key or the locator (`, emphasis added`). The suffix keeps the comma written before it, with a locator or without one: `[@brown2020, inter alia]` prints *(Brown et al., 2020, inter alia)*, as Pandoc does; written without a comma (`[@brown2020 inter alia]`) it has none. Emphasis in a prefix or a suffix is set as emphasis in every style: `[*e.g.*, @brown2020, *inter alia*]`.
-- **`[-@key]`** leaves the author out, for a sentence that names the author already.
-- **`@key`** cites in the sentence (*García (2020)*); `@key [p. 4]` adds a locator.
-- **In captions:** the caption of a figure or a table, and its note, cite as the text does (`Prior best from [@cobbe2021].`). Their works go into the bibliography with no `nocite`, and a numbered style numbers them where the resource is placed: after the citations of the paragraph that first refers to it (its `::resource` block or first `:ref`). A citation in a table cell stays text.
-- An `@` glued to a letter or a digit (an e-mail address), an `@` in inline code and `\@` are text. A citation the book has no reference for prints as written, so a document without references reads as before. In a citation of several works, a key that no reference defines is printed in bold after the others (`(Glen, 1955) **@nye1953**`), so the missing work shows on the page as well as among the warnings. A colon after a citation is text: `[@french2018]: the land…`.
-- In Chinese, Japanese and Korean text a citation follows the last character with no space (`周明远@zhou2019认为`), and an author-date citation takes the full-width marks of the text around it: `（施雅风等，1988；刘时银等，2015）`.
+- **Parenthetical citations (`[@key]`).** Group multiple works inside one set of brackets separated by semicolons (`;`).
+- **Locators.** Follow a key with a comma and a locator such as `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, or `§ 4.2` (a bare number defaults to a page). Localized terms in Spanish (`pág.`, `cap.`) and Chinese (`页`, `章`) are recognized as well. Page ranges accept either an en dash or TeX double hyphens (`pp. 4--6` prints *4–6*).
+- **Prefixes and suffixes.** Place introductory words before `@` (`see`) and trailing notes after the key or locator (`, emphasis added`). Suffixes preserve any comma you write before them, with or without a locator: `[@brown2020, inter alia]` prints *(Brown et al., 2020, inter alia)* just as in Pandoc, whereas `[@brown2020 inter alia]` omits the comma. Inline emphasis inside prefixes and suffixes carries through in every style: `[*e.g.*, @brown2020, *inter alia*]`.
+- **Suppress author (`[-@key]`).** Prints only the year or number when the author's name already appears in your sentence.
+- **Narrative citations (`@key`).** Sets the author in the running text—*García (2020)*—with an optional bracketed locator (`@key [p. 4]`).
+- **Inside captions.** Figure and table captions (and their notes) support normal citations (`Prior best from [@cobbe2021].`). Cited works enter the bibliography automatically without needing `nocite`, and numbered styles assign their numbers where the figure is first anchored (its `::resource` block or first `:ref`). Citations inside table cells remain literal text.
+- **Escaping and missing keys.** An `@` attached to a letter or digit (like an email address), inside inline code, or escaped as `\@` stays literal text. A single citation whose key is undefined prints as written so non-citation `@` text never breaks unexpectedly. Inside a multi-work citation, an undefined key prints in bold after the valid entries (`(Glen, 1955) **@nye1953**`) so missing references stand out visually on the proof as well as in Checks. A colon immediately after a citation stays normal punctuation: `[@french2018]: the land…`.
+- **CJK typography.** In Chinese, Japanese, and Korean prose, citations attach directly to the preceding character with no space (`周明远@zhou2019认为`), and author-date citations adopt full-width punctuation matching the surrounding text: `（施雅风等，1988；刘时银等，2015）`.
 
 ### References
 
-References are written in the document, in CSL form (the data model of Zotero and Pandoc):
+Embed reference metadata directly in YAML front matter using CSL format (the standard data model shared by Zotero and Pandoc):
 
 ```md
 ---
@@ -122,7 +123,7 @@ nocite: "@lopez2019"
 ---
 ```
 
-or in a `:::references` block, in BibTeX (a Zotero, JabRef or Google Scholar export), CSL-JSON or CSL-YAML:
+Or drop a `:::references` block anywhere in a chapter using BibTeX (exported from Zotero, JabRef, or Google Scholar), CSL-JSON, or CSL-YAML:
 
 ```md
 :::references{format=bibtex}
@@ -131,19 +132,19 @@ or in a `:::references` block, in BibTeX (a Zotero, JabRef or Google Scholar exp
 :::
 ```
 
-The block prints nothing. `nocite` lists works without citing them (`@*`: all of them). In a book, references written in any chapter count for the whole book.
+`:::references` blocks produce no visible output of their own. Use `nocite` to include uncited works in the bibliography (or `@*` to include every defined entry). In multi-chapter books, references defined in any chapter are available across the entire book.
 
-In a BibTeX name list, `and others` stands for the names left out (`author = {Tan, Wei and others}`): every style prints *et al.* in its place. In YAML, write `others` as the last name of the list.
+In BibTeX author lists, trailing `and others` (`author = {Tan, Wei and others}`) renders as *et al.* in every style; in YAML, place `others` as the final author entry.
 
 ### The bibliography
 
-`:::bibliography` sets the list of works cited where it stands; without one, the list follows the last chapter, titled in the document language (*References*, *Referencias*, *参考文献*). `:::bibliography{title="Works cited"}` changes the title and `title=""` leaves it out; `scope=chapter` lists the works the chapter cites (for an edited volume). Each entry is an anchor (`ref-<key>`), so a Markdown link to `#ref-garcia2020` reaches it, and the PDF tags it as a `BibEntry`.
+Place `:::bibliography` wherever you want the reference list to appear; if you omit it, Postext automatically appends a localized list (*References*, *Referencias*, *参考文献*) after the final chapter. Customize the heading with `:::bibliography{title="Works cited"}` (or suppress it with `title=""`), and use `scope=chapter` to list only the works cited in the current chapter—ideal for edited volumes and anthologies. Each entry receives an anchor (`ref-<key>`) so Markdown links like `#ref-garcia2020` jump straight to it, and PDF exports tag every entry as a `BibEntry`.
 
-`scope=new` lists the works cited so far in the document that no earlier list has printed, in the style's order and with its numbers: a `:::bibliography{scope=new}` after the main text and another after the Methods give the two lists of a Nature paper, the second numbered on from the first. A numbered style counts its citations through the book; with `citations.numbering: 'chapter'` each chapter (each document, and each level-1 heading after a citation) numbers its own from 1, and its chapter list takes those numbers, as the reports of a bulletin or the papers of proceedings do.
+For split reference lists—such as a *Nature* paper with one bibliography after the main text and a second after the Methods—use `:::bibliography{scope=new}`. Each `scope=new` block prints only citations introduced since the previous bibliography, preserving style order and continuing numbering seamlessly. By default, numbered styles count sequentially across the whole book; set `citations.numbering: 'chapter'` to restart numbering at 1 for each chapter (each separate document, or each level-1 heading following a citation) so bulletins and conference proceedings can carry self-contained numbered lists.
 
 ### Styles
 
-The style decides what a citation and an entry say. The bundled styles are listed below; any other CSL style (there are more than ten thousand in the Zotero style repository) can be loaded from its `.csl` file in **Settings → Citations**.
+The citation style controls both inline callouts and bibliography formatting. Postext bundles the styles below out of the box, and you can load any of the 10,000+ community `.csl` files from the Zotero Style Repository under **Settings → Citations**.
 
 <table>
   <thead>
@@ -174,22 +175,22 @@ The style decides what a citation and an entry say. The bundled styles are liste
   </tbody>
 </table>
 
-With a **note style** each citation becomes a footnote, placed and numbered as the footnote settings say; later citations of the same work take a short form. In Chinese text, `citations.notes: 'warichu'` sets them as two-row notes inside the line (夹注); a note followed by a Chinese mark (`，`, `。`) drops its own full stop.
+With **note styles**, each citation becomes a footnote governed by your footnote placement and numbering rules, automatically switching to shortened forms on subsequent citations. In Chinese manuscripts, `citations.notes: 'warichu'` sets note citations as traditional two-row inline glosses (夹注), and when a note precedes Chinese punctuation (`，`, `。`) its trailing full stop is dropped cleanly.
 
-**Chinese.** The GB/T 7714-2015 styles write the document-type codes (`[M]`, `[J]`, `[D]`, `[EB/OL]`), keep Chinese names whole and write `等` after three authors of a Chinese work and `et al.` after those of a Western one, choosing by each work's `language`. In vertical text a superscript number stands to the right of its character; `citations.marker: 'corner'` writes `〔1〕`, which stays upright.
+**Chinese conventions.** The GB/T 7714-2015 styles automatically append document-type codes (`[M]`, `[J]`, `[D]`, `[EB/OL]`), preserve full Chinese personal names, and choose `等` (after three authors) for Chinese works versus `et al.` for Western works based on each entry's `language` field. In vertical typography, superscript numbers sit to the right of their base character; set `citations.marker: 'corner'` to render upright corner-bracketed markers (`〔1〕`) instead.
 
-**Engine.** Citations are formatted by the `postext-citeproc` package (citeproc-js and the CSL styles). The Sandbox loads it for documents that cite; in your own code, register it before laying out:
+**Programmatic usage.** Citation formatting is powered by `postext-citeproc` (bundling citeproc-js and the built-in CSL styles). The Sandbox loads it automatically whenever a document contains citations; in your own JavaScript or TypeScript code, register it once before laying out:
 
 ```ts
 import 'postext-citeproc/register';
 ```
 
-The Checks panel lists a key that no reference defines (`unknownCitationKey`) and a references block that cannot be read (`referencesUnreadable`). A text that cites works when no citation engine is registered gets a `citationsUnavailable` warning, and its citations print as written.
+In the Checks panel, undefined keys raise `unknownCitationKey` and malformed `:::references` blocks raise `referencesUnreadable`. If a document contains citations without a registered citation engine, Postext emits `citationsUnavailable` and renders citations as literal text.
 
 
 ## Links in print
 
-A Markdown link, `[text](https://…)`, is clickable in the Sandbox, the PDF, HTML, EPUB, SCORM and Folio. On paper the reader sees only the link text. The `links.print` setting chooses what the printed page adds after it, with no change to the text:
+Standard Markdown links (`[text](https://…)`) are clickable in the Sandbox, PDF, HTML, EPUB, SCORM, and Folio outputs—but on paper, a link's destination vanishes unless you expose it. The `links.print` option reveals URLs automatically for print without altering your Markdown:
 
 ```md
 The full timetable is on the [harbour authority's site](https://www.example.org/ferries/).
@@ -199,15 +200,15 @@ The full timetable is on the [harbour authority's site](https://www.example.org/
 links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 ```
 
-- **`print: 'none'`** (the default) prints the link text alone.
-- **`print: 'inline'`** prints *harbour authority's site (https://www.example.org/ferries/)*.
-- **`print: 'notes'`** puts a note marker after the link text. The note is numbered and placed with the footnotes and prints the address (`show: 'url'`), a QR code that opens it (`'qr'`) or both (`'both'`). With `urlDisplay: 'short'` the address reads `example.org/ferries`.
+- **`print: 'none'`** *(default)* — prints only the link text.
+- **`print: 'inline'`** — appends the address in parentheses: *harbour authority's site (https://www.example.org/ferries/)*.
+- **`print: 'notes'`** — places a footnote-style marker after the link text and sets the destination alongside your footnotes as a printed URL (`show: 'url'`), a scannable QR code (`'qr'`), or both (`'both'`). Setting `urlDisplay: 'short'` trims protocol and `www.` noise so the URL reads cleanly as `example.org/ferries`.
 
-Only `http:` and `https:` links count. A `mailto:` or `tel:` link, a link to an anchor of the book, a link in a heading and a bibliography entry print as written. Autolinks (`<https://…>`) and bare addresses are plain text in Postext, so they already show on the page. A link inside a footnote takes its address in parentheses. The other settings (repeated addresses, the size and placement of the code) are in [Links in print](/en/docs/configuration-notes-references#links-in-print) in the configuration reference.
+Only `http:` and `https:` URLs are expanded; `mailto:` and `tel:` links, internal book anchors, heading links, and bibliography entries print as written. Autolinks (`<https://…>`) and bare URLs already appear verbatim as plain text in Postext. Any web link inside a footnote automatically prints its URL inline in parentheses. For deduplicating repeated URLs and sizing QR codes, see [Links in print](/en/docs/configuration-notes-references#links-in-print).
 
 ## Back-of-book index
 
-A back-of-book index lists the terms of a book with the pages they appear on. Mark each term where the text discusses it and print the index with `:::index` where it belongs, usually in a chapter of its own at the end. The engine finds the page of every mark after layout, so the numbers follow the text: add a paragraph, move a chapter or change the trim, and the index prints the new pages.
+A back-of-book index gathers key concepts from across your book alongside every page where they appear. Drop concise index marks right into your prose and insert `:::index` where the index should print (typically in its own closing chapter). Postext resolves every mark's final page after layout, so rewriting paragraphs, reordering chapters, or changing trim size updates every page number automatically.
 
 <YouTubeVideo film="backIndex" />
 
@@ -222,9 +223,9 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
 
 ### Index marks
 
-- **`:index[text]`** prints `text` and files it under its own words. Inline marks inside it print and are dropped from the entry. Attributes after the bracket file it elsewhere: `:index[iron deficiency]{term="Anaemia!iron-deficiency"}`.
-- **`:index{term="…"}`** prints nothing. The mark takes the page of the word written just before it on its line, or, when it opens a line, of the word after it. A line that holds only marks is removed, so a mark on a line of its own never splits a paragraph or adds space.
-- **Where.** Paragraphs, headings, list items, blockquotes, callouts and footnote definitions. In captions, table cells and design elements a mark prints as written. Inside inline code, and after a backslash (`\:index`), it is text.
+- **Visible mark (`:index[text]`).** Prints `text` in the sentence and indexes it under those exact words (any inline formatting prints in the prose but is stripped from the index entry). Add attributes after the brackets to file the passage under a different heading: `:index[iron deficiency]{term="Anaemia!iron-deficiency"}`.
+- **Silent mark (`:index{term="…"}`).** Prints nothing in the prose and inherits the page of the immediately preceding word on the same line—or, at the start of a line, the word following it. A line containing only silent marks is stripped before layout so standalone index lines never break a paragraph or introduce blank space.
+- **Where marks work.** Paragraphs, headings, list items, blockquotes, callouts, and footnote definitions. Inside captions, table cells, and design elements they render literally; inside inline code or escaped with a backslash (`\:index`), they stay plain text.
 
 <table>
   <thead>
@@ -236,48 +237,48 @@ The pulse is taken at the wrist.:index{term="Pulse!radial" main}
   <tbody>
     <tr>
       <td><code>term</code></td>
-      <td>The entry, its levels separated by <code>!</code>: <code>term="Heart!valves!mitral"</code> files the page under <em>mitral</em>, a sub-entry of <em>valves</em> under <em>Heart</em>. A level may carry inline marks (<code>term="&#42;Escherichia coli&#42;"</code>); it is sorted without them. Without <code>term</code>, <code>:index[text]</code> uses its text.</td>
+      <td>The entry hierarchy, separating levels with <code>!</code>: <code>term="Heart!valves!mitral"</code> files the page under <em>mitral</em>, nested inside <em>valves</em> under <em>Heart</em>. Individual levels may include inline formatting (<code>term="&#42;Escherichia coli&#42;"</code>), which prints styled while sorting without the markup. Omitted on <code>:index[text]</code>, it defaults to the bracketed text.</td>
     </tr>
     <tr>
       <td><code>sub</code></td>
-      <td>A level added after <code>term</code>: <code>term="Heart" sub="valves"</code> is <code>term="Heart!valves"</code>.</td>
+      <td>Shorthand for appending a sub-entry level: <code>term="Heart" sub="valves"</code> is equivalent to <code>term="Heart!valves"</code>.</td>
     </tr>
     <tr>
       <td><code>sort</code></td>
-      <td>The sort key of the last level when it should sort by other letters: <code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code>, <code>term="20th century" sort="twentieth century"</code>. A Chinese index sorts and groups by the reading the collator gives a character. For a polyphonic character (one with several readings) that should be read the other way, write the key in characters that have only the reading you want: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> files 重阳 under C, between 程 and 崔, not under Z. A pinyin key (<code>sort="chong yang"</code>) reaches C too, but sorts after all of its Chinese entries, because the collator sets Latin letters after Chinese characters (see <a href="/en/docs/configuration-notes-references#back-of-book-index">Configuration › Back-of-book index</a>, <code>groupBy</code>).</td>
+      <td>Overrides alphabetical sorting for the final level—for example, <code>:index[St Kilda]&#123;sort="Saint Kilda"&#125;</code> or <code>term="20th century" sort="twentieth century"</code>. In Chinese indexes, entries sort and group by the collator's character reading. To override a polyphonic character with its alternate reading, supply characters that carry only the desired reading: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> files 重阳 under C (between 程 and 崔) rather than Z. A Latin pinyin key (<code>sort="chong yang"</code>) also lands in C, but sorts after all Chinese entries in that group because the collator orders Latin letters after Han characters (see <a href="/en/docs/configuration-notes-references#back-of-book-index">Configuration › Back-of-book index</a>, <code>groupBy</code>).</td>
     </tr>
     <tr>
       <td><code>yomi</code>, <code>reading</code></td>
-      <td>The reading of the last level in kana, by which a Japanese index sorts and groups it: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> files under な, in the な行. Without it, a mark whose text carries furigana in kana is read through them (<code>:index[&#123;東京|とう|きょう&#125;]</code> sorts as とうきょう), then <code>sort</code>, then the text; an entry still headed by a kanji is reported as <code>indexReadingMissing</code>. In an index in another language <code>yomi</code> acts as <code>sort</code>. Write furigana inside a mark in the compact form: a <code>:ruby[…]</code> would need its brackets escaped. Since postext 1.16.</td>
+      <td>Provides a kana reading for the final level in Japanese indexes: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> files under な in the な行 group. When omitted, Postext falls back to compact furigana inside the mark (<code>:index[&#123;東京|とう|きょう&#125;]</code> sorts as とうきょう), then <code>sort</code>, then the literal text; any entry still starting with kanji raises <code>indexReadingMissing</code>. In non-Japanese indexes, <code>yomi</code> behaves like <code>sort</code>. Use compact furigana syntax inside marks, since <code>:ruby[…]</code> requires escaping its brackets. Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
-      <td>A flag: the principal discussion of the term. Its page number is set bold (<code>index.main</code>). A page marked both ways is bold.</td>
+      <td>Marks the primary discussion of a topic by setting its page number in bold (controlled by <code>index.main</code>). If the same page is marked both normally and as <code>main</code>, bold wins.</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td><code>range="start"</code> and <code>range="end"</code>, with the same term, bound a discussion that runs over several pages: the entry prints <code>34–37</code>. A start with no end, or an end with no start, prints its one page and raises <code>indexRangeUnclosed</code>.</td>
+      <td>Pair <code>range="start"</code> and <code>range="end"</code> with the same <code>term</code> to span a multi-page discussion, printing <code>34–37</code>. An unmatched start or end falls back to its single page and logs <code>indexRangeUnclosed</code>.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
-      <td>A cross-reference instead of a page number: <code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> prints <em>Cardiac insufficiency. See Heart failure</em>. Levels of the target are separated by <code>!</code> and print with a colon (<em>See Heart: valves</em>). A target that is not an entry of the index raises <code>indexSeeUnknown</code>.</td>
+      <td>Replaces page numbers with a cross-reference: <code>:index&#123;term="Cardiac insufficiency" see="Heart failure"&#125;</code> prints <em>Cardiac insufficiency. See Heart failure</em>. Separate target levels with <code>!</code> to print a colon (<em>See Heart: valves</em>). Pointing to a nonexistent entry raises <code>indexSeeUnknown</code>.</td>
     </tr>
     <tr>
       <td><code>seealso</code></td>
-      <td>A cross-reference after the entry's page numbers: <em>Heart, 12, 40. See also Circulation</em>. The mark's own page counts like any other mark's, so one mark can index a passage and point to a related entry; a <code>see</code> mark adds no page.</td>
+      <td>Appends a related cross-reference after the entry's page numbers: <em>Heart, 12, 40. See also Circulation</em>. Unlike <code>see</code> (which adds no page number), a <code>seealso</code> mark also indexes its own page.</td>
     </tr>
     <tr>
       <td><code>index</code></td>
-      <td>The name of a separate index: <code>index="names"</code> files the mark in the index that <code>:::index&#123;index="names"&#125;</code> prints, not in the main one.</td>
+      <td>Routes the entry into a separate named index: <code>index="names"</code> feeds <code>:::index&#123;index="names"&#125;</code> instead of the main subject index.</td>
     </tr>
   </tbody>
 </table>
 
-A mark with no term (`:index{}` or `:index{see="…"}` alone) indexes nothing and raises `indexMarkInvalid`.
+A mark with no term (`:index{}` or `:index{see="…"}` on its own) indexes nothing and emits `indexMarkInvalid`.
 
 ### Printing the index
 
-`:::index` prints the main index where it stands, and `:::index{index="names"}` a named one. The directive expands into ordinary blocks, one per entry, that flow through columns and pages like text: under a heading whose [heading style](/en/docs/configuration-styles#heading-styles) sets a two-column `layout`, it gives the usual two-column index. A click on an entry lands on the directive line.
+Place `:::index` where the main index belongs, or `:::index{index="names"}` for a separate named index. The directive expands into normal text blocks—one per entry—that flow naturally across columns and pages. Put it under a heading whose [heading style](/en/docs/configuration-styles#heading-styles) activates a two-column `layout` to get a classic two-column index. Clicking any rendered entry in the Sandbox jumps to the `:::index` directive line.
 
 ```md
 # Index of names {style="index"}
@@ -289,10 +290,10 @@ A mark with no term (`:index{}` or `:index{see="…"}` alone) indexes nothing an
 :::index
 ```
 
-- **Order.** Entries sort in the alphabetical order of the document language (`locale`, or `index.locale`): an accented letter files with its base letter (*Árbol* under A), and in Spanish *ñ* comes after *n*, under a head of its own. Entries that start with a symbol come first, then those that start with a digit, then the letters. Sub-entries sort the same way under their entry, indented one step per level. A Japanese index sorts by reading in the order of JIS X 4061 and groups by gojūon row (あ行, か行…), its Latin entries before the kana (see [Japanese layout › Index in gojūon order](/en/docs/japanese-layout#index-in-gojūon-order)).
-- **Groups.** Each new first letter opens a group: a letter head (`index.groups`) and one line of space above it (none above the first group). The head is set in one block with the group's first entry, so it never ends a column alone; an entry with no page of its own (one that only heads its sub-entries) is set with its first sub-entry for the same reason.
-- **Page numbers.** The labels the pages print, roman ones in the front matter included. An entry's pages are sorted and each is listed once; consecutive pages join into a range (`12–14`, `index.mergeRanges`), a page that falls inside a range of the same entry folds into it (a main page there makes the range bold), and `index.rangeFormat: 'chicago'` shortens the second number (`234–37`). Bold (main) pages stay apart. In the PDF each number links to its page.
-- **Cross-references** close the entry: *Term. See Target* when the entry has no pages, *Term, 12. See also Target* when it has. The labels follow the document language (*See*, *Véase*…) and can be set in `index.see`.
-- **Books.** In a book laid out chapter by chapter (the Sandbox, `buildBundle`) the chapter printing the index receives every chapter's marks with their pages, and it is laid out again only when one of them moves. A document holding both its marks and its index is laid out again until the numbers settle, as with `:::toc`.
+- **Collation and order.** Entries sort according to the document language (`locale`, or `index.locale`): accented characters group with their base letter (*Árbol* under A), while Spanish gives *ñ* its own section after *n*. Symbols sort first, followed by digits, then letters; sub-entries follow the same rules indented one step per level. Japanese indexes collate by reading per JIS X 4061 and group by gojūon row (`あ行`, `か行`…), placing Latin entries ahead of kana (see [Japanese layout › Index in gojūon order](/en/docs/japanese-layout#index-in-gojūon-order)).
+- **Letter groups.** Each new initial letter opens a group with a heading (`index.groups`) preceded by one line of space (omitted before the first group). Postext keeps every letter head bound to its first entry—and every parent entry without its own page numbers bound to its first sub-entry—so neither is ever orphaned at the bottom of a column.
+- **Page numbers and ranges.** Indexes print each page's actual folio, including roman numerals in front matter. Duplicate pages collapse, consecutive pages merge into ranges (`12–14`, via `index.mergeRanges`), a single page inside an existing range folds into it (promoting the range to bold if marked `main`), and `index.rangeFormat: 'chicago'` elides repeated leading digits (`234–37`). Standalone bold (`main`) pages stay distinct. Every page number is a clickable link in PDF output.
+- **Cross-references.** Cross-references close the entry: *Term. See Target* when there are no pages, or *Term, 12. See also Target* when pages are present. Labels localize automatically (*See*, *Véase*…) and can be customized via `index.see`.
+- **Multi-chapter books.** When laying out chapter by chapter (in the Sandbox or `buildBundle`), the index chapter gathers marks and page numbers from every chapter and only re-lays out when a referenced page shifts. In a single-document book containing both marks and `:::index`, Postext automatically runs extra passes until every page number settles, just as with `:::toc`.
 
-See [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index) in the configuration reference for the typography, the indents and the separators.
+For typography, indentation, and punctuation options, see [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index) in the configuration reference.

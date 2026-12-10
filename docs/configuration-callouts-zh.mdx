@@ -3,21 +3,24 @@
 export const metadata = {
   title: '配置：标注框',
   sidebarTitle: '标注框',
-  description: '怎样为:::callout标注框定义命名样式：边框、底色、色条、标题、图标、框外标记和标签页签；逐角设定圆角、逐边设定边框、与框相连的页签等框形；怎样给命题编号；框内文字怎样排；框跨页拆分时怎样处理；怎样在框内绘制设计',
+  description: '定义 :::callout 标注框的命名样式：底色、边框、侧边色条、标题、图标、框外标记与页签，以及独立圆角、单边线、相连页签、命题编号、框内排版、跨页拆分与定制设计带。',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '19分钟',
   order: 16,
   parent: 'configuration',
-  plainSummary: "本页讲把提示、技巧、警告或学习目标与正文分开的框。你给每种框起一个名字，并设定它的样子：底色、边框、一条彩色色条、标题和图标。框可以带编号，就像教科书里的定理或例题。你可以选择框内的字体。一个长框延续到下一页时，你可以选择用什么标出断开的地方。",
+  plainSummary: "本页介绍如何用标注框把提示、警告、学习目标或要点总结从正文中视觉区隔开。你可以为每种标注框命名，并自由搭配底色、边框、侧边色条、标题、图标以及页签样式。标注框也支持自动编号，适合用来编排教材与学术著作中的定理、引理和例题。你还可以控制框内文字与列表的字体排版，并指定长框在跨栏或跨页拆分时如何衔接标记。",
 };
 
 # 配置：标注框
 
+<Illustration name="CalloutAnatomy" data='{"title":"标注框的组成与常用行内样式","desc":"标注框由侧边色条、页签标题与正文区域组成；此外还提供行内标签、字符样式与段落样式。","caption":"标注框的视觉结构，以及可复用的标签、字符与段落样式。","calloutTitle":"标注框结构（:::callout）","accentBar":"侧边色条与类别配色","headerTab":"页签 / 标题","bodyCopy":"支持完整Markdown的正文","inlineTitle":"其他可复用样式","chipLabel":"标签、按键与关键词","spanLabel":"颜色、小型大写或高亮","paraStyleLabel":"参考文献、术语表或注释"}' />
 
 ## 标注框样式
 
-`calloutStyles`属性声明一组具名的框样式，文档用`:::callout{type="…"}`容器来套用：注释、提示、警告、学习目标，以及任何需要用底色框或描边框与正文区分开的内容。默认只带一种中性样式`note`（浅灰底色，无边框、无色条、无图标、无标题），所以不做任何配置也能使用`:::callout`；一旦声明`calloutStyles`，就会替换这份默认列表。
+在教材、手册和学术图书中，提示、警告、学习目标或背景补充往往需要通过底色框、边框或侧边色条与正文区隔开来。`calloutStyles` 属性用于集中声明一组具名的标注框样式，作者在 Markdown 中只需用 `:::callout{type="…"}` 指定语义类型即可套用，视觉表现则由配置统一掌管。
+
+默认配置自带一个简洁的中性样式 `note`（浅灰底色，无边框、无色条、无图标、无标题），因此零配置也能直接写出 `:::callout`；一旦在配置中声明了 `calloutStyles`，它就会取代这份默认列表。
 
 ```ts
 const config: PostextConfig = {
@@ -69,233 +72,233 @@ The glass stays hot for an hour after the flame is out.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>由<code>:::callout&#123;type="…"&#125;</code>选用的标识符。<code>type</code>未知或缺失的块使用配置中的第一种样式（沙盒会标出未知类型）。</td>
+      <td>在文档中通过 <code>:::callout&#123;type="…"&#125;</code> 引用的样式标识符。如果块上省略了 <code>type</code> 或写了未定义的名称，引擎会回退使用配置列表中的第一种样式（Sandbox 会标出未知类型）。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称（仅用于编辑器界面）。</td>
+      <td>便于阅读的样式名称（仅用于编辑器界面展示）。</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>此样式所基于的另一个样式的id：它没有设置的每个字段都取自该样式。见<a href="#基于其他样式的样式">基于其他样式的样式</a>。</td>
+      <td>要继承的基础样式 <code>id</code>：当前样式未显式配置的字段都会沿用该样式的对应值。详见<a href="#基于其他样式的样式">基于其他样式的样式</a>。</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>默认标题文字；为空表示没有标题。块上的<code>title</code>属性可逐个覆盖它。</td>
+      <td>默认标题文字；留空表示不显示标题。具体标注框可通过块属性 <code>title</code> 单独覆盖。</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>水平范围：一栏、整个版心宽度，或一栏半版式中只放浮动体的侧栏（<code>layout.sideColumnRole: 'floats'</code>）；后一种情况下，框离开文字流，叠放在侧栏中，紧挨着它所打断的正文。可用<code>span</code>属性逐个覆盖。在多栏版式中，<code>'page'</code>框会成为<em>通栏块</em>：它把页面切分成若干栏带，自己占一个通栏宽的栏（见下文容器一节）。本页侧栏放不下的侧栏框排进下一页的侧栏；如果所在章（或文档）先结束，每个仍在等待的框按块在文中的先后，排进正文之后各页的侧栏，排版会报告这种情况（<code>afterText</code>；在postext 1.24及以前，第一个这样的页面之后的框会丢失）。</td>
+      <td>水平跨度：单栏（<code>'column'</code>）、整个版心宽度（<code>'page'</code>），或一栏半版式中专用于放置浮动体的侧栏（<code>'side'</code>，需配合 <code>layout.sideColumnRole: 'floats'</code>）。在侧栏模式下，标注框会脱离正文流，叠放在紧邻所对应正文的侧栏位置。具体实例可用 <code>span</code> 属性单独覆盖。在多栏版式中，<code>'page'</code> 框会成为<em>通栏块</em>，将页面切分为上下栏带并独占整行宽度（详见下文容器一节）。若本页侧栏容不下所有侧栏框，多余的框会顺延至下一页侧栏；若当前章（或文档）在此之前结束，尚未排出的侧栏框会按文中出现顺序依次排入正文之后各页的侧栏，排版结果也会给出对应提示（<code>afterText</code>；在 postext 1.24 及更早版本中，首个溢出页之后的框会丢失）。</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>浮动框（<code>placement</code>为<code>'auto'</code>、<code>'top'</code>或<code>'bottom'</code>，且<code>span: 'column'</code>）占用的相邻栏数，与图的<code>placement.columns</code>作用相同：例如报纸五栏中横跨三栏的新闻框。栏数等于或大于页面的栏数时，就是通栏框。排在文字流中的框（<code>'here'</code>）只占自己的栏。每个实例可用<code>columns</code>属性覆盖。postext 1.18起。</td>
+      <td>浮动框（<code>placement</code> 为 <code>'auto'</code>、<code>'top'</code> 或 <code>'bottom'</code> 且 <code>span: 'column'</code>）所横跨的相邻栏数，与插图的 <code>placement.columns</code> 作用相同（例如在五栏报纸中排出横跨三栏的资讯框）。栏数达到或超过页面总栏数时即视为通栏框。随正文顺排的框（<code>'here'</code>）始终只占所在的一栏。单个实例可通过 <code>columns</code> 属性覆盖。自 postext 1.18 起支持。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>框的位置。<code>'here'</code>把它排在文字流中的原位；<code>'top'</code> / <code>'bottom'</code>让它像资源一样<strong>浮动</strong>（<code>'auto'</code>取先空出来的那个区带，页首或页脚都可以）：它在出现处离开文字流，占用该处或其后第一个空闲区带（当前页的页脚，或文字流打开的下一页的页首 / 页脚），后面的正文围绕它填满页面；<code>'fixed'</code>通过下面的<code>fixed</code>把它锚定在页面坐标上，脱离栏内文字流。细节见容器一节。可用<code>placement</code>属性逐个覆盖。</td>
+      <td>框的放置方式。<code>'here'</code> 随正文流在原位顺排；<code>'top'</code> / <code>'bottom'</code> 使框像插图或表格一样<strong>浮动</strong>（<code>'auto'</code> 则择优占用最先空出的页首或页脚区带）：它在引用处离开正文流，占据当前页页脚或后续页面最先空出的页首 / 页脚区带，后续正文则环绕填满页面；<code>'fixed'</code> 通过下文的 <code>fixed</code> 配置把框锚定在页面固定坐标上，完全脱离栏内文字流。具体机制见容器一节，单个实例可通过 <code>placement</code> 属性覆盖。</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>侧栏框（<code>span: 'side'</code>）后面的正文没有在同一栏接着排时，框放在哪里：栏里已经放不下，或断行规则把正文送走（被段首孤行、段末孤行规则整段移走的段落，与正文保持同栏的标题）。<code>'before'</code>让它留在块所在的位置，就在那一页、挨着前面的正文；块下方放不下时，从栏底往上挪：适合写在所解释段落之后的旁注。<code>'after'</code>把它与块后面正文的第一行平齐，排在那段正文接续的那一页的侧栏中：适合写在对应行之前的行号或边题。正文在同一栏接着排时，两者都把框排在块所在的位置。在本章中后面没有任何内容的框，无论哪种设置都留在前面正文旁边；接连写出的几个侧栏框保持原来的顺序。postext 1.4及以前，所有侧栏框的行为都等同于<code>'before'</code>，这仍是默认值：旁注样式的框会留在它所解释段落的那一页。</td>
+      <td>当侧栏框（<code>span: 'side'</code>）之后的文字因栏尾空间不足或断页规则（如段首孤行、段末孤行控制，或与下文同栏的标题）未能留在同一栏继续排布时，决定侧栏框停在何处。<code>'before'</code> 让它留在当前位置所属页面、紧邻前文（若块下方放不下，则从栏底向上挪动），适合写在被解释段落之后的旁注。<code>'after'</code> 则让它对齐后续正文的第一行，排入正文接续页面的侧栏中，适合写在对应文字之前的行号或边题。当后续正文留在同一栏时，两种设置效果一致。若框之后在本章已无正文，则无论怎么设置都留在前文旁侧；连续出现的多个侧栏框始终保持原有顺序。在 postext 1.4 及更早版本中，所有侧栏框的行为均等同于 <code>'before'</code>（目前仍为默认值），确保旁注留在所解释的页面上。</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td><code>'fixed'</code>框的位置：一个<code>ElementAnchor</code>（<code>to</code>：<code>'container'</code>为页面版心，在偶数页上镜像；<code>'page'</code>为成品尺寸框；<code>'bleed'</code>为出血框；<code>edge</code>：容器九个边位之一），外加可选的<code>offset</code>（<code>x</code> / <code>y</code>尺寸）。</td>
+      <td><code>'fixed'</code> 框的定位参数：包含一个 <code>ElementAnchor</code>（<code>to</code> 可取 <code>'container'</code> 表示版心并在偶数页自动镜像、<code>'page'</code> 表示成品裁切框、<code>'bleed'</code> 表示出血框；<code>edge</code> 为容器的九个锚点之一），以及可选的偏移量 <code>offset</code>（<code>x</code> / <code>y</code> 尺寸）。</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把框设为浮动体屏障：在它之前被引用的每个图或表都排在它之前（放进本页的空闲位置，否则放在框之前新开的页面上），这样浮动体不会越过一章的收尾框（通常是“要点”小结）。章首页、<code>:::part</code>和文档末尾始终是屏障。</td>
+      <td>将标注框设为浮动体屏障：在它之前引用的所有图和表都必须先排出（放入当前页空位，或另开一页排在框前），避免插图越过章节收尾框（常见于“要点总结”）。章首页、<code>:::part</code> 与文档末尾天然作为屏障。</td>
     </tr>
     <tr>
-      <td colSpan="4">多栏页面上的<code>span: 'page'</code>框会在它所跟随的正文下方切断栏带；在它之前引用的通栏图先占用这个切口：正文被拉齐，图紧接在正文结束处，框排在图的下面（放不下时移到下一页）。图太高、无法跟在拉齐的正文后面时，图改到下一页开头，框跟在它后面，被离开的栏带仍然齐底结束。可拆分的框（<code>keepTogether: false</code>）在正文和图的下方开始，放进尽可能多的条目，其余接续到下一页。</td>
+      <td colSpan="4">多栏页面上的 <code>span: 'page'</code> 框会在前方正文下方切断栏带；在它之前引用的通栏插图会优先占用该切口——此时正文先拉齐，插图紧接在正文之后，标注框排在插图下方（若空间不足则移至下一页）。如果插图过高无法跟在拉齐的正文下方，插图改到下一页顶端，标注框紧随其后，上方被离开的栏带仍齐底收尾。允许拆分的框（<code>keepTogether: false</code>）会在正文和插图下方开始，尽可能多地排入条目，其余部分接续到下一页。</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code>占满可用宽度；<code>'auto'</code>按标题收缩宽度（用作徽标），忽略子内容。</td>
+      <td><code>'fill'</code> 填满可用宽度；<code>'auto'</code> 仅按标题收缩宽度（常用于徽标），忽略子内容。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>框的底色。</td>
+      <td>控制是否启用底色以及具体的背景色。</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>、<code>#cccccc</code>、<code>0.5pt</code></td>
-      <td>框的轮廓线，与框元素的边框一样描在框边缘的内侧（见<a href="/zh/docs/configuration-headers-footers#方框元素">框元素</a>）。自postext 1.48起，<code>sides</code>给每条边（<code>top</code>、<code>right</code>、<code>bottom</code>、<code>left</code>）各自的<code>&#123; enabled?, color?, width? &#125;</code>，覆盖整道边框的值：例如只在框顶画一条线，或者底边画得更粗（见<a href="#圆角边与相连的页签">圆角、边与相连的页签</a>）。</td>
+      <td>框的边框线，与方框元素一样沿框边缘内侧绘制（见<a href="/zh/docs/configuration-headers-footers#方框元素">方框元素</a>）。自 postext 1.48 起，<code>sides</code> 可为每条边（<code>top</code>、<code>right</code>、<code>bottom</code>、<code>left</code>）单独设定 <code>&#123; enabled?, color?, width? &#125;</code> 以覆盖整体边框值，例如只在框顶画一条横线，或把底边加粗（详见<a href="#圆角边与相连的页签">圆角、边与相连的页签</a>）。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>底色 / 边框的圆角半径（上限为框宽和框高的一半）。色条随之变化：在圆角框上，色条被裁切到圆角框形之内，就像CSS按<code>border-radius</code>裁切<code>border-left</code>一样。<code>label</code>页签保持直角，除非它与框相连。自postext 1.48起，它可以每个角取一个半径，对象中没写的角是直角：例如只有上面两个角是圆角的框。</td>
+      <td>底色与边框的圆角半径（上限为框宽与框高各自的一半）。色条也会随之贴合：在圆角框上，色条会被裁切到圆角轮廓之内，正如 CSS 会按 <code>border-radius</code> 裁切 <code>border-left</code>。<code>label</code> 页签默认保持直角，除非设置为与框相连。自 postext 1.48 起，支持按四角分别指定半径，未写出的角保持直角（例如只让上方两角呈圆角）。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td>各为<code>0.75em</code></td>
-      <td>框边缘与内容之间的内边距。<code>em</code>值相对于标注框正文的字号。</td>
+      <td>框边缘与内部内容之间的内边距。使用 <code>em</code> 单位时，以标注框正文的字号为基准。</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
       <td><code>false</code>、<code>'left'</code>、<code>1.5em</code>、主色</td>
-      <td>沿一条边的实色色条。<code>'left'</code> / <code>'right'</code>色条会缩窄内容；<code>'top'</code>色条把内容往下推。<code>'left'</code>和<code>'right'</code>指文字流的两侧（在从右到左的书中<code>'left'</code>是纸面的右侧）；<code>'start'</code>和<code>'end'</code>跟随框自身的方向，所以阿拉伯文书中的<code>:::callout&#123;dir=ltr&#125;</code>把<code>'start'</code>色条放在左侧。在设了<code>borderRadius</code>的框上，色条的外侧角随框形一起变圆（postext 1.4及以前它们保持直角，会伸出圆角之外）。</td>
+      <td>沿框某一条边绘制的实色色条。<code>'left'</code> / <code>'right'</code> 色条会相应缩窄内部行宽；<code>'top'</code> 色条则会把内容向下推移。<code>'left'</code> 与 <code>'right'</code> 指文字流向的两侧（在从右向左排版的书中，<code>'left'</code> 对应纸面右侧）；<code>'start'</code> 与 <code>'end'</code> 则跟随标注框自身的书写方向，因此在阿拉伯文书中写 <code>:::callout&#123;dir=ltr&#125;</code> 时，<code>'start'</code> 色条会落在左侧。设了 <code>borderRadius</code> 的框上，色条外侧的角会随框形一同变圆（postext 1.4 及更早版本中会保持直角并探出圆角之外）。</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>、标题字体、<code>400</code>、<code>1.5em</code>、主色、<code>'top'</code>、<code>'inline'</code>、<code>'right'</code></td>
-      <td>内容旁边的一个文字字形（<code>kind: 'glyph'</code>）或一个位图 / SVG资源（<code>kind: 'resource'</code> + <code>resourceId</code>）。有侧边色条时，图标在色条上居中；否则它占用自己的一栏（<code>size</code> + <code>titleStyle.gap</code>）。<code>align: 'center'</code>让它相对内容垂直居中。资源图片按原有宽高比适配到一个正方形内；设了<code>width</code>时则适配到<code>width</code> × <code>size</code>的框内（一长条图标）。比内容高的图标会把框撑高以容纳它（配合<code>align: 'center'</code>时，内容相对图标居中）。<code>position: 'corner'</code>把图标作为徽标挂在上方的一个角上，一半伸出边框，不占内容的空间；宽图标（<code>width</code>）按绘制宽度在角上居中，挂在左角时，标题从它的内侧一半之后开始（postext 1.4及以前按高度定位，宽条会伸出框外并压住标题）；<code>cornerSide</code>选择哪个角：<code>'right'</code> / <code>'left'</code>；<code>'outer'</code> / <code>'inner'</code>，在对称页边距下随奇偶页变化（外侧在奇数页上是右边，在偶数页上是左边）；或<code>'start'</code> / <code>'end'</code>，随框自身的书写方向而定，与色条的这两个值相同。postext 1.52 起，<code>kind: 'shape'</code>改为由引擎绘制图标：直径为<code>size</code>、颜色为<code>color</code>的<code>shape: 'ring'</code>（圆环，默认）或<code>'dot'</code>（圆点），圆环线宽为<code>strokeWidth</code>（默认<code>size</code>的八分之一），不需要字体或图片，在每种输出中都一样。<code>tint</code>把资源图片涂成一种颜色：<code>true</code>取<code>color</code>，也可另给一种颜色（调色板颜色随调色板变化），这样一张圆环图片可用于书中的每种颜色。图标不需要标签或标题：设了<code>icon</code>而没有<code>label</code>的框，会把图标放在自己的栏里，或在<code>position: 'corner'</code>时作为角标放在角上。</td>
+      <td>展示在内容旁的文字字形（<code>kind: 'glyph'</code>）或位图 / SVG 资源（<code>kind: 'resource'</code> + <code>resourceId</code>）。若启用了侧边色条，图标会在色条上居中；否则独立占据一栏（宽度为 <code>size</code> + <code>titleStyle.gap</code>）。设置 <code>align: 'center'</code> 可使其相对内容垂直居中。资源图片会按原始宽高比缩放进正方形框；若同时设置了 <code>width</code>，则适配到 <code>width</code> × <code>size</code> 的矩形区域内（适合横条形图标）。若图标高于正文内容，框会随之撑高（配合 <code>align: 'center'</code> 时内容也会相对图标居中）。<br /><code>position: 'corner'</code> 会把图标作为角标挂在框上方的一角，一半探出边框之外，且不占用内容区宽度；宽幅图标（设了 <code>width</code>）按实际绘制宽度在角上居中，挂在左角时标题会从其内侧半宽之后起排（postext 1.4 及更早版本按高度定位，宽图标容易探出框外并压住标题）。<code>cornerSide</code> 用于指定挂载位置：<code>'right'</code> / <code>'left'</code>；<code>'outer'</code> / <code>'inner'</code>（在对称页边距下随奇偶页自动切换，外侧在奇数页为右、偶数页为左）；或 <code>'start'</code> / <code>'end'</code>（跟随标注框自身方向，语义与色条相同）。<br />自 postext 1.52 起，<code>kind: 'shape'</code> 支持由引擎直接绘制几何图标：直径为 <code>size</code>、颜色为 <code>color</code> 的 <code>shape: 'ring'</code>（圆环，默认）或 <code>'dot'</code>（圆点），圆环线宽由 <code>strokeWidth</code> 控制（默认为 <code>size</code> 的八分之一），无需额外字体或图片资源，且在各类输出格式中效果完全一致。<code>tint</code> 可将资源图片统一着色：设为 <code>true</code> 时沿用 <code>color</code>，也可另行指定颜色（若使用调色板颜色则会随调色板切换），让同一张圆环素材适配全书所有配色。图标无需依赖页签或标题即可独立显示：只设了 <code>icon</code> 而无 <code>label</code> 的框，仍会把图标排在专属栏位或角标位置。</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>、标题字体、<code>400</code>、<code>1.5em</code>、主色、<code>'center'</code>、<code>0.5em</code>、不画线（<code>0.5pt</code>、主色、长度<code>0</code>）</td>
-      <td>画在框<em>外</em>左侧一栏中的第二个图标，它与框之间可以有一条竖线<code>rule</code>，例如自测徽标旁边那只“点这里”的手。整体结构变为<code>[marker][rule][gap][box]</code>，高度取三者中最高的一个；<code>align</code>让它们彼此居中或顶端对齐。<code>rule.length</code>是最小值：竖线至少与框一样高。标记与图标一样接受<code>kind: 'shape'</code>、<code>shape</code>、<code>strokeWidth</code>和<code>tint</code>。</td>
+      <td>绘制在标注框<em>外侧</em>左栏中的第二个图标，它与框之间还可加一条竖线 <code>rule</code>（常见于自测徽标旁“动手试试”的小手图标）。整体布局为 <code>[marker][rule][gap][box]</code>，总高度取三者之最，并通过 <code>align</code> 控制彼此居中或顶对齐。<code>rule.length</code> 只设定最小高度，竖线至少与框本身等高。标记同样支持 <code>kind: 'shape'</code>、<code>shape</code>、<code>strokeWidth</code> 与 <code>tint</code>。</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
       <td>标题字体、正文字号、<code>700</code>、<code>false</code>、主色、<code>'none'</code>、<code>0.5em</code>、<code>0</code>、<code>0</code>、<code>1.2em</code></td>
-      <td>标题的排版。<code>gap</code>是标题与第一个子块之间的距离（也是图标栏的间距）。<code>lineHeight</code>是标题各行的行距，<code>em</code>按标题自身的字号计；与正文一样，基线位于每行顶端往下0.8倍行距处。所以标题采用正文行距（12 pt网格上设<code>lineHeight: 12pt</code>）时，框的高度保持整数行、标题落在网格上；默认的1.2 em则会给每个框多出零点几行。<code>textTransform: 'uppercase'</code>不改变文字长度。<code>letterSpacing</code>调整标题的字距（canvas的<code>letterSpacing</code> / PDF的<code>Tc</code>）；<code>indent</code>把标题从框的内侧边缘往右推。挂在标题一侧（左角）的角徽标先留出自己的空间，即徽标内侧一半加上<code>gap</code>，这样无论落在哪一页，标题都能避开它；<code>indent</code>只在此基础上再加。<code>letterSpacing</code>为负值时标题排得更紧，框也按收紧后的宽度测量；连写文字（阿拉伯文）的标题不加字距。</td>
+      <td>控制标题的文字排版。<code>gap</code> 为标题与第一个子块之间的间距（同时也决定图标栏的间距）。<code>lineHeight</code> 为标题行距，其中 <code>em</code> 以标题自身字号计算；与正文相同，基线位于行顶向下 0.8 倍行距处。因此当标题采用正文行距（例如在 12pt 基线网格上设 <code>lineHeight: 12pt</code>）时，框的总高度可保持整倍数行高，标题稳稳落在网格线上；默认的 <code>1.2em</code> 则往往会多出零点几行的余量。<code>textTransform: 'uppercase'</code> 不会改变原文本长度。<code>letterSpacing</code> 用于调整字距（对应 canvas 的 <code>letterSpacing</code> / PDF 的 <code>Tc</code>），取负值可收紧字距且框宽按收紧后结果测算，但连写文字（如阿拉伯文）标题不应用字距。<code>indent</code> 将标题从框内侧边缘向右推进；若左角挂有角标，角标会先预留自身内侧半宽加 <code>gap</code> 的避让空间，确保标题在任何页码上都不会被压住，<code>indent</code> 在此基础上继续叠加。</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
       <td>继承<code>bodyText</code>；<code>italic</code> / <code>smallCaps</code>为<code>false</code></td>
-      <td>框内段落和列表项的排版。每个字段未设置时都继承正文；<code>italicColor</code>设置斜体文字的颜色（例如用框的颜色排成斜体的引文）。<code>fontWeight</code> / <code>boldFontWeight</code>设置常规和粗体文字的字重；<code>italic</code>把整个框排成斜体，此时<code>*…*</code>内的文字改为正体；<code>smallCaps</code>把它排成小型大写字母；<code>tabStops</code>和<code>tabInterval</code>在框内替换正文的设置（见<a href="/zh/docs/configuration-text#制表位">制表位</a>）。框内文字还会采用哪些设置，见<a href="#框内的排版">框内的排版</a>。自postext 1.42起，<code>letterSpacing</code>为框内的段落和列表项设置字距。以<code>em</code>为单位时按正文字号计算，负值收紧。字距会计入行的测量，所以排得紧几个百分点的框会在原稿换行的地方换行；<code>:::paragraphs</code>块中的段落保留其样式自己的字距。模板页中采用这种样式的框也是如此。自postext 1.71起，<code>hangingIndent</code>为框内的段落设置悬挂缩进（见<a href="#框内的排版">框内的排版</a>）：设为长度时，像段落样式的<code>hangingIndent</code>一样把转行缩进到该距离；设为<code>true</code>时，像<code>bodyText.hangingIndent</code>一样把<code>firstLineIndent</code>作为除首行外每一行的缩进。</td>
+      <td>控制框内段落与列表项的文字排版，未设置的字段均继承自 <code>bodyText</code>。<code>italicColor</code> 可单独指定斜体颜色（例如用框主题色排出的斜体引文）；<code>fontWeight</code> / <code>boldFontWeight</code> 设定常规与粗体字重；<code>italic</code> 将整框设为斜体，此时文中的 <code>*…*</code> 会反转为正体；<code>smallCaps</code> 启用小型大写字母；<code>tabStops</code> 与 <code>tabInterval</code> 在框内覆盖正文设置（见<a href="/zh/docs/configuration-text#制表位">制表位</a>）。其他样式在框内的继承规则见<a href="#框内的排版">框内的排版</a>。<br />自 postext 1.42 起，<code>letterSpacing</code> 可调整框内段落与列表项的字距（<code>em</code> 按框正文字号计算，负值收紧）；该字距会参与行宽测算，因此微微收紧字距的标注框能在原稿换行处精确折行。<code>:::paragraphs</code> 中的段落仍保留自身段落样式的字距，模板页中采用该标注框样式的框架亦同。<br />自 postext 1.71 起，<code>hangingIndent</code> 可为框内段落启用悬挂缩进（见<a href="#框内的排版">框内的排版</a>）：设为长度值时，折行处按该距离缩进（与段落样式的 <code>hangingIndent</code> 相同）；设为 <code>true</code> 时，则像 <code>bodyText.hangingIndent</code> 一样将 <code>firstLineIndent</code> 用作除首行外各行的缩进。</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td>继承<code>unorderedLists</code></td>
-      <td>框内列表的排版（<code>color</code>、<code>indent</code>、<code>gap</code>和<code>itemSpacing</code>也作用于编号列表）。<code>bulletFontSize</code> / <code>bulletFontWeight</code>让项目符号字形以框的正文字体、按这个字号和字重排出（例如粗重的彩色项目符号）。<code>bulletFontFamily</code>让项目符号使用单独的字体，例如符号字体。未设置时，自带字体的列表（<code>unorderedLists.fontFamily</code>或某一级的<code>fontFamily</code>）在框内也用该字体排项目符号。<code>marginTop</code> / <code>marginBottom</code>设定框内列表（包括编号列表）上方和下方的间距；未设置时沿用文档的列表间距。</td>
+      <td>控制框内列表的排版（其中 <code>color</code>、<code>indent</code>、<code>gap</code> 与 <code>itemSpacing</code> 同样作用于有序列表）。<code>bulletFontSize</code> 与 <code>bulletFontWeight</code> 可用框的正文字体按指定字号、字重排出项目符号（例如醒目的粗体彩色圆点）；<code>bulletFontFamily</code> 可为项目符号指定专用符号字体。未设置时，自带独立字体的列表（<code>unorderedLists.fontFamily</code> 或某层级的 <code>fontFamily</code>）在框内仍沿用该字体排项目符号。<code>marginTop</code> / <code>marginBottom</code> 设定框内列表（含编号列表）上下方的留白，未设置时沿用文档全局列表间距。</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>未设置（无页签）</td>
-      <td>框顶边上的一个小页签，印出块的<code>label</code>属性，即编号框的编号（“BOX 1-1”）。它贴着<code>position</code>指定的角（<code>'top-right'</code> / <code>'top-left'</code>，或按框自身书写方向的<code>'top-start'</code> / <code>'top-end'</code>，与色条的<code>'start'</code> / <code>'end'</code>相同），内缩<code>inset</code>，高出框顶<code>offset</code>（这段空间属于整个块，加在<code>marginTop</code>之上，所以页签在栏顶也能保住它），高度为<code>height</code>，文字两侧各留<code>paddingX</code>；旁边可以带一个<code>icon</code>资源（<code>&#123; resourceId, width, gap &#125;</code>，放在背离那个角的一侧），顶边上还可以有一条<code>rule</code>（<code>&#123; enabled, color, width &#125;</code>），从远端的角一直画到页签。默认值：标题字体、正文字号、<code>700</code>、主色底白字、高<code>1.4em</code>、内边距<code>0.6em</code>，不上移也不内缩，图片宽<code>1em</code>、与文字相距<code>0.3em</code>。页签是立在框形上的独立形状，所以无论框的<code>borderRadius</code>如何，它都保持直角；设了<code>joined: true</code>（自postext 1.48起）时，页签和框则是同一道轮廓，<code>fillet</code>把两者相接处的内角倒圆。<code>bottom-right</code>、<code>bottom-left</code>、<code>bottom-start</code>和<code>bottom-end</code>这几个位置（自postext 1.48起）把页签挂在框的底边上，它的<code>rule</code>沿底边画。自postext 1.48起，图标也可以是某种字体的一个字符，即<code>icon.kind: 'glyph'</code>（见<a href="#页签上的字形">页签上的字形</a>）。自postext 1.42起，<code>icon.placement: 'inside'</code>把图片放进页签内部、文字之前的起始处（从右向左排的框里则在右端），与文字相隔<code>gap</code>：页签的宽度等于图片、间距、文字和内边距之和，图片按<code>icon.width</code>和页签的高度缩放，并在页签中居中。图片保留自己的颜色，所以彩色页签上的白色圆环与白色页签上的彩色圆环是两个资源，各放在一种样式里。默认的<code>'beside'</code>则把图片放在页签边缘之外。自postext 1.43起，<code>icon.tint: true</code>用页签的<code>color</code>代替图片自身的颜色来绘制：图片所覆盖的轮廓以文字的颜色呈现，一个圆环即可用于全书的各种色调。没有透明度的图片会变成一个纯色矩形。在PDF中，SVG保留边缘，位图则在半透明处裁切；印刷母版（<code>svg.pdfFileId</code>）不会被使用，因为PDF页面无法重新着色。postext 1.52 起，标签的图标也可以由引擎绘制：<code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code>（或<code>'dot'</code>），大小与按文字字号<code>scale</code>倍排出的字形相同，颜色为其<code>color</code>（默认取文字颜色），放在标签旁或标签内；<code>icon.tint</code>除了<code>true</code>也可以是一种颜色，因此彩色圆环可以排在黑色文字之前。</td>
+      <td>附着在框边缘的小页签，用于印出标注框的 <code>label</code> 属性，常见于编号框（如“BOX 1-1”）。它贴靠在 <code>position</code> 指定的角上（<code>'top-right'</code> / <code>'top-left'</code>，或按框自身方向的 <code>'top-start'</code> / <code>'top-end'</code>，语义与色条一致），向内缩进 <code>inset</code>，高出框顶 <code>offset</code>（该高度计入块整体空间并叠加在 <code>marginTop</code> 之上，即使位于栏首也不会被裁切），高度为 <code>height</code>，文字两侧留白 <code>paddingX</code>。页签可搭配一个 <code>icon</code>（<code>&#123; resourceId, width, gap &#125;</code>，置于背离靠角的一侧），边线上还可加一条由远端角延伸至页签的 <code>rule</code>（<code>&#123; enabled, color, width &#125;</code>）。默认值：标题字体、正文字号、<code>700</code> 字重、主色底白字、高 <code>1.4em</code>、内边距 <code>0.6em</code>、不上移也不内缩，图标宽 <code>1em</code>、距文字 <code>0.3em</code>。<br />默认情况下页签是独立矩形，不受框 <code>borderRadius</code> 影响；自 postext 1.48 起，设置 <code>joined: true</code> 可让页签与框融为同一道轮廓，并用 <code>fillet</code> 把交界处的内角倒圆；同时新增的 <code>bottom-right</code>、<code>bottom-left</code>、<code>bottom-start</code> 与 <code>bottom-end</code> 位置可把页签挂在底边（<code>rule</code> 也随底边绘制）；<code>icon.kind: 'glyph'</code> 支持直接将某字体的字符用作页签图标（见<a href="#页签上的字形">页签上的字形</a>）。<br />自 postext 1.42 起，<code>icon.placement: 'inside'</code> 会将图标移入页签内部文字前（RTL 框中位于右端），间距为 <code>gap</code>，页签总宽随图片、间距、文字和内边距自动撑开（默认的 <code>'beside'</code> 则放在页签外侧）。图标会按自身原色绘制，因此彩底白标与白底彩标通常需要两份素材；而自 postext 1.43 起，<code>icon.tint: true</code> 支持用页签的 <code>color</code> 重新着色（仅保留透明度轮廓，无透明通道的图片会变成纯色块；在 PDF 中 SVG 会保留精细边缘，位图按半透明阈值裁切，且因 PDF 页无法动态换色，不会选用 <code>svg.pdfFileId</code> 印刷母版）。自 postext 1.52 起，页签图标同样支持引擎内置绘制：<code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code>（或 <code>'dot'</code>），尺寸与按文字字号 <code>scale</code> 倍排出的字形一致，颜色取 <code>color</code>（默认为文字色），支持放在页签内或旁；<code>icon.tint</code> 也可直接传入具体颜色，实现黑字搭配彩色圆环的效果。</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>框内<code>:::columns</code>组的栏间距（见下文容器一节）。</td>
+      <td>框内 <code>:::columns</code> 分栏组的栏间距（详见下文容器一节）。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code> / <code>0.75em</code></td>
-      <td>框上方的间距（与前一个块的外边距合并），以及框下方的最小间距（设<code>snapToGrid: false</code>时为精确间距）。浮动的框（<code>placement: 'top'</code>、<code>'bottom'</code>或<code>'auto'</code>）在它的区带与正文之间保持浮动间距，即一行正文；比这更大的<code>marginBottom</code>决定顶部区带中框下方的间距，更大的<code>marginTop</code>决定底部区带中框上方的间距，并随区带一起向上取整到网格。postext 1.4及以前，浮动的框忽略自己的外边距。</td>
+      <td>框上方的间距（会与前一个块的下外边距合并），以及框下方的最小间距（当 <code>snapToGrid: false</code> 时即为精确间距）。浮动框（<code>placement: 'top'</code>、<code>'bottom'</code> 或 <code>'auto'</code>）在区带与正文间默认保留一行正文的浮动间距；若顶部区带框的 <code>marginBottom</code> 或底部区带框的 <code>marginTop</code> 大于该值，则取较大值并随区带向上对齐网格（postext 1.4 及更早版本中浮动框会忽略自身外边距）。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为<code>true</code>时，框之后的文字流回到基线网格上，因此框下方的间距是<code>marginBottom</code>向上取整到整数网格行。为<code>false</code>时，框保持精确的<code>marginBottom</code>，并与下一个块的上外边距合并：这种样式的两个相邻框之间恰好相距<code>max(marginBottom, marginTop)</code>；框之后的正文可能偏离网格，直到下一个对齐点（标题、列表结尾），与<code>headings.snapToGrid: false</code>的标题之后一样。适用于由一个个框叠成的文档（练习册、表单）。它只作用于文字流中的框；多栏版式中的通栏框，以及浮动框、固定框和侧栏框都保持网格，因为栏带和浮动区都是在网格上排布的。各栏齐底的调节手段不变：收尾某一栏的框仍会被推到该栏最后一个网格位置。</td>
+      <td>为 <code>true</code> 时，框后的正文流会重新回到基线网格上，因此框下方实际间距等于 <code>marginBottom</code> 向上取整到整网格行。为 <code>false</code> 时，框保留精确的 <code>marginBottom</code> 并与下一个块的 <code>marginTop</code> 合并——两个相邻框之间恰好相距 <code>max(marginBottom, marginTop)</code>，而框后的正文可能会暂时偏离网格，直到遇到下一个对齐点（如标题或列表末尾，行为同 <code>headings.snapToGrid: false</code>）。适合由卡片紧密叠排构成的练习册与表单。该设置仅作用于正文流中的顺排框；通栏块、浮动框、固定框和侧栏框本身排在网格化的栏带或区带中，且不改变栏底齐底的微调机制。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让框从网格线开始：无论前一个块在哪里结束，上方间距都向上取整到下一条网格线，并计入这段间距来判断框能否放进本栏。默认关闭。只作用于正文流中的框；浮动、固定和侧边的框位于已经排在网格上的区带中。在Sandbox中：<strong>从网格线开始</strong>。</td>
+      <td>让框的顶部对齐网格线：无论前一个块停在何处，框上方的间距都会向上取整到下一条网格线，并在判断本栏能否容纳该框时一并计入这段距离。默认关闭，仅作用于正文流中的顺排框（浮动、固定和侧栏框位于已对齐网格的区带内）。在 Sandbox 中对应<strong>从网格线开始</strong>选项。</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为<code>true</code>时，框保持完整：剩余空间放不下的标注框整个移到下一栏或下一页。只有比一整个空栏还高的框（对<code>span: 'page'</code>框来说是一整页）无法保持完整：它从出现处开始，按下文<code>false</code>的规则拆分，而不是超出栏底；能放进一栏的接续部分随后整体移动。这么高的浮动框（<code>placement: 'top' | 'bottom' | 'auto'</code>）不浮动，而是留在文字流中的原位。为<code>false</code>时，任何框都可以在子块之间、或段落和列表项的行与行之间断开：能放下的最深切口结束当前栏（对<code>span: 'page'</code>框来说结束当前页，与各栏底部齐平），其余部分在下一栏开头的一个独立框中继续，框形和色条相同，不带图标，也不带标题（除非<code>repeatTitle</code>重复它），仍然太高时再次拆分。每个片段的文字都保留行内图标在首段所占的那一栏（留空），因此框在每一页上的行长都相同。切口落在列表项内部时，项目符号留在切口之前的片段。每个片段的框形都共用块的<code>contentIndex</code> / <code>containerId</code>，并记录<code>callout.part</code> / <code>callout.continued</code>。可以把它用在一章末尾很长的“要点”框上，配合<code>headings.balancing.beforeSpan</code>；也可以用在绝不能把图挤出页面的注释样式上。嵌套的框（另一个框里的<code>:::callout</code>）是其父框的一个子块：切口可以落在它之前或之后；只有它自己的样式允许拆分时（<code>keepTogether: false</code>，或比一整栏还高），才会按它自己的<code>splitMinLines</code>在它内部断开。自postext 1.39起，切口与模板页的框一样遵循正文的规则：标题绝不落在片段末尾（<code>headings.keepWithNext</code>），在列表项之间切开时两侧各至少留两项（<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>；关闭时为一项），在<code>shortListSplit: 'avoid'</code>下，不超过<code>bodyText.shortListMaxItems</code>项的列表不在项之间切开。没有切口满足这些规则时，片段在标题或列表之前结束，或在某一项内部切开。</td>
+      <td>为 <code>true</code> 时，标注框保持整体不拆分：本栏剩余高度放不下时，整框移至下一栏或下一页。仅当框本身高于一整空栏（对于 <code>span: 'page'</code> 则是高于一整页）时才破例拆分，从出现处起按 <code>false</code> 规则切开以免超出栏底，能放进单栏的后续部分再整体移动；如此高的浮动框（<code>placement: 'top' | 'bottom' | 'auto'</code>）也不再浮动，而是留在原地顺排。<br />设为 <code>false</code> 时，框可在子块之间或段落、列表项的行间断开：以当前栏能容纳的最深切口收尾（<code>span: 'page'</code> 则在当前页各栏齐底处断开），剩余内容在下一栏顶端以相同框形与色条继续，续段不带图标，除非启用 <code>repeatTitle</code> 否则也不带标题；若依然超长则会继续拆分。所有拆分片段都会为首段行内图标预留等宽空栏，保证各页行长一致。切口落在列表项内部时，项目符号留在前一片段。所有片段共用原块的 <code>contentIndex</code> / <code>containerId</code>，并记录 <code>callout.part</code> / <code>callout.continued</code>。这一特性适合搭配 <code>headings.balancing.beforeSpan</code> 处理章末长篇“要点总结”，或避免含图注释把插图挤到下一页。<br />嵌套框作为父框的一个子块，切口可落在其前后；仅当嵌套框自身允许拆分（<code>keepTogether: false</code> 或高于整栏）时，才会按它自己的 <code>splitMinLines</code> 在内部切分。自 postext 1.39 起，框内拆分与模板页文本框一样遵守正文断页规则：标题绝不孤立留在片段末尾（<code>headings.keepWithNext</code>），列表项之间切分时两侧至少各留两项（<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>；关闭时为一项），开启 <code>shortListSplit: 'avoid'</code> 时，不超过 <code>bodyText.shortListMaxItems</code> 项的短列表不在项间切开；若无切口满足条件，则在标题或列表前断开，或在某一项内部切开。</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>拆分框（<code>keepTogether: false</code>，或比一整栏还高的保持完整框）的片段在切口两侧至少各保留几行文字。它只约束文字：只要某一侧有至少一个图、表、独立公式或嵌套框，无论行数多少都可以接受，所以一个全是图片的框可以只在一页上留下一张图。切口落在段落或列表项内部时，仍然计算两侧的全部行数（其中的图或公式计为一行），并且在每一侧至少留下该段落或列表项的<code>layout.boxChildSplitMinLines</code>行（默认两行；<code>splitMinLines</code>更低时取它，所以设为1就允许留一行）。按默认值，两三行的列表项绝不拆分，四行的只能拆成两行加两行。按默认值，任何框都不会在栏底或下一栏开头留下孤零零的一行文字；没有切口能满足最小值时，框整体移动。（postext 1.5之前，段落内部的切口只检查整个一侧的行数，所以当框里其他行凑够最小值时，两行的列表项可能被拆成一行加一行。）</td>
+      <td>拆分框（<code>keepTogether: false</code> 或超出一栏的框）在切口两侧最少各保留的文字行数。该限制仅约束文字：只要一侧包含至少一个图、表、独立公式或嵌套框，不论文字有多少行均视为合法，因此纯图框可以在单页只留一张图。若切口落在段落或列表项内部，仍统计两侧总行数（内部嵌图或公式计为一行），且同时要求该段落或列表项自身在切口两侧至少保留 <code>layout.boxChildSplitMinLines</code> 行（默认 2 行；若 <code>splitMinLines</code> 更小则取较小值，设为 <code>1</code> 即允许单行拆分）。按默认配置，两三行的列表项绝不会拆开，四行则只可能二二平分，任何框都不会在栏底或栏顶留下孤行；若找不到满足最小行数的切口，框会整体移动。（在 postext 1.5 之前，段内切口只检查整侧总行数，若框内还有其他文字凑数，两行列表项仍可能被拆成一加一。）</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在拆分框每个接续部分的开头重复标题，后接<code>continuedSuffix</code>（“Key points (cont.)”）。重复的标题采用标题样式。没有标题的框不重复任何内容。见<a href="#拆分框的标记">拆分框的标记</a>。</td>
+      <td>在拆分框每个续段的开头重复标题，并附带 <code>continuedSuffix</code>（如“Key points (cont.)”）。重复标题沿用 <code>titleStyle</code>；原本无标题的框不会输出任何内容。详见<a href="#拆分框的标记">拆分框的标记</a>。</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>重复标题之后的文字，使用文档语言（<code>locale</code>，否则为断词语言），与拆分表格的做法相同，并像表格那样接在标题后面。</td>
+      <td>接在重复标题后的后缀文字，默认语言跟随文档的 <code>locale</code>（或断词语言），规则与跨页拆分表格一致。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在拆分框每个还要接续的部分的最后一行下方、框内，排出<code>continuesMarker</code>。</td>
+      <td>在拆分框未完结片段的最后一行下方、框线内部排出 <code>continuesMarker</code> 接续提示。</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>该标记的文字（剧本里的“(MORE)”），使用框的正文字体和字号。默认值随文档语言而定，与拆分表格的相同：中文为<code>'接下页'</code>，西班牙语为<code>'Continúa'</code>。</td>
+      <td>接续提示文字（相当于剧本中的“(MORE)”），采用框的正文字体与字号。默认值随文档语言自动切换（与拆分表格相同）：中文为 <code>'接下页'</code>，西班牙语为 <code>'Continúa'</code>。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>标记在框内宽度中的位置。</td>
+      <td>接续提示在框内宽度中的水平对齐方式。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>把标记排成斜体。</td>
+      <td>是否将接续提示排成斜体。</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>未设置</td>
-      <td>把这种样式的框作为编号的命题计数，如定理、引理、定义。见<a href="#编号的命题与证明">编号的命题与证明</a>。</td>
+      <td>将该样式的框作为带编号的命题（如定理、引理、定义）进行自动计数。详见<a href="#编号的命题与证明">编号的命题与证明</a>。</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>在框最后一行末尾右对齐排出的记号，就像证明以<code>'∎'</code>或<code>'□'</code>结束：空一格后放得下时排在最后一行上，否则单独占一行。以不带编号的独立公式结束的框，把它作为该公式的标签排出。启用数学公式时，方块（∎ □ ■ ▪ ◻ ▫）用TeX自带的字形绘制，因此即使字体中没有这些字符（如Fontsource的latin文件）也能印出；关闭数学公式时，则用框正文的字体排出。</td>
+      <td>排在框最后一行末尾右对齐的收尾记号（常用于证明末尾的 <code>'∎'</code> 或 <code>'□'</code>）：若末行空一格后放得下则紧随其后，否则另起一行右对齐；若框以无编号的独立公式结尾，则作为该公式的右侧标签排出。启用数学公式渲染时，常见方块符号（∎ □ ■ ▪ ◻ ▫）由 TeX 内置字形绘制，即使正文字体缺少这些字符（如 Fontsource 的拉丁子集）也能正常印刷；关闭数学公式时则使用框正文的字体排出。</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>未设置</td>
-      <td>框标题下方横跨整个内宽的一条带中的设计：由标题设计的元素（文本、图片、线条、方框）组成，可以印出框本身的内容。见<a href="#框的设计">框的设计</a>。</td>
+      <td>在框标题下方开辟一条横跨整个内宽的设计带，可自由排布文本、图片、线条与方框等标题设计元素，甚至直接由设计代印框内正文。详见<a href="#框的设计">框的设计</a>。</td>
     </tr>
   </tbody>
 </table>
 
 ### 圆角、边与相连的页签
 
-框不一定是四个角一样、只有一道边框的矩形。自postext 1.48起，样式可以只把部分角做成圆角，只在部分边上画边框，还可以让页签从框里长出来，与框成为一个形状：教科书里标题页签和卡片本体合为一道轮廓的卡片，由样式画出，而不是画进页面背后的一张图片里。
+标注框不必总是四面相等边框、四角同等圆角的矩形。自 postext 1.48 起，你可以只把部分角设为圆角，只在指定边上画边框，甚至让页签直接从框边“长”出来，与框体共用同一道轮廓——这类在教材中常见的卡片样式，现在只需通过配置即可自动绘制，不必再靠页面背景贴图拼凑。
 
 ```ts
 calloutStyles: [
@@ -312,17 +315,17 @@ calloutStyles: [
 ]
 ```
 
-- **角。** `borderRadius`是四个角共用的一个长度，或者写成`{ topLeft, topRight, bottomRight, bottomLeft }`。对象中没写的角是直角。这里的角指纸面上的角。相邻两个角的半径之和不会超过它们之间那条边的长度；超出时两个角按比例缩小。
-- **边。** `border.sides.top`、`right`、`bottom`和`left`接受`enabled`、`color`和`width`，没写的字段取整道边框的值。只在顶边有边框的框写成`border: { enabled: false, sides: { top: { enabled: true } } }`，或者写`enabled: true`再关掉另外三条边。每条边的内缘随它的宽度而定，所以细边和粗边之间的圆角会像CSS画的那样弯过去。
-- **相连的页签。** 设`label.joined: true`时，页签和框是同一道轮廓、同一个底色（框的`background`；页签自己的`background`不绘制），一道边框绕过页签。页签立在框边上，在框外伸出它的高度：它的`offset`必须是`0`（其他值报告为`unknownConfigValue`，并按`0`处理）。页签外侧的角采用它所贴近的那个框角的半径，它与框相接处的内角由`fillet`倒圆（默认取那个半径）。与框的侧边齐平的页签（`inset`小于半个像素）从那条侧边直接向上伸出。文字要用在框的底色上看得清的颜色（`label.color`），因为页签不再有自己的底色。设`label.ownBackground: true`时，相连的页签用标签自己的`background`绘制，画在框的底色之上、边框之下，因此白色页签可以接在有底色的框上，彩色页签也可以接在没有底色的框上。
-- **页签的角。** `label.borderRadius`给页签单独的圆角：一个长度，或按页面四角写的`{ topLeft, topRight, bottomRight, bottomLeft }`，与框的`borderRadius`相同。与框分开的页签不设时是直角。相连的页签用它给两个外角做圆角（顶部页签用`topLeft`和`topRight`，底部页签用`bottomLeft`和`bottomRight`）；不设时沿用框角的半径。两种情况下内凹圆角都仍由`fillet`决定。
-- **底部页签。** `position: 'bottom-right'`、`'bottom-left'`、`'bottom-start'`或`'bottom-end'`把页签挂在框的底边上，可以是普通页签，也可以是相连的页签：它就是把顶部页签翻过来，在底边下方`offset`处，`rule`沿底边画。没有侧边页签：页签的文字是横排的。
+- **角**：`borderRadius` 既可以写成一个统一长度，也可以写成按纸面方位指定的对象 `{ topLeft, topRight, bottomRight, bottomLeft }`，未列出的角保持直角。相邻两角的半径之和不会超过它们所夹边的长度；若超出，两角按比例同步缩小。
+- **边**：`border.sides.top`、`right`、`bottom` 与 `left` 各自接受 `enabled`、`color` 与 `width`，未指定的字段沿用外层边框值。若只想在顶边画一条线，可以写 `border: { enabled: false, sides: { top: { enabled: true } } }`，也可以设 `enabled: true` 后单独关闭其余三边。每条边的内缘随线宽收进，因此细边与粗边交汇处的圆角会像 CSS 那样自然弯折过渡。
+- **相连的页签**：开启 `label.joined: true` 后，页签与框体融为同一道轮廓，共用框的 `background`（页签自身底色不再绘制），边框也会顺着页签外缘绕过。此时页签紧贴框边并向外伸出自身高度，因此 `offset` 必须为 `0`（传入其他值会报 `unknownConfigValue` 警告并按 `0` 处理）。页签两个外角继承它所贴近的框角圆角半径，与框边相接处的内角则由 `fillet` 倒圆（默认取该框角半径）；若页签贴齐框侧边（`inset` 小于半个像素），则直接从侧边垂直向上伸出。由于页签不再拥有独立底色，请确保 `label.color` 在框底色上清晰可读；若需要白底或异色页签，可启用 `label.ownBackground: true`，使相连页签使用自身 `background` 绘制（位于框底色之上、边框之下）。
+- **页签的角**：`label.borderRadius` 可单独指定页签的圆角（单一长度或纸面四角对象 `{ topLeft, topRight, bottomRight, bottomLeft }`）。普通分离式页签未设置时呈直角；相连式页签设置后会覆盖其外侧两角（顶部页签取 `topLeft` / `topRight`，底部页签取 `bottomLeft` / `bottomRight`），未设置则沿用框角半径。无论哪种情况，相接处的内凹圆角仍由 `fillet` 控制。
+- **底部页签**：将 `position` 设为 `'bottom-right'`、`'bottom-left'`、`'bottom-start'` 或 `'bottom-end'` 可把页签挂在框底边（普通与相连形式均可），相当于把顶部页签上下翻转：向底边下方伸出 `offset`，`rule` 也沿底边绘制。由于页签文字为横排，框左右两侧不设侧边页签。
 
-每种输出都会画出这些形状：画布和PDF画成矢量轮廓，HTML阅读器和固定版式EPUB用逐角、逐边的CSS。流式EPUB把角和边写进CSS，把相连的页签排成普通页签。框的`look.border.color`给每条边重新着色，篇的调色板也会给每条边重新着色。各个角和各条边都一样的样式，排出来与以前相同。
+所有输出后端都会忠实呈现这些框形：Canvas 与 PDF 直接绘制矢量轮廓，HTML 阅读器与固定版式 EPUB 使用逐角、逐边的 CSS，流式 EPUB 则在 CSS 中保留圆角与单边线，并将相连页签回退为普通页签。框的 `look.border.color` 与篇级调色板也会同步重绘每一条边框；各角与各边保持一致的常规样式，渲染结果与此前完全相同。
 
 ### 页签上的字形
 
-`label.icon`可以放某种字体的一个字符，而不是一张图片：`kind: 'glyph'`配`glyph: '◉'`。页签不需要图片资源，字形除非自己设了颜色，否则采用文字的颜色，所以一个样式可以用于全书的各种色调。自postext 1.48起。
+自 postext 1.48 起，`label.icon` 可以直接指定某个字体中的字符（`kind: 'glyph'` 搭配 `glyph: '◉'`），无需额外准备图片素材。除非单独设定颜色，否则字形默认采用页签文字颜色，因此同一套样式即可适配全书各种配色主题。
 
 ```ts
 label: {
@@ -345,46 +348,46 @@ label: {
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
       <td>见说明</td>
-      <td>设了<code>resourceId</code>时为<code>'resource'</code>，只设了<code>glyph</code>时为<code>'glyph'</code>。写明<code>kind</code>时以它为准：<code>kind: 'glyph'</code>不管<code>resourceId</code>写了什么，都放字形。</td>
+      <td>只设了 <code>resourceId</code> 时默认为 <code>'resource'</code>，只设了 <code>glyph</code> 时默认为 <code>'glyph'</code>。若显式指定 <code>kind</code>，则严格按该值生效：写明 <code>kind: 'glyph'</code> 时即使同时存在 <code>resourceId</code> 也会绘制字形。</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>无</td>
-      <td>作为图标的字符（<code>'◉'</code>、<code>'★'</code>、<code>'✎'</code>）。</td>
+      <td>用作图标的单个字符（例如 <code>'◉'</code>、<code>'★'</code>、<code>'✎'</code>）。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>、<code>fontWeight</code></td>
       <td><code>string</code>、<code>number</code></td>
-      <td>页签的</td>
-      <td>字形的字体和字重：取页签自己的，否则取标题字体和<code>700</code>。字体里没有这个字符时，按浏览器的方式回退；PDF报告<code>missingGlyph</code>。</td>
+      <td>沿用页签</td>
+      <td>字形所使用的字体与字重：优先取页签自身设置，未设置时回退到标题字体与 <code>700</code>。若字体缺少该字符，浏览器按常规方式回退，PDF 导出则会报告 <code>missingGlyph</code> 警告。</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>字形的大小，是页签文字字号的倍数。为<code>1</code>时，它与文字共用基线；为其他值时，它在页签中保持居中。</td>
+      <td>字形尺寸相对于页签文字字号的缩放倍数。值为 <code>1</code> 时与文字共享基线；取其他值时在页签内垂直居中。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>页签的<code>color</code></td>
-      <td>字形的颜色。未设置时跟随文字，框的<code>look.label.color</code>会给两者一起重新着色。</td>
+      <td>页签的 <code>color</code></td>
+      <td>字形颜色。未设置时跟随文字颜色，框的 <code>look.label.color</code> 会将两者一并重着色。</td>
     </tr>
     <tr>
       <td><code>placement</code>、<code>gap</code></td>
       <td><code>'beside' | 'inside'</code>、<code>Dimension</code></td>
       <td><code>'beside'</code>、<code>0.3em</code></td>
-      <td>与图片相同：<code>'inside'</code>把字形放进页签、文字之前，页签加宽字形的宽度和间距；<code>'beside'</code>把它放在页签边缘之外。图片的<code>width</code>和<code>tint</code>不适用。</td>
+      <td>位置与间距规则同图片图标：<code>'inside'</code> 将字形置于页签内部文字之前，页签宽度相应加上字形宽度与间距；<code>'beside'</code> 则置于页签边缘之外。图片专用的 <code>width</code> 与 <code>tint</code> 字段在此不适用。</td>
     </tr>
   </tbody>
 </table>
 
-字形是装饰：在带标签的PDF中是版面工件，在HTML中对辅助技术隐藏，在流式EPUB中不写进框的标题，所以页签只按它的文字读出。
+字形属于纯粹的视觉装饰：在带标签的 PDF 中会标记为版面工件（artifact），在 HTML 中对辅助技术隐藏，在流式 EPUB 中也不会混入标注框标题，确保屏幕阅读器只朗读页签本身的文字。
 
 ### 基于其他样式的样式
 
-`extends`指定`calloutStyles`中的另一个样式，本样式没有设置的每个字段都取自它。`padding`、`border`、`titleStyle`、`fixed`这类对象逐键合并，所以一个样式可以只改内边距的一边，或只改`fixed.offset`；颜色和长度整体取用；`id`和`name`从不继承。父样式本身也可以基于另一个样式。框分布在许多位置的书，可以用一个样式定外观，每个位置一个只写位置的小样式：
+通过 `extends` 指定 `calloutStyles` 中的另一个样式 `id`，即可让当前样式继承它的全部字段，仅需写出需要覆盖的部分。对于 `padding`、`border`、`titleStyle`、`fixed` 这类对象字段，引擎会逐键深度合并，因此你可以只修改其中一侧的内边距或微调 `fixed.offset`；颜色与尺寸等单值字段整体继承；`id` 和 `name` 从不继承。基础样式本身也可以继续向上继承。当书中需要把同一种外观的框固定放在不同页面坐标时，先定义一个共享外观的父样式，再为每个位置派生一个只写定位的小样式尤为顺手：
 
 ```ts
 calloutStyles: [
@@ -398,25 +401,28 @@ calloutStyles: [
 ]
 ```
 
-修改`caja`的外观，所有框都随之改变，各自留在原位。`extends`指向不存在的样式时给出`calloutStyleExtendsUnknown`（警告会建议最接近的id，该样式单独成立，使用内置默认值）；相互基于、形成循环的样式给出`calloutStyleExtendsCycle`（在其中某个样式改为基于环外的样式之前，它们都单独成立）。在沙盒中，用标注框样式的**基于**字段设置它；删除一个被其他样式基于的样式时，会把它的设置写进这些样式，它们的框不会改变。在**框样式库**中，开启**只比较外观**合并时，如果**每个框留在原位**处于开启状态（默认），框位置不同的样式会保留为这样的小样式，没有框会移动。自postext 1.39起。
+只需调整 `caja` 的外观，所有派生样式都会同步更新，同时稳稳留在各自的原位。若 `extends` 指向了不存在的样式，引擎会发出 `calloutStyleExtendsUnknown` 警告（附带最接近的 `id` 建议），该样式退回使用内置默认值；若样式间形成循环继承，则会报 `calloutStyleExtendsCycle`（在打破循环前各自独立生效）。在 Sandbox 中，可通过标注框样式编辑器的**基于**字段来设置继承关系；删除被其他样式继承的父样式时，系统会自动把继承来的属性内联写回各子样式，确保版面保持原样。在**框样式库**中开启**只比较外观**进行合并时，只要**每个框留在原位**处于开启状态（默认开启），位置不同的样式就会自动保留为这种轻量派生样式。自 postext 1.39 起支持。
 
 ### `:::callout`容器
 
-`:::callout{type="<id>"}`一行打开框，单独一行`:::`关闭它。这个块接受五个属性：`type`（样式id）、`title`（覆盖样式的标题）、`span`、`placement`和`columns`（覆盖样式中的值）；两者之间的内容排在框内：先是可选的标题，然后是段落、列表、引用块、公式或资源嵌入，各自按样式的`body` / `lists`排版（标题保留它们平常的样式）。子块之间的外边距像正文中一样合并；框内部脱离基线网格，框之后文字流回到网格上，框下方至少留出`marginBottom`（以网格为准，外边距是最小值，资源遵循的也是这一约定）。`snapToGrid: false`的样式则保持精确的`marginBottom`，框之后的正文一直偏离网格，直到下一个标题或列表结尾。紧挨在标注框之前的标题与框保持同栏。
+在 Markdown 中，标注框以 `:::callout{type="<id>"}` 起始，以单独一行的 `:::` 结束。起始围栏支持五个样式覆盖属性：`type`（样式标识符）、`title`（覆盖默认标题）、`span`、`placement` 与 `columns`。围栏之间的内容将依次排入框内：先是可选的标题，接着是段落、列表、引文、数学公式或资源嵌入等子块。
 
-本版本的限制：
+框内子块遵循样式中的 `body` 与 `lists` 排版设定（各级小标题则保留文档自身的标题样式），子块间的垂直外边距像正文中一样自动合并。框内部不强制对齐基线网格，框结束后的正文流则重新回到基线网格上，并在框下方至少留出 `marginBottom` 的留白（向上取整到网格线，与资源的留白约定一致）。若样式设为 `snapToGrid: false`，则严格保留精确的 `marginBottom`，后续正文会暂时脱离网格，直到遇到下一个小标题或列表末尾。紧邻标注框上方的标题会自动与框保持在同一栏内。
 
-- 标注框保持完整，除非其样式设置了`keepTogether: false`。栏中剩余空间放不下时，它整个移到下一栏或下一页；一个被浮动区带或区带上限截短的空栏，只要完整的一栏能容纳它，框也会从中移出。比一整栏还高的框改为拆分，与可拆分的框一样；只有任何切口都拆不开的框（比栏还高的图或表，或没有切口能满足的`splitMinLines`）才会照排，超出栏底；此时版面记录一条`calloutOverflow`警告（`VDTDocument.warnings`），沙盒会列出它。`:::columns`组像它外面的框一样切开，切口落在子栏之间（自postext 1.25起）；只有设置了`layout.flowColumns: false`或位于嵌套框内时，它才保持完整，并可能以同样的方式超出栏底。可拆分的框留下能放下的部分，即完整的子块，或段落的若干行，每侧不少于`splitMinLines`行（单独一个图、表或独立公式就足以构成一侧），然后在下一栏或下一页的一个不带图标的框中继续，除非样式重复标题，否则也不带标题，还可以在它留下的部分下方加一个标记（见[拆分框的标记](#拆分框的标记)）。
-- 浮动体让位于不可拆分的框。当图的引用之后紧接的块是`keepTogether`标注框时，如果某个位置会让这个框在当前栏带中无栏可落（引用所在的栏，或它之后的空栏，在浮动之前本可容纳它），就不采用这个位置：图移到它的下一个位置，通常是下一页，框留在文字流中。这正是排版工人的做法：不会把框挤出页面，只在栏里留下那张图。
-- 在多栏版式中，`span: 'page'`让框成为**通栏块**：它按整个版心宽度排布，把页面切分成栏带。它上方的各栏文字在切线处结束，框自己占一个通栏宽的栏，下方新开一组文字栏，文字流在每一栏中都从框下继续。在各栏*平齐*的地方，即页面顶端、`span: 'page'`的章首标题正下方、另一个通栏块正下方，或顶部浮动区带正下方，框直接在那里切开。如果它在页面中部出现、各栏参差不齐，就按排版工人的方式处理：它上方的正文在所有栏中齐平切断（引擎把该栏带的各栏缩短到相同的网格行数后重新排布，于是文字自然地从一栏流向下一栏，所有段首孤行、段末孤行和与下文同栏的规则照样生效），框横跨整页，各栏在它下方继续。切断要多跑几遍排布；如果切线下方放不下框加上段首孤行（widow）规则所需的最少正文行数，或者尝试几次后仍没有合适的排法，框就移到下一页顶端。上方的正文遵守这条切线：一栏在图下方只剩几行、放不下一个段落的开头时，该段落移到下一栏（图于是单独占据那一栏）；当某个块仍会越过切线时，切线下移一行，而不是移到那个块结束的地方。开启栏带的拆分框也在那里切断，所以它的其余部分不会越过切线。在`headings.balancing.beforeSpan`（默认开启）下，框离开的栏带在它后面齐平切断，就像一章的收尾栏带；样式允许拆分时（`keepTogether: false`），框中能放进拉齐后各栏下方的部分结束这一页，其余部分开启下一页。设`beforeSpan: false`时，框离开的页面只做常规的各栏齐底，不强制分页。紧挨在通栏块之前的标题不随它移动。在单栏版式中，`span: 'page'`就是普通的行内排布。
-- `placement: 'fixed'`把框移出文字流：先排出框（`width: 'auto'`按标题收缩宽度；`'fill'`取锚点下方那一栏的文字宽度），再把它固定在它在文字流中所在的页面上，位置由`fixed.anchor` / `fixed.offset`描述，默认为版心的左下角。它覆盖的文字栏让出这块区域（从底部截去，栏仍为空时从顶部截去），与浮动区带完全相同；如果这块区域中已经有正文、浮动体或通栏块，框就移到下一页。收尾一章的固定框（下一个块是章首页、`:::part`、浮动体屏障框或文档末尾）会先把它上方的各栏拉齐（`headings.balancing.trailing`），这样较短的收尾页会齐底结束，下方是徽标。框形和子块放在`page.floats`中，在所有后端中都在栏的裁切区之外渲染。
-- `placement: 'top' | 'bottom'`让框像资源一样**浮动**：它在出现处离开文字流，占用该处之后第一个空闲区带，即当前页的页脚（`'bottom'`），或文字流打开的下一页的页首 / 页脚，宽度为一栏（`span: 'column'`）或整个版心（`span: 'page'`）；它之后的正文填满它离开的那一页。它的框形和子块进入`page.floats`，与固定框一样。位于新一页页首的浮动框排在等待该页的图之前；在较早一页引用、随后能放在它下方的图，即使剩下的正文不足三行，也会占满该页其余部分（图集页：框加图，中间没有正文）。`span: 'side'`框从不浮动：无论placement如何，它都叠放在正文旁边。`columns`大于1时（在样式中或作为块的属性，postext 1.18起），`span: 'column'`框占用这么多相邻的栏：一组顶端平齐的空栏的栏首，或者当前栏及其后空栏的栏脚，例如`:::callout{placement="top" columns="2"}`。
-- `width: 'auto'`只按标题收缩宽度，子内容被忽略。
-- 嵌套在另一个标注框中的`:::callout`是一个独立的框：它按自己的样式（底色、边框、圆角、内边距、色条、标题、图标、标记、页签、排版）以父框的全部内宽排布，作为父框的一个子块叠放，其`marginTop` / `marginBottom`与相邻块合并。它的`span`和`placement`（块上的或样式中的）被忽略，嵌套框总是在父框内顺排；`floatBarrier`和`snapToGrid`同样被忽略。框可以任意层级嵌套，也可以放在`:::columns`组中（每个框完整地位于一栏中）。父框拆分时，切口落在嵌套框之前或之后，嵌套样式允许拆分时也可以落在它内部；每个片段都会重画它切过的框形，从上一个片段接续过来的嵌套框不带标题和图标，与顶层的接续部分一样。
-- 子块中的`:::columns{count=N}`…`:::`组在框内把这些子块排成`N`个等宽的栏，间距为`columnGap`：这一串内容在最能让各栏平齐的块边界或行边界处切开（在中途切开的段落或列表项在下一栏开头继续，不带项目符号），每一栏都从组的顶部开始，组的高度等于最高的一栏；组之后的子块恢复全宽。拆分的框（`keepTogether: false`，或比一栏还高的框）也会在组内部、各栏之间切开：蛇形组依次填满各栏，接到下一个片段；平行组（`breaks`）则逐个流接续（postext 1.25起；见[文档格式 › `:::columns`](/zh/docs/document-format-directives#columns)）。块上的`gap`为该组替代`columnGap`，`rule`在每条栏间空白中画一条竖线。可用来排两栏的要点小结，或让宽框中的几张表并排。
-- 块的第六个属性`label`印在样式的页签上（见上文`label`）：`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`；样式没有`label`时忽略该属性。
+当前版本中的排布与拆分细节如下：
 
-在VDT中，框是一个`type: 'callout'`的框形块，其装饰（底色、色条、图标、标题）放在`designOverlay`上，后面在同一栏中跟着它的子块；框形和每个子块都带有块的`containerId`。嵌套框是子块中一个独立的`type: 'callout'`框形，后面跟着它自己的块；这些块保留顶层块的`containerId`（排布和各栏齐底仍把它们看作一个单元），并加上`calloutPath`，即包围它们的各层嵌套块的容器id，由外到内排列（嵌套框形自己的id是最后一项）。带标签的PDF为每个嵌套框在其父框的`Div`内生成一个`Div`。图标图片与资源图片的解析方式相同：canvas图片注册表、HTML的`resourceImageUrl`选项和PDF的`resourceBytes`提供器。流式EPUB把图标写在框的最前面，对辅助技术隐藏，并按页面绘制的位置浮动：压在侧边色条上、占一栏自己的位置，或挂在上方的角上；竖排的书沿着行的方向放置它。用一种颜色绘制的图片（`tint`，`#rrggbb`颜色）以该颜色的一份SVG副本放进书中；位图在这里保留它自己的颜色。
+- 标注框默认保持完整不拆分，除非其样式设置了 `keepTogether: false`。当当前栏剩余空间放不下时，整框移至下一栏或下一页；即便是尚未填入内容的空栏，若因浮动区带或区带上限而高度受限，只要完整的一栏容得下它，框也会跳过该栏。只有当框本身高度超过一整空栏时，才会破例按可拆分规则切开，避免撑出栏底；若任何合法切口都无法切分（例如框内含有一张比整栏还高的图或表，或找不到满足 `splitMinLines` 的切口），框才会就地排出并溢出栏底，同时版面会记录一条 `calloutOverflow` 警告（`VDTDocument.warnings`）并在 Sandbox 中列出。框内的 `:::columns` 分栏组同样会随外框在子栏之间切分（自 postext 1.25 起；仅当设置了 `layout.flowColumns: false` 或身处嵌套框中时才保持整组不拆）。允许拆分的框在当前栏容纳尽可能多的完整子块或段落行（切口两侧至少保留 `splitMinLines` 行，单独的图、表或独立公式即可独立成侧），并在下一栏或下一页以不带图标的续段框继续；除非开启了 `repeatTitle`，否则续段不显示标题，前一段末尾也可以追加接续提示（见[拆分框的标记](#拆分框的标记)）。
+- 浮动体优先避让不可拆分的标注框。如果插图引用后紧跟一个 `keepTogether` 标注框，且插图放在当前栏带会导致该框无处安放（无论引用所在栏还是后续空栏原本都有足够空间容纳该框），引擎会放弃在该栏带放置插图，将插图顺延到下一机会（通常为下一页），从而让标注框稳稳留在正文流中——这正符合资深排版师“不把正文框挤走、宁可让插图顺延”的处理原则。
+- 在多栏版式中，`span: 'page'` 使标注框成为**通栏块**：它横跨整个版心宽度，把页面切分为上下两组栏带。上方的各栏文字在切线处收束，标注框独占一个通栏宽度，下方再重新开出多栏继续排布正文流。如果框刚好落在各栏齐平的位置（如页面顶端、通栏章首标题正下方、另一个通栏块或顶部浮动区带正下方），切口会直接顺势展开；如果落在页面中部且各栏参差不齐，引擎就会模拟人工排版做法：把上方栏带缩减至相同网格行数并重新排布，使上方文字自然均衡分栏（段首孤行、段末孤行与标题随行规则照常生效），再在齐平的切线下方横跨排出标注框。
+  切分栏带会触发多次局部试排。若切线下方不足以容纳框本身加上段首孤行（widow）所需的最低正文行数，或多次尝试后仍无合适排法，标注框会整体移至下一页顶端。上方正文严格遵守切线边界：若一栏在插图下方只剩几行而放不下新段落开头，该段落会流向下一栏（插图独立占据该栏）；若个别块仍试图越线，切线会向下挪移一行而非直接跳到块尾。开启栏带切分的拆分框也在切线处断开，确保余下内容不越界。在 `headings.balancing.beforeSpan` 开启时（默认开启），框离开后的栏带会在该页齐平收尾（如同章末拉齐）；若此时允许拆分（`keepTogether: false`），则能放进齐平栏带下方的部分先排在本页末尾，其余部分移至下一页。将 `beforeSpan` 设为 `false` 时，离开页仅做常规齐底对齐而不再额外拉齐。紧邻通栏块之前的标题不随通栏块一起移动。在单栏版式中，`span: 'page'` 与普通顺排框表现相同。
+- `placement: 'fixed'` 将框移出正文流：框先按宽度排版（`width: 'auto'` 收缩至标题宽度，`'fill'` 则取锚点所在栏的文字宽度），随后根据 `fixed.anchor` 与 `fixed.offset` 固定在引用所在页面上（默认为版心左下角）。它所覆盖的文字栏会自动裁让出对应矩形区域（从底部让出；若栏仍为空则从顶部让出），规则与浮动区带一致；若该目标区域已被正文、浮动体或通栏块占用，框会顺延至下一页。位于章末收尾处的固定框（紧接着就是章首页、`:::part`、浮动体屏障框或文档末尾）会先拉齐上方各栏（`headings.balancing.trailing`），让较短的收尾页既保持齐底又能稳妥承托底部的徽标。固定框的框形与子块均归入 `page.floats`，在所有渲染后端中都在栏裁切区之外独立绘制。
+- `placement: 'top' | 'bottom'` 使框像插图与表格一样**浮动**：它在引用处脱离正文流，占用此后第一个空闲区带——即当前页页脚（`'bottom'`），或后续已开启页面的页首 / 页脚（`span: 'column'` 占一栏宽，`span: 'page'` 占通栏宽），后续正文则继续填满原页。框形与子块同样进入 `page.floats`。排在下一页页首的浮动框优先于等待该页的插图；而在较早页引用且恰好能跟在它下方的插图，即使本页所剩正文不足三行，也会把该页余下空间填满（形成只含“框 + 图”而无正文的图集页）。注意 `span: 'side'` 框从不浮动，无论 `placement` 如何设置，都会叠放在对应正文旁的侧栏中。当 `columns` 大于 1 时（可在样式或块属性中指定，自 postext 1.18 起支持），`span: 'column'` 框会占用指定数量的相邻栏（一组顶端齐平空栏的栏首，或当前栏及其后空栏的栏脚，例如 `:::callout{placement="top" columns="2"}`）。
+- `width: 'auto'` 仅按标题长度收缩框宽，子内容会被忽略。
+- 嵌套在另一个标注框内的 `:::callout` 是一个独立框：它完整套用自身样式（底色、边框、圆角、内边距、色条、标题、图标、标记、页签与排版），在父框全部内宽中作为子块叠放，其 `marginTop` / `marginBottom` 与相邻子块合并。嵌套框自己的 `span`、`placement`、`floatBarrier` 与 `snapToGrid` 均会被忽略，始终在父框内部顺排。标注框支持任意层级嵌套，也可放入 `:::columns` 栏组中（每个框完整落在所在栏内）。父框跨页拆分时，切口可落在嵌套框前后；若嵌套框样式自身允许拆分，也可切分其内部。每个拆分片段都会重绘穿过的框形，续段中的嵌套框与顶层续段一样不再重复标题与图标。
+- 在框内使用 `:::columns{count=N}`…`:::`，可以把子块排成 `N` 个等宽分栏（栏距为 `columnGap`）：系统会在最能使各栏高度均衡的块边界或行边界处分栏（在行间切开的段落或列表项从下一栏顶端继续且不带项目符号），所有栏齐顶起排，分栏组总高取最高一栏的高度，组后的子块恢复全宽。可拆分的框（`keepTogether: false` 或高于一栏）也会在分栏组内部跨栏切分——蛇形分栏依次填满各栏后接续到下一片段，平行分栏（`breaks`）则逐流接续（自 postext 1.25 起；详见[文档格式 › `:::columns`](/zh/docs/document-format-directives#columns)）。分栏块上的 `gap` 属性可覆盖当前组的 `columnGap`，`rule` 则在各栏间空白处绘制一条竖向栏间线。这非常适合编排双栏要点小结，或在宽幅标注框内并排展示几张表格。
+- 围栏的第六个属性 `label` 用于向样式的页签传入文字（如 `:::callout{type="box" label="BOX 1-1" title="The octet rule"}`）；若样式未配置 `label` 页签，则忽略该属性。
+
+在 VDT 数据结构中，标注框对应一个 `type: 'callout'` 的框形块：底色、色条、图标、标题等视觉装饰位于 `designOverlay` 层，子块在同一栏内紧随其后，框形与每个子块都带有该块的 `containerId`。嵌套框则在子块中表现为一个独立的 `type: 'callout'` 框形并带着自己的子块——这些子块保留最外层块的 `containerId`（布局与栏底齐底仍将其视作单一单元），同时附加 `calloutPath` 记录由外到内的嵌套容器标识符（嵌套框自身的 `id` 位于末位）。带标签的 PDF 会为每个嵌套框在其父框的 `Div` 内生成嵌套的 `Div`。图标图片沿用与插图资源一致的解析管线（Canvas 图片注册表、HTML 的 `resourceImageUrl` 以及 PDF 的 `resourceBytes`）。流式 EPUB 会把图标放在框的最前面并对辅助技术隐藏，同时按其在版面上的方位进行浮动定位（叠在色条上、独立占栏或挂于上角；竖排书中则沿行向定位）；使用纯色着色的 SVG 图标（`tint`，`#rrggbb` 色值）会生成对应颜色的 SVG 副本嵌入书内，而位图则保留原色。
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
@@ -429,7 +435,7 @@ const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
 
 ### 编号的命题与证明
 
-带`numbering`的样式为它的框计数，就像LaTeX的`amsthm`为定理环境计数（postext 1.19起）。每个框印出它的标签和编号，即第一段开头的“**定理2.**”，块的`title`以括号跟在编号之后：`:::callout{type="theorem" title="Bradley–Terry"}`以“**定理2**（Bradley–Terry）**.**”开头。以标识符打开的框（`{#thm:main}`）可以作为交叉引用的目标，引用印出“定理2”（`:ref{id="thm:main"}`），`\ref{thm:main}`或`style=number`印出2。
+为样式配置 `numbering` 后，该类标注框就会像 LaTeX 的 `amsthm` 宏包一样自动计数（自 postext 1.19 起）。每个框在第一段开头印出标签与编号（如“<strong>定理2.</strong>”），块的 `title` 属性则以括号紧随编号之后——例如 `:::callout{type="theorem" title="Bradley–Terry"}` 会以“<strong>定理2</strong>（Bradley–Terry）<strong>.</strong>”开头。带有标识符的框（如 `{#thm:main}`）可作为交叉引用目标：`:ref{id="thm:main"}` 印出“定理2”，`\ref{thm:main}` 或 `style=number` 则只印出编号“2”。
 
 <table>
   <thead>
@@ -445,42 +451,42 @@ const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>编号前面的词：<code>'定理'</code>、<code>'Lemma'</code>、<code>'Definición'</code>。</td>
+      <td>编号前的引导词，例如 <code>'定理'</code>、<code>'Lemma'</code>、<code>'Definición'</code>。</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
-      <td>样式的<code>id</code></td>
-      <td>框所推进的计数器。指定同一个计数器的样式共用它，如同<code>\newtheorem&#123;lemma&#125;[theorem]</code>：定理1、引理2、定理3。<code>'equation'</code>与带标签的公式一起计数。<code>false</code>只印标签，不印编号（证明的“<em>证明.</em>”）。</td>
+      <td>样式的 <code>id</code></td>
+      <td>框所推进的计数器名称。共用同一计数器的多种样式会连续递增（类似于 <code>\newtheorem&#123;lemma&#125;[theorem]</code>），排成“定理 1、引理 2、定理 3”；设为 <code>'equation'</code> 可与带标签的公式共享计数；设为 <code>false</code> 则只印标签不编号（常用于证明的“<em>证明.</em>”）。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>与资源类型中的相同：<code>'&#123;h1&#125;.&#123;n&#125;'</code>配合<code>resetOn: 'h1'</code>按章编号为定理2.1、2.2……；<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>配合<code>'h2'</code>按节编号。几种样式共用的计数器照常递增，不论各样式的模板印出什么。标记可以像资源类型的模板那样在冒号后写样式：<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>在字母编号的附录里印出<em>定理A.1</em>。</td>
+      <td>与资源编号规则完全相同：<code>'&#123;h1&#125;.&#123;n&#125;'</code> 配合 <code>resetOn: 'h1'</code> 按章编号为“定理 2.1、2.2……”；<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> 配合 <code>'h2'</code> 按节编号。共享同一计数器的样式无论各自模板如何，计数器均照常递增。占位符同样支持冒号格式修饰符，例如 <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> 在字母编号附录中会印出<em>定理 A.1</em>。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code>把标签排在框第一段的开头（以列表、公式或另一个框开始的框，会为标签另起一段）；<code>'title'</code>把标签作为框的标题，按其<code>titleStyle</code>排出：“定理2（Bradley–Terry）”。</td>
+      <td><code>'runIn'</code> 将标签嵌入框内第一段开头（若框以列表、公式或嵌套框起头，则会先为标签另起一行）；<code>'title'</code> 则将标签作为独立标题，按 <code>titleStyle</code> 排出（例如“定理 2（Bradley–Terry）”）。</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>段首标签及其后缀的字形，不受框正文的影响：正文为斜体（<code>body.italic</code>）时，直立的标签仍保持直立。括号中的标题以常规字重直立排出。</td>
+      <td>控制段首标签及后缀的字形，且不受框正文样式影响：即便正文设为斜体（<code>body.italic</code>），直立标签仍保持直立。括号内的命题标题则以常规字重直立排出。</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>排在段首标签及其标题之后。</td>
+      <td>紧跟在段首标签及其标题之后的标点符号。</td>
     </tr>
   </tbody>
 </table>
 
-证明就是一个标签不编号、带结束记号的样式：
+“证明”样式本质上就是一个关闭编号并附带证毕符号的标注框样式：
 
 ```ts
 calloutStyles: [
@@ -492,29 +498,29 @@ calloutStyles: [
 ]
 ```
 
-逐章排版的书中，计数器接着上一章继续（`LayoutContinuation.statementCounters`，由`continuationAfter`填入），全书大纲为每个编号框的锚点给出它的标签（`OutlineEntry.numberLabel`），所以从另一章引用时也能印出它。
+按章分批排版整本书时，各章之间的计数器会自动顺延接续（`LayoutContinuation.statementCounters`，由 `continuationAfter` 传入），全书大纲也会为每个编号框锚点记录其完整编号标签（`OutlineEntry.numberLabel`），确保跨章交叉引用时也能准确印出目标名称。
 
 ### 框内的排版
 
-框用自己的`body`和`lists`排版设置内容，其余一切沿用文档的样式：
+标注框只用自身的 `body` 与 `lists` 字段定制内部文字与列表，其余格式一律沿用全局文档样式：
 
-- **段落**采用框的`body`：字体、字号、行距、颜色、强调颜色、字重、`italic`、`smallCaps`、对齐、断词、缩进和段间距。未设置的字段继承`bodyText`。继承来的强调颜色保留与调色板的关联，所以框内的粗体、斜体和`:ref`标签与框外一样随`colorPalette`变化。（postext 1.4及以前，无论主色是什么，框内的粗体都保持`#295AA3`。）
-- **无序列表**以框的`lists`（项目符号字符、颜色、字形大小、字重和字体、缩进、间隔、条目间距、列表上下间距）覆盖`unorderedLists`，文字是框的正文。`lists.bulletChar`或`lists.color`与文档的设置（`unorderedLists`）不同时，替换每一层的项目符号或颜色；与之相同或未设置时，每一层保留各自的设置（`unorderedLists.levels`），所以嵌套的破折号在框内依然保留。
-- **有序列表**采用`lists.indent`、`gap`和`itemSpacing`；只要样式设置了`lists.color`，也采用它，即使它就是文档的项目符号颜色；未设置时，编号保持`orderedLists.color`。（postext 1.4及以前，只有当颜色与`unorderedLists.color`不同时才会作用到编号上，所以设成同一种颜色不起作用。）编号本身的字体、字号和分隔符来自全局的`orderedLists`，因为`lists`只有项目符号字段：框内编号的样式请在那里设置。
-- <strong>框内的`:::paragraphs`</strong>使用它们的段落样式，嵌套框中也是如此。段落样式未设置的字段继承文档的`bodyText`，而不是框的`body`（也不继承框的斜体或小型大写字母）。
-- **`:::columns`组**没有自己的样式：每一栏都共用框的正文和列表排版，`columnGap`设置栏间距。
-- **引用块**采用框的正文字体、字号和字重（与正文中一样为灰色斜体），以及框的小型大写字母。**标题**保留标题样式；**独立公式**保留数学设置。
-- **图和表**保留文档的题注和表格样式，宽度为框的内宽；它们的常规字重和粗体字重跟随框的`body`字重。
-- **行内标签**保留自己的标签样式；`em`字号按框的正文字号计算。
-- <strong>`:::space`</strong>以框的正文行为单位计量（它在哪些位置被丢弃，见[`:::space`](/zh/docs/document-format-directives#space)）。
-- **嵌套框**完整采用自己的样式；它的`span`、`placement`、`floatBarrier`和`snapToGrid`被忽略。
+- **段落**：套用框的 `body` 设置——字体、字号、行距、颜色、强调色、字重、`italic`、`smallCaps`、对齐、断词、缩进与段间距，未设置的字段继承自 `bodyText`。继承来的强调色仍与调色板保持联动，因此框内的粗体、斜体与 `:ref` 标签会和正文一样随 `colorPalette` 切换（在 postext 1.4 及更早版本中，无论主色怎么变，框内粗体始终固定为 `#295AA3`）。
+- **无序列表**：用框的 `lists`（项目符号字符、颜色、字号、字重与字体、缩进、间隔、条目间距及上下留白）覆盖 `unorderedLists`，列表文字按框 `body` 排版。当 `lists.bulletChar` 或 `lists.color` 与文档全局 `unorderedLists` 不同时，将统一替换所有层级的项目符号或颜色；若与全局相同或未设置，各层级会保留自身在 `unorderedLists.levels` 中的配置，因此框内的嵌套短横线等层级样式依然完好保留。
+- **有序列表**：采用 `lists.indent`、`gap` 与 `itemSpacing`；只要样式显式设置了 `lists.color`，无论是否与文档无序列表项目符号同色，编号都会同步采用该颜色（在 postext 1.4 及更早版本中，仅当颜色不同于 `unorderedLists.color` 时才会作用于编号）；未设置时编号维持 `orderedLists.color`。由于 `lists` 仅含项目符号字形字段，编号本身的字体、字号与分隔符仍由全局 `orderedLists` 控制。
+- <strong>框内的 <code>:::paragraphs</code></strong>：套用各自声明的段落样式（嵌套框内同样如此），未设置的字段继承文档全局的 `bodyText`，而不会继承所在标注框的 `body` 设置（包括框的斜体或小型大写字母）。
+- <strong><code>:::columns</code> 分栏组</strong>：本身不带独立样式，各栏共用所属框的正文与列表排版，栏距由 `columnGap` 设定。
+- **引用块**：采用框的正文字体、字号与字重（默认保持与正文一致的灰色斜体）以及框的 `smallCaps` 设置；**标题**保留文档标题样式；**独立公式**保留数学排版设定。
+- **插图与表格**：保留文档的题注与表格样式，宽度适配框的内宽；其常规字重与粗体字重跟随框的 `body` 字重。
+- **行内标签**：沿用自身的标签样式，其中 `em` 单位相对框正文字号计算。
+- <strong><code>:::space</code></strong>：以框的正文行高为计量单位（关于它在哪些位置会被忽略，详见[`:::space`](/zh/docs/document-format-directives#space)）。
+- **嵌套框**：完整采用自身样式，忽略自身的 `span`、`placement`、`floatBarrier` 与 `snapToGrid`。
 
-<strong>悬挂的注释。</strong>表格下方的注、编号图例或资料来源列表，会把标记悬挂在文字前面：标记位于框的内边缘，文字及其所有转行稍向内缩。`body.hangingIndent`（自postext 1.71起）把采用该样式的框或模板页框中的每个段落都这样排：
+**悬挂注释**：表格下方的附注、编号图例或资料来源清单常需要把序号或星号“挂”在框左侧边缘，正文及折行全部向内对齐。自 postext 1.71 起，设置 `body.hangingIndent` 即可让采用该样式的标注框（或模板页文本框）中的每个段落自动按悬挂缩进排版：
 
-- <strong>长度</strong>：除首行外每一行都排在距框内边缘该距离处，与段落样式的`hangingIndent`相同（见[段落样式](/zh/docs/configuration-styles#段落样式)）。首行从边缘开始；样式自己设置了`body.firstLineIndent`时，从该值开始。从`bodyText`继承的首行缩进不再生效。
-- <strong>`true`</strong>：像正文中的`bodyText.hangingIndent`一样，把`body.firstLineIndent`作为除首行外每一行的缩进；在正文采用悬挂缩进的书中，`false`让框不悬挂。不设置时，框采用`bodyText.hangingIndent`。
+- **设为具体长度**：除首行外的所有折行均距框内边缘缩进该距离，行为与段落样式的 `hangingIndent` 一致（见[段落样式](/zh/docs/configuration-styles#段落样式)）。首行从内边缘起排，若样式显式设置了 `body.firstLineIndent` 则按该值缩进；此时从 `bodyText` 继承的首行缩进不再生效。
+- **设为 `true` 时**：与正文中的 `bodyText.hangingIndent` 相同，将 `body.firstLineIndent` 用作除首行外各行的缩进距离；若全书正文开启了悬挂缩进，设 `false` 可让特定框恢复常规缩进。未设置时，框默认继承 `bodyText.hangingIndent`。
 
-在同一位置设一个制表位，标记后面的文字就会对齐到转行的边缘，无论标记有多宽：
+如果在同一缩进位置配合设置一个制表位，无论前面的注释标记有多宽，后面的文字都能齐刷刷地对齐到折行左缘：
 
 ```ts
 calloutStyles: [{
@@ -536,14 +542,14 @@ calloutStyles: [{
 :::
 ```
 
-每条注释是一个独立的段落；标记和文字之间放一个制表符或`:tab`。星号要转义，因为行首的`*`加制表符会开始一个列表项。行是按这种方式测量的，所以画布、PDF、显示列表和EPUB（用`padding-inline-start`和负的`text-indent`）排得一样，Word导出也写入同样的悬挂缩进。列表项保留自己的缩进（`lists.indent`、`lists.gap`），`:::paragraphs`块中的段落保留其样式的缩进。负的`firstLineIndent`仍按`0`计算：首行不能从框的内边距里开始。`hangingIndent`为`true`时，框内的引用块随框一起悬挂；设为长度时，只有框自身的段落悬挂。
+每条附注写成一个独立段落，并在标记与文字之间插入一个制表符或 `:tab`（由于行首的 `*` 加制表符会被解析为列表项，星号需先转义）。所有后端都按同一套行测算逻辑排版：Canvas、PDF、显示列表与 EPUB（通过 `padding-inline-start` 搭配负 `text-indent`）呈现完全一致，Word 导出也会写入相同的悬挂缩进。框内列表项仍保留自身的 `lists.indent` 与 `lists.gap`，`:::paragraphs` 块也保留各自段落样式的缩进；负的 `firstLineIndent` 一律按 `0` 处理，避免首行越入内边距。当 `hangingIndent` 设为 `true` 时，框内引用块会随框一并悬挂；设为具体长度时，则只有框自身的段落应用悬挂缩进。
 
 ### 拆分框的标记
 
-框跨栏或跨页拆分时（`keepTogether: false`，或框比一栏还高），第一部分之后的每一部分都不带标题和图标开始，默认也没有任何提示告诉读者框还在继续。图书或剧本常用的标记可以通过两个选项加上：
+当标注框跨栏或跨页拆分时（设了 `keepTogether: false`，或框高超出一整栏），从第二部分起的每个续段默认不带图标与标题，读者可能一时看不出这是前文框体的延续。图书与剧本常用的接续提示可以通过以下两个选项轻松开启：
 
-- <strong>`repeatTitle: true`</strong>在每个接续部分的开头重复标题，后接`continuedSuffix`，默认为“Key points (cont.)”。重复的标题采用标题样式，所以配合`textTransform: 'uppercase'`就得到剧本里的“HAMLET (CONT'D)”。图标和页签只留在第一部分。
-- <strong>`continuesMarkerEnabled: true`</strong>在每个还要接续的部分的最后一行下方、框内，排出`continuesMarker`：“Continued”，西班牙语文档中为“Continúa”。它使用框的正文字体和字号：除非`continuesMarkerItalic`为`false`，否则为斜体；除非`continuesMarkerAlign`设为`'left'`或`'center'`，否则右对齐。标记占用它所结束的那一部分的空间，选择切口时会保证它放得下。
+- <strong><code>repeatTitle: true</code></strong>：在每个续段框的开头重复输出标题，并在末尾拼接 `continuedSuffix`（默认为“Key points (cont.)”）。重复标题同样套用 `titleStyle`，因此搭配 `textTransform: 'uppercase'` 即可排出剧本中标准的“HAMLET (CONT'D)”。图标与页签只保留在第一部分。
+- <strong><code>continuesMarkerEnabled: true</code></strong>：在每个尚未完结的片段末行下方、框线内部排出 `continuesMarker` 提示语（英文默认为“Continued”，中文默认“接下页”，西班牙语默认“Continúa”）。该提示采用框正文的字体与字号，默认右对齐斜体（可通过 `continuesMarkerAlign` 改为 `'left'` 或 `'center'`，或将 `continuesMarkerItalic` 设为 `false` 改为正体）。系统在寻找拆分切口时会自动预留提示语所需高度，确保不会溢出框底。
 
 ```ts
 calloutStyles: [{
@@ -565,11 +571,11 @@ A speech long enough to run over the foot of the page…
 :::
 ```
 
-结束这一页的部分以“(MORE)”收尾，下一页以“HAMLET (CONT'D)”开始。两者都只为分页而存在：在无障碍PDF中它们标为artifact（非正文内容），在HTML中对辅助技术隐藏，所以标题只被朗读一次。在VDT中，它们是标记为`artifact: true`的`designOverlay`文本块。
+本页末尾的片段会以“(MORE)”收尾，下一页的续段则以“HAMLET (CONT'D)”起头。这两类标记纯属分页辅助：在无障碍 PDF 中会被标为 artifact（非正文工件），在 HTML 中也会对辅助技术隐藏，因此读屏软件只会朗读一次完整标题；在 VDT 中，它们对应标有 `artifact: true` 的 `designOverlay` 文本块。
 
 ### 框的设计
 
-`design`把标题设计的元素（文本、图片、线条、方框；见[通栏与高级设计](/zh/docs/configuration-headings#通栏与高级设计)）排在框标题下方的一条带中，横跨框的整个内宽。框的内容接在带之后，两者之间留出标题的间距。跨栏或跨页拆分的框只在第一部分画出这条带。自 postext 1.45 起。
+自 postext 1.45 起，`design` 支持在框标题下方开辟一条横跨整个内宽的定制设计带，让你把标题设计体系中的元素（文本、图片、线条、方框；见[通栏与高级设计](/zh/docs/configuration-headings#通栏与高级设计)）直接放进标注框。框的正文内容会紧接在该设计带之后，并在标题与设计带之间留出标题间距；若框跨栏或跨页拆分，设计带只在第一部分绘制。
 
 <table>
   <thead>
@@ -585,40 +591,40 @@ A speech long enough to run over the foot of the page…
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>设计一经设置即生效；<code>false</code>把它留在样式中，但不画出这条带。</td>
+      <td>配置了 <code>design</code> 后默认即启用；设为 <code>false</code> 可暂时关闭绘制而保留配置结构。</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>相对于带排布的元素：<code>anchor.to: 'container'</code>就是这条带，从标题下方开始，横跨整个内宽。框内不读取<code>'page'</code>和<code>'bleed'</code>锚点。</td>
+      <td>相对于设计带定位的设计元素集合：此处的 <code>anchor.to: 'container'</code> 指代设计带本身（从标题下方起算，横跨整个内宽）。框内设计不读取 <code>'page'</code> 与 <code>'bleed'</code> 锚点。</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>未设置</td>
-      <td>带的最小高度。不设时，带的高度取其元素所及之处；<code>reserve: false</code>的元素，以及锚定在带中部或底部的元素，不计在内。</td>
+      <td>设计带的最小高度。未设置时，高度由内部元素实际延伸范围决定（<code>reserve: false</code> 的元素以及锚定在中部或底部的元素不计入）。</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>由设计印出框的内容（<code>&#123;boxText&#125;</code>），框不在带下方再排一次。设计印出内容的框从不拆分：整框移到下一栏或下一页。</td>
+      <td>由设计带直接负责印出框的内容（通过 <code>&#123;boxText&#125;</code>），框下方不再重复排出常规正文。开启此项的框从不拆分，放不下时整框移至下一栏或下一页。</td>
     </tr>
   </tbody>
 </table>
 
-设计中的文本读取以下占位符：
+设计带中的文本元素支持以下占位符：
 
-- `{titleText}`：框所印的标题，即围栏的`title`，没有时取样式的标题。
-- `{boxText}`：框内容的纯文本，每个段落或列表项占一行，空的略去。
-- `{boxText.<n>}`：第`n`个段落或列表项，从1数起；框中不足此数时为空。
-- `{attr.<key>}`：写在围栏上的属性。除了围栏本身读取的属性，任何名称都可以：`:::callout{type="card" kicker="提示"}`使`{attr.kicker}`的值为`提示`。缺少的属性不印任何内容。
-- 文档的占位符`{title}`、`{subtitle}`、`{author}`和`{publishDate}`。
+- `{titleText}`：框最终印出的标题（优先取围栏上的 `title`，未写时取样式默认标题）。
+- `{boxText}`：框内正文的纯文本，每个段落或列表项占一行，空行略去。
+- `{boxText.<n>}`：第 `n` 个段落或列表项（从 1 开始计数）；框内不足该数目时输出为空。
+- `{attr.<key>}`：围栏上的自定义属性。除围栏内置属性外可任意命名，例如 `:::callout{type="card" kicker="提示"}` 会使 `{attr.kicker}` 替换为 `提示`；缺少的属性输出为空。
+- 全局文档占位符：`{title}`、`{subtitle}`、`{author}` 与 `{publishDate}`。
 
-图片的`resourceId`接受同样的占位符，因此每个框可以画出各自的资源。只有框的设计读取`{boxText}`；标题设计在此处不印任何内容。
+图片元素的 `resourceId` 同样支持上述占位符，便于为每个标注框动态匹配专属素材。只有框自身的 `design` 能读取 `{boxText}`；页面或章标题的设计中不会输出任何内容。
 
-设`setsContent: true`后，一个样式就能用于所有同样形状的框，每个框带着自己的字词。在习字册中，每一行练习都是一个框，框的内容就是要描写的字：设计用习字字体印出这个字，再把它排成供描写的点线字（`dotted`），一行能放几个就排几个（`repeat`；见[行内标记与描边](/zh/docs/configuration-headers-footers#行内标记与描边)）。
+配合 `setsContent: true`，你可以用同一个样式批量驱动任意多个结构相同的卡片，让每个框只负责提供各自的核心字词。例如在汉字习字册中，每一行田字格或描红练习都可以是一个只写了一个字的标注框：由设计带先用楷体印出范字，再自动生成一排供描红的虚线轮廓字（`dotted` 搭配 `repeat`；见[行内标记与描边](/zh/docs/configuration-headers-footers#行内标记与描边)）。
 
 ```ts
 calloutStyles: [{
@@ -649,6 +655,6 @@ calloutStyles: [{
 :::
 ```
 
-第一行印出“猫”，后面跟着一排点线的“猫”；第二行对“月”做同样的处理；两个字都不会在带下方再排一次。在Markdown中改动这个字，范字和所有描写字都随之改变。`setsContent`保持`false`时，设计照样读取`{boxText}`，内容排在带下方。
+第一行会在框内排出一只楷体范字“猫”以及一排虚线描红的“猫”；第二行对“月”如法炮制，且两个字都不会在下方重复排出。修改 Markdown 里的单字，范字与整排描红字就会同步更新。若 `setsContent` 保持默认的 `false`，设计带依然能读取 `{boxText}`，同时常规正文会在设计带下方正常排布。
 
-在VDT中，带的元素是框架`designOverlay`上的设计块，与标题并列。
+在 VDT 输出中，设计带内的各个元素会作为设计块挂在标注框框架的 `designOverlay` 上，与框标题并列存放。

@@ -3,21 +3,23 @@
 export const metadata = {
   title: '設定：注と参照',
   sidebarTitle: '注と参照',
-  description: '脚注、行番号、相互参照と引用、目次、巻末の索引',
+  description: '脚注・後注・傍注の配置、余白の行番号、相互参照、引用と参考文献、印刷版でのリンクとQRコード、目次、巻末の索引の設定を解説します。',
   lang: 'ja',
   lastUpdated: '2026-10-31',
   readingTime: '27分',
   order: 12,
   parent: 'configuration',
-  plainSummary: "このページでは、本の中でほかの場所を指し示す部分の設定を説明します。脚注はページの下に、行番号は余白に入ります。相互参照は図や節やページを指し、引用はあなたが挙げる文献を指します。目次は章を並べ、巻末の索引は用語とそのページを並べます。各節で、これらの見た目と番号の付け方を説明します。",
+  plainSummary: "このページでは、書籍や文書の中でほかの箇所や典拠を指し示すための設定を解説します。脚注や章末の注の置き方、余白の行番号の数え方、相互参照・引用・印刷版リンクの表記を整えられます。さらに、見出しと連動する目次や、五十音順・画数順にも対応した巻末の索引の組み方も詳しく扱います。原稿を書き換えるたびに、番号やラベル、参照ページはすべて自動で再計算されます。",
 };
 
 # 設定：注と参照
 
+<Illustration name="NotesReferencesMap" data='{"title":"脚注・傍注・相互参照・目次を自動で結ぶしくみ","desc":"本文中の合印や参照タグは、脚注、余白の傍注、相互参照、目次や索引のページ番号と自動で連動します。","caption":"本文を1行書き換えても、注・参照・目次の番号はすべて自動で再計算されます。","pageLabel":"組まれたページ","bodyText":"合印と参照を含む本文","refCall":":ref{id=\"fig-1\"}","footnoteCall":"脚注 [^1]","marginNote":"傍注","footnoteBox":"1. 該当する段の下に配置された脚注","tocIndex":"目次・索引・参照"}' />
+
 
 ## 脚注
 
-`footnotes`プロパティは、`[^id]`で引用した注をどこに置き、どのように番号を付け、どのような見た目にするかを設定します。記法は[文書形式](/ja/docs/document-format-notes-references#脚注)で説明しています。
+脚注や章末の注（後注）は、本文の流れを遮らずに典拠や補足を伝える大切な役割を担います。`footnotes`プロパティでは、`[^id]`で記した注をどこに配置し、どのように番号を振り、合印や罫線・文字組みをどう整えるかを設定できます。Markdownでの書き方は[文書形式](/ja/docs/document-format-notes-references#脚注)をご覧ください。
 
 ```ts
 interface FootnotesConfig {
@@ -64,133 +66,133 @@ interface FootnotesConfig {
       <td><code>placement</code></td>
       <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
       <td><code>'column'</code>（日本語の縦組みの本：<code>'chapterEnd'</code>）</td>
-      <td><code>'column'</code>は、各注を、それを引用する行がある段の下端に、短い罫線の下に組みます。1段組みのレイアウトではページの下端になります。<code>'chapterEnd'</code>は、章のすべての注を、その章の最後のブロックの後に引用順に組みます。<code>'spread'</code>（傍注、縦組みのみ）は、見開きの両ページで引用された注を、奇数ページ（右綴じの本では左ページ）の末尾に罫線の下に組みます。偶数ページで引用された注は奇数ページまで待ちます。奇数ページに残る本文が1行未満になってしまう注は、それ以降の注とともに偶数ページの下端にとどまり、偶数ページで終わる章は、待っている注をそこに組みます。横組みでは<code>unknownConfigValue</code>の警告を出して<code>'column'</code>にフォールバックします。postext 1.16以降。</td>
+      <td><code>'column'</code>は、合印のある行が収まった段の下端に、短い罫線を引いて注を組みます（1段組みではページの下端になります）。<code>'chapterEnd'</code>は、章内で引用された注をその章の末尾に引用順でまとめます。<code>'spread'</code>（傍注、縦組み専用）は、見開きの両ページで引用された注を奇数ページ（右綴じの本では左ページ）の末尾にまとめて罫線の下に組みます。偶数ページで引用された注は奇数ページまで送られますが、そこに置くと本文が1行未満しか残らなくなる場合は後続の注とともに偶数ページの下端に留まります。また、偶数ページで章が終わる場合も、待機中の注はそのページに組まれます。横組みで指定した場合は<code>unknownConfigValue</code>の警告を出し、<code>'column'</code>にフォールバックします（postext 1.16以降）。</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
       <td><code>'chapter'</code>（日本語の横組みの本と、ロシア語および同じ慣習の言語で段の下端に置く注：<code>'page'</code>、<code>placement: 'spread'</code>の場合：<code>'spread'</code>、段の下端の注で<code>numberFormat: 'symbols'</code>の場合：<code>'page'</code>）</td>
-      <td><code>'chapter'</code>は、レベル1の見出しのたびと文書の始まりで、1から番号を振り直します。<code>'document'</code>は文書全体を通して番号を続け、章ごとにレイアウトする本では章から章へと続けます（<code>continuationAfter</code>が最後の番号を<code>continuation.footnoteNumber</code>として引き継ぎます）。<code>'page'</code>はページごとに、<code>'column'</code>は段ごとに1から振り直し、レイアウトが注を組んだ位置で（ページ内の段は読む順に）注を数えます。中国語の本で一般的な页下注です。文書はいったんレイアウトされ、注が置かれた位置で番号が付けられ、番号が安定するまで再びレイアウトされます（追加のビルドは最大3回）。どちらも段の下端の注に適用され、<code>placement: 'chapterEnd'</code>では注は章ごとに番号が付きます。<code>'spread'</code>は、<code>placement: 'spread'</code>用に、見開き（2–3ページ、4–5ページ…）ごとに引用順で振り直します。</td>
+      <td><code>'chapter'</code>は、レベル1の見出しごとと文書の先頭で1から番号を振り直します。<code>'document'</code>は文書全体を通して連番を振り、章単位で組む本では<code>continuationAfter</code>が最終番号を<code>continuation.footnoteNumber</code>として次の章へ引き継ぎます。<code>'page'</code>はページごと、<code>'column'</code>は段ごとに1から振り直し、実際に注が配置された位置（同ページ内の段は読む順）で採番します（中国語書籍で一般的な页下注の方式です）。この場合は一度組版してから配置順に番号を付け直し、番号が安定するまで最大3回まで再組版を行います。<code>'page'</code>と<code>'column'</code>は段下端の注にのみ有効で、<code>placement: 'chapterEnd'</code>では常に章ごとの採番になります。<code>'spread'</code>は<code>placement: 'spread'</code>向けの設定で、見開き（2–3ページ、4–5ページ…）ごとに引用順で1から振り直します。</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>string</code></td>
       <td><code>'decimal'</code></td>
-      <td>番号の書き方です。番号付けの設定が受け付けるどの表記でも指定できます（<code>'decimal'</code>、<code>'lower-roman'</code>、<code>'lower-alpha'</code>、<code>'circled-decimal'</code>（または<code>'①'</code>）、<code>'cjk-decimal'</code>、<code>'一'</code>…）。本文中の合印と、注の冒頭の番号の両方に使われます。<code>circled-decimal</code>は50を超える番号を10進数で書きます。未知の名前は、<code>unknownNumberFormat</code>の警告とともに10進数で番号を付けます。<code>'symbols'</code>（または<code>'&#42;'</code>）は、<code>symbols</code>の参照記号を順に使って注を示します（&#42; † ‡ § ‖ ¶、使い切ると2つ重ね（&#42;&#42; †† ‡‡…）、さらに3つ重ね）。このとき注は、<code>numbering</code>を指定しない限りページごとに数え直されます。postext 1.19以降。</td>
+      <td>番号の書式です。<code>'decimal'</code>、<code>'lower-roman'</code>、<code>'lower-alpha'</code>、<code>'circled-decimal'</code>（または<code>'①'</code>）、<code>'cjk-decimal'</code>、<code>'一'</code>など、Postextが対応するあらゆる番号表記を指定できます。本文中の合印と注冒頭の番号の両方に適用されます。<code>circled-decimal</code>は50を超えると通常の十進数に切り替わり、未知の表記名を指定すると<code>unknownNumberFormat</code>の警告を出して十進数で組まれます。<code>'symbols'</code>（または<code>'&#42;'</code>）を指定すると<code>symbols</code>の記号を順に使い（&#42; † ‡ § ‖ ¶、一巡すると&#42;&#42; †† ‡‡…のように2個重ね、さらに3個重ねになります）、<code>numbering</code>を明示しない限りページごとに数え直されます（postext 1.19以降）。</td>
     </tr>
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
       <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code>（ロシア語と同じ慣習の言語：<code>['&#42;']</code>）</td>
-      <td><code>numberFormat: 'symbols'</code>が書く記号の並びです。使い切ると2つ重ね、さらに3つ重ねになります。Google FontsとFontsourceのラテン文字ファイルには &#42; † § ¶ があります（ダガーは<code>latin-ext</code>）が、‡ と ‖ はなく、PDFではフォントの<code>.notdef</code>グリフで描かれ、<code>missingGlyph</code>の警告が出ます。そのようなフォントでは、この2つを外す（<code>['&#42;', '†', '§', '¶']</code>）か、それらの字形を含むフォントで注を組んでください。空の文字列は無視され、空のリストは既定の並びのままです。postext 1.19以降。</td>
+      <td><code>numberFormat: 'symbols'</code>で順に使用する記号の並びです。一巡すると2個重ね、さらに3個重ねへと進みます。Google FontsやFontsourceのラテン文字サブセットには &#42; † § ¶（ダガーは<code>latin-ext</code>）が含まれる一方、‡ と ‖ は欠けていることが多く、PDFでは代替の<code>.notdef</code>グリフで描画されて<code>missingGlyph</code>の警告が出ます。そうした書体を使う場合はこの2つを除外する（<code>['&#42;', '†', '§', '¶']</code>）か、該当グリフを持つ書体で注を組んでください。空文字列は無視され、空配列を指定すると既定の並びに戻ります（postext 1.19以降）。</td>
     </tr>
     <tr>
       <td><code>markerPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'superscript'</code>は、本文中の合印と注の冒頭の番号を、縮小したサイズで上付きにします。<code>'inline'</code>はそれらをベースライン上に組みます。合印は<code>markerSize</code>、注の番号は注のサイズです。縦組みでは、行内の丸数字の合印は専用のセルの中で正立します。<code>'right'</code>は、日本語の縦組みの本が（1）を組むように、縮小した合印を縦の行の右側にそろえて組みます。横組みでは上付きになります。<code>'side'</code>（合印）は、印を付けた語の脇、ルビの側に小さな合印を組み、語の最後の文字が終わる位置で終わらせます。行の中で場所を取らないため、行はそれがないものとして改行・両端そろえされます。それを収めるには狭すぎる行間は<code>rubyExceedsLeading</code>として報告されます。<code>'auto'</code>は、<code>circled-decimal</code>ではinline、日本語の縦組みの本では<code>'right'</code>、それ以外では上付きになります。どの場合も、合印は直前の文字から離れず、行頭に来ることはありません。</td>
+      <td><code>'superscript'</code>は、本文中の合印と注冒頭の番号を縮小して上付きにします。<code>'inline'</code>はこれらをベースライン上に組み、合印は<code>markerSize</code>、注の番号は注本文のサイズになります（縦組みで行内の丸数字を使う場合は専用のセル内で正立します）。<code>'right'</code>は、日本語の縦組み書籍で一般的な（1）のように、縮小した合印を縦行の右肩にそろえて組みます（横組みでは上付きになります）。<code>'side'</code>（合印）は、対象となる語の脇（ルビと同じ側）に、その最終文字の端に合わせて小さな合印を置きます。行送り方向には幅を取らないため、行の折り返しや両端そろえには影響しませんが、行間が狭すぎて収まらない場合は<code>rubyExceedsLeading</code>として報告されます。<code>'auto'</code>は、<code>circled-decimal</code>ではインライン、日本語の縦組み書籍では<code>'right'</code>、それ以外では上付きになります。どのモードでも合印は直前の文字と切り離されず、行頭禁則が保たれます。</td>
     </tr>
     <tr>
       <td><code>markerSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code>。<code>'side'</code>では<code>0.6em</code>、<code>'right'</code>では<code>0.7em</code></td>
-      <td>インライン、脇、右の合印のサイズです。<code>em</code>は周囲のテキストのサイズです（<code>0.75em</code>がよく使われる縮小率です）。上付きの合印には影響しません。</td>
+      <td>インライン・脇・右配置の合印のサイズです。<code>em</code>は周囲の本文サイズに対する比率になります（縮小には<code>0.75em</code>がよく使われます）。上付きの合印には影響しません。</td>
     </tr>
     <tr>
       <td><code>numberGap</code></td>
       <td><code>'en' | 'em'</code></td>
       <td><code>'en'</code>（日本語の後注：<code>'em'</code>）</td>
-      <td>注の冒頭の番号の後のアキです。二分アキ、または注の全角アキ（番号か注にCJKのテキストが含まれる場合は和文の全角スペース）で、伸縮も改行もしません。postext 1.16以降。</td>
+      <td>注冒頭の番号の後ろに入れるアキです。二分アキ（<code>'en'</code>）または全角アキ（<code>'em'</code>：番号や注にCJK文字が含まれる場合は和文の全角スペース）が入り、行の調整でも伸縮や改行をしません（postext 1.16以降）。</td>
     </tr>
     <tr>
       <td><code>markerTemplate</code></td>
       <td><code>string</code></td>
       <td><code>'&#123;n&#125;'</code>（日本語の縦組みの本：<code>'（&#123;n&#125;）'</code>）</td>
-      <td>注の番号の書き方です。<code>&#123;n&#125;</code>が、番号の書式と文書の数字で書いた番号を表します。<code>'(&#123;n&#125;)'</code>とすると、アラビア語の本の括弧付きの合印«(١)»になります。本文中の合印と注の冒頭の番号の両方を、この形で書きます。<code>&#123;n&#125;</code>を含まないテンプレートは既定値として扱われます。</td>
+      <td>注番号を囲むテンプレートです。<code>&#123;n&#125;</code>の部分が書式と文書の数字体系に従った番号に置き換わります。たとえば<code>'(&#123;n&#125;)'</code>を指定すると、アラビア語書籍で見られる括弧付きの合印«(١)»になります。本文中の合印と注冒頭の番号の両方に使われ、<code>&#123;n&#125;</code>を含まないテンプレートは既定値にフォールバックします。</td>
     </tr>
     <tr>
       <td><code>noteNumberPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline'</code></td>
       <td><code>'auto'</code></td>
-      <td>注の冒頭の番号の位置で、上付きにするか、注のサイズでベースライン上に置くかを決めます。<code>'auto'</code>は<code>markerPosition</code>に従います。アラビア語の本では、本文中の合印を上付きにし、注自身の番号はベースライン上に組みます。</td>
+      <td>注冒頭の番号を、縮小して上付きにするか、注のサイズでベースライン上に組むかを選びます。<code>'auto'</code>は<code>markerPosition</code>に追従します。アラビア語書籍などでは、本文中の合印を上付きにしつつ、注自身の番号はベースライン上に組むのが一般的です。</td>
     </tr>
     <tr>
       <td><code>chapterEndAlign</code></td>
       <td><code>'foot' | 'text'</code></td>
       <td><code>'foot'</code></td>
-      <td><code>placement: 'chapterEnd'</code>の場合の配置です。<code>'foot'</code>は、段を閉じる注を段の下端に組み、余った行は本文と注のあいだに残ります。段の下端の注と同じ配置です。<code>'text'</code>は本文の直下に組みます。</td>
+      <td><code>placement: 'chapterEnd'</code>のときの配置基準です。<code>'foot'</code>は段の下端に注をそろえて組み、余った空間は本文と注のあいだに空けます（段下端の脚注と同じ見た目です）。<code>'text'</code>は本文の最終行のすぐ下に続けて組みます。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>注の文字のサイズです。<code>em</code>と<code>rem</code>は本文のサイズです。注には本文のファミリーとウェイトが使われます。</td>
+      <td>注の文字サイズです。<code>em</code>と<code>rem</code>は本文の文字サイズを基準にします。書体とウェイトは本文から引き継ぎます。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.25em</code></td>
-      <td>注の文字の行送りです。<code>em</code>は注のサイズです。注はベースライングリッドから外れます。段の下端から積み上がり、その上の本文はグリッドに乗ったままです。</td>
+      <td>注の行送りです。<code>em</code>は注の文字サイズを基準にします。注はベースライングリッドには吸着せず、上の本文をグリッドに保ったまま段の下端から積み上がります。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>注の文字の色です。</td>
+      <td>注の文字色です。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>TextAlign</code></td>
       <td>本文の行そろえ</td>
-      <td>注の文字の行そろえです。</td>
+      <td>注の行そろえです。</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>注が、本文とは別に、中国語・日本語・韓国語の文字の間のどこで改行できるかです（<a href="/ja/docs/configuration-east-asian#東アジアの組版"><code>cjk.wordBreak</code></a>を参照）。<code>'keep-all'</code>は、こうした文字の連なりを分けずに保ちます。英語の注が引用する異文（<code>看月光</code>）は、2文字ごとに単語結合子をはさむ必要がなくなり、ページの詩はこれまでどおりどの2文字の間でも改行します。<code>'normal'</code>は、<code>'keep-all'</code>を設定した文書でその逆の働きをします。段の下端の注、章の後の注、見開きの本文の脇の注に適用されます。postext 1.28以降。</td>
+      <td>注の中におけるCJK文字の改行位置を本文とは別に指定します（<a href="/ja/docs/configuration-east-asian#東アジアの組版"><code>cjk.wordBreak</code></a>を参照）。<code>'keep-all'</code>を指定すると、たとえば英文注の中で引用した漢語（<code>看月光</code>）に単語結合子を手動で入れなくても分断されなくなり、一方で本文の詩は従来どおり1文字ごとに折り返せます。文書全体が<code>'keep-all'</code>の場合は、<code>'normal'</code>でその逆の動作にできます。段下端・章末・見開きのすべての注に有効です（postext 1.28以降）。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>注の2行目以降のインデントで、番号より後ろにそろえるためのものです。</td>
+      <td>注の2行目以降の折り返し行に付けるインデントです。番号の後ろに本文の頭をそろえたいときに使います。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code>（ロシア語と同じ慣習の言語：<code>1.5em</code>）</td>
-      <td>注の1行目の字下げで、番号も含みます。<code>hangingIndent</code>を設定すると、注はぶら下げで組まれます。postext 1.100以降。<a href="/ja/docs/cyrillic-layout#ページごとに番号を振る注">ページごとに番号を振る注</a>を参照してください。</td>
+      <td>番号を含めた注の1行目の字下げです。<code>hangingIndent</code>が設定されている場合はそちらが優先され、ぶら下げ組になります（postext 1.100以降。<a href="/ja/docs/cyrillic-layout#ページごとに番号を振る注">ページごとに番号を振る注</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>2つの注のあいだのアキです。</td>
+      <td>連続する注と注のあいだに空ける追加の余白です。</td>
     </tr>
     <tr>
       <td><code>spaceAbove</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>本文の最終行と罫線のあいだのアキです。<code>em</code>は本文のサイズです。<code>'chapterEnd'</code>と<code>chapterEndAlign: 'text'</code>の場合は、<code>spaceAbove</code>＋<code>spaceBelowRule</code>が本文と最初の注のあいだのアキになります。</td>
+      <td>本文の最終行と区切り罫線のあいだのアキです。<code>em</code>は本文の文字サイズを基準にします。<code>placement: 'chapterEnd'</code>かつ<code>chapterEndAlign: 'text'</code>のときは、<code>spaceAbove</code>と<code>spaceBelowRule</code>の合計が本文と最初の注のあいだのアキになります。</td>
     </tr>
     <tr>
       <td><code>spaceBelowRule</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.4em</code></td>
-      <td>罫線と最初の注のあいだのアキです。</td>
+      <td>区切り罫線と最初の注のあいだのアキです。</td>
     </tr>
     <tr>
       <td><code>separator.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>各段の注の上に罫線を引きます。<code>false</code>の場合も、上のアキは残ります。</td>
+      <td>各段の注の上に区切り罫線を描画します。<code>false</code>にしても上下のアキはそのまま残ります。</td>
     </tr>
     <tr>
       <td><code>separator.width</code></td>
       <td><code>number</code></td>
       <td><code>0.3</code></td>
-      <td>段の幅に対する比率（0–1）で表した罫線の長さで、段の左端から引きます。</td>
+      <td>段幅に対する比率（0–1）で指定する罫線の長さで、段の行頭側から引かれます。</td>
     </tr>
     <tr>
       <td><code>separator.lineWidth</code></td>
@@ -216,19 +218,19 @@ footnotes: {
 }
 ```
 
-**日本語の本**。日本語の文書（`locale: 'ja'`、postext 1.16以降）では、未設定のフィールドにJLReq §4.2の値が使われます。縦組みの本は注を章の後に組み（`placement: 'chapterEnd'`、後注）、章ごとに番号を付け、合印`（{n}）`を行の右に置きます（`markerPosition: 'right'`、数字は`cjk.uprightDigits`により正立）。横組みの本は注をページの下端に組み、ページごとに番号を付け、合印を上付きにします。どちらも罫線を組幅の3分の1の長さで引き（`separator.width: 1/3`）、章の後に置く注には`numberGap: 'em'`と2字分のぶら下げインデントを使います。明示した値が優先され、保存時にも保持されます（`stripFootnotesDefaults`は文書自身の既定値と比較します）。中国語、アラビア語、ラテン文字の文書の解決結果は従来どおりです。`footnoteDocumentDefaults(locale, writingMode, placement?)`はこれらの値を返します。合印は文末の。の前に書いてください（`先生[^1]。`）。合印は直前の文字から離れず、。が行頭に来ることはありません。[日本語の組版 › 注](/ja/docs/japanese-layout#注)を参照してください。
+**日本語書籍での既定値**：日本語の文書（`locale: 'ja'`、postext 1.16以降）では、未設定の項目にJLReq §4.2に準拠した既定値が自動で補われます。縦組みでは章末の後注（`placement: 'chapterEnd'`）として章ごとに採番され、行の右側に`（{n}）`の合印を置き（`markerPosition: 'right'`、数字は`cjk.uprightDigits`により正立）、`numberGap: 'em'`と2字分のぶら下げインデントが付きます。横組みではページ下端の脚注としてページごとに採番され、合印は上付きになります。どちらの場合も組幅の3分の1の長さの罫線（`separator.width: 1/3`）が引かれます。明示的に指定した値は常に優先され、保存時にも保持されます（`stripFootnotesDefaults`は一般の既定値ではなく文書自身の既定値と比較します）。中国語・アラビア語・ラテン文字の文書は従来どおりの既定値で解決されます。実際の解決値は`footnoteDocumentDefaults(locale, writingMode, placement?)`で確認できます。なお、文末では合印を句点の直前に置いてください（`先生[^1]。`）。こうすることで合印は直前の文字に結び付き、句点が行頭に来るのを防げます。詳しくは[日本語の組版 › 注](/ja/docs/japanese-layout#注)をご覧ください。
 
-段の下端での注の組み方は次のとおりです。
+段下端の脚注は、ページ送りと次のように連動します。
 
-- **注と引用箇所は同じ段に置かれます**。行を置く前に、レイアウトはその行が初めて引用する注の高さ（その段の最初の注の場合は罫線も）を加えます。その下に注が収まらない行は、オーファンとウィドウの規則に従い、段落の残りとともに次の段へ移ります。段の本文領域は注の高さの分だけ縮むため、段末そろえと章の最後の帯では本文だけが数えられます。
-- **複数の注**が1つの段にある場合は、1本の罫線の下に引用順に積み重なります。あとで再び引用された注は番号を保ち、二度は組まれません。
-- **下側のフロート**。注を組んだ後に段の下端を占める図は、注の上に入ります。図の後に組まれた注は図の上に入ります。章の最終ページで、ページ幅の図が最後の本文のすぐ下まで上がるとき（`layout.hugClosingFloats`）、段の下端の注も図と一緒に上がり、図の上に残ります。
-- **囲み**。囲み（インライン、フロート、固定）の中で引用された注は、引用した行がある段の内容の下に収まるなら、その段の下端に置かれます。囲みの後の本文は通常その段で注の上に続きます。段に余地がないときは、本文が続く段の下端に置かれます。章を閉じる囲みは、注を自分のページに残します。
-- **制限**。注は分割されません。段より高い注は段からはみ出します。キャプション、表のセル、見出しの中の合印は読み取られません（書いたとおりに印字されます）。
-- **出力**。Canvas、HTML、PDFは注、合印（上付きの番号）、罫線を描画します。PDFでは各合印がその注にリンクし、タグ付きPDFでは各注を、一意の`/ID`の付いた`Note`要素とし、構造ツリーの`/IDTree`に列挙します（PDF/UA-1）。注は`footnoteNote`が設定された`VDTBlock`として`page.floats`に、罫線は`page.footnoteAreas`に入ります。
-- **警告**。`undefinedFootnote`（定義のない合印。番号は空の注の上に印字されます）と`unusedFootnote`（どの合印からも引用されない定義。組まれません）があります。
+- **合印と注の結び付き**：行を確定する前に、レイアウトエンジンはその行で初めて引用された注の高さ（その段の最初の注なら区切り罫線の高さも含む）を見積もります。注が下に収まりきらない場合、その行は通常のオーファン・ウィドウ規則に従って段落の残りとともに次の段へ送られます。また、注の高さのぶんだけ本文の有効領域が縮むため、段末そろえや章末の段組みバランス調整では本文のみが計測対象になります。
+- **積み上げと再引用**：1つの段に複数の注がある場合は、1本の罫線の下に引用順で積み上がります。同じ注をあとから再び引用したときは、元の番号がそのまま使われ、注のテキストが重複して組まれることはありません。
+- **下側のフロート**：すでにある脚注のあとに置かれた下側フロートは脚注の上に配置され、下側フロートの後ろで引用された脚注はそのフロートの上に置かれます。章の最終ページでページ幅のフロートが本文直下へ引き上げられる場合（`layout.hugClosingFloats`）は、段下端の脚注も一緒に引き上げられてフロートの上に留まります。
+- **囲み記事**：インライン・フロート・固定配置の囲みの中で引用された注は、その段の下端に余裕があればそこに配置され、囲みの後に続く本文は通常どおり注の上に入ります。段に余地がない場合は、本文が再開される次の段の下端へ移ります。章末を締めくくる囲みの注は、そのページ自身に残ります。
+- **制約事項**：1つの脚注が段をまたいで分割されることはありません。1段の高さより長い注ははみ出します。また、キャプション・表のセル・見出し内の合印は解釈されず、記述どおりの文字として印字されます。
+- **出力とアクセシビリティ**：Canvas、HTML、PDFのいずれも注本文・合印・区切り罫線を描画します。PDFでは各合印が注への内部リンクになり、タグ付きPDFでは各注がPDF/UA-1に準拠した一意の`/ID`付き`Note`要素として構造ツリーの`/IDTree`に登録されます。VDT上では、注は`footnoteNote`プロパティを持つ`VDTBlock`として`page.floats`に、罫線は`page.footnoteAreas`に格納されます。
+- **警告**：定義のない合印には`undefinedFootnote`（空の注の上に番号を印字）、一度も引用されていない定義には`unusedFootnote`（出力から除外）が報告されます。
 
-解決関数と除去関数は、ほかのセクションと同じ形です。
+プログラム向けのヘルパー関数は、ほかの設定セクションと同じ命名パターンに従います。
 
 ```ts
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
@@ -239,7 +241,7 @@ resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields t
 
 ## 行番号
 
-`lineNumbers`プロパティは、5行ごと（またはN行ごと）に、行番号をその行の横の余白に印字します。校訂版、詩のアンソロジー、法令の本文、学校向けの版がこうして行番号を付けます。数えるのは`:::verse`の詩の行か、本文のすべての行です。既定では無効です。各番号は自分の行のベースライン上に独自のサイズで描かれ、行を動かすことはありません。ページは番号がない場合とまったく同じにレイアウトされます。postext 1.23から使えます。
+校訂版、詩集、法令集、教材などでは、読者が特定の箇所を正確に指し示せるよう、5行ごと（あるいは任意の行数ごと）に余白へ**行番号**を振ることがあります。`lineNumbers`プロパティを使うと、`:::verse`で組んだ詩の行や本文の全行を対象に行番号を表示できます（既定では無効）。各番号は行のベースラインに合わせて独自のサイズで描画され、本文の行折り返しやページ送りに一切影響を与えません。postext 1.23以降で利用できます。
 
 ```ts
 interface LineNumbersConfig {
@@ -276,73 +278,73 @@ interface LineNumbersConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>行番号を印字します。縦組みの文書（<code>layout.writingMode: 'vertical-rl'</code>）には付かず、そこで<code>true</code>にすると<code>lineNumbersUnsupported</code>として報告されます。</td>
+      <td>余白への行番号表示を有効にします。縦組み文書（<code>layout.writingMode: 'vertical-rl'</code>）には対応しておらず、<code>true</code>にすると<code>lineNumbersUnsupported</code>の警告が出ます。</td>
     </tr>
     <tr>
       <td><code>count</code></td>
       <td><code>'verse' | 'all'</code></td>
       <td><code>'verse'</code></td>
-      <td><code>'verse'</code>は<code>:::verse</code>の詩の行を、1行につき1回数えます。行長に収まらない詩の行が次の行に折り返した部分には番号が付かず、連と連のアキも数えません。古典アラビア語の配置で組んだ詩は、1ベイトを1行と数えます。段違いに組んだベイトの2行目は数えません。<code>'all'</code>は本文の段落、リストの項目、引用、詩のすべての行を、読む順に数えます。ページごと、段ごと、上から下へです。</td>
+      <td><code>'verse'</code>は<code>:::verse</code>ブロック内の論理行だけを数えます。行長を超えて折り返された継続行や連間の空行は数えず、古典アラビア語詩では1ベイトを1行と数えて段違いに組まれた第2行をスキップします。<code>'all'</code>は本文の段落・箇条書き項目・引用ブロック・詩の描画されたすべての行を、ページごと・段ごとに上から読む順で数えます。</td>
     </tr>
     <tr>
       <td><code>interval</code></td>
       <td><code>number</code></td>
       <td><code>5</code></td>
-      <td>この数の倍数にあたる行（5、10、15…）の番号を印字します。最初の行が37の詩では40、45…が印字されます。詩の開始行で独自の値を指定できます（<code>interval=N</code>）。</td>
+      <td>この値の倍数にあたる行（5、10、15…）にだけ番号を印字します。たとえば37行目から始まる詩では40、45…が表示されます。詩のブロック開始行に<code>interval=N</code>を書けば詩ごとに上書きできます。</td>
     </tr>
     <tr>
       <td><code>numberFirst</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>数え直しのたびに、最初に数える行の番号も印字します。</td>
+      <td>数え直しが起きた直後の最初の行を、<code>interval</code>の倍数でなくても必ず印字します。</td>
     </tr>
     <tr>
       <td><code>restart</code></td>
       <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
       <td><code>count: 'verse'</code>では<code>'poem'</code>、<code>count: 'all'</code>では<code>'page'</code></td>
-      <td>数え直す位置です。数え直さない（<code>'document'</code>。本の章をまたいで続きます）、レベル1の見出しごと（<code>'chapter'</code>）、レベル1か2の見出しごと（<code>'section'</code>）、ページごと（<code>'page'</code>）、<code>:::verse</code>の詩ごと（<code>'poem'</code>）のいずれかです。詩の<code>lineStart=N</code>と、<code>:::numbering</code>ディレクティブの<code>lines=N</code>は、どのモードでも任意の位置で数え直します。</td>
+      <td>番号をリセットする区切りです。通して数える（<code>'document'</code>：本の章をまたいで連続）、レベル1の見出しごと（<code>'chapter'</code>）、レベル1または2の見出しごと（<code>'section'</code>）、ページごと（<code>'page'</code>）、<code>:::verse</code>の詩ごと（<code>'poem'</code>）から選べます。また、どのモードでも詩の<code>lineStart=N</code>や<code>:::numbering</code>ディレクティブの<code>lines=N</code>によって任意の位置で振り直せます。</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>数え直しの後の最初の行の番号です。</td>
+      <td>数え直しの直後に割り当てる最初の行番号です。</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
       <td><code>'outer'</code></td>
-      <td>番号を置く側です。<code>'outer'</code>は小口側で、奇数ページでは右、偶数ページでは左、右綴じの本では逆になります。<code>'inner'</code>はのど側です。<code>'left'</code>と<code>'right'</code>はどのページでも同じ側です。<code>'start'</code>と<code>'end'</code>は文書の方向に従い、右から左へ書く本では<code>'start'</code>が右になります。<code>'side'</code>は、<code>layout.sideColumnRole: 'floats'</code>の<code>'oneAndHalf'</code>レイアウトのサイド段に、本文側の辺にそろえて置きます（<code>gap</code>は使いません）。サイド段のないページでは<code>'outer'</code>になります。</td>
+      <td>番号を配置する余白の側です。<code>'outer'</code>は小口側（左綴じでは奇数ページが右・偶数ページが左、右綴じではその逆）、<code>'inner'</code>はのど側です。<code>'left'</code>と<code>'right'</code>はページを問わず固定位置になり、<code>'start'</code>と<code>'end'</code>は書字方向に追従します（RTLでは<code>'start'</code>が右）。<code>'side'</code>は<code>layout.sideColumnRole: 'floats'</code>の<code>'oneAndHalf'</code>レイアウトにおいてサイド段の本文寄りの端にそろえて配置します（<code>gap</code>は無視され、サイド段のないページでは<code>'outer'</code>にフォールバックします）。</td>
     </tr>
     <tr>
       <td><code>multiColumn</code></td>
       <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
       <td><code>'outer-edges'</code></td>
-      <td>本文の段が2つ以上並ぶページの場合です。<code>'outer-edges'</code>は最初の段の番号をその左に、最後の段の番号をその右に置き、間の段は<code>'each'</code>に従います。<code>'gutter'</code>は段間に置きます。最初の段の番号はその右、ほかの段の番号はその左です。<code>'each'</code>は各段の番号を<code>position</code>の側に置きます。</td>
+      <td>2段組み以上のページでの配置ルールです。<code>'outer-edges'</code>は最初の段の番号を左側、最後の段の番号を右側に出し、中間の段は<code>'each'</code>に従います。<code>'gutter'</code>は段間に配置します（最初の段は右側、それ以外の段は左側）。<code>'each'</code>はすべての段の番号を<code>position</code>で指定した側に出します。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>段の端から番号までの距離です。<code>em</code>は番号自身のサイズです。</td>
+      <td>段の端から行番号までの水平距離です。<code>em</code>は番号自身の文字サイズを基準にします。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code>は各番号を本文側にそろえます。左の余白では右そろえ、右の余白では左そろえです。<code>'left'</code>と<code>'right'</code>は、そのページでいちばん幅の広い番号の幅の中でそろえます。</td>
+      <td><code>'auto'</code>は番号を本文側に引き寄せてそろえます（左余白では右そろえ、右余白では左そろえ）。<code>'left'</code>と<code>'right'</code>は、そのページ内で最も幅の広い番号の幅を基準にそろえます。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>本文のファミリー</td>
-      <td>番号の書体です。ほかのファミリーと同じく読み込まれ、埋め込まれます。</td>
+      <td>番号の書体です。ほかの書体と同様に自動で読み込まれ、埋め込まれます。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>番号のサイズです。<code>em</code>は本文のサイズです。</td>
+      <td>番号の文字サイズです。<code>em</code>は本文のサイズを基準にします。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
@@ -354,19 +356,19 @@ interface LineNumbersConfig {
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>番号をイタリックで組みます。</td>
+      <td>番号をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>番号の色です。パレットにリンクした色は、部やセクションのパレットに従います。</td>
+      <td>番号の文字色です。パレットに連動した色は部やセクションの配色に自動で追従します。</td>
     </tr>
     <tr>
       <td><code>format</code></td>
       <td><code>string</code></td>
       <td>十進数</td>
-      <td>番号の書き方で、<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>のどれでも使えます（<code>'lower-roman'</code>、<code>'arabic-indic'</code>、<code>'一'</code>…）。十進数の番号は文書の数字（<code>numerals</code>）で書かれます。不明な名前では十進数になり、<code>unknownNumberFormat</code>の警告が出ます。</td>
+      <td>番号の表記形式です。<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>にあるすべての形式（<code>'lower-roman'</code>、<code>'arabic-indic'</code>、<code>'一'</code>…）を指定できます。十進数は文書の数字設定（<code>numerals</code>）に従い、未知の形式名は<code>unknownNumberFormat</code>の警告を出して十進数にフォールバックします。</td>
     </tr>
   </tbody>
 </table>
@@ -383,21 +385,21 @@ lineNumbers: {
 }
 ```
 
-数える行と数えない行：
+数える対象と除外される対象は以下のとおりです。
 
-- **数えないもの**：見出し、キャプション、表と画像、別行立て数式、デザインのテキスト（扉、柱）、脚注と章末の注、目次、索引と参考文献の項目、白ページ。
-- **囲みと散文**。 囲みの中のテキストは数えません。`count: 'verse'`では散文も数えません。ただし、そのテキストを組む段落スタイルが`lineNumbers: true`を指定していれば数えます。`lineNumbers: false`のスタイルは決して数えません（[段落スタイル](/ja/docs/configuration-styles#段落スタイル)を参照）。
-- **1つの詩**。 詩の開始行には`numbered=false`（その詩の行を数えない）、`lineStart=N`（最初の行をNとし、そこから数え直す）、`interval=N`を書けます。`:::numbering{lines=N}`は、どこにあっても、次に数える行をNにします。[文書形式 › `:::verse`](/ja/docs/document-format-directives#verse)と[`:::numbering`](/ja/docs/document-format-directives#numbering)を参照してください。
+- **常に除外される要素**：見出し、キャプション、表、図版、別行立て数式、デザインスロット内のテキスト（扉や柱）、脚注と後注、目次、索引と参考文献の項目、白ページ。
+- **囲み記事と散文**：囲みの中のテキストや、`count: 'verse'`における散文は既定では数えませんが、該当する段落スタイルに`lineNumbers: true`が設定されていればカウントされます。反対に、`lineNumbers: false`の段落スタイルはどの設定でも決して数えません（[段落スタイル](/ja/docs/configuration-styles#段落スタイル)を参照）。
+- **詩ごとの個別指定**：`:::verse`の開始行に`numbered=false`（カウントしない）、`lineStart=N`（Nから振り直す）、`interval=N`を指定できます。原稿内の任意の位置で`:::numbering{lines=N}`を使えば、次の行から番号をNにリセットできます。[文書形式 › `:::verse`](/ja/docs/document-format-directives#verse)および[`:::numbering`](/ja/docs/document-format-directives#numbering)をご覧ください。
 
-章ごとにレイアウトする本では、`restart: 'document'`は`continuation.lineNumber`で章から次の章へ数を引き継ぎます。`continuationAfter`は詩の行をテキストから数えます。`count: 'all'`では数がレイアウトによって決まるので、ホストは前の章の文書の`lastLineNumber`を渡します。Sandboxはそうしています。
+章単位で組版する書籍では、`restart: 'document'`は`continuation.lineNumber`を通じて章から次の章へ番号を引き継ぎます。詩の行数は`continuationAfter`がテキストから直接算出し、`count: 'all'`では組版結果によって行数が決まるため、ホスト（Sandboxも同様）は前の章の文書が記録した`lastLineNumber`を渡します。
 
-`position: 'side'`では、番号はサイドの囲み、キャプション、図とサイド段を共有します。そのどれかに重なる番号もそのまま描かれ、どちらも動きません。レイアウトは、番号を付けた行を指す内容の警告`lineNumberOverlap`を出します。
+`position: 'side'`のとき、サイド段に傍注の囲み・キャプション・図版が置かれて重なることがあっても、どちらも位置は動かさずそのまま描画され、対象の行を指す`lineNumberOverlap`警告が出力されます。
 
-**出力**。 Canvas、PDF、HTMLビューアー、固定レイアウトのEPUBが番号を描画します。タグ付きPDFでは番号はレイアウトのアーティファクトで、それぞれに空の`/ActualText`が付くので、コピーや抽出したテキストは番号を含まずに行から行へ続きます。HTML出力は番号を支援技術（`aria-hidden`）、選択、コピーするテキストから隠します。行を閲覧システムが組むリフロー型のEPUBでは、詩の行の番号だけが残ります。印刷版で番号の付く行の横、連の行頭側の余白に置く`pt-line-number`のspan（これも`aria-hidden`）です。VDTでは、番号は各ページのデザインスロット（`page.lineNumbers`。そのテキストブロックには`artifact`の印が付きます）と、マークのリスト（`page.lineNumberMarks`：`number`、`label`、`columnIndex`、`blockId`、`lineIndex`）です。文書は`lastLineNumber`を記録します。
+**出力とアクセシビリティ**：Canvas、PDF、HTMLビューアー、固定レイアウトEPUBではすべての行番号が描画されます。タグ付きPDFでは空の`/ActualText`を持つレイアウトアーティファクトとして扱われ、コピーやテキスト抽出で行番号が混入しません。HTML出力でも`aria-hidden`が付与され、選択やコピーの対象から外れます。閲覧端末側で改行が決まるリフロー型EPUBでは詩の行番号のみが保持され、印刷版で番号が付いた行の横（連の行頭側余白）に`aria-hidden`付きの`pt-line-number`スパンとして出力されます。VDT上では、各ページの`page.lineNumbers`（`artifact`フラグ付きのブロック）および`page.lineNumberMarks`（`number`、`label`、`columnIndex`、`blockId`、`lineIndex`）に記録され、文書オブジェクトは`lastLineNumber`を保持します。
 
-**対応していないもの**：縦組みの行番号、行の番号を印字する相互参照、行番号に結び付けた注、表のセル、キャプション、コードリストの行の番号。
+**現在の制約**：縦組みの行番号、行番号を参照する相互参照、行番号に紐づく注、および表のセル・キャプション・コードブロック内の行番号には対応していません。
 
-Sandboxでは、これらの設定はデザインパネルの**行番号**セクションです。解決関数と除去関数は、ほかのセクションと同じ形です。書体、ウェイト、色は本文から取ります。
+Sandboxではデザインパネルの**行番号**セクションから設定できます。プログラムから解決・除去する場合も、ほかのセクションと同じヘルパーが用意されています（未設定の書体・ウェイト・色は本文の設定を引き継ぎます）。
 
 ```ts
 import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
@@ -408,7 +410,9 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // 未設定の�
 
 ## 相互参照
 
-`crossRefs`プロパティは、[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)が番号やページの前後に印字する語と、スタイルを指定しない`:ref`に使うスタイルを設定します。各テンプレートには、番号が入る位置に`{n}`を書きます。これを含まないテンプレートでは、ノーブレークスペースの後に番号が入ります（`"§"`は「*§ 3.2*」と印字されます）。未設定のテンプレートは文書の言語に従い、英語では*chapter / section / p.*、スペイン語では*capítulo / sección / pág.*、中国語では`第{n}章` / `第{n}节` / `第{n}页`、日本語では`第{n}章` / `{n}節` / `{n}ページ`、アラビア語では`الفصل {n}` / `القسم {n}` / `ص {n}`となります。フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字の諸言語（ロシア語では`глава {n}` / `раздел {n}` / `с. {n}`）も同様です。
+原稿を書き進めて章や節の順番が変わっても、相互参照を使えば「第3章」や「12ページ」といった参照先の番号を常に正確に保てます。`crossRefs`プロパティは、[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)の番号やページ番号の前後に添える語句、および`:ref`で`style=`を省略したときの既定の表示形式を決める設定です。
+
+各テンプレートでは番号を差し込む位置に`{n}`を記述します。`{n}`を省くと、ノーブレークスペースに続けて番号が補われます（たとえば`"§"`を指定すると「*§ 3.2*」と組まれます）。テンプレートが未設定の場合は文書の言語に従い、英語では*chapter / section / p.*、スペイン語では*capítulo / sección / pág.*、中国語では`第{n}章` / `第{n}节` / `第{n}页`、日本語では`第{n}章` / `{n}節` / `{n}ページ`、アラビア語では`الفصل {n}` / `القسم {n}` / `ص {n}`となります。フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字の諸言語（ロシア語では`глава {n}` / `раздел {n}` / `с. {n}`）も、それぞれの慣習に沿った表記が自動で選ばれます。
 
 ```ts
 interface CrossRefsConfig {
@@ -434,40 +438,40 @@ interface CrossRefsConfig {
       <td><code>chapter</code></td>
       <td><code>string</code></td>
       <td>言語による</td>
-      <td>レベル1の見出しへの参照に使います（<code>"chapter &#123;n&#125;"</code>）。テンプレートがすでにその語を含む見出し番号（<code>Chapter &#123;1&#125;</code>、<code>第&#123;1:一&#125;章</code>）は、そのまま印字されます。</td>
+      <td>レベル1の見出しを参照する際のテンプレートです（例：<code>"chapter &#123;n&#125;"</code>）。見出し自身の番号テンプレートにすでに「Chapter」や「章」などの接頭語が含まれている場合（<code>Chapter &#123;1&#125;</code>、<code>第&#123;1:一&#125;章</code>など）は、語が重複しないようそのまま印字されます。</td>
     </tr>
     <tr>
       <td><code>section</code></td>
       <td><code>string</code></td>
       <td>言語による</td>
-      <td>レベル2–6の見出しへの参照に使います（<code>"section &#123;n&#125;"</code>、<code>"§ &#123;n&#125;"</code>）。</td>
+      <td>レベル2〜6の見出しを参照する際のテンプレートです（例：<code>"section &#123;n&#125;"</code>、<code>"§ &#123;n&#125;"</code>）。</td>
     </tr>
     <tr>
       <td><code>page</code></td>
       <td><code>string</code></td>
       <td>言語による</td>
-      <td>ページ参照（<code>style=page</code>）に使います（<code>"p. &#123;n&#125;"</code>、<code>"page &#123;n&#125;"</code>）。</td>
+      <td>ページ参照（<code>style=page</code>）のテンプレートです（例：<code>"p. &#123;n&#125;"</code>、<code>"page &#123;n&#125;"</code>）。</td>
     </tr>
     <tr>
       <td><code>defaultStyle</code></td>
       <td><code>'default' | 'number' | 'title' | 'page'</code></td>
       <td><code>'default'</code></td>
-      <td><code>style=</code>を指定しない、見出しまたはアンカーへの<code>:ref</code>が印字する内容です。<code>'default'</code>：番号付きの見出しはその語と番号、番号のない見出しはタイトル、アンカーはそのテキストを印字します。<code>style</code>を指定した参照はその指定を保ち、図と表への参照には影響しません。</td>
+      <td>見出しやアンカーへの<code>:ref</code>で<code>style=</code>を省略したときの表示形式です。<code>'default'</code>では、番号付き見出しにはラベル語と番号を、番号なし見出しにはタイトルを、アンカーにはアンカーテキストを印字します。明示的な<code>style=</code>指定が常に優先され、図表への参照には影響しません。</td>
     </tr>
     <tr>
       <td><code>breakLabels</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>ラベルが語である参照の、スペースの位置での改行を許します。対象は、<code>[語]{'{#id}'}</code>アンカーのテキスト、見出しや囲みのタイトル、<code>text="…"</code>による上書き（図や表への参照でも同じ）です。ラベルのスペースは行に合わせて伸縮し、参照は1つのリンクのままです。語はハイフネーションされません。このようなラベルの中では、数字、ローマ数字、1文字だけの語は前の語から離れません（<code>Fig. 1a</code>、<code>plate IV</code>）。番号やページを含むラベル（<em>section 3.2</em>、<em>p. 112</em>、<em>Fig. 1.7</em>、<em>Theorem 2</em>）は、テンプレートに通常のスペースがあっても改行されません。<code>false</code>は、postext 1.27までと同じく、すべてのラベルを内側で改行しない1語として組みます。<code>configVersion</code> 12より前に保存した設定で、テキストに参照があるものは<code>false</code>で読み込まれるので、行の位置は変わりません（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
+      <td>語句からなる参照ラベルのスペース位置での改行を許可します。対象は<code>[語]{'{#id}'}</code>アンカーのテキスト、見出しや囲みのタイトル、<code>text="…"</code>による上書き（図表への参照を含む）です。ラベル内のスペースは行の両端そろえに合わせて伸縮し、ラベル全体は1つのリンクのまま保たれ、途中の単語がハイフネーションされることはありません。数字・ローマ数字・1文字の語は直前の語と離れず（<code>Fig. 1a</code>、<code>plate IV</code>）、番号やページを含むラベル（<em>section 3.2</em>、<em>p. 112</em>、<em>Fig. 1.7</em>、<em>Theorem 2</em>）はテンプレートに通常のスペースがあっても分割されません。<code>false</code>にするとpostext 1.27以前と同様にすべてのラベルを分割しない1つの塊として組みます。<code>configVersion</code> 12より前に保存された設定でテキスト内に参照を含むものは、既存の行折り返しを崩さないよう<code>false</code>として読み込まれます（<a href="/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル">postext 1.4以前で書き出したバンドル</a>を参照）。</td>
     </tr>
   </tbody>
 </table>
 
-参照には、すべての参照に共通する色、ウェイト、傾き（`bodyText.referenceColor`、`referenceBold`、`referenceItalic`）が使われます。
+相互参照の文字色・太さ・斜体は、本文設定の`bodyText.referenceColor`、`referenceBold`、`referenceItalic`を引き継ぎます。
 
 ## 引用
 
-`citations`プロパティでは、引用スタイルと、引用と参考文献の見た目を選びます。記法は[引用と参考文献](/ja/docs/document-format-notes-references#引用と参考文献)で説明しています。スタイルは`postext-citeproc`パッケージが適用します。
+学術書、教科書、論文では、分野や出版社の規定に沿った厳格な引用表記が求められます。`citations`プロパティは、使用するCSL引用スタイルや、本文中の引用記号・注方式の引用・自動生成される参考文献一覧の組版ルールをまとめて設定する項目です。スタイルの適用は`postext-citeproc`パッケージが担います。Markdownでの引用記法は[引用と参考文献](/ja/docs/document-format-notes-references#引用と参考文献)をご覧ください。
 
 <YouTubeVideo film="citationStyles" />
 
@@ -513,134 +517,134 @@ interface CitationsConfig {
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td><code>'apa'</code></td>
-      <td>同梱のスタイルのID（<a href="/ja/docs/document-format-notes-references#スタイル">スタイル</a>を参照）または<code>'custom'</code>です。スタイルは、引用と文献項目の内容（名前、日付、順序、句読点、引用を注にするかどうか）を決めます。</td>
+      <td>同梱されているCSLスタイルのID（<a href="/ja/docs/document-format-notes-references#スタイル">スタイル</a>を参照）または<code>'custom'</code>を指定します。著者名や発行年の書式、並べ替え、句読点、文中引用か注方式かといったルールはすべてこのスタイルが決めます。</td>
     </tr>
     <tr>
       <td><code>customStyle</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td><code>style</code>が<code>'custom'</code>のときに使う、CSLスタイル全体（<code>.csl</code>ファイルのXML）です。Sandboxではファイルから読み込みます。</td>
+      <td><code>style</code>が<code>'custom'</code>のときに使用するCSLスタイル全体のXML文字列（<code>.csl</code>ファイルの内容）です。Sandboxではファイルから直接読み込めます。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>文書の言語</td>
-      <td>スタイルが語句を書くときのCSLロケールです（<code>en-US</code>、<code>es-ES</code>、<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>ru-RU</code>、<code>uk-UA</code>、<code>bg-BG</code>、<code>sr-Cyrl-RS</code>、<code>mn-MN</code>…）。日本語の文書は<code>ja-JP</code>として扱われ、叙述的な引用では2人の著者を「と」でつなぎ、それより多い場合は「ほか」で省略します。</td>
+      <td>スタイルが接続詞や省略語を出力する際のCSLロケールです（<code>en-US</code>、<code>es-ES</code>、<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>ru-RU</code>、<code>uk-UA</code>、<code>bg-BG</code>、<code>sr-Cyrl-RS</code>、<code>mn-MN</code>など）。たとえば日本語の文書は<code>ja-JP</code>となり、文脈上の引用では2名の著者を「と」で結び、3名以上は「ほか」で省略します。</td>
     </tr>
     <tr>
       <td><code>link</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>引用を参考文献の項目にリンクします（PDFのリンク、HTMLのアンカー、Sandboxでのクリック）。</td>
+      <td>本文中の引用を参考文献一覧の該当項目へリンクします（PDFの内部リンク、HTMLアンカー、Sandboxでのクリック移動）。</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
       <td><code>'style'</code></td>
-      <td>番号方式のスタイルで、引用をどう示すかです。スタイルの表記どおり、<code>[1]</code>、<code>(1)</code>、上付き、<code>〔1〕</code>（縦組みでは正立）から選びます。番号の後にロケーターが続きます。</td>
+      <td>番号方式のスタイルで引用記号をどう囲むかを選びます。CSLスタイルの既定表記（<code>'style'</code>）のほか、<code>[1]</code>、<code>(1)</code>、上付き、<code>〔1〕</code>（縦組みでは正立）から選択できます。ロケーター（ページ番号など）を添える場合は番号の後ろに続きます。</td>
     </tr>
     <tr>
       <td><code>collapseRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>連続する番号を範囲にまとめます。独立した1つの合印の場合は<code>1–3</code>、IEEEの場合は<code>[2]–[4]</code>です。<code>false</code>では別々のままにします。</td>
+      <td>連続する引用番号を範囲表記にまとめます。単独記号なら<code>1–3</code>、IEEE方式なら<code>[2]–[4]</code>のようになり、<code>false</code>にするとすべての番号を個別に並べます。</td>
     </tr>
     <tr>
       <td><code>notes</code></td>
       <td><code>'footnote' | 'warichu'</code></td>
       <td><code>'footnote'</code></td>
-      <td>注方式のスタイルで引用を組む場所です。脚注（<code>footnotes</code>の設定どおりに配置・番号付け）か、行の中に2行で組む割注（夹注）かを選びます。</td>
+      <td>注方式のスタイルで引用をどこに組むかを決めます。<code>footnotes</code>の設定に従う通常の脚注（<code>'footnote'</code>）か、行の中に2行立てで組み込む割注（<code>'warichu'</code>、夹注）かを選べます。</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>引用を本全体で通して扱うか、章ごとに扱うか（各文書、および引用のあとの各レベル1見出し）。章ごとでは、番号方式のスタイルは各章を1から数え、2つの章で引用された文献はそれぞれの章の番号を取ります。注のスタイルは各章の最初の引用で文献を完全な形で書きます。<code>bibliography.scope: 'chapter'</code>と組み合わせて使い、章の一覧はその章の番号になります。</td>
+      <td>引用を本全体で通し番号にするか、章ごとにリセットするかを決めます（各文書、および引用が現れたあとの各レベル1見出しで切り替え）。<code>'chapter'</code>では番号方式のスタイルは各章で1から振り直され、複数の章で引かれた文献にはその章ごとの番号が付きます。注方式のスタイルでは各章の初出時に完全な書誌情報を表示します。<code>bibliography.scope: 'chapter'</code>と組み合わせると、章末の文献一覧もその章の番号と一致します。</td>
     </tr>
     <tr>
       <td><code>hyphenateNames</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>引用した著者の名前を辞書で分割できるようにします。<code>false</code>にすると、参考文献に現れるすべての人物（著者、編者、訳者）の姓と、1つの文字列で指定した名前を、大文字で始まる形で現れるかぎり、どこでも分割しません。引用の中でも、本文でも、一覧でも同じなので、行が<code>(Lup-</code>で終わることはありません。二重姓は部分ごとに扱います。著者の姓がBakerでも、<code>baker</code>という語が分割されなくなることはありません。<a href="/ja/docs/configuration-language#分割しない語">分割しない語</a>を参照してください。</td>
+      <td>引用した著者の姓をハイフネーション辞書で分割できるようにします。<code>false</code>にすると、参考文献リストに登場するすべての人物（著者・編者・訳者）の姓と単一文字列の団体名が、大文字始まりで現れるかぎり、本文中・引用内・文献一覧のどこであっても分割されなくなり、<code>(Lup-</code>のような不自然な改行を防げます。複合姓は要素ごとに保護され、大文字・小文字は区別されるため、著者にBakerがいても小文字の一般名詞<code>baker</code>のハイフネーションは妨げません（<a href="/ja/docs/configuration-language#分割しない語">分割しない語</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>bibliography.title</code></td>
       <td><code>string</code></td>
       <td>言語による</td>
-      <td>一覧の上に置くタイトルで、太字の段落になります。空白にするとタイトルは付きません。独自の見出しは<code>:::bibliography</code>の上に置きます。</td>
+      <td>文献一覧の上に挿入される太字の段落見出しです。空文字または空白を指定すると省略でき、<code>:::bibliography</code>の直前に自分でMarkdownの見出しを置きたいときに便利です。</td>
     </tr>
     <tr>
       <td><code>bibliography.scope</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>本が引用するすべての文献を1つの一覧にするか、章ごとにその章が引用する文献の一覧を作るかです。複数の章からなる文書では、各H1が新しい章の一覧を始めます。<code>auto</code>では、<code>:::bibliography</code>を置かない章の末尾に一覧が入ります。</td>
+      <td>本全体の文献を1つにまとめるか、章ごとにその章で引用された文献一覧を作るかを選びます。複数章の文書では各H1が新しい章の区切りとなり、<code>auto: true</code>なら<code>:::bibliography</code>を書かない章の末尾にも自動で一覧が入ります。</td>
     </tr>
     <tr>
       <td><code>bibliography.auto</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>:::bibliography</code>で位置を指定しない場合、一覧を本文の後（本全体の一覧なら最終章の後）に組みます。</td>
+      <td><code>:::bibliography</code>ディレクティブが明示されていない場合に、本文の末尾（本全体の一覧なら最終章の末尾）へ自動で文献一覧を出力します。</td>
     </tr>
     <tr>
       <td><code>bibliography.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>項目のサイズです。emは本文のサイズです。</td>
+      <td>文献一覧の項目の文字サイズです。<code>em</code>は本文のサイズを基準にします。</td>
     </tr>
     <tr>
       <td><code>bibliography.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>本文の行送り</td>
-      <td>項目の行送りです。</td>
+      <td>文献一覧の項目の行送りです。</td>
     </tr>
     <tr>
       <td><code>bibliography.hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>番号のない項目の2行目以降のインデントです。</td>
+      <td>番号なしの文献項目で、2行目以降の折り返し行に付けるぶら下げインデントです。</td>
     </tr>
     <tr>
       <td><code>bibliography.entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>2つの項目のあいだのアキです。</td>
+      <td>文献項目と項目のあいだに空ける縦方向の間隔です。</td>
     </tr>
     <tr>
       <td><code>bibliography.labelWidth</code></td>
       <td><code>Dimension</code></td>
       <td>もっとも長いラベル</td>
-      <td>番号付きの一覧で番号を置く欄の幅です。どの項目の文字も、1行目も2行目以降も、この幅だけ内側から始まるため、<code>9.</code>と<code>10.</code>が同じ欄に収まります。ラベルは引き続き項目のテキストの一部です。</td>
+      <td>番号付きの文献一覧で番号ラベル用に確保する欄の幅です。すべての項目のテキストが1行目・折り返し行ともにこの幅の内側から始まるため、<code>9.</code>と<code>10.</code>が同じ欄幅にきれいに収まります（ラベル自体は引き続き項目のテキストの一部です）。</td>
     </tr>
     <tr>
       <td><code>bibliography.labelAlign</code></td>
       <td><code>'left' | 'right'</code></td>
       <td><code>'left'</code></td>
-      <td>ラベルを欄のどこに置くかです。欄の左端に寄せるか、文字の側に寄せるか（<code>9.</code>と<code>10.</code>の末尾がそろいます）を選びます。</td>
+      <td><code>labelWidth</code>の欄内でのラベルの配置です。左端寄せ（<code>'left'</code>）か、テキスト側寄せ（<code>'right'</code>：<code>9.</code>と<code>10.</code>のピリオド位置が縦にそろいます）を選べます。</td>
     </tr>
     <tr>
       <td><code>bibliography.doi</code></td>
       <td><code>'link' | 'text' | 'hide'</code></td>
       <td><code>'link'</code></td>
-      <td>DOIとURLを、リンクにするか、プレーンテキストにするか、省略するかです。</td>
+      <td>DOIやURLを、クリック可能なリンクにするか、プレーンテキストにするか、非表示にするかを選びます。</td>
     </tr>
     <tr>
       <td><code>bibliography.includeUncited</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>引用の有無にかかわらず、すべての文献を一覧にします（<code>nocite: "@*"</code>と同様）。</td>
+      <td>本文中で一度も引用していない文献も含め、参照データベースのすべての文献を一覧に出力します（<code>nocite: "@*"</code>と同じ動作です）。</td>
     </tr>
     <tr>
       <td><code>bibliography.groupByLanguage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>中国語、日本語、韓国語の文献を先に、その他を後に並べます。著者・年方式と著者・ページ方式のスタイルのみが対象で、番号付きの一覧は番号の順序を保ちます。</td>
+      <td>中国語・日本語・韓国語の文献を先にまとめ、その後にその他の言語の文献を並べます。著者・年方式および著者・ページ方式のスタイルでのみ有効で、番号付き一覧は常に引用順を保ちます。</td>
     </tr>
   </tbody>
 </table>
 
 ## 印刷物でのリンク
 
-`links`プロパティは、`[テキスト](https://…)`と書いたリンクの先にあるアドレスを、印刷したページでどう示すかを決めます。リンクをたどれる出力（Sandboxのキャンバス、PDF、HTML、EPUB、SCORM、Folio）では、リンクはそのままクリックできます。紙ではリンクのテキストしか残らず、読者には行き先がわかりません。リンクの書き方は[文書形式](/ja/docs/document-format-notes-references#印刷物でのリンク)で説明しています。postext 1.65以降。
+`[テキスト](https://…)`と書いたMarkdownのリンクは、SandboxのキャンバスやPDF、HTML、EPUB、SCORM、Folioといったデジタル出力ではそのままクリックできます。しかし紙に印刷するとリンクテキストしか残らず、読者にはURLの行き先がわからなくなってしまいます。`links`プロパティを使えば、原稿のMarkdownを一切書き換えることなく、印刷版にだけ括弧付きのURLや脚注、スマートフォンで読み取れるQRコードを自動で添えられます。記法については[文書形式](/ja/docs/document-format-notes-references#印刷物でのリンク)をご覧ください（postext 1.65以降）。
 
 ```ts
 interface LinksConfig {
@@ -675,72 +679,72 @@ interface LinksConfig {
       <td><code>print</code></td>
       <td><code>'none' | 'inline' | 'notes'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code>は画面と同じく、リンクのテキストだけを印刷します。<code>'inline'</code>はテキストの後に括弧でアドレスを加えます。強調は周りのテキストと同じで、アドレス自体もリンクになり、URLとして改行されます。<code>'notes'</code>はリンクのテキストの後に合印を置き、アドレス、アドレスを開くQRコード、またはその両方を印刷する注を組みます（<code>show</code>）。リンクの注は脚注です。<code>[^id]</code>で書いた注と番号を共有し、<code>footnotes.placement</code>、<code>numbering</code>、<code>numberFormat</code>と注のスタイルに従います。</td>
+      <td><code>'none'</code>は画面と同様にリンクテキストだけを印字します。<code>'inline'</code>はリンクテキストの直後に括弧付きでURLを補い（周囲の強調を保ったままURL自体もリンクになり、URLの区切りで自然に折り返します）、<code>'notes'</code>はリンクテキストの後ろに合印を付けて、URL・QRコード・またはその両方（<code>show</code>で選択）を載せた注を生成します。リンクの注は通常の<code>[^id]</code>脚注と連番を共有し、<code>footnotes</code>の配置・採番・書式・スタイル設定に従います。</td>
     </tr>
     <tr>
       <td><code>show</code></td>
       <td><code>'url' | 'qr' | 'both'</code></td>
       <td><code>'url'</code></td>
-      <td><code>print: 'notes'</code>のとき、アドレス、アドレスを開くQRコード、またはその両方。コードがあると注の行はその横に組まれ、注の高さはコード以上になります。縦組みの注はコードを付けずにアドレスを印刷します。</td>
+      <td><code>print: 'notes'</code>のときに注へ載せる内容（URL・QRコード・または両方）を選びます。QRコードを付ける場合、注のテキストはその横に組まれ、注の高さはコードの高さ以上に確保されます。縦組みの注ではQRコードは付けず、URLのみを印字します。</td>
     </tr>
     <tr>
       <td><code>urlDisplay</code></td>
       <td><code>'full' | 'short'</code></td>
       <td><code>'full'</code></td>
-      <td>アドレスの書き方。<code>'short'</code>は<code>https://</code>または<code>http://</code>、先頭の<code>www.</code>、末尾の<code>/</code>を省きます。<code>https://www.example.com/</code>は<code>example.com</code>と印刷されます。リンク自体は完全なアドレスを保ちます。</td>
+      <td>印字するURLの簡略化オプションです。<code>'short'</code>にすると<code>https://</code>や<code>http://</code>、先頭の<code>www.</code>、末尾の<code>/</code>を取り除き、<code>https://www.example.com/</code>を<code>example.com</code>のようにすっきり印字します（クリック時のリンク先は完全なURLのまま保たれます）。</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>'every' | 'first'</code></td>
       <td><code>'every'</code></td>
-      <td><code>print: 'notes'</code>のとき、リンクごとに注を付けます。<code>'first'</code>では、同じ章の前のリンクがすでに注を付けたアドレスへのリンクは、その注の番号を印刷するだけで新しい注を加えません。数え直しは見出しレベル1ごとです。</td>
+      <td><code>print: 'notes'</code>のときの重複処理です。<code>'every'</code>はリンクごとに注を作り、<code>'first'</code>は同じ章（見出しレベル1でリセット）ですでに注を付けたURLが再び現れた場合に、新しい注を増やさず初出時の合印番号を再利用します。</td>
     </tr>
     <tr>
       <td><code>visibleUrls</code></td>
       <td><code>'skip' | 'note'</code></td>
       <td><code>'skip'</code></td>
-      <td>テキストがすでにアドレスになっているリンク（<code>[https://example.com](https://example.com)</code>）。<code>'skip'</code>はそのままにしますが、<code>show: 'qr'</code>または<code>'both'</code>のときはコードのための注を付けます。<code>'note'</code>はほかのリンクと同じに扱います。</td>
+      <td><code>[https://example.com](https://example.com)</code>のように、表示テキスト自体がすでにURLになっているリンクの扱いです。<code>'skip'</code>はそのまま残しますが、<code>show: 'qr'</code>または<code>'both'</code>のときはQRコード用の注を生成します。<code>'note'</code>はほかのリンクと同様に処理します。</td>
     </tr>
     <tr>
       <td><code>qr.size</code></td>
       <td><code>Dimension</code></td>
       <td><code>15mm</code></td>
-      <td>クワイエットゾーンを含むコードの一辺。コードが段の幅の40%を超えることはありません。スマートフォンのカメラで読めるよう、1モジュールを3分の1ミリ以上にしてください。アドレスが長いほどモジュールが増え、コードも大きくする必要があります。</td>
+      <td>クワイエットゾーンを含めたQRコード1辺のサイズで、上限は段幅の40 %です。スマートフォンのカメラで確実に読み取れるよう、1モジュールあたり0.33 mm以上を確保してください。長いURLほどモジュール数が増えて密度が高まるため、大きめのサイズが必要になります。</td>
     </tr>
     <tr>
       <td><code>qr.errorCorrection</code></td>
       <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
       <td><code>'M'</code></td>
-      <td>誤り訂正レベル。同じモジュール数でより高いレベルが収まるときは、エンコーダーが自動で引き上げます。</td>
+      <td>QRコードの誤り訂正レベルです。同じモジュール数に収まる範囲で容量に余裕がある場合、エンコーダーが自動でより高いレベルへ引き上げます。</td>
     </tr>
     <tr>
       <td><code>qr.quietZone</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>コードの周りの明るいモジュール数（0〜8）。ページ上では1で足ります。注の紙面とコード横の間隔がクワイエットゾーンを補います。</td>
+      <td>QRコードの周囲に設ける余白モジュール数（0〜8）です。紙面では注自身の余白や<code>qr.gap</code>がクリアゾーンを補うため、通常は<code>1</code>で十分です。</td>
     </tr>
     <tr>
       <td><code>qr.color</code></td>
       <td><code>ColorValue</code></td>
       <td>注の色</td>
-      <td>暗いモジュールの色。未設定なら<code>footnotes.color</code>です。紙と十分なコントラストを保ってください。</td>
+      <td>暗モジュールの色です。未設定なら<code>footnotes.color</code>が使われます。紙面色に対して十分なコントラストを保ってください。</td>
     </tr>
     <tr>
       <td><code>qr.side</code></td>
       <td><code>'start' | 'end'</code></td>
       <td><code>'end'</code></td>
-      <td>注の行に対するコードの位置。行末（左から右へ書く文では右）か行頭です。コードは注の1行目にそろえて置かれます。</td>
+      <td>注の行に対するQRコードの配置側です。行末側（左横書きでは右）または行頭側から選べ、注の1行目に上端をそろえて配置されます。</td>
     </tr>
     <tr>
       <td><code>qr.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>コードと注の行の間隔。<code>em</code>は注の文字サイズです。</td>
+      <td>QRコードと注の行とのあいだに空ける水平方向の間隔です。<code>em</code>は注の文字サイズを基準にします。</td>
     </tr>
   </tbody>
 </table>
 
-コードと短いアドレスで読者をウェブへ案内する印刷版の例です。
+QRコードと短縮URLを組み合わせ、紙面の読者をWebへ案内する印刷版の設定例です。
 
 ```ts
 links: {
@@ -752,14 +756,14 @@ links: {
 }
 ```
 
-- **対象のリンク**。`http:`と`https:`のアドレスだけです。`mailto:`、`tel:`、本の中の場所へのリンクはそのまま印刷されます。Postextは`<https://…>`とむき出しのアドレスを普通のテキストとして読みます。もともとページに見えているので、何も加えません。
-- **対象の場所**。段落、リスト項目、引用ブロック、囲みの中のテキスト。見出し（そのテキストは目次と柱に使われます）と参考文献の項目（DOIとURLは`citations.bibliography.doi`に従います）はそのままです。脚注の中のリンクは、`print`の値にかかわらず括弧でアドレスを印刷します。注に注を付けることはできないためです。
-- **版ごとの設定**。出版社は電子版では`print: 'none'`のままにし、印刷版の設定で`print: 'notes'`と`show: 'both'`を指定するのが普通です。Markdownはどちらの版も同じです。
-- **PDF**。コードはベクターで描かれ、アドレスへのリンクになります。タグ付きPDFでは`Link`の中の`Figure`となり、アドレスが代替テキストになります。
+- **対象となるリンク**：`http:`と`https:`のWebリンクだけが変換対象です。`mailto:`、`tel:`、本書内のアンカーリンクはそのまま印字されます。また、`<https://…>`の自動リンクやむき出しのURLはすでに文字列として見えているため処理されません。
+- **対象となる箇所**：本文の段落、箇条書き項目、引用ブロック、囲みの中のテキストが対象です。見出し（目次や柱に流用されるため）と参考文献一覧の項目（`citations.bibliography.doi`が制御するため）はそのまま残ります。また、脚注の内部にあるリンクは、注の中にさらに注を作れないため、`print`の設定にかかわらず括弧付きURLとして印字されます。
+- **単一ソースでの出し分け**：電子版用の設定では`print: 'none'`、印刷版用の設定では`print: 'notes'`と`show: 'both'`を指定するだけで、Markdownの原稿を一切変えずに両方の版を制作できます。
+- **PDF出力**：QRコードはリンク付きのシャープなベクター図形として描画されます。タグ付きPDFでは`Link`要素内の`Figure`要素として出力され、URLが代替テキスト（Alt）に設定されます。
 
 ### リンクのスタイル
 
-`links.style` は、リンクの文字の見た目（色と下線）を決めます。スタイルは描画するだけで組版には加わらないため、あってもなくてもページの組みは同じで、出力ごとに表示するかどうかを選べます。読者がクリックする出力（HTML、EPUB、SCORM）でリンクに色と下線を付け、紙面は `print: 'notes'` に任せるのが一般的です。postext 1.68 以降。
+`links.style`は、クリック可能なリンクテキストの見た目（文字色と下線）を設定します。この設定は描画のみに影響し、文字幅やメトリクスには一切手を加えないため、設定の有無や出力形式の違いによって組版結果や改行位置がずれることはありません。HTML・EPUB・SCORMなどのインタラクティブな出力では色と下線を付け、紙面では`print: 'notes'`に任せる、といった使い分けが一般的です（postext 1.68以降）。
 
 ```ts
 interface LinkStyleConfig {
@@ -784,30 +788,30 @@ interface LinkStyleConfig {
       <td><code>style.color</code></td>
       <td><code>ColorValue</code></td>
       <td>文字の色</td>
-      <td>リンクの文字の色。未設定のときは周りの文字の色のままです（太字・斜体の中ではその色）。パレットに結び付けた色はパレットに従います。</td>
+      <td>リンクの文字色です。未設定の場合は周囲のテキストの色を保ちます（太字・斜体内の色指定も維持）。パレットに連動した色は部やセクションの配色に自動で追従します。</td>
     </tr>
     <tr>
       <td><code>style.underline</code></td>
       <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
       <td><code>'none'</code></td>
-      <td>リンクの文字の下に引く線。なし、実線、点線、破線から選びます。</td>
+      <td>リンクの下に引く線の種類（なし、実線、点線、破線）を選びます。</td>
     </tr>
     <tr>
       <td><code>style.underlineColor</code></td>
       <td><code>ColorValue</code></td>
       <td>リンクの色</td>
-      <td>下線の色。未設定ならリンクの色、それもなければ文字の色です。</td>
+      <td>下線の色です。未設定なら<code>style.color</code>、それもなければ周囲の文字色になります。</td>
     </tr>
     <tr>
       <td><code>style.outputs</code></td>
       <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
       <td><code>['html', 'epub', 'scorm']</code></td>
-      <td>スタイルを描く出力。Sandbox のキャンバス、Folio、PDF、HTML ビューアーと <code>renderToHtml</code>、EPUB、SCORM パッケージです。それ以外の出力ではリンクを周りの文字と同じように組みます。空のリストならどこにも描きません。</td>
+      <td>スタイルを描画する出力先（Sandboxのキャンバス、Folio、PDF、HTMLビューアーおよび<code>renderToHtml</code>、EPUB、SCORM）を指定します。リストに含まれない出力では周囲の文字と同じ見た目になり、空配列を指定するとすべての出力で無効になります。</td>
     </tr>
   </tbody>
 </table>
 
-QR の注を付けた印刷版で、デジタルの出力ではリンクに色と下線を付ける例です。
+印刷版ではQRコードの注を出し、デジタル出力ではリンクに色と下線を付ける設定例です。
 
 ```ts
 links: {
@@ -820,13 +824,13 @@ links: {
 }
 ```
 
-- **対象のリンク。** Markdown のリンクすべて（Web アドレス、`mailto:`、`tel:`、本の中の場所へのリンク）です。文献リストの項目に結び付いた引用、`:ref`、索引のページ番号は、それぞれの色のままです。
-- **下線。** ベースラインの 0.13 em 下に 0.06 em の太さで、リンクの語とその間のスペースに引きます。2 行にまたがるリンクは各行に引きます。縦組みでは色だけが付き、下線は引きません。
-- **太さと傾き。** スタイルには含めません。語の幅が変わるため、同じ組版を共有する出力どうしで違いを出せなくなるからです。
-- **ホスト。** ページを自分で描くホストは、どの出力かを指定します（`renderPageToCanvas(page, doc, canvas, { output: 'folio' })`、`renderToHtml(doc, { output: 'epub' })`）。PDF、EPUB、SCORM の出力処理は自分で指定します。`linkStyleFor(doc.config.links, output)` は、その出力が使うスタイルか `undefined` を返します。
-- **リフロー型 EPUB。** スタイルがないときは、これまでどおりリンクは文字の色で下線付きです。`epub` を含むスタイルがあれば、その色と線をスタイルシートに書き込みます。
+- **対象のリンク**：すべてのMarkdownリンク（Web URL、`mailto:`、`tel:`、本の中のアンカーリンク）に適用されます。参考文献に結び付いた引用、`:ref`の相互参照、索引のページ番号はそれぞれの専用色を保ちます。
+- **下線の位置と太さ**：ベースラインの0.13 em下に0.06 emの太さで、リンクの語と語間のスペースにわたって引かれます。行をまたぐリンクでは各行に引かれます。縦組みでは色のみが適用され、下線は引かれません。
+- **太字・斜体を含めない理由**：文字幅が変わると複数出力間での同一組版が保てなくなるため、`links.style`ではウェイトや傾きの変更は行えません。
+- **カスタムホストでの利用**：ページを独自に描画するホストは、`renderPageToCanvas(page, doc, canvas, { output: 'folio' })`や`renderToHtml(doc, { output: 'epub' })`のように出力先を明示してください（組み込みのPDF・EPUB・SCORMライターは自動で指定します）。`linkStyleFor(doc.config.links, output)`を呼べば、その出力で有効なスタイルまたは`undefined`を取得できます。
+- **リフロー型EPUB**：スタイルが未設定のときは、従来どおりブラウザー標準の下線と本文色が使われます。`outputs`に`'epub'`が含まれている場合は、指定した色と下線スタイルがEPUBのスタイルシートに書き込まれます。
 
-解決関数と除去関数は、ほかのセクションと同じ形です。
+プログラム向けのヘルパー関数は、ほかの設定セクションと同じ命名パターンに従います。
 
 ```ts
 import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
@@ -834,7 +838,7 @@ import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkS
 
 ## 目次
 
-`toc`プロパティは、`:::toc`ディレクティブが印刷する内容を設定します（[文書形式](/ja/docs/document-format-directives#toc)を参照）。目次は文書の**アウトライン**、つまり番号とページラベルの付いたすべての見出しと、すべての`:::part`から組み立てられるため、章に追従します。章の名前を変える、別の部へ移す、著者を変えると、項目もそれに合わせて変わります。項目は、独立した欄に置く見出しの番号、タイトル、リーダー、右端のページラベル、そして任意のサブタイトル行からなります。部は`parts.design`でデザインする行になります。
+`toc`プロパティは、`:::toc`ディレクティブによって生成される目次の見た目と構成を設定します（[文書形式](/ja/docs/document-format-directives#toc)を参照）。目次は文書の**アウトライン**—番号とページラベル（ノンブル）を持つすべての見出しと、すべての`:::part`—から直接組み立てられるため、章題を書き換えたり、章を別の部へ移動したり、著者メタデータを更新したりすると、目次も自動で追従します。各項目は、独立した番号欄、タイトル、点線などのリーダー、右端のページ番号、そして任意のサブタイトル行で構成され、部の区切りは`parts.design`で自在にデザインできます。
 
 <YouTubeVideo film="contents" />
 
@@ -869,100 +873,100 @@ const config: PostextConfig = {
       <td><code>levels</code></td>
       <td><code>TocLevelConfig[]</code></td>
       <td>レベル1</td>
-      <td>目次に載せる見出しレベルと、レベルごとの項目の文字組みです。<code>fontFamily</code>、<code>fontSize</code>、<code>lineHeight</code>（既定値は本文の行送りで、目次がグリッドに乗ります）、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>indent</code>（項目全体のインデント）、<code>numberWidth</code> / <code>numberGap</code>（タイトルの前に置く番号欄。番号は欄の中で右そろえになり、<code>الفصل الحادي عشر</code>や<code>Chapter 12</code>のように<code>numberWidth</code>より幅の広い番号があると、そのレベルの欄は最も広い番号に合わせて広がります）、<code>numberFontFamily</code>、<code>numberFontSize</code>、<code>numberFontWeight</code>、<code>numberColor</code>、<code>marginTop</code>、<code>marginBottom</code>を指定できます。未設定のフィールドは本文の値を引き継ぎます。番号は書体やサイズにかかわらずタイトルの1行目のベースラインに乗り、canvas、HTML、PDFのいずれでも同じです（postext 1.4までは箇条書きの記号と同じくxハイトの中央にそろえていたため、ディスプレイ書体や大きなサイズの番号はタイトルより上に浮いていました）。独自のレンダラーは、このベースラインを項目ブロックの<code>bulletBaselineY</code>から得られます。<code>bulletY</code>は1.4と同じく番号のem枠の中点のままなので、この新しいフィールドより前に書かれたレンダラーは、これまでどおりの位置に番号を描きます。</td>
+      <td>目次に掲載する見出しレベルと、レベルごとの文字組みを指定します。<code>fontFamily</code>、<code>fontSize</code>、<code>lineHeight</code>（既定値は本文の行送りで、目次がベースライングリッドに乗ります）、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>indent</code>（項目全体の字下げ）、<code>numberWidth</code> / <code>numberGap</code>（タイトルの前に確保する番号欄。番号は欄内で右そろえになり、<code>الفصل الحادي عشر</code>や<code>Chapter 12</code>のように<code>numberWidth</code>を超える幅の番号があると、そのレベルの欄幅が最も広い番号に合わせて自動で広がります）、<code>numberFontFamily</code>、<code>numberFontSize</code>、<code>numberFontWeight</code>、<code>numberColor</code>、<code>marginTop</code>、<code>marginBottom</code>を設定でき、未指定の項目は本文の設定を引き継ぎます。番号は書体やサイズによらずタイトル1行目のベースラインにそろいます（postext 1.4以前は箇条書き記号と同様にxハイトの中央にそろえていたため、大きな番号やディスプレイ書体がタイトルより上に浮いていました）。独自レンダラーでは項目ブロックの<code>bulletBaselineY</code>からこのベースラインを取得でき、後方互換のため<code>bulletY</code>も引き続き1.4以前と同じem枠の中点を返します。</td>
     </tr>
     <tr>
       <td><code>unnumbered</code></td>
       <td><code>TocEntryStyleConfig</code></td>
       <td>—</td>
-      <td>スタイルが<code>numbered: false</code>の見出し（序文など）に対する上書きです。番号を印刷せず、レベルの<code>indent</code>の位置から字下げなしで始まります。</td>
+      <td>スタイルに<code>numbered: false</code>が設定された見出し（序文など）の上書き設定です。番号欄を設けず、そのレベルの<code>indent</code>位置から直接始まります。</td>
     </tr>
     <tr>
       <td><code>pageNumber</code></td>
       <td>object</td>
       <td>レベル1の書体、本文のウェイト</td>
-      <td>ページラベルの<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>と、<code>width</code>（既定値<code>2em</code>）です。後者は右端にページラベル用に確保する欄の幅で、ラベルはその中で右そろえになります。</td>
+      <td>右端に置くページラベル欄の<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、および欄幅<code>width</code>（既定値<code>2em</code>）を指定します。ページ番号は欄内で右そろえになります。</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
-      <td><code>char</code>をタイトルとページ番号のあいだに繰り返して並べます。続く項目の点が縦にそろうよう右そろえで並べます（<code>'. '</code>とすると点の間隔が空きます）。<code>gap</code>はタイトルとリーダーのあいだに最低限残す間隔です。リーダーの文字数は、その書体でひと続きの文字列として測り、入るだけの数になります。そのため、連続するピリオドをカーニングで離す書体では、点がページ番号まで届くことはなく、点の数が少なくなります（postext 1.4までは点1つの幅から数を求めていたため、そうした書体ではリーダーがタイトルから番号に食い込んでいました）。ラベルの入る余地がなくなるタイトルは、少し手前で折り返します。リーダーは3文字以上で組みます。1文字か2文字しか入らない行にはリーダーを入れません。ページ番号の前に点が1つだけあると、ピリオドに見えるからです。タグ付きPDFでは点はアーティファクトになり、抽出したテキストには含まれません。本文も<a href="/ja/docs/configuration-text#タブ位置">タブ位置</a>で同じリーダーを組みます。</td>
+      <td>タイトルとページ番号のあいだに<code>char</code>を並べてリーダーを組みます（<code>'. '</code>にすると点の間隔が広がります）。続く行どうしで点が縦にそろうよう右基準で配置され、<code>gap</code>はタイトルと最初の点のあいだに最低限空ける距離を決めます。Postextは実際の書体で連続文字列として幅を測るため、ピリオド間のカーニングが広い書体でもページ番号に食い込むことはありません（postext 1.4以前は1文字分の幅から個数を概算していました）。ページ番号欄を圧迫する長いタイトルは手前で折り返され、リーダーが1〜2文字しか入らない行ではピリオドの誤読を防ぐためリーダー自体を省略します（3文字以上入る場合のみ描画）。タグ付きPDFでは点はアーティファクトとなり、テキスト抽出には含まれません。本文中でも<a href="/ja/docs/configuration-text#タブ位置">タブ位置</a>で同じリーダーを利用できます。</td>
     </tr>
     <tr>
       <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>ページ番号のもの</td>
-      <td>リーダーの点に独自の色、書体、サイズ、ウェイトを与えます（postext 1.52 から）。原本の目次で、ページ番号とは別に小さな色付きの点を組むような場合です。省略した項目は、それがないときのまま、つまりエントリー行ではページ番号のものになります。<code>em</code>で指定した<code>fontSize</code>はそのサイズに対する比です。<code>parts.leader</code>が独自に設定しない限り、部の行の<code>{'{leader}'}</code>もこれを使います。</td>
+      <td>リーダーの点だけに独自の色・書体・サイズ・ウェイトを指定できます（postext 1.52以降）。ページ番号より小さく淡い色の点を添えたい場合などに便利です。未指定の項目はエントリー行ではページ番号のスタイルを引き継ぎ（<code>fontSize</code>の<code>em</code>はそのサイズ基準）、<code>parts.leader</code>が上書きしないかぎり部の行の<code>{'{leader}'}</code>にも引き継がれます。</td>
     </tr>
     <tr>
       <td><code>subtitle</code></td>
       <td>object</td>
       <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
-      <td>見出しの属性（<code>attr</code>）から取る、項目の下の2行目です（章の著者など）。<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>（既定値<code>true</code>）、<code>color</code>と、追加の<code>indent</code>を独自に指定できます。この行は項目と同じ行送りで組まれ、タイトルから離れることはありません。</td>
+      <td>見出しの属性（<code>attr</code>、章の著者名など）から取り出してタイトルの下に添える2行目のテキストです。<code>fontFamily</code>、<code>fontSize</code>、<code>fontWeight</code>、<code>italic</code>（既定値<code>true</code>）、<code>color</code>、追加の<code>indent</code>を設定でき、項目と同じ行送りでタイトルと切り離されずに組まれます。</td>
     </tr>
     <tr>
       <td><code>parts.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>部の区切りに行を設けるかどうかです。</td>
+      <td>部の区切り行を目次に挿入するかどうかを指定します。</td>
     </tr>
     <tr>
       <td><code>parts.breakBefore</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>最初の部を除くすべての部の行の前で新しいページを始めます。各部の章がそれぞれ独立したページに並びます。テンプレートページの枠では、その枠が続きを送れるなら、そこで枠が切れます。postext 1.43以降。</td>
+      <td>最初の部を除く各部の区切り行の直前で改ページし、部ごとに章一覧を独立したページから始めます。テンプレートページの枠内では、続きを送れる枠であればそこで枠を区切ります（postext 1.43以降）。</td>
     </tr>
     <tr>
       <td><code>parts.design</code></td>
       <td><code>DesignSlot</code></td>
       <td>空</td>
-      <td>行のデザインです。コンテナーは行そのもの（段の幅 × <code>height</code>）です。プレースホルダーは<code>{'{number}'}</code>、<code>{'{numberDecimal}'}</code>、<code>{'{numberRoman}'}</code>…、<code>{'{titleText}'}</code>、<code>{'{pageNumber}'}</code>です（最後のものは部扉のページラベルです。部扉を作らない<code>parts.page: false</code>のときは、部の内容が始まるページ、つまり柱がその部に切り替わるページのラベルになります。章ごとにレイアウトする本では、章の末尾に置いた部のブロックは、次の章の最初の内容ページを指します）。パレットに連動した色は部自身の<code>palette</code>を使うため、各部の行はその部の色で表示されます。空のときは、<code>{'{number} {titleText}'}</code>（あいだにH1の<code>numberSeparator</code>）とページ番号を、レベル1の項目の文字組みで組みます。<code>{'{leader}'}</code>は、同じテキスト要素のなかで、前後の文字列のあいだに目次の<code>leader</code>を置きます。<code>{'{number} {titleText}{leader}{pageNumber}'}</code>と書くと、行頭に題名、行末にページ番号が来て、そのあいだにリーダーが入ります。リーダーはページ番号側にそろい、両側の文字列とは<code>gap</code>だけ離れます。項目行と同じ組み方です。このとき要素は行の幅いっぱいを占め（幅<code>auto</code>はコンテナーの端まで伸びます）、題名が収まらなければ題名を切り詰め、ページ番号は切りません。リーダーを無効にすると（<code>leader.enabled: false</code>）あいだは空白になります。部の行以外や縦組みのページでは、<code>{'{leader}'}</code>は何も出力しません。タグ付きPDFとHTMLでは、リーダーは読み上げるテキストに含まれません。</td>
+      <td>部の行のカスタムデザインスロットです。コンテナーサイズは「段幅 × <code>height</code>」になり、プレースホルダー<code>{'{number}'}</code>、<code>{'{numberDecimal}'}</code>、<code>{'{numberRoman}'}</code>…、<code>{'{titleText}'}</code>、<code>{'{pageNumber}'}</code>を使えます（<code>{'{pageNumber}'}</code>は部扉のページ番号、<code>parts.page: false</code>の場合はその部の内容や柱が始まる先頭ページの番号になり、章ごとに組む本で章末に置いた部は次章の最初のページを指します）。パレット連動の色は各部自身の<code>palette</code>に従います。空のままにすると、H1の<code>numberSeparator</code>でつないだ<code>{'{number} {titleText}'}</code>とページ番号がレベル1の書式で組まれます。1つのテキスト要素内で<code>{'{leader}'}</code>を使うと、前後の文字列のあいだに目次の<code>leader</code>が展開されます（たとえば<code>{'{number} {titleText}{leader}{pageNumber}'}</code>と書くと行頭に題名・行末にページ番号・その間にリーダーが入ります）。<code>auto</code>幅はコンテナー端まで伸び、入りきらない題名はページ番号ではなく題名側を切り詰め、<code>leader.enabled: false</code>なら空白になります。部の行以外と縦組みでは何も出力せず、タグ付きPDFやHTMLの読み上げテキストからも除外されます。</td>
     </tr>
     <tr>
       <td><code>parts.leader</code></td>
       <td>object</td>
       <td>—</td>
-      <td>部の行の<code>{'{leader}'}</code>の書体です。<code>color</code>、<code>fontFamily</code>、<code>fontSize</code>（要素のサイズに対する<code>em</code>）、<code>fontWeight</code>を、項目ごとに<code>leader</code>の書体より優先して使います。どちらにも設定のない項目は、テキスト要素自身のものです。postext 1.52 から。ページ番号を独自の要素（別の書体や囲み）に組むには、行を3つの要素にします。タイトルを行の左に、ページ番号を右に固定し、その間に内容が<code>{'{leader}'}</code>だけの要素を置いて、<code>{"{ to: '#title', edge: 'right-of' }"}</code>に固定し、<code>{"width: { to: '#page', edge: 'left' }"}</code>とします。ページ番号の要素がどこに置かれても、点はそこから<code>gap</code>手前で止まります。</td>
+      <td>部の行の<code>{'{leader}'}</code>専用の文字組み（<code>color</code>、<code>fontFamily</code>、<code>fontSize</code>（要素サイズに対する<code>em</code>）、<code>fontWeight</code>）を、項目ごとに<code>leader</code>より優先して設定します。どちらにも未設定の項目はテキスト要素自身のスタイルが使われます（postext 1.52以降）。ページ番号を別要素（別書体やバッジなど）にしたい場合は、タイトルを左・ページ番号を右に配置し、その間に内容が<code>{'{leader}'}</code>だけの要素を置いて<code>{"{ to: '#title', edge: 'right-of' }"}</code>と<code>{"width: { to: '#page', edge: 'left' }"}</code>で固定すると、点が常に<code>leader.gap</code>手前でピタリと止まります。</td>
     </tr>
     <tr>
       <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code>, <code>0</code>, <code>0</code></td>
-      <td>行の高さと、その上下のアキです。<code>em</code>は本文の文字サイズなので、既定の行の高さは本文2行分ではなく、本文サイズの2倍です。本文が9.5/13.5 ptなら19 ptになります。本文2行分の行にするには、高さを<code>pt</code>で指定します（この例では<code>27pt</code>）。</td>
+      <td>部の行の高さと上下のマージンです。<code>em</code>は本文の文字サイズ基準のため、既定値<code>2em</code>は「本文2行分」ではなく「本文文字サイズの2倍」になります（本文が9.5/13.5 ptなら19 pt）。ベースライングリッドの2行分にぴったり合わせたい場合は、<code>pt</code>単位で指定してください（この例では<code>27pt</code>）。</td>
     </tr>
     <tr>
       <td><code>groups.keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>目次の各グループを1つの段、1つのページにまとめて組みます。グループは先頭行（<code>groups.head</code>を参照）とその下の項目すべてからなり、同じかより上位の次の先頭行の手前で終わります。段の残りに入りきらないグループは、先頭行ごと次の段または次のページに移り、移る前の段は短く終わります。目次の直前にある見出し（目次自身の見出し）は、最初のグループが移るときにいっしょに移ります。1段の高さを超えるグループは分割します。先頭行と<code>groups.minEntriesAfterHead</code>個の項目が入る位置から始まり、続きが入る各段の頭にはもう一度先頭行を組みます（<code>groups.continuation</code>）。段をまたいで分割したグループは、それぞれ<code>tocGroupSplit</code>警告として報告されます（<a href="/ja/docs/configuration-programmatic-usage#文書の中の警告">文書の中の警告</a>を参照）。<code>:::toc{'{keep="…"}'}</code>を使うと、1つの目次だけこの設定を上書きできます（<a href="/ja/docs/document-format-directives#toc">文書形式</a>を参照）。postext 1.34以降。</td>
+      <td>先頭行（<code>groups.head</code>）から次の同等以上の先頭行の手前までを1つの論理グループとしてまとめ、段やページをまたがないように組みます。残りスペースに収まらないグループは先頭行ごと次の段またはページへ移り（最初のグループが移る際は直前の目次見出しも一緒に移動します）、1段より高いグループだけが先頭行と<code>groups.minEntriesAfterHead</code>個以上の項目が入る位置で分割されます。分割された続きの段の頭には先頭行が再掲され（<code>groups.continuation</code>）、分割が発生したグループごとに<code>tocGroupSplit</code>警告が出ます（<a href="/ja/docs/configuration-programmatic-usage#文書の中の警告">文書の中の警告</a>を参照）。個別の目次では<code>:::toc{'{keep="…"}'}</code>で上書きできます（<a href="/ja/docs/document-format-directives#toc">文書形式</a>を参照、postext 1.34以降）。</td>
     </tr>
     <tr>
       <td><code>groups.head</code></td>
       <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
       <td><code>'part'</code></td>
-      <td>グループの先頭になるものです。部の行（<code>'part'</code>：部とその章）か、ある見出しレベルの項目（<code>1</code>：章とその節。節を載せるには<code>levels</code>か<code>:::toc{'{levels="1-2"}'}</code>の指定が必要です）を選びます。見出しレベルを選んだ場合、先頭行の直前にある部の行はそのグループといっしょに組むので、部の行が段の末尾に1行だけ残ることはありません。先頭より上位の項目（先頭が<code>2</code>のときの章）は単独で組みます。下に項目のない先頭行はグループになりません。それ以外の値は<code>'part'</code>として扱い、報告します。</td>
+      <td>グループの起点となる行です。部の行（<code>'part'</code>：部とその配下の章）か、見出しレベル（<code>1</code>：章とその節。節を載せるには<code>levels</code>や<code>:::toc{'{levels="1-2"}'}</code>の指定が必要）を選びます。見出しレベルを選んだ場合、直前にある部の行もグループに含めて送られるため、部の行だけが段末に孤立しません。起点より上位の項目は単独で組まれ、子項目を持たない先頭行はグループを作りません。無効な値は警告とともに<code>'part'</code>にフォールバックします。</td>
     </tr>
     <tr>
       <td><code>groups.minEntriesAfterHead</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>分割したグループが先頭行といっしょに残す項目の最小数です。残りの高さに先頭行とこの数の項目が入らなければ、グループは次の段から始まります。<code>0</code>にすると、先頭行だけで段を終えることができます。</td>
+      <td>グループを分割する際に、先頭行のすぐ下に最低限残す項目の数です。それより少ない項目しか入らない場合はグループ全体が次の段へ送られます。<code>0</code>にすると先頭行だけで段を終えることも許されます。</td>
     </tr>
     <tr>
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>分割したグループの続きが入る各段の頭で繰り返す先頭行です。番号とタイトルに<code>mark</code>を続けてイタリックで組み、リーダーとページ番号は付けません（部の行では、この印は<code>{'{titleText}'}</code>の一部になってデザイン自身の文字組みで組まれ、<code>{'{pageNumber}'}</code>は何も出力しません）。<code>mark</code>の既定値は、文書の言語で表の続きを示す接尾辞です。英語、スペイン語、カタルーニャ語、ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>、ギリシャ語では<em>(συνέχεια)</em>、ロシア語では<em>(продолжение)</em>です。全角文字で始まる印は、タイトルに詰めて組みます。繰り返した先頭行は、EPUBのナビゲーションにも、リフロー型EPUBの目次にも含まれません。<code>enabled: false</code>にすると、先頭行を繰り返さずにグループを分割します。</td>
+      <td>分割されたグループの続きが入る段の先頭に繰り返す見出し行の設定です。番号とタイトルの後ろに<code>mark</code>をイタリックで添え、リーダーとページ番号は省きます（カスタムの部行では<code>{'{titleText}'}</code>に同じ書式で追記され、<code>{'{pageNumber}'}</code>は空になります）。<code>mark</code>の既定値は文書言語の継続表記になり、英語・スペイン語・カタルーニャ語・ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>、ギリシャ語では<em>(συνέχεια)</em>、ロシア語では<em>(продолжение)</em>が使われます（全角括弧などで始まる印は前にスペースを空けず詰めて組みます）。繰り返された行はEPUBのナビゲーションやリフロー型目次には含まれません。<code>enabled: false</code>にすると継続行を出さずに分割します。</td>
     </tr>
   </tbody>
 </table>
 
-ページラベルは文書が印刷するものと同じです。`buildDocument()`は、`:::toc`を含む文書を前のパスのラベルで組み直し、ラベルが確定するまで繰り返します（追加のパスは最大3回）。本を章ごとにレイアウトするホストは、代わりに本全体のアウトラインを`PostextContent.outline`として渡します。このアウトラインは`contentOutline()`（テキストだけから得る見出しと部）と`outlineFromDoc()`（同じ項目に、あるレイアウトのページラベルを付けたもの）から組み立て、そのアウトラインの`outlineKey()`が変わるたびに目次の章を組み直します。各見出しの項目には目次が印刷する`number`が付き、番号付きの見出しであれば`counter`も付きます。これは、テンプレートが何を印刷するかにかかわらず、`startAt`を適用したあとのそのレベルの通し番号です。ホストが自分の一覧で章の横に表示するのに使えます。
+目次のページ番号には、文書に実際に印刷されるノンブルがそのまま反映されます。単一文書として組む場合は`buildDocument()`がページ番号の確定まで最大3回まで自動で再組版を行います。章ごとに分けて組版する書籍では、ホスト側で`contentOutline()`（ソースから抽出した見出しと部）と`outlineFromDoc()`（各章の組版から得たページラベル）を組み合わせて書籍全体のアウトラインを`PostextContent.outline`として渡し、`outlineKey()`が変化するたびに目次章を組み直します。見出しの各項目には目次用の`number`に加え、番号付き見出しであれば`startAt`適用後の通し数値である`counter`も含まれるため、ホストアプリのサイドバー一覧などにもそのまま活用できます。
 
 ## 索引
 
-`index`プロパティは、`:::index`ディレクティブが印刷する内容を設定します（[文書形式](/ja/docs/document-format-notes-references#索引)を参照）。索引は、本文中で`:index[…]`と`:index{term="…"}`で印を付けた語を並べ替え、先頭の文字でグループにまとめ（中国語ではピンインの頭文字または画数、日本語では五十音の行。`groupBy`を参照）、それぞれに出現するページを添えたものです。項目は見出し語、区切り、ページ番号からなります。副項目はそのあとに続き、レベルごとに1段階ずつ字下げされます。折り返した行は`turnoverIndent`の分だけ下げるため、副項目と位置がそろうことはありません。
+`index`プロパティは、`:::index`ディレクティブで生成される巻末の索引を設定します（[文書形式](/ja/docs/document-format-notes-references#索引)を参照）。本文中に`:index[…]`や`:index{term="…"}`で記録された語句を自動で並べ替え、文字体系に応じた見出し（アルファベット、中国語のピンイン頭文字や画数、日本語の五十音行など。`groupBy`を参照）ごとに分類して、出現ページのノンブルを添えます。副項目はレベルに応じて段階的に字下げされ、長い行の折り返しには`turnoverIndent`によるぶら下げインデントが付くため、副項目と見分けがつきやすくなります。
 
 ```ts
 const config: PostextConfig = {
@@ -993,111 +997,111 @@ const config: PostextConfig = {
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
       <td>—</td>
       <td>本文</td>
-      <td>項目の文字組みです。グループ見出しを含め、索引のすべての行は<code>lineHeight</code>で組まれます。索引は独自のリズムを保ち、ベースライングリッドには吸着しません。</td>
+      <td>索引項目の基本となる文字組みです。グループ見出しを含む索引内のすべての行が<code>lineHeight</code>で組まれ、本文のベースライングリッドには吸着せず索引独自の引き締まったリズムを保ちます。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>副項目のレベルごとのインデントです。</td>
+      <td>副項目が1レベル深くなるごとに加える字下げ幅です。</td>
     </tr>
     <tr>
       <td><code>turnoverIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>項目の折り返し行に、そのレベルのインデントに加えて付ける追加のインデントです。</td>
+      <td>項目が2行目以降へ折り返したときに、そのレベルのインデントへさらに足すぶら下げインデント幅です。</td>
     </tr>
     <tr>
       <td><code>entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>各主項目の上のアキです。</td>
+      <td>各主項目（最上位の見出し語）の上に空ける縦方向の間隔です。</td>
     </tr>
     <tr>
       <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
       <td><code>string</code></td>
       <td><code>', '</code>、<code>', '</code>、<code>'–'</code>。アラビア文字では最初の2つが<code>'، '</code></td>
-      <td>見出し語と最初のページのあいだ、2つのページのあいだ、範囲の両端のあいだに印刷する文字列です。</td>
+      <td>それぞれ「見出し語と最初のページ番号のあいだ」「複数のページ番号のあいだ」「ページ範囲の開始と終了のあいだ」に置く区切り文字です。</td>
     </tr>
     <tr>
       <td><code>mergeRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>同じ番号書式の連続するページを範囲にまとめます。<code>12, 13, 14</code>は<code>12–14</code>と印刷されます。主要ページはまとめません。</td>
+      <td>同じ番号書式で連続するページを範囲表記にまとめます（たとえば<code>12, 13, 14</code>が<code>12–14</code>になります）。<code>main</code>指定のついた主要ページは範囲にまとめられません。</td>
     </tr>
     <tr>
       <td><code>rangeFormat</code></td>
       <td><code>'full' | 'chicago'</code></td>
       <td><code>'full'</code></td>
-      <td>範囲の2つ目の数の書き方です。省略せずに書く（<code>234–237</code>）か、<em>The Chicago Manual of Style</em>（9.64）の求めるとおり1つ目と共通する桁を省いて書きます（<code>71–72</code>、<code>100–104</code>、<code>101–8</code>、<code>321–28</code>、<code>1496–500</code>）。ローマ数字のラベルは常に省略せずに書きます。</td>
+      <td>ページ範囲の後半の表記方法です。省略せずそのまま書く（<code>234–237</code>）か、<em>The Chicago Manual of Style</em>（§9.64）に従って上位の重複桁を省略します（<code>71–72</code>、<code>100–104</code>、<code>101–8</code>、<code>321–28</code>、<code>1496–500</code>）。ローマ数字のラベルは常に省略せずに印字されます。</td>
     </tr>
     <tr>
       <td><code>main</code></td>
       <td><code>{'{ bold?, italic? }'}</code></td>
       <td>太字</td>
-      <td>主要ページ（印に<code>main</code>を付けたページ）の組み方です。</td>
+      <td><code>main</code>タグを付けた主要ページの強調スタイルです。</td>
     </tr>
     <tr>
       <td><code>see</code></td>
       <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
       <td>言語による。イタリック（アラビア文字と日本語では正体）</td>
-      <td>相互参照の前に置く語です。未設定のときは文書の言語に従います。<em>See</em> / <em>See also</em>、<em>Véase</em> / <em>Véase también</em>、<em>Voir</em> / <em>Voir aussi</em>、见 / 另见（繁体字中国語では見 / 另見）…。中国語の索引では、参照を句点のあとに空白なしで置きます：<code>贾琏 12。见贾政</code>。</td>
+      <td>「見よ」「を見よ」などの相互参照に添える語句とスタイルです。未設定なら文書言語の慣習に従い、<em>See</em> / <em>See also</em>、<em>Véase</em> / <em>Véase también</em>、<em>Voir</em> / <em>Voir aussi</em>、见 / 另见（繁体字中国語では見 / 另見）などが使われます。中国語の索引では句点の直後に空白なしで続けます（<code>贾琏 12。见贾政</code>）。</td>
     </tr>
     <tr>
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td>言語による（既定は<code>'. '</code>）</td>
-      <td>相互参照の前に印字する区切りです。日本語は全角スペース（<code>夏目漱石 12　→漱石</code>）、中国語は<code>'。'</code>、英語・スペイン語・アラビア語はピリオド（<em>The Chicago Manual of Style</em>の<code>Firearms. See weapons</code>）、フランス語・イタリア語・ドイツ語・ギリシャ語と、キリル文字で書くスラブ系言語はコンマ（<code>pierrier, voir éboulis</code>）、ポルトガル語（ABNT NBR 6034の<code>Aviação ver Aeronáutica</code>）とカタルーニャ語は空白です。索引の<code>locale</code>、なければ文書の言語で決まります。既定のラベルは区切りに合わせて、ピリオド・<code>!</code>・<code>?</code>のあとでは大文字、それ以外では小文字で始まります。自分で設定したラベルは書いたとおりに印字されます。</td>
+      <td>相互参照の前に置く区切り文字です。索引の<code>locale</code>（未設定なら文書の言語）に従い、日本語では全角スペース（<code>夏目漱石 12　→漱石</code>）、中国語では<code>'。'</code>、英語・スペイン語・アラビア語ではピリオド（<em>The Chicago Manual of Style</em>の<code>Firearms. See weapons</code>）、フランス語・イタリア語・ドイツ語・ギリシャ語・キリル文字のスラブ諸語はコンマ（<code>pierrier, voir éboulis</code>）、ポルトガル語（ABNT NBR 6034の<code>Aviação ver Aeronáutica</code>）とカタルーニャ語はスペースになります。既定のラベルは区切りがピリオド・<code>!</code>・<code>?</code>なら大文字始まり、それ以外なら小文字始まりへ自動調整され、独自に指定したラベルは記述どおりに出力されます。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>文書の言語</td>
-      <td>項目の並べ替えに使うアルファベット順の言語です（BCP 47タグで、<code>Intl.Collator</code>が読み取ります）。スペイン語では<em>ñ</em>は<em>n</em>のあとに並び、独立したグループの見出しになります。アクセント記号で順序が変わることはありません。</td>
+      <td>項目の並べ替えに使う<code>Intl.Collator</code>向けのBCP 47ロケールタグです。たとえばスペイン語では<em>ñ</em>が<em>n</em>の後ろに独立したグループとして並び、アクセント記号の有無では順序が変わりません。</td>
     </tr>
     <tr>
       <td><code>groupBy</code></td>
       <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>グループ見出しの種類です。<code>'letter'</code>：並べ替えキーの最初の文字。<code>'pinyin'</code>：漢字で始まる項目はピンイン読みのラテン文字の頭文字の下に入り（贾宝玉は<code>J</code>の下）、ラテン文字の並べ替えキーはその文字の下で、その文字の中国語の項目のあとに入ります（照合器はラテン文字を漢字のあとに並べます）。<code>sort="jia mu"</code>は<code>J</code>の末尾に来ます。<code>'stroke'</code>：最初の文字の画数の下に入ります（<code>一畫</code>、<code>二畫</code>…。簡体字中国語では<code>一画</code>…）。<code>'gojuon'</code>：かなの項目は五十音の行（あ行、か行 … わ行）の下に入ります。<code>'kana'</code>では最初のかなの下に入ります（カタカナとひらがなは見出しを共有します）。並びは日本語の索引のJIS X 4061の順です。読み（印の<code>yomi</code>、なければルビのかな読み、なければ<code>sort</code>、なければテキスト）で並べ、カタカナはひらがなとして、小書きのかなは大きいかなとして、ーは直前の母音として扱い、清音、濁音、半濁音の順に並べます。全体は記号、値の順の数字、文字ごとのラテン文字の語、かなの順になります。漢字の見出しのままの項目は<code>indexReadingMissing</code>として報告され、かなのあとに見出しなしで置かれます。<code>'none'</code>：見出しを付けません。記号、数字、語は<code>groups.marginTop</code>のアキだけで区切ります。<code>'auto'</code>は、日本語の索引（<code>ja</code>、<code>ja-*</code>）を五十音の行で、簡体字中国語の索引（<code>zh</code>、<code>zh-Hans</code>、<code>zh-CN</code>）をピンインで、繁体字中国語の索引（<code>zh-Hant</code>、<code>zh-TW</code>、<code>zh-HK</code>）を画数で、それ以外の言語を文字でグループにまとめます。項目は見出しの元になる照合で並べます。ピンインでグループにまとめた<code>zh-Hant</code>の索引は、ピンインで並びます。読みと画数は照合器（CLDR）のものです。照合器が文字を誤って読む場合（重阳の重を<em>zhòng</em>、行业の行を<em>xíng</em>と読むなど）は、望む読みしか持たない文字で書いた<code>sort</code>キーを印に与えると、正しい位置に並びます。重阳には<code>sort="崇阳"</code>、行业には<code>sort="航业"</code>とします。中国語の照合データを持たないブラウザーでは、ピンインと画数の索引は見出しなしで印刷されます。</td>
+      <td>項目をグループ見出しにまとめる方式です。<code>'letter'</code>はソートキーの先頭文字で分けます。<code>'pinyin'</code>は漢字をピンインの頭文字（贾宝玉は<code>J</code>）へ分類し、ラテン文字のソートキーは同じ文字の中国語項目の後ろに並べます（<code>sort="jia mu"</code>は<code>J</code>の末尾に入ります）。<code>'stroke'</code>は先頭文字の画数（<code>一畫</code>、<code>二畫</code>…、簡体字では<code>一画</code>…）で分類します。<code>'gojuon'</code>は日本語のかな項目を五十音の行（あ行、か行 … わ行）にまとめ、<code>'kana'</code>は先頭のかな1文字（ひらがな・カタカナは共通見出し）で分けます。配列はJIS X 4061に準拠し、読み（印の<code>yomi</code>、ルビのかな、<code>sort</code>、表記の順に採用）をもとに、カタカナをひらがな、小書きのかなを通常の大きさ、長音「ー」を直前の母音として扱い、清音・濁音・半濁音の順で並べます。全体の並び順は「記号 → 数値順の数字 → 文字別の欧文語 → かな」となり、読みのない漢字項目は<code>indexReadingMissing</code>警告を出してかなの末尾に見出しなしで並びます。<code>'none'</code>は見出しを出さず、記号・数字・語句の境界を<code>groups.marginTop</code>のアキだけで区切ります。<code>'auto'</code>は日本語（<code>ja</code>、<code>ja-*</code>）を五十音行、簡体字中国語（<code>zh</code>、<code>zh-Hans</code>、<code>zh-CN</code>）をピンイン、繁体字中国語（<code>zh-Hant</code>、<code>zh-TW</code>、<code>zh-HK</code>）を画数、その他を文字で分類します。項目自体の並べ替えもグループ見出しの照合規則に従います（<code>zh-Hant</code>を<code>'pinyin'</code>でグループ化すればピンイン順）。読みや画数はCLDRの照合器に依存するため、多音字で意図しない読みが選ばれる場合（重阳の重が<em>zhòng</em>、行业の行が<em>xíng</em>になるなど）は、一意の読みを持つ同音字の<code>sort</code>キー（<code>sort="崇阳"</code>、<code>sort="航业"</code>）を指定してください。中国語照合データのないブラウザーでは見出しなしで出力されます。</td>
     </tr>
     <tr>
       <td><code>ignoreArticle</code></td>
       <td><code>boolean</code></td>
       <td>アラビア語では<code>true</code></td>
-      <td>アラビア語の項目を、先頭の冠詞<code>ال</code>（<code>ٱل</code>）がないものとして並べ替え、グループにまとめます。البصرةはبの下、بدرとبغدادのあいだに入り、表記は書かれたままです。<code>الله</code>は冠詞を保ち、独自の<code>sort</code>キーを指定した項目はそのキーのとおりに並びます。この設定にかかわらず、アラビア語の索引は母音記号とタトウィールを無視し、أ إ آ ٱをاの下に入れ、ؤをو、ئとىをي、ةをهとして並べます。</td>
+      <td>アラビア語の項目を並べ替え・分類する際、先頭の定冠詞<code>ال</code>（<code>ٱل</code>）を無視します。これによりالبصرةは表記を保ったままبのグループ（بدرとبغدادのあいだ）に入ります。ただし<code>الله</code>は冠詞を残し、明示的な<code>sort</code>キーもそのまま使われます。なお、この設定にかかわらずアラビア語索引では常に母音記号とタトウィールを無視し、أ إ آ ٱをاに、ؤをوに、ئ・ىをيに、ةをهに正規化して並べます。</td>
     </tr>
     <tr>
       <td><code>groups.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>各グループの上に見出しを印刷します（<code>A</code>、<code>B</code>…または画数。数字には<code>0–9</code>、それ以外には<code>Symbols</code>。中国語では<code>数字</code> / <code>數字</code>と<code>符号</code> / <code>符號</code>）。</td>
+      <td>各グループの上にグループ見出し（<code>A</code>、<code>B</code>…や画数、数字の<code>0–9</code>、記号の<code>Symbols</code>。中国語では<code>数字</code> / <code>數字</code>、<code>符号</code> / <code>符號</code>）を表示します。</td>
     </tr>
     <tr>
       <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
       <td>—</td>
       <td>項目と同じ、ウェイト<code>700</code></td>
-      <td>グループ見出しの書体です。項目と同じ行送りで組まれます。</td>
+      <td>グループ見出しの文字組みです。項目と同じ<code>lineHeight</code>のピッチで組まれます。</td>
     </tr>
     <tr>
       <td><code>groups.marginTop</code></td>
       <td><code>Dimension</code></td>
       <td>索引の1行分</td>
-      <td>各グループの上のアキです。見出しの有無にかかわらず適用します。最初のグループの上には付かず（見出しからの距離は見出し側のアキで決まります）、段の先頭にも付きません。</td>
+      <td>各グループの上に空けるスペースです。見出しの有無にかかわらず適用されますが、最初のグループの上（見出し自身のマージンに従う）および段の先頭には入りません。</td>
     </tr>
     <tr>
       <td><code>groups.splitMinEntries</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>段やページがグループの途中で終わるとき、段の末尾に残すそのグループの項目数と、次の段の頭に送る項目数の下限です。<code>2</code>では、段の末尾でグループ見出しの下に項目が1つだけ残ることも、次のグループの前に1項目だけが段の頭に来ることもありません。2項目または3項目のグループはまとめて次の段に移り、4項目以上のグループは、前後に2項目ずつ残る位置でだけ分かれます。1項目は項目ブロック1つ（主項目または副項目。その上に組まれる見出しとページのない上位項目を含みます）です。1段より高いグループは、やむを得ない位置で分かれます。最後の帯の高さをそろえる切り方もこの規則に従うので、分けられない最後のグループがあると、段の高さがその行数だけそろわないことがあります。<code>1</code>にすると、postext 1.27までと同じく、どの項目のあいだでも段を改められます。postext 1.28以降。それより前に保存された、索引を出力する文書は<code>1</code>のままです（<code>pinLegacyIndexGroupSplit</code>）。</td>
+      <td>段やページがグループの途中で改まる際、段末に残す項目数と次段の頭に送る項目数の最小値です。<code>2</code>にすると、見出しの下に1項目だけが孤立したり、次段の頭に1項目だけが残ったりするのを防ぎます（2〜3項目のグループは分割せずまとめて送り、4項目以上でも前後に最低2項目ずつ残る位置でのみ分割します。1項目の単位は主項目または副項目のブロックで、上の見出しやページ番号のない親項目を含みます。1段に収まらない巨大なグループはやむを得ず分割されます）。章末の段組みバランス調整もこの規則に従うため、分割できないグループが末尾にあると段の高さがわずかに不揃いになることがあります。<code>1</code>を指定するとpostext 1.27以前と同じくどの項目間でも改段できます（postext 1.28以降。それ以前に保存された索引付き文書は<code>pinLegacyIndexGroupSplit</code>により<code>1</code>が維持されます）。</td>
     </tr>
     <tr>
       <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
       <td><code>string</code></td>
       <td>言語による。<code>'0–9'</code>、中国語では<code>'数字'</code> / <code>'數字'</code></td>
-      <td>記号で始まる項目と、数字で始まる項目の見出しです。</td>
+      <td>記号で始まる項目および数字で始まる項目の見出し文字列をカスタマイズします。</td>
     </tr>
   </tbody>
 </table>
 
-ページ番号は、目次と同じく本のアウトラインから得ます。`computeOutline()`と`contentOutline()`は、テキストの索引の印を種類`'indexMark'`の項目として一覧にし（`indexMark.path`、`sort`、`see`、`seeAlso`、`main`、`range`、`index`が含まれます）、`outlineFromDoc()`がそれぞれに配置されたページを与えます。このページは、ビルドが`doc.indexMarks`（印ごとに`{ sourceStart, pageIndex }`）に記録します。`buildDocument()`は、自身の索引を印刷する文書を、番号が確定するまで組み直します。本を章ごとにレイアウトするホストは、`:::index`を含む章に、本全体のアウトラインを`PostextContent.outline`として渡します。`tocOutline()`と`indexOutline()`はアウトラインを目次が読む部分と索引が読む部分に分けるため、ホストは各章を、その章が印刷する部分だけに結び付けられます。Sandboxは、索引の章を印が動いたときだけ、目次の章を見出しが動いたときだけ組み直します。`contentOutline()`は、テキストが索引を印刷するかどうか（`hasIndex`）も示します。
+索引のページ番号も、目次と同じ書籍アウトラインのパイプラインを通じて解決されます。`computeOutline()`と`contentOutline()`が本文中の索引マークを`'indexMark'`エントリー（`indexMark.path`、`sort`、`see`、`seeAlso`、`main`、`range`、`index`を保持）として抽出し、`outlineFromDoc()`が組版時に`doc.indexMarks`（`{ sourceStart, pageIndex }`）へ記録されたページ番号を結び付けます。単一文書のビルドでは`buildDocument()`がページ番号の安定まで自動で再組版を行います。章ごとに組む書籍では、`:::index`を含む章に書籍全体のアウトラインを`PostextContent.outline`として渡してください。その際、`tocOutline()`と`indexOutline()`を使えばアウトラインを目次用と索引用の情報に切り分けられるため、Sandboxのように見出しが変わったときは目次章だけ、索引マークが動いたときは索引章だけを再組版する効率的な運用が可能になります（章が索引を出力するかどうかは`contentOutline().hasIndex`で判定できます）。

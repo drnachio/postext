@@ -3,18 +3,18 @@
 export const metadata = {
   title: 'Intégration : l’éditeur de pages',
   sidebarTitle: 'Éditeur de pages',
-  description: 'L’éditeur de pages de postext-viewer pour les hôtes qui gardent du Markdown : createPageEditor avec ses options, ses événements et ses méthodes, le composant React PageEditor, l’historique d’annulation (createHistory, groupOf), les touches mises en page par anticipation (createLayoutAhead, ahead, les zones à peindre de setDocument), l’enregistrement sur change et l’écriture dans la page sur layout, les chapitres d’un livre, et des temps mesurés',
+  description: 'Transformer une visionneuse Postext en éditeur Markdown en direct : options, événements et méthodes de createPageEditor, composant React PageEditor, historique d’annulation (createHistory, groupOf), mise en page par anticipation sur le fil principal (createLayoutAhead, ahead, peinture partielle), stratégies d’enregistrement, livres multi-chapitres et temps mesurés.',
   lang: 'fr',
   lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
-  plainSummary: "Cette page s’adresse aux développeurs. Elle décrit un éditeur tout prêt qui permet d’écrire sur les pages d’un livre à l’intérieur d’un autre programme. Le programme lui donne le texte d’un chapitre et sa maquette, et reçoit le nouveau texte après chaque touche, pour l’enregistrer là où il garde ses documents. L’éditeur annule et rétablit aussi les changements, et montre la plupart des lettres sur la page avant l’image suivante de l’écran. La page se termine par les temps mesurés pour chaque sorte de touche.",
+  plainSummary: "Ce guide s’adresse aux développeurs qui souhaitent intégrer l’édition directe sur page dans une application stockant ses chapitres en Markdown. Vous confiez à cet éditeur prêt à l’emploi le texte d’un chapitre et sa maquette, et il vous renvoie le Markdown mis à jour à chaque frappe pour l’enregistrer dans votre propre base. L’historique d’annulation et la mise en page par anticipation sur le fil principal permettent d’afficher la quasi-totalité des caractères avant le rafraîchissement suivant de l’écran. La page se clôt sur des temps réels mesurés selon la longueur et la complexité des chapitres.",
 };
 
 # L’éditeur de pages
 
-**`createPageEditor` fait d’une visionneuse de pages un éditeur pour le Markdown d’un chapitre : une personne écrit sur la page, l’éditeur remet le texte en page après chaque touche et dit à l’hôte ce qu’est devenu le texte.**
+**`createPageEditor` transforme la visionneuse Postext en un véritable éditeur typographique en direct : l’auteur clique et saisit directement sur les pages composées, tandis que Postext recalcule la mise en page à chaque frappe et renvoie le Markdown à jour à votre application.**
 
 ```sh
 npm install postext postext-viewer
@@ -29,163 +29,149 @@ const editor = await createPageEditor(document.getElementById('pages'), {
   fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
 });
 
-editor.on('change', ({ markdown }) => store.keep(markdown)); // le stockage propre de l’hôte
+editor.on('change', ({ markdown }) => store.keep(markdown)); // enregistrement dans votre propre stockage
 ```
 
-C’est un éditeur complet pour un hôte dont le document est du Markdown : un
-curseur là où la personne clique, les flèches, la frappe, Entrée, Retour
-arrière, les accents et les IME, le presse-papiers, le gras et l’italique,
-annuler et rétablir, avec la mise en page faite dans un worker. Dessous se
-trouvent les pièces de [L’édition sur la page](/fr/docs/integration-editing) :
-une visionneuse avec `editable`, `applyEdit`, un historique, et
-`createLayoutAhead` de `postext`.
+En une dizaine de lignes, vous disposez d’un éditeur complet pour toute application reposant sur du Markdown : placement du curseur au clic, navigation aux flèches, saisie clavier, Entrée et Retour arrière, caractères accentués et méthodes de saisie (IME), copier-coller, raccourcis gras et italique, annulation/rétablissement et mise en page déportée dans un Web Worker. Sous le capot, il assemble les briques présentées dans [L’édition sur la page](/fr/docs/integration-editing) : une visionneuse dotée de `editable`, `applyEdit`, un gestionnaire d’historique et `createLayoutAhead` de `postext`.
 
 <CodePenExample name="page-editor" title="Postext · écrire sur la page" description="Cliquez sur une page et écrivez : un éditeur de pages sur le Markdown d’un chapitre, avec postext-viewer." height={640} />
 
 ## Créer un éditeur
 
-`createPageEditor(element, options)` renvoie une promesse de l’éditeur.
-Pendant ce temps, il charge les polices sur la page et dans son worker (sauf
-si `layout` est donné), met le chapitre en page avec la mise en page
-d’édition (`editing: true`), et crée une visionneuse avec `editable` dans
-`element`. La promesse est rejetée quand les polices ou la première mise en
-page échouent, et un worker que l’éditeur a démarré est alors arrêté.
+`createPageEditor(element, options)` retourne une promesse qui se résout sur l’instance de l’éditeur. Au préalable, il charge les polices dans la page et dans son worker (sauf si vous fournissez une fonction `layout`), lance la première composition avec `editing: true`, puis monte une visionneuse `editable` dans `element`. Si le chargement des polices ou la première mise en page échoue, la promesse est rejetée et le worker éventuellement créé par l’éditeur est aussitôt arrêté.
 
-La visionneuse remplit son conteneur : le conteneur a donc besoin d’une
-hauteur à lui (une hauteur fixe, une piste flex ou grid). Les styles de la
-visionneuse arrivent comme pour n’importe quelle visionneuse ([La visionneuse
-de pages](/fr/docs/integration-viewer#apparence)).
+Comme la visionneuse remplit entièrement son conteneur, donnez à `element` une hauteur explicite (hauteur fixe, enfant flex ou piste CSS grid). Importez la feuille de style de la visionneuse comme pour toute visionneuse standard (voir [La visionneuse de pages](/fr/docs/integration-viewer#apparence)).
 
 <table>
   <thead>
     <tr>
       <th>Option</th>
       <th>Par défaut</th>
-      <th>Ce qu’elle fait</th>
+      <th>Rôle</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>markdown</code></td>
       <td>Obligatoire</td>
-      <td>Le Markdown du chapitre.</td>
+      <td>Source Markdown initiale du chapitre.</td>
     </tr>
     <tr>
       <td><code>config</code></td>
       <td>Obligatoire</td>
-      <td>La maquette du chapitre.</td>
+      <td>Configuration de mise en page du chapitre.</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
       <td>Aucune</td>
-      <td>Ses images et ses tableaux, comme pour <code>buildDocument</code>.</td>
+      <td>Images et tableaux référencés par le chapitre, au même format que pour <code>buildDocument</code>.</td>
     </tr>
     <tr>
       <td><code>fonts</code></td>
       <td>Aucune</td>
-      <td>Les options de <code>prepareFonts</code> de <code>postext</code> : un <code>resolve</code> qui donne les fichiers des fontes que rien ne déclare sur la page, d’autres <code>faces</code> à charger. L’éditeur les charge sur la page et les envoie à son worker avant la première mise en page et après <code>setConfig</code>, et de nouveau quand on tape un caractère qu’aucun texte ne contenait jusque-là (sa fonte peut être dans un autre fichier de la famille). Pas utilisée avec <code>layout</code>.</td>
+      <td>Options transmises à <code>prepareFonts</code> de <code>postext</code> (notamment un rappel <code>resolve</code> pour les fontes non déclarées sur la page, ou d’autres <code>faces</code> à charger). L’éditeur charge ces polices sur la page et les transmet à son worker avant la première composition, après <code>setConfig</code>, et dès que l’auteur saisit un caractère inédit dans le chapitre (susceptible d’appartenir à un autre fichier de la famille). Ignorée lorsque <code>layout</code> est fourni.</td>
     </tr>
     <tr>
       <td><code>worker</code></td>
-      <td>L’éditeur en démarre un</td>
-      <td>Un worker de mise en page que l’hôte fait déjà tourner (<code>createLayoutWorker</code> de <code>postext/worker</code>). Le worker propre de l’éditeur est arrêté par <code>destroy()</code> ; celui de l’hôte continue de tourner.</td>
+      <td>L’éditeur démarre le sien</td>
+      <td>Un worker de mise en page déjà géré par votre application (<code>createLayoutWorker</code> de <code>postext/worker</code>). Appeler <code>destroy()</code> arrête le worker propre à l’éditeur, mais laisse actif un worker fourni par l’hôte.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td>Aucune</td>
-      <td><code>(content, config) =&gt; document</code>, ou une promesse de document : la mise en page propre de l’hôte à la place d’un worker. <code>content</code> vaut <code>&#123; markdown, resources, editing: true &#125;</code>. Un document renvoyé aussitôt est affiché aussitôt.</td>
+      <td><code>(content, config) =&gt; document</code> (synchrone ou asynchrone) : votre propre fonction de mise en page à la place du worker intégré. <code>content</code> vaut <code>&#123; markdown, resources, editing: true &#125;</code>. Un document renvoyé de façon synchrone s’affiche immédiatement.</td>
     </tr>
     <tr>
       <td><code>ahead</code></td>
       <td><code>true</code></td>
-      <td><code>false</code> fait attendre à chaque touche sa mise en page. Voir <a href="#mise-en-page-par-anticipation">Mise en page par anticipation</a>.</td>
+      <td>Passer à <code>false</code> désactive la mise en page par anticipation sur le fil principal afin que chaque frappe attende le calcul complet du worker. Voir <a href="#mise-en-page-par-anticipation">Mise en page par anticipation</a>.</td>
     </tr>
     <tr>
       <td><code>viewer</code></td>
       <td>Aucune</td>
-      <td>Les options de la visionneuse (zoom, étiquettes, calques, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…), sans <code>document</code>, <code>markdown</code>, <code>editable</code> et <code>controlledSelection</code>, qui appartiennent à l’éditeur.</td>
+      <td>Options supplémentaires transmises à la visionneuse (zoom, étiquettes, calques, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…), à l’exception de <code>document</code>, <code>markdown</code>, <code>editable</code> et <code>controlledSelection</code>, gérés par l’éditeur.</td>
     </tr>
     <tr>
       <td><code>syntax</code></td>
       <td><code>'text'</code></td>
-      <td>La façon dont <code>applyEdit</code> lit le texte tapé et collé : comme du texte, échappé là où le Markdown lirait de la syntaxe, ou comme du Markdown (<code>'markdown'</code>).</td>
+      <td>Façon dont <code>applyEdit</code> interprète le texte saisi ou collé : <code>'text'</code> échappe les caractères syntaxiques du Markdown, tandis que <code>'markdown'</code> les insère tels quels.</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
       <td>Aucune</td>
-      <td>La façon dont la mise en page lit le Markdown, là où elle diffère des valeurs par défaut (le <code>parse</code> d’<code>applyEdit</code>).</td>
+      <td>Options personnalisées transmises au paramètre <code>parse</code> d’<code>applyEdit</code> lorsque votre analyse Markdown s’écarte des réglages par défaut.</td>
     </tr>
     <tr>
       <td><code>onEdit</code></td>
       <td>Aucune</td>
-      <td>Reçoit chaque modification, annulations et rétablissements compris, avant qu’elle soit appliquée ; <code>preventDefault()</code> la refuse et le texte reste tel qu’il est.</td>
+      <td>Intercepteur appelé avant chaque modification, annulations et rétablissements compris ; appeler <code>preventDefault()</code> rejette l’édition et laisse le texte intact.</td>
     </tr>
     <tr>
       <td><code>historyGroupMs</code></td>
       <td>1000</td>
-      <td>La plus longue pause, en ms, pendant laquelle une suite de frappes ou de suppressions reste une seule étape d’annulation. Voir <a href="#historique">Historique</a>.</td>
+      <td>Pause maximale (en millisecondes) durant laquelle une suite de frappes ou de suppressions reste regroupée dans une même étape d’annulation. Voir <a href="#historique">Historique</a>.</td>
     </tr>
     <tr>
       <td><code>historyLimit</code></td>
       <td>500</td>
-      <td>Le nombre d’étapes d’annulation conservées ; les plus anciennes partent les premières.</td>
+      <td>Nombre maximal d’étapes d’annulation conservées ; les plus anciennes sont écartées en premier.</td>
     </tr>
   </tbody>
 </table>
 
-Le handle de l’éditeur :
+L’objet retourné par l’éditeur expose les membres suivants :
 
 <table>
   <thead>
     <tr>
       <th>Membre</th>
-      <th>Ce que c’est</th>
+      <th>Description</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>viewer</code></td>
-      <td>La visionneuse dans laquelle sont les pages : son zoom, ses calques, ses marques, ses événements. Son propre <code>caret</code> est dans le texte que montrent ses pages, qui peut avoir une modification de retard.</td>
+      <td>L’instance <code>postext-viewer</code> sous-jacente (zoom, calques, marques, événements). Notez que <code>viewer.caret</code> reflète les pages actuellement peintes, qui peuvent avoir une modification de retard sur <code>editor.selection</code> lorsqu’une composition du worker est en cours.</td>
     </tr>
     <tr>
       <td><code>markdown</code></td>
-      <td>Le texte tel qu’il est maintenant.</td>
+      <td>La chaîne Markdown actuelle.</td>
     </tr>
     <tr>
       <td><code>selection</code></td>
-      <td>La sélection dans <code>markdown</code>, <code>&#123; anchor, focus, affinity &#125;</code> ; null jusqu’à ce que la personne ou l’hôte place un curseur.</td>
+      <td>Sélection active dans <code>markdown</code> sous forme <code>&#123; anchor, focus, affinity &#125;</code>, ou <code>null</code> tant qu’aucun curseur n’a été placé.</td>
     </tr>
     <tr>
       <td><code>canUndo</code>, <code>canRedo</code></td>
-      <td>S’il y a une étape à annuler ou à rétablir.</td>
+      <td>Booléens indiquant s’il existe une étape à annuler ou à rétablir.</td>
     </tr>
     <tr>
       <td><code>apply(edit)</code></td>
-      <td>Applique une modification comme si la personne l’avait faite : <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Sans <code>range</code>, la sélection. Faux quand elle ne change rien, ou quand il n’y a ni plage ni sélection.</td>
+      <td>Applique une modification programmatique au même format qu’une saisie utilisateur : <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Sans <code>range</code>, utilise la sélection courante. Renvoie <code>false</code> si rien ne change ou s’il n’y a ni plage ni sélection.</td>
     </tr>
     <tr>
       <td><code>undo()</code>, <code>redo()</code></td>
-      <td>Une étape de l’historique ; faux quand il n’y en a pas.</td>
+      <td>Recule ou avance d’une étape dans l’historique ; renvoie <code>false</code> s’il n’y a rien à annuler ou à rétablir.</td>
     </tr>
     <tr>
       <td><code>setMarkdown(markdown, options?)</code></td>
-      <td>Remplace le texte (un chargement, un changement venu de l’extérieur). <code>selection</code> : le curseur dans le nouveau texte ; absent, le curseur actuel est reporté à travers le changement. <code>history</code> : <code>'reset'</code> (par défaut) fait repartir l’historique, <code>'keep'</code> enregistre le changement comme une étape d’annulation.</td>
+      <td>Remplace le texte du chapitre (chargement initial ou mise à jour externe). <code>selection</code> définit le nouveau curseur (à défaut, le curseur actuel est transposé à travers la différence) ; <code>history</code> vaut par défaut <code>'reset'</code> (réinitialise l’historique) ou <code>'keep'</code> (enregistre le remplacement comme une étape annulable).</td>
     </tr>
     <tr>
       <td><code>setConfig(config, resources?)</code></td>
-      <td>Met le même texte en page avec une autre maquette, et d’autres ressources si elles sont données. Les polices que demande la nouvelle maquette sont chargées d’abord. L’historique reste.</td>
+      <td>Recompose le texte actuel avec une nouvelle maquette (et d’éventuelles nouvelles ressources). Les nouvelles polices requises sont chargées au préalable. L’historique est conservé.</td>
     </tr>
     <tr>
       <td><code>settled()</code></td>
-      <td>Une promesse tenue une fois que les pages montrent le texte tel qu’il est maintenant. Elle est aussi tenue quand une mise en page échoue et quand l’éditeur est détruit.</td>
+      <td>Renvoie une promesse tenue dès que les pages affichées reflètent le texte le plus récent (ou en cas d’échec de mise en page ou de destruction de l’éditeur).</td>
     </tr>
     <tr>
       <td><code>on(type, handler)</code></td>
-      <td>Écoute <code>change</code>, <code>layout</code> ou <code>error</code> ; renvoie la fonction qui arrête l’écoute.</td>
+      <td>S’abonne à <code>change</code>, <code>layout</code> ou <code>error</code> ; renvoie la fonction de désabonnement.</td>
     </tr>
     <tr>
       <td><code>destroy()</code></td>
-      <td>Retire la visionneuse, arrête le worker propre de l’éditeur, abandonne les gestionnaires et tient les promesses qui attendent sur <code>settled()</code>.</td>
+      <td>Démonte la visionneuse, arrête le worker propre à l’éditeur, supprime les écouteurs et résout toute promesse <code>settled()</code> en attente.</td>
     </tr>
   </tbody>
 </table>
@@ -194,65 +180,55 @@ Le handle de l’éditeur :
   <thead>
     <tr>
       <th>Événement</th>
-      <th>Champs</th>
-      <th>Quand</th>
+      <th>Données</th>
+      <th>Déclenchement</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>change</code></td>
       <td><code>markdown</code>, <code>selection</code>, <code>inputType</code>, <code>map</code></td>
-      <td>Le texte a changé : une modification, une annulation ou un rétablissement (<code>historyUndo</code>, <code>historyRedo</code>), ou <code>setMarkdown</code> (<code>inputType: 'set'</code>). Dans la tâche de la touche elle-même, avant sa mise en page.</td>
+      <td>Immédiatement après toute modification du texte — frappe, annulation/rétablissement (<code>historyUndo</code>, <code>historyRedo</code>) ou <code>setMarkdown</code> (<code>inputType: 'set'</code>) — dans la tâche même de la frappe, avant le calcul de mise en page.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>document</code>, <code>markdown</code></td>
-      <td>Une mise en page a rattrapé le texte et les pages le montrent.</td>
+      <td>Dès qu’une mise en page rattrape le texte courant et que les pages viennent de l’afficher.</td>
     </tr>
     <tr>
       <td><code>error</code></td>
       <td><code>error</code></td>
-      <td>Une mise en page ou le chargement des polices a échoué. Le texte est conservé, et la modification suivante le remet en page.</td>
+      <td>Lorsqu’une mise en page ou un chargement de polices échoue. Le texte reste intact, et la modification suivante relance la composition automatiquement.</td>
     </tr>
   </tbody>
 </table>
 
-Les types complets (`PageEditorOptions`, `PageEditorEvents`,
-`PageEditorChange`) sont dans la [Référence de la
-visionneuse](/fr/docs/integration-viewer-reference#léditeur-de-pages).
+Les définitions TypeScript complètes (`PageEditorOptions`, `PageEditorEvents`, `PageEditorChange`) figurent dans la [Référence de la visionneuse](/fr/docs/integration-viewer-reference#léditeur-de-pages).
 
-Le texte est toujours celui de l’éditeur et les pages le suivent, avec une ou
-deux modifications de retard pendant qu’une mise en page est en route. Un
-curseur que la personne place sur des pages en retard est reporté dans le
-texte tel qu’il est maintenant.
+La chaîne `markdown` de l’éditeur fait toujours foi, tandis que les pages peintes suivent de façon asynchrone — tout au plus une ou deux modifications derrière lors d’une frappe rapide. Si l’auteur clique sur des pages en léger décalage, l’éditeur transpose automatiquement la position cliquée sur le texte actuel.
 
 ### Une barre d’outils et un curseur depuis le code
 
-Un bouton de l’hôte est une modification portant le nom qu’enverrait une
-touche. Après lui, le focus revient à la page pour que la touche suivante
-soit de nouveau du texte :
+Les boutons de votre barre d’outils déclenchent des modifications portant le même `inputType` que les raccourcis clavier. Rendez ensuite le focus à la visionneuse pour que l’auteur puisse reprendre sa frappe aussitôt :
 
 ```js
 bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // la sélection, comme ⌘B ou Ctrl+B
+  editor.apply({ inputType: 'formatBold' }); // bascule le gras sur la sélection, comme ⌘B ou Ctrl+B
   editor.viewer.element.focus();
 });
 
-// Un mot inséré à une position choisie par l’hôte
+// Insérer un mot à un décalage Markdown précis
 editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'rucher' });
 
-// Le curseur placé depuis le code, sur des pages qui montrent le texte
+// Déplacer le curseur depuis le code, sur des pages à jour
 editor.viewer.setCaret(120);
 ```
 
-Une copie prise sur une page puis recollée garde ses marques, puisqu’elle
-emporte son Markdown (`text/markdown`) : l’éditeur la colle comme du
-Markdown, et tout autre texte comme du texte brut.
+Le copier-coller préserve automatiquement la mise en forme en ligne : copier depuis une page Postext place du `text/markdown` dans le presse-papiers (que l’éditeur recolle comme Markdown), tandis qu’un texte copié depuis une application tierce est collé en texte brut échappé.
 
 ### Refuser des modifications
 
-`onEdit` reçoit chaque modification en premier. Un hôte qui garde verrouillée
-une partie du chapitre refuse ce qui la touche :
+`onEdit` intercepte chaque modification avant son application. Votre application peut ainsi protéger des passages verrouillés du chapitre :
 
 ```js
 const editor = await createPageEditor(el, {
@@ -264,21 +240,21 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`locked` est la liste de plages propre à l’hôte. Elle bouge avec le texte :
-reportez chaque plage à travers chaque `change` avec `mapOffset(map, offset)`
-de `postext/annotate`.
+Maintenez la liste `locked` synchronisée au fil des éditions en transposant chaque plage à chaque événement `change` grâce à `mapOffset(map, offset)` de `postext/annotate`.
 
 ### Un worker ou une mise en page de l’hôte
+
+Partagez un même worker de mise en page entre plusieurs vues de votre application, ou fournissez une fonction `layout` synchrone pour des textes courts :
 
 ```js
 import { buildDocument } from 'postext';
 import { createLayoutWorker } from 'postext/worker';
 
-// Le worker de l’hôte, partagé avec ses autres vues du livre
+// Réutiliser un worker partagé géré par votre application
 const worker = createLayoutWorker();
 const editor = await createPageEditor(el, { markdown, config, fonts, worker });
 
-// Ou une mise en page sur la page, pour un texte court
+// Ou composer de manière synchrone sur le fil principal pour un texte court
 const small = await createPageEditor(el, {
   markdown,
   config,
@@ -286,17 +262,11 @@ const small = await createPageEditor(el, {
 });
 ```
 
-Avec `worker`, l’éditeur construit avec son propre `tapesKey`, si bien que
-chaque construction part de la précédente. Avec `layout`, c’est à l’hôte de
-charger les polices avant la première mise en page, et une mise en page sur
-la page occupe le fil de la page aussi longtemps qu’elle dure.
+Avec un `worker` partagé, l’éditeur maintient son propre `tapesKey` afin que chaque recomposition reparte de la précédente. Avec une fonction `layout` personnalisée, c’est à votre application de charger les polices au préalable, et gardez à l’esprit qu’une composition sur le fil principal bloque l’interface pendant toute sa durée.
 
 ### Autres frameworks
 
-`createPageEditor` est asynchrone : un composant peut donc être retiré avant
-que la promesse soit tenue. Créez l’éditeur dans le hook qui s’exécute une
-fois l’élément dans la page, et détruisez-le à la sortie, quel que soit
-l’ordre des deux :
+Comme `createPageEditor` est asynchrone, un composant peut être démonté avant que la promesse ne soit résolue. Protégez ce cas par un indicateur local avec Vue, Svelte, Angular ou tout cycle de vie standard :
 
 ```js
 let editor = null;
@@ -315,9 +285,7 @@ editor?.destroy();
 
 ## React
 
-`<PageEditor>` se trouve dans `postext-viewer/editor/react`, séparé de
-`postext-viewer/react`, pour qu’un hôte qui n’utilise que `<PostextViewer>`
-ne charge aucun worker de mise en page :
+`<PageEditor>` est exposé dans un point d’entrée dédié, `postext-viewer/editor/react`, distinct de `postext-viewer/react` afin qu’une application en lecture seule utilisant `<PostextViewer>` n’embarque jamais le worker de mise en page :
 
 ```jsx
 import { useRef, useState } from 'react';
@@ -342,41 +310,22 @@ function Chapter({ initial, config, fonts, onSave }) {
 }
 ```
 
-`count` et `onSave` sont propres à l’hôte.
+Ici, `count` et `onSave` sont vos propres fonctions applicatives.
 
-Les props sont les options de `createPageEditor`, avec `className`, `style`,
-`onChange`, `onLayout`, `onError` et `onReady(editor)` (l’éditeur est créé
-et ses premières pages sont mises en page). Une `ref` donne le handle de
-l’éditeur, null jusqu’à ce qu’il soit prêt. L’élément du composant a
-`position: relative` et a besoin d’une hauteur.
+`<PageEditor>` accepte toutes les options de `createPageEditor`, complétées par `className`, `style`, `onChange`, `onLayout`, `onError` et `onReady(editor)` (appelé une fois l’éditeur monté et ses premières pages composées). Passer une `ref` donne accès à l’instance de l’éditeur (`null` tant qu’il n’est pas prêt). L’élément enveloppant possède `position: relative` et nécessite une hauteur explicite.
 
-- L’éditeur est créé une seule fois, avec les props du premier rendu. Les
-  changements ultérieurs de `fonts`, `worker`, `layout`, `viewer`, `onEdit`
-  et des autres options ne sont pas lus. `onChange`, `onLayout` et `onError`
-  sont lus à chaque événement : ce peuvent donc être de nouvelles fonctions à
-  chaque rendu.
-- Une prop `markdown` qui diffère du texte de l’éditeur le remplace, avec
-  `setMarkdown` et un nouvel historique. Passez le texte du chapitre quand il
-  est chargé, pas le texte de chaque changement : une prop alimentée depuis
-  `onChange` est égale au texte de l’éditeur et ne fait rien, mais chaque
-  rendu qu’elle provoque coûte une image à la touche (voir
-  [Enregistrement](#enregistrement)).
-- Un nouvel objet `config` ou `resources` appelle `setConfig`. Gardez-les
-  dans un état ou un mémo, pour que chaque rendu ne donne pas un nouvel
-  objet.
-- Écrivez ce que montre la page (un compteur de mots, une marque
-  d’enregistrement) depuis `onLayout`, comme ci-dessus, et non depuis
-  `onChange`.
+Gardez ces quatre réflexes React en tête :
+
+- **Initialisation unique.** L’éditeur n’est instancié qu’une seule fois, avec les props du premier rendu. Les changements ultérieurs de `fonts`, `worker`, `layout`, `viewer`, `onEdit` et autres options de démarrage sont ignorés. En revanche, `onChange`, `onLayout` et `onError` sont lus dynamiquement à chaque événement : vous pouvez donc passer des fonctions recréées à chaque rendu.
+- **Ne réinjectez pas `onChange` dans la prop `markdown`.** Fournir une prop `markdown` différente du texte interne appelle `setMarkdown` et réinitialise l’historique d’annulation. Traitez `markdown` comme la source initiale du chapitre (ou lors d’un rechargement externe). Même si renvoyer la valeur issue de `onChange` produit une chaîne identique sans déclencher `setMarkdown`, le rendu React supplémentaire consomme une image à chaque frappe (voir [Enregistrement](#enregistrement)).
+- **Mémorisez `config` et `resources`.** Passer une nouvelle référence d’objet `config` ou `resources` déclenche `setConfig`. Placez-les dans un état ou dans `useMemo` pour éviter des recompositions inutiles.
+- **Mettez à jour l’interface dans `onLayout`, pas dans `onChange`.** Actualiser l’état React (compteur de mots, témoin de modification) dans `onLayout` préserve toute la réactivité de la frappe.
 
 ## Historique
 
-L’éditeur tient son propre historique du texte. ⌘Z et Ctrl+Z, Maj ⌘Z, Maj
-Ctrl+Z et Ctrl+Y, ainsi que les méthodes `undo()` et `redo()`, le
-parcourent. Chaque étape contient le texte et la sélection d’avant et
-d’après, si bien qu’une annulation remet le curseur là où il était.
+L’éditeur gère sa propre pile d’annulation et de rétablissement, reliée à ⌘Z / Ctrl+Z, Maj+⌘Z / Maj+Ctrl+Z, Ctrl+Y ainsi qu’aux méthodes `undo()` et `redo()`. Chaque entrée conserve le Markdown et la sélection avant et après la modification, ce qui replace exactement le curseur lors d’une annulation.
 
-Les modifications qu’une personne fait d’un seul élan forment une étape.
-`groupOf(inputType)` dit à quelle sorte d’étape se joint une saisie :
+Les rafales continues de frappe ou d’effacement fusionnent en une seule étape d’annulation. `groupOf(inputType)` indique à quel groupe de fusion appartient chaque type d’entrée :
 
 <table>
   <thead>
@@ -403,39 +352,26 @@ Les modifications qu’une personne fait d’un seul élan forment une étape.
       <td><code>'forward'</code></td>
     </tr>
     <tr>
-      <td>Toute autre : Entrée, un saut de ligne, un collage, une coupe, un mot ou une ligne supprimés, le gras, l’italique, <code>'set'</code></td>
-      <td><code>null</code> : une étape à part</td>
+      <td>Tout autre : Entrée, saut de ligne, collage, coupe, suppression de mot ou de ligne, gras, italique, <code>'set'</code></td>
+      <td><code>null</code> (toujours une étape distincte)</td>
     </tr>
   </tbody>
 </table>
 
-Une modification se joint à l’étape qui la précède quand toutes ces
-conditions sont remplies :
+Une nouvelle modification rejoint l’étape précédente lorsque ces quatre conditions sont réunies :
 
-- les deux sont du même groupe, et ce groupe n’est pas `null` ;
-- rien n’a été annulé depuis cette étape ;
-- la modification part du texte et du curseur que l’étape a laissés ;
-- il ne s’est pas écoulé plus de `historyGroupMs` (1000 ms par défaut)
-  depuis la dernière modification de l’étape. Une composition est une seule
-  étape, quelle que soit sa durée.
+- les deux appartiennent au même groupe, différent de `null` ;
+- aucune annulation n’est intervenue depuis cette étape ;
+- la modification repart exactement du texte et de la position de curseur laissés par l’étape ;
+- il s’est écoulé au plus `historyGroupMs` (1000 ms par défaut) depuis la dernière modification de l’étape — à l’exception des compositions IME, qui restent dans une même étape quelle que soit leur durée.
 
-Un mot tapé sans pause est donc une étape, une suite de Retours arrière en
-est une autre, et une frappe après un Retour arrière en commence une
-troisième. Une composition termine son étape quand elle est validée, et une
-composition annulée jusqu’au texte dont elle était partie ne laisse aucune
-étape. Déplacer le curseur, une annulation et un texte fixé de l’extérieur
-ferment l’étape, si bien que la modification suivante en commence une
-nouvelle.
+Concrètement, saisir un mot d’un trait forme une étape, une série de Retours arrière en forme une deuxième, et reprendre la frappe en ouvre une troisième. Valider une composition IME clôt son étape, tandis que l’annuler jusqu’au texte de départ ne laisse aucune trace. Déplacer le curseur, annuler ou injecter du texte de l’extérieur referme également l’étape en cours.
 
-`setMarkdown(next)` fait repartir l’historique. `setMarkdown(next, { history:
-'keep' })` enregistre le changement comme une seule étape : c’est ce que fait
-un hôte avec une modification d’un autre rédacteur au-delà de laquelle une
-personne doit pouvoir annuler.
+Appeler `setMarkdown(next)` réinitialise l’historique par défaut. Passez `setMarkdown(next, { history: 'keep' })` pour enregistrer le remplacement comme une étape annulable unique — utile lorsque vous appliquez la modification d’un coauteur et souhaitez que l’utilisateur puisse revenir en arrière.
 
 ### Un historique pour la boucle propre d’un hôte
 
-`createHistory` et `groupOf` sont exportés pour un hôte qui fait tourner
-lui-même la boucle de [L’édition sur la page](/fr/docs/integration-editing) :
+Si vous pilotez vous-même la boucle d’édition ([L’édition sur la page](/fr/docs/integration-editing)), importez `createHistory` et `groupOf` directement depuis `postext-viewer/editor` :
 
 ```js
 import { createHistory } from 'postext-viewer/editor';
@@ -459,205 +395,110 @@ viewer.on('edit', (e) => {
   viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
 });
 
-// La personne a déplacé le curseur : la modification suivante est une étape à part.
+// L’auteur a déplacé le curseur manuellement : clore l’étape en cours.
 viewer.on('caretchange', ({ source }) => {
   if (source !== 'api') history.seal();
 });
 ```
 
-`push(before, after, inputType, now)` enregistre un changement ; `undo()` et
-`redo()` répondent par l’état à remettre, `{ markdown, selection }`, ou par
-null ; `seal()` ferme la dernière étape ; `clear()` vide l’historique. Les
-deux fonctions sont pures et n’ont pas besoin de navigateur.
+`push(before, after, inputType, now)` enregistre une édition ; `undo()` et `redo()` renvoient `{ markdown, selection }` (ou `null`) ; `seal()` clôt le groupe actif et `clear()` vide la pile. Les deux fonctions `createHistory` et `groupOf` sont pures et ne dépendent pas du navigateur.
 
 ## Mise en page par anticipation
 
-Mettre en page un chapitre entier après chaque touche prend plus d’une image
-sur tout chapitre qui n’est pas court. La plupart des touches ne déplacent
-aucune ligne : une lettre tapée ou supprimée à l’intérieur d’un paragraphe le
-laisse avec autant de lignes, aussi hautes. Pour celles-là, l’éditeur met en
-page le paragraphe seul sur le fil propre de la page et l’affiche dans la
-tâche de la touche. La mise en page du même texte par le worker suit et la
-confirme, et une mise en page d’un texte plus ancien que ce que montrent les
-pages n’est pas affichée.
+Recomposer tout un chapitre dans un worker dépasse la durée d’une seule image d’écran (16 ms) dès que le texte s’allonge. Or la plupart des frappes ne bouleversent pas l’empagement : saisir ou effacer une lettre au milieu d’un paragraphe lui laisse généralement le même nombre de lignes et la même hauteur. Pour ces frappes, l’éditeur recompose uniquement le paragraphe concerné de façon synchrone sur le fil principal et le peint dans la tâche même de la touche. La recomposition complète du worker arrive juste après pour confirmer le résultat, et toute réponse plus ancienne que ce qui s’affiche déjà à l’écran est écartée.
 
-C’est `createLayoutAhead` de `postext`. Rien n’est deviné : la prévision met
-en page une tranche du Markdown (le paragraphe, les clôtures dans lesquelles
-il se trouve et le bloc qui le précède) par la construction elle-même, et ne
-répond que quand la tranche d’avant la modification donne exactement les
-lignes du document et que la tranche d’après en donne autant, aussi hautes.
-Dans les vérifications sur les livres vitrines, le guide et les recettes
-composées des Recettes, aucune prévision n’a différé de la construction.
+Ce mécanisme repose sur `createLayoutAhead` de `postext`. Il ne devine ni n’approxime jamais rien : il soumet au véritable moteur de composition une tranche minimale du Markdown (le paragraphe modifié, ses conteneurs englobants et le bloc précédent), et ne retient la prévision que si la tranche d’avant l’édition reproduit à l’identique les lignes du document et si la tranche d’après conserve exactement le même nombre de lignes et la même hauteur. Lors des vérifications automatisées sur les livres vitrines, le guide et les recettes composées, aucune prévision n’a jamais divergé de la construction complète.
 
 ### Ce qui est mis en page par anticipation
 
-- **Une lettre qui garde les lignes de son paragraphe**, tapée ou
-  supprimée : le paragraphe est remis en page seul et peint par-dessus sa
-  zone. Un paragraphe que le moteur a composé avec une ligne de plus ou de
-  moins pour égaliser sa colonne est mis en page avec cette ligne.
-- **Entrée, un saut de ligne et la touche qui réunit deux paragraphes**
-  (Retour arrière au début de l’un, Suppr à la fin du précédent). Là où les
-  paragraphes qu’ils touchent tiennent entiers dans une colonne qui a encore
-  de la place pour ce qui les suit, ces paragraphes sont remis en page et le
-  reste de la colonne descend ou remonte.
-- **Un collage ou un dépôt**, de la même façon.
-- **Ce qu’un paragraphe ou sa colonne ne peut pas absorber** : Entrée ou une
-  jonction dont des lignes passeraient dans la colonne ou la page suivante,
-  ou en reviendraient ; une lettre qui ajoute ou retire une ligne (un mot
-  passe à la ligne suivante, ou en revient), qui se trouve dans un
-  paragraphe dont un levier d’équilibrage peut égaliser la colonne
-  autrement, ou qui changerait la fin de la dernière ligne d’une colonne ;
-  toute touche dans un titre (y compris une espace à la fin de son texte) ou
-  dans un exercice (son énoncé, ses options, les paires à relier, sa
-  banque). Celles-ci sont mises en page par une construction du chapitre
-  entier sur le fil de la page, comme le worker le construira, quand cette
-  construction tient dans le budget de temps. Le paragraphe est toujours
-  essayé d’abord, si bien qu’une lettre qui garde ses lignes coûte ce
-  qu’elle coûtait avant.
+- **Frappes conservant le nombre de lignes.** Saisir ou supprimer un caractère sans modifier le nombre de lignes ni la hauteur du paragraphe recompose ce seul paragraphe et repeint sa zone. Même un paragraphe allongé ou resserré par un levier d’équilibrage de colonne est recomposé en préservant exactement ce nombre de lignes.
+- **Entrée, saut de ligne et jonction de paragraphes** (Retour arrière en début de paragraphe, Suppr en fin du précédent). Tant que les paragraphes touchés tiennent dans une même colonne disposant encore de place pour la suite, ils sont recomposés localement et le reste de la colonne monte ou descend en bloc.
+- **Collages et dépôts**, traités selon le même chemin rapide lorsqu’ils tiennent localement.
+- **Modifications dépassant le paragraphe ou la colonne.** Un retour Entrée ou une jonction qui fait basculer des lignes vers la colonne ou la page suivante (ou en ramène) ; une lettre qui ajoute ou retire une ligne, touche un paragraphe susceptible d’équilibrer la colonne autrement, ou modifie la fin de la dernière ligne d’une colonne ; ou toute frappe dans un titre (y compris une espace finale) ou dans un exercice (énoncé, options, paires à relier, banque de mots). Lorsque la construction complète du chapitre tient dans le budget de temps, ces touches s’exécutent sur le fil principal à l’identique du worker. Le chemin rapide par paragraphe est toujours tenté en premier afin que les frappes ordinaires n’en paient jamais le coût.
 
-Une construction entière compose le texte comme le worker, ou n’est pas
-faite. Le worker démarre le moteur mathématique et le graveur de musique
-avant un chapitre qui en a besoin ; la prévision les démarre sur le fil de
-la page la première fois qu’une construction y composerait une formule ou
-une partition sans eux, et tant qu’ils ne tournent pas, une touche qui
-demande une construction entière attend le worker.
+Une construction complète sur le fil principal n’est lancée que si elle peut produire exactement le même résultat que le worker. Si le chapitre contient des formules mathématiques ou de la notation musicale, le worker démarre ces moteurs en amont ; la prévision les charge à la demande la première fois qu’une touche en aurait besoin, et s’efface devant le worker tant qu’ils ne sont pas prêts.
 
 ### Le budget de temps
 
-Une construction entière n’est faite que si elle tient dans un budget de
-temps (14 ms par défaut, pour que la construction et sa peinture tombent
-dans l’image de la touche). Chaque construction entière est chronométrée,
-les premières pendant que la page est inactive, et la suivante n’est faite
-que si la médiane des dernières (le temps par page, multiplié par les pages
-du chapitre) tient dans le budget. Les constructions faites avant que le moteur mathématique ou le graveur de musique tournent sur le fil de la page, et celle qui en a démarré un, ne sont pas chronométrées : les temps repartent de zéro une fois le moteur en marche. Un chapitre dont les constructions ont dépassé le budget est chronométré de nouveau de temps en temps pendant que la page est inactive, d’autant plus rarement qu’il l’a dépassé de loin, pour que les premières constructions d’une page, les lentes, ne décident pas pour de bon. Une touche dont la construction ne
-tiendrait pas est refusée avant que rien ne soit mis en page, et attend le
-worker comme elle le ferait sans la prévision.
+Les constructions complètes sur le fil principal ne s’exécutent que si elles tiennent dans un budget de temps (14 ms par défaut, laissant le temps de peindre dans la même image à 60 Hz). Postext mesure la vitesse de composition pendant les temps morts du navigateur et n’autorise une construction complète que si la médiane par page (multipliée par le nombre de pages du chapitre) reste sous ce seuil. Les constructions effectuées avant l’initialisation des moteurs mathématique ou musical — ainsi que celle qui déclenche leur démarrage — sont exclues des mesures afin que le chronométrage reparte sur une base saine une fois les moteurs prêts. Si un chapitre dépasse initialement le budget, Postext le réévalue périodiquement à vide avec un intervalle croissant, évitant qu’une première passe de compilation JIT lente ne le désactive définitivement. Toute frappe dépassant le budget est refusée sans délai et attend proprement le worker.
 
-Une construction chronométrée pendant que la page est inactive est aussi
-comparée au document que montrent les pages. Là où le fil de la page ne
-compose pas le texte comme le worker l’a composé, aucune construction
-entière n’est faite, et ces touches attendent le worker ; la comparaison
-est refaite pour chaque document affiché, puis toutes les deux secondes tant
-qu’il reste affiché.
+Les constructions chronométrées à vide sont également comparées au document affiché par le worker. Au moindre écart entre le fil principal et le worker, les constructions complètes locales sont suspendues pour ce document, puis retestées à chaque nouveau document (et toutes les deux secondes à vide).
 
-Seules les pages qui diffèrent de celles affichées sont repeintes, si bien
-que la mise en page du même texte par le worker ne peint rien. La
-construction laisse de côté les vérifications qui ne produisent que des
-avertissements (voir
-[Le document que rend une prévision](#le-document-que-rend-une-prévision)).
+Comme seules les pages modifiées sont repeintes, la confirmation qui arrive ensuite du worker ne déclenche aucune peinture. Les constructions complètes de prévision omettent aussi les passes purement diagnostiques (voir [Le document que rend une prévision](#le-document-que-rend-une-prévision)).
 
 ### Quand une touche attend
 
-Une touche attend le worker :
+Une touche attend la réponse du worker dans les situations suivantes :
 
-- pendant que les pages sont en retard sur le texte, qu’une nouvelle maquette
-  est en cours de mise en page, ou que des polices sont en cours de
-  chargement (un caractère qu’aucun texte ne contenait jusque-là) ;
-- quand la prévision la refuse, pour l’une de ces raisons.
+- les pages affichées ont déjà du retard sur le texte, une nouvelle maquette `setConfig` est en cours de composition, ou de nouvelles fontes se chargent (par exemple lors de la frappe d’un caractère inédit) ;
+- la prévision refuse la modification pour l’une des raisons ci-dessous :
 
 <table>
   <thead>
     <tr>
       <th><code>refused</code></th>
-      <th>La modification</th>
+      <th>Raison</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>Est dans l’en-tête YAML, ou contient un retour chariot</td>
+      <td>La modification touche l’en-tête YAML ou contient un retour chariot.</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>N’est pas à l’intérieur d’un paragraphe, d’un élément de liste ou d’une citation du flux du document, ou se trouve dans un titre ou dans un exercice quand aucune construction entière n’est faite (<code>budget: 0</code>)</td>
+      <td>La modification se situe hors d’un paragraphe, d’un élément de liste ou d’une citation du flux normal — ou dans un titre ou un exercice lorsque les constructions complètes sont désactivées (<code>budget: 0</code>).</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>Est dans un paragraphe composé avec une ligne de plus ou de moins pour égaliser sa colonne, et ce paragraphe, mis en page seul, ne sort pas tel que le document l’a, ou ne gagne ou ne perd plus la ligne après la modification ; ou elle est dans un autre paragraphe et change la possibilité pour ce paragraphe de prendre la ligne que sa colonne peut lui demander. La construction peut déplacer un levier. Donnée seulement quand aucune construction entière n’est faite (<code>budget: 0</code>)</td>
+      <td>La modification touche un paragraphe ajusté d’une ligne par l’équilibrage de colonne qui ne ressort pas à l’identique isolé ou perd cet ajustement après édition, ou modifie la capacité d’un autre paragraphe à absorber un levier. Renvoyé uniquement lorsque les constructions complètes sont désactivées (<code>budget: 0</code>).</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
-      <td>Est dans un paragraphe qui ne sort pas seul tel que le document l’a : il habille une image, il se trouve dans un cadre d’une page composée, son texte dépend du reste du chapitre</td>
+      <td>Le paragraphe ne peut pas être isolé à l’identique — par exemple parce qu’il habille une image, occupe un cadre d’une page composée ou dépend de l’état du reste du chapitre.</td>
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>Après la modification, le texte n’est plus ce seul paragraphe (une marque tapée à son début, comme <code>#</code> ou <code>-</code>), ou c’est Entrée ou une jonction dans une liste, dont les éléments suivants sont renumérotés</td>
+      <td>La modification change la structure Markdown du bloc (comme taper <code>#</code> ou <code>-</code> en début de ligne), ou scinde/réunit dans une liste dont les éléments suivants sont renumérotés.</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Donne au paragraphe plus ou moins de lignes, ou des lignes d’une autre hauteur, quand aucune construction entière n’est faite</td>
+      <td>La modification change le nombre ou la hauteur des lignes du paragraphe lorsque les constructions complètes sont désactivées.</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Change la façon dont se termine une ligne qui finit une colonne, ou déplace l’appel d’une note dans une autre colonne, quand aucune construction entière n’est faite</td>
+      <td>La modification change la coupe d’une ligne en bas de colonne ou déplace un appel de note dans une autre colonne lorsque les constructions complètes sont désactivées.</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
-      <td>Est Entrée ou une jonction qui fait passer des lignes dans une autre colonne ou page, ou en fait revenir, ou qui se trouve sur une page avec un flottant, une note ou des numéros dans la marge, quand aucune construction entière n’est faite (<code>budget: 0</code>)</td>
+      <td>Entrée ou jonction faisant basculer des lignes vers une autre colonne ou page, ou située sur une page portant un flottant, une note ou des numéros de marge, lorsque les constructions complètes sont désactivées (<code>budget: 0</code>).</td>
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Est Entrée ou une jonction que sa colonne ne peut pas absorber, une lettre que son paragraphe ne peut pas absorber, ou une lettre dans un titre ou dans un exercice, dans un chapitre dont on ne sait pas si la construction entière tient dans le budget (aucune n’a encore été chronométrée, ou les dernières, multipliées par les pages du chapitre, prennent plus longtemps), dont la dernière construction chronométrée pendant que la page était inactive n’a pas composé le texte comme les pages le montrent, ou dont le fil de la page ne peut pas encore composer les formules ou les partitions</td>
+      <td>La modification requiert une construction complète (Entrée ou jonction changeant de colonne, changement du nombre de lignes, titre ou exercice), et soit aucune construction complète n’a encore été chronométrée, soit les dernières mesures dépassent le budget, soit le dernier contrôle à vide différait du worker, soit les moteurs mathématique ou musical ne sont pas encore prêts sur le fil principal.</td>
     </tr>
   </tbody>
 </table>
 
-Les touches de la dernière ligne sont construites avec le chapitre entier
-quand cette construction tient dans le budget, si bien que leur raison est
-`'budget'` quand elle n’y tient pas, et celle de la colonne ou du paragraphe
-seulement quand aucune construction entière n’est faite.
+Les modifications de la dernière ligne s’exécutent en construction complète sur le fil principal tant que le budget le permet ; elles renvoient `'budget'` si le budget est dépassé, et ne renvoient les codes plus précis de colonne ou de paragraphe que lorsque les constructions complètes sont désactivées (`budget: 0`).
 
-Le lettrage des bandes dessinées et les cellules des tableaux ne sont pas non
-plus mis en page par anticipation.
+Le lettrage des bandes dessinées et les cellules des tableaux ne sont jamais mis en page par anticipation.
 
 ### Avant la première touche
 
-Pendant que la page est inactive, l’éditeur prépare le paragraphe du curseur
-quand la personne y place le curseur, et de nouveau après chaque mise en
-page : il y appelle `ahead.edit` avec une modification qui ne change rien,
-pour que la première touche à cet endroit coûte ce que coûtent les
-suivantes, et que les premières constructions entières soient
-chronométrées. Il demande l’image qui montrera la lettre d’une touche avant
-de mettre la lettre en page, pour qu’une image que l’écran commence
-entre-temps la peigne.
+Dès que l’auteur place le curseur dans un paragraphe (et après chaque fin de mise en page), l’éditeur préchauffe ce paragraphe pendant les temps morts en appelant `ahead.edit` avec une modification neutre. Les caches sont ainsi prêts et les temps de construction complète calibrés, si bien que la toute première frappe est aussi rapide que les suivantes. L’éditeur demande également l’image d’affichage avant de lancer la mise en page anticipée afin que le prochain rafraîchissement d’écran capte aussitôt la lettre peinte.
 
-`ahead: false` désactive tout cela : chaque touche attend sa mise en page.
+Passez `ahead: false` pour désactiver complètement l’anticipation et attendre le worker à chaque frappe.
 
 ### Ne peindre que ce qui a changé
 
-Une prévision répond par le document avec les nouvelles lignes du paragraphe
-et les zones des pages qui ont changé (`paint: [{ pageIndex, box }]`, en
-coordonnées de page). `setDocument` les prend : les pages désignées sont
-repeintes dans ces zones, sur la peinture qu’elles ont, et aucune page n’est
-comparée. Une page peinte par zone est, pixel pour pixel, la page peinte en
-entier : la page est peinte entière sur un canvas à elle, de la taille du
-bitmap, sans découpe, et chaque zone en est copiée par pixels entiers. Ce
-canvas est créé une fois par page web et conservé. Là où aucun ne peut être
-créé (ni DOM ni `OffscreenCanvas`), les zones sont peintes sur place, sous
-une découpe.
+Une prévision réussie renvoie le `VDTDocument` mis à jour accompagné des zones modifiées (`paint: [{ pageIndex, box }]`, en coordonnées de page). En les recevant via `viewer.setDocument`, la visionneuse ne repeint que ces rectangles par-dessus les bitmaps existants, sans comparer les pages entières. Pour garantir un rendu exact au pixel près sans artéfact de découpe, la page est dessinée sur un canvas hors écran réutilisable (un par onglet) puis chaque zone est copiée par pixels entiers. Dans les environnements dépourvus de DOM et d’`OffscreenCanvas`, les zones sont peintes directement sur place sous un masque de découpe.
 
-Après Entrée ou une jonction, l’essentiel de ce qui change, ce sont des
-lignes qui n’ont fait que bouger : vers le bas ou vers le haut dans leur
-colonne, ou sur une autre page. Une zone qui contient de telles lignes porte
-`from: { pageIndex, x, y }`, l’endroit où se trouvait ce qu’elle contient, sur
-une page du document peint avant. La visionneuse copie ces pixels depuis la
-peinture d’avant et peint le reste. Quand un déplacement n’est pas un nombre
-entier de pixels du bitmap, la copie est à moins d’un demi-pixel, et la zone
-est repeinte à l’image suivante. Un hôte qui peint ses propres pages fait de
-même avec `paintPageAreas(page, document, canvas, areas, { scale, previous })`
-de `postext`, où `previous(i)` donne la peinture de la page `i` avant
-l’édition ; la fonction rend dans `again` ce qu’il faut repeindre ensuite, en une seule
-peinture avec `renderPageToCanvas` et `regions` : les zones copiées à une
-fraction de pixel près, avec les zones voisines. Un peintre qui ne
-copie pas peint une zone avec `from` comme n’importe quelle autre.
+Après Entrée ou une jonction, l’essentiel du changement visuel consiste en des lignes inchangées qui glissent vers le haut ou vers le bas dans leur colonne, voire sur la page voisine. Ces zones portent un champ `from: { pageIndex, x, y }` désignant leur emplacement d’origine sur l’image précédente. La visionneuse recopie directement ces pixels depuis l’ancien bitmap et ne redessine que le contenu réellement nouveau. Si un décalage tombe sur une fraction de pixel, la copie tombe à moins d’un demi-pixel près et programme une peinture nette à l’image suivante.
 
-Un hôte qui peint lui-même quelques pages, comme une page découpée dont les
-trous montrent des pages d’autres chapitres, garde cela sur les autres :
-`paintPage` peint les pages pour lesquelles `paintsPage(page, doc)` répond
-`true`, et la visionneuse peint le reste comme sans peintre de l’hôte, par
-zones et déplacements. Une page que peint l’hôte est peinte entière, et
-aucun déplacement ne copie depuis elle ni sur elle. Sans `paintsPage`,
-l’hôte peint toutes les pages, chacune entière.
+Un moteur de rendu personnalisé bénéficie du même chemin rapide via `paintPageAreas(page, document, canvas, areas, { scale, previous })` de `postext`, où `previous(i)` fournit le bitmap précédent de la page `i`. Son champ de retour `again` liste les zones décalées à une fraction de pixel (et leurs voisines) à repeindre proprement ensuite en un seul appel à `renderPageToCanvas` avec `regions`. Un moteur qui ne copie pas de pixels peint simplement les zones avec `from` comme n’importe quelle autre zone.
+
+Si votre application peint elle-même certaines pages — par exemple des pages découpées laissant apparaître d’autres chapitres —, associez `paintPage` à `paintsPage(page, doc)`. La visionneuse appelle `paintPage` uniquement lorsque `paintsPage` renvoie `true` (peignant ces pages en entier sans jamais copier depuis ou vers elles), tout en conservant la peinture partielle par zones et déplacements sur toutes les autres pages. Sans `paintsPage`, votre fonction peint toutes les pages en entier.
 
 ```js
 createViewer(element, {
@@ -669,14 +510,13 @@ createViewer(element, {
 
 ### Un hôte qui a sa propre boucle
 
-Un hôte qui fait tourner sa propre boucle autour de la visionneuse utilise
-les mêmes pièces :
+Si vous pilotez `postext-viewer` avec votre propre boucle d’édition, vous pouvez assembler directement `createLayoutAhead` :
 
 ```js
 import { createLayoutAhead } from 'postext';
 
-const ahead = createLayoutAhead({ content: { editing: true }, config }); // le contenu de la construction, sans son Markdown
-let shown = markdown; // le texte que montrent les pages
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // contenu de construction sans Markdown
+let shown = markdown; // texte actuellement affiché à l’écran
 
 viewer.on('edit', async (e) => {
   const before = markdown;
@@ -693,127 +533,67 @@ viewer.on('edit', async (e) => {
   }
   if (shown !== markdown) viewer.setPendingSelection(done.selection);
   const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
-  if (markdown !== done.markdown) return; // une modification plus récente a sa propre mise en page en route
+  if (markdown !== done.markdown) return; // une modification plus récente a sa propre composition en cours
   shown = markdown;
-  viewer.setDocument(doc, { markdown, caret: done.selection }); // la construction confirme la prévision, ou montre la modification
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // confirme la prévision ou affiche le résultat du worker
 });
 ```
 
-`createLayoutAhead({ content, config, cache, budget })` prend le contenu que
-reçoit la construction, à part son Markdown (les ressources, la
-continuation, la mise en page d’édition), et la maquette ; créez-en un
-nouveau quand l’un ou l’autre change. `budget` est le temps, en
-millisecondes, qu’Entrée, une jonction, une lettre qui change les lignes
-de son paragraphe et une lettre dans un titre ou dans un exercice peuvent
-passer à construire le chapitre entier sur le fil de la page (14 par
-défaut ; 0 jamais). Baissez-le sur un appareil lent, ou là où la page web a
-d’autres tâches dans l’image d’une touche. Les premières constructions
-entières sont chronométrées quand une modification qui ne change rien
-prépare le paragraphe du curseur, donc faites cet appel pendant que la page
-est inactive.
+`createLayoutAhead({ content, config, cache, budget })` accepte les mêmes paramètres que `buildDocument` hormis `markdown` (`resources`, `continuation`, `editing`…), ainsi que `config` ; recréez-le dès que l’un d’eux change. `budget` fixe la durée maximale en millisecondes accordée à une construction complète sur le fil principal lors d’une frappe qui déborde du paragraphe (`14` par défaut ; `0` pour désactiver). Réduisez-le sur les appareils modestes ou les pages chargées. Pensez à préchauffer le paragraphe actif par une édition neutre pendant les temps morts afin que l’étalonnage initial s’effectue hors du chemin critique.
 
-`ahead.edit(document, markdown, { start, end, text })` prend le document mis
-en page à partir de `markdown` et une modification de celui-ci, et répond
-par `{ document, markdown, paint }` ou par `{ document: null, refused }`,
-avec `whole: true` quand le chapitre a été construit entier.
+`ahead.edit(document, markdown, { start, end, text })` reçoit le `VDTDocument` courant, son `markdown` exact et une modification ponctuelle, et renvoie soit `{ document, markdown, paint }` (plus `whole: true` si tout le chapitre a été recomposé), soit `{ document: null, refused }`.
 
-`ahead.declines(document, markdown, edit)` répond par la raison pour
-laquelle la modification serait refusée quand le document suffit à la
-donner, sans rien mettre en page, ou par `undefined` : un hôte qui demande
-une image avant la mise en page d’une touche n’en demande aucune pour une
-touche qui attend la construction, car une image en cours retient la réponse
-du worker.
+`ahead.declines(document, markdown, edit)` effectue une vérification instantanée sans aucune mise en page et indique la raison de refus lorsque le document seul suffit à l’établir (sinon `undefined`). Appelez-la avant de planifier un `requestAnimationFrame` : demander une image inutile pour une frappe qui doit de toute façon attendre le worker retarderait la réponse de celui-ci d’une image.
 
 ### Le document que rend une prévision
 
-Le document que rend `ahead.edit` sert à peindre jusqu’à ce qu’arrive la
-mise en page du même texte par le worker :
+Le `VDTDocument` retourné par `ahead.edit` permet d’afficher la page sans délai en attendant la confirmation du worker :
 
-- Il partage chaque page, bloc et ligne que la modification n’a pas
-  déplacés. Les blocs du paragraphe et leurs pages sont de nouveaux objets.
-- Les endroits qu’il désigne dans le corps du chapitre suivent la
-  modification, comme les désigne une construction du nouveau texte : les
-  ancres, les marques d’index et le titre que donne chaque entrée de la
-  table des matières (`tocEntry.headingSource`). Les entrées d’un `outline`
-  que fournit l’hôte, et ce qui vient d’autres chapitres, restent tels
-  qu’ils ont été donnés.
-- Une construction entière laisse de côté les vérifications qui ne
-  produisent que des avertissements (références et balisage mal nommés,
-  lignes et mots qui débordent, styles et caractères qui manquent aux
-  polices) : son `contentWarnings` est vide. Un hôte qui affiche les
-  avertissements les lit dans le document du worker, dans l’événement
-  `layout` de l’éditeur de pages.
+- **Partage structurel.** Chaque page, bloc et ligne non affecté est réutilisé par référence ; seuls les blocs modifiés et leurs pages sont nouvellement alloués.
+- **Décalages sources à jour.** Les positions dans le corps du chapitre — ancres, marques d’index et `tocEntry.headingSource` — suivent fidèlement l’édition. Les entrées fournies via un `outline` externe ou issues d’autres chapitres demeurent intactes.
+- **Avertissements différés au worker.** Les constructions complètes anticipées ignorent les contrôles purement diagnostiques (références brisées, styles inconnus, lignes trop pleines, glyphes manquants), laissant `contentWarnings` vide. Lisez les avertissements depuis le document du worker dans l’événement `layout`.
 
 ## Enregistrement
 
-L’éditeur tient le texte et signale chaque changement ; le stocker revient à
-l’hôte.
+L’éditeur détient le tampon Markdown en direct et notifie votre application à chaque changement ; la persistance vous revient. Deux événements séparent nettement le traitement des données et la mise à jour de l’interface :
 
-- `change` arrive dans la tâche de la touche elle-même, avant la mise en
-  page, avec le nouveau `markdown`, la `selection`, l’`inputType` et la `map`
-  des anciennes positions vers les nouvelles. C’est l’endroit où garder le
-  texte et reporter les positions propres de l’hôte (commentaires, marques,
-  autres curseurs) avec `mapOffset`.
-- `layout` arrive quand une mise en page a rattrapé le texte et que les
-  pages le montrent. Une touche mise en page par anticipation est sur les
-  pages avant lui ; son `layout` arrive avec la mise en page du worker qui la
-  confirme. C’est l’endroit pour ce que l’hôte écrit dans sa propre page.
+- **`change`** se déclenche de façon synchrone dans la tâche même de la frappe, avant toute mise en page, avec `{ markdown, selection, inputType, map }`. Servez-vous-en pour sauvegarder le texte (ou planifier un enregistrement temporisé) et transposer vos annotations indexées par décalages (commentaires, surlignages, curseurs distants) avec `mapOffset`.
+- **`layout`** se déclenche une fois que les pages ont rattrapé le texte et l’ont peint (pour une frappe anticipée, lors de la confirmation par le worker). Servez-vous-en pour mettre à jour votre propre DOM — compteur de mots, indicateur « non enregistré » ou état de framework.
 
 ```js
 import { mapOffset } from 'postext/annotate';
 
 let timer = 0;
 editor.on('change', ({ markdown, map }) => {
-  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // les enregistrements de l’hôte
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // transposer les annotations de l’hôte
   clearTimeout(timer);
-  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // l’API propre de l’hôte
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // sauvegarde temporisée vers l’API
 });
 
 editor.on('layout', ({ markdown }) => {
-  status.textContent = `${count(markdown)} mots`; // écrit avec les pages, dans leur image
+  status.textContent = `${count(markdown)} mots`; // mise à jour synchronisée avec la peinture des pages
 });
 ```
 
-Une écriture dans le DOM propre de l’hôte pendant `change` coûte une part
-d’image : l’écriture demande une image au navigateur, et l’image qui peint
-les pages attend alors le battement suivant de l’écran. Sur un chapitre de
-4 pages, avec un compteur de mots écrit pendant `change`, Entrée et le
-Retour arrière qui réunit sont peints en 13,9 ms et 13,2 ms en médiane,
-contre 6,7 ms et 6,0 ms sur une page immobile ([Temps
-mesurés](#temps-mesurés)). Écrit pendant `layout`, le compteur ne coûte
-rien. Cela vaut pour tout ce que l’hôte met à jour pendant `change` : un
-compteur, une marque de texte non enregistré, un état de framework qui
-déclenche un rendu. Gardez le texte dans `change` et dessinez dans `layout`.
+**Pourquoi bannir les écritures DOM dans `change` ?** Modifier votre DOM pendant `change` déclenche aussitôt un cycle de peinture du navigateur, ce qui repousse le rafraîchissement des pages au battement d’écran suivant. Sur un chapitre de 4 pages, actualiser un compteur de mots dans `change` fait passer la médiane d’Entrée et du Retour arrière de jonction de 6,7 ms et 6,0 ms à 13,9 ms et 13,2 ms ([Temps mesurés](#temps-mesurés)). Déplacer cette écriture dans `layout` la rend pratiquement gratuite. La règle vaut pour toute mise à jour d’interface (pastille de sauvegarde, compteur, `setState` React) : enregistrez les données dans `change`, dessinez l’interface dans `layout`.
 
-`editor.markdown` est le texte à tout moment : un hôte qui enregistre en
-quittant la page le lit donc là. `settled()` attend les pages, pour un hôte
-qui en prend une image ou exporte ce qu’elles montrent.
+`editor.markdown` contient le texte exact à tout instant — lisez-le par exemple dans un gestionnaire `beforeunload`. Appelez `await editor.settled()` lorsque vous avez besoin que les pages peintes soient parfaitement à jour avant une capture ou un export.
 
-Pour un stockage qui garde les marques par ancres plutôt que par positions,
-voir [Ancres et modifications](/fr/docs/integration-anchors).
+Si votre base de données rattache commentaires et surlignages à des ancres sémantiques plutôt qu’à des positions brutes, consultez [Ancres et modifications](/fr/docs/integration-anchors).
 
 ## Chapitres d’un livre
 
-Un éditeur tient un chapitre. Un livre, chez l’hôte, est un Markdown par
-chapitre ([Charger des livres](/fr/docs/integration-books#chapitres-dun-livre)),
-et l’éditeur montre le chapitre en cours d’écriture :
+Une instance d’éditeur ne gère qu’un seul chapitre à la fois. Dans un livre multi-chapitres ([Charger des livres](/fr/docs/integration-books#chapitres-dun-livre)), stockez un fichier Markdown par chapitre et chargez celui que l’auteur est en train de rédiger :
 
-- Pour ouvrir un autre chapitre, `setMarkdown(next)` (l’historique repart)
-  et `setConfig` quand le chapitre a une autre maquette ; ou bien
-  `destroy()` sur l’éditeur et un nouvel éditeur.
-- Mettez en page le chapitre et non le livre entier. Le temps que prend une
-  touche croît avec la longueur du chapitre (voir [Temps
-  mesurés](#temps-mesurés)).
-- Un chapitre mis en page à l’intérieur de son livre poursuit la
-  numérotation des chapitres qui le précèdent et liste la table des matières
-  du livre. Le worker propre de l’éditeur met en page le Markdown seul. Pour
-  le reste, donnez un `layout` qui l’ajoute au contenu :
+- **Changer de chapitre.** Appelez `setMarkdown(next)` (qui remet l’historique à zéro) ainsi que `setConfig` si le nouveau chapitre emploie d’autres réglages — ou appelez simplement `destroy()` puis montez un nouvel éditeur.
+- **Ne composez qu’un chapitre, jamais tout le livre.** La latence de frappe croît avec la longueur du chapitre (voir [Temps mesurés](#temps-mesurés)) : ne concaténez jamais un ouvrage entier dans un seul éditeur.
+- **Conserver la numérotation et la table des matières du livre.** Le worker intégré de l’éditeur compose un chapitre isolément. Pour enchaîner la numérotation des pages, chapitres et figures depuis les chapitres précédents et fournir l’`outline` global, passez une fonction `layout` personnalisée :
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
 
 const worker = createLayoutWorker();
-await worker.prepareFonts({ markdown, editing: true }, config, fonts); // avec layout, les polices sont à la charge de l’hôte
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // avec layout, le chargement des polices incombe à l’hôte
 
 const editor = await createPageEditor(el, {
   markdown,
@@ -822,155 +602,113 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`continuation` vient des chapitres précédents (`continuationAfter` de
-`postext`, enchaîné) et `outline` est celui du livre. Passez l’`outline` :
-sans lui, la construction tire la table des matières du chapitre lui-même
-et paie une passe pour cela à chaque touche (4 passes contre 3 sur un
-chapitre de huit pages du guide).
+Calculez `continuation` en chaînant `continuationAfter` sur les chapitres précédents, et transmettez l’`outline` complet du livre. Fournissez toujours `outline` : sans lui, Postext déduit un sommaire local et paie une passe de stabilisation supplémentaire à chaque frappe (4 passes au lieu de 3 sur un chapitre de huit pages du guide).
 
 ## Temps mesurés
 
-Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du
-dépôt (`packages/postext-viewer/e2e`).
+Toutes les mesures ci-dessous ont été relevées dans Chrome 158 sur un Apple M4 à l’aide de la suite de bancs d’essai du dépôt (`packages/postext-viewer/e2e`).
 
 <table>
   <thead>
     <tr>
-      <th>Quoi</th>
-      <th>Temps</th>
+      <th>Opération</th>
+      <th>Temps mesuré</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument</code> sur un chapitre de 27 pages dont une a changé, sans la peinture</td>
-      <td>0,7 ms</td>
+      <td><code>setDocument</code> sur un chapitre de 27 pages avec une seule page modifiée (hors peinture canvas)</td>
+      <td>0,7 ms</td>
     </tr>
     <tr>
-      <td>Peindre la page qui a changé</td>
-      <td>1,1 ms</td>
+      <td>Peinture de cette unique page modifiée</td>
+      <td>1,1 ms</td>
     </tr>
     <tr>
-      <td>Comparer 27 pages entières, pour un hôte qui construit des documents entiers</td>
-      <td>3,0 ms</td>
+      <td>Comparaison de 27 pages entières (hôtes reconstruisant des documents complets sans <code>tapesKey</code>)</td>
+      <td>3,0 ms</td>
     </tr>
     <tr>
-      <td>Mise en page dans le worker après une touche, pour un chapitre de 5 pages et 11 000 caractères</td>
-      <td>20 ms</td>
+      <td>Composition dans le worker après une frappe sur un chapitre de 5 pages (11 000 caractères)</td>
+      <td>20 ms</td>
     </tr>
     <tr>
-      <td>La même chose sur un chapitre de 7 pages</td>
-      <td>19 à 32 ms</td>
+      <td>Même opération sur un chapitre de 7 pages</td>
+      <td>19 à 32 ms</td>
     </tr>
     <tr>
-      <td>La même chose sur un chapitre de 39 pages</td>
-      <td>83 à 110 ms</td>
+      <td>Même opération sur un chapitre de 39 pages</td>
+      <td>83 à 110 ms</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’Entrée au milieu d’un paragraphe à l’image qui montre les deux paragraphes, et du Retour arrière qui les réunit, sur un chapitre de 4 pages, quand les deux attendent le worker</td>
-      <td>6,7 ms et 6,0 ms en médiane</td>
+      <td>Éditeur de pages : Entrée scindant un paragraphe et Retour arrière le réunissant, de la frappe à l’image peinte, sur un chapitre de 4 pages (en attente du worker)</td>
+      <td>6,7 ms et 6,0 ms en médiane</td>
     </tr>
     <tr>
-      <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
-      <td>25,1 ms et 23,8 ms en médiane</td>
+      <td>Mêmes deux touches sur un chapitre de 27 pages</td>
+      <td>25,1 ms et 23,8 ms en médiane</td>
     </tr>
     <tr>
-      <td>Les deux mêmes touches sur un chapitre de 6 pages avec un encadré sur toute la largeur des colonnes</td>
-      <td>11,2 ms et 10,5 ms en médiane</td>
+      <td>Mêmes deux touches sur un chapitre de 6 pages comportant un encadré sur toute la largeur des colonnes</td>
+      <td>11,2 ms et 10,5 ms en médiane</td>
     </tr>
     <tr>
-      <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
-      <td>28,0 ms et 24,0 ms en médiane</td>
+      <td>Mêmes deux touches sur le chapitre de 4 pages pendant que la page hôte exécute une boucle d’animation continue à chaque rafraîchissement</td>
+      <td>28,0 ms et 24,0 ms en médiane</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, Entrée et le Retour arrière qui réunit les deux paragraphes, mis en page par anticipation avec le budget par défaut, sur le chapitre de 7 pages (60 de chaque à cinq endroits, dont 58 et 57 mis en page par anticipation), de la touche aux pages peintes</td>
-      <td>21,9 ms et 24,0 ms en médiane, 38,8 ms et 34,1 ms au 95e centile (28,4 et 28,7, 41,7 et 35,1 quand chacune attend le worker)</td>
+      <td>Éditeur de pages : Entrée et Retour arrière de jonction mis en page par anticipation avec le budget par défaut sur le chapitre de 7 pages (60 essais chacun à 5 endroits ; 58 et 57 anticipés), de la touche aux pages peintes</td>
+      <td>21,9 ms et 24,0 ms en médiane, 38,8 ms et 34,1 ms au 95e centile (contre 28,4 et 28,7 en médiane, 41,7 et 35,1 au 95e centile en attendant le worker)</td>
     </tr>
     <tr>
-      <td>Les deux mêmes touches sur un chapitre de 4 pages du guide monté sur des pages composées (27 et 33 sur 40 mises en page par anticipation)</td>
-      <td>23,6 ms et 22,3 ms en médiane (30,8 et 28,5 quand chacune attend le worker)</td>
+      <td>Mêmes deux touches sur un chapitre de 4 pages du guide monté en pages composées (27 et 33 sur 40 anticipées)</td>
+      <td>23,6 ms et 22,3 ms en médiane (contre 30,8 et 28,5 en attendant le worker)</td>
     </tr>
     <tr>
-      <td>Les deux mêmes touches sur un reportage de cinq pages composées, dont la construction entière dépasse le budget : chacune attend le worker</td>
-      <td>36,9 ms et 40,1 ms en médiane (38,2 et 38,0 sans prévision)</td>
+      <td>Mêmes deux touches sur un reportage de 5 pages composées dont la construction complète dépasse le budget (toutes attendent le worker)</td>
+      <td>36,9 ms et 40,1 ms en médiane (contre 38,2 et 38,0 sans anticipation)</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’une touche aux pages peintes, 60 caractères tapés dans un paragraphe au milieu du chapitre de 7 pages et dans un autre au cinquième du chapitre, les touches qui ajoutent ou retirent une ligne étant mises en page par une construction entière (59 et 58 sur 60 mises en page par anticipation ; 58 et 57 quand ces touches attendaient le worker)</td>
-      <td>5,4 ms et 7,2 ms en médiane, 15,4 ms et 18,4 ms au 95e centile (5,9 et 6,9, 16,3 et 29,9 quand ces touches attendaient)</td>
+      <td>Éditeur de pages : 60 caractères saisis au milieu et au premier cinquième du chapitre de 7 pages, changements de nombre de lignes traités par construction complète (59 et 58 sur 60 anticipés ; 58 et 57 lorsque ces touches attendaient le worker), de la frappe aux pages peintes</td>
+      <td>5,4 ms et 7,2 ms en médiane, 15,4 ms et 18,4 ms au 95e centile (contre 5,9 et 6,9 en médiane, 16,3 et 29,9 au 95e centile lorsque ces touches attendaient)</td>
     </tr>
     <tr>
-      <td>La même chose sur un chapitre de 3 pages du guide monté sur des pages composées (60 sur 60 mises en page par anticipation aux deux endroits ; 57 quand ces touches attendaient)</td>
-      <td>7,2 ms et 6,0 ms en médiane, 19,9 ms et 18,5 ms au 95e centile (7,2 et 7,6, 21,0 et 20,6 quand ces touches attendaient)</td>
+      <td>Même essai sur un chapitre de 3 pages du guide monté en pages composées (60 sur 60 anticipés aux deux endroits ; 57 lorsque les touches changeant le nombre de lignes attendaient)</td>
+      <td>7,2 ms et 6,0 ms en médiane, 19,9 ms et 18,5 ms au 95e centile (contre 7,2 et 7,6 en médiane, 21,0 et 20,6 au 95e centile lorsque ces touches attendaient)</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (194 sur 200)</td>
-      <td>8,3 ms en médiane, 15,9 ms au 95e centile</td>
+      <td>Éditeur de pages : de la frappe à l’image peinte sur un chapitre de 27 pages, pour les touches anticipées (194 sur 200)</td>
+      <td>8,3 ms en médiane, 15,9 ms au 95e centile</td>
     </tr>
     <tr>
-      <td>La même chose pour les touches qui ont attendu le worker (6 sur 200)</td>
-      <td>32,4 ms en médiane, 59,8 ms au 95e centile</td>
+      <td>Même essai, pour les touches ayant attendu le worker (6 sur 200)</td>
+      <td>32,4 ms en médiane, 59,8 ms au 95e centile</td>
     </tr>
     <tr>
-      <td>La même chose pour toutes les touches avec <code>ahead: false</code></td>
-      <td>22,5 ms en médiane, 37,9 ms au 95e centile</td>
+      <td>Même essai avec <code>ahead: false</code> (ensemble des 200 touches)</td>
+      <td>22,5 ms en médiane, 37,9 ms au 95e centile</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un reportage de cinq pages composées (toutes les touches attendent le worker)</td>
-      <td>27,9 ms en médiane, 41,6 ms au 95e centile</td>
+      <td>Éditeur de pages : de la frappe à l’image peinte sur le reportage de 5 pages composées (toutes les touches attendent le worker)</td>
+      <td>27,9 ms en médiane, 41,6 ms au 95e centile</td>
     </tr>
   </tbody>
 </table>
 
-Les quatre dernières lignes correspondent à 200 caractères tapés à quinze par
-seconde avec de vrais événements de clavier, sur un écran à 60 Hz : aucun n’a
-été perdu, et aucune image n’a montré le curseur ailleurs qu’après la
-dernière lettre tapée.
+Les quatre dernières lignes mesurent 200 frappes clavier réelles saisies à 15 caractères par seconde sur un écran à 60 Hz : aucun caractère n’a été perdu et aucune image n’a jamais affiché le curseur dissocié de la dernière lettre tapée.
 
-Les chapitres sont des chapitres des livres vitrines et du guide : le
-chapitre de 27 pages est l’un de l’édition anglaise du *Rêve dans le
-pavillon rouge*, les chapitres de 4 et de 6 pages sont de l’édition
-espagnole de *Señales 2020*, le chapitre de 5 pages est le premier du guide,
-le chapitre de 7 pages son chapitre sur la composition de la ligne et le
-chapitre de 3 pages son chapitre sur les pages composées (le chapitre de 39
-pages est ce texte répété cinq fois). Les pages composées sont le reportage
-de magazine des Recettes, enchaîné à travers des cadres. `node e2e/keys.mjs`
-dans `packages/postext-viewer` refait les mesures des touches.
+Les chapitres de test proviennent directement des livres vitrines et du guide de Postext : le chapitre de 27 pages est extrait de l’édition anglaise du *Rêve dans le pavillon rouge* ; les chapitres de 4 et 6 pages viennent de l’édition espagnole de *Señales 2020* ; le chapitre de 5 pages est le premier chapitre du guide, celui de 7 pages traite de la composition de la ligne et celui de 3 pages des pages composées (le chapitre de 39 pages reprend ce dernier texte cinq fois) ; enfin, le reportage de 5 pages est l’article de magazine enchaîné des Recettes. Exécutez `node e2e/keys.mjs` dans `packages/postext-viewer` pour reproduire ces mesures localement.
 
-Un hôte qui applique lui-même les modifications a une mise en page du
-chapitre entre une touche et sa lettre : une ou deux images à 60 Hz sur un
-chapitre de longueur ordinaire, davantage sur un chapitre très long.
-L’éditeur de pages raccourcit ce délai pour les touches qu’il met en page
-par anticipation ([Mise en page par
-anticipation](#mise-en-page-par-anticipation)) ; une construction entière
-sur le fil de la page prend à peu près le temps de celle du worker et
-épargne l’aller-retour jusqu’au worker. Dans les deux cas, mettez en page le
-chapitre en cours d’écriture et non le livre entier, et donnez un
-`tapesKey` aux constructions du worker pour qu’il reparte chaque fois de la
-précédente.
+Si vous pilotez vous-même le worker sans anticipation, comptez une recomposition du chapitre par frappe — soit une à deux images à 60 Hz sur un chapitre courant, davantage sur un chapitre très long. L’éditeur de pages ramène ce délai sous le seuil d’une image grâce à la [Mise en page par anticipation](#mise-en-page-par-anticipation), où même une construction complète sur le fil principal évite les allers-retours de sérialisation avec le worker. Dans tous les cas, ne composez que le chapitre en cours d’édition et fournissez un `tapesKey` afin que les constructions incrémentales repartent des points de reprise.
 
-Après Entrée ou la touche qui réunit sur un long chapitre, le worker le met
-en page depuis la page qui précède la touche jusqu’à la première page qui
-sort comme elle était, et reprend les suivantes de la mise en page
-précédente. Sur le chapitre de 27 pages, les deux touches sont peintes en
-21,3 ms à un cinquième du chapitre, en 31,8 ms à la moitié et en 22,5 ms aux
-quatre cinquièmes.
+Sur un long chapitre, après Entrée ou une jonction, le worker reprend à partir de la page précédant la modification, s’arrête dès qu’une page ressort identique à la précédente, et réutilise toutes les pages suivantes telles quelles. Sur le chapitre de 27 pages, ces deux touches sont peintes en 21,3 ms au premier cinquième, en 31,8 ms à mi-parcours et en 22,5 ms aux quatre cinquièmes.
 
-Une touche qui attend le worker attend aussi longtemps que le permet ce que
-fait par ailleurs la page web. Après une touche, Chrome retient la réponse
-d’un worker jusqu’à la fin de l’image suivante quand la page demande une
-image à chaque rafraîchissement de l’écran, comme le font une boucle
-`requestAnimationFrame` ou une animation CSS en cours. La mise en page est
-alors peinte une image plus tard : 28 ms contre 7 ms dans le tableau.
-Laissez la page immobile pendant qu’une personne écrit. C’est pourquoi le
-curseur de la visionneuse clignote avec une minuterie, et porte la classe
-`pv-off` tant qu’il n’est pas dessiné. Écrire dans le DOM de la page web
-elle-même pendant l’événement `change` coûte aussi une part d’image
-([Enregistrement](#enregistrement)).
+**Laissez la page hôte au repos pendant la saisie.** Lorsqu’une frappe attend le worker, Chrome retarde la livraison de la réponse jusqu’après l’image suivante dès que la page demande un rafraîchissement à chaque battement d’écran — par exemple via une boucle `requestAnimationFrame` active ou une animation CSS continue. À elle seule, cette contrainte ajoute une image complète de latence (28 ms contre 7 ms dans le tableau). C’est la raison pour laquelle la visionneuse fait clignoter son curseur par minuterie (en basculant la classe `pv-off`) plutôt que par animation CSS, et pourquoi il faut éviter toute écriture dans le DOM pendant l’événement `change` ([Enregistrement](#enregistrement)).
 
-Ce qu’une application entière doit prévoir, au vu de ces chiffres, se trouve
-dans [Production](/fr/docs/integration-production#performances).
+Pour dimensionner les budgets de latence d’une application complète à partir de ces repères, reportez-vous à [Production](/fr/docs/integration-production#performances).
 
 ## Dans les Recettes
 
-- [Écrire sur la page](/fr/cookbook/writing-on-the-page) : un éditeur de pages avec la barre d’outils d’un hôte.
-- [Deux curseurs sur une page](/fr/cookbook/two-carets-on-one-page) : le curseur d’un autre rédacteur, qui suit chaque modification, avec `setMarkdown(next, { history: 'keep' })`.
-- [Les modifications de la page dans votre propre modèle](/fr/cookbook/edits-into-your-own-model) : les modifications de la visionneuse appliquées à un modèle propre à l’hôte, sans l’éditeur de pages.
+- [Écrire sur la page](/fr/cookbook/writing-on-the-page) : relier un éditeur de pages à la barre d’outils personnalisée d’une application.
+- [Deux curseurs sur une page](/fr/cookbook/two-carets-on-one-page) : suivre le curseur d’un autre rédacteur au fil des modifications avec `setMarkdown(next, { history: 'keep' })`.
+- [Les modifications de la page dans votre propre modèle](/fr/cookbook/edits-into-your-own-model) : appliquer les éditions de la visionneuse à votre propre modèle de document, sans `createPageEditor`.

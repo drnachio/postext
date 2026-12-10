@@ -3,40 +3,41 @@
 export const metadata = {
   title: 'Ús programàtic: HTML, Folio, EPUB i SCORM',
   sidebarTitle: 'HTML, Folio, EPUB, SCORM',
-  description: "Com es mostra el llibre compost dins d'una pàgina web, com es presenta com un llibre en 3D amb postext-folio, com se'n fa un EPUB 3, de maquetació fixa o fluida, amb postext-epub i com se'n fa un paquet SCORM per a un LMS amb postext-scorm",
+  description: "Guia per portar un llibre de Postext a la pantalla: visor HTML incrustat, llibre interactiu en 3D amb postext-folio, EPUB 3 fix o fluid amb postext-epub i paquets SCORM per a plataformes LMS amb postext-scorm.",
   lang: 'ca',
   lastUpdated: '2026-10-26',
   readingTime: '18 min',
   order: 23,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina és per a qui escriu codi i vol mostrar un llibre en una pantalla. La primera secció posa les pàgines dins d'una pàgina web i explica en què es diferencia aquesta vista del canvas i del PDF. La segona mostra el llibre en 3D, obert sobre una taula, amb fulls que el lector pot passar. La tercera explica com es crea un llibre electrònic EPUB, amb pàgines fixes o amb un text que s'adapta a la pantalla, i com es comprova el fitxer. L'última explica com es fa un paquet SCORM, el tipus de fitxer que la plataforma d'aprenentatge d'una escola o d'una empresa (un LMS com Moodle) instal·la com un curs, i els exercicis del qual envien les notes a la plataforma.",
+  plainSummary: "Aquesta guia explica com portar un document maquetat amb Postext a qualsevol pantalla des del codi. Primer veuràs com incrustar les pàgines directament en una pàgina web amb el visor HTML i en què es diferencia del canvas i del PDF. Tot seguit descobriràs com presentar el llibre en 3D amb postext-folio, amb fulls que es dobleguen i passen de veritat sobre una taula. Finalment, aprendràs a exportar-lo com a llibre electrònic EPUB 3, de maquetació fixa o fluida, i com a paquet SCORM preparat per a plataformes d'aprenentatge com Moodle, amb exercicis que envien les notes automàticament.",
 };
 
 # Ús programàtic: HTML, Folio, EPUB i SCORM
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"Sortides digitals des d’una única composició","desc":"A partir d’un mateix càlcul de Postext s’obtenen HTML semàntic, visor 3D Folio i llibre electrònic EPUB 3 fix o fluid.","caption":"Publica en web, visor 3D o llibre electrònic sense refer la maquetació.","vdtTitle":"Geometria VDT","vdtSub":"Font única","targets":[{"name":"HTML","sub":"DOM semàntic, enllaços i text seleccionable","tag":"Web"},{"name":"Folio 3D","sub":"Llibre interactiu amb pas de pàgines real","tag":"3D"},{"name":"EPUB fix","sub":"Conserva la retícula exacta pàgina a pàgina","tag":"EPUB 3"},{"name":"EPUB fluid","sub":"S’adapta a qualsevol lector electrònic","tag":"Fluid"},{"name":"PDF","sub":"Mateixa maqueta llesta per baixar o imprimir","tag":"Impremta"}]}' />
 
 ## Integrar el visor HTML
 
-El visor HTML és el renderitzador de Postext pensat per a la pantalla. En lloc de convertir les pàgines en un mapa de bits, genera nodes del DOM amb posició absoluta, i la seva geometria surt del mateix procés de composició que la sortida impresa. És l'opció adequada quan vols al navegador una tipografia llegible, seleccionable i que s'adapti als canvis de mida (una aplicació de lectura, una previsualització dins d'un producte o una documentació incrustada) sense haver d'afegir un visor de PDF.
+Quan vols oferir una tipografia nítida, seleccionable i adaptable directament al navegador —per a una aplicació de lectura, una previsualització integrada en un producte o una documentació incrustada— no et cal afegir cap visor de PDF. El visor HTML de Postext resol exactament aquest cas: en lloc de rasteritzar les pàgines en un mapa de bits, genera nodes del DOM amb posicionament absolut a partir de la mateixa geometria que fa servir la sortida impresa.
 
-Les peces clau de l'API pública:
+Les peces clau de l'API pública són:
 
 - **`buildDocument(content, config, cache?)`**: executa tot el procés de composició i retorna un `VDTDocument`.
-- **`renderToHtmlIndexed(doc, options)`**: converteix el VDT en una única cadena HTML, amb un desglossament per pàgina i per bloc. Aquest desglossament permet actualitzar el DOM amb poc cost quan entre dos renderitzats només han canviat alguns blocs.
+- **`renderToHtmlIndexed(doc, options)`**: transforma el VDT en una cadena HTML i en retorna el desglossament per pàgina i per bloc. Així pots actualitzar el DOM de manera quirúrgica quan entre dos renderitzats només han canviat uns quants blocs.
 - **`resolveHtmlViewerConfig(partial)`**: completa els valors per defecte del visor HTML (`maxCharsPerLine`, `columnGap`, `optimalLineBreaking`).
-- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**: funcions bàsiques de mesura per calcular l'amplada real de la columna en píxels a partir d'un nombre de caràcters objectiu.
-- **`createMeasurementCache` / `clearMeasurementCache`**: memòries cau intercanviables per reutilitzar mesures d'una composició a la següent.
-- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**: carreguen les cares del document abans de compondre i tornen a compondre quan n'arriben de noves (vegeu [Carregar les fonts abans de compondre](/ca/docs/configuration-programmatic-usage#carregar-les-fonts-abans-de-compondre)).
+- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**: eines bàsiques de mesura per calcular l'amplada real d'una columna en píxels a partir d'un nombre de caràcters objectiu.
+- **`createMeasurementCache` / `clearMeasurementCache`**: memòries cau reutilitzables que eviten tornar a mesurar blocs intactes entre una composició i la següent.
+- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**: carreguen les fonts del document abans de compondre i tornen a disparar la composició quan n'arriben de noves (consulta [Carregar les fonts abans de compondre](/ca/docs/configuration-programmatic-usage#carregar-les-fonts-abans-de-compondre)).
 
 ### Exemple en directe: una cadena HTML
 
-Tot el procés en JavaScript pla, abans de la integració amb React que trobaràs més avall: construir el document, passar el `VDTDocument` a `renderToHtml` i bolcar la cadena en un contenidor. `mode: 'single'` apila les pàgines en vertical, i `background` els dona color, perquè per defecte les pàgines són transparents. El pen també imprimeix el marcatge generat, perquè vegis les línies amb posició absoluta que genera el renderitzador: el navegador les pinta, però no les torna a compondre mai.
+Abans d'entrar en la integració amb React, aquí tens tot el flux en JavaScript pur: construir el document, passar el `VDTDocument` a `renderToHtml` i bolcar-ne la cadena en un contenidor. Amb `mode: 'single'` les pàgines s'apilen en vertical, i `background` els dona color de fons (per defecte són transparents). El pen també mostra el marcatge resultant perquè comprovis com cada línia surt posicionada amb precisió absoluta: el navegador la pinta tal qual, sense tornar-la a compondre mai.
 
 <CodePenExample name="render-html" title="Postext · renderitzar un document en HTML" description="Maqueta un document Markdown amb postext i renderitza'l en una cadena HTML." height={600} />
 
 ### Integració mínima
 
-El fragment següent és la integració útil més curta: construeix el document a la mida actual de la vista, el renderitza en un contenidor i el torna a compondre quan canvia la mida.
+Aquest fragment resumeix la integració útil més compacta amb React: compon el document per a la mida actual del contenidor, el bolca al DOM i el torna a compondre automàticament cada vegada que canvia la finestra o arriba una font nova.
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -173,29 +174,30 @@ export function PostextHtmlViewer({
 }
 ```
 
-Algunes notes sobre el que fa l'exemple:
+Quatre detalls clau sobre com funciona aquest exemple:
 
-- **Es mesura la columna, no s'aproxima.** Com que `maxCharsPerLine` és un *objectiu* expressat en caràcters, l'amplada real en píxels depèn de la font del text de cos. `measureGlyphWidth` en fa una mesura real amb la font triada, i així l'amplada de línia es manté coherent quan es canvia de font.
-- **Es reescriu la pàgina.** El visor HTML tracta cada "pàgina" del VDT com una columna en pantalla. L'exemple substitueix `page.width` per l'amplada de columna mesurada, posa els marges a zero (el farciment queda fora de la pàgina, al `.pt-doc` que l'embolcalla) i fa servir `HTML_DPI = 144` perquè un cos de `8pt` equivalgui a `16px`.
-- **Pendent de la càrrega de fonts.** `watchFonts` escolta `document.fonts` i, una vegada per fotograma, descarta les mesures de les famílies que acaben de rebre cares noves; llavors `onFontsChanged` torna a compondre la columna. Sense aquesta recomposició, el primer renderitzat fa servir les mètriques de la font de reserva i el text salta quan arriba la font real.
-- **Es reutilitza la memòria cau de mesures.** Si la memòria cau es crea una sola vegada per component, els canvis de mida i d'escala de la font reutilitzen les mesures del renderitzat anterior en lloc de tornar a mesurar cada paràgraf.
+- **La columna es mesura, no s'estima a ull**: com que `maxCharsPerLine` marca un *objectiu* en caràcters, l'amplada real en píxels varia molt segons la família tipogràfica. `measureGlyphWidth` mesura una mostra real amb la font del cos, de manera que la longitud de línia es manté equilibrada encara que canviïs de lletra.
+- **Cada «pàgina» del VDT fa de columna**: el visor HTML interpreta cada pàgina del VDT com una columna en pantalla. Per això l'exemple substitueix `page.width` per l'amplada de columna mesurada, posa els marges a zero —el marge interior el gestiona el contenidor `.pt-doc`— i fixa `HTML_DPI = 144` perquè un cos de `8pt` correspongui a `16px`.
+- **Recomposició automàtica quan arriben les fonts**: `watchFonts` observa `document.fonts` i, com a molt una vegada per fotograma, descarta les mesures de les famílies que acaben de rebre variants noves; tot seguit, `onFontsChanged` torna a maquetar la vista. Sense aquest pas, el primer renderitzat calcularia les línies amb la font de reserva i el text ballaria en carregar-se la tipografia definitiva.
+- **Memòria cau persistent**: crear la memòria cau una sola vegada per component fa que els redimensionaments i els canvis d'escala aprofitin les mesures anteriors en comptes de tornar a calcular cada paràgraf des de zero.
 
 ### Pas següent
 
-L'exemple de més amunt és deliberadament pla. Les integracions en producció hi solen afegir:
+L'exemple anterior és deliberadament minimalista. En una integració en producció, convé afegir-hi aquestes millores:
 
-- **Aïllament amb Shadow DOM**: renderitza a `host.attachShadow({ mode: 'open' })` perquè cap CSS de la pàgina exterior s'escoli al visor.
-- **Actualització incremental**: `renderToHtmlIndexed` retorna `pages[i].blocks`, cadascun amb un `id` estable i l'HTML extern del bloc. Quan entre dos renderitzats només canvien uns quants blocs, pots substituir aquests embolcalls al mateix lloc en lloc de reconstruir tot l'`innerHTML`.
-- **Capes superposades**: un SVG amb posició absoluta sobre cada `.pt-page` per a cursors, seleccions o la retícula de base.
-- **Enllaços**: les paraules d'un enllaç Markdown s'embolcallen en `<a href="…" rel="noopener noreferrer">`, que agafa el color del text i no se subratlla; consulta [Format del document › Enllaços](/ca/docs/document-format-inline#enllaços). En un visor que funcioni com a editor, intercepta els clics als `a[href]` que no comencin per `#` i obre'ls en una pestanya nova (les àncores de `:ref` enllacen dins del document).
-- **Exercicis per respondre en pantalla**: l'HTML d'un document amb blocs `:::exercise` porta les dades dels exercicis en un `<script type="application/json" class="pt-exercises">`, però no el codi per respondre'ls: els controls els afegeix la pàgina que el mostra. Quan el marcatge ja sigui al seu lloc, crida `attachExercises(root, options?)` de `postext` sobre l'element (o la *shadow root*) que el conté, i crida la funció que retorna abans de substituir el marcatge. `attachExercises` col·loca sobre les pàgines els camps de text, les opcions que es marquen i la barra amb «Comprova», «Mostra la solució» i «Torna a començar», i afegeix el seu propi full d'estils. `storageKey` indica a quin llibre i capítol pertanyen les respostes desades, `store` les desa fora de `localStorage` (en qualsevol objecte amb `getItem`, `setItem` i `removeItem`) i `onResult(result)` es crida a cada comprovació, cada vegada que es torna a començar i cada vegada que es mostra la solució, i rep la puntuació (`right` de `total`) i cada resposta qualificada. Una aplicació amfitriona que actualitza blocs solts a partir de `renderToHtmlIndexed` passa els `exercises` de l'índex com a `data`. `EXERCISE_SCRIPT` és el mateix codi com a script independent, per a un fitxer HTML sense cap pàgina amfitriona que el cridi. Consulta [Exercicis en HTML i EPUB](/ca/docs/exercises#exercicis-en-html-i-epub).
-- **Imatges a una sola tinta**: amb `diagramStyle.singleInk` actiu, els `<img>` SVG porten un filtre CSS, tret que passis `singleInk: false` per a URL que ja estan recolorides; consulta [Tinta única en canvas i en HTML](/ca/docs/configuration-resources#tinta-única-en-canvas-i-en-html).
-- **Pàgines compostes i de còmic sobre un full imprès**: en una pàgina tan ampla com la pantalla i tan alta com el desplaçament, un marc ancorat al peu d'una pàgina composta (`::::page{template}`) quedaria al peu del desplaçament. Passa `composedViewerLeaf: { width, height, margins? }` (la mida i els marges de la pàgina impresa) a la configuració que maquetes, i cada pàgina composta es maqueta en una pàgina d'aquesta mida, amb la seva geometria d'impremta, perquè l'escalis a la pantalla (des de postext 1.47); `comics.viewerLeaf` fa el mateix amb les pàgines de còmic, escalades a `fitWidth` px (vegeu [Còmics](/ca/docs/configuration-comics)). Totes dues són per a amfitrions: les posa el visor HTML del Sandbox i no es desen mai amb un document.
+- **Aïllament amb Shadow DOM**: renderitza dins de `host.attachShadow({ mode: 'open' })` per impedir que els fulls d'estil de la pàgina exterior interfereixin amb la maqueta.
+- **Actualització incremental**: `renderToHtmlIndexed` retorna `pages[i].blocks`, cada un amb un `id` estable i el seu HTML exterior. Si entre dos renderitzats només s'han modificat uns quants blocs, substitueix només aquells contenidors en lloc de reconstruir tot l'`innerHTML`.
+- **Capes superposades**: afegeix un SVG amb posicionament absolut sobre cada `.pt-page` per dibuixar-hi cursors, seleccions o la retícula de base.
+- **Enllaços**: les paraules d'un enllaç Markdown s'embolcallen en `<a href="…" rel="noopener noreferrer">`, hereten el color del text i apareixen sense subratllat (consulta [Format del document › Enllaços](/ca/docs/document-format-inline#enllaços)). Si el visor forma part d'un editor, intercepta els clics en els `a[href]` que no comencin per `#` per obrir-los en una pestanya nova, mentre les àncores de `:ref` naveguen dins del document.
+- **Exercicis interactius en pantalla**: l'HTML d'un document amb blocs `:::exercise` inclou les dades dels exercicis en un `<script type="application/json" class="pt-exercises">`, però deixa la interactivitat en mans de la pàgina amfitriona. Quan el marcatge ja sigui al DOM, crida `attachExercises(root, options?)` de `postext` sobre el contenidor (o la *shadow root*) i executa la funció de neteja que retorna abans de substituir el marcatge. Aquesta funció sobreposa els camps de text, les caselles marcables i la barra d'accions («Comprova», «Mostra la solució» i «Torna a començar») juntament amb el seu full d'estil. Pots passar `storageKey` per identificar el llibre i el capítol a l'hora de desar respostes, `store` per desar-les fora de `localStorage` (qualsevol objecte amb `getItem`, `setItem` i `removeItem`) i `onResult(result)` per rebre la puntuació (`right` de `total`) i cada resposta qualificada en comprovar, reiniciar o mostrar la solució. Si actualitzes blocs solts amb `renderToHtmlIndexed`, passa-li els `exercises` de l'índex a través de `data`. Per a fitxers HTML autònoms sense pàgina amfitriona, tens el mateix codi empaquetat a `EXERCISE_SCRIPT`. Consulta [Exercicis en HTML i EPUB](/ca/docs/exercises#exercicis-en-html-i-epub).
+- **Imatges a una sola tinta**: amb `diagramStyle.singleInk` activat, els `<img>` SVG porten un filtre CSS automàtic, tret que passis `singleInk: false` per a URL ja recolorides (consulta [Tinta única en canvas i en HTML](/ca/docs/configuration-resources#tinta-única-en-canvas-i-en-html)).
+- **Pàgines compostes i de còmic sobre un full imprès**: en una pàgina web tan ampla com la pantalla i tan alta com el desplaçament, un marc ancorat al peu d'una pàgina composta (`::::page{template}`) cauria al final de tot el desplaçament. Per evitar-ho, passa `composedViewerLeaf: { width, height, margins? }` —la mida i els marges del full imprès— a la configuració: cada pàgina composta conservarà la seva geometria d'impremta perquè la puguis escalar a pantalla (des de postext 1.47). De la mateixa manera, `comics.viewerLeaf` aplica aquest comportament a les pàgines de còmic, escalades a `fitWidth` px (consulta [Còmics](/ca/docs/configuration-comics)). Totes dues opcions són exclusives per a aplicacions amfitriones: el visor HTML del Sandbox les injecta en temps d'execució i no es desen mai al document.
 
-El component `HtmlPreview` del Sandbox (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) implementa tot això amb la mateixa API que es mostra aquí i et pot servir de referència. A més, envia cada composició a un worker de composició compartit (consulta [Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker)) perquè les edicions en directe i els canvis de mida no bloquegin mai el fil principal: quan vulguis treure la composició del fil principal, substitueix la crida directa `buildDocument(...)` del fragment anterior per `layoutWorker.build(...)`.
+El component `HtmlPreview` del Sandbox (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) reuneix totes aquestes peces sobre la mateixa API i és una bona referència pràctica. A més, delega cada composició a un worker compartit (consulta [Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker)) perquè ni l'edició en directe ni els redimensionaments no arribin a travar el fil principal: quan vulguis fer aquest salt, canvia la crida directa `buildDocument(...)` de l'exemple anterior per `layoutWorker.build(...)`.
+
 ### En què es diferencia la sortida HTML del canvas i del PDF
 
-`renderToHtml` col·loca cada línia, figura i element de disseny exactament on ho fan el canvas i el PDF, però pinta menys coses al voltant:
+`renderToHtml` situa cada línia, figura i element de disseny exactament a les mateixes coordenades que el canvas i el PDF, però omet els guies i acabats propis de la impremta:
 
 <table>
   <thead>
@@ -210,7 +212,7 @@ El component `HtmlPreview` del Sandbox (`packages/postext-sandbox/src/viewport/h
     <tr>
       <td>Fons de pàgina</td>
       <td>Blanc, amb <code>page.backgroundColor</code> sobre la caixa de tall i la sang.</td>
-      <td><strong>Transparent</strong>, tret que passis <code>background</code> o fixis <code>page.backgroundColor</code> (que llavors omple tota la caixa de la pàgina, inclosa la zona de les marques de tall).</td>
+      <td><strong>Transparent</strong>, tret que passis <code>background</code> o defineixis <code>page.backgroundColor</code> (que omple tota la caixa de pàgina, inclosa la zona de les marques de tall).</td>
       <td>Blanc, amb <code>page.backgroundColor</code> sobre la caixa de tall i la sang.</td>
     </tr>
     <tr>
@@ -228,7 +230,7 @@ El component `HtmlPreview` del Sandbox (`packages/postext-sandbox/src/viewport/h
     <tr>
       <td>Marques de tall (<code>page.cutLines</code>)</td>
       <td>Es dibuixen</td>
-      <td>No es dibuixen; la caixa de la pàgina continua incloent el marge exterior de les marques.</td>
+      <td>No es dibuixen; la caixa de la pàgina continua reservant el marge exterior de les marques.</td>
       <td>Es dibuixen</td>
     </tr>
     <tr>
@@ -240,20 +242,20 @@ El component `HtmlPreview` del Sandbox (`packages/postext-sandbox/src/viewport/h
     <tr>
       <td>Text</td>
       <td>Píxels</td>
-      <td>Text seleccionable en elements amb posició absoluta, compost en les famílies CSS: la pàgina ha de carregar les mateixes cares.</td>
+      <td>Text seleccionable en elements amb posicionament absolut, compost amb les famílies CSS: la pàgina ha de carregar les mateixes variants.</td>
       <td>Fonts incrustades des del teu <code>fontProvider</code>; seleccionable, cercable i etiquetat.</td>
     </tr>
     <tr>
       <td>Text vertical (<code>layout.writingMode: 'vertical-rl'</code>)</td>
-      <td>Caràcters pintats casella a casella i tornats a posar drets; formes verticals mitjançant una font bessona (<code>loadVerticalAlternates</code>).</td>
-      <td>El flux dins d'una caixa girada un quart de volta; cada línia, tornada a posar dreta, es compon amb <code>writing-mode: vertical-rl</code>, de manera que el navegador agafa les formes verticals i posa drets els caràcters; els números curts, amb <code>text-combine-upright: all</code>; un guió llarg, uns punts suspensius, un punt volat o una titlla d'ona, dins d'una caixa de la llargada de la cel·la (el navegador els faria avançar segons l'amplada horitzontal), i el guió llarg s'estira fins a omplir-la segons <code>flow.dashAdvances</code>.</td>
-      <td>Caràcters drets mitjançant una bessona <code>Identity-V</code> de cada font; vegeu <a href="/ca/docs/configuration-pdf-output#text-vertical-en-el-pdf">Text vertical en el PDF</a>.</td>
+      <td>Caràcters pintats casella a casella i redreçats; formes verticals mitjançant una font bessona (<code>loadVerticalAlternates</code>).</td>
+      <td>Flux dins d'una caixa girada un quart de volta; cada línia, redreçada, es compon amb <code>writing-mode: vertical-rl</code> perquè el navegador apliqui les formes verticals i redreci els caràcters. Els números curts van amb <code>text-combine-upright: all</code>; guions llargs, punts suspensius, punts volats i titlles d'ona van dins d'una caixa de la llargada de la cel·la (el navegador els avançaria segons l'amplada horitzontal), i el guió llarg s'estira per omplir-la segons <code>flow.dashAdvances</code>.</td>
+      <td>Caràcters drets mitjançant una font bessona <code>Identity-V</code>; consulta <a href="/ca/docs/configuration-pdf-output#text-vertical-en-el-pdf">Text vertical en el PDF</a>.</td>
     </tr>
     <tr>
       <td>Imatges</td>
       <td><code>registerResourceImage</code></td>
-      <td>L'opció <code>resourceImageUrl(fileId)</code>; si no hi és, una caixa grisa provisional.</td>
-      <td>L'opció <code>resourceBytes(fileId)</code>.</td>
+      <td>Opció <code>resourceImageUrl(fileId)</code>; si falta, es dibuixa una caixa grisa provisional.</td>
+      <td>Opció <code>resourceBytes(fileId)</code>.</td>
     </tr>
     <tr>
       <td>Fórmules</td>
@@ -269,21 +271,23 @@ El component `HtmlPreview` del Sandbox (`packages/postext-sandbox/src/viewport/h
     </tr>
     <tr>
       <td>Pàgines compostes (<code>::::page</code>)</td>
-      <td>Marcs en ordre de capes, girats i retallats</td>
-      <td>Les mateixes caixes, escrites en ordre de lectura i pintades en ordre de capes amb <code>z-index</code>; els rètols d'una figura van després de l'<code>alt</code></td>
-      <td>El mateix pintat; l'arbre d'estructura llegeix els marcs en l'ordre del Markdown</td>
+      <td>Marcs en ordre de capes, girats i retallats.</td>
+      <td>Les mateixes caixes, escrites en ordre de lectura i pintades en ordre de capes amb <code>z-index</code>; els rètols d'una figura van després del seu <code>alt</code>.</td>
+      <td>Mateix pintat; l'arbre d'estructura llegeix els marcs en l'ordre del Markdown.</td>
     </tr>
   </tbody>
 </table>
 
-La pàgina transparent és important en un lloc web amb tema fosc: una previsualització sense `background` mostra text negre sobre el fons fosc del lloc. Passa `renderToHtml(doc, { background: '#ffffff' })`, o dona al document un `page.backgroundColor`.
+Tingues molt present el fons transparent si la teva web usa tema fosc: sense `background`, una previsualització mostrarà text negre sobre un fons fosc. La solució és passar `renderToHtml(doc, { background: '#ffffff' })` o definir un `page.backgroundColor` al document.
 
-**Els estils de text de la pàgina amfitriona queden fora.** Cada línia es compon amb les amplades que va mesurar el motor; per tant, si la sortida heretés de la pàgina que la conté un `letter-spacing`, un `word-spacing`, un `text-transform` o un `font-variant`, els trams de glifs s'eixamplarien i les línies es muntarien les unes sobre les altres. Per això l'arrel `.pt-doc` restableix les propietats de text heretables (espaiat entre lletres i entre paraules, majúscules i minúscules, sagnat, espais en blanc, estil, variant, pes, amplada, trets i *kerning* de la font, interlineat, alineació, ombra i èmfasi del text, guionets, direcció, mode d'escriptura, traç i farciment del text i l'engrandiment automàtic del text en mòbils) abans de les seves declaracions de maquetació, de manera que la sortida es veu igual dins d'una *shadow root* o sota un element amb estils. La llista s'exporta com a `HTML_TEXT_RESET`, una cadena de declaracions CSS: una aplicació amfitriona que munta l'`innerHtml` de les pàgines (de `renderToHtmlIndexed`) en contenidors propis l'ha d'aplicar a l'arrel d'aquests contenidors. Fins a postext 1.4 l'arrel no restablia res; el remei era un embolcall amb `all: initial`.
+**Aïllament respecte als estils de la pàgina amfitriona**: cada línia es col·loca segons les amplades exactes que ha mesurat el motor. Si la sortida heretés un `letter-spacing`, `word-spacing`, `text-transform` o `font-variant` del contenidor exterior, els trams de glifs s'eixamplarien i les línies s'encavalcarien. Per evitar-ho, l'arrel `.pt-doc` reinicia totes les propietats de text heretables —espaiats entre lletres i paraules, majúscules, sagnat, espais en blanc, estil, variant, pes, amplada, trets OpenType i *kerning*, interlineat, alineació, ombra i èmfasi, guionets, direcció, mode d'escriptura, traç i farciment del text, així com l'engrandiment automàtic en mòbils— abans de declarar la maquetació. Així el resultat és idèntic tant dins d'una *shadow root* com sota qualsevol element estilitzat.
+
+Aquest reinici s'exporta com a `HTML_TEXT_RESET` (una cadena de declaracions CSS). Si la teva aplicació munta l'`innerHtml` de les pàgines retornat per `renderToHtmlIndexed` dins de contenidors propis, aplica'l a l'arrel d'aquests contenidors. Fins a postext 1.4 l'arrel no reiniciava cap propietat i calia protegir-la amb un embolcall `all: initial`.
 
 
 ## Un llibre en 3D (`postext-folio`)
 
-`postext-folio` mostra en pantalla un document compost com si fos un llibre imprès obert sobre una taula: dobles pàgines que respecten la regla de la pàgina senar (recto) i fulls que el lector passa amb els botons ‹ ›, amb les fletxes del teclat, lliscant el dit, fent clic en una pàgina o agafant-la per la vora i arrossegant-la. Cada full es corba en three.js segons el paper i projecta una ombra real sobre les pàgines de sota. El canvas WebGL dibuixa el llibre tant quan està quiet com quan es passa la pàgina, de manera que una pàgina no canvia mai d'aspecte en quedar-se quieta. És el visor de les receptes del Receptari i de la pestanya **Folio** del Sandbox.
+`postext-folio` presenta un document compost com un llibre imprès obert sobre una taula: respecta la regla de la pàgina senar (*recto*) a les dobles pàgines i deixa que el lector passi els fulls amb els botons ‹ ›, les fletxes del teclat, el gest de lliscar, un clic o agafant-los per la vora. Cada full es corba en three.js segons les propietats del paper i projecta una ombra real sobre el full inferior. Com que el canvas WebGL dibuixa el llibre tant en repòs com en moviment, la imatge no salta ni canvia d'aspecte en aturar-se el pas de pàgina. És el mateix visor que impulsa les receptes del Receptari i la pestanya **Folio** del Sandbox.
 
 ```bash
 npm install postext postext-folio three
@@ -302,23 +306,23 @@ const book = createFolioFromDocument(document.getElementById('book')!, doc, {
 book.setDocument(buildDocument({ markdown: edited }, config));
 ```
 
-- **Les pàgines es pinten a mesura que calen.** `createFolioFromDocument` pinta cada pàgina amb `renderPageToCanvas` exactament als píxels de dispositiu de l'espai que ocupa (llavors WebGL la mostra tèxel a píxel, tan nítida com a la previsualització en canvas), i només pinta les dobles pàgines properes a la que està oberta (`window`, tres a cada costat per defecte). Les pàgines que surten d'aquesta finestra s'alliberen, de manera que un llibre de mil pàgines ocupa la memòria d'unes poques. Si se salta a una pàgina llunyana, primer es pinta aquella doble pàgina. Fins a deu pàgines de distància, els fulls passen un a un; més enllà, el bloc de pàgines intermedi s'aixeca d'una sola peça, tan gruixut com aquestes pàgines (la suma dels gruixos de cada full), i es diposita a l'altre costat. `setDocument` conserva la pintura de cada pàgina que no canvia en la nova composició (`{ repaint: true }` les torna a pintar totes, per exemple quan acaba d'arribar una imatge).
-- **El document defineix el llibre.** La primera pàgina s'obre sola a la dreta quan és una pàgina senar (`pageIndexOffset` parell); un llibre enquadernat per la dreta (`page.binding: 'right'`, o un document vertical) apareix en mirall i passa les pàgines cap a l'esquerra; les pàgines en blanc agafen el color de fons de la pàgina, i l'amplada de tall de la pàgina (`pageWidthMm`) determina l'escala del gruix del paper i de les tapes. Un capítol compost amb una `continuation` suma les altres pàgines del llibre (`pageIndexOffset` abans, `bookPageCount` després) al gruix dels dos blocs de pàgines sense dibuixar-les (`extraPages`).
-- **El document defineix l'aspecte.** El paper, l'enquadernació, la taula i la llum surten de la [configuració `folio`](/ca/docs/configuration-fonts-colors-viewers#visor-folio-configuració) del document (`doc.config.folio`). Una pàgina composta dins d'una tanda `:::paper` té el seu propi paper (`VDTPage.paper`), i el full es dibuixa amb el color, la superfície, el gruix i la rigidesa d'aquell paper. Amb `binding.cover: 'pages'`, la primera pàgina és la tapa davantera i l'última, si és una pàgina parella, la tapa del darrere (`covers`). Un format de diari (`'broadsheet'`, `'berliner'`, `'tabloid'`, `'compact'`) que no indica ni paper ni enquadernació apareix com a paper de diari doblegat, fins i tot quan l'aplicació amfitriona passa el seu propi `folio`.
-- **L'enquadernació de la versió impresa.** Un llibre amb versions impreses (`production.versions`) s'enquaderna a Folio com la primera quan la seva configuració `folio` no indica cap enquadernació: `folioOfBook(config)`, de `postext/production`, dona aquesta configuració, amb una rústica fresada o cosida com a rústica i una tapa dura com a cartoné. El Sandbox també pinta el llom de la coberta al llom del llibre. Vegeu [Cobertes per a impremta](/ca/docs/print-covers#folio-i-epub).
-- **Tintes especials i forats.** Una pàgina pintada amb una tinta especial rep una màscara d'acabats, de manera que la tinta i l'estampació d'or i de plata reflecteixen l'habitació com un metall, la tinta fluorescent destaca més que el paper, el blanc opac cobreix el to del paper i el vernís agafa o apaga els reflexos quan gira el full. Un forat de troquel mostra les pàgines de sota tan endins com els forats coincideixen, amb les parets del tall, i les cantonades arrodonides i els fulls amb forma es tallen a tots els fulls. Vegeu [Tintes especials i troquels](/ca/docs/special-inks-die-cuts#al-visor-folio).
-- **El contenidor defineix la mida.** El llibre l'ocupa sencer, amb els botons i el comptador de pàgines als marges, així que dona-li una alçada; quan canvia de mida, les pàgines es tornen a pintar a la mida nova. Per sota de 560 px d'amplada mostra una sola pàgina cada vegada (`mode: 'auto'`; `'single'` i `'double'` forcen un mode o l'altre): el llom va per la vora interior de la pàgina i el full gira al seu voltant; arrossegar cap al llom avança, lliscar en sentit contrari retrocedeix, i un toc passa la pàgina.
-- **Què fa el punter.** `interaction` (i, més endavant, `setInteraction`) determina què fan el botó esquerre, un dit o un llapis sobre el llibre: `'hand'` (per defecte) agafa les pàgines i les passa, `'orbit'` gira la vista com quan s'arrossega amb el botó dret (per a trackpads i tauletes), i `'select'` deixa el punter a l'aplicació amfitriona, per exemple per seleccionar text. `pageAt(event)` diu quina pàgina hi ha sota el punter i en quin punt (`{ page, x, y }`, en fraccions de la pàgina des de la cantonada superior esquerra), sobre el llibre tal com es veu, inclinat o girat; `pointOnScreen(point)` fa el camí invers, per dibuixar un cursor o una selecció sobre la pàgina. `refreshPage(src)` torna a mostrar el canvas d'una pàgina que l'aplicació amfitriona ha tornat a pintar. El Sandbox els fa servir tots per seleccionar text i seguir el cursor de l'editor sobre les pàgines en 3D.
-- **Una lupa per a la lletra petita.** Amb `interaction: 'magnify'`, una lupa rodona amb un anell negre segueix el punter per damunt del llibre (amb el dit, la lupa queda per sobre del dit mentre toques la pantalla). Mostra el llibre com el veu l'ull del lector, il·luminat i corbat tal com és, amb més augment al centre i una corba cap a l'anell. La roda del ratolí, `+` i `−` canvien l'augment (`setMagnification(zoom)`, d'1,5 a 10; per defecte, la pàgina es veu a uns 5,5 px CSS per mil·límetre) i Esc la treu; `magnifier: { zoom, diameter }` fixa tots dos valors des del principi. `createFolioFromDocument` torna a pintar les pàgines que hi ha sota la lupa amb prou nitidesa per al centre, de manera que es pot llegir el text de cos d'un diari; `createFolio` obté aquestes pintures de `detail: { paint(index, deviceWidth), release() }`. El Sandbox la posa al botó **Lupa (M)**. La lupa també selecciona text: sobre les pàgines el cursor és el de text, `pageAt` retorna el punt sota el centre de la lupa (damunt del dit en una pantalla tàctil) i al Sandbox un clic hi col·loca el cursor d'edició i un arrossegament selecciona.
-- **El lector pot fer la volta al llibre.** Arrossegant amb el botó dret, la vista gira al voltant del llibre (fins a 70° des de la vertical), també mentre passen fulls; `resetView()` la torna suaument als valors `tilt` i `yaw` de la configuració, i `getView()` dona la vista actual (`{ tilt, yaw }`, en graus) per desar-la en aquests paràmetres. El Sandbox els ofereix en dos botons, **Restablir la vista** i **Desar com a vista per defecte**.
-- **Els vídeos es reprodueixen a les pàgines.** Un clic a la imatge de portada d'un vídeo el reprodueix a la mateixa pàgina, en qualsevol mode d'`interaction`, i el vídeo continua mentre el full passa; un altre clic el posa en pausa, i s'atura quan el llibre queda quiet en una doble pàgina on ja no apareix. Un vídeo amb `player.autoplay` s'engega sol la primera vegada que es mostra la seva doble pàgina; si a més es pot reproduir alhora que d'altres (`player.exclusive: false`), s'engega sense so cada vegada que es mostra la doble pàgina i s'atura quan es passa; n'hi pot haver diversos reproduint-se alhora. Opcions `videos`, `videoUrl` i `onVideo`, i `stopVideo()` al visor; vegeu [Format del document › Vídeos a les pàgines de Folio](/ca/docs/document-format-videos#vídeos-a-les-pàgines-de-folio).
-- **Primer, les fonts i les imatges.** Com amb `renderPage`, abans de pintar les pàgines les fonts del document han d'estar carregades a `document.fonts` i les imatges dels recursos, registrades amb `registerResourceImage`.
-- **Accessible.** El visor és un grup que pot rebre el focus i respon a ←/→ (invertides en un llibre enquadernat per la dreta), Re Pàg/Av Pàg, Inici i Fi; els botons i el comptador de pàgines tenen etiqueta accessible (`labels` les tradueix), i cada canvas de pàgina porta un text `alt` (`alt: (index) => …`).
-- **Sense WebGL2**, o quan el lector demana menys moviment, les dobles pàgines simplement canvien. Un llibre en WebGL pesa massa per a un mòbil (una textura per cada cara de pàgina): el Sandbox ofereix la pestanya Folio només on hi ha WebGL2 i el costat curt de la pantalla mesura almenys 600 px. `canFlip()` indica si en aquell entorn els fulls passaran en 3D: cal WebGL2 i que no s'hagi demanat menys moviment.
+- **Pintat sota demanda**: `createFolioFromDocument` renderitza cada pàgina amb `renderPageToCanvas` als píxels de dispositiu exactes de l'espai que ocupa —així WebGL la mostra tèxel a píxel, tan nítida com al visor de canvas— i només manté pintades les dobles pàgines properes a la que és oberta (`window`, tres a cada costat per defecte). Les pàgines fora d'aquesta finestra s'alliberen, de manera que un llibre de mil pàgines consumeix la memòria d'unes poques. Si saltes a una pàgina llunyana, primer es pinta aquella doble pàgina; fins a deu pàgines de distància els fulls passen d'un en un, i més enllà s'aixeca tot el bloc intermedi d'una sola peça —amb el gruix real de la suma dels fulls— i es diposita a l'altre costat. `setDocument` reaprofita el pintat de les pàgines que no han canviat en la nova composició; passa `{ repaint: true }` per forçar-ne el repintat complet (per exemple, quan acaba de carregar-se una imatge).
+- **El document mana sobre l'estructura física**: la primera pàgina s'obre sola a la dreta quan és senar (`pageIndexOffset` parell); un llibre enquadernat per la dreta (`page.binding: 'right'` o un document vertical) es reflecteix en mirall i gira les pàgines cap a l'esquerra; les pàgines en blanc prenen el color de fons del document, i l'amplada de tall (`pageWidthMm`) escala el gruix del paper i de les tapes. Si un capítol s'ha compost amb `continuation`, afegeix la resta de pàgines del llibre (`pageIndexOffset` abans, `bookPageCount` després) al volum dels dos blocs de fulls sense dibuixar-les (`extraPages`).
+- **El document també defineix l'aspecte**: el paper, l'enquadernació, la taula i la il·luminació surten de la [configuració `folio`](/ca/docs/configuration-fonts-colors-viewers#visor-folio-configuració) del document (`doc.config.folio`). Si una pàgina pertany a un tram `:::paper` (`VDTPage.paper`), aquell full adopta el color, la textura, el gruix i la rigidesa d'aquell paper. Amb `binding.cover: 'pages'`, la primera pàgina actua com a coberta davantera i l'última, si és parella, com a contracoberta (`covers`). Els formats de diari (`'broadsheet'`, `'berliner'`, `'tabloid'`, `'compact'`) sense paper ni enquadernació explícits es mostren automàticament com a paper de diari doblegat, fins i tot quan l'aplicació amfitriona passa la seva pròpia configuració `folio`.
+- **Enquadernació heretada de la versió impresa**: quan un llibre defineix versions d'impremta (`production.versions`) i la configuració `folio` no especifica cap enquadernació, Folio adopta la de la primera versió. La funció `folioOfBook(config)` de `postext/production` retorna aquesta configuració, convertint una rústica fresada o cosida en rústica i una tapa dura en cartoné; el Sandbox, a més, pinta el llom de la coberta d'impremta sobre el llom del llibre. Consulta [Cobertes per a impremta](/ca/docs/print-covers#folio-i-epub).
+- **Tintes especials i troquels**: qualsevol pàgina amb tintes especials rep una màscara d'acabats perquè l'or i la plata reflecteixin la llum de l'escena com un metall, les tintes fluorescents ressaltin sobre el paper, el blanc opac tapi el to del suport i el vernís guanyi o perdi brillantor a mesura que gira el full. Els troquels calats deixen veure les pàgines inferiors fins on coincideixen els forats —amb el gruix de les parets del tall—, i tant les cantonades arrodonides com els fulls amb forma es retallen a cada full. Consulta [Tintes especials i troquels](/ca/docs/special-inks-die-cuts#al-visor-folio).
+- **Adaptació al contenidor**: el llibre ocupa tot el contenidor i situa els botons i el comptador als marges, així que assegura't de donar-li una alçada explícita; quan el contenidor canvia de mida, les pàgines es repinten a la nova resolució. Per sota de 560 px d'amplada canvia a pàgina simple (`mode: 'auto'`; pots forçar `'single'` o `'double'`): el llom se situa a la vora interior i el full gira al seu voltant; arrossegar cap al llom avança, lliscar en sentit oposat retrocedeix i un toc passa pàgina.
+- **Modes d'interacció i punter**: `interaction` (i després `setInteraction`) defineix què fan el botó esquerre, el dit o el llapis sobre el llibre: `'hand'` (per defecte) agafa i gira els fulls, `'orbit'` fa girar la càmera com l'arrossegament amb el botó dret (pensat per a *trackpads* i tauletes), i `'select'` cedeix el punter a l'aplicació amfitriona, per exemple per seleccionar text. `pageAt(event)` calcula quina pàgina hi ha sota el punter i en quin punt (`{ page, x, y }`, en fraccions de la pàgina des de la cantonada superior esquerra) tenint en compte la inclinació i el gir reals; `pointOnScreen(point)` fa la projecció inversa per situar un cursor o una selecció sobre la pàgina. `refreshPage(src)` actualitza al visor el canvas d'una pàgina que l'amfitrió hagi repintat. El Sandbox fa servir totes aquestes peces per seleccionar text i fer seguir el cursor de l'editor sobre el llibre 3D.
+- **Lupa per a cossos petits**: amb `interaction: 'magnify'`, una lent circular amb anell negre segueix el punter sobre el llibre (en pantalles tàctils, flota per sobre del dit). Mostra la pàgina tal com la veuria l'ull —amb la il·luminació i la curvatura reals—, amb més augment al centre i distorsió suau cap a la vora. La roda del ratolí i les tecles `+` i `−` ajusten l'augment (`setMagnification(zoom)`, d'1,5 a 10; per defecte, uns 5,5 px CSS per mil·límetre) i `Esc` la desactiva; `magnifier: { zoom, diameter }` permet fixar tots dos paràmetres d'entrada. `createFolioFromDocument` repinta les pàgines sota la lupa amb la nitidesa necessària perquè es pugui llegir fins i tot el cos d'un diari; a `createFolio`, aquestes pintures de detall provenen de `detail: { paint(index, deviceWidth), release() }`. Al Sandbox s'activa des del botó **Lupa (M)**. La lupa també permet seleccionar text: sobre les pàgines el cursor adopta la forma de text, `pageAt` retorna el punt sota el centre de la lupa (per sobre del dit en tàctil) i al Sandbox un clic hi situa el cursor i un arrossegament selecciona.
+- **Càmera orbital**: arrossegant amb el botó dret, el lector pot girar al voltant del llibre fins a 70° des de la vertical, fins i tot mentre passen fulls. `resetView()` retorna suaument als valors `tilt` i `yaw` configurats, i `getView()` retorna l'angle actual (`{ tilt, yaw }`, en graus) per si el vols desar. El Sandbox exposa aquests dos controls com a **Restablir la vista** i **Desar com a vista per defecte**.
+- **Vídeos reproduïbles dins les pàgines**: un clic a la imatge de portada d'un vídeo el reprodueix directament sobre el full, en qualsevol mode d'`interaction`, i continua sonant mentre el full gira; un altre clic el posa en pausa, i s'atura automàticament quan el llibre reposa en una doble pàgina on ja no és visible. Els vídeos amb `player.autoplay` arrenquen sols la primera vegada que apareix la seva doble pàgina; si a més admeten reproducció simultània (`player.exclusive: false`), s'inicien sense so cada vegada que s'obre la doble pàgina i s'aturen en girar full, permetent diversos vídeos actius alhora. Es controlen amb les opcions `videos`, `videoUrl` i `onVideo`, i el mètode `stopVideo()`. Consulta [Format del document › Vídeos a les pàgines de Folio](/ca/docs/document-format-videos#vídeos-a-les-pàgines-de-folio).
+- **Fonts i imatges a punt abans de pintar**: igual que amb `renderPage`, assegura't que les fonts del document estiguin carregades a `document.fonts` i les imatges registrades amb `registerResourceImage` abans d'inicialitzar el visor.
+- **Accessibilitat**: el visor forma un grup enfocable que respon a ←/→ (invertides en llibres enquadernats per la dreta), Re Pàg / Av Pàg, Inici i Fi. Els botons i el comptador porten etiquetes accessibles —traductibles amb `labels`— i cada canvas de pàgina inclou un text `alt` (`alt: (index) => …`).
+- **Reserva sense WebGL2**: si no hi ha WebGL2 o el lector té activada la preferència de moviment reduït, les dobles pàgines canvien directament sense animació 3D. Com que un llibre en WebGL reserva una textura per cada cara de pàgina i pot resultar massa pesant per a mòbils, el Sandbox només habilita la pestanya Folio quan hi ha WebGL2 i el costat curt de la pantalla té almenys 600 px. Pots comprovar-ho amb `canFlip()`, que retorna `true` només si hi ha WebGL2 i no s'ha demanat moviment reduït.
 
 ### Aspecte
 
-L'opció `appearance`, i després `setAppearance`, substitueixen el que diu el document. El que no s'indiqui conserva el valor del document:
+L'opció `appearance` —i més endavant `setAppearance`— sobreescriuen les propietats d'aspecte definides al document. Tot el que no hi especifiquis manté el valor original del document:
 
 ```ts
 const book = createFolioFromDocument(container, doc, {
@@ -330,16 +334,15 @@ const book = createFolioFromDocument(container, doc, {
       surface: { type: 'walnut' },
       lighting: { environment: 'lamp' },
     },
-    // Taules fotografiades: una carpeta organitzada com /folio/textures/ de postext.dev
-    // (manifest.json i una carpeta per taula). Sense aquesta, mapes procedurals.
+    // Taules fotografiades: una carpeta amb la mateixa estructura que /folio/textures/
+    // de postext.dev (manifest.json i una subcarpeta per taula). Sense això, s'usen mapes procedurals.
     textureBaseUrl: '/folio/textures',
-    // La imatge de `folio.binding.spineImage`: la URL del recurs,
-    // o un llenç o una imatge ja dibuixats.
+    // Imatge de `folio.binding.spineImage`: URL del recurs, canvas o imatge ja carregada.
     spineImage: spineUrl,
   },
 });
 
-// Un tauler de configuració: el llibre es redibuixa al seu lloc, sense tornar a pintar res.
+// Des d'un tauler de controls: el llibre es redibuixa a l'instant sense repintar les pàgines.
 book.setAppearance({ folio: { ...folio, lighting: { environment: 'daylight' } } });
 book.resetView();
 ```
@@ -352,44 +355,44 @@ book.resetView();
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>folio</code></td><td>La <a href="/ca/docs/configuration-fonts-colors-viewers#visor-folio-configuració">configuració <code>folio</code></a>: inclinació, paper, enquadernació, superfície i llum. Si s'indica, substitueix la del document.</td></tr>
-    <tr><td><code>pageWidthMm</code></td><td>L'amplada de tall d'una pàgina en mm, que determina l'escala del gruix del paper i de les tapes. A partir del document: l'amplada de la pàgina tallada, segons el dpi del document. Per defecte, 150 a <code>createFolio</code>.</td></tr>
-    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>: pàgines del llibre que no formen part de les que es passen; compten per al gruix dels blocs de pàgines, però no es dibuixen mai.</td></tr>
-    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>: la primera pàgina que es passa és la coberta i l'última, la contracoberta (si cau en un verso). Es passen com a tapes rígides i no es dibuixa cap tapa al voltant. A partir del document: <code>binding.cover: 'pages'</code> en un llibre que comença a la primera pàgina i acaba a l'última.</td></tr>
-    <tr><td><code>spineImage</code></td><td>La imatge impresa al llom, com a URL, canvas o imatge. <code>createFolioFromDocument</code> no cerca recursos: passa-li la imatge del recurs que indica <code>folio.binding.spineImage</code>. No s'utilitza en el grapat a cavall.</td></tr>
-    <tr><td><code>coverFaces</code></td><td>L'exterior de la coberta impresa, <code>{'{ front, back, frontAlt, backAlt }'}</code>, cadascuna una imatge del tall d'una tapa. <code>createFolioFromDocument</code> les enquaderna al voltant de les pàgines com dues tapes, de manera que el llibre es tanca sobre la coberta, quan el llibre no té cobertes pròpies i no va grapat ni plegat; els índexs de pàgina, els plecs i els punts continuen sent els del document, i <code>state.cover</code> diu quines tapes hi ha i sobre quina és tancat el llibre. El Sandbox les pinta a partir de la coberta d'impremta.</td></tr>
-    <tr><td><code>textureBaseUrl</code></td><td>On se serveixen les textures fotografiades de la taula. Mentre no es carreguen, o sense aquesta opció, la taula es dibuixa amb mapes procedurals.</td></tr>
+    <tr><td><code>folio</code></td><td>La <a href="/ca/docs/configuration-fonts-colors-viewers#visor-folio-configuració">configuració <code>folio</code></a>: inclinació, paper, enquadernació, superfície i il·luminació. Si s'indica, substitueix la del document.</td></tr>
+    <tr><td><code>pageWidthMm</code></td><td>Amplada de tall d'una pàgina en mm, que fixa l'escala del gruix del paper i de les tapes. En passar un document es calcula a partir de la pàgina tallada i el seu dpi; a <code>createFolio</code> val 150 per defecte.</td></tr>
+    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>: pàgines del llibre que no es passen però sumen gruix als blocs de fulls (no es dibuixen mai).</td></tr>
+    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>: tracta la primera pàgina com a coberta i l'última (si cau en un verso) com a contracoberta. Giren com a tapes rígides sense dibuixar cap enquadernació addicional al voltant. Dins un document s'activa amb <code>binding.cover: 'pages'</code> quan el llibre va de la primera a l'última pàgina.</td></tr>
+    <tr><td><code>spineImage</code></td><td>Imatge impresa al llom (URL, canvas o element imatge). Com que <code>createFolioFromDocument</code> no resol recursos pel seu compte, passa-li la imatge corresponent a <code>folio.binding.spineImage</code>. No s'aplica al grapat a cavall.</td></tr>
+    <tr><td><code>coverFaces</code></td><td>Cares exteriors de la coberta impresa, <code>{'{ front, back, frontAlt, backAlt }'}</code>, una imatge retallada per tapa. <code>createFolioFromDocument</code> les munta al voltant dels fulls com a dues tapes —de manera que el llibre es tanca sobre la coberta— sempre que no tingui cobertes pròpies ni vagi grapat o plegat. Els índexs de pàgina, els plecs i les coordenades continuen sent els del document, i <code>state.cover</code> indica quines tapes existeixen i sobre quina reposa tancat el llibre. El Sandbox les genera a partir de la coberta d'impremta.</td></tr>
+    <tr><td><code>textureBaseUrl</code></td><td>Ruta base des d'on se serveixen les textures fotografiades de les taules. Mentre carreguen —o si s'omet l'opció— la taula es genera amb mapes procedurals.</td></tr>
   </tbody>
 </table>
 
-`createFolio(container, { pages })` és el mateix visor amb pàgines qualssevol: URL d'imatges, elements `<img>` o `<canvas>`, i `""` per a una pàgina en blanc; una pàgina pot ser `{ src, alt, paper }`, on `paper` és un paper definit com a `:::paper` per a aquell full. `PageFlipper` és el motor de three.js per separat, per a qui vulgui maquetar el seu propi DOM de la doble pàgina; `FlatPageFlipper` és el pas de pàgina pla anterior al llibre en 3D, que es manté per a la taula de llum del Receptari. La llista completa d'opcions és al [README del paquet](https://www.npmjs.com/package/postext-folio).
+Si vols passar pàgines que no provenen d'un `VDTDocument`, `createFolio(container, { pages })` ofereix el mateix visor 3D amb qualsevol origen: URL d'imatges, elements `<img>` o `<canvas>`, i `""` per a una pàgina en blanc. Cada entrada també pot ser `{ src, alt, paper }`, on `paper` defineix un paper específic per a aquell full (com a `:::paper`). A més, el paquet exporta `PageFlipper` (el motor three.js per separat, si vols muntar el teu propi DOM per a la doble pàgina) i `FlatPageFlipper` (el pas de pàgina pla anterior al visor 3D, que es manté per a la taula de llum del Receptari). Trobaràs la referència completa d'opcions al [README del paquet](https://www.npmjs.com/package/postext-folio).
 
 ### Exemple en directe: un llibre en 3D
 
-El pen importa `postext` i `postext-folio` des d'un CDN, compon un document breu i l'obre com un llibre. Agafa la pàgina dreta per la vora i arrossega-la.
+Aquest pen importa `postext` i `postext-folio` des d'un CDN, compon un document breu i l'obre com un llibre interactiu. Agafa la pàgina dreta per la vora i arrossega-la per provar la física del paper.
 
 <CodePenExample name="render-folio" title="Postext · un document com a llibre en 3D" description="Maqueta un document Markdown amb postext i passa'n les pàgines en 3D amb postext-folio." height={640} />
 
 ### Exemple en directe: imatges de pàgina
 
-`createFolio` amb pàgines dibuixades en elements canvas, una última pàgina en blanc i el color del paper.
+Aquí tens `createFolio` alimentat directament amb elements canvas, una última pàgina en blanc i un color de paper personalitzat.
 
 <CodePenExample name="folio-images" title="Postext · un llibre d'imatges en 3D" description="Passa en 3D les pàgines que vulguis amb postext-folio: URL d'imatges, elements img o canvas." height={600} />
 
 
 ## Llibres EPUB (`postext-epub`)
 
-`postext-epub` escriu un llibre maquetat en un fitxer EPUB 3.3, al navegador o a Node, sense servidor. Llegeix els mateixos documents per capítol que `renderToPdf` rep per a un llibre, de manera que els números de pàgina, les notes, les citacions, les referències creuades, l'índex general i l'índex analític ja arriben resolts, i retorna el fitxer en bytes. És l'escriptor que fa servir la pestanya **EPUB 3** del Sandbox.
+`postext-epub` empaqueta un llibre maquetat en un fitxer EPUB 3.3 directament al navegador o a Node, sense necessitat de servidor. Accepta la mateixa llista de documents per capítol que `renderToPdf` —amb els números de pàgina, les notes, les citacions, les referències creuades, l'índex general i l'índex analític ja resolts— i retorna el fitxer llest en bytes. És el generador que hi ha darrere la pestanya **EPUB 3** del Sandbox.
 
 ```bash
 npm install postext postext-epub
 ```
 
-`postext` és una dependència *peer*, com a `postext-pdf`: actualitza tots dos paquets alhora i, si els carregues des d'un CDN, fixa'ls a la mateixa versió.
+Com passa amb `postext-pdf`, `postext` és una dependència *peer*: actualitza tots dos paquets alhora i, si els carregues des d'un CDN, fixa'ls exactament a la mateixa versió.
 
 ### Maquetació fixa i maquetació fluida
 
-EPUB 3 defineix dues maquetacions, que el paquet declara amb la propietat `rendition:layout`; `layout` en tria una:
+L'estàndard EPUB 3 ofereix dos models de presentació, que el paquet declara mitjançant `rendition:layout` i que tries amb l'opció `layout`:
 
 <table>
   <thead>
@@ -400,18 +403,18 @@ EPUB 3 defineix dues maquetacions, que el paquet declara amb la propietat `rendi
     </tr>
   </thead>
   <tbody>
-    <tr><td>Nom a EPUB</td><td><code>pre-paginated</code> (maquetació fixa, en anglès <em>fixed layout</em> o FXL)</td><td><code>reflowable</code> (maquetació fluida), la de l'EPUB per defecte</td></tr>
-    <tr><td>Documents de contingut</td><td>Un document XHTML per pàgina impresa, amb la mida de la pàgina tallada en px CSS</td><td>Un document XHTML per capítol (una part n'obre un de propi)</td></tr>
-    <tr><td>Què conserva</td><td>La pàgina: columnes, flotants, capçaleres, obertures, talls de línia i posicions, amb les lletres incrustades. El text continua sent text: se selecciona, es cerca i es llegeix en veu alta</td><td>El text i l'estructura: títols, paràgrafs reconstruïts a partir de les línies, llistes, requadres com a apartats, figures i taules després del text que les cita, notes, enllaços i marques de les pàgines impreses. Un full d'estil derivat de la configuració</td></tr>
-    <tr><td>Què perd</td><td>La possibilitat que el lector triï la lletra, la mida i els marges; en una pantalla petita la pàgina es veu reduïda</td><td>Les columnes, les capçaleres, el disseny de pàgina i els talls de línia exactes</td></tr>
-    <tr><td>Doble pàgina i sentit</td><td><code>page-spread-left</code> / <code>page-spread-right</code> segons la paritat i l'enquadernació; un llibre enquadernat per la dreta es llegeix de dreta a esquerra</td><td>El sentit de lectura surt de l'enquadernació; el xinès vertical conserva <code>vertical-rl</code> i l'àrab porta <code>dir="rtl"</code></td></tr>
-    <tr><td>Indicada per a</td><td>Pàgines dissenyades: llibres il·lustrats, llibres de text, catàlegs, revistes; pantalles grans</td><td>Text corregut: novel·les, assajos, informes; mòbils i lectors de tinta electrònica</td></tr>
+    <tr><td>Nom a EPUB</td><td><code>pre-paginated</code> (maquetació fixa, <em>fixed layout</em> o FXL)</td><td><code>reflowable</code> (maquetació fluida), el model habitual d'EPUB</td></tr>
+    <tr><td>Documents de contingut</td><td>Un document XHTML per pàgina impresa, amb la mida del tall en px CSS</td><td>Un document XHTML per capítol (i un de propi per a cada pàgina de part)</td></tr>
+    <tr><td>Què conserva</td><td>La pàgina intacta: columnes, flotants, capçaleres, obertures, talls de línia i posicions, amb les fonts incrustades. El text continua sent real: es pot seleccionar, cercar i llegir en veu alta</td><td>El text i l'estructura semàntica: títols, paràgrafs reconstruïts a partir de les línies, llistes, requadres com a apartats, figures i taules després del text que les cita, notes, enllaços i marques de les pàgines impreses, amb un full d'estil derivat de la configuració</td></tr>
+    <tr><td>Què cedeix</td><td>El lector no pot canviar la tipografia, el cos ni els marges; en pantalles petites la pàgina s'escala cap avall</td><td>Les columnes, les capçaleres, el disseny fix de pàgina i els talls de línia exactes</td></tr>
+    <tr><td>Doble pàgina i sentit</td><td><code>page-spread-left</code> / <code>page-spread-right</code> segons la paritat i l'enquadernació; un llibre enquadernat per la dreta es llegeix de dreta a esquerra</td><td>El sentit de lectura surt de l'enquadernació; el xinès vertical conserva <code>vertical-rl</code> i l'àrab incorpora <code>dir="rtl"</code></td></tr>
+    <tr><td>Pensat per a</td><td>Pàgines molt dissenyades: llibres il·lustrats, llibres de text, catàlegs, revistes i pantalles grans</td><td>Text corregut: novel·les, assajos, informes, mòbils i lectors de tinta electrònica</td></tr>
   </tbody>
 </table>
 
-Una pàgina composta (`::::page{template="…"}`) conserva la plantilla a la maquetació fixa. Al llibre de maquetació fluida es converteix en una secció amb els marcs en l'ordre del Markdown: cada marc és un bloc amb el seu estil de requadre, sense la decoració, i els rètols de cada figura s'enumeren després de la imatge: vegeu [Fora del paper](/ca/docs/composed-pages#fora-del-paper-html-epub-i-pdf-etiquetat).
+Les pàgines compostes (`::::page{template="…"}`) mantenen intacta la plantilla a la maquetació fixa. A la maquetació fluida passen a ser una secció amb els marcs disposats en l'ordre del Markdown: cada marc pren l'estil de requadre corresponent sense decoracions, i els rètols de cada figura s'enumeren tot seguit de la imatge (consulta [Fora del paper](/ca/docs/composed-pages#fora-del-paper-html-epub-i-pdf-etiquetat)).
 
-Les dues maquetacions tenen la mateixa navegació: un índex a partir dels títols i de les pàgines de part, una llista de pàgines amb els números impresos, punts de referència (coberta, índex general imprès, començament del cos del llibre) i un NCX per als lectors antics.
+Totes dues maquetacions comparteixen la mateixa estructura de navegació: un índex generat a partir dels títols i les pàgines de part, una llista de pàgines (`page-list`) amb la foliació impresa, punts de referència (`landmarks`: coberta, índex general imprès i inici del cos) i un NCX per a lectors antics.
 
 ### Escriure un llibre
 
@@ -434,65 +437,73 @@ const bytes = await renderToEpub(docs, {
 });
 ```
 
-Un document sol és un llibre d'un capítol: `renderToEpub([doc], options)`.
+Si exportes un document solt, embolcalla'l en una llista d'un sol capítol: `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** escriu el fitxer. `options` és `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
-- **`metadata`**: `title` i `language` (una etiqueta BCP 47) són obligatoris; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` i `modified` són opcionals. Un ISBN sense prefix passa a `urn:isbn:…`. Sense `identifier`, el llibre rep un `urn:uuid:` derivat del títol, els autors i la llengua, de manera que una versió nova del mateix llibre conserva el lloc a la biblioteca del lector. Passa també `modified` per obtenir un fitxer idèntic byte a byte.
-- **`fonts`**: les variants que s'incrusten, `{ family, weight, style, bytes, format, unicodeRange? }`, amb `format` un de `woff2`, `woff`, `ttf`, `otf`. Cada variant es converteix en un fitxer i una regla `@font-face`; diversos fitxers amb el seu `unicodeRange` formen una sola variant (els trams de Google Fonts). Si les pàgines fan servir una família, un pes o un estil sense variant incrustada, se'n dona un avís `missingFont`, i els sistemes de lectura la substitueixen per una de pròpia. Incrusta només les fonts amb una llicència que ho permeti: una variant amb `redistributable: false` no s'escriu mai al fitxer (el llibre es pot compondre amb aquesta variant, però el fitxer de la font en queda fora, també de les imatges SVG). En lloc seu, una aplicació amfitriona pot donar les cares de la família oberta amb el nom de la família amb llicència (són cares corrents), que és el que fan el Sandbox i `postext` amb una família que indica un `fallback` (des de postext 1.43).
-- **`resourceBytes(fileId)`**: les imatges que col·loquen les pàgines, de manera síncrona o asíncrona, com a `{ bytes, mediaType }`; un `mediaType` buit es llegeix dels bytes. Dona els mapes de bits tal com estan desats i els SVG en codi font, no el màster PDF d'impremta (`svg.pdfFileId`). Cada imatge es desa una sola vegada. En un llibre a una tinta (`diagramStyle.singleInk`), els SVG es recoloren dins del fitxer. Cada SVG porta incrustades les variants que fa servir el seu text, perquè el sistema de lectura el mostra com una imatge que no veu les fonts del llibre (consulta [Fonts al text dels SVG](/ca/docs/configuration-resources#fonts-al-text-dels-svg)): primer les de `fonts` (els trams que contenen els caràcters de l'SVG) i després les de **`svgFonts.provider`**, per a les famílies que el text del llibre no fa servir. Les famílies amb variants marcades amb `redistributable: false`, i les que indiqui `svgFonts.withhold(family)`, en queden fora, i Postext en dona un avís `fontWithheld` per a cadascuna; una família sense variant genera un avís `svgFontUnavailable`, i les variants que superen `svgFonts.maxBytes` (2 MiB), un avís `svgFontsTooLarge`. `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` i el `svg.inlineFonts: false` d'un recurs conserven els bytes tal com es donen. Una imatge sense bytes genera un avís `missingImage` i queda com un marc buit. `svgFonts.standIn(family)` (des de postext 1.43) indica una família oberta per substituir-ne una de retinguda: es demana a `svgFonts.provider` la cara d'aquella família amb el mateix pes i la mateixa inclinació, que entra a la imatge amb el nom de la família retinguda; si no la té, la família queda fora i se'n dona un avís.
-- **`cover`**: `{ bytes, mediaType, alt?, showsFirstPage? }`, una imatge JPEG, PNG, WebP o SVG. Aleshores el llibre s'obre amb un document de coberta que la conté, i és la `cover-image` del paquet (la miniatura en una biblioteca). Sense coberta, la maquetació fixa marca la primera pàgina com a coberta i el llibre de maquetació fluida no té imatge de coberta. `showsFirstPage: true` indica que la imatge és una captura de la primera pàgina impresa: aleshores la maquetació fixa la fa servir només com a `cover-image` i s'obre en aquesta pàgina, que si no es veuria dues vegades; el llibre de maquetació fluida s'obre amb el document de coberta, com abans.
-- **`kindlePanelView`**: en una maquetació fixa amb pàgines de còmic, hi afegeix Kindle Panel View, una zona de toc damunt de cada vinyeta que la mostra ampliada, amb les metadades que demana Kindle. Cada zona conté una còpia del còmic de la seva pàgina, de manera que cada pàgina creix una còpia per vinyeta; reserva-ho per als llibres destinats a Kindle. Per defecte, `false`. La navegació per regions, que pot fer servir qualsevol sistema de lectura, s'escriu en tots dos casos (vegeu [Sortida dels còmics](/ca/docs/comics#sortida-dels-còmics)).
-- **`onProgress({ phase, done, total })`**: `resources` (lletres i imatges), `documents` (pàgines en la maquetació fixa, capítols en la fluida) i després `package`. **`signal`** interromp entre passos.
-- **`readEpub(bytes)`** llegeix un fitxer per a un visor, sense `DOMParser`: maquetació, metadades, sentit de lectura, cada fitxer pel seu camí, el manifest, l'spine, l'índex, la llista de pàgines, el *viewport* de la maquetació fixa i la coberta. El lector del Sandbox s'hi basa.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`**: escriu l'EPUB. `options` accepta `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
+- **`metadata`**: `title` i `language` (una etiqueta BCP 47) són obligatoris; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` i `modified` són opcionals. Si passes un ISBN sense prefix, es normalitza a `urn:isbn:…`. Si omets `identifier`, Postext genera un `urn:uuid:` determinista a partir del títol, els autors i la llengua, perquè una edició actualitzada conservi el seu lloc a la biblioteca del lector. Passa també `modified` si vols obtenir una sortida reproduïble byte a byte.
+- **`fonts`**: les variants que vols incrustar, en format `{ family, weight, style, bytes, format, unicodeRange? }` (`format`: `woff2`, `woff`, `ttf` o `otf`). Cada variant es desa com a fitxer amb la seva regla `@font-face`, i diversos fitxers amb el seu `unicodeRange` s'agrupen en una sola variant (com els trams de Google Fonts). Si una pàgina fa servir una família, un pes o un estil sense fitxer incrustat, s'emet un avís `missingFont` i el lector hi posarà una font pròpia. Incrusta només fonts amb llicència de redistribució: qualsevol variant marcada amb `redistributable: false` no s'inclou mai a l'EPUB (tampoc dins els SVG), encara que el llibre s'hagi compost amb ella. Si cal, l'aplicació amfitriona pot substituir-la per les variants d'una família oberta registrades sota el nom de la família amb llicència —exactament el que fan el Sandbox i `postext` quan una família defineix un `fallback` (des de postext 1.43).
+- **`resourceBytes(fileId)`**: retorna els bytes de cada imatge (síncronament o asíncronament) com `{ bytes, mediaType }`; si `mediaType` arriba buit, es dedueix dels bytes. Passa els mapes de bits originals i el codi font dels SVG, mai el màster PDF d'impremta (`svg.pdfFileId`). Cada fitxer es desa una sola vegada i, en llibres a una tinta (`diagramStyle.singleInk`), els SVG es recoloren directament dins l'arxiu. Com que els lectors d'EPUB tracten cada SVG com una imatge aïllada que no accedeix a les fonts del llibre, Postext hi incrusta automàticament les variants que usa el seu text (consulta [Fonts al text dels SVG](/ca/docs/configuration-resources#fonts-al-text-dels-svg)): primer busca a `fonts` (els trams amb els caràcters de l'SVG) i després a **`svgFonts.provider`** per a famílies que no apareixen al text del llibre. Les variants marcades amb `redistributable: false` o filtrades per `svgFonts.withhold(family)` se'n queden fora amb un avís `fontWithheld`; una família sense fitxer genera `svgFontUnavailable`, i superar `svgFonts.maxBytes` (2 MiB) emet `svgFontsTooLarge`. Pots desactivar aquesta incrustació amb `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` o `svg.inlineFonts: false` en un recurs concret. Si falta una imatge, s'emet `missingImage` i queda un marc buit. Amb `svgFonts.standIn(family)` (des de postext 1.43) pots designar una família oberta que substitueixi una de retinguda: es demana a `svgFonts.provider` el mateix pes i estil i s'incrusta sota el nom de la família original; si no existeix, se'n deixa fora amb un avís.
+- **`cover`**: `{ bytes, mediaType, alt?, showsFirstPage? }`, en JPEG, PNG, WebP o SVG. Obre el llibre amb una pàgina de coberta i la marca com a `cover-image` del paquet (la miniatura a la biblioteca). Sense `cover`, la maquetació fixa designa la primera pàgina com a coberta i la fluida surt sense imatge de coberta. Si la imatge ja és una captura de la primera pàgina impresa, activa `showsFirstPage: true`: la maquetació fixa la farà servir només com a `cover-image` per evitar mostrar-la duplicada, mentre que la fluida mantindrà la pàgina de coberta.
+- **`kindlePanelView`**: en maquetació fixa amb còmics, genera zones interactives de Kindle Panel View sobre cada vinyeta per poder-les ampliar una per una, juntament amb les metadades que demana Kindle. Com que cada zona duplica el marcatge del còmic de la seva pàgina, el pes creix amb cada vinyeta; deixa'l a `false` (valor per defecte) i activa'l només per a edicions destinades a Kindle. La navegació per regions estàndard d'EPUB s'inclou sempre en tots dos casos (consulta [Sortida dels còmics](/ca/docs/comics#sortida-dels-còmics)).
+- **`onProgress({ phase, done, total })`**: informa de l'avanç en tres fases: `resources` (fonts i imatges), `documents` (pàgines en maquetació fixa, capítols en fluida) i `package`. **`signal`** permet cancel·lar el procés entre passos.
+- **`readEpub(bytes)`**: llegeix un EPUB sense necessitat de `DOMParser` per alimentar un visor: retorna la maquetació, les metadades, el sentit de lectura, l'accés a cada fitxer per ruta, el manifest, l'*spine*, l'índex, la llista de pàgines, el *viewport* de la maquetació fixa i la coberta. És la base del lector integrat al Sandbox.
 
-Les dues maquetacions porten les metadades d'EPUB Accessibility 1.1 (modes d'accés, prestacions com l'índex i els números de pàgina impresos, riscos i un resum) i no declaren conformitat amb WCAG per defecte. La llista completa d'opcions i les limitacions són al [README del paquet](https://www.npmjs.com/package/postext-epub).
+Totes dues maquetacions incorporen metadades d'EPUB Accessibility 1.1 (modes d'accés, prestacions com l'índex i la foliació impresa, absència de riscos i resum) sense declarar conformitat amb WCAG per defecte. Consulta la llista completa d'opcions i limitacions al [README del paquet](https://www.npmjs.com/package/postext-epub).
 
-L'`epub` de la línia d'ordres i l'exportació EPUB del Sandbox prenen com a coberta de l'EPUB la coberta del plec imprès quan el llibre té una versió impresa i no s'indica cap altra imatge de coberta (vegeu [Cobertes per a impremta](/ca/docs/print-covers#folio-i-epub)).
+Quan el llibre té una versió impresa i no s'especifica cap altra imatge de coberta, tant l'ordre `epub` de la línia d'ordres com l'exportació del Sandbox aprofiten automàticament la coberta del plec imprès (consulta [Cobertes per a impremta](/ca/docs/print-covers#folio-i-epub)).
 
 ### Imatges més lleugeres i tarifa de lliurament
 
-Des de postext 1.115, els paràmetres del llibre indiquen com porta l'EPUB les imatges, i el generador informa del que pesa el fitxer, a `epubGeneration`. Les botigues de llibres electrònics cobren per mida: amb la regalia del 70 % de Kindle Direct Publishing, cada venda paga una tarifa de lliurament per megabyte del fitxer (0,15 US$ a amazon.com), de manera que una sola fotografia de 4 MB costa uns 0,60 US$ per exemplar. El PDF no canvia.
+Les botigues de llibres electrònics penalitzen els fitxers pesants. En la modalitat de regalies del 70 % de Kindle Direct Publishing, cada exemplar venut paga una tarifa de lliurament per megabyte (0,15 US$ a amazon.com): una sola fotografia sense comprimir de 4 MB pot restar uns 0,60 US$ a cada venda.
+
+Des de postext 1.115, la secció `epubGeneration` de la configuració permet optimitzar les imatges de l'EPUB i obtenir un informe detallat del pes i del cost de lliurament, sense alterar en absolut el PDF d'impremta:
 
 ```jsonc
 "epubGeneration": {
   "images": {
-    "optimize": true,      // reduir i tornar a codificar (per defecte false)
-    "maxLongSide": 2048,   // px al costat més gran; 0 conserva la mida
+    "optimize": true,      // redueix i torna a codificar (per defecte false)
+    "maxLongSide": 2048,   // px al costat més llarg; 0 conserva la mida original
     "quality": 82,         // qualitat JPEG, 1–100
-    "convertWebp": true    // WebP com a JPEG, o PNG si hi ha transparència (per defecte false)
+    "convertWebp": true    // converteix WebP a JPEG, o a PNG si té transparència (per defecte false)
   },
   "delivery": {
-    "report": true,                          // l'informe de pes (per defecte true)
+    "report": true,                          // genera l'informe de pes (per defecte true)
     "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
-    "ratePerMb": 0.15,                       // una tarifa pròpia, en lloc de la de la botiga
+    "ratePerMb": 0.15,                       // tarifa personalitzada en lloc de la de la botiga
     "royaltyRate": 0.7,
     "vatRate": 0,                            // IVA inclòs als preus de venda
     "listPrices": [2.99, 4.99, 9.99, 12.99],
-    "warnAboveMb": 0,                        // avisar per sobre d’aquest pes; 0 mai
-    "heaviest": 10                           // fitxers que llista l'informe
+    "warnAboveMb": 0,                        // avisa per sobre d'aquest pes; 0 no avisa mai
+    "heaviest": 10                           // nombre de fitxers que llista l'informe
   }
 }
 ```
 
-- **`images.optimize`** redueix cada imatge JPEG, PNG i WebP a `maxLongSide` i la torna a codificar (JPEG amb `quality`; un PNG continua sent PNG). Una imatge conserva els bytes originals si els nous pesen més, i les imatges GIF i SVG queden com són. La coberta mai no baixa de 2560 px al costat més gran, la mida que demana KDP. **`images.convertWebp`** escriu les imatges WebP com a JPEG, o com a PNG si tenen transparència, per a botigues i lectors que no accepten WebP. Codificar necessita un canvas: l'`OffscreenCanvas` del navegador per defecte, o l'opció `imageEncoder` (la línia d'ordres passa el de Skia). Sense, les imatges entren tal com són, amb l'avís `imagesNotOptimized`.
-- **`delivery`** configura l'informe que rep `onReport` quan el fitxer és escrit: la mida total, els fitxers per mida emmagatzemada (els més pesants primer), els bytes per tipus (imatges, fonts, text), les imatges alleugerides i els bytes estalviats, i la tarifa de lliurament de la botiga amb la regalia que deixa cada preu de venda, `royaltyRate × (preu − IVA − tarifa)`, entenent que el preu inclou `vatRate`. Les tarifes de cada botiga vénen de la pàgina Digital Book Pricing de KDP: KDP arrodoneix la mida al kilobyte per amunt i cobra com a mínim 0,01 en la moneda de la botiga, i amazon.co.jp no cobra res a partir de 10 MB. `ratePerMb` substitueix la tarifa de la botiga quan canviï. La xifra és una estimació, perquè la botiga mesura el fitxer al qual converteix l'EPUB, que en la majoria de llibres pesa gairebé el mateix. Per sobre de `warnAboveMb`, el generador emet `epubWeight`.
-- `epubWeightReport(bytes, delivery?)` de `postext-epub` llegeix el mateix informe dels bytes de qualsevol EPUB, i `estimateEpubDelivery(bytes, delivery?)` de `postext` calcula només la tarifa, amb `KDP_DELIVERY_RATES` com a taula de botigues.
+- **`images.optimize`**: escala cada JPEG, PNG i WebP fins a `maxLongSide` i el recodifica (els JPEG amb `quality`; els PNG continuen sent PNG). Si la versió recodificada pesa més que l'original, es conserven els bytes originals; els GIF i SVG no es toquen mai, i la coberta no baixa mai de 2560 px al costat llarg (el mínim exigit per KDP). **`images.convertWebp`** transforma els WebP en JPEG —o en PNG si porten canal alfa— per garantir compatibilitat amb botigues i lectors antics. La recodificació requereix un canvas: per defecte fa servir l'`OffscreenCanvas` del navegador, o bé el codificador que passis a `imageEncoder` (la línia d'ordres hi injecta el de Skia). Si no n'hi ha cap disponible, les imatges s'incorporen intactes i s'emet l'avís `imagesNotOptimized`.
+- **`delivery`**: configura l'informe que rep `onReport` en acabar d'escriure el fitxer. Inclou el pes total, els fitxers més pesants ordenats de major a menor, el desglossament per tipus (imatges, fonts, text), les imatges reduïdes i l'estalvi aconseguit, així com la tarifa de lliurament estimada i la regalia neta per a cada preu de venda: `royaltyRate × (preu − IVA − tarifa)`, assumint que el preu ja inclou `vatRate`. Les tarifes venen de la taula Digital Book Pricing de KDP (arrodoneix la mida al kilobyte superior, cobra un mínim de 0,01 en la moneda de la botiga i amazon.co.jp eximeix del càrrec a partir de 10 MB); `ratePerMb` permet sobreescriure la tarifa si la botiga l'actualitza. Es tracta d'una estimació molt propera, ja que la botiga cobra sobre el fitxer convertit internament. Si el pes supera `warnAboveMb`, el generador emet `epubWeight`.
+- També pots inspeccionar un EPUB ja generat: `epubWeightReport(bytes, delivery?)` de `postext-epub` produeix el mateix informe a partir de qualsevol fitxer EPUB, i `estimateEpubDelivery(bytes, delivery?)` de `postext` en calcula només la tarifa, amb `KDP_DELIVERY_RATES` com a taula de referència per botiga.
 
-Al Sandbox aquests paràmetres són a **Exportació › EPUB** i, quan el fitxer és escrit, la barra de la pestanya EPUB mostra l'informe darrere el botó de balança. La maquetació no llegeix `epubGeneration`, de manera que canviar-lo mai no torna a maquetar el llibre.
+Al Sandbox trobaràs aquestes opcions a **Exportació › EPUB**; un cop generat l'arxiu, la barra de la pestanya EPUB desplega l'informe des de la icona de la balança. Com que la maquetació no consulta `epubGeneration`, modificar aquests paràmetres no obliga mai a recompondre el llibre.
 
 ### Comprovar un fitxer amb EPUBCheck
 
-[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) és el validador de referència d'EPUB; les botigues de llibres electrònics hi passen els fitxers que reben. Amb l'eina instal·lada (`brew install epubcheck`, o la versió Java), `epubcheck llibre.epub` enumera errors, avisos i notes d'ús; les notes d'ús que deixa la sortida de Postext (`CSS-028`, `OBS-001`, `HTM_062`) són només informatives. Al repositori de Postext, `pnpm --filter postext-epub epubcheck` comprova els llibres de mostra de les proves; `node packages/postext-epub/scripts/epubcheck.mjs llibre.postext --layout both` maqueta un fitxer `.postext` o una carpeta de preset i en comprova les dues maquetacions, i `pnpm --filter postext-epub validate` recorre tota la matriu de llibres (la guia, els presets de mostra i llibres en xinès, en àrab i del Receptari), que passen tots sense errors ni avisos.
+[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) és el validador oficial que fan servir les botigues abans d'acceptar un llibre electrònic. Amb l'eina instal·lada (`brew install epubcheck` o la distribució Java), executa `epubcheck llibre.epub` per revisar errors, avisos i notes d'ús; les notes d'ús que pot deixar la sortida de Postext (`CSS-028`, `OBS-001`, `HTM_062`) són purament informatives.
+
+Al repositori de Postext tens tres dreceres de validació:
+
+- `pnpm --filter postext-epub epubcheck` comprova els llibres de mostra de la bateria de proves.
+- `node packages/postext-epub/scripts/epubcheck.mjs llibre.postext --layout both` compon un fitxer `.postext` o una carpeta de preset i en valida totes dues maquetacions.
+- `pnpm --filter postext-epub validate` passa la matriu completa de llibres —la guia, els presets de mostra, edicions en xinès i en àrab, i el Receptari—, que validen tots sense errors ni avisos.
 
 ## Paquets SCORM (`postext-scorm`)
 
-`postext-scorm` escriu un llibre, o els capítols i les seccions que se n'escullin, com un paquet SCORM: el zip que un sistema de gestió de l'aprenentatge (Moodle, Canvas, Blackboard, SCORM Cloud i la majoria dels altres) importa com un curs. El contingut és el de l'escriptor d'EPUB, pàgines fixes o text fluid, en forma de pàgines HTML5; cada part que segueix l'LMS porta al voltant un petit reproductor, i els exercicis que conté envien a l'LMS la puntuació, si s'ha completat i si s'ha aprovat. És l'escriptor que fa servir la pestanya **SCORM** del Sandbox.
+`postext-scorm` empaqueta un llibre sencer —o els capítols i seccions que seleccionis— en un fitxer zip SCORM llest per importar com a curs en qualsevol sistema de gestió de l'aprenentatge (Moodle, Canvas, Blackboard, SCORM Cloud i similars). Reaprofita el contingut generat per `postext-epub` (en pàgines fixes o text fluid) en format HTML5, embolcalla cada unitat seguida per l'LMS amb un reproductor lleuger i connecta els exercicis perquè enviïn directament a la plataforma la puntuació, la compleció i l'estat d'aprovat. És el motor de la pestanya **SCORM** del Sandbox.
 
 ```bash
 npm install postext postext-epub postext-scorm
 ```
 
-`postext` i `postext-epub` són dependències *peer*: actualitza tots tres paquets alhora.
+Tant `postext` com `postext-epub` són dependències *peer*: mantén els tres paquets a la mateixa versió quan actualitzis.
 
 ### Escriure un paquet
 
@@ -503,9 +514,9 @@ import { renderToScorm, scormTree, scormOrganization, treeLeaves } from 'postext
 const bundle = await openBundle(fileBytes);
 const docs = buildBundle(bundle);
 
-// L'esquema del llibre: els capítols i els seus encapçalaments fins al tercer nivell.
+// Esquema del llibre: capítols i encapçalaments fins al tercer nivell.
 const tree = scormTree(bundle.chapters.map((c) => ({ markdown: c.markdown, title: c.title })));
-// El capítol 1 sencer i dues seccions del capítol 2.
+// Selecciona tot el capítol 1 i dues seccions del capítol 2.
 const picked = new Set([tree[0]!, tree[1]!.children[0]!, tree[1]!.children[2]!].flatMap(treeLeaves).map((n) => n.id));
 
 const zip = await renderToScorm(docs, {
@@ -513,16 +524,16 @@ const zip = await renderToScorm(docs, {
   layout: 'fixed',
   items: scormOrganization(tree, picked),
   metadata: { title: 'Llanterna', language: 'ca' },
-  fonts, resourceBytes, // com a renderToEpub
+  fonts, resourceBytes, // igual que a renderToEpub
 });
 ```
 
-- **`renderToScorm(docs, options): Promise<Uint8Array>`** escriu el zip. `docs` són els documents per capítol que rep `renderToEpub`. `options` és `{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`; `metadata`, `fonts`, `svgFonts`, `resourceBytes` i `cover` són els de l'escriptor d'EPUB.
-- **`version`**: `'1.2'` o `'2004'` (SCORM 2004, 4a edició). Tots els LMS accepten SCORM 1.2. SCORM 2004 separa la compleció de l'èxit, dona una puntuació escalada i desa fins a 64.000 caràcters de respostes, mentre que SCORM 1.2 en desa 4.096; tria'l quan l'LMS l'accepti i això importi.
-- **`layout`**: `'fixed'`, cada pàgina impresa ajustada a la finestra, o `'reflowable'`, el text recompost per a la finestra, com a [Maquetació fixa i maquetació fluida](#maquetació-fixa-i-maquetació-fluida).
-- **`items`**: l'organització que mostra l'LMS, un arbre de `{ title, doc?, range?, children? }`. Un element amb `children` els agrupa; un element sense és un SCO, una part que l'LMS obre, segueix i qualifica per separat: el capítol `doc` sencer o el tram `range` (`{ start, end? }`, posicions al Markdown del capítol tal com és escrit, amb el front matter inclòs). Sense `items`, cada capítol és un SCO.
-- **`scormTree(chapters, config?)`** enumera els capítols i els seus encapçalaments dels nivells 1 a 3, cadascun amb el tram que representa: des de la seva línia fins al següent encapçalament del seu nivell o superior. El primer encapçalament dins d'un capítol o d'un altre encapçalament s'emporta també el text que el precedeix, de manera que el títol i els paràgrafs inicials d'un capítol van amb la primera secció. **`scormOrganization(tree, picked)`** converteix un conjunt d'ids de fulles triades en `items`: un node triat sencer és un SCO; un de triat en part agrupa els elements dels seus fills. `treeLeaves(node)` i `pickState(node, picked)` (`'all'`, `'some'`, `'none'`) ajuden a fer un arbre amb caselles.
-- **`passingScore`**: el percentatge de respostes qualificades correctes amb què s'aprova, per damunt del `exercises.digital.passingScore` dels documents. `0` o cap valor: ni aprovat ni suspès.
+- **`renderToScorm(docs, options): Promise<Uint8Array>`**: genera el zip SCORM a partir dels mateixos documents per capítol que accepta `renderToEpub`. `options` rep `{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`, on `metadata`, `fonts`, `svgFonts`, `resourceBytes` i `cover` funcionen exactament igual que a l'escriptor d'EPUB.
+- **`version`**: `'1.2'` o `'2004'` (SCORM 2004, 4a edició). SCORM 1.2 és universalment compatible amb qualsevol LMS. SCORM 2004 separa la compleció de l'èxit, comunica una puntuació escalada i admet fins a 64.000 caràcters d'estat de respostes (davant dels 4.096 de SCORM 1.2); tria'l sempre que l'LMS l'admeti i aquestes capacitats t'interessin.
+- **`layout`**: `'fixed'` (cada pàgina impresa ajustada a la finestra) o `'reflowable'` (text fluid adaptat a la finestra), igual que a [Maquetació fixa i maquetació fluida](#maquetació-fixa-i-maquetació-fluida).
+- **`items`**: l'arbre d'organització que mostrarà l'LMS, format per nodes `{ title, doc?, range?, children? }`. Un node amb `children` fa de contenidor; un node fulla defineix un SCO (la unitat que l'LMS obre, segueix i qualifica de manera independent), ja sigui el capítol `doc` sencer o un tram `range` (`{ start, end? }`, expressat en índexs del Markdown del capítol amb el *front matter* inclòs). Si omets `items`, cada capítol es converteix en un SCO.
+- **`scormTree(chapters, config?)`**: construeix l'esquema de capítols i encapçalaments fins al nivell 3, assignant a cada entrada el tram que va des de la seva línia fins al següent encapçalament del mateix nivell o superior. El primer encapçalament dins d'un capítol o d'un encapçalament pare absorbeix el text introductori que el precedeix, perquè el títol i els primers paràgrafs viatgin amb la primera secció. **`scormOrganization(tree, picked)`** transforma un conjunt d'identificadors de fulles en `items`: un node completament seleccionat esdevé un SCO, mentre que un de seleccionat parcialment agrupa els seus fills. Les utilitats `treeLeaves(node)` i `pickState(node, picked)` (`'all'`, `'some'`, `'none'`) faciliten muntar un selector d'arbre amb caselles.
+- **`passingScore`**: percentatge mínim de respostes qualificades correctes per aprovar, amb prioritat sobre `exercises.digital.passingScore` dels documents. Si val `0` o s'omet, el curs no registra aprovat ni suspès.
 
 ### Què conté el paquet
 
@@ -530,33 +541,33 @@ const zip = await renderToScorm(docs, {
   <thead>
     <tr>
       <th>Ruta</th>
-      <th>Què és</th>
+      <th>Contingut</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>imsmanifest.xml</code></td><td>El manifest: l'organització, un recurs per SCO i un recurs compartit (estils, lletres, imatges, scripts) del qual depenen tots els SCO.</td></tr>
-    <tr><td><code>sco-1.html</code>, <code>sco-2.html</code>…</td><td>Una pàgina d'inici per SCO: el reproductor i l'adaptador de l'LMS, amb la llista dels seus documents. Sense scripts, és una llista d'enllaços.</td></tr>
-    <tr><td><code>content/</code></td><td>Els documents de contingut, els estils, les lletres i les imatges de l'escriptor d'EPUB.</td></tr>
+    <tr><td><code>imsmanifest.xml</code></td><td>El manifest SCORM: l'organització del curs, un recurs per cada SCO i un recurs compartit (estils, fonts, imatges i scripts) del qual depenen tots els SCO.</td></tr>
+    <tr><td><code>sco-1.html</code>, <code>sco-2.html</code>…</td><td>Una pàgina d'entrada per cada SCO amb el reproductor, l'adaptador de l'LMS i la llista dels seus documents. Sense JavaScript, degrada en una llista d'enllaços.</td></tr>
+    <tr><td><code>content/</code></td><td>Els documents HTML5, estils, fonts i imatges generats per l'escriptor d'EPUB.</td></tr>
     <tr><td><code>player/</code></td><td>L'script i el full d'estil del reproductor.</td></tr>
-    <tr><td><code>*.xsd</code></td><td>Els esquemes d'IMS i ADL que esmenta el manifest.</td></tr>
+    <tr><td><code>*.xsd</code></td><td>Els esquemes oficials d'IMS i ADL referenciats pel manifest.</td></tr>
   </tbody>
 </table>
 
-Un SCO de maquetació fixa conté totes les pàgines impreses que toca la seva part, de manera que una pàgina que comparteixen dues parts apareix a totes dues. Un SCO de maquetació fluida conté exactament el text de la seva part, tallat pels encapçalaments. Els enllaços de les pàgines d'un SCO a les d'un altre es treuen, perquè un LMS segueix un SCO pel que obre. El reproductor mostra un document cada vegada, amb ← i → (o Re Pàg i Av Pàg a les pàgines fixes), l'índex de l'SCO i la posició; un llibre enquadernat per la dreta passa les pàgines cap a l'esquerra.
+En maquetació fixa, cada SCO inclou totes les pàgines impreses que toca la seva secció —de manera que una pàgina compartida entre dues seccions apareix a totes dues—. En maquetació fluida, en canvi, conté exactament el text del seu tram, retallat pels encapçalaments. Els enllaços que creuen d'un SCO a un altre s'eliminen perquè l'LMS controla el seguiment a partir de la unitat que obre. El reproductor mostra un document cada vegada amb navegació per teclat (← i →, o Re Pàg i Av Pàg en pàgines fixes), l'índex de l'SCO i l'indicador de posició; si el llibre va enquadernat per la dreta, el pas de pàgines s'inverteix cap a l'esquerra.
 
 ### Què arriba a l'LMS
 
-El reproductor busca l'API de l'LMS tal com demana SCORM (`API` a SCORM 1.2, `API_1484_11` a SCORM 2004, pujant per la cadena de finestres pare i després a la finestra que l'ha obert) i hi envia:
+En obrir-se, el reproductor localitza l'API de l'LMS seguint l'especificació SCORM (`API` a SCORM 1.2; `API_1484_11` a SCORM 2004, recorrent la cadena de finestres pare i després la finestra que l'ha obert) i hi reporta:
 
-- **Puntuació.** Un exercici compta la seva última comprovació: les respostes qualificades correctes sobre el total de respostes qualificades, la puntuació que mostra la seva barra. La puntuació d'un SCO és la suma de les respostes correctes sobre la suma de les respostes qualificades dels seus exercicis, de manera que un mot encreuat de vint caselles pesa més que un vertader o fals; un exercici que no s'ha comprovat mai no suma cap resposta correcta. SCORM 1.2 la rep com a percentatge (`cmi.core.score.raw`, de 0 a 100); SCORM 2004, com a fracció (`cmi.score.scaled`), amb les respostes com a `raw` i `max`. Un exercici pertany a la part on és el seu bloc: només aquest SCO el compta, encara que la seva pàgina aparegui també en un SCO veí.
-- **Compleció.** Un SCO queda completat quan s'han mostrat totes les seves pàgines o documents i s'han comprovat tots els exercicis que compta (o ja no els queden comprovacions). Fins aleshores és incomplet, i l'LMS guarda el punt de lectura per a la visita següent.
-- **Èxit.** Amb una nota per aprovar, un SCO completat queda aprovat o suspès segons aquesta nota. El manifest la porta (`adlcp:masteryscore` a SCORM 1.2, un objectiu principal amb `minNormalizedMeasure` a SCORM 2004), i el reproductor pren el valor que li torna l'LMS, de manera que, si l'LMS en fixa una de pròpia, mana la de l'LMS.
-- **Interaccions.** Cada comprovació escriu l'exercici com una interacció: un identificador tret de la seva àncora o del seu número, un tipus d'interacció segons el tipus d'exercici (`true-false`, `choice`, `fill-in`, `other`), la resposta del lector, la correcta, el resultat i un pes segons les seves respostes qualificades; SCORM 2004 hi afegeix una descripció i desa una interacció per exercici, i SCORM 1.2 n'afegeix una per comprovació.
-- **Agregació.** SCORM 2004 pondera al manifest la mesura de cada SCO per les seves respostes qualificades, de manera que la puntuació del curs és el total de respostes correctes sobre el total de respostes qualificades. SCORM 1.2 no té agregació pròpia: decideix el mètode de qualificació de l'LMS (Moodle ofereix la més alta, la mitjana o la suma de les puntuacions dels SCO).
-- **Respostes.** Van a `cmi.suspend_data` amb les comprovacions i els reinicis gastats, de manera que els límits d'un intent ([Avaluació](/ca/docs/configuration-exercises#avaluació)) es mantenen entre visites i dispositius. Si passen dels 4.096 caràcters de SCORM 1.2, els comptadors continuen arribant a l'LMS i les respostes es queden al navegador del lector.
+- **Puntuació**: cada exercici aporta el resultat de la seva última comprovació (respostes qualificades correctes sobre el total de respostes qualificades, exactament el valor que mostra la seva barra). La nota de l'SCO és la suma d'encerts dividida per la suma total de respostes qualificades dels seus exercicis —així un mot encreuat de vint caselles pesa més que un vertader o fals, i un exercici sense comprovar suma zero encerts. SCORM 1.2 la rep com a percentatge (`cmi.core.score.raw`, de 0 a 100), i SCORM 2004 com a fracció (`cmi.score.scaled`) juntament amb `raw` i `max`. Cada exercici pertany exclusivament a l'SCO que conté el seu bloc, encara que en maquetació fixa la seva pàgina també aparegui en un SCO adjacent.
+- **Compleció**: un SCO passa a completat quan el lector n'ha visitat totes les pàgines o documents i ha comprovat tots els exercicis que li corresponen (o n'ha esgotat els intents). Mentrestant resta incomplet i l'LMS conserva el punt de lectura per reprendre'l en la visita següent.
+- **Èxit**: si hi ha nota de tall, en completar l'SCO l'estat passa a aprovat o suspès segons la puntuació obtinguda. El manifest inclou aquest llindar (`adlcp:masteryscore` a SCORM 1.2; un objectiu principal amb `minNormalizedMeasure` a SCORM 2004), però el reproductor llegeix el valor que li retorna l'LMS: si el docent o la plataforma el sobreescriuen, preval el de l'LMS.
+- **Interaccions**: cada comprovació registra l'exercici com una interacció amb el seu identificador (derivat de l'àncora o del número), el tipus (`true-false`, `choice`, `fill-in`, `other`), la resposta del lector, la resposta correcta, el resultat i el pes segons les respostes qualificades. SCORM 2004 hi afegeix una descripció i manté una entrada per exercici; SCORM 1.2 n'afegeix una per cada comprovació.
+- **Agregació**: a SCORM 2004, el manifest pondera cada SCO segons el nombre de respostes qualificades, de manera que la nota global del curs reflecteix el total d'encerts sobre el total de preguntes. SCORM 1.2 no defineix agregació pròpia i deixa el càlcul en mans de la configuració de l'LMS (per exemple, nota màxima, mitjana o suma a Moodle).
+- **Respostes i intents**: es desen a `cmi.suspend_data` juntament amb els comptadors de comprovacions i reinicis, perquè els límits d'intent ([Avaluació](/ca/docs/configuration-exercises#avaluació)) es respectin entre sessions i dispositius. Si el volum supera el límit de 4.096 caràcters de SCORM 1.2, els comptadors continuen sincronitzant-se amb l'LMS mentre les respostes es conserven localment al navegador.
 
-Obert fora d'un LMS (la pàgina d'inici sola, o el paquet en un servidor web), el reproductor no troba cap API: el llibre es llegeix igual i els exercicis desen les respostes al navegador, com en un llibre HTML o EPUB.
+Si obres el paquet fora d'un LMS —directament en local o des d'un servidor web corrent—, el reproductor continua funcionant amb normalitat sense API i desa les respostes al navegador, exactament com en una exportació HTML o EPUB.
 
 ### Comprovar un paquet
 
-Les proves validen amb `xmllint` els manifests de totes dues versions contra els esquemes d'IMS i ADL. Per provar un paquet, importa el zip en un LMS (l'activitat SCORM de Moodle accepta totes dues versions) o a [SCORM Cloud](https://cloud.scorm.com/). També serveix un substitut local: [scorm-again](https://github.com/jcputney/scorm-again) ofereix les API de SCORM 1.2 i 2004 en una pàgina que emmarca la pàgina d'inici, i rebutja els valors que el model de dades no admet.
+Les proves automàtiques de Postext validen amb `xmllint` els manifests de totes dues versions contra els esquemes oficials d'IMS i ADL. Per provar un paquet real, puja el zip directament a un LMS —l'activitat SCORM de Moodle admet SCORM 1.2 i 2004— o a [SCORM Cloud](https://cloud.scorm.com/). Si vols provar-lo en local abans de pujar-lo, [scorm-again](https://github.com/jcputney/scorm-again) proporciona les API de SCORM 1.2 i 2004 dins d'una pàgina contenidora i valida estrictament el model de dades.

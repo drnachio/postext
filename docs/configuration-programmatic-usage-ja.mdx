@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：プログラムからの利用',
   sidebarTitle: 'プログラムからの利用',
-  description: 'コードからPostextを呼び出す方法。buildDocumentとその警告、既定値、フォント、キャッシュ、そしてWeb Worker',
+  description: 'JavaScriptやTypeScriptからPostextを呼び出すガイド。buildDocumentの実行と警告の読み方、既定値の解決、フォント管理、計測キャッシュ、Web Workerでの非同期組版まで解説します。',
   lang: 'ja',
   lastUpdated: '2026-12-07',
   readingTime: '32分',
   order: 21,
   parent: 'configuration',
-  plainSummary: "このページは、プログラムを書く人向けです。1回の関数呼び出しで本を組む方法と、返ってくる警告の読み方を示します。既定の設定で値を補う方法、作業の前にフォントを読み込む方法、計測結果をあとのために取っておく方法を示します。ページの動きを軽く保つために、処理を裏で動かす方法を説明します。PDFファイル、Web表示、3Dの本、EPUBの電子書籍、本のファイルは、それぞれ別のページで説明します。",
+  plainSummary: "このガイドでは、アプリケーションやビルドパイプラインにPostextを組み込む方法を解説します。一度の関数呼び出しで文書を組版し、返される警告の内容を読み取って、ページをビットマップ画像やReactコンポーネントとして描画する手順を学べます。あわせて、設定の既定値を補ったり省いたりする方法や、組版前にフォントを読み込んで計測結果をキャッシュする仕組みも紹介します。さらに、編集中の画面応答を軽快に保つWeb Workerでの実行方法を取り上げ、PDF、HTML、3Dのブックビューア、EPUB、ブックバンドルを扱う関連ガイドも案内します。",
 };
 
 # 設定：プログラムからの利用
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## プログラムからの利用
 
-> **推奨する方法：Web Workerを使う**。ブラウザでは、メインスレッドで `buildDocument` を呼ぶのではなく、`postext/worker` の `createLayoutWorker()` を通してレイアウトします。ワーカーはレイアウト中もページの応答を保ち、再レイアウトの間も文字の計測をキャッシュし、レイアウトを順番に実行し、`signal` を中止したものは止めるので、キー入力が古いテキストのレイアウトを待つ必要はありません。手順は[Web Workerでレイアウトを実行する](#web-workerでレイアウトを実行する)にあります。この節の残り（`buildDocument` の直接呼び出し、リゾルバー、ストリッパー、キャッシュ）もそのまま使えます。ワーカーは同じ入力を受け取り、同じ出力を返します。メインスレッドで `buildDocument` を呼ぶのは、一回限りの書き出し、サーバー側のレンダリング（Node）、テストの場合だけにしてください。
+> <strong>推奨する実行方法：</strong>ブラウザで使う場合は、メインスレッドで `buildDocument` を直接呼び出すのではなく、`postext/worker` の `createLayoutWorker()` を通じて組版を実行してください。Web Workerを使うと、組版中も画面の応答性が保たれ、再組版のたびに文字幅の計測結果がキャッシュされます。さらに、複数の組版リクエストを順番に処理し、`signal` で中止した古いジョブを即座に打ち切るため、キー入力のたびに古いテキストの処理完了を待つ必要がありません。具体的な手順は[Web Workerでレイアウトを実行する](#web-workerでレイアウトを実行する)を参照してください。この節で解説するその他の機能（`buildDocument` の直接呼び出し、リゾルバー、ストリッパー、キャッシュなど）は、Web Workerでも同じ入力を受け取り同じ出力を返すためそのまま活用できます。メインスレッドでの `buildDocument` 呼び出しは、単発の書き出し、Nodeでのサーバーサイドレンダリング、テスト用途に限って使うことをおすすめします。
 
 ### インストール
 
-ライブラリはnpmと[JSR](https://jsr.io/@postext)の両方で公開しており、コードもバージョン番号も同じです。
+Postextの各ライブラリは、npmと[JSR](https://jsr.io/@postext)の両方で公開しています。収録コードもバージョン番号も両者で同一です。
 
 <table>
   <thead>
@@ -33,11 +33,11 @@ export const metadata = {
   </thead>
   <tbody>
     <tr><td>組版エンジン</td><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
-    <tr><td>PDF</td><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
-    <tr><td>EPUB 3</td><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
-    <tr><td>3Dの本ビューア</td><td><code>postext-folio</code>（<code>three</code>と併用）</td><td><code>@postext/folio</code></td></tr>
-    <tr><td>引用</td><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
-    <tr><td>SCORM</td><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td>PDF出力</td><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td>EPUB 3出力</td><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td>3Dブックビューア</td><td><code>postext-folio</code>（<code>three</code>と併用）</td><td><code>@postext/folio</code></td></tr>
+    <tr><td>引用処理</td><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td>SCORM出力</td><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
   </tbody>
 </table>
 
@@ -52,10 +52,10 @@ npx jsr add @postext/postext    # npm
 bunx jsr add @postext/postext   # Bun
 ```
 
-JSRから入れた場合、importする名前はJSRの名前になります：`import { buildDocument } from '@postext/postext'`。`postext/worker` は `@postext/postext/worker` になります。このドキュメントの例はnpmの名前を使っています。ICCプロファイル（`postext/icc/*`）はnpmにしかありません。
+JSRからインストールした場合、import文にはJSRのパッケージ名を指定します。たとえば `import { buildDocument } from '@postext/postext'` となり、`postext/worker` は `@postext/postext/worker` になります。なお、本ドキュメント内のコード例ではnpmのパッケージ名を使用しています。ICCカラープロファイル（`postext/icc/*`）はnpm版にのみ同梱されている点にご注意ください。
 
-- <strong>npmとBunでの引用。</strong>`npx jsr add` と `bunx jsr add` は `@postext/postext` を `@jsr/postext__postext` の別名としてインストールします。`@postext/citeproc` も `@jsr/postext__postext` に依存しているため、二つの名前がエンジンの二つのコピーになります。`@postext/citeproc/register` は引用エンジンをciteprocが使うコピーに登録するので、もう一方のコピーで組んだ文書では引用が整形されません。その場合はエンジンを `@jsr/postext__postext` としてimportしてください。Denoとpnpmはコピーを一つしか入れないので、何もする必要はありません。
-- <strong>ブラウザの外で。</strong>エンジンは `OffscreenCanvas` で文字を測ります。Node、Bun、Denoにはないので、最初の組版の前に、たとえば `@napi-rs/canvas` のものを用意し、本の文字を組む書体を登録します：
+- **npmとBunで引用機能を使う場合**：`npx jsr add` や `bunx jsr add` を実行すると、`@postext/postext` が `@jsr/postext__postext` のエイリアスとしてインストールされます。一方、`@postext/citeproc` も内部で `@jsr/postext__postext` に依存しているため、環境によってはエンジンの実体が二重に読み込まれることがあります。その状態で `@postext/citeproc/register` を呼ぶと、citeprocが参照する側のエンジンにだけ引用エンジンが登録され、もう一方のエンジンで組版した文書では引用が整形されません。npmやBunをお使いの場合は、エンジンを `@jsr/postext__postext` から直接importして実体を統一してください。Denoとpnpmでは自動的に単一コピーへ解決されるため、この対処は不要です。
+- **ブラウザ以外の環境での実行**：組版エンジンは文字幅の計測に `OffscreenCanvas` を使用します。Node、Bun、Denoには標準で備わっていないため、初回組版の前に `@napi-rs/canvas` などの実装を用意し、組版に使う書体をあらかじめ登録しておいてください。
 
 ```js
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
@@ -71,11 +71,11 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-`postext-folio` はNodeでもimportできますが、3Dの本ビューアそのものにはブラウザが必要です。
+`postext-folio` はNode上でもエラーなくimportできますが、3Dブックビューア自体の描画にはブラウザ環境が必要です。
 
 ### 文書のビルド
 
-`buildDocument`関数は組版パイプライン全体を実行し、すべての要素の正確な座標が入った仮想文書ツリー（Virtual Document Tree、VDT）を返します。これが最も低レベルの入口です。UIのコードでは[Web Workerのラッパー](#web-workerでレイアウトを実行する)を使ってください。ラッパーは専用のワーカースレッドの中で、同じ引数で`buildDocument`を呼びます。
+`buildDocument` 関数は、組版パイプラインのすべてを実行し、ページ上のあらゆる要素の正確な座標を収めた仮想文書ツリー（Virtual Document Tree、略してVDT）を返します。これはエンジンへ直接アクセスするための最も低レベルな入り口です。対話的なUIを構築する場合は、専用のワーカースレッド内で同じ引数を使って `buildDocument` を代行する[Web Workerのラッパー](#web-workerでレイアウトを実行する)をお使いください。
 
 ```ts
 import { buildDocument } from 'postext';
@@ -97,353 +97,361 @@ console.log(`Document has ${vdt.pages.length} pages`);
 
 ### 文書の中の警告
 
-`buildDocument`は、誤った参照や未知のスタイルがあっても止まりません。代わりの値を当て、何をしたかを`doc.contentWarnings`に記録します。レイアウトがやむを得ず配置した囲みは`doc.warnings`に入ります。こちらはpostext 1.4のときの形を保っており、各項目は`pageIndex`、`columnIndex`、`overflowPx`を含む`calloutOverflow`です。報告することがなければ、それぞれのフィールドは存在しません。どの項目にも`kind`があります。内容に関する種類は、その構文のソース範囲（渡したMarkdown内のオフセットである`sourceStart` / `sourceEnd`。フロントマターも含めて数えます）と、構文がページに配置された場合はその`pageIndex`が付きます。
+`buildDocument` は、参照先の欠落、未知のスタイル、窮屈な段組などに出会っても処理を中断しません。代わりに安全なフォールバックを適用し、何が起きたかを `doc.contentWarnings` に記録します。これにより、エディタやCIのチェック、組版前のプリフライト検査などで問題を的確に拾い上げることができます。なお、枠に収まりきらずやむを得ずはみ出した囲み記事の情報は、postext 1.4で導入された形式を保つため、別フィールドの `doc.warnings` に格納されます（各要素は `pageIndex`、`columnIndex`、`overflowPx` を持つ `calloutOverflow` です）。
+
+どちらの配列も、報告すべき項目がなければ出力オブジェクトに含まれません。すべての警告には識別用の `kind` フィールドがあります。内容に関する警告（`contentWarnings`）には、問題の構文が書かれたMarkdownのソース範囲（フロントマターを含めた先頭からの文字オフセット `sourceStart` / `sourceEnd`）と、その要素が実際に配置された場合は `pageIndex` も付与されます。
 
 <table>
   <thead>
     <tr>
-      <th>種類</th>
+      <th>種類（<code>kind</code>）</th>
       <th>発生する条件</th>
-      <th>出力の扱い</th>
+      <th>組版結果での扱い</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>calloutOverflow</code></td>
-      <td><code>:::callout</code>の囲みがどの段にも収まらず、どこで切っても分割できません。空のサイド段より高い<code>span: 'side'</code>の囲みも同じです（postext 1.25以降）。</td>
-      <td>それでも配置され、段から<code>overflowPx</code>だけはみ出します（<code>pageIndex</code> / <code>columnIndex</code>の位置）。<code>doc.warnings</code>に入る唯一の種類で、以下の種類は<code>doc.contentWarnings</code>に入ります。</td>
+      <td><code>:::callout</code> の囲みがどの段にも収まらず、段をまたいで分割もできない場合。空のサイド段より背の高い <code>span: 'side'</code> の囲みでも発生します（postext 1.25以降）。</td>
+      <td>そのまま配置され、<code>pageIndex</code> / <code>columnIndex</code> の位置で段から <code>overflowPx</code> だけはみ出します。<code>doc.warnings</code> に入る唯一の種類で、以下の種類はすべて <code>doc.contentWarnings</code> に入ります。</td>
     </tr>
     <tr>
       <td><code>invalidFrontmatter</code></td>
-      <td>フロントマターが正しいYAMLではありません（閉じていない引用符、引用符で囲んだ値の後に続く文字など）。<code>message</code>はパーサーが示す理由と、その行と列です。</td>
-      <td>文書はメタデータなしで組版されます。閉じの<code>---</code>より後の本文は通常どおり組版されます。</td>
+      <td>フロントマターを正しいYAMLとして解析できない場合（閉じていない引用符や、引用符で囲んだ値の後に続く不正な文字など）。<code>message</code> にパーサーが検出した原因と行・列が記録されます。</td>
+      <td>メタデータなしで組版を進めます。閉じの <code>---</code> 以降の本文は通常どおり組版されます。</td>
     </tr>
     <tr>
       <td><code>unknownResourceId</code></td>
-      <td><code>::resource</code>の埋め込み（<code>usage: 'embed'</code>）、インラインの<code>:ref</code>（<code>'ref'</code>）、表のセルの画像（<code>'cellImage'</code>）が、どのリソースにもないidを指しています。</td>
-      <td>埋め込みは省かれ、参照は番号もリンクもなしに<code>?</code>（または<code>text=</code>のラベル）を印字し、セルはテキストだけになります。<code>inResource</code>は、その参照をキャプション、注、セルに含むリソースを示します。</td>
+      <td><code>::resource</code> による埋め込み（<code>usage: 'embed'</code>）、インライン参照の <code>:ref</code>（<code>'ref'</code>）、または表セル内の画像（<code>'cellImage'</code>）が、未定義のリソースIDを指している場合。</td>
+      <td>埋め込みは省略され、参照箇所には番号やリンクなしで <code>?</code>（または <code>text=</code> で指定したラベル）が印字されます。表セルではテキストのみが表示されます。キャプション・注・セル内から参照している場合は、そのリソースを示す <code>inResource</code> が付きます。</td>
     </tr>
     <tr>
       <td><code>unknownDirective</code></td>
-      <td>名前がディレクティブでもコンテナーでもない<code>:::name</code>の行です。</td>
-      <td>その行はテキストとして組まれます。</td>
+      <td><code>:::name</code> 行の名前が、組み込みのディレクティブにも既知のコンテナーにも該当しない場合。</td>
+      <td>その行は通常のテキストとして組まれます。</td>
     </tr>
     <tr>
       <td><code>malformedEmbed</code></td>
-      <td>単独で立つ正しい形の埋め込みになっていない<code>::name</code>の行です。idが引用符なしか一重引用符で書かれている、または別の属性が付いた<code>::resource</code>や、空行を挟まずに段落の下に続けて書かれた行です。</td>
-      <td>その行はテキストとして組まれます。</td>
+      <td><code>::name</code> 行が独立した正しい埋め込み構文になっていない場合（IDが引用符なしや一重引用符で書かれている、未対応の属性が付いた <code>::resource</code>、空行を挟まず段落の直下に続けられた行など）。</td>
+      <td>その行は通常のテキストとして組まれます。</td>
     </tr>
     <tr>
       <td><code>fullwidthMarkup</code></td>
-      <td>中国語や日本語の入力方式で入力されたマークアップを含む行です。<code>：：：</code>のフェンス、<code>＃</code>の見出し、<code>［＾…］</code>の脚注記号、フェンスや見出しの後の<code>｛…｝</code>属性、<code>＊＊…＊＊</code>の太字が対象です。<code>typed</code>は書かれたままのマークアップ、<code>ascii</code>は入力すべき形です。1行につき1件です。</td>
-      <td>その行はテキストとして組まれ、何も変換されません。</td>
+      <td>日本語や中国語のIMEが全角のまま残したマークアップ（全角の <code>：：：</code> フェンス、<code>＃</code> 見出し、<code>［＾…］</code> 脚注記号、フェンスや見出し直後の <code>｛…｝</code> 属性、<code>＊＊…＊＊</code> の太字）が含まれる場合。<code>typed</code> に書かれた文字列、<code>ascii</code> に入力すべき半角表現が入り、1行につき最大1件報告されます。</td>
+      <td>自動変換は行われず、通常のテキストとしてそのまま組まれます。</td>
     </tr>
     <tr>
       <td><code>attributeKeyInvalid</code></td>
-      <td>属性のキーにASCII以外の文字が含まれています（<code>作者=曹雪芹</code>）。キーの位置を指します。</td>
+      <td>属性キーにASCII以外の文字が含まれている場合（例：<code>作者=曹雪芹</code>）。問題のキー位置を直接指します。</td>
       <td>その属性は無視されます。</td>
     </tr>
     <tr>
       <td><code>unknownParagraphStyle</code></td>
-      <td><code>:::paragraphs{'{'}style{'}'}</code>の名前に該当する段落スタイルがありません。</td>
-      <td>段落は本文として組まれます。</td>
+      <td><code>:::paragraphs{'{'}style{'}'}</code> で指定した段落スタイルが設定に存在しない場合。</td>
+      <td>本文の標準スタイルで段落が組まれます。</td>
     </tr>
     <tr>
       <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
-      <td><a href="/ja/docs/configuration-styles#章スタイル">章スタイル</a></td>
+      <td><a href="/ja/docs/configuration-styles#章スタイル">章スタイル</a>を参照してください。</td>
       <td>—</td>
     </tr>
     <tr>
       <td><code>unknownCalloutType</code></td>
-      <td><code>:::callout{'{'}type{'}'}</code>の名前が<code>calloutStyles</code>のどれにも該当しません。囲みスタイルが1つ以上設定されているときにだけ発生します。</td>
-      <td>囲みには最初の囲みスタイルが使われます。</td>
+      <td><code>:::callout{'{'}type{'}'}</code> の名前が <code>calloutStyles</code> のいずれにも一致しない場合（囲みスタイルが1つ以上定義されているときのみ発生）。</td>
+      <td>設定されている最初の囲みスタイルが代用されます。</td>
     </tr>
     <tr>
       <td><code>columnsFlowUnknown</code></td>
-      <td><code>:::columns{'{'}flow{'}'}</code>が<code>snake</code>でも<code>parallel</code>でもありません。<code>value</code>は書かれている値です。</td>
-      <td>グループには既定値が使われます。<code>breaks</code>があれば<code>parallel</code>、なければ<code>snake</code>です。</td>
+      <td><code>:::columns{'{'}flow{'}'}</code> の値が <code>snake</code> でも <code>parallel</code> でもない場合。<code>value</code> に書かれた値が記録されます。</td>
+      <td>段区切り（<code>breaks</code>）があれば <code>parallel</code>、なければ <code>snake</code> という既定の流し込み方が使われます。</td>
     </tr>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>テンプレートページ（<code>::::page&#123;template&#125;</code>）が<code>pageTemplates</code>のどの項目も指していないか、テンプレートを指定していません。<code>template</code>は書かれているID、<code>fenceIndex</code>は章のテンプレートページの中でのそのページの位置です。</td>
-      <td>スロットは検査されません。テンプレートが割り付けられるようになるまでは、中身は本文の流れに組まれ、専用のページに置かれます。</td>
+      <td>テンプレートページ（<code>::::page&#123;template&#125;</code>）がテンプレートを指定していないか、指定IDが <code>pageTemplates</code> に見つからない場合。<code>template</code> に記述されたID、<code>fenceIndex</code> に章内のテンプレートページにおける位置が入ります。</td>
+      <td>スロットの検証はスキップされ、有効なテンプレートが割り当てられるまで中身は専用のページ上で通常の本文として流し込まれます。</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>テンプレートページの内容が、ページのテンプレートのどの枠でもない<code>slot</code>を指定しています（<code>slot</code>、<code>template</code>、<code>fenceIndex</code>。<code>frame</code>はその内容を受け取る流し込み枠）。</td>
-      <td>その内容はテンプレートの流し込み枠に入ります。</td>
+      <td>テンプレートページ内の要素が、テンプレート側のどの枠にも存在しない <code>slot</code> を指定している場合（<code>slot</code>、<code>template</code>、<code>fenceIndex</code> に加え、受け皿となる流し込み枠名が <code>frame</code> に入ります）。</td>
+      <td>その内容はテンプレートの流し込み枠へ送られます。</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>テンプレートの枠が、そのページで何も受け取りません（<code>frame</code>、<code>template</code>、<code>fenceIndex</code>）。<code>optional</code>の枠と、ほかの枠からの続きを受け取るだけの枠では発生しません。</td>
-      <td>枠は空のままです。<code>postext check</code>では注記として挙がります。</td>
+      <td>テンプレートの枠がそのページで何も受け取らなかった場合（<code>frame</code>、<code>template</code>、<code>fenceIndex</code>）。<code>optional</code> 指定の枠や、他枠からの続きのみを受ける枠では発生しません。</td>
+      <td>枠は空のまま描画されます。<code>postext check</code> では注記として報告されます。</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>コロン3つの<code>:::page</code>に<code>template=</code>が付いています。</td>
-      <td>漫画のページとして読まれます。テンプレートページにはコロンが4つ要ります。</td>
+      <td>コロン3つの <code>:::page</code> フェンスに <code>template=</code> 属性が付いている場合。</td>
+      <td>漫画のページとして解釈されます。テンプレートページにはコロン4つ（<code>::::page</code>）が必要です。</td>
     </tr>
     <tr>
       <td><code>frameOverflow</code></td>
-      <td>テンプレートページの枠の内容が、収めるための手順を経ても枠に収まらず、続きを流す<code>next</code>の枠も残っていません（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>locale</code>。<code>overflowMm</code>は切れた高さ、<code>configPath</code>はテンプレートの枠を指すJSONポインタで、たとえば<code>/pageTemplates/0/frames/2</code>。<code>stepsTried</code>。<code>scale</code>と<code>imageScale</code>はテキストと画像が最後にとどまった縮小率。<code>proposals</code>はそれぞれ<code>{'{'} kind, path, value {'}'}</code>）。割り付けが出す警告で、ページの<code>pageIndex</code>が付きます。</td>
-      <td>ページ単位の出力では、収まらない部分が枠の下端で切れます。文書、ソースとの対応表、リフロー型のEPUBには残ります。</td>
+      <td>テンプレートページの枠に流し込んだ内容が、自動フィット調整（順に試みる縮小・調整ステップ）をすべて試しても収まらず、続きを流す <code>next</code> 枠も残っていない場合（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>locale</code>、はみ出した高さ <code>overflowMm</code>、テンプレート枠を指すJSONポインタ <code>configPath</code>［例：<code>/pageTemplates/0/frames/2</code>］、<code>stepsTried</code>、テキストと画像の最終縮小率 <code>scale</code> / <code>imageScale</code>、改善案配列 <code>proposals</code>［各要素は <code>{'{'} kind, path, value {'}'}</code>］）。レイアウト時に発生し、<code>pageIndex</code> が付きます。</td>
+      <td>ページ単位の出力では枠の下端からはみ出した部分が裁ち落とされますが、文書モデル・ソースマップ・リフロー型EPUBには全文が保持されます。</td>
     </tr>
     <tr>
       <td><code>frameContinuationLimit</code></td>
-      <td>枠の内容が、テンプレートページの後に加えるページへ（<code>overflow.continueIn: 'next-page'</code>または<code>'template:&lt;id&gt;'</code>）、テンプレートページが加えられる上限の16ページ分続いても、まだ収まりません（<code>template</code>と<code>frame</code>は最後の追加ページのもの、<code>fenceIndex</code>、<code>pages</code>、<code>overflowMm</code>、<code>configPath</code>）。割り付けが出す警告で、最後の追加ページの<code>pageIndex</code>が付きます。</td>
-      <td>ページ単位の出力では、残りがその枠の下端で切れます。文書、ソースとの対応表、リフロー型のEPUBには残ります。</td>
+      <td>枠からあふれた内容を後続の追加ページ（<code>overflow.continueIn: 'next-page'</code> または <code>'template:&lt;id&gt;'</code>）へ送り続けた結果、1ページあたりの追加上限である16ページに達してもまだ収まらない場合（最後の追加ページの <code>template</code> と <code>frame</code>、<code>fenceIndex</code>、<code>pages</code>、<code>overflowMm</code>、<code>configPath</code>）。レイアウト時に発生し、最後の追加ページの <code>pageIndex</code> が付きます。</td>
+      <td>ページ単位の出力では残りの内容がその枠の下端で切れます。文書モデル・ソースマップ・リフロー型EPUBには保持されます。</td>
     </tr>
     <tr>
       <td><code>continueTargetMissing</code></td>
-      <td>枠の<code>overflow.continueIn: 'page:&lt;id&gt;'</code>が、記事のあるページブロックより後ろのどのページブロックも指していません（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>target</code>、そのフェンスが前にあるときは<code>before</code>、<code>configPath</code>）。割り付けが出す警告で、送り出したページの<code>pageIndex</code>が付きます。</td>
-      <td>残りは、<code>'next-page'</code>と同じく、送り出したページの後に加えるページに続きます。</td>
+      <td>枠の <code>overflow.continueIn: 'page:&lt;id&gt;'</code> が、現在のストーリーのあるページブロックより後ろに存在するどのページブロックも指していない場合（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>target</code>、該当フェンスが前方にあった場合の <code>before</code>、<code>configPath</code>）。レイアウト時に発生し、送り出し元ページの <code>pageIndex</code> が付きます。</td>
+      <td><code>'next-page'</code> を指定したときと同様に、送り出し元ページの直後に新しいページを追加して続きを流し込みます。</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>テンプレートページの開始行とテンプレートで見開きの指定が食い違っています（<code>template</code>、<code>fenceIndex</code>。<code>fence</code>は開始行の<code>spread</code>、<code>templateSpread</code>はテンプレートの指定）。</td>
-      <td>テンプレートに従います。見開きのテンプレートは向かい合う2ページに、それ以外は1ページに組まれます。</td>
+      <td>テンプレートページの開始フェンスとテンプレート定義とで見開き指定が食い違っている場合（<code>template</code>、<code>fenceIndex</code>、フェンス側の値 <code>fence</code>、テンプレート側の値 <code>templateSpread</code>）。</td>
+      <td>テンプレート側の定義が優先されます。見開きテンプレートなら向かい合う2ページに、それ以外なら1ページに組まれます。</td>
     </tr>
     <tr>
       <td><code>labelAnchorUnknown</code></td>
-      <td><code>:::figure</code>の<code>::label</code>が<code>at</code>で、その図のリソースにないアンカーを指しています（<code>resourceId</code>、<code>anchor</code>、リソースにあるアンカーの<code>known</code>、<code>locale</code>）。</td>
-      <td>ラベルは描かれません。リフロー型EPUBでは引き続き一覧に出ます。</td>
+      <td><code>:::figure</code> 内の <code>::label</code> が <code>at</code> で指定したアンカーが、図のリソース側に定義されていない場合（<code>resourceId</code>、<code>anchor</code>、定義済みアンカー一覧 <code>known</code>、<code>locale</code>）。</td>
+      <td>ページ出力ではラベルが描かれません。リフロー型EPUBでは引き続き一覧に含まれます。</td>
     </tr>
     <tr>
       <td><code>anchorUnlabelled</code></td>
-      <td>図のリソースのアンカーがラベルスタイルを指しているのに、この言語ではそのアンカーに<code>::label</code>がありません（<code>resourceId</code>、<code>anchor</code>、<code>style</code>、<code>locale</code>）。通知です。</td>
-      <td>アンカーには何も描かれません。</td>
+      <td>図のリソース側のアンカーにラベルスタイルが設定されているにもかかわらず、このロケール用の <code>::label</code> が図内に記述されていない場合（<code>resourceId</code>、<code>anchor</code>、<code>style</code>、<code>locale</code>）。情報提供のための通知です。</td>
+      <td>そのアンカー位置には何も描画されません。</td>
     </tr>
     <tr>
       <td><code>labelOverflow</code></td>
-      <td>図のラベルが、ラベルスタイルの許す最小の倍率でもアンカーの<code>width</code>より幅広いままです（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>widthPct</code>、<code>scale</code>、<code>locale</code>）。</td>
-      <td>ラベルはその倍率で描かれ、幅からはみ出します。</td>
+      <td>図のラベルが、ラベルスタイルで許容される最小の縮小率まで詰めてもアンカーの <code>width</code> より幅広い場合（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>widthPct</code>、<code>scale</code>、<code>locale</code>）。</td>
+      <td>最小縮小率のままで描画され、指定幅をはみ出します。</td>
     </tr>
     <tr>
       <td><code>labelOverlap</code></td>
-      <td>同じ図の2つのラベルの行が触れ合っています（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>with</code>、<code>withAnchor</code>, <code>withSymbol</code>、<code>count</code>、<code>locale</code>）。書かれた順で後ろのラベルに付きます。</td>
-      <td>2つのラベルはそれぞれの場所に描かれます。</td>
+      <td>同じ図の中で2つのラベルの行同士が接触・重なり合っている場合（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>with</code>、<code>withAnchor</code>、<code>withSymbol</code>、<code>count</code>、<code>locale</code>）。ソース上で後ろに書かれたラベルに紐付けられます。</td>
+      <td>位置の自動回避は行わず、2つのラベルがそれぞれの座標に描画されます。</td>
     </tr>
     <tr>
       <td><code>figureWordsShared</code></td>
-      <td>ある<code>:::figure</code>が、章の前の図がすでに文言を与えたリソースに、異なる文言（<code>alt</code>、<code>caption</code>、<code>note</code>）を与えています（<code>resourceId</code>、<code>words</code>）。</td>
-      <td>ページには最初の図の文言が表示され、後の図のものは省かれます。</td>
+      <td>章内の先行する図ですでに文言（<code>alt</code>、<code>caption</code>、<code>note</code>）が定義されたリソースに対し、別の <code>:::figure</code> が異なる文言を指定した場合（<code>resourceId</code>、<code>words</code>）。</td>
+      <td>ページには最初の図で与えられた文言が採用され、後続の図の文言は無視されます。</td>
     </tr>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>テンプレートページの枠のインキが、その上に描かれたほかの枠の下にあります（<code>template</code>、<code>frame</code>、<code>coveredBy</code>、<code>coveredByPath</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>overlapMm2</code>、<code>text</code>または<code>picture</code>、<code>locale</code>。<code>proposals</code>：<code>layer</code>、<code>exclude</code>、<code>move</code>）。割り付けが出し、そのページの<code>pageIndex</code>が付きます。postext 1.48以降。</td>
-      <td>どちらの枠もテンプレートのとおりに描かれ、覆われたインキは隠れます。</td>
+      <td>テンプレートページの枠内の描画（インキ）が、前面に重ねられた別枠の下に隠れている場合（<code>template</code>、<code>frame</code>、<code>coveredBy</code>、<code>coveredByPath</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>overlapMm2</code>、<code>text</code> または <code>picture</code>、<code>locale</code>、改善案 <code>proposals</code>：<code>layer</code>・<code>exclude</code>・<code>move</code>）。レイアウト時に発生し、<code>pageIndex</code> が付きます（postext 1.48以降）。</td>
+      <td>双方の枠ともテンプレートの重ね順どおりに描画され、覆われた部分は見えなくなります。</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>テンプレートページの枠が、仕上がり線（テキスト）、塗り足し（塗りや画像）、またはその中にアンカーした枠やグループの外へはみ出しています（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>past</code>、<code>target</code>、<code>excessMm</code>、<code>sides</code>、<code>locale</code>。<code>proposals</code>：<code>maxHeight</code>、<code>minHeight</code>、<code>continueNextPage</code>、<code>move</code>）。割り付けが出します。postext 1.48以降。</td>
-      <td>枠はその位置に描かれ、仕上がり線を越えた部分は切れます。</td>
+      <td>テンプレートページの枠が、テキストの仕上がり線（トリムボックス）、塗りや画像の塗り足し（ブリードボックス）、または親となる枠やグループの範囲からはみ出している場合（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>past</code>、<code>target</code>、<code>excessMm</code>、<code>sides</code>、<code>locale</code>、改善案 <code>proposals</code>：<code>maxHeight</code>・<code>minHeight</code>・<code>continueNextPage</code>・<code>move</code>）。レイアウト時に発生します（postext 1.48以降）。</td>
+      <td>枠はその位置に描画され、仕上がり線を越えた部分は印刷時に断裁されます。</td>
     </tr>
     <tr>
       <td><code>folioMissing</code></td>
-      <td>組版ページに、同じテンプレート・同じ側のほかの <code>siblings</code> ページのうち <code>drawnOn</code> ページが描くノンブルや柱 (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> or <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) が何も描かれていません。対象は <code>header</code> や <code>footer</code> のテキスト、または <code>&#123;pageNumber&#125;</code>、柱の名前、<code>&#123;attr.x&#125;</code> を読む装飾のテキストです。ブロックが <code>when</code> / <code>unless</code> でその要素を消しているページと、スロットにその要素がないページは数えません。描いているページが二つ以上必要です。割り付けが出し、<code>pageIndex</code> を持ち、ページブロックを指します。postext 1.53 から。</td>
-      <td>そのページは要素なしで印刷されます。要素が読む属性をそのブロックに設定するか、<code>when</code> や <code>unless</code> で意図的に消します。</td>
+      <td>組版ページに、同じテンプレート・同じ左右面（表裏）を共有する他の <code>siblings</code> ページのうち <code>drawnOn</code> ページで描かれているノンブルや柱が抜けている場合（<code>template</code>、<code>elementId</code>、<code>slot</code>：<code>'header'</code>・<code>'footer'</code>・<code>'decoration'</code>、<code>folio</code>、<code>side</code>、<code>drawnOn</code>、<code>siblings</code>）。対象は <code>header</code> / <code>footer</code> のテキスト要素、または <code>&#123;pageNumber&#125;</code>・柱の変数・<code>&#123;attr.x&#125;</code> を参照する装飾テキストです。<code>when</code> / <code>unless</code> で明示的に非表示にしているページや該当要素を持たないスロットは除外され、2ページ以上の兄弟ページで描かれている場合に検出されます。レイアウト時に発生し、<code>pageIndex</code> を伴ってページフェンスを指します（postext 1.53以降）。</td>
+      <td>そのページは該当のノンブルや柱なしで印刷されます。ページフェンス側に参照先の属性を設定するか、意図的な非表示であれば <code>when</code> / <code>unless</code> を指定してください。</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>テンプレートページの繰り返しのグリッドが受け取る項目は<code>max</code>までなのに、ページがそれより多く渡しています（<code>template</code>、<code>group</code>、<code>frame</code>、<code>item</code>、<code>max</code>、<code>flowFrame</code>、<code>fenceIndex</code>）。超えた項目1つごとに出ます。postext 1.48以降。</td>
-      <td>項目は流し込み枠か、ページの後に入ります。</td>
+      <td>テンプレートページの繰り返しグリッドが受け取れる上限 <code>max</code> を超える項目がページから渡された場合（<code>template</code>、<code>group</code>、<code>frame</code>、<code>item</code>、<code>max</code>、<code>flowFrame</code>、<code>fenceIndex</code>）。超過した項目ごとに1件発生します（postext 1.48以降）。</td>
+      <td>あふれた項目は流し込み枠へ回るか、そのページの後ろへ流れます。</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>ページが配置しない<code>:::module</code>です（<code>template</code>、<code>module</code>、<code>name</code>、<code>fenceIndex</code>。<code>reason</code>：<code>'unknown'</code>、<code>'notModule'</code>、<code>'noGroup'</code>）。postext 1.48以降。</td>
-      <td>その内容は流し込み枠に入ります。</td>
+      <td><code>:::module</code> をページ上に配置できない場合（<code>template</code>、<code>module</code>、<code>name</code>、<code>fenceIndex</code>、理由 <code>reason</code>：<code>'unknown'</code>・<code>'notModule'</code>・<code>'noGroup'</code>。postext 1.48以降）。</td>
+      <td>内容は流し込み枠へ送られます。</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>ページブロックがモジュールのテンプレートを指定しています（<code>template</code>、<code>fenceIndex</code>）。postext 1.48以降。</td>
-      <td>ブロックの内容は本文の流れに組まれます。</td>
+      <td>ページフェンスがページテンプレートではなくモジュール用テンプレートを指定している場合（<code>template</code>、<code>fenceIndex</code>。postext 1.48以降）。</td>
+      <td>フェンスの内容は通常の本文フローとして組まれます。</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>ほかのモジュールの中にある<code>:::module</code>です（<code>template</code>、<code>module</code>、<code>fenceIndex</code>）。postext 1.48以降。</td>
-      <td>そのブロックは外側のモジュールのものになります。</td>
+      <td>別のモジュールの内部に <code>:::module</code> が入れ子になっている場合（<code>template</code>、<code>module</code>、<code>fenceIndex</code>。postext 1.48以降）。</td>
+      <td>内側のブロックは外側のモジュールの一部として吸収されます。</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>モジュールの<code>name</code>がページですでに使われているか、スペース、<code>.</code>、<code>#</code>、<code>[</code>、<code>]</code>を含んでいます（<code>template</code>、<code>module</code>、<code>name</code>、<code>used</code>、<code>reason</code>：<code>'taken'</code>、<code>'invalid'</code>、<code>fenceIndex</code>）。postext 1.48以降。</td>
-      <td>モジュールは<code>used</code>の名前になり、そのスロットはその名前で指定します。</td>
+      <td>モジュールの <code>name</code> が同一ページ内で重複しているか、空白・<code>.</code>・<code>#</code>・<code>[</code>・<code>]</code> などの禁止文字を含む場合（<code>template</code>、<code>module</code>、<code>name</code>、実際に使われた名前 <code>used</code>、<code>reason</code>：<code>'taken'</code>・<code>'invalid'</code>、<code>fenceIndex</code>。postext 1.48以降）。</td>
+      <td>モジュールには代替名 <code>used</code> が割り当てられ、そのスロットは代替名で指定する必要があります。</td>
     </tr>
     <tr>
       <td><code>unknownChipStyle</code></td>
-      <td><code>:chip[…]{'{'}style{'}'}</code>の名前に該当するチップスタイルがありません。</td>
-      <td>チップには最初のチップスタイルが使われます。</td>
+      <td><code>:chip[…]{'{'}style{'}'}</code> で指定された名前が <code>chipStyles</code> に見つからない場合。</td>
+      <td>設定されている最初のチップスタイルが代用されます。</td>
     </tr>
     <tr>
       <td><code>unknownMarkStyle</code></td>
-      <td><code>:mark[…]{'{'}style{'}'}</code>が存在しないハイライトのスタイルを指定しています。</td>
-      <td>マークは最初のハイライトのスタイルになります。</td>
+      <td><code>:mark[…]{'{'}style{'}'}</code> で指定された名前が <code>markStyles</code> に見つからない場合。</td>
+      <td>設定されている最初のハイライトスタイルが代用されます。</td>
     </tr>
     <tr>
       <td><code>undefinedFootnote</code></td>
-      <td>どの<code>[^id]:</code>段落でも定義されていない脚注記号<code>[^id]</code>です（<code>id</code>はその注のid）。</td>
-      <td>番号は印字され、注は空になります。</td>
+      <td>本文中の脚注記号 <code>[^id]</code> に対応する <code>[^id]:</code> の定義が見つからない場合（<code>id</code> に未定義のIDが入ります）。</td>
+      <td>脚注番号は印字されますが、注の本文は空になります。</td>
     </tr>
     <tr>
       <td><code>unusedFootnote</code></td>
-      <td>どの記号からも参照されていない脚注定義<code>[^id]:</code>です。</td>
-      <td>注は組まれません。</td>
+      <td>定義された脚注 <code>[^id]:</code> が本文のどこからも参照されていない場合。</td>
+      <td>その注は出力に含まれません。</td>
     </tr>
     <tr>
       <td><code>indexMarkInvalid</code></td>
-      <td>語のない索引マークです。<code>:index{'{}'}</code>、または角括弧のテキストのないマークに<code>term</code>のない属性を付けたものが当たります。</td>
-      <td>そのマークは何も索引に載せません。</td>
+      <td>索引マークに索引語が指定されていない場合（<code>:index{'{}'}</code>、または角括弧内のテキストがないのに <code>term</code> 属性も欠けている記述）。</td>
+      <td>そのマークからは索引項目が作られません。</td>
     </tr>
     <tr>
       <td><code>indexSeeUnknown</code></td>
-      <td><code>see</code>または<code>seealso</code>の参照先（<code>target</code>）が、その索引（<code>index</code>。主索引は<code>''</code>）の項目にありません。<code>:::index</code>の行を指します。</td>
-      <td>相互参照はそのまま印字されます。</td>
+      <td><code>see</code> または <code>seealso</code> の参照先（<code>target</code>）が、該当する索引（<code>index</code>。主索引は <code>''</code>）の項目に見つからない場合。<code>:::index</code> ディレクティブ行を指します。</td>
+      <td>相互参照の文言はそのまま印字されます。</td>
     </tr>
     <tr>
       <td><code>indexRangeUnclosed</code></td>
-      <td>対応する<code>range="end"</code>のない<code>range="start"</code>のマーク、またはその逆です（<code>missing</code>は欠けている側、<code>term</code>は項目を示します）。<code>:::index</code>の行を指します。</td>
-      <td>範囲はその1ページだけを印字します。</td>
+      <td><code>range="start"</code> に対応する <code>range="end"</code> がない、またはその逆の場合（<code>missing</code> に欠けている側、<code>term</code> に項目名が入ります）。<code>:::index</code> 行を指します。</td>
+      <td>範囲ではなく、マークがある単一ページのみが索引に載ります。</td>
     </tr>
     <tr>
       <td><code>unknownHeadingStyle</code></td>
-      <td>見出しの<code>{'{'}style="…"{'}'}</code>の名前に該当する見出しスタイルがありません（<code>level</code>はその見出しのレベル）。</td>
-      <td>見出しとその節は、そのレベル自体の設定のままになります。</td>
+      <td>見出しの <code>{'{'}style="…"{'}'}</code> が <code>headingStyles</code> に定義されていない場合（<code>level</code> に見出しレベルが入ります）。</td>
+      <td>見出しとその配下の節には、その見出しレベルの標準設定が適用されます。</td>
     </tr>
     <tr>
       <td><code>unknownTableStyle</code></td>
-      <td>表リソースの<code>table.styleId</code>が<code>tableStyles</code>のどの項目にも該当しません。</td>
-      <td>表は<code>tableStyle</code>で組まれます。</td>
+      <td>表リソースの <code>table.styleId</code> が <code>tableStyles</code> のいずれにも一致しない場合。</td>
+      <td>基本となる <code>tableStyle</code> で組版されます。</td>
     </tr>
     <tr>
       <td><code>raggedTableGrid</code></td>
-      <td>結合を数に入れると、表のグリッドが長方形になりません（<a href="/ja/docs/configuration-resources#表モデルの構築">表モデルの構築</a>を参照）。</td>
-      <td>セルが結合部分にずれ込むか、穴が残ります。<code>reason</code>（<code>'spanOverlap'</code> / <code>'missingCells'</code>）、<code>row</code>、<code>col</code>が最初の問題の位置を示し、<code>count</code>が問題の数を示します。</td>
+      <td>セルの結合（rowspan / colspan）を考慮したとき、表のグリッドが綺麗な長方形にならない場合（<a href="/ja/docs/configuration-resources#表モデルの構築">表モデルの構築</a>を参照）。</td>
+      <td>セルが結合領域に重なったり、空白の穴が生じたりします。<code>reason</code>（<code>'spanOverlap'</code> / <code>'missingCells'</code>）と <code>row</code>・<code>col</code> で最初の異常箇所を示し、<code>count</code> で総数を報告します。</td>
     </tr>
     <tr>
       <td><code>lineNumberOverlap</code></td>
-      <td><code>lineNumbers.position: 'side'</code>で、行番号がサイド段の囲み、キャプション、図に重なります。番号を付けた行を指し、<code>number</code>は印字される番号です。</td>
-      <td>番号はそのまま描かれ、どちらも動きません。</td>
+      <td><code>lineNumbers.position: 'side'</code> の設定下で、行番号がサイド段の囲み・キャプション・図版と重なった場合。番号が付いた行を指し、<code>number</code> に印字される行番号が入ります。</td>
+      <td>双方とも位置をずらさず、そのまま重ねて描画されます。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
-      <td><a href="/ja/docs/configuration-text#ドロップキャップ">ドロップキャップ</a>で始まる段落が、設定どおりにそれを組めません。<code>reason</code>は、<code>'shortParagraph'</code>（頭文字が沈む行数より段落の行が少ない。<code>handling</code>は<code>shortParagraph</code>が行った処理、<code>lines</code>は縮めた頭文字がまたがる行数）、<code>'split'</code>（短すぎる段に単独で置かれ、頭文字の最後の行より前で分割される）、<code>'joiningScript'</code>（最初の文字が次の文字と連結する）、<code>'verticalText'</code>、<code>'noLetter'</code>（参照、数式、注の印で始まる）のいずれかです。<code>text</code>はその1行目です。<code>'inBox'</code>は、<code>:::paragraphs</code>のグループか段落スタイルが、ドロップキャップを付けない<code>:::callout</code>の囲みの中でそれを求めた場合です。</td>
-      <td>警告が示すとおり、スペースが確保されるか、頭文字が縮むか、頭文字が省かれます。</td>
+      <td><a href="/ja/docs/configuration-text#ドロップキャップ">ドロップキャップ</a>を指定した段落が設定どおりに組めなかった場合。<code>reason</code> は <code>'shortParagraph'</code>（段落行数が沈め幅に満たない。<code>handling</code> に処理方針、<code>lines</code> に縮小後の行数を記録）、<code>'split'</code>（段が短すぎて頭文字の最終行より前で分割される）、<code>'joiningScript'</code>（アラビア文字など先頭文字が次の文字と連結する文字体系）、<code>'verticalText'</code>（縦組み）、<code>'noLetter'</code>（参照・数式・注番号で始まる）、<code>'inBox'</code>（ドロップキャップを許可しない <code>:::callout</code> 内で <code>:::paragraphs</code> や段落スタイルが指定された）のいずれかです。<code>text</code> に1行目の文字列が入ります。</td>
+      <td>警告の詳細に応じて、必要な空白が確保されるか、頭文字が縮小されるか、ドロップキャップ自体が省略されます。</td>
     </tr>
     <tr>
       <td><code>codeOverflow</code></td>
-      <td><a href="/ja/docs/configuration-styles#コードリスト">コードリスト</a>に枠より長い行があります。<code>mode</code>は<code>codeStyle.overflow</code>が行った処理（<code>'wrap'</code>、<code>'shrink'</code>、<code>'clip'</code>）、<code>lines</code>は長すぎた元の行の数、<code>scale</code>は縮小したコードリストを組んだサイズ（<code>fontSize</code>に対する割合）、<code>lang</code>はフェンスの言語です。コードリストを指します。</td>
-      <td><code>mode</code>が示すとおり、行は折り返されるか、小さく組まれるか、切られます。</td>
+      <td><a href="/ja/docs/configuration-styles#コードリスト">コードリスト</a>内に枠幅を超える長い行がある場合。<code>mode</code> に <code>codeStyle.overflow</code> の挙動（<code>'wrap'</code>・<code>'shrink'</code>・<code>'clip'</code>）、<code>lines</code> にあふれた元の行数、<code>scale</code> に縮小時の倍率（<code>fontSize</code> 比）、<code>lang</code> にフェンスの言語が入ります。コードリスト自体を指します。</td>
+      <td><code>mode</code> の指定に従い、行の折り返し・文字縮小・はみ出し部分の切り落としが行われます。</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>
-      <td>フロートの図版を、置き場所の空きに収めるため元より小さく組みました（<code>placement.shrink</code>）。<code>resourceId</code>はその図版、<code>scale</code>は保った幅の比率です。<code>overflowPx</code>があれば、ほかに行き場のない新しいページで、最小倍率（<code>placement.minScale</code>）で組んでもなお版面の下端からはみ出す量です。最初に参照している段落を指します。</td>
-      <td>図版はその倍率で印刷されます。版面からはみ出すのは<code>overflowPx</code>があるときだけです。</td>
+      <td>フロート配置の図版を空きスペースに収めるために縮小した場合（<code>placement.shrink</code>）。<code>resourceId</code> に図版ID、<code>scale</code> に保持された幅の比率が入ります。<code>overflowPx</code> が付いている場合は、新しいページに最小倍率（<code>placement.minScale</code>）で置いてもなお版面の下端からはみ出している量を示します。最初に参照している段落を指します。</td>
+      <td>図版はその縮小率で印刷されます。版面からはみ出すのは <code>overflowPx</code> が付いているときだけです。</td>
     </tr>
     <tr>
       <td><code>floatCropped</code></td>
-      <td><code>layout.pullFloatsToCitation</code>により、フロートの図版を参照ページに残すため、セーフエリア（<code>Resource.safeArea</code>）の範囲内でトリミングしました。<code>resourceId</code>はその図版、<code>share</code>はトリミングした高さの比率、<code>pageIndex</code>はページです。最初に参照している段落を指します。</td>
-      <td>図版はトリミングした形で印刷されますが、セーフエリアの外まで切ることはありません。<code>pullFloatsToCitation</code>は非推奨です。<code>placement.citingPage</code>と<code>placement.shrink: 'slot'</code>なら、トリミングせずに図版を参照の近くに置けます。</td>
+      <td><code>layout.pullFloatsToCitation</code> によってフロート図版を参照ページに留めるため、セーフエリア（<code>Resource.safeArea</code>）の範囲内で上下をトリミングした場合。<code>resourceId</code> に図版ID、<code>share</code> に切り詰めた高さの割合、<code>pageIndex</code> にページ番号が入ります。最初の参照段落を指します。</td>
+      <td>セーフエリアの内側までは決して切り込まず、トリミング後の形で印刷されます。なお <code>pullFloatsToCitation</code> は非推奨であり、<code>placement.citingPage</code> と <code>placement.shrink: 'slot'</code> を使えばトリミングなしで図を参照の近くに保てます。</td>
     </tr>
     <tr>
       <td><code>floatPinMissed</code></td>
-      <td>手で置いたフロート（<code>placement.pin</code>）が指定どおりの場所にありません。<code>resourceId</code>はそのフロート、<code>pageIndex</code>は実際に置かれたページ、<code>requestedPage</code>は指定が示すページです。<code>reason</code>：<code>notTaken</code>（スロットに入らなかった：残りの高さに対して大きすぎる、使用中、参照より上、または章が先に終わった）、<code>tooFar</code>（参照するページから<code>MAX_PIN_PAGE_OFFSET</code>、つまり 3 ページより先）、<code>column</code>（そのページにその段がない）、<code>unsupported</code>（本文中に置くリソース、サイド段または回転したフロート、図版ページ）。最初に参照する段落を指します。</td>
-      <td>フロートは指定がない場合と同じように配置され、指定のページにスロットがあればそのページに置かれます。手動配置は推奨しません。<code>placement.citingPage</code>、<code>position</code>、<code>shrink</code>なら、どの版でも図を本文の近くに保てます。</td>
+      <td>ページ番号で固定したフロート（<code>placement.pin</code>）を指定ページに配置できなかった場合。<code>resourceId</code> に図版ID、<code>pageIndex</code> に実際の配置先、<code>requestedPage</code> に指定ページが入ります。<code>reason</code> は <code>notTaken</code>（残り高さ不足、使用中、参照位置より上、または章の終端に達した）、<code>tooFar</code>（参照ページから <code>MAX_PIN_PAGE_OFFSET</code>［3ページ］を超えて離れている）、<code>column</code>（そのページに指定の段がない）、<code>unsupported</code>（インライン配置、サイド段・回転フロート、全ページ図版）のいずれかです。最初の参照段落を指します。</td>
+      <td>通常の自動配置へフォールバックし、指定ページに空きスロットがあればそこへ置かれます。手動ピン留めは非推奨で、改訂や体裁変更に強い <code>placement.citingPage</code>・<code>position</code>・<code>shrink</code> の利用をおすすめします。</td>
     </tr>
     <tr>
       <td><code>pictureBelowPrintSize</code></td>
-      <td>印刷サイズが決まっているビットマップ（自身の<code>bitmap.resolution</code>、または<code>layout.bitmapResolution</code>の数値。ファイルから読んだ解像度は含みません）が、印刷サイズの半分未満にしか収まらない段に組まれ、そのページの版面は段より広い場合です。<code>resourceId</code>が画像を示し、<code>scale</code>は印刷幅のうち残る割合、<code>printWidthPx</code>、<code>widthPx</code>、<code>pageWidthPx</code>は印刷・段・版面の幅です。<code>placement.width</code>で狭めた画像、置き場所に合わせて縮小した画像、回転した画像、テンプレートページの枠に置いた画像は報告しません。最初に参照する段落を指します。postext 1.37以降。</td>
-      <td>画像は段の幅で印刷されます。本文の流れの中の画像は段より広くならず、既定のページは2段です（<code>layout.layoutType: 'double'</code>）。ページを1段組みにするか、画像をページ全幅のフロートにする（<code>placement.span: 'page'</code>）か、そのサイズでよければ解像度を上げてください。</td>
+      <td>明示的に印刷サイズが指定されたビットマップ（<code>bitmap.resolution</code> または数値の <code>layout.bitmapResolution</code>。EXIFメタデータ由来は除く）が、印刷幅の半分未満の段に組まれ、かつページの版面がその段より広い場合。<code>resourceId</code>、印刷幅に対する割合 <code>scale</code>、印刷・段・版面の各幅 <code>printWidthPx</code> / <code>widthPx</code> / <code>pageWidthPx</code> を報告します。<code>placement.width</code> で意図的に狭めた画像、枠に合わせて縮小された画像、回転画像、テンプレートページの枠内画像は対象外です。最初の参照段落を指します（postext 1.37以降）。</td>
+      <td>画像は段幅いっぱいで印刷されます。本文フロー内の画像は段幅を超えないため、既定の2段組み（<code>layout.layoutType: 'double'</code>）では狭くなりやすい点に留意してください。1段組みにするか、ページ全幅フロート（<code>placement.span: 'page'</code>）にするか、そのサイズでよければ解像度を上げてください。</td>
     </tr>
     <tr>
       <td><code>emptyCaption</code></td>
-      <td>キャプションの接頭辞がある種類のリソースに自身のキャプションがなく、キャプションの行にラベルと番号だけが組まれます。<code>resourceId</code> がリソース、<code>label</code> が組まれた行です。情報として、リソースごとに一度、参照する段落または埋め込みの位置で報告します。postext 1.52以降。</td>
-      <td>ラベルは組まれます。キャプションを書くか、番号付きの図版のつもりならラベルだけのままにします。</td>
+      <td>キャプション接頭辞が定義された種類のリソースにキャプション本文がなく、ラベルと番号のみが組まれた場合。<code>resourceId</code> と印字された行 <code>label</code> を持ちます。リソースごとに1回、参照段落または埋め込み位置で報告される情報通知です（postext 1.52以降）。</td>
+      <td>ラベルと番号だけがそのまま組まれます。キャプション文を書き足すか、番号のみの図版として意図している場合はそのままにしてください。</td>
     </tr>
     <tr>
       <td><code>resourceMoved</code></td>
-      <td>本文中に置いたリソース（<code>position: 'here'</code>）が段に残った余白より高く、まるごと次の段へ送られました。<code>resourceId</code> がリソース、<code>emptyPx</code> と <code>emptyMm</code> が空いた余白、<code>pageIndex</code> がページです。その余白が本文グリッドの2行以上のときに報告し、回り込みのある図版は <code>textWrap</code> の <code>'moved'</code> で報告します。埋め込みの位置を指します。postext 1.52以降。</td>
-      <td>リソースは次の段の頭に置かれます。小さくするか、<code>::resource</code> の行を移すか、フロートにします（<code>placement.position: 'auto'</code>）。</td>
+      <td>インライン配置のリソース（<code>position: 'here'</code>）が段の残り余白に収まらず、丸ごと次の段頭へ送られた場合。<code>resourceId</code>、残った空白量 <code>emptyPx</code> / <code>emptyMm</code>、<code>pageIndex</code> を持ちます。空きが本文グリッド2行分以上あるときに報告されます（回り込み図版の場合は <code>textWrap</code> の <code>'moved'</code> として報告）。埋め込み位置を指します（postext 1.52以降）。</td>
+      <td>リソースは次の段頭に配置されます。画像を小さくするか、<code>::resource</code> 行の位置を動かすか、フロート配置（<code>placement.position: 'auto'</code>）に切り替えてください。</td>
     </tr>
     <tr>
       <td><code>textWrap</code></td>
-      <td>本文を回り込ませる設定のリソースまたは囲み（<code>placement.wrap</code>、囲みの<code>wrap</code>）が、指定どおりに組まれなかった場合です。<code>reason</code>：<code>'tooNarrow'</code>（横の本文が<code>layout.wrap.minTextWidth</code>より狭くなる）、<code>'fewLines'</code>（<code>layout.wrap.minLinesBeside</code>行より低い）、<code>'moved'</code>（段の残りに収まらない本文中の対象がアンカーとともに次の段へ移った）、<code>'verticalText'</code>、<code>'noContour'</code>（形がわからない画像に輪郭に沿った回り込みを指定した。<code>contour.points</code>のないSVG、透明部分のないビットマップ、ホストがトレースしていないアルファチャンネル）。<code>resourceId</code>はリソース、<code>box</code>は囲みのスタイルを示します。埋め込みまたは囲みを指します。</td>
-      <td>理由に応じて、対象は全幅を占めるか、次の段に置かれます。<code>'noContour'</code>では、本文は画像の枠で回り込みます。画像に多角形を与えるか、透明部分のあるPNGを使うか、トレースを行う<code>readBundle</code>かSandboxで読み込んでください。</td>
+      <td>本文の回り込みを指定したリソースまたは囲み（<code>placement.wrap</code> や囲みの <code>wrap</code>）が指定どおりに組めなかった場合。<code>reason</code> は <code>'tooNarrow'</code>（脇の本文幅が <code>layout.wrap.minTextWidth</code> 未満になる）、<code>'fewLines'</code>（<code>layout.wrap.minLinesBeside</code> 行より低い）、<code>'moved'</code>（段の残りに収まらずアンカーごと次の段へ移った）、<code>'verticalText'</code>（縦組み）、<code>'noContour'</code>（輪郭回り込みを指定したが形状情報が取れない：<code>contour.points</code> のないSVG、透過のないビットマップ、ホスト側でアルファ輪郭をトレースしていない画像）のいずれかです。<code>resourceId</code> または囲みスタイル名 <code>box</code> を伴い、埋め込みまたは囲みを指します。</td>
+      <td>理由に応じて、要素は段全幅を占めるか次の段へ移ります。<code>'noContour'</code> の場合は矩形のバウンディングボックスに沿って回り込みます。輪郭多角形を指定するか、透過PNGを用意するか、自動輪郭トレースを行う <code>readBundle</code> またはSandbox経由で読み込んでください。</td>
     </tr>
     <tr>
       <td><code>columnsTooNarrow</code></td>
-      <td><code>:::columns</code>グループの小段が、そのテキストの6 emより狭い場合です。小段は<code>columns</code>段で、幅はそれぞれ<code>widthPx</code>です。グループのフェンスを指します。</td>
-      <td>グループは指定どおりに組まれ、1行に入る語はわずかになります。</td>
+      <td><code>:::columns</code> ブロック内の小段の幅が、その文字サイズの6 em未満しかなく極端に狭い場合。<code>columns</code>（段数）と各段の幅 <code>widthPx</code> を持ち、グループの開始フェンスを指します。</td>
+      <td>指定された段数のまま組まれるため、1行に数語しか入らない状態になります。</td>
     </tr>
     <tr>
       <td><code>afterText</code></td>
-      <td><code>span: 'side'</code>の囲み、またはサイド段の図・表（<code>resourceId</code>）が、本文のないページに置かれた場合です。サイド段の空きを待っているうちに、章または文書の本文が終わったためです。囲みまたはフロートごとに1件で、囲み（フロートならそれを参照するブロック）を指し、ページが付きます。postext 1.25以降。</td>
-      <td>本文の後に開いたページのサイド段に置かれます。囲みはフェンスの順に並びます。</td>
+      <td><code>span: 'side'</code> の囲みやサイド段フロート（<code>resourceId</code>）がサイド段の空きを待っている間に章や文書の本文が終わり、本文のない後続ページに押し出された場合。囲みまたはフロートごとに1件、囲み（フロートなら参照ブロック）とページ番号付きで報告されます（postext 1.25以降）。</td>
+      <td>本文終了後に追加されたページのサイド段へ、囲みの出現順に配置されます。</td>
     </tr>
     <tr>
       <td><code>unplaced</code></td>
-      <td>組版が終わった時点でまだ空き位置を待っていた囲み、またはフロートのリソース（<code>resourceId</code>）です。そのために開いたページには置けなかったものです（サイド段のないページでのサイド段の囲みなど）。囲み、またはリソースを参照するブロックを指します。ページはありません。postext 1.25以降。</td>
-      <td>どのページにもありません。postext 1.24までは、警告なしに消えていました。</td>
+      <td>組版完了時点でも空きスロットが見つからず、後続ページにも置けなかった囲みやフロートリソース（<code>resourceId</code>）がある場合（サイド段のないレイアウトでのサイド囲みなど）。囲みまたは参照ブロックを指し、ページ番号は付きません（postext 1.25以降）。</td>
+      <td>どのページにも描画されません。postext 1.24までは警告なしに黙って省略されていました。</td>
     </tr>
     <tr>
       <td><code>paragraphCitedInNote</code></td>
-      <td>参照段落の後に置く（<code>position: 'paragraph'</code>）リソースが、脚注（章末注を含む）からしか参照されていません。本文に<code>:ref</code>がなく、<code>::resource</code>行もなく、前の章でも置かれていません。注は本文の流れとは別に組まれるため、後ろに付く段落がありません。<code>resourceId</code>はそのリソースです。注の中の最初の<code>:ref</code>を指します。ページはありません。</td>
-      <td>どのページにもありません。本文でも参照するか、<code>::resource</code>で埋め込むか、フロートの配置にしてください。</td>
+      <td>参照段落の直後に置く設定（<code>position: 'paragraph'</code>）のリソースが脚注や章末注の内部からしか参照されておらず、本文中に <code>:ref</code> も <code>::resource</code> 埋め込みもなく、前の章でも配置されていない場合。注は本文フローの外で組まれるため、後ろに続くべき本文段落が存在しません。<code>resourceId</code> を伴い、注内の最初の <code>:ref</code> を指します（ページ番号なし）。</td>
+      <td>どのページにも描画されません。本文中でも参照するか、<code>::resource</code> で直接埋め込むか、フロート配置に変更してください。</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
-      <td><code>bodyText.shortListMaxItems</code>の基準で短いリスト（<code>items</code>項目）が、2つの段またはページに分かれた場合です。<code>bodyText.shortListSplit: 'warn'</code>ではそうしたリストをすべて報告し、<code>'avoid'</code>では、どの段にも全体が収まらなかったリストだけを報告します。リストごとに1件。リストを指し、最初の項目のページが付きます。postext 1.28以降。</td>
-      <td>リストは段の終わりで切られます。</td>
+      <td><code>bodyText.shortListMaxItems</code> 以下の短いリスト（項目数 <code>items</code>）が段やページをまたいで分断された場合。<code>bodyText.shortListSplit: 'warn'</code> では分割されたすべての短いリストが、<code>'avoid'</code> ではどの段にも一括で収まらなかったリストのみが報告されます。リストごとに1件、リスト位置と先頭項目のページ番号が付きます（postext 1.28以降）。</td>
+      <td>リストは段末で分割されて組まれます。</td>
     </tr>
     <tr>
       <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
-      <td>段落の同じ段にある連続した2行が、同じ語または同じ<code>bodyText.stackMinCharacters</code>文字で終わる（<code>edge: 'end'</code>）か始まる（<code>'start'</code>）場合（<code>stack</code>、postext 1.73から）、行が語のあとの番号付き引用またはその一部で始まる場合（<code>citationBreak</code>、1.79から）、行が前後に空白を置いた単独の記号（<code>=</code> や <code>±</code>など）で終わるか始まる場合（<code>operatorBreak</code>、1.79から）、キリル文字の言語で続けて組むべき2語が2行に分かれた場合（<code>wordTie</code>、1.100から）です。<code>text</code>は繰り返された文字列、引用または記号、<code>lines</code>は2行です。<code>'warn'</code>（<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>）ではすべてを、<code>'avoid'</code>では改行処理が残したものを報告します。改行ごとに1件で、2行とそのページを指します。</td>
-      <td>行はそのまま組まれます。</td>
+      <td>行組みの品位に関する警告群です。同段の連続する2行が同じ語または <code>bodyText.stackMinCharacters</code> 文字以上で終わる／始まる（<code>stack</code>、<code>edge: 'end'</code> / <code>'start'</code>、1.73以降）、行が語の直後の番号付き引用やその途中で割れる（<code>citationBreak</code>、1.79以降）、行が前後に空白を伴う単独の演算記号（<code>=</code> や <code>±</code> など）で終わる／始まる（<code>operatorBreak</code>、1.79以降）、キリル文字圏の言語で切り離すべきでない2語が改行で分かれる（<code>wordTie</code>、1.100以降）場合に発生します。<code>text</code> に問題の文字列や記号、<code>lines</code> に該当の2行が入ります。各設定（<code>bodyText.stacks</code>、<code>citationBreaks</code>、<code>operatorBreaks</code>、<code>wordTies</code>）が <code>'warn'</code> なら全件、<code>'avoid'</code> なら改行エンジンでも回避できなかった箇所のみを報告します。</td>
+      <td>行はそのままの改行位置で組まれます。</td>
     </tr>
     <tr>
       <td><code>hyphenLadder</code></td>
-      <td>段落の中でハイフンで終わる行が <code>max</code> 行（<code>bodyText.hyphenation.maxConsecutive</code>）を超えて続いています。<code>lines</code> は行数、<code>text</code> はその行です。<code>bodyText.hyphenation.ladders: 'warn'</code> ではすべての連続を、<code>'avoid'</code> では改行処理が残した連続を報告します。連続ごとに1件で、その行を指し、最初の行のページを示します。postext 1.74 から。</td>
-      <td>行はそのまま組まれます。</td>
+      <td>段落内でハイフン付きの行末が許容数 <code>max</code>（<code>bodyText.hyphenation.maxConsecutive</code>）を超えて連続している場合（いわゆるハイフンのはしご）。<code>lines</code> に行数、<code>text</code> に行内容が入ります。<code>bodyText.hyphenation.ladders: 'warn'</code> では全件、<code>'avoid'</code> では改行エンジンが解消しきれなかった連続のみを、先頭行のページとともに報告します（postext 1.74以降）。</td>
+      <td>行はそのままの改行位置で組まれます。</td>
     </tr>
     <tr>
       <td><code>lastWordDivided</code></td>
-      <td>段落の最終行が、前の行で分割された語の残りだけになっています。<code>word</code> は2行に印刷されたとおりの語で、ハイフンを含みます。<code>bodyText.hyphenation.lastWord: 'warn'</code> ではすべてを、<code>'avoid'</code> では改行処理が残したものを報告します。最後の2行を指し、そのページを示します。postext 1.74 から。</td>
-      <td>行はそのまま組まれます。</td>
+      <td>段落の最終行が、前の行でハイフネーションされた語の後半部分だけになっている場合。<code>word</code> にハイフンを含め2行にまたがって印字された語が入ります。<code>bodyText.hyphenation.lastWord: 'warn'</code> では全件、<code>'avoid'</code> では解消できなかったもののみを、末尾2行とそのページとともに報告します（postext 1.74以降）。</td>
+      <td>行はそのままの改行位置で組まれます。</td>
     </tr>
     <tr>
       <td><code>tocGroupSplit</code></td>
-      <td>まとめて組むよう指定した目次のグループ（<code>toc.groups.keepTogether</code>、<code>:::toc{'{keep="…"}'}</code>）です。先頭は<code>title</code>で、<code>columns</code>段に組まれています。1段の高さを超えているか、グループが始まる段が短い場合です（ページ幅の囲みの下、フロートの横）。グループごとに1件。<code>:::toc</code>ディレクティブを指し、グループが始まるページが付きます。postext 1.34以降。</td>
-      <td>グループは分割されます。<code>toc.groups.continuation</code>が有効なら、続きが入る各段の頭に先頭行と続きの印を組みます。</td>
+      <td>ひとまとまりに保つ指定の目次グループ（<code>toc.groups.keepTogether</code>、<code>:::toc{'{keep="…"}'}</code>）が分割された場合（先頭見出し <code>title</code>、<code>columns</code> 段組み）。グループ全体が1段の高さを超えているか、開始段がページ全幅ボックスや隣接フロートによって短くなっていることが原因です。グループごとに1件、<code>:::toc</code> 行と開始ページを指します（postext 1.34以降）。</td>
+      <td>グループは段をまたいで分割されます。<code>toc.groups.continuation</code> が設定されていれば、続きが始まる各段頭にグループ見出し行と継続マークが表示されます。</td>
     </tr>
     <tr>
       <td><code>openerFloat</code></td>
-      <td><code>layout.openerFloats: 'warn'</code>のときに開始ページに置かれたフロートです。図、表、帯漫画（<code>resourceId</code>）、またはフロートとして配置した囲みが対象です。フロートごとに1件で、フロートを参照するブロック（囲みならその囲み）を指し、ページが付きます。postext 1.28以降。</td>
-      <td>フロートは開始ページに置かれたままです。<code>'avoid'</code>にすると、そのページより後の最初の空き位置に移ります。</td>
+      <td><code>layout.openerFloats: 'warn'</code> のとき、章扉（開始ページ）にフロート（図・表・帯漫画の <code>resourceId</code>、またはフロート配置の囲み）が置かれた場合。フロートごとに1件、参照ブロック（囲みならその囲み）とページ番号付きで報告されます（postext 1.28以降）。</td>
+      <td>フロートは章扉ページに留まります。<code>'avoid'</code> に設定すると、扉の次の空きスロットへ移動します。</td>
     </tr>
     <tr>
       <td><code>headingClaimsColumn</code></td>
-      <td>段内の見出し（<code>span: 'column'</code>）のデザインが段全体の高さを確保し、見出しのあとの本文が次の段か次のページから始まる場合です（<code>level</code>、<code>element</code>：最も下まで届くデザイン要素。高さを<code>minHeight</code>が決めているときはありません）。見出しごとに1件で、見出しとそのページを指します。ページ幅の章扉、1段のページの見出し、明示的な区切りが続く見出しは対象外です。postext 1.43以降。</td>
-      <td>見出しのあとの本文は次の段か次のページから始まります。要素に<code>reserve: false</code>を指定する、<code>minHeight</code>を下げる、または<code>span: 'page'</code>を指定すると解消します。</td>
+      <td>段内の見出し（<code>span: 'column'</code>）のデザインが段全体の高さを占有してしまい、続く本文が次の段または次のページへ押し出された場合（<code>level</code> と最も下まで伸びる要素名 <code>element</code>。<code>minHeight</code> による占有時は <code>element</code> を省略）。見出しごとに1件、ページ番号付きで報告されます。ページ全幅の章扉、1段組みページの見出し、直後に明示的な改段・改ページがある見出しは除外されます（postext 1.43以降）。</td>
+      <td>後続の本文は次の段または次ページから始まります。該当要素に <code>reserve: false</code> を設定するか、<code>minHeight</code> を下げるか、<code>span: 'page'</code> に変更すると解消します。</td>
     </tr>
     <tr>
       <td><code>fontFallback</code></td>
-      <td>テキストを組んだフェイス（<code>family</code>、<code>weight</code>、<code>style</code>）を、ビルドの時点でフォントセットが用意できなかった場合です。<code>reason: 'missing'</code>は、そのファミリーのフェイスが1つも読み込まれておらず、インストールもされていない場合、またはそのウェイトと傾きに対応するフェイスがまだ読み込まれていなかった場合。<code>'synthesized'</code>は、ファミリーにそのウェイトや傾きのフェイスがなく、ブラウザーが別のフェイスをそのまま、あるいは太くしたり傾けたりして使っている場合です（600を700のフェイスで組んだとき、400のレギュラーしかないファミリーに700のイタリックを求めたときなど）。フォントセットがある環境（<code>document.fonts</code>、ワーカーの<code>self.fonts</code>、<code>BuildDocumentOptions.fontSet</code>）で検査し、<code>debug.warnings.missingFont</code>で切り替えます。ページもソースの範囲も付きません。</td>
-      <td>テキストは代替フォントで、またはファミリーの別のフェイス（そのまま、あるいはブラウザーが太くしたり傾けたりしたもの）で計測・描画されます。そのフェイスが届くと改行が変わります。<a href="#レイアウトの前にフォントを読み込む">レイアウトの前にフォントを読み込む</a>を参照してください。</td>
+      <td>テキストを組むフォントフェイス（<code>family</code>、<code>weight</code>、<code>style</code>）を、ビルド時点でフォントセットから取得できなかった場合。<code>reason: 'missing'</code> は該当ファミリーが一切読み込まれていない／インストールされていないか読み込み未完了の状態を、<code>'synthesized'</code> はそのウェイトや斜体が存在せず、ブラウザが別カットの代用や機械的な太字化・斜体化（例：600の代わりに700を使う、400のレギュラーしかない書体で700イタリックを合成する）を行った状態を示します。フォントセットがある環境（<code>document.fonts</code>、ワーカーの <code>self.fonts</code>、<code>BuildDocumentOptions.fontSet</code>）で検査され、<code>debug.warnings.missingFont</code> で有効化を制御します。ページ番号やソース範囲は付きません。</td>
+      <td>代替フォント、または同ファミリー内の別フェイス（あるいはブラウザによる擬似的な太字・斜体）で計測・描画されます。本来のフォントフェイスが後から読み込まれると改行位置が変わります。詳しくは<a href="#レイアウトの前にフォントを読み込む">レイアウトの前にフォントを読み込む</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>glyphFallback</code></td>
-      <td>テキストがあるフェイス（<code>family</code>、<code>weight</code>、<code>style</code>）で組んだ文字のうち、そのフェイスにグリフがないもの。<code>characters</code>は最初の24字（各1回）、<code>count</code>は総数、<code>supplier</code>は実際に描いたファミリー（<code>serif</code>のような総称ファミリー）で、システムが選んだフォントで描かれた場合はありません。フェイスごとに1件です。ブラウザーやworkerでは、エンジンがフォントセットに登録するプローブ用のフェイス（<code>installGlyphProbe</code>。<code>prepareFonts</code>とレイアウトworkerが呼びます）に問い合わせます。それ以外の環境では、コマンドラインと同じく<code>registerFontCoverage</code>で登録したファイルの<code>cmap</code>表を読みます。<code>debug.warnings.missingFont</code>で切り替えます。ページもソース範囲もありません。postext 1.52から。</td>
-      <td>文字は別のフォントで描かれ、本文のフェイスとデザインや字幅が合わないことがあります。これらの文字を含むファミリーを選んでください。</td>
+      <td>指定したフォントフェイス（<code>family</code>、<code>weight</code>、<code>style</code>）に、本文中の特定文字のグリフ（字形）が収録されていない場合。<code>characters</code> に未収録文字の最初の24種（重複なし）、<code>count</code> に総数、<code>supplier</code> に実際に描画を担った代替ファミリー（<code>serif</code> などの総称ファミリー。OSのシステムフォントが補った場合は省略）が入ります。フェイスごとに1件報告されます。ブラウザやワーカーではフォントセットに登録した判定用プローブフォント（<code>prepareFonts</code> とレイアウトワーカーが自動呼び出しする <code>installGlyphProbe</code>）で調べ、それ以外の環境ではCLIと同様に <code>registerFontCoverage</code> で登録したフォントファイルの <code>cmap</code> テーブルを読み取ります。<code>debug.warnings.missingFont</code> で制御され、ページ番号・ソース範囲は付きません（postext 1.52以降）。</td>
+      <td>欠落文字は別フォントで描画されるため、本文書体とデザインや字幅が調和しないことがあります。必要な文字セットを含むファミリーを選ぶか、<code>symbolFont</code> を追加してください。</td>
     </tr>
     <tr>
       <td><code>glyphFallbackAt</code></td>
-      <td>フォントにないグリフの文字を含むブロック。<code>glyphFallback</code> が示さない場所です。ブロック・フォント・ページ・描くファミリーごとに 1 つ（1 文書最大 200）。<code>characters</code> は文字、<code>supplier</code> はそれを描くフォントリストのファミリー（<code>symbolFont</code>）で、どのファミリーにもないものでは省略されます。<code>blockId</code> で示すブロックを指します。<code>symbolFont</code> が描く文字は <code>glyphFallback</code> として報告されません。</td>
-      <td><code>supplier</code> で描かれます。ない場合、PDF では空の四角として印刷されます。それを含む <code>symbolFont</code> を指定してください。</td>
+      <td><code>glyphFallback</code> では特定されない「どのブロックでグリフが欠落したか」を正確に指し示す警告です。ブロック・フェイス・ページ・供給元ファミリーごとに1件（1文書あたり最大200件）生成され、<code>characters</code> に欠落文字、<code>supplier</code> にフォントスタック内の補完ファミリー（<code>symbolFont</code> など。どの指定ファミリーにもない場合は省略）が入り、<code>blockId</code> で対象ブロックを示します。なお、<code>symbolFont</code> で補われた文字は <code>glyphFallback</code> としては報告されません。</td>
+      <td><code>supplier</code> のフォントで描画されます。補えるフォントがなければ、PDF上では空の四角（いわゆる「豆腐」）として印刷されます。該当文字を収録した <code>symbolFont</code> を指定してください。</td>
     </tr>
   </tbody>
 </table>
 
-表には、どの文書でも出うる種類を挙げています。1つの機能に属する種類は、その機能と一緒に説明しています。漫画（`comicPanelCount`、`comicBalloonOverflow`…）は[漫画](/ja/docs/comics)のページ、動画（`videoWithoutUrl`、`videoUrlInvalid`、`videoWithoutPoster`）は[リソース](/ja/docs/document-format-resources)、引用と索引（`unknownCitationKey`、`referencesUnreadable`、`indexMark`…）は[注と参照](/ja/docs/document-format-notes-references)、中国語・日本語・アラビア語のテキスト（`cjkLooseLine`、`rubyExceedsLeading`、`arabicMarksExceedLeading`…）はそれぞれの文字のページ、改行器の種類（`raggedLine`、`unbreakableWordOverflow`、`numberOverflow`、`wordDividedByCharacter`、`wordDividedBySyllable`）は[ハイフネーションと両端そろえ](/ja/docs/justification)にあります。
+上の表は、あらゆる文書で起こりうる汎用的な警告をまとめたものです。特定の機能に固有の警告は、それぞれの解説ページで詳しく扱っています。
 
-リソースに関する警告（表スタイル、グリッド、キャプションや注、セルの中の参照）は、本文の中でそのリソースが最初に埋め込まれた位置か参照された位置を指し、リソースごとに1回だけ挙がります。検査するのは文書が使うリソースだけです。本の1章は、本に含まれるすべての表ではなく、その章が参照する表について報告します。
+- **漫画**（`comicPanelCount`、`comicBalloonOverflow` など）：[漫画](/ja/docs/comics)
+- **動画**（`videoWithoutUrl`、`videoUrlInvalid`、`videoWithoutPoster`）：[リソース](/ja/docs/document-format-resources)
+- **引用・索引**（`unknownCitationKey`、`referencesUnreadable`、`indexMark` など）：[注と参照](/ja/docs/document-format-notes-references)
+- **多言語・組版文字体系**（`cjkLooseLine`、`rubyExceedsLeading`、`arabicMarksExceedLeading` など）：中国語・日本語・アラビア語それぞれの組版ガイド
+- **行分割の診断**（`raggedLine`、`unbreakableWordOverflow`、`numberOverflow`、`wordDividedByCharacter`、`wordDividedBySyllable`）：[ハイフネーションと両端そろえ](/ja/docs/justification)
+
+表スタイル、表グリッド、キャプション・注・表セル内の参照などに関する警告は、そのリソースが本文中で最初に埋め込まれた箇所、または最初に参照された箇所を指してリソースごとに1回だけ報告されます。検査対象はあくまで文書内で実際に参照されたリソースに限られるため、本の中の1章だけを組版した場合は、書籍全体の全表ではなくその章が引用している表だけがチェックされます。
 
 ```ts
 import { buildDocument, formatWarning } from 'postext';
@@ -457,9 +465,19 @@ for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(do
 const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
 ```
 
-`formatWarning(w)`は英語の説明を1行で返します。メッセージをローカライズするホストは、代わりに`kind`で分岐してください。マイナーリリースで種類が増えることがあるので、既定の分岐も残しておきます。`collectContentWarnings(markdown, config, resources)`は、何もレイアウトせずに内容の警告を返します（ビルドが加えるのと同じリストで、`pageIndex`はありません）。入力しながらテキストを検査するエディター向けです。`collectHeadingDesignCuts(doc)`は、組み上がったレイアウトを調べ、見出しデザインのテキストがページや段の下端を越えているものを探します（`kind: 'headingDesignCut'`。[確保する高さ](/ja/docs/configuration-headings#確保する高さ)を参照）。これはレイアウト自体は報告しないもので、その結果も`formatWarning`で説明できます。Sandboxの**検査**パネルは、これらをすべて一覧にします。
+`formatWarning(w)` は、どの警告も簡潔な1行の英語メッセージに整形します。アプリケーション側でメッセージを日本語などにローカライズしたい場合は、`w.kind` で分岐して独自の文言を当ててください。なお、マイナーリリースで新しい `kind` が追加される可能性があるため、未知の種類を受ける `default` 分岐を必ず用意しておくのが安全です。
 
-レンダラーは、指定どおりに描けなかったものを`onWarning`オプションで報告します。対象は`renderPageToCanvas`、`renderPage`、`renderToCanvas`（`RenderPageOptions`）、`renderToHtml`と`renderToHtmlIndexed`（`RenderHtmlOptions`）、`renderToPdf`（`RenderToPdfOptions`。PDFワーカー経由でも可）です。描画時の主な種類は`missingImage`です。描くものがない画像（図、表のセルの画像、囲みのアイコン、デザイン画像）は中立的なプレースホルダーとして描かれ、`fileId`と描画呼び出しごとに1回報告されます。報告には`pageIndex`、描画側がわかる場合は`resourceId`（図とセルの画像）、PDFでは複数文書の描画における`documentIndex`が含まれます。描くものがないとは、canvasではその`fileId`の`registerResourceImage`がないこと、HTMLでは`resourceImageUrl`からURLが得られないこと、PDFでは`resourceBytes`からバイト列が得られないか、得られたバイト列をデコードできないことを指します。`fileId`をまったく指定していないビットマップやSVGのリソースは、要求するものがないので、報告なしにプレースホルダーとして描かれます。ほかに2つの種類が、SVGの画像にフォントを埋め込むホスト（`registerSvgImage`、`registerBundleImages`、`bundleImageUrl`、`inlineSvgFonts`を指定した`renderToHtml`、postext-epub。[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）から、画像の`fileId`と`resourceId`とともに報告されます。`svgFontUnavailable`（`family`、`weight`、`style`）は、文字が指定するファミリーに埋め込めるフェイスがないことを示し、画像はその文字を代替のフェイスで組みます。`svgFontsTooLarge`（`bytes`、`maxBytes`）は、フェイスがサイズ上限を超え、1つも埋め込まれなかったことを示します。描画時の警告はVDTには保存されません。ホストが用意できるものはレイアウトの後で変わるからです。
+フル組版を実行せずに目的のチェックだけを行えるヘルパーも2つ用意されています。
+
+- `collectContentWarnings(markdown, config, resources)` は、レイアウト処理を走らせずに内容由来の警告だけを取り出します（ビルド時と同じ一覧から `pageIndex` を除いたもの）。執筆中のリアルタイムな構文チェックに適しています。
+- `collectHeadingDesignCuts(doc)` は、組み上がったVDTを走査し、見出しデザインのテキストがページや段の下端で切れてしまっている箇所を検出します（`kind: 'headingDesignCut'`。詳しくは[確保する高さ](/ja/docs/configuration-headings#確保する高さ)を参照）。レイアウト処理自体はこの警告を出さないため、必要に応じてこの関数を呼び出してください。戻り値も `formatWarning` で説明文にできます。
+
+Sandboxの**検査**パネルでは、これらすべての診断結果が一覧表示されます。
+
+一方、レンダラー（描画側）で発生した問題は、レイアウト結果とは別に `onWarning` オプションを通じて通知されます。対象となるのは `renderPageToCanvas`、`renderPage`、`renderToCanvas`（`RenderPageOptions`）、`renderToHtml` と `renderToHtmlIndexed`（`RenderHtmlOptions`）、および `renderToPdf`（`RenderToPdfOptions`。PDFワーカー経由を含む）です。画像やSVGフォントなどホスト側が供給するアセットの有無はレイアウト完了後に変わりうるため、描画時の警告はVDTには保存されません。
+
+- **`missingImage`**：図版、表セル内画像、囲みアイコン、デザイン画像などで描画可能なアセットが見つからず、中立的なプレースホルダーとして描画されたことを知らせます。呼び出し1回・`fileId` ごとに1度報告され、`pageIndex`、判明している場合は `resourceId`（図版やセル画像）、複数文書のPDF描画では `documentIndex` を含みます。描画不可と判定されるのは、canvasでは該当 `fileId` の `registerResourceImage` が未登録、HTMLでは `resourceImageUrl` がURLを返さない、PDFでは `resourceBytes` がバイト列を返さないかデコードに失敗した場合です。なお、`fileId` を持たないビットマップやSVGリソースは参照先自体が存在しないため、警告なしでプレースホルダー描画されます。
+- **`svgFontUnavailable`**（`family`、`weight`、`style`）と **`svgFontsTooLarge`**（`bytes`、`maxBytes`）：SVG画像内へフォントを埋め込むホスト環境（`registerSvgImage`、`registerBundleImages`、`bundleImageUrl`、`inlineSvgFonts` 指定の `renderToHtml`、`postext-epub`。詳しくは[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）から、画像の `fileId` と `resourceId` を伴って報告されます。`svgFontUnavailable` はSVGが指定する書体に埋め込み可能なフォントフェイスがなく代替書体で組まれたこと、`svgFontsTooLarge` はフォントサイズが上限を超えて1つも埋め込めなかったことを示します。
 
 ```ts
 import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';
@@ -478,7 +496,7 @@ const canvas = renderPage(doc.pages[0], doc, { onWarning: (w) => warnings.push(w
 
 ### ページをビットマップに描画する
 
-各ページは個別にラスタライズできます。`renderPage(page, doc)`を使うと、指定したページの`HTMLCanvasElement`が得られます。このcanvasはページの寸法（設定したDPIでのピクセル数）ちょうどの大きさのビットマップなので、表示や書き出しに使ったり、任意の画像処理に渡したりできます。
+Postextで組んだページは、1ページ単位で独立してラスタライズできます。`renderPage(page, doc)` を呼び出すと、設定したDPIにおける正確なピクセル寸法を持った `HTMLCanvasElement` が返ります。そのままDOMにマウントして表示したり、PNGとして書き出したり、任意の画像処理パイプラインへ渡したりすることができます。
 
 ```ts
 import { buildDocument, renderPage } from 'postext';
@@ -509,9 +527,9 @@ const ctx = canvas.getContext('2d')!;
 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 ```
 
-手元にあるcanvas（たとえば特定のレイアウトでDOMに配置したもの）に描きたい場合は、`renderPageToCanvas(page, doc, canvas)`を使います。新しいcanvasを作る代わりに、渡したcanvasの大きさを変えて描画します。
+特定のレイアウトの中に配置済みの既存 `<canvas>` 要素へ直接描画したい場合は、`renderPageToCanvas(page, doc, canvas)` を使います。新しいcanvasを生成する代わりに、渡したcanvasのサイズをページ寸法に合わせて変更し、そのまま描画します。
 
-全ページを描画するには`vdt.pages`を順に処理します。
+全ページをまとめて画像化するには、`vdt.pages` に対して `renderPage` を順に適用してください。
 
 ```ts
 const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
@@ -519,13 +537,13 @@ const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
 
 #### ライブサンプル：ページを画像にする
 
-ここまでの内容をブラウザーで動かしたものです。このCodePenのサンプルは、最新の`postext`リリースをCDNからインポートし、Webフォントを待ってから短い2段組みの文書をレイアウトし、最初のページをcanvasに描いて、そのビットマップをPNGとして提供します。**CodePenで実行**を押すとエディターが読み込まれ、Markdownや設定を変更できます。編集するたびにページが描き直されます。
+ここまでの流れを実際にブラウザ上で動かしたサンプルです。このCodePenでは、CDNから最新の `postext` リリースを読み込み、Webフォントの準備が整うのを待ってから短い2段組みの文書を組版します。続いて1ページ目をcanvasへ描画し、そのビットマップをPNGとしてダウンロードできる状態で提示します。**CodePenで実行** をクリックしてエディタを開き、Markdownや設定を自由に書き換えてみてください。編集のたびにページが即座に描き直されます。
 
 <CodePenExample name="render-page" title="Postext · ページを画像に描画する" description="postextでMarkdown文書を組み、最初のページをcanvas / PNGにラスタライズします。" height={600} />
 
 ### React
 
-`postext/react`は`createLayout(content, config?)`を公開しています。これはマウント時に文書を1回だけレイアウトし、各ページを`<div>`の中の`<canvas>`として表示するコンポーネントです。
+`postext/react` は `createLayout(content, config?)` を公開しています。これは、マウント時に文書を1回だけ組版し、各ページを `<div>` 内の `<canvas>` 要素として描画するReactコンポーネントを生成する関数です。
 
 ```tsx
 import { createLayout } from 'postext/react';
@@ -540,14 +558,14 @@ export function ArticlePage() {
 }
 ```
 
-- **メインスレッドで1回だけ**。ページは文書の解像度で描かれ、コンテナーの幅に合わせて拡大縮小されます。`content`と`config`は`createLayout`を呼んだ時点で固定されるので、別の内容を表示するには別のコンポーネントを作ります。ライブプレビューには、[Web Worker](#web-workerでレイアウトを実行する)でビルドし、そこにあるReactの例のように`renderPageToCanvas`で描画してください。
-- **フォントと画像を先に**。コンポーネントをマウントする前に文書のWebフォントを読み込み、画像を`registerResourceImage`で登録しておきます。Markdownに`$`が含まれていれば、コンポーネントが自分で[数式エンジン](/ja/docs/configuration-lists-math#数式エンジンの起動)を起動します。
-- **Reactはメインのエントリーに含まれない**。`postext`はReactをインポートせず、インポートするのは`postext/react`だけです。既存のコードが動き続けるよう、`createLayout`は今も`postext`から公開されていますが、非推奨です。呼び出したときに`postext/react`を読み込み、それが届くまでコンポーネントはサスペンドします（届けばReactが自動で再描画します）。`postext/react`からインポートしてください。
-- **非推奨のコンポーネントはサスペンドする**。`postext/react`が届くまで、`postext`の`createLayout`には、コンカレントルート（`createRoot`）か、上位の`<Suspense>`境界が必要です。レガシーの`ReactDOM.render`ルートや`renderToString`で境界がなければ、Reactはエラーを報告します。バンドラーがこの遅延インポートを解決できるよう、`react`は引き続き必須のピア依存関係です。
+- **メインスレッドでの静的な組版**：ページは文書の設定解像度で描画され、表示上は親コンテナーの幅に合わせて拡大・縮小されます。`content` と `config` は `createLayout` を呼び出した時点で固定されるため、別の文書を表示したい場合は新しいコンポーネントを作成してください。編集に合わせてリアルタイムにプレビューを更新したい場合は、[Web Worker](#web-workerでレイアウトを実行する)で組版を実行し、後述のReact実装例のように `renderPageToCanvas` で描画する方法をおすすめします。
+- **フォントと画像の事前準備**：コンポーネントをマウントする前に、使用するWebフォントの読み込みを済ませ、画像リソースを `registerResourceImage` で登録しておいてください。なお、Markdown内に `$` が含まれている場合は、コンポーネントが自動的に[数式エンジン](/ja/docs/configuration-lists-math#数式エンジンの起動)を起動します。
+- **メインエントリーにReactを含めない設計**：`postext` 本体にはReactへの依存が含まれておらず、Reactをインポートするのは `postext/react` のみです。後方互換性のため `postext` からも `createLayout` が引き続き公開されていますが、こちらは非推奨となっています。呼び出すと `postext/react` を動的に遅延読み込みし、読み込み完了までコンポーネントがサスペンドします（読み込みが完了するとReactが自動で再描画します）。新しいコードでは必ず `postext/react` から直接インポートしてください。
+- **非推奨エントリーでのSuspense要件**：非推奨の `postext` 側 `createLayout` を使う場合、遅延読み込み中のサスペンドを受け止めるために、コンカレントルート（`createRoot`）または上位の `<Suspense>` 境界が必要です。レガシーな `ReactDOM.render` や `<Suspense>` 境界のない `renderToString` 環境では、Reactがエラーを送出します。バンドラーがこの遅延インポートを適切に解決できるよう、`react` は引き続き必須のピア依存関係（peer dependency）となっています。
 
 ### 既定値の解決
 
-リゾルバー関数は、部分的な設定オブジェクトに既定値を補います。調べたり比べたりするために完全な設定が必要なときに便利です。
+Postextの設定オブジェクトは、変更したい項目だけを部分的に書けば済むように設計されています。ただ、インスペクターやUIフォームの表示、設定同士の差分比較など、省略された項目まですべて埋まった完全なオブジェクトが欲しくなる場面もあります。そんなときに役立つのが、部分的な設定に既定値を補完してくれるリゾルバー関数群です。
 
 ```ts
 import { resolvePageConfig, resolveBodyTextConfig } from 'postext';
@@ -560,9 +578,9 @@ const fullBody = resolveBodyTextConfig({ fontFamily: 'Inter' });
 // => { fontFamily: 'Inter', fontSize: { value: 8, unit: 'pt' }, lineHeight: { value: 1.5, unit: 'em' }, ... }
 ```
 
-リゾルバーはトップレベルの節ごとに1つあります。`resolvePageConfig`、`resolveLayoutConfig`、`resolveBodyTextConfig`、`resolveHeadingsConfig`、`resolveHeadingStylesConfig`、`resolveTocConfig`、`resolvePartsConfig`、`resolveUnorderedListsConfig`、`resolveOrderedListsConfig`、`resolveMathConfig`、`resolveTableStyleConfig`、`resolveCaptionStyleConfig`、`resolveDiagramStyleConfig`、`resolveParagraphStylesConfig`、`resolveCalloutStylesConfig`、`resolveHeaderFooterConfig`、`resolveDebugConfig`、`resolveHtmlViewerConfig`、`resolvePdfGenerationConfig`。これに加えて、デザインスロット1つを解決する`resolveDesignSlot`があります。カラーパレットは、`applyPaletteToConfig(config)`、`applyPaletteToResolvedConfig(resolved, palette)`、`resolveColorValue(value, palette, fallback)`で別に適用します。[カラーパレット](/ja/docs/configuration-fonts-colors-viewers#カラーパレット)を参照してください。
+トップレベルの各設定セクションには、それぞれ専用のリゾルバーが用意されています。`resolvePageConfig`、`resolveLayoutConfig`、`resolveBodyTextConfig`、`resolveHeadingsConfig`、`resolveHeadingStylesConfig`、`resolveTocConfig`、`resolvePartsConfig`、`resolveUnorderedListsConfig`、`resolveOrderedListsConfig`、`resolveMathConfig`、`resolveTableStyleConfig`、`resolveCaptionStyleConfig`、`resolveDiagramStyleConfig`、`resolveParagraphStylesConfig`、`resolveCalloutStylesConfig`、`resolveHeaderFooterConfig`、`resolveDebugConfig`、`resolveHtmlViewerConfig`、`resolvePdfGenerationConfig` に加え、ヘッダー・フッターや章扉などのデザインスロット単体を解決する `resolveDesignSlot` があります。カラーパレットの展開は、`applyPaletteToConfig(config)`、`applyPaletteToResolvedConfig(resolved, palette)`、`resolveColorValue(value, palette, fallback)` で別途行います（詳しくは[カラーパレット](/ja/docs/configuration-fonts-colors-viewers#カラーパレット)を参照してください）。
 
-既定値が別の節から引き継がれるリゾルバーは、解決済みのその節を追加の引数に取ります。リストの`fontFamily`と`color`の既定値は本文から引き継がれるので、`resolveUnorderedListsConfig`と`resolveOrderedListsConfig`は解決済みの本文を取ります。`resolveCalloutStylesConfig`は解決済みの本文、見出し、箇条書きリストを取り（[囲みスタイル](/ja/docs/configuration-callouts#囲みスタイル)の例を参照）、`resolveHeadingStylesConfig`は解決済みのページ、本文、2つのリストの節を取ります。それぞれの正確なシグネチャーは、パッケージの型宣言で確認してください。
+他のセクションから既定値を引き継ぐ（カスケードする）セクションのリゾルバーには、解決済みの親セクションを追加の引数として渡します。たとえば、リストの `fontFamily` と `color` は本文の設定を引き継ぐため、`resolveUnorderedListsConfig` と `resolveOrderedListsConfig` は解決済みの本文設定を受け取ります。同様に、`resolveCalloutStylesConfig` は解決済みの本文・見出し・箇条書きリストを（[囲みスタイル](/ja/docs/configuration-callouts#囲みスタイル)の例を参照）、`resolveHeadingStylesConfig` は解決済みのページ・本文・両リストのセクションを受け取ります。各関数の正確なシグネチャーは、パッケージ同梱のTypeScript型宣言で確認できます。
 
 ```ts
 import { resolveBodyTextConfig, resolveUnorderedListsConfig } from 'postext';
@@ -572,11 +590,11 @@ const lists = resolveUnorderedListsConfig({ bulletChar: '—' }, body);
 // => lists.fontFamily === 'Inter' (inherited)
 ```
 
-静的な既定値（引き継ぎが関わらないときに使われる値）も公開されています。`DEFAULT_PAGE_CONFIG`、`DEFAULT_CUT_LINES`、`DEFAULT_PAGE_NUMBERING`、`PAGE_SIZE_PRESETS`、`DEFAULT_LAYOUT_CONFIG`、`DEFAULT_COLUMN_RULE`、`DEFAULT_COLUMN_BALANCING`、`DEFAULT_BODY_TEXT_CONFIG`、`DEFAULT_HYPHENATION_CONFIG`、`DEFAULT_HEADINGS_CONFIG`、`DEFAULT_UNORDERED_LISTS_STATIC`、`DEFAULT_ORDERED_LISTS_STATIC`、`DEFAULT_PARAGRAPH_STYLES`、`DEFAULT_CALLOUT_STYLES`、`DEFAULT_CALLOUT_STYLE_STATIC`、`DEFAULT_PARTS_CONFIG`、`DEFAULT_HEADING_STYLES`、`DEFAULT_TOC_CONFIG`、`DEFAULT_MATH_CONFIG`、`DEFAULT_DIAGRAM_STYLE_CONFIG`、`DEFAULT_DEBUG_CONFIG`、`DEFAULT_HTML_VIEWER_CONFIG`、`DEFAULT_PDF_GENERATION_CONFIG`、`DEFAULT_COLOR_PALETTE`、`DEFAULT_MAIN_COLOR`、`DEFAULT_MAIN_COLOR_ID`、`DEFAULT_MAIN_COLOR_NAME`、`DEFAULT_MAIN_COLOR_HEX`、柱とノンブルの要素の既定値（`DEFAULT_HEADER_FOOTER_SLOT`、`DEFAULT_HEADER_SLOT`、`DEFAULT_FOOTER_SLOT`、`DEFAULT_TEXT_ELEMENT`、`DEFAULT_RULE_ELEMENT`、`DEFAULT_BOX_ELEMENT`）、そしてロケールに応じた`defaultResourceTypes(locale)`です（[リソースの種類](/ja/docs/configuration-resources#リソースの種類)を参照）。
+継承が絡まない基準値となる静的な既定値定数も、あわせて公開されています。`DEFAULT_PAGE_CONFIG`、`DEFAULT_CUT_LINES`、`DEFAULT_PAGE_NUMBERING`、`PAGE_SIZE_PRESETS`、`DEFAULT_LAYOUT_CONFIG`、`DEFAULT_COLUMN_RULE`、`DEFAULT_COLUMN_BALANCING`、`DEFAULT_BODY_TEXT_CONFIG`、`DEFAULT_HYPHENATION_CONFIG`、`DEFAULT_HEADINGS_CONFIG`、`DEFAULT_UNORDERED_LISTS_STATIC`、`DEFAULT_ORDERED_LISTS_STATIC`、`DEFAULT_PARAGRAPH_STYLES`、`DEFAULT_CALLOUT_STYLES`、`DEFAULT_CALLOUT_STYLE_STATIC`、`DEFAULT_PARTS_CONFIG`、`DEFAULT_HEADING_STYLES`、`DEFAULT_TOC_CONFIG`、`DEFAULT_MATH_CONFIG`、`DEFAULT_DIAGRAM_STYLE_CONFIG`、`DEFAULT_DEBUG_CONFIG`、`DEFAULT_HTML_VIEWER_CONFIG`、`DEFAULT_PDF_GENERATION_CONFIG`、`DEFAULT_COLOR_PALETTE`、`DEFAULT_MAIN_COLOR`、`DEFAULT_MAIN_COLOR_ID`、`DEFAULT_MAIN_COLOR_NAME`、`DEFAULT_MAIN_COLOR_HEX` に加え、柱とノンブルの要素向けの既定値（`DEFAULT_HEADER_FOOTER_SLOT`、`DEFAULT_HEADER_SLOT`、`DEFAULT_FOOTER_SLOT`、`DEFAULT_TEXT_ELEMENT`、`DEFAULT_RULE_ELEMENT`、`DEFAULT_BOX_ELEMENT`）と、ロケールに応じたリソース種別を返す `defaultResourceTypes(locale)`（[リソースの種類](/ja/docs/configuration-resources#リソースの種類)を参照）がインポートできます。
 
 ### 既定値の除去
 
-設定を保存するとき（localStorageやファイルなど）は、`stripConfigDefaults`で既定値と一致する値を取り除きます。保存する設定が最小限になり、意図して変更した値だけが残ります。
+設定を `localStorage` やデータベース、プロジェクトファイルに保存する前には、`stripConfigDefaults` を通して既定値と一致するプロパティを取り除いておきましょう。冗長な記述が省かれ、制作者が意図して上書きした値だけが残るため、見通しがよくコンパクトな設定データになります。
 
 ```ts
 import { stripConfigDefaults } from 'postext';
@@ -585,15 +603,15 @@ const minimal = stripConfigDefaults(fullConfig);
 // Only properties that differ from defaults remain
 ```
 
-リゾルバーごとに個別の除去関数もあります。`stripPageDefaults`、`stripLayoutDefaults`、`stripBodyTextDefaults`、`stripHeadingsDefaults`、`stripHeadingStylesDefaults`、`stripTocDefaults`、`stripPartsDefaults`、`stripUnorderedListsDefaults`、`stripOrderedListsDefaults`、`stripMathDefaults`、`stripTableStyleDefaults`、`stripCaptionStyleDefaults`、`stripDiagramStyleDefaults`、`stripParagraphStylesDefaults`、`stripCalloutStylesDefaults`、`stripHeaderFooterDefaults`、`stripDesignSlotDefaults`、`stripDebugDefaults`、`stripHtmlViewerDefaults`、`stripPdfGenerationDefaults`。
+リゾルバーと1対1で対応するセクション単位の除去関数（ストリッパー）も揃っています。`stripPageDefaults`、`stripLayoutDefaults`、`stripBodyTextDefaults`、`stripHeadingsDefaults`、`stripHeadingStylesDefaults`、`stripTocDefaults`、`stripPartsDefaults`、`stripUnorderedListsDefaults`、`stripOrderedListsDefaults`、`stripMathDefaults`、`stripTableStyleDefaults`、`stripCaptionStyleDefaults`、`stripDiagramStyleDefaults`、`stripParagraphStylesDefaults`、`stripCalloutStylesDefaults`、`stripHeaderFooterDefaults`、`stripDesignSlotDefaults`、`stripDebugDefaults`、`stripHtmlViewerDefaults`、`stripPdfGenerationDefaults` を利用できます。
 
-既定値のなかには、設定のほかの部分で決まるものがあります。段末そろえは文字グリッドと縦組みでは既定でオフになり、`bodyText.avoidWidows`は文字グリッドでは既定でオフになり（`japan`地域では`bodyText.avoidOrphans`も同じです）、脚注、キャプション、索引の既定値は文書の言語に従います。`stripConfigDefaults`は、渡された設定そのものの既定値とそれぞれの値を比べます。そのため、段末そろえが既定でオフになるところでは`headings.balancing.enabled: true`が残り、`false`は取り除かれます。文字グリッド上の`bodyText.avoidWidows: true`も同じように残ります。除去関数を単独で呼ぶときは、その文脈を引数で渡します。`stripHeadingsDefaults(headings, balancingOnByDefault(config))`、`stripIndexDefaults(index, locale)`、`stripCaptionStyleDefaults(captionStyle, locale)`、`stripFootnotesDefaults(footnotes, locale, writingMode)`、`stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`。
+既定値の中には、設定全体のコンテキストによって決まるものがあります。たとえば、段末そろえは文字グリッドや縦組みでは既定でオフになり、`bodyText.avoidWidows` は文字グリッド上でオフ（`japan` 地域では `bodyText.avoidOrphans` もオフ）になります。また、脚注・キャプション・索引の既定値は文書の言語に応じて切り替わります。`stripConfigDefaults` は渡された設定から導かれる実効既定値と照らし合わせて判定するため、段末そろえが既定オフの環境では `headings.balancing.enabled: true` が保持され、`false` が除去されます。同様に文字グリッド上の `bodyText.avoidWidows: true` もそのまま残ります。セクション単位の除去関数を直接呼ぶ場合は、こうした文脈を引数で明示してください：`stripHeadingsDefaults(headings, balancingOnByDefault(config))`、`stripIndexDefaults(index, locale)`、`stripCaptionStyleDefaults(captionStyle, locale)`、`stripFootnotesDefaults(footnotes, locale, writingMode)`、`stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`。
 
-「何もない」ことを表す値は、何もないことが既定でないところでは残ります。見出しスタイルは、自分で指定しなければ文書のヘッダーとフッターを使います。そのため、それらを空にしたスタイル（表紙の`footer: { elements: [] }`）は空のスロットを保ち、`margins`、`layout`、`bodyStyle`も空のまま残ります。見出し全体の値を変えたうえで、あるレベルを自身の既定値に戻した場合、その値は残ります。`calloutStyles: []`と`chipStyles: []`は空のリストのままです。省くと組み込みのスタイルが戻ってしまうからです。どの場合も、`resolveAllConfig(stripConfigDefaults(config))`は`resolveAllConfig(config)`と同じ結果になります。
+「空であること」自体に意味がある設定は、空が既定でない箇所に限り保持されます。見出しスタイルは未指定時に文書全体のヘッダー・フッターを引き継ぐため、表紙などで明示的に空にしたスロット（`footer: { elements: [] }`）や、空の `margins`・`layout`・`bodyStyle` はそのまま残ります。見出し全体の既定値を変更したうえで特定の見出しレベルだけ元の既定値に戻した場合も、その指定は除去されません。また、`calloutStyles: []` や `chipStyles: []` の空配列も保持されます（省略すると組み込みスタイルが復活してしまうためです）。いずれの場合も、`resolveAllConfig(stripConfigDefaults(config))` を実行すれば元の `resolveAllConfig(config)` と完全に同じ結果へ復元できます。
 
 ### 解析
 
-エンジンは、Markdownのトークナイザーとフロントマターの読み取り関数を公開しています。ビルドの前に文書を調べたり、Postextが見るのと同じブロック構造をほかのツールに渡したりするのに使えます。
+Postextは内部で使っているMarkdownパーサーとフロントマター読み取り関数をそのまま公開しています。組版を実行する前に原稿構造を検証したり、Postextと同じブロックモデルを前提とした周辺ツールを構築したりするときに活用できます。
 
 ```ts
 import { parseMarkdown, extractFrontmatter } from 'postext';
@@ -608,20 +626,28 @@ const blocks = parseMarkdown(content);
 //      { type: 'paragraph', text: 'The story begins here.', … } ]
 ```
 
-Postextが認識するMarkdownの構文の全一覧は、[文書形式](/ja/docs/document-format)のページを参照してください。
+Postextが認識するすべてのMarkdown構文については、[文書形式](/ja/docs/document-format)を参照してください。
 
 ### 組版結果のソースマップ
 
-`sourceAt(doc, pageIndex, x, y, options?)`は、ページ上の1点に表示されているものを内側から順に返します。各要素には、変わらない`id`、`source`（Markdownの範囲、設定のJSONポインタ、ページブロックの属性、リソースのいずれか）、`rect`が付きます。`elementsForSource(doc, start, end, options?)`はMarkdownの範囲がページごとに何になったかを返し、`findElement(doc, id)`は組み直したあとで要素をもう一度見つけます。どれも組版がVDTに残した印を読むだけで、組版はしません。`composedPagePaintKey(page)`は、テンプレートページが前と同じものを描くかどうかを示します。ソースの種類、id、変わったところだけテンプレートページを組み直すしくみは、[テンプレートページ › ソースマップ](/ja/docs/composed-pages#ソースマップ)にあります。
+組版が終わったVDTには、ページ上の描画位置と元のソース入力を双方向に結び付けるメタデータが刻まれています。以下の3つのクエリ関数を使えば、レイアウトを再実行することなく、エディタのクリック・トゥ・ソース機能やインスペクターを実装できます。
+
+- **`sourceAt(doc, pageIndex, x, y, options?)`**：ページ上の指定座標 `(x, y)` にある要素を、最も内側の要素から順に返します。各要素には安定した `id`、境界矩形 `rect`、および `source`（Markdownのオフセット範囲、設定のJSONポインタ、ページフェンス属性、またはリソース）が含まれます。
+- **`elementsForSource(doc, start, end, options?)`**：Markdown上の文字範囲から、組版によって生成された各ページ上の要素を逆引きします。
+- **`findElement(doc, id)`**：再組版を行った後でも、変わらない `id` を手がかりに対応する要素を再発見します。
+
+部分的な再描画を最適化したい場合は、`composedPagePaintKey(page)` を使うことで、テンプレートページの描画内容が前回のビルドと一致しているかどうかを判定できます。ソース種別の分類や安定IDの仕様、テンプレートページの差分再組版の仕組みについては、[テンプレートページ › ソースマップ](/ja/docs/composed-pages#ソースマップ)で詳しく解説しています。
 
 ### レイアウトの前にフォントを読み込む
 
-レイアウトは、実行した時点でフォントセットにあるフェイスでテキストを計測します。`prepareFonts`は最初のビルドの前に、設定とそのテキストが求めるすべてのフェイスを読み込みます。対象は本文、見出し、リスト、囲みのタイトルと本文、表、デザインのテキスト、柱、目次、コード、漫画の写植で、設定が指定するウェイトと傾きのそれぞれを読み込みます（本文のファミリーは4つです。`**`と`*`がその中で太字とイタリックを組むためです）。各フェイスは文書が組む文字の分だけ読み込むので、`unicode-range`のスライスとして配信されるファミリー（Latin Extended、ギリシア文字、アラビア文字、Google FontsとFontsourceのCJKのスライス）からは、テキストに必要なファイルが届きます。
+美しい組版は、処理が始まる瞬間に正確なグリフのメトリクス（字幅や高さ）が揃っていてこそ成り立ちます。`buildDocument` を呼んだ時点で書体の読み込みが終わっていなければ、canvasの文字計測は黙ってシステムフォントで代用され、実際の印刷とは異なる位置で改行されてしまいます。
+
+`prepareFonts` はそのズレを防ぐため、最初のビルドに先立って、設定と原稿テキストが必要とするすべてのフォントフェイスを読み込みます。対象となるのは本文、見出し、リスト、囲みの見出しと本文、表、デザイン要素のテキスト、柱、目次、コードブロック、漫画の写植など、設定で指定されたあらゆるウェイトと斜体です（本文ファミリーは太字 `**` と斜体 `*` に対応するため4つのカットすべてを対象にします）。各フェイスは文書内で実際に使われている文字だけを対象に読み込まれるため、`unicode-range` のサブセットとして分割配信されるファミリー（Latin Extended、ギリシア文字、アラビア文字、Google FontsやFontsourceのCJKスライスなど）からは、必要なファイルだけが無駄なく取得されます。
 
 ```ts
 import { prepareFonts, buildDocument, buildDocumentWithFonts } from 'postext';
 
-// ホストのファイル。PDFのフォントプロバイダーと同じ取り決めなので、1つの関数を両方で使える。
+// ホスト側のファイル解決関数。PDF用フォントプロバイダーと同じ規約のため、1つの関数を両方で兼用できる。
 async function resolve(family: string, weight: number, style: 'normal' | 'italic') {
   const id = family.toLowerCase().replace(/\s+/g, '-');
   return `https://cdn.jsdelivr.net/npm/@fontsource/${id}@5/files/${id}-latin-${weight}-${style}.woff2`;
@@ -631,18 +657,23 @@ const report = await prepareFonts(content, config, { resolve });
 // report.loaded、report.missing、report.synthesized：{ family, weight, style }[]
 const doc = buildDocument(content, config);
 
-// 1回の呼び出しでもよい：準備し、ビルドし、ページが使ったのに無かったフェイスを読み込んで、もう一度ビルドする。
+// 1回の呼び出しにまとめることも可能：準備・ビルドの後、組版中に初めて必要になったフェイスを補って再ビルドする。
 const same = await buildDocumentWithFonts(content, config, { resolve });
 ```
 
-- **ページが宣言しているフェイス**（`@font-face`規則、追加済みの`FontFace`）は、フォントセットを通して読み込みます（`document.fonts.load`、ワーカーでは`self.fonts`）。**宣言していないフェイス**は`resolve(family, weight, style, { text, codePoints })`に問い合わせます。リゾルバーは、ファイル1つ（バイト列またはURL）、複数のファイル（1つのフェイスのスライス）、スライスや可変の範囲を表す`{ source, unicodeRange, weight, style }`、または`null`を返します。エンジンはすべての読み込みが終わってから、設定の順と各回答の順（リゾルバーがそう返せば、latin、latin-ext、greekの順）にそれらを`FontFace`として追加します。そのため、ファイルがどんな順で届いてもフォントセットは同じになります。さらに、[SVGの画像](/ja/docs/configuration-resources#svgの文字のフォント)とレイアウトのワーカーが読むフォントレジストリにも登録します。リゾルバーが自分でフェイスを宣言し（スタイルシートを追加して）、`null`を返してもかまいません。
-- **レポート**は、読み込んだフェイス（またはインストール済みのファミリー）で賄えるフェイスを`loaded`に、まだ欠けているフェイスを`missing`に、ブラウザーが別のウェイトや傾きから描くフェイスを`synthesized`に挙げます。`added`は、リゾルバーのファイルから追加した`FontFace`の数です。待ち時間の上限は`timeoutMs`（既定は10 000）で、その時点でまだ読み込み中のフェイスは欠落として数えます。フォントセットがない環境（Node）では、`prepareFonts`は何もせず、すべてのフェイスを読み込み済みとして報告します。
-- **`buildDocumentWithFonts(content, config, options)`**：フォントを準備し、`buildDocumentAsync`でビルドし、ページが実際にテキストを組んだフェイスを読み取り、フォントセットが用意できなかったものを読み込んで（ページを組んで初めてわかるウェイトは、ファミリーの別のウェイトで代用できる場合でも`resolve`に求めます）、もう一度ビルドします（追加のビルドは最大2回）。`withLoadedFonts(build, options)`は、任意のビルド関数のまわりで同じことを行います。章ごとにビルドする本や、複数の文書を返すバンドル（`buildBundle`）に使えます。`options.onFonts`は最終的なレポートを受け取ります。
-- **ビルドの後**、テキストを組んだフェイスのうちフォントセットが用意できなかったものは、すべて`doc.contentWarnings`に`fontFallback`として挙がります（[文書の中の警告](#文書の中の警告)を参照）。
+- **宣言済みのフェイスと未宣言のフェイス**：ページ上で宣言済みのフェイス（`@font-face` 規則や追加済みの `FontFace`）は、アクティブなフォントセットを通じて読み込みます（`document.fonts.load`、ワーカー内では `self.fonts`）。未宣言のフェイスについては `resolve(family, weight, style, { text, codePoints })` に問い合わせます。リゾルバーは単一ファイル（バイト列またはURL）、ファイルの配列（サブセット群）、スライスやバリアブル軸範囲を表す `{ source, unicodeRange, weight, style }` 記述子、または `null` のいずれかを返せます。すべてのダウンロード完了後、エンジンは設定順およびリゾルバーが返したスライス順（たとえば `latin` → `latin-ext` → `greek` の順）で `FontFace` を登録するため、ネットワークの到着順に左右されない再現性の高いフォント解決が保証されます。読み込まれたファイルは、[SVG画像](/ja/docs/configuration-resources#svgの文字のフォント)やレイアウトワーカーが参照する共通フォントレジストリにも登録されます。なお、リゾルバー側でスタイルシートを注入してフォントを宣言し、`null` を返す実装も可能です。
+- **フォントレポート**：`prepareFonts` が返すレポートでは、読み込み済みまたはシステムインストール済みのフェイスで賄えたものを `loaded`、依然として見つからないものを `missing`、別のウェイトや斜体からブラウザが擬似合成するものを `synthesized` に分類し、リゾルバー経由で追加した `FontFace` の総数を `added` として返します。待機時間の上限は `timeoutMs`（既定は `10_000`）で、期限切れ時点で読み込み中のフェイスは `missing` 扱いとなります。フォントセットが存在しない環境（Nodeなど）では `prepareFonts` は何も行わず、すべてを `loaded` として報告します。
+- **読み込みとビルドの一括実行**：`buildDocumentWithFonts(content, config, options)` は、フォントを準備したうえで `buildDocumentAsync` を実行し、実際にページ上で組版されたフェイスを確認して不足分（別ウェイトで代用できても組版時に初めて要求されたウェイトを含む）を `resolve` から取得し、最大2回の追加ビルドで仕上げます。任意のビルド関数を同じ仕組みで包む `withLoadedFonts(build, options)` も用意されており、章ごとにビルドする書籍や複数文書を返すバンドル（`buildBundle`）にそのまま使えます。最終的なフォントレポートを受け取りたい場合は `options.onFonts` を渡してください。
+- **ビルド後の確認**：それでも組版時に用意できなかったフォントフェイスが残った場合は、`doc.contentWarnings` に `fontFallback` として記録されます（[文書の中の警告](#文書の中の警告)を参照）。
 
-**数字のスタイル。** [`figureStyle`](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を持つスタイルは、機能付きファミリーでテキストを組みます。名前はベースファミリーの名前の後に`@`とOpenType機能を続けたもの（`EB Garamond@onum`）です。`prepareFonts`と`resolve`にはベースファミリーが求められ、エンジンは同じファイルから`featureSettings`記述子付きで機能付きファミリーのフェイスを宣言します。レイアウトワーカーの`FontPayload`は、そうしたフェイスのために省略可能な`featureSettings`を受け取ります。`family`は機能付きファミリー、バッファーはベースファミリーのファイルです。`configFeatureFamilies(config)`は、設定がテキストを組む機能付きファミリーを列挙します。ファイルを持たないフェイスでテキストを組むホストは、`setFigureStyleFamilies((family) => boolean)`で機能を受け取れるファミリーを指定します。それ以外のファミリーは本来の数字のままです。`baseFontFamily`と`featureFamilyParts`はその名前を分解し、`withFigureStyle(fontFamily, figureStyle)`は名前を組み立てます。`freezeFontFeatures(bytes, features)`は、機能を適用しないCanvas（NodeのSkia）のために、機能の単純置換が与えるグリフへ文字を対応させた`cmap`を持つTrueTypeまたはOpenTypeファイルの複製を返します。
+**数字のスタイル**：[`figureStyle`](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル) を指定したスタイルは、ベースファミリー名の後ろに `@` とOpenType機能タグを付けた「機能付きファミリー」（例：`EB Garamond@onum`）を使って組版されます。`prepareFonts` と `resolve` にはベースファミリーが渡され、エンジンが同じフォントファイルから `featureSettings` 記述子付きで機能付きファミリーを宣言します。レイアウトワーカーの `FontPayload` でも、`family` に機能付きファミリー名、`buffer` にベース書体のバイト列を指定し、省略可能な `featureSettings` を添えることができます。機能付きファミリーを扱うための補助関数も揃っています。
 
-後から届いたフェイスは、エンジンが自分で拾います。エンジンはフォントセットごとに、前回確かめたときに各ファミリーのどのフェイスが読み込まれていたかを覚えています。ビルドは開始時にもう一度確かめ（フォントセットが増えたか減ったか、読み込み中か、フェイスの読み込みが終わったときだけ）、フェイスが変わったファミリーで計測した結果を捨てます。`watchFonts(fontSet)`はフェイスが読み込まれるたびに同じことを行い、一度に届くスライスがいくつあっても、アニメーションフレームあたり最大1回にとどめます。`onFontsChanged(listener)`は、どのファミリーが変わったかをホストに知らせるので、ホストはページをレイアウトし直せます。
+- `configFeatureFamilies(config)` は、設定内で使用されるすべての機能付きファミリーを列挙します。
+- `setFigureStyleFamilies((family) => boolean)` は、生のフォントファイルを持たない環境において、どのファミリーがOpenTypeの数字機能に対応しているかをエンジンへ伝えます（対象外のファミリーは標準の数字で組まれます）。
+- `baseFontFamily`、`featureFamilyParts`、`withFigureStyle(fontFamily, figureStyle)` は、機能付きファミリー名の分解と組み立てを行います。
+- `freezeFontFeatures(bytes, features)` は、NodeのSkiaなど OpenType の `font-feature-settings` を解釈しないCanvas向けに、単一置換機能が指すグリフへ `cmap` テーブルを直接書き換えたTrueType/OpenTypeフォントのコピーを生成します。
+
+**後から届いたフォントの自動検知**：ビルドの後に遅れて読み込みが完了したフェイスも、エンジンが自動的に検出します。Postextはフォントセットごとに「前回どのファミリーのどのフェイスが揃っていたか」のスナップショットを保持しており、次のビルド開始時に（フォントセットの数や読み込み状態に変化があった場合のみ）フェイス構成が変わったファミリーの計測キャッシュを破棄します。ライブUIでフォント到着と同時に再組版を走らせたい場合は、到着したスライスのまとまりをアニメーションフレームあたり最大1回に束ねる `watchFonts(fontSet)` と、`onFontsChanged(listener)` を組み合わせて使います。
 
 ```ts
 import { watchFonts, onFontsChanged } from 'postext';
@@ -651,14 +682,14 @@ const stop = watchFonts();                         // 既定はdocument.fonts
 const off = onFontsChanged((families) => relayout());
 ```
 
-`prepareFonts`は、読み込み先のフォントセットの監視を始めます（`watch: false`で無効になります）。
+なお、`prepareFonts` を呼び出すと、対象のフォントセットに対する監視が自動的に開始されます（無効にする場合は `watch: false` を指定します）。
 
 ### 計測キャッシュ
 
-テキストの計測は、レイアウトの中で負荷の高い処理です。2種類のキャッシュがこれを軽くしています。
+組版パイプラインの中で最も計算コストが高いのが、テキストの幅と高さの計測です。編集のたびに軽快なレスポンスを保つため、Postextは二層のキャッシュを備えています。
 
-- **自分で持つブロックキャッシュ**。`createMeasurementCache()`は`MeasurementCache`を返します。これは計測したすべての段落を、テキスト、フォント、幅、改行のオプション、有効なハイフネーション辞書をキーとして記憶します。`buildDocument`（または`buildDocumentAsync`）の3番目の引数に渡すと、1回のビルドの配置のパスの間やビルドの間で計測結果を再利用できます。キー入力のたびに文書をレイアウトするエディターなら、変更された段落だけを計測すれば済みます。キャッシュがなければ、パスのたびにすべてのブロックを計測し直します。キャッシュから読んだ段落は新たに計測した段落と同じなので、キャッシュを使ったビルドは、使わないビルドとすべての行を同じように組みます。postext 1.4.1では、キャッシュした段落から最終行がラントであるという印が失われ、ラントの詰めや段末そろえで違う改行になることがありました。キャッシュは、自分が埋められたときの計測の世代を記録しています。あるファミリーのフェイスが届いたり消えたりすると、次の参照のときにそのファミリーで組んだブロックを捨てるので、フォントの読み込みをまたいで保持したキャッシュが、代替フォントで計測した行を返すことはありません。
-- **グローバルな幅のキャッシュ**。語の幅は、ページ内のすべてのビルドが共有するモジュールの状態に、フォント文字列ごとにキャッシュされます。pretextにも独自のキャッシュがあります。エンジンは、あるファミリーのフェイスが変わると（ビルドの開始時、`watchFonts`、`prepareFonts`、`loadBundleFonts`）、そのファミリーの幅を捨てます。pretextのキャッシュにはファミリーごとの索引がないので、丸ごと消去します。
+- **自分で管理するブロックキャッシュ**：`createMeasurementCache()` が返す `MeasurementCache` は、計測済みの段落を「テキスト内容・フォント・段幅・改行オプション・有効なハイフネーション辞書」の組み合わせをキーとして保持します。`buildDocument`（または `buildDocumentAsync`）の第3引数に渡すと、1回のビルド内における複数回の配置パス間だけでなく、連続する再ビルド間でも計測結果が再利用されます。キー入力ごとに組版し直すエディタでも、実際に書き換わった段落だけを再計測すれば済みます。キャッシュから取り出した段落は新規計測とまったく同じ状態を持つため、キャッシュの有無で改行位置がずれることはありません（postext 1.4.1では、キャッシュされた段落から最終行がラントである印が欠落し、ラントの詰めや段末そろえで異なる改行になる不具合がありましたが解消済みです）。さらにキャッシュは格納時のフォント世代を記憶しており、ファミリーのフェイスが増減すると次の参照時にそのファミリーで組んだブロックを破棄するため、代替フォント時代の古い計測結果が残り続ける心配もありません。
+- **グローバルな単語幅キャッシュ**：個々の単語の幅は、同じ実行環境（レルム）内の全ビルドで共有されるモジュール状態に、フォント文字列ごとにキャッシュされます。また、pretext側にも独自の内部キャッシュがあります。あるファミリーのフェイス構成が変わると（ビルド開始時や `watchFonts`・`prepareFonts`・`loadBundleFonts` の実行時）、エンジンはそのファミリーの単語幅を破棄し、ファミリー単位の索引を持たないpretextキャッシュについては全体をクリアします。
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -675,17 +706,17 @@ evictFontFamilies(['EB Garamond']);   // そのファミリーの幅とキャッ
 clearMeasurementCache();              // すべてのファミリー
 ```
 
-テキストを少しずつ計測するアプリケーション向けに、`cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)`と`cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)`があります。`measureBlock`と`measureRichBlock`の引数に加えて、最後にキャッシュを取ります。
+テキストブロックを個別に計測する用途には、`cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` と `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` が使えます。それぞれ `measureBlock` / `measureRichBlock` と同じ引数の末尾に `cache` を渡します。
 
 ### 改行器（WebAssembly）
 
-段落はKnuth–Plassで行に分けられます。postext 1.33以降は、Rustで書かれWebAssemblyにコンパイルされた改行器（30 KB、パッケージに同梱）がこれを実行します。TypeScriptの改行器と同じ演算を同じ順序で行い、同じ改行位置を選びます。本1冊の組版は約15%速くなります。設定は不要です。
+Postextは段落の行分割にKnuth–Plassアルゴリズムを採用しています。postext 1.33以降では、Rustで実装されWebAssemblyへコンパイルされた改行エンジン（30 KB、パッケージ同梱）が標準で動作します。TypeScript版のフォールバック実装とまったく同じ演算を同じ順序で実行するため、同一の改行位置を保ったまま、書籍1冊あたりの組版速度をおよそ15%高速化できます。特別な設定は不要です。
 
-- ワーカー、Node、Bunでは、最初の段落でモジュールがコンパイルされます。
-- ページのメインスレッドでは、ブラウザーがこの大きさのモジュールを非同期でしかコンパイルしないため、バックグラウンドでコンパイルされ、それまではTypeScriptの改行器が処理します。最初の組版の前に`await initLineBreaker()`を呼ぶと、最初の段落から使われます。WebAssemblyが使えない環境では`false`を返します。
-- WebAssemblyがない環境や、コンテンツセキュリティポリシーが拒否する環境（`'wasm-unsafe-eval'`のない`script-src`）では、すべての段落をTypeScriptの改行器が処理します。
+- Web Worker、Node、Bun環境では、最初の段落を処理するタイミングでWASMモジュールが同期的にコンパイルされます。
+- ブラウザのメインスレッドでは、このサイズのモジュールの同期コンパイルが禁止されているためバックグラウンドで非同期コンパイルが進み、完了までの間はTypeScript版が処理を引き受けます。最初の組版前に `await initLineBreaker()` を呼んでおけば、1段落目からWebAssembly版が使われます（WebAssembly非対応環境では `false` を返します）。
+- WebAssemblyが存在しない環境や、`'wasm-unsafe-eval'` を許可しない厳格なCSP（コンテンツセキュリティポリシー）下では、すべての段落が自動的にTypeScript版で処理されます。
 
-両者は同じ改行位置を選ぶので、どちらが処理しても組版は変わりません。`useWasmLineBreaker(false)`を呼ぶと、TypeScriptの改行器だけを使います。2つを比べるためのものです。
+どちらの実装を選んでも組版結果は完全に一致します。比較やベンチマークのためにTypeScript版へ固定したい場合は、`useWasmLineBreaker(false)` を呼び出してください。
 
 ```ts
 import { initLineBreaker, buildDocument } from 'postext';
@@ -696,40 +727,40 @@ const doc = buildDocument({ markdown }, config);
 
 ### 1つのページで共有されるグローバルな状態
 
-Postextの状態の一部は、モジュールレベルの変数にあります。同じJavaScriptのレルム（realm）で`postext`をインポートするものは、すべてこれを共有します。ページとそのスクリプトは1つのコピーを共有し、iframeやワーカーはそれぞれ別のコピーを使います。1ページに1文書なら問題は起きません。1ページに複数の文書がある場合（2つのライブプレビュー、サンプルのギャラリーなど）は影響が出ます。
+Postextの内部状態やキャッシュの一部はモジュールレベルの変数に置かれており、同じJavaScriptの実行環境（レルム）内で `postext` をインポートするコードすべてで共有されます。通常のWebページとスクリプト群は1つのレルムを共有し、`<iframe>` やWeb Workerはそれぞれ独立したレルムを持ちます。1ページに1文書しか扱わないアプリなら意識する必要はありませんが、ライブプレビューを並べて表示したりサンプルギャラリーを構築したりする場合は、次の共有リソースに注意してください。
 
-- **リソースの画像**。`registerResourceImage(fileId, image)`は、`fileId`をキーとする1つの登録簿に書き込み、`renderPage`と`renderPageToCanvas`がそこから読みます。2つの文書がどちらも`figure.svg`を登録すると、その項目を共有し、最後の登録が両方に適用されます。ファイルidには文書ごとの接頭辞を付け、文書が不要になったら`unregisterResourceImage(fileId)`か`clearResourceImages()`を呼んでください。canvasバックエンドがキャッシュするラスターも同じキーで管理され、画像と一緒に破棄されます。
-- **テキストの計測**。計測した幅は、フォント文字列とテキストごとにレルム全体でキャッシュされます。あるファミリーのフェイスが届いたり消えたりすると、エンジンはすべての文書についてそのファミリーの幅を捨てます（[レイアウトの前にフォントを読み込む](#レイアウトの前にフォントを読み込む)を参照）。`clearMeasurementCache()`はすべてを捨てます。
-- **解決済みの設定**。設定オブジェクトはそれぞれ1回だけ解決され、その結果がオブジェクトに結び付けてキャッシュされます。ビルドのたびに、まずオブジェクトを解決したときのテキストと比べるので（`JSON.stringify`を1回。55 KBの本の設定で約0.1 ms、240 KBの設定で約1.5 ms）、その場で書き換えた設定は、どの深さの変更でも（`config.bodyText.fontSize = …`、パレットの色）解決し直されます。`invalidateConfig(config)`を呼べば、解決結果を手動で捨てられます。`stableStringify`と`hashString`は、キーの順序に左右されない内容のキーを返します。設定ごとにレイアウトをキャッシュするホスト向けです。
-- **ハイフネーションの言語**。ビルドのたびに、プロセス全体のハイフネーション言語が、その文書の`bodyText.hyphenation.locale`に設定されます。公開されている`hyphenateText(text)`と`layoutDesignSlot`は、言語を渡さなければ最後のビルドの言語を使います。`hyphenateText(text, 'es')`のように呼んでください。
-- **数式エンジン**。MathJaxのエンジンと描画済み数式のキャッシュは、レルムに1つずつです。`initMathEngine()`で一度起動すれば、レルム内のすべての文書で使われます。
-- **改行器**。WebAssemblyの改行器はレルムに1つで、コンパイルは1回だけです。`useWasmLineBreaker(false)`は、レルム内のすべての文書についてこれを無効にします。
+- **リソース画像**：`registerResourceImage(fileId, image)` は `fileId` をキーとする単一のマップに書き込まれ、`renderPage` と `renderPageToCanvas` がそこを参照します。2つの文書がどちらも `figure.svg` を登録すると後の登録で上書きされてしまうため、`fileId` には文書ごとの接頭辞を付け、不要になった時点で `unregisterResourceImage(fileId)` または `clearResourceImages()` で解放してください。canvasバックエンドが保持するラスターキャッシュも同じキーに紐付いており、画像登録の解除とともに破棄されます。
+- **テキスト計測**：単語の幅は、フォント文字列とテキストをキーとしてレルム全体でキャッシュされます。あるファミリーのフェイスが読み込まれたり解除されたりすると、エンジンはレルム内の全文書を対象にそのファミリーの幅キャッシュを消去します（[レイアウトの前にフォントを読み込む](#レイアウトの前にフォントを読み込む)を参照）。`clearMeasurementCache()` を呼ぶとすべてクリアされます。
+- **解決済みの設定**：設定オブジェクトはオブジェクト参照ごとに1回だけ解決され、その結果がキャッシュされます。再利用の前には直列化比較（`JSON.stringify` 1回分。55 KBの書籍設定で約0.1 ms、240 KBの設定で約1.5 ms）でインプレース変更の有無を確認するため、`config.bodyText.fontSize = …` やカラーパレットの編集のような深い階層の書き換えも自動検知して再解決されます。手動で破棄したい場合は `invalidateConfig(config)` を呼び出してください。設定ごとにレイアウト結果をキャッシュしたいホストアプリケーション向けに、プロパティの並び順に左右されない安定したキーを作る `stableStringify` と `hashString` も用意されています。
+- **ハイフネーション言語**：ビルドを実行するたびに、レルム全体のハイフネーション言語がその文書の `bodyText.hyphenation.locale` へ設定されます。単独で呼び出せる `hyphenateText(text)` や `layoutDesignSlot` は言語引数を省略すると直前のビルドの言語を引き継ぐため、`hyphenateText(text, 'es')` のようにロケールを明示することをおすすめします。
+- **数式エンジン**：MathJaxのインスタンスとレンダリング済み数式のキャッシュはレルムごとに1つです。`initMathEngine()` を一度呼べば、同じレルム内のすべての文書で共有されます。
+- **改行器**：コンパイル済みのWebAssembly改行器もレルムごとに1つです。`useWasmLineBreaker(false)` はレルム内のすべての文書に対してWASM版を無効化します。
 
-最も簡単な分離は、文書ごとにレルムを分けることです。ライブサンプルごとにiframeを使う（CodePenの埋め込みがこれにあたります）か、計測とハイフネーションのために文書ごとに[レイアウトのワーカー](#web-workerでレイアウトを実行する)を使います（画像は引き続きページに登録されます）。
+最も確実な分離方法は、文書ごとにレルムそのものを分けることです。複数のライブサンプルを並べるならそれぞれを `<iframe>` に入れ（CodePenの埋め込みと同じ方式です）、計測とハイフネーション状態を分離したいなら文書ごとに専用の[レイアウトのワーカー](#web-workerでレイアウトを実行する)を立ててください（リソース画像の登録は引き続きページ側で行います）。
 
 ### Word文書（`postext/word`）
 
-`postext/word`サブパスは、DOMを使わずに、ブラウザー、Worker、NodeでWord文書（`.docx`）を書き出し、読み込みます。SandboxのWordのダイアログ、コマンドラインの`docx`と`import-docx`は、これを土台にしています（[コマンドライン › docxとimport-docx](/ja/docs/command-line#docxとimport-docx)と[Sandbox › Word文書](/ja/docs/sandbox-books-saving#word文書)を参照）。postext 1.68以降。
+`postext/word` サブパスを使うと、DOMに依存せず、ブラウザ・Web Worker・Nodeのいずれの環境でもMicrosoft Word文書（`.docx`）の書き出しと読み込みが行えます。SandboxのWord関連ダイアログや、CLIの `docx` / `import-docx` コマンドもこのモジュールを土台にしています（詳しくは[コマンドライン › docxとimport-docx](/ja/docs/command-line#docxとimport-docx)および[Sandbox › Word文書](/ja/docs/sandbox-books-saving#word文書)を参照してください。postext 1.68以降対応）。
 
 ```ts
 import { buildDocument } from 'postext';
 import { semanticDocx, facsimileDocx, planWordFonts, isExportedDocx, applyDocxEdits } from 'postext/word';
 import { decompressWoff2 } from 'postext-pdf';
 
-const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // 書き出しと読み込みで同じid
+const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // 書き出しと読み込みで同じidを使う
 
-// 組版どおり：流し込みのテキストを本のデザインで、本のフォントを埋め込んで。
+// 組版デザイン準拠：流し込みの本文に書籍のデザインを反映し、フォントを埋め込む
 const fonts = await planWordFonts(faces, { decompressWoff2 });   // faces: { family, weight, style, files }[]
 const formatted = await semanticDocx({ chapters, config, resources, resourceBytes, fonts, title: 'Field notes' });
 
-// セマンティック：同じテキストを内容だけ、簡素なWordのスタイルで。
+// セマンティック：同じ本文を構造と内容のみに絞り、簡素なWordスタイルで出力
 const semantic = await semanticDocx({ chapters, config, resources, resourceBytes, design: 'plain', title: 'Field notes' });
 
-// ページの複製：組んだページを、各行を固定のテキストボックスに入れて。
+// ページ複製（ファクシミリ）：組版済みページの各行を固定のテキストボックスへ配置
 const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
 const facsimile = await facsimileDocx({ docs, chapters, resources, resourceBytes, fonts });
 
-// 校正したファイルを、今の本に統合する。
+// Word上で校正したファイルを、現在の本へ取り込んで統合する
 if (isExportedDocx(edited)) {
   const result = applyDocxEdits(edited, { chapters: current, resources });
   for (const e of result.edits) console.log(e.status, e.reason ?? '', e.before, '→', e.after);
@@ -737,13 +768,13 @@ if (isExportedDocx(edited)) {
 }
 ```
 
-- **`semanticDocx(options)`**：`.docx`のバイト列（`Uint8Array`）を返すPromiseです。`chapters`（`{ id, title?, markdown }`）、`config`、画像のバイト列を返す`resourceBytes(fileId)`を伴う`resources`、SVGの横にWordが必要とするPNGを作る`rasterizeSvg(svg, width, height)`（ない場合、SVGは外されます）、`fonts`（`planWordFonts`のプラン）、`title`、`author`、`date`（固定のISO日付でバイト列が再現可能になります）、Wordが独自に組むものを知らせる`onWarning`（`{ code, message, chapter? }`）を受け取ります。数式にはTeXからWordへの変換器が必要で、初めて使うときに読み込まれます。読み込めない場合、数式はTeXのまま残り、`mathUnavailable`の警告が出ます。`design`は見た目を選びます。`'book'`（既定）はWordでできる範囲で本のデザインどおりに組み、`'plain'`は内容だけを、A4のページ、1段組、Arialで、各部分が何であるかを示すWordのスタイルを使って書き出します。
-- **`facsimileDocx(options)`**：`docs`（`chapters`の順に章ごと1つの`VDTDocument`で、PDFの元になる印刷用のチェーン）と、同じ`resources`、`resourceBytes`、`rasterizeSvg`、`fonts`、`title`、`author`、`date`、`onWarning`を受け取ります。`onProgress(done, total)`は書き出したページを数えます。ページの複製を書き出します。各行をPDFが印刷するとおりに固定のテキストボックスに入れたもので、デスクトップ版のWordでレイアウトを見るためのものです。`formattedDocx`は以前の名前で、そのまま使えます。
-- **`planWordFonts(faces, options)`**：本のフォント（`{ family, weight, style, files }`。WOFF2またはsfnt、unicode-rangeの断片はいくつでも）を、Wordが埋め込む静的なTrueTypeフォントにします。`decompressWoff2`（`postext-pdf`が書き出すもの）でWOFF2を読みます。`usedText`と`fontStrings`は、書き出しで使わない断片とフォントを外します。`familySuffix`（既定は`' PTX'`）は埋め込む各ファミリーに付きます。`warnings`には、外したフォント（`restricted`、`cff`、`variable`、`missing`、`merge-failed`）と、プレビューと印刷だけのために埋め込んだフォント（`preview-print`）が並びます。
-- **`isExportedDocx(bytes)`**：ファイルが書き出しの対応表を持つかどうかを返し、例外は投げません。`readExportMap(files)`は、展開したパーツ（fflateの`unzipSync`）から対応表そのものを読みます。`exportId`、`variant`、`engine`、章とそのハッシュ、書き出したテキストのコピーが入っています。
-- **`applyDocxEdits(bytes, { chapters, resources })`**：同期関数です。校正を反映したすべての章（`chapters`）、キャプション、注、代替テキスト、表のセルが変わったリソースのディープコピー（`resources`）、`edits`、`comments`、`variant`（`formatted`、`semantic`、`facsimile`）、`writer`、`design`、`exportId`、`changed`を返します。各編集は、`chapter`、または`resourceId`と`field`（`caption`、`note`、`alt`、`cell:<行>:<列>`）、今のテキストでの`start`と`end`、`before`、`after`、`kind`（`text`、`format`、`paragraph`、`tracked`）、そして`status`とその`reason`を持ちます。`status`は`applied`、`conflict`（`changed-since-export`、`target-missing`、`no-snapshot`、`overlap`）、`rejected`（`generated`、`citation`、`citation-part`、`format-crosses-markup`、`format-partial`、`bookmarks-lost`、`resource-removed`）のどれかです。引用の中の編集は、`citation`と`citationPart`も持ちます。各コメントは`author`、`text`、位置を持ちます（書き出したテキストの上にないコメントでは`start`が-1）。書き出した`.docx`でないファイルは`DocxReadError`を投げます。章のidは書き出したときと同じでなければなりません。知らない章への編集は報告されるだけで、適用されません。
+- **`semanticDocx(options)`**：流し込み型の `.docx` バイト列（`Uint8Array`）を返すPromiseです。受け取る主なオプションは、`chapters`（`{ id, title?, markdown }`）、`config`、画像バイト列を返す `resourceBytes(fileId)` を伴う `resources`、SVGの代替としてWord側が必要とするPNG画像を生成する `rasterizeSvg(svg, width, height)`（未指定の場合SVGは除外されます）、`planWordFonts` で用意した `fonts`、メタデータの `title`・`author`・`date`（固定のISO日付を渡すと出力バイト列が再現可能になります）、そしてWordが独自仕様で処理する要素を知らせる `onWarning`（`{ code, message, chapter? }`）です。数式にはTeXからWordへの変換器が使われ、初回利用時に読み込まれます（読み込めない場合はTeX表記のまま残り、`mathUnavailable` の警告が出ます）。`design` は見た目を切り替えるオプションで、`'book'`（既定）はWordで再現できる範囲で書籍のデザインを引き継ぎ、`'plain'` はA4・1段組・Arial・意味役割に沿ったWordスタイルを用いて構造と内容だけを書き出します。
+- **`facsimileDocx(options)`**：`chapters` と同順で章ごとに用意した `VDTDocument` 配列 `docs`（PDF生成時と同じ組版結果の連なり）と、`resources`・`resourceBytes`・`rasterizeSvg`・`fonts`・`title`・`author`・`date`・`onWarning` を受け取ります。進捗を数える `onProgress(done, total)` も指定可能です。PDFで印刷されるとおりの行位置で各行を固定テキストボックスに収めた「ページ複製」を書き出すため、デスクトップ版Wordで組版レイアウトを確認する用途に適しています。なお、旧名の `formattedDocx` も引き続き同じ実装を指す別名として公開されています。
+- **`planWordFonts(faces, options)`**：書籍で使うフォント（`{ family, weight, style, files }`。WOFF2またはsfnt形式、任意の数の `unicode-range` スライスに対応）を、Wordへ埋め込める静的なTrueTypeフォントに変換します。WOFF2の展開には `postext-pdf` が公開する `decompressWoff2` を渡します。`usedText` と `fontStrings` を渡すと書き出しで使わないスライスや書体を省け、`familySuffix`（既定は `' PTX'`）は埋め込み時のファミリー名衝突を防ぎます。戻り値の `warnings` には、除外されたフォント（`restricted`・`cff`・`variable`・`missing`・`merge-failed`）や、プレビューと印刷用途に限って埋め込まれたフォント（`preview-print`）が報告されます。
+- **`isExportedDocx(bytes)`**：Postextから書き出した際の往復用対応表（エクスポートマップ）を含んでいるかを真偽値で返します（不正な入力でも例外は投げません）。展開済みパーツ（fflateの `unzipSync` などで解凍したもの）から対応表本体を読み出す `readExportMap(files)` も用意されており、`exportId`、`variant`、`engine`、章ごとのハッシュ値、書き出し時のテキストスナップショットを取得できます。
+- **`applyDocxEdits(bytes, { chapters, resources })`**：Word上で行われた編集を現在の原稿とリソースへ同期的にマージします。戻り値には、更新後の全章 `chapters`、キャプション・注・代替テキスト・表セルに変更があったリソースのディープコピー `resources` に加え、`edits`、`comments`、`variant`（`formatted`・`semantic`・`facsimile`）、`writer`、`design`、`exportId`、`changed` が含まれます。各編集エントリは、対象箇所（`chapter`、または `resourceId` と `field`［`caption`・`note`・`alt`・`cell:<行>:<列>`］）、現在テキストにおける `start` / `end`、`before` / `after`、`kind`（`text`・`format`・`paragraph`・`tracked`）、および `status` と `reason` を持ちます。`status` は `applied`、`conflict`（`changed-since-export`・`target-missing`・`no-snapshot`・`overlap`）、`rejected`（`generated`・`citation`・`citation-part`・`format-crosses-markup`・`format-partial`・`bookmarks-lost`・`resource-removed`）のいずれかです（引用内の編集では `citation` と `citationPart` も付きます）。コメントには `author`、`text`、位置情報が付きます（書き出した本文上に紐付かないコメントは `start` が `-1` になります）。Postext製ではない `.docx` を渡すと `DocxReadError` が投げられ、章の `id` は書き出し時と一致している必要があります（未知の章への編集は適用されず報告のみ行われます）。
 
-それ以外のWordファイルは、スタイルのテンプレートを使ってMarkdownとして読み込みます。
+Postext製ではない一般のWord文書をMarkdownとして取り込む場合は、インポート用のスタイルテンプレートを使って対応付けます。
 
 ```ts
 import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
@@ -756,18 +787,18 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 });
 ```
 
-- **`readDocx(bytes)`**：ファイルを読んでWordのモデルにします。モデルには、スタイル、段落、注、画像、文書の`title`、読み込み用のテンプレートを含むファイルならそのテンプレート（`embeddedTemplate`。postext 1.67までのWordへの書き出しが書き込んでいたもの）が入ります。Word文書でないファイルでは`DocxReadError`を投げます。
-- **`wordToPostext(word, settings)`**：モデルを章（`{ title, markdown }`）、画像、表に変換します。テンプレートは、Wordの各スタイルを、設定の見出し、段落スタイル、囲み、引用、キャプションのどれかに対応づけます。`chapters: 'split'`はレベル1の見出しごとに章を始め、`'single'`は1つの章にまとめます。画像（`id`、`media.bytes`、`caption`、`alt`）と表（`id`、`model`、`caption`）は、ホストがリソースとして保存します。`skippedPictures`には、取り込まなかったEMF、WMF、TIFFの画像が並びます。
-- **`analyzeDocx(word, template, config)`**：Sandboxが読み込みの前に表示する品質レポートです。使われているスタイル、スタイルの付いた段落の数、`directFormatting`、`manualHeadings`、`typedNumbering`などの指摘を、それぞれ件数と例を添えて返します。
-- <strong>`wordStyleTracking(word, template, config)`</strong>と<strong>`applyStyleTracking(config, tracking)`</strong>：Wordのスタイルの文字間隔を、文字間隔を指定していない設定のスタイルに引き継ぎます。
+- **`readDocx(bytes)`**：`.docx` ファイルを読み込み、スタイル・段落・注・画像・文書 `title`、そして旧バージョン（postext 1.67以前）の書き出しファイルに埋め込まれていたテンプレート（`embeddedTemplate`）を含むWordモデルを返します。Word文書でない場合は `DocxReadError` を投げます。
+- **`wordToPostext(word, settings)`**：Wordモデルを章配列（`{ title, markdown }`）、画像、表へ変換します。テンプレートがWordの各スタイルをPostextの見出し・段落スタイル・囲み・引用・キャプションへ割り当てます。`chapters: 'split'` を選ぶとレベル1の見出しごとに章を分け、`'single'` を選ぶと1つの章にまとめます。抽出された画像（`id`、`media.bytes`、`caption`、`alt`）と表（`id`、`model`、`caption`）はホスト側でリソースとして保存でき、非対応のためスキップされたEMF・WMF・TIFF画像は `skippedPictures` に列挙されます。
+- **`analyzeDocx(word, template, config)`**：Sandboxが取り込み前に提示する品質レポートを生成します。使用中のスタイル、スタイル適用済み段落の割合に加え、`directFormatting`（直接書式）、`manualHeadings`（手動見出し）、`typedNumbering`（手打ち番号）といった指摘事項を件数・実例付きで返します。
+- **`wordStyleTracking(word, template, config)` と `applyStyleTracking(config, tracking)`**：Wordのスタイルに設定された文字間隔（トラッキング）を、独自の文字間隔を指定していないPostext側のスタイルへ引き継ぎます。
 
 ### 人が承認する提案（`postext/review`）
 
-サブパス `postext/review` は、Sandbox が提案する言語別の既定値と囲み枠スタイルのまとめを設定の純粋関数として提供し、別のホストが提案して人が承認できるようにします。[WebMCP › 人が承認する提案（`postext/review`）](/ja/docs/webmcp#人が承認する提案postextreview)を参照。postext 1.102 から。
+サブパス `postext/review` は、Sandboxが提示する言語別の既定値や囲み枠スタイルの統合案を、設定に関する純粋関数として切り出して提供します。他のホストアプリケーションからでも、ユーザーの確認・承認フローを組み込めるようにするためのAPIです（詳しくは[WebMCP › 人が承認する提案（`postext/review`）](/ja/docs/webmcp#人が承認する提案postextreview)を参照してください。postext 1.102以降）。
 
 ### InDesignパッケージ（`postext-idml`）
 
-`postext-idml`パッケージは、組み上がったページをInDesign Markupのパッケージ（`.idml`）として書き出し、デザイナーがInDesignで本を仕上げられるようにします。また、`.idml`をPostextの本として読み込みます。書き出しは、Word向けのページの複製と同じく、ページのディスプレイリストをもとに作り、DOMを使いません。コマンドラインの`idml`は、これを土台にしています（[コマンドライン › idml](/ja/docs/command-line#idml)を参照）。postext 1.76から独立したパッケージになり（`npm install postext-idml`、JSRでは`@postext/idml`）、postext 1.76以降が必要です。postext 1.71から1.75までは、書き出しは`postext/idml`サブパスでした。このサブパスは1.76からありません。
+`postext-idml` パッケージは、Postextで組んだページをAdobe InDesign Markup言語のパッケージ（`.idml`）として書き出し、デザイナーがInDesign上で最終仕上げを行えるようにします。また反対に、`.idml` ファイルを読み込んでPostextの書籍データへ変換することもできます。書き出し処理はWord向けのページ複製と同じくページのディスプレイリストを直接参照するため、DOMを必要としません。CLIの `idml` コマンドもこのパッケージ上で動いています（[コマンドライン › idml](/ja/docs/command-line#idml)を参照）。postext 1.76からは独立パッケージ（`npm install postext-idml`、JSRでは `@postext/idml`）となり、postext 1.76以降が必要です（なお、postext 1.71〜1.75では `postext/idml` サブパスとして提供されていましたが、1.76で廃止されました）。
 
 ```ts
 import { buildDocument } from 'postext';
@@ -777,14 +808,14 @@ const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources
 const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: 'フィールドノート' });
 ```
 
-- **`idmlDocument(options)`**：パッケージのバイト列（`bytes`。`Uint8Array`）と、`images: 'link'`のときは隣に書き出す画像（`links`：`{ path, bytes }`。パスは`Links/photo.jpg`のような`.idml`からの相対パス）を返します。受け取るのは、`docs`（本の順に章ごと1つの`VDTDocument`）、画像のバイト列を返す`resourceBytes(fileId)`、`images`（既定の`'embed'`か`'link'`）、`title`、InDesignでの書体のスタイル名を返す`fontStyleName(family, weight, italic)`（既定ではウェイトと傾きから`Regular`、`Bold Italic`…を導きます。`Roman`のようにフォント自身のスタイル名が違う場合は、その名前を返してください）、テンプレートページの枠の外にあるテキストの段落スタイルを役割ごとに指定する`styleNames`（`body`、`heading`、`list`…）、`forms`（既定は`true`で、フォームフィールドを持つチップをInDesignのフォームフィールドにします）、`onWarning`（`{ code, message }`）です。
-- `lineBreaks`は`'keep'`（既定）または`'reflow'`です。`'keep'`では、各行はPostextが終えた位置で終わります。行末は強制改行になり、行のテキストには分割禁止が付き、行ごとに行送りを持つので、InDesignにはPDFと同じ行が表示されます。`'reflow'`では、InDesignのコンポーザーが段落を組み直します。枠、スタイル、文字、最初のベースラインはPostextのものですが、改行位置は変わることがあります。`spreads`は`'facing'`（背をはさんで2ページずつの見開き、最初のページは単独）または`'single'`（見開きごとに1ページ）です。既定は、見開きの余白（`page.margins.mirror`）を持つ本では`'facing'`、それ以外では`'single'`です。`fontFile(family, weight, italic)`は書体のフォントファイル（TrueTypeまたはOpenTypeのバイト列。WOFF2は先にデコードしたもの）を返します。これがあると、パッケージは各書体にファイルの名前テーブルどおりの名前を付けます。InDesignはこの名前でフォントを探します。結果には`fonts`（`{ path, bytes }`。`.idml`の隣に`Document fonts/<ファイル>`として書き出します）が加わります。`inlineObjects`（既定は`true`）は、行内の数式、楽譜、色見本をインラインのアンカー付きオブジェクトとして書き出します。`false`では書き出さず、`text.inline`の警告を出します。
-- ページは仕上がりサイズで、向かい合うページの見開き、または1ページだけの見開きに置かれます（`spreads`）。セクションにはノンブルのスタイル（アラビア数字またはローマ数字）と各系列の開始番号が入り、最初のページの裁ち落としが文書の裁ち落としになります。罫線、ボックス、パス、画像は、線、長方形、多角形、グラフィックフレームになります。作者が指定したCMYKの色はプロセスカラーのスウォッチになり、`colorPalette`が名前を付けていればパレットの名前を使います。
-- テンプレートページの各枠のテキストは、1つのストーリーを持つ1つのテキストフレームになり、枠の囲みスタイルの名前を持つ段落スタイルが付きます。`next`でつないだ枠は、連結したテキストフレームで1つのストーリーを共有し、枠の区切りで分かれた段落も1つの段落のままです。テンプレートページの枠の外にあるテキストは、ブロックごとに1つのテキストフレームになり、Postextが置いた位置に置かれます。フィットでテキストを縮めた枠（`fit.shrinkText`）は、縮めた文字サイズと行送りを保ち、インデント、タブ位置、段落間のアキもそれに合わせて縮みます（枠のパディングは縮みません）。リスト項目のマーカーは段落の先頭に置き、タブを続け、ぶら下げインデントにします。段落は、インデント（左、1行目、右。Postextが行を置いた位置から読み取ります）、揃えとリーダーを含むタブ位置、段落後のアキを保ちます。段落スタイルには最初の段落のこれらの値が入り、枠のパディングはテキストフレームのフレーム内マージンになります。強制改行は強制改行のままです。チップの文字はテキストに残り、チップの箱（塗りと線）はその後ろの長方形になります。空のチップは細いスペースで場所を空けます。
-- フォームフィールドを持つチップ（`field="…"`。[PDF出力 › フォームフィールド](/ja/docs/configuration-pdf-output#フォームフィールド)を参照）は、チップの箱の上に置くInDesignのフォームフィールドになり、チップの塗りと線で描かれます。テキストと数値はテキストフィールド（フィールドの名前、チップの文字サイズ、`multiline`、`readonly`、`required`、`tooltip`を持ちます）、選択肢はコンボボックス（選択肢付き）、チェックボックスは2つの表示状態を持つチェックボックス（値がそう示していれば、初期状態でチェックが入ります）になります。フィールドの文字はテキストに入れず、その場所は空けたままにします。InDesignのフォームフィールドには初期値、数値の書式、計算、揃えがないため、これらはフィールドのスクリプトラベル（`postext:value`、`postext:format`、そして`calc`属性と同じ書き方の`postext:calc`。数値や入れ子の計算も含みます）に入れ、`field.value`または`field.script`の警告を出します。`forms: false`にすると、こうしたチップもほかのチップと同じように書き出し、値はテキストになります。
-- 表はInDesignの表になります。表の角丸の枠は直角で書き出します（`table.radius`）。行内の数式、楽譜、色見本は、その行のアンカー付きオブジェクトになります。リンクはInDesignのハイパーリンクになり、URLまたはページを指します。行を保つ場合、右から左へ書く文字は右から左のストーリーとして書き出します。`lineBreaks: 'reflow'`では左から右に書き出し、`text.rtl`の警告を出します。縦組みのテキストは縦組みのストーリーとして書き出し、文字の1列が1行になります。InDesignに渡せないもの（圏点）には`text.vertical.*`の警告を出します。SVG画像はSVGのまま配置します。InDesign 2020以降で読み込めます（`image.svg`）。
+- **`idmlDocument(options)`**：パッケージのバイト列（`bytes`：`Uint8Array`）と、`images: 'link'` を選んだ場合に隣へ書き出す画像ファイル群（`links`：`{ path, bytes }`、パスは `Links/photo.jpg` のような `.idml` からの相対パス）を返します。引数には、書籍順に章ごとの `VDTDocument` を並べた `docs`、画像バイト列を返す `resourceBytes(fileId)`、`images`（既定は `'embed'`、リンク配置なら `'link'`）、`title`、ウェイトと斜体から標準導出（`Regular` や `Bold Italic` など）できない書体固有のスタイル名（例：`Roman`）を返す `fontStyleName(family, weight, italic)`、テンプレートページの枠外テキストに役割別の段落スタイル名を割り当てる `styleNames`（`body`・`heading`・`list` など）、チップのフォームフィールド変換を制御する `forms`（既定は `true`）、および `onWarning`（`{ code, message }`）を渡します。
+- **改行・見開き・フォント・インライン要素**：`lineBreaks` は `'keep'`（既定）または `'reflow'` を指定します。`'keep'` ではPostextが決めた行末すべてに強制改行と分割禁止を設定し、行ごとに行送りを保持するため、InDesign上でもPDFと一字一句同じ行組が再現されます。`'reflow'` を選ぶと、枠・スタイル・書体・先頭ベースラインはPostextのものを引き継ぎつつ、段落の行組自体はInDesignのコンポーザーに再計算させます。`spreads` は `'facing'`（ノドを挟む2ページ見開き、冒頭ページのみ単独）か `'single'`（見開き1ページ）を選びます。既定値は `page.margins.mirror` が有効な本では `'facing'`、それ以外では `'single'` です（postext 1.78以降はCLIでも `--spreads` として指定できます）。`fontFile(family, weight, italic)` にTrueTypeまたはOpenTypeのバイト列（WOFF2は事前にデコードしたもの）を返させると、InDesignがフォント検索に使う内部Nameテーブル準拠の名前を付け、`.idml` の隣の `Document fonts/<ファイル>` に書き出すための `fonts` 配列（`{ path, bytes }`）も返却します。`inlineObjects`（既定は `true`）を `false` にすると、行内の数式・楽譜・色見本を出力せず `text.inline` 警告を出します。
+- **版面・見開き・カラー**：各ページは仕上がりサイズで作成され、`spreads` の指定に従って見開き配置されます。セクションにはアラビア数字・ローマ数字などのノンブル形式と各系列の開始番号が引き継がれ、1ページ目の裁ち落とし設定が文書全体の裁ち落としになります。罫線・ボックス・パス・画像はInDesignネイティブの線・長方形・多角形・グラフィックフレームへ変換されます。作者が定義したCMYKカラーはプロセスカラーのスウォッチとなり、`colorPalette` に名前が付いていればそのパレット名がそのままスウォッチ名になります。
+- **ストーリー・テキスト枠・組版体裁**：テンプレートページの各枠内テキストは、枠の囲みスタイル名を持つ段落スタイルが適用された独立ストーリーのテキストフレームになります。`next` で連結された枠同士は連結テキストフレームとして1つのストーリーを共有し、枠をまたいだ段落も分断されず1段落のまま保たれます。枠外の本文はブロックごとに配置座標を保ったテキストフレームになります。自動フィットで文字を縮小した枠（`fit.shrinkText`）は縮小後の文字サイズと行送りを保持し、インデント・タブ位置・段落間のアキも比例して縮小されます（枠のパディングは維持されます）。リスト項目は先頭にマーカーとタブを置きぶら下げインデントで構成され、段落の左右・1行目インデント（Postextの行座標から算出）、揃え位置やリーダーを含むタブストップ、段落後のアキ、強制改行も維持されます（段落スタイルには先頭段落の値が入り、枠のパディングはフレーム内マージンへ写されます）。チップの文字は本文中に残り、塗りと線を持つ背後の箱は長方形オブジェクトとして配置されます。空のチップは細いスペースで幅を確保します。
+- **インタラクティブ・フォームフィールド**：`field="…"` 属性を持つチップ（[PDF出力 › フォームフィールド](/ja/docs/configuration-pdf-output#フォームフィールド)を参照）は、チップの塗りと線をまとったInDesignのフォームフィールドとしてチップの箱の上に配置されます。テキストと数値はテキストフィールド（フィールド名・文字サイズ・`multiline`・`readonly`・`required`・`tooltip` 付き）、選択肢は選択肢入りのコンボボックス、チェックボックスはオン・オフ2状態のチェックボックス（値に応じて初期チェック済み）になります。フィールドの文字自体は本文テキストに含めず場所だけを空けておきます。InDesignのフォームフィールドには初期値・数値書式・計算式・揃えを直接持つ機能がないため、これらはスクリプトラベル（`postext:value`、`postext:format`、`calc` 属性と同じ書式で数値や入れ子計算にも対応する `postext:calc`）に格納し、`field.value` または `field.script` の警告を出します。`forms: false` を渡すと通常のチップとして静的なテキストで書き出されます。
+- **表・ハイパーリンク・書字方向・SVG**：表はInDesignネイティブの表に変換されます（角丸指定 `table.radius` は直角になります）。行内の数式・楽譜・色見本はインラインのアンカー付きオブジェクトとして、リンクはURLまたはページ遷移を指すInDesignハイパーリンクとして出力されます。右から左へ書く（RTL）言語は行保持モードならRTLストーリーとして書き出されますが、`lineBreaks: 'reflow'` ではLTRになり `text.rtl` 警告が出ます。縦組みのテキストは縦組みストーリー（1列が1行）として出力され、InDesignへ変換できない要素（圏点など）には `text.vertical.*` 警告が出ます。SVG画像はInDesign 2020以降で読み込めるSVG形式のまま配置されます（`image.svg`）。
 
-逆方向では、`idmlToPostext`が`.idml`を読み込み、Postextの本の章（Markdown）、設定、リソースを返します。読み込んだものと、Postextに相当するものがないものを記したレポートが付きます。
+反対に `.idml` を入力としてPostextの書籍データ（Markdownの章、設定、リソース）へ変換したい場合は、`idmlToPostext` を使います。取り込めた要素とPostext側に対応する機能がない要素を整理した忠実度レポートも同時に生成されます。
 
 ```ts
 import { createBundle } from 'postext/bundle';
@@ -795,50 +826,55 @@ console.log(result.report.verdict, result.report.findings);
 const { bytes: book } = await createBundle(importBundleInput(result));
 ```
 
-- <strong>`idmlToPostext(bytes, options)`</strong>は同期関数です。`layout`は`'pages'`（元の文書を1ページずつたどるテンプレートページ）、`'flow'`（流し込みの本）、`'auto'`（既定。インポーターが決め、その理由を`reason`で返します）のいずれかです。`linkBytes(link)`はリンク画像のバイト列を渡します（`link.name`、`link.uri`）。埋め込み画像はパッケージから読み込み、バイト列が渡されなかったリンクは`missingLinks`に並びます。結果には、`chapters`（`{ title, markdown }`）、`config`（文書が設定している項目だけ）、`resources`とその`files`、本に必要な`fonts`（名前だけです。`.idml`はフォントファイルを含みません）、`report`が入ります。`report`は`verdict`（`faithful`、`approximate`、`lossy`）と`findings`を持ち、各項目に`severity`（`info`、`warning`、`loss`）、`message`、`count`、`examples`があります。<strong>`importBundleInput(result)`</strong>は、`postext/bundle`の`createBundle`に渡す入力です。
-- 元の文書が強制改行で終えている行は、そのまま本の行になります。インポーターは`bodyText.justifyHardBreaks`を有効にします。Postextから書き出した本は、同じ行のまま戻ります。InDesignで作った文書の読み込みには欠落があり、レポートがそれを一覧します。コマンドラインでは[`postext import-idml`](/ja/docs/command-line#import-idml)で、Sandboxでは本パネルの[新規メニュー](/ja/docs/sandbox-books-saving#indesignの文書を読み込む)から読み込めます。レイアウトの再現には、引き続き[エージェントスキル](/ja/docs/skill)を勧めます。2つの方法の比較は[InDesign：読み込み、書き出し、移植](/ja/docs/indesign)にあります。`spreads`は、postext 1.78以降、コマンドラインのオプション（`--spreads`）でもあります。
-- <strong>`readIdml(bytes)`</strong>と<strong>`inspectIdml(doc)`</strong>は、型付きのリーダーを単独で使うためのものです。前者はパッケージを`IdmlDocument`として読み、後者はその概要（ページ、ストーリー、フォント、使われているスタイル、画像）を返します。<strong>`openIdmlArchive(zip)`</strong>はzipにしたパッケージを読み込みます。
+- **`idmlToPostext(bytes, options)`**：同期関数です。`layout` には `'pages'`（元文書を1ページずつ再現するテンプレートページ方式）、`'flow'`（流し込み書籍方式）、`'auto'`（既定。インポーターが自動判定し、判断根拠を `reason` に返す）のいずれかを指定します。外部リンク画像のバイト列を返す `linkBytes(link)`（`link.name`・`link.uri` を参照）を渡すと資産を取り込め、解決できなかったリンクは `missingLinks` に記録されます（埋め込み画像はパッケージ内から直接読み込まれます）。戻り値には `chapters`（`{ title, markdown }`）、`config`（文書で明示的に使われている項目のみ）、`resources` と `files`、書籍で必要なフォント一覧 `fonts`（`.idml` にフォントファイル自体は含まれないため名前のみ）、および `report` が含まれます。`report` は総合判定 `verdict`（`faithful`・`approximate`・`lossy`）と、重要度 `severity`（`info`・`warning`・`loss`）・`message`・`count`・`examples` から成る `findings` を持ちます。結果をそのまま `postext/bundle` の `createBundle` へ渡せる形に整える **`importBundleInput(result)`** も用意されています。
+- **強制改行の往復再現と移植ワークフロー**：元文書が強制改行で行を終えている場合、インポーターは `bodyText.justifyHardBreaks` を有効にして同じ行区切りを保ちます。そのため、Postextから書き出した本を再び読み込むと元の行組のまま復元されます。一方、最初からInDesignで作られた文書を読み込む際には表現差による欠落が生じるため、レポートで詳細を確認してください。CLIからは [`postext import-idml`](/ja/docs/command-line#import-idml)、Sandboxからは本パネルの[新規メニュー](/ja/docs/sandbox-books-saving#indesignの文書を読み込む)で読み込めます。複雑な誌面の本格的な再現には、引き続き[エージェントスキル](/ja/docs/skill)の併用をおすすめします（両アプローチの比較は[InDesign：読み込み、書き出し、移植](/ja/docs/indesign)を参照）。
+- **低レベルIDMLリーダー**：パッケージを直接解析したい場合は **`readIdml(bytes)`**（`IdmlDocument` を返す）、その構成概要（ページ・ストーリー・フォント・使用スタイル・画像）を調べる **`inspectIdml(doc)`**、および解凍済みZIPアーカイブから開く **`openIdmlArchive(zip)`** を利用できます。
 
 ## Web Workerでレイアウトを実行する
 
-**ブラウザーでPostextを使うときは、この方法を推奨します**。ライブプレビュー、エディター、サイズ変更に追従するビューアー、Sandboxのような試用環境など、対話的なものを作るなら、`postext/worker`の`createLayoutWorker()`を通してパイプラインを動かしてください。UIのコードでは、メインスレッドで`buildDocument`を直接呼ばないでください。
+**ブラウザ上でPostextを動かすなら、この方法がおすすめです**。ライブプレビュー、エディタ、画面幅に応じて組版し直すレスポンシブなビューア、Sandboxのようなプレイグラウンドなど、対話的なUIを構築する場合は、メインスレッドで `buildDocument` を直接呼ばず、`postext/worker` の `createLayoutWorker()` を通じて組版パイプラインを実行してください。
 
-Postextには専用のWeb Workerのエントリーポイント`postext/worker`があり、パイプラインをメインスレッドから外します。大半の統合で使われることを想定している方法です。SandboxのCanvas、HTML、PDFのビューポートは、1つの`useLayoutWorker`フック（`packages/postext-sandbox/src/worker/useLayoutWorker.ts`）を通して同じ`createLayoutWorker()`のハンドルを共有し、「最後の要求が勝つ」キャンセルで動かしています。新しいキー入力は、実行中のビルドを終わる前に中止します。
+Postextには専用のWeb Workerエントリーポイント `postext/worker` が用意されており、重い組版処理をメインスレッドから切り離せます。実際、Postext Sandbox自身もこの構成を採っており、Canvas・HTML・PDFの各ビューポートが `useLayoutWorker` フック（`packages/postext-sandbox/src/worker/useLayoutWorker.ts`）を通じて単一の `createLayoutWorker()` ハンドルを共有しています。キー入力が入るたびに進行中のビルドを即座に中止する「最後の要求が勝つ（last-wins）」キャンセル方式により、編集中の操作感を損ないません。
 
-標準的な統合の概要は次のとおりです。
+標準的な組み込みは、次の5つのステップで進みます。
 
-1. **作成**：ビューポートごとに1回、`createLayoutWorker()`でワーカーを作ります。
-2. **フォントの登録**：ファミリーごとに1回、`registerFonts(payloads)`で転送可能な`ArrayBuffer`を送ります。
-3. **ビルド**：`build(content, config, { signal })`でビルドします。古いビルドをキャンセルできるよう、呼ぶたびに新しい`AbortSignal`を渡します。
-4. **置き換え**：次のビルドを始める*前に*、前のビルドのシグナルを中止します。これが「最後の要求が勝つ」パターンです。
-5. **破棄**：ワーカーを所有するコンポーネントがアンマウントされたら、ワーカーを破棄します。
+1. **作成**：ビューポートごとに1回だけ、`createLayoutWorker()` でワーカーを起動します。
+2. **フォントの登録**：書体ファミリーごとに1回、`registerFonts(payloads)` で転送可能な `ArrayBuffer` を送り込みます。
+3. **ビルド**：`build(content, config, { signal })` で組版を実行します。古いビルドを中止できるよう、呼び出しごとに新しい `AbortSignal` を渡します。
+4. **置き換え**：新しいビルドを始める*直前*に、前のビルドのシグナルを中止します（これが「最後の要求が勝つ」パターンです）。
+5. **破棄**：ワーカーを保持するコンポーネントがアンマウントされるタイミングで、ワーカーを終了します。
 
-`build(...)`から返る同じ`VDTDocument`が、後段のすべてのレンダラーに渡ります。canvasには`renderPage`/`renderPageToCanvas`、HTMLには`renderToHtmlIndexed`、PDFには（`postext-pdf`の）`renderToPdf`です。ビルドはワーカーで1回行い、ラスタライズはメインスレッドでUIが必要とするだけ何度でも行えます。
+`build(...)` が返す `VDTDocument` は、後段のあらゆるレンダラーへそのまま渡せます。canvasなら `renderPage` / `renderPageToCanvas`、HTMLなら `renderToHtmlIndexed`、PDFなら（`postext-pdf` の）`renderToPdf` です。組版自体はワーカー内で1度だけ実行し、画面描画や出力への変換はメインスレッド上で必要なだけ何度でも行えます。
 
 ### ワーカーで得られるもの
 
-- **メインスレッドが空いたまま**。解析、計測、そしてすべての配置のパスが、ワーカーの中で動きます。メインスレッドに処理が戻るのは、完成した`VDTDocument`が送り返されるときだけです。
-- **「最後の要求が勝つ」キャンセル**。`build(content, config, { signal })`は`AbortSignal`をワーカーまで通します。完了前に中止すると、メイン側では`AbortError`が発生します。ワーカーの中では、パイプラインが次のブロックごとのキャンセル確認点で`BuildCancelledError`を投げ、すぐに止まります。
-- **ワーカーごとの計測キャッシュ**。ワーカーは、存続している間1つの`MeasurementCache`を保持します。フォント、テキスト、幅が同じ後続のビルドは、キャッシュした行の計測を再利用します。長い文書に1文字入力しても、計測し直すのは入力が実際に変わったブロックだけです。
-- **メインスレッドと同一の計量値**。フォントは転送可能な`ArrayBuffer`としてワーカーに送られ、ワーカー自身の`FontFaceSet`に`new FontFace(...)`で登録されます。ワーカーはメインスレッドと同じcanvasのフォント計量値で計測するので、改行と段の高さはバイト単位で一致します。
-- **数式のラスターキャッシュがワーカーのビルドをまたいで残る**。数式レンダラーは、同一性をキーとするキャッシュに加えて、内容をキーとするラスターキャッシュも用意しています。そうしなければ、`MathRender`はワーカーの境界を越えるときに構造化複製されるため、再ビルドのたびに同一性のキャッシュが外れてしまいます。
-- **ページ上と同じ行**。ワーカーで作ったcanvasには言語を受け継ぐページがなく、フォントは言語によって別の字形を返します。エンジンは、ワーカーでもページ上と同じく、計測に使うすべてのコンテキストに文書の言語（`locale`）を設定します。そのため、`build()`が返す行は、`buildDocument`がどの言語のページで返す行とも同じです（[`bodyText.shapingLanguage: 'document'`](/ja/docs/configuration-text#本文)。postext 1.30以降の既定値です）。`'host'`では（1.30より前に保存した設定はこの値のままです）、postext 1.28までと同じく、ワーカーは言語なしで計測し、ページはそのページの言語で計測します。
+- **メインスレッドの軽快な応答性**：Markdownの解析、文字計測、複数回の配置パスがすべてワーカー内で完結します。メインスレッドに処理が戻るのは、完成した `VDTDocument` が返された瞬間だけです。
+- <strong>「最後の要求が勝つ」キャンセル制御：</strong>`build(content, config, { signal })` は `AbortSignal` をワーカー内部まで伝播させます。完了前に中止するとメイン側では `AbortError` となり、ワーカー側では直近のブロック単位のチェックポイントで `BuildCancelledError` が投げられて即座に停止します。
+- **永続的な計測キャッシュ**：ワーカーは生存期間を通じて単一の `MeasurementCache` を保持します。フォント・テキスト・段幅が同じであれば再ビルド時に計測済みの行メトリクスを再利用するため、長編書籍で1文字修正した際も、実際に変わったブロックだけが再計測されます。
+- **メインスレッドと完全一致するフォント計量値**：フォントはゼロコピーの `ArrayBuffer` としてワーカーへ転送され、ワーカー自身の `FontFaceSet` に `new FontFace(...)` で登録されます。メインスレッドと同じcanvasのフォント計量エンジンを使って測るため、改行位置も段の高さもバイト単位で一致します。
+- **ワーカー境界を越える数式ラスターキャッシュ**：数式レンダラーはオブジェクト同一性によるキャッシュとは別に、内容をキーとしたラスターキャッシュを備えています。そのため、`MathRender` オブジェクトがワーカー境界で構造化複製（structured clone）されても、再ビルドのたびにキャッシュミスを起こさずに済みます。
+- **スレッド間でぶれない言語別シェーピング**：ワーカーのcanvasには言語設定を引き継ぐDOMページが存在しませんが、OpenTypeフォントは言語によって異なる字形を返すことがあります。Postextはページ上でもワーカー内でも、計測用コンテキストすべてに文書の言語（`locale`）を設定します。したがって、`build()` が返す行組はどの言語のページ上で `buildDocument` を呼んだ場合とも完全に一致します（[`bodyText.shapingLanguage: 'document'`](/ja/docs/configuration-text#本文)、postext 1.30以降の既定値。1.30より前に保存された設定は `'host'` のままとなり、postext 1.28以前と同様にワーカーは言語指定なし・ページはそのページの言語で計測します）。
 
 ### 公開API
 
-ワーカーのクライアントは`postext/worker`サブパスにあり、名前はわずかです。
+`postext/worker` サブパスが公開しているクライアントAPIは、シンプルでコンパクトです。
 
-- **`createLayoutWorker(opts?): LayoutWorkerHandle`**：専用のワーカーを起動し（`opts.worker`で渡したワーカーを包むか、`opts.url`のワーカーエントリーを起動することもできます）、型付きのハンドルを返します。[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照してください。
-- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：フォントのバイト列をワーカーに送ります。バッファーは転送されるので、後で送り直す必要があるなら、メインスレッドに新しいコピーを残しておいてください。
-- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：それらのファミリーについてワーカーが持っているフェイスを捨てます。これで、次にそのファミリーを`registerFonts`したとき、すでに持っているフェイスと照合されずに、送ったフェイスが使われます。
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：パイプラインを実行します。`options`は`{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`です。ビルドは順番に1つずつ実行されます。`signal`を中止すると、ビルドは止まるか、キューから外されます。`onProgress({ pass, blocks, totalBlocks, pages })`は配置が進むたびに呼ばれ、`onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })`は終わったビルドのパスごとの所要時間を受け取り、`tapesKey`付きのビルドが保ったもの（`tapes`）と、パッチが運んだページ数（`pagesSent`）も受け取ります。`resourcesKey`は`content.resources`のフィンガープリントです。同じキーのビルドでは、リストは1回だけ送られます。`cacheKey`はビルド全体のフィンガープリントです。ワーカーが手元に持つキーのビルドには、直近のいくつかの文書から答えます。`tapesKey`は編集中の章を指定し、その章は前回のビルドをもとにレイアウトされます（[レイアウトのやり直し](/ja/docs/architecture#レイアウトのやり直し)）。
-- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**：文書を送り返さずに、ワーカーの文書キャッシュへビルドしておきます。読者が次に開きそうな章に使います。その`cacheKey`での次の`build`には、キャッシュから答えます。
-- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**：ページで`prepareFonts`を実行し、見つかったフェイスをワーカーに送ります。[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照してください。
-- **`LayoutWorkerHandle.dispose(): void`**：ワーカーを終了し、保留中のビルドを`AbortError`で拒否します。
-- **`FontPayload`**：`{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`。`weight`はCSSのウェイトの文字列（`'700'`、`'bold'`）です。`registerFonts`は数値（`700`）も受け付けます。`buffer`は、`registerFonts`を呼んだときにワーカーへ転送されます。`featureSettings`は機能付きファミリーのフェイスを示します（「数字のスタイル」を参照）。`prepareFonts`が設定します。
-- **`BuildCancelledError`**（`postext`からも再公開）：`options.shouldCancel`が`true`を返したときに`buildDocument`が内部で投げるものです。メインスレッドでは通常目にしません。ワーカーのプロトコルが、コードに届く前に`AbortError`に変換するからです。
+- **`createLayoutWorker(opts?): LayoutWorkerHandle`**：専用のワーカーを起動し（既存の `opts.worker` をラップしたり、`opts.url` からエントリーモジュールを読み込んだりすることも可能です）、型付きのハンドルを返します。詳しくは[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照してください。
+- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：フォントのバイト列をワーカーへ転送します。`ArrayBuffer` の所有権はワーカーへ移るため、メインスレッド側で後から再送する可能性がある場合はあらかじめ複製を保持しておいてください。
+- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：指定したファミリーについてワーカーが保持しているフォントフェイスを破棄します。これにより、次回同じファミリーを `registerFonts` した際、古いキャッシュと照合されず新しいフェイスへクリーンに置き換わります。
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：ワーカー内で組版パイプラインを実行します。`options` には `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }` を渡せます。ビルドは投入順に1つずつ実行され、`signal` を中止すると実行中なら即座に停止、待機中ならキューから取り除かれます。
+  - `onProgress({ pass, blocks, totalBlocks, pages })` は配置処理の進行に合わせて逐次呼ばれます。
+  - `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` は完了したビルドについて、パスごとの所要時間、キャッシュヒット、不足フォント、`tapesKey` 指定時の差分テープ再利用数（`tapes`）、パッチ転送されたページ数（`pagesSent`）を通知します。
+  - `resourcesKey` に `content.resources` のフィンガープリントを渡しておくと、同じキーの連続ビルドではリソース一覧の転送が初回1回だけで済みます。
+  - `cacheKey` はビルド全体のフィンガープリントで、直近の文書キャッシュに一致すればワーカーが即座に結果を返します。
+  - `tapesKey` は編集中の章を識別するキーで、前回のビルド結果をベースに差分再レイアウトを行います（[レイアウトのやり直し](/ja/docs/architecture#レイアウトのやり直し)を参照）。
+- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**：結果をメインスレッドへ返送せずに、ワーカー内部の文書キャッシュへ事前ビルドしておきます。読者が次に開きそうな章を先読みしておけば、続く同じ `cacheKey` での `build` が即座に完了します。
+- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**：ページ側で `prepareFonts` を実行し、見つかったフォントファイルをそのままワーカーへ転送します（[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照）。
+- **`LayoutWorkerHandle.dispose(): void`**：ワーカーを即座に終了し、実行中および待機中のビルドを `AbortError` で拒否します。
+- **`FontPayload`**：`{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }` の形式です。`weight` にはCSSのウェイト文字列（`'700'` や `'bold'`）のほか、`registerFonts` では数値（`700`）も指定できます。`buffer` は呼び出し時にワーカーへ転送されます。`featureSettings` は機能付きファミリーのフェイスであることを示し（「数字のスタイル」を参照）、`prepareFonts` を使う場合は自動で設定されます。
+- **`BuildCancelledError`**（`postext` からも再公開）：`options.shouldCancel` が `true` を返したときに `buildDocument` が内部で送出するエラーです。ワーカーブリッジがメインスレッド側へ渡す前に標準の `AbortError` へ変換するため、ワーカー経由では通常このエラーを直接捕捉することはありません。
 
-パッケージは、コンパイル済みのワーカースクリプトを指す`postext/worker/entry`パスも公開しています。`createLayoutWorker()`はこのURLを自動で解決します。明示的に参照する必要があるのは、バンドラーが手で組み立てた`new Worker(new URL(...), { type: 'module' })`呼び出しを要求する場合か、エントリーを自分で配信する場合（`opts.url`）だけです。
+パッケージはコンパイル済みワーカースクリプトを指す `postext/worker/entry` も公開しています。通常は `createLayoutWorker()` が自動でURLを解決するため意識する必要はありませんが、お使いのバンドラーが明示的な `new Worker(new URL(...), { type: 'module' })` 記述を求める場合や、`opts.url` でワーカースクリプトを独自配信する場合に利用できます。
 
 ### 最小限の統合
 
@@ -881,7 +917,7 @@ async function rebuild(
 layout.dispose();
 ```
 
-Reactのコンポーネントに包むと、次の形になります。
+Reactコンポーネントに組み込む場合は、次のような構成になります。
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -940,15 +976,15 @@ export function CanvasPreview({
 }
 ```
 
-パターンは常に同じです。**作成は1回、フォントの登録も1回、AbortSignal付きのビルドは何度でも、アンマウントで破棄**。
+基本の型はいつも同じです。**作成は1回、フォント登録も1回、AbortSignal付きのビルドは何度でも、そしてアンマウント時に破棄**という流れを守ってください。
 
 ### CDNからワーカーを読み込む
 
-ワーカーのスクリプトはページと同じオリジンから来なければなりません。そのため、CDNが配信する`postext/worker`のコピーは、隣にある`layout.worker.js`ファイルを起動できません。`createLayoutWorker()`がこれに対処します。
+ブラウザの同一オリジンポリシー（Same-Origin Policy）により、CDNから読み込んだ `postext/worker` が別オリジン上の `layout.worker.js` を直接起動することはできません。`createLayoutWorker()` はこの制約を自動で橋渡しします。
 
-- **esm.shならオプションなし**。`postext/worker`自体がesm.shから読み込まれている場合（モジュールのURLが`https://esm.sh/postext@1.5.0/es2022/worker.mjs`のような形）、クライアントは、対応する`https://esm.sh/postext@1.5.0/worker/entry`を、それをインポートするだけの1行の同一オリジンのblobモジュールを通して起動します。`?deps=`、`?external=`、`?alias=`を付けたインポートや、`https://esm.sh/*postext@1.5.0/worker`の形でも同じです。ワーカーには外部の依存関係を解決するインポートマップがないので、常にそのバージョンの素のビルドが使われます。
-- **ほかのサーバーなら`url`を指定**。jsDelivr（`/+esm`）やunpkgなど、ほかのCDNは検出されません。`createLayoutWorker({ url })`は`url`にあるワーカーエントリーのモジュールを起動します。同一オリジンのURLは直接、別オリジンのURLは同じblobのラッパーを通して起動します。そのサーバーはクロスオリジンのリクエスト（CORS）を許可している必要があります。
-- **バンドラーでは何も変わらない**。Vite、webpack、Next.jsでは、引き続きオプションなしで`createLayoutWorker()`を呼んでください。バンドラーがワーカーをアプリのチャンクとして出力します。
+- **esm.shは設定不要で動作**：`postext/worker` 自体がesm.sh経由（例：`https://esm.sh/postext@1.5.0/es2022/worker.mjs`）で読み込まれている場合、クライアントは対応する `https://esm.sh/postext@1.5.0/worker/entry` をインポートする1行だけの同一オリジンBlobモジュールを生成して起動します。`?deps=`、`?external=`、`?alias=` 付きのURLや `https://esm.sh/*postext@1.5.0/worker` 形式でも同様に動作します。なお、ワーカー内には外部依存を解決するインポートマップが存在しないため、常にそのバージョンの自己完結ビルドが読み込まれます。
+- **その他のCDNや独自ホストは `url` で指定**：jsDelivr（`/+esm`）やunpkgなどのCDNは自動検出されないため、`createLayoutWorker({ url })` でワーカーエントリーのURLを明示してください。同一オリジンのURLは直接、別オリジンのURLは同じBlobラッパー経由で起動されます（配信サーバー側でCORSヘッダーの許可が必要です）。
+- **バンドラー環境では変更不要**：Vite、webpack、Next.jsをお使いの場合は、引き続き引数なしで `createLayoutWorker()` を呼び出すだけで、バンドラーがワーカーをローカルアセットチャンクとして適切に出力してくれます。
 
 ```js
 import { createLayoutWorker } from 'https://esm.sh/postext/worker';
@@ -964,30 +1000,30 @@ await layout.registerFonts(await Promise.all([face(400, 'normal'), face(700, 'no
 const doc = await layout.build({ markdown }, { bodyText: { fontFamily: 'EB Garamond' } });
 ```
 
-**ワーカーにはページのフォントが見えません**。ワーカーには独自のフォントセットがあり、そこにあるのは`registerFonts`で送ったフェイスと、システムにインストールされたフォントだけです。ワーカーが見つけられないファミリーでテキストを組むビルドでは、そのテキストは代替フォントで計測されるため、改行がページと一致しません。このときクライアントは、ファミリーごとに1回コンソールに警告を出し（`"EB Garamond" is not available inside the layout worker…`）、そのファミリーを`BuildStats.missingFonts`に挙げます。これは`build`の`onStats`コールバックが受け取ります。文書自体も、同じフェイスを`fontFallback`のコンテンツ警告として含んでいます。
+**ページ上のフォントはワーカーから見えません**。ワーカーは独立した `FontFaceSet` を持っており、そこには `registerFonts` で送り込んだフェイスとシステムフォントだけが存在します。ワーカーが持っていないファミリーでテキストを組もうとすると代替フォントで計測され、ページの見た目と改行位置がずれてしまいます。その際、クライアントはファミリーごとに1回コンソールへ警告（`"EB Garamond" is not available inside the layout worker…`）を出力し、`build` の `onStats` コールバックに渡る `BuildStats.missingFonts` と、返されたVDTの `fontFallback` 警告の両方に該当ファミリーを記録します。
 
-`handle.prepareFonts(content, config, options)`は、ページで[`prepareFonts`](#レイアウトの前にフォントを読み込む)を実行し、見つかったフェイスのうちフォントレジストリにファイルがあるもの（リゾルバーのファイル、バンドルのフェイス、ページの読み取り可能な`@font-face`規則）を、文書の文字を含むスライスに限ってワーカーに送ります。フェイスがワーカーに届くと、ワーカーはそのファミリーの計測結果と、仕上がった文書のキャッシュだけを捨てます。
+ページとワーカーのフォントを簡単に同期させたいときは、`handle.prepareFonts(content, config, options)` を呼び出してください。ページ上で [`prepareFonts`](#レイアウトの前にフォントを読み込む) を実行したうえで、フォントレジストリにファイルが登録されているフェイス（リゾルバーが取得したファイル、バンドル内のフェイス、読み取り可能なページの `@font-face` 規則）のうち、文書内の文字を含む `unicode-range` スライスだけをワーカーへ転送します。ワーカーはそれらのフェイスを受け取ると、該当ファミリーの計測結果と完成文書のキャッシュだけを破棄します。
 
-フェイスは、レイアウトの後からワーカーに届いてもかまいません。ページが実際に必要としたウェイト、同じウェイトの別の`unicode-range`スライス、同じファミリー名でアップロードし直したファイルなどです。次のレイアウトはそのフェイスで計測します。ワーカーのcanvasだけではそうなりません。Chromeでは、フォントの一括指定が最初に設定された時点でフォントを解決し、その指定についてはフォントセットを見直さないので、文字は最初に応えたフェイスの幅のままになります。そこでワーカーは、あるファミリーのフェイスが遅れて届いた後は、設定する一括指定の中でそのファミリー名をもう一度書きます（`Geist, Geist`）。canvasにとっては別のファミリーリストですが、フォントも幅も同じです。ワーカーが返す文書のフォント文字列はエンジンが書いたままで、最初のレイアウトより前にフェイスがそろっているワーカーは、どの一括指定もそのまま設定します。
+初回ビルドの**後から**追加のフェイス（実際に必要となったウェイト、別の `unicode-range` スライス、同じファミリー名で差し替えたファイルなど）を登録しても、次のビルドで正しく計測に反映されます。実はChromeのワーカーcanvasには、あるCSSの `font` 一括指定を初めて解決した時点でフォントをキャッシュし、後から `self.fonts` に追加されたフェイスを見直さないという仕様があります。これを回避するため、ワーカーはあるファミリーに遅延フェイスが到着した以降、内部計測時のフォント指定でそのファミリー名を二重に並べます（例：`Geist, Geist`）。フォントも字幅も同一のままcanvas側に別指定として再解決を促す工夫であり、返されるVDT内のフォント文字列は元のきれいな名前のまま保たれます（初回ビルド前に全フェイスが揃っている場合はこの回避策自体が発動しません）。
 
 ### フォントペイロードの収集（Fontsource / Google Fonts）
 
-`registerFonts`はフォントの生のバイト列を受け取ります。取得するのはメインスレッドが適しています。中央のキャッシュがあれば、複数のワーカーインスタンスで同じバイト列を共有できるからです。
+`registerFonts` は生のフォントバイト列を受け取るため、ファイルの取得自体はメインスレッドで行い、共有キャッシュから複数のワーカーインスタンスへ配るのが効率的です。
 
-Sandboxの`collectFontPayloadsForFamilies`（`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`）は参考実装です。次の処理を行います。
+Sandboxに組み込まれている `collectFontPayloadsForFamilies`（`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`）は、実戦で検証済みのリファレンス実装として次の手順を踏んでいます。
 
-1. `https://api.fontsource.org/v1/fonts/{family-id}`に問い合わせ、ファミリーにあるウェイトとスタイルを調べます。
-2. jsDelivrにあるファミリーのパッケージ（`@fontsource/{family-id}@5/400.css`）から、サブセットとそれぞれの`unicode-range`を読みます。ファミリーごとに1回です。その後、各ファイルはそのスタイルシートを返した正確なバージョン（jsDelivrの`x-jsd-version`）に対して取得するので、ファミリーがパッケージの2つのバージョンから届くことはありません。
-3. 各ファミリーのレギュラー、ボールド、それぞれのイタリックについて、すべてのファイル（`files/{family-id}-{subset}-{weight}-{style}.woff2`）をダウンロードします。`collectFontPayloadsForConfig(config, markdown)`は、代わりに設定が求めるウェイトとスタイルを取得します。どれも静的ファイルで、PDFに埋め込むファイルと同じなので、ワーカーはPDFが描くのと同じフォントで計測します。可変ファイルは2つのマスターの間で送り幅が異なり、行長との差が1ピクセルに満たない行は別の位置で改行されます。
-4. 呼び出しごとに`buffer`が新しい`ArrayBuffer`になっている`FontPayload[]`を返します。`registerFonts`はバッファーを転送し、送信側のコピーを切り離された（detached）状態にするので、これが重要です。
+1. `https://api.fontsource.org/v1/fonts/{family-id}` へ問い合わせ、そのファミリーが提供しているウェイトとスタイルを調べます。
+2. jsDelivr上のパッケージ（`@fontsource/{family-id}@5/400.css`）からサブセット一覧と各 `unicode-range` をファミリーあたり1回だけ取得します。以降の個別ファイル取得は、このCSSレスポンスの `x-jsd-version` ヘッダーで返された正確なパッケージバージョンへ固定するため、バージョン違いのスライスが混ざることはありません。
+3. レギュラー・ボールド・各イタリックについて、必要なサブセットファイル（`files/{family-id}-{subset}-{weight}-{style}.woff2`）をダウンロードします（設定が求めるウェイトとスタイルだけに絞りたい場合は `collectFontPayloadsForConfig(config, markdown)` を使います）。いずれも `postext-pdf` がPDFに埋め込むのと同じ静的フォントファイルを使う点が重要です。バリアブルフォントはマスター間で字送り幅がわずかに異なるため、行長ぎりぎりの行で改行位置がずれることがあります。
+4. 呼び出しのたびに `buffer` へ新しい `ArrayBuffer` を格納した `FontPayload[]` を返します（`registerFonts` がバッファーを転送し、呼び出し元のコピーを切り離された［detached］状態にするためです）。
 
-同じウェイトとスタイルのファイルは、レシピ集のPen（CodePenの例）が宣言する順に並べます。`latin`が先で、その文字体系のファイル（`arabic`、中国語や日本語のファミリーの番号付きスライス）が最後です。2つのファイルが同じ文字を含む場合、最後に追加したファイルが使われるからです。Fontsourceにファイルがないファミリーは、GoogleのCSS2スタイルシートから読みます。こちらはブラウザーらしいユーザーエージェント文字列にしかWOFF2を返しません。
+同一ウェイト・スタイルの複数ファイルは、レシピ集のCodePenサンプルと同じ順序で登録します。すなわち `latin` を先頭に置き、特定の文字体系用ファイル（`arabic` や、中国語・日本語ファミリーの連番スライス）を後ろに並べます（同じ符号位置を含む2つのファイルがある場合は、後から登録したフェイスが優先されるためです）。Fontsourceに見つからないファミリーはGoogle FontsのCSS2スタイルシートから取得します（ブラウザ相当の `User-Agent` 文字列に対してのみWOFF2が返される点に留意してください）。
 
-`getConfigFontFamilies(config)`と組み合わせると、ある`PostextConfig`が実際に描画するファミリー（本文、見出し、リストの記号、番号付きリストの番号）の一覧が得られます。
+さらに `getConfigFontFamilies(config)` と組み合わせれば、対象の `PostextConfig` が実際に描画に使うファミリー（本文・見出し・箇条書きの記号・番号付きリストの番号）の正確な一覧を自動で抽出できます。
 
 ### エンジン内部の協調的キャンセル
 
-`buildDocument`を自分で動かす場合（たとえば独自のワーカーの中で）、パイプラインが公開している`shouldCancel`フックを直接使えます。
+独自のワーカーやスケジューラの中で `buildDocument` を直接制御したい場合は、パイプラインが公開する `shouldCancel` フックを使って古い処理を早めに打ち切れます。
 
 ```ts
 import { buildDocument, BuildCancelledError } from 'postext';
@@ -1003,11 +1039,11 @@ try {
 }
 ```
 
-`shouldCancel`は、配置の間、トップレベルのブロックごとに1回呼ばれます。このフックは意図的に協調的な仕組みになっています。pretext自体のレイアウト呼び出しを行の途中で止めることはできませんが、キャンセルの粒度を十分小さく（ミリ秒単位に）保つので、速く入力するユーザーが古いビルドを待たされることはありません。
+配置パスの間、トップレベルのブロックごとに1回ずつ `shouldCancel` が呼ばれます。行分割の途中でpretextの処理を強制中断するわけではなく協調的なキャンセルですが、ブロック単位の粒度が数ミリ秒程度と十分に細かいため、速くタイピングしても古い組版の完了を待たされることはありません。
 
 ### ワーカーからのPDF書き出し
 
-PDFバックエンドは、できあがった`VDTDocument`を受け取ってPDFのバイト列にします。レイアウトを再実行することは**ありません**。そのため、ブラウザーでの標準的なPDFの流れはワーカーときれいに組み合わさります。VDTをワーカーで（メインスレッドの外で、キャンセル可能に、キャッシュを再利用して）ビルドし、同じVDTに対してメインスレッドで`renderToPdf`を呼びます。
+`postext-pdf` は、組版済みの `VDTDocument` を受け取ってそのままPDFのバイト列を生成し、レイアウトをやり直すことは**一切ありません**。そのため、ブラウザ上でのPDF書き出しはワーカー構成ときれいに噛み合います。まずワーカーで（メインスレッドを塞がず、キャンセルやキャッシュの恩恵を受けながら）VDTを構築し、できあがったVDTに対してメインスレッドから `renderToPdf` を呼び出します。
 
 ```ts
 import type { LayoutWorkerHandle } from 'postext/worker';
@@ -1034,22 +1070,22 @@ export async function exportPdf(
 }
 ```
 
-ライブプレビュー用のワーカーのハンドルをすでに持っているなら、2つ目のワーカーを起動せずに、書き出しにもそれを再利用してください。ワーカーの中の計測キャッシュのおかげで、画面のプレビューに続くPDFの書き出しには、ほとんど費用がかかりません。
+ライブプレビュー用のワーカーハンドルがすでに動いているなら、書き出し専用に別のワーカーを立てず、そのハンドルをそのまま再利用してください。ワーカー内に温まった計測キャッシュが効いているため、プレビュー表示に続くPDF生成はほとんど待ち時間なしで完了します。
 
-長い本では、PDFそのものの書き出しにも数秒かかります。`postext-pdf/worker`は、その段階を専用のワーカーで実行します（[ワーカーでPDFを描画する](/ja/docs/configuration-pdf-output#ワーカーでpdfを描画する)を参照）。
+なお、ページ数の多い長編書籍ではPDFのシリアライズ自体にも数秒かかることがあります。その場合は `postext-pdf/worker` を使ってPDF描画工程も別ワーカーへ逃がすことができます（詳しくは[ワーカーでPDFを描画する](/ja/docs/configuration-pdf-output#ワーカーでpdfを描画する)を参照してください）。
 
 ### ワーカーを使う場面、使わない場面
 
-ワーカーを使うのは次の場合です。
+<strong>ワーカーを使うべき場面：</strong>
 
-- **ライブプレビュー、エディター、試用環境**。ユーザーの入力に応じて文書をビルドし直すものすべて。
-- **サイズ変更に追従するHTMLビューアー**。`ResizeObserver`が通知するたびにレイアウトを再実行するもの。
-- **ブラウザー内でのPDF書き出し**。ライブプレビューがすでにあるUIから実行する場合。既存のワーカーのハンドルを再利用すれば、書き出しが計測キャッシュの恩恵を受けられます。
-- **複数の出力タブ**。すべてが同じVDTを必要とする場合（SandboxのCanvas / HTML / PDFのビューポートは、ビューポートのマウントごとに1つのワーカーのハンドルを共有します）。
+- **ライブプレビュー、エディタ、プレイグラウンド**：ユーザーの入力に応じて文書を繰り返し組版し直す対話的な画面全般。
+- **リサイズに追従するHTMLビューア**：`ResizeObserver` の通知をトリガーに再組版を行うビューア。
+- **ブラウザ内でのPDF書き出し**：すでにライブプレビューが動いているUIからの書き出し。既存のワーカーハンドルを使い回すことで、温まった計測キャッシュをそのまま活かせます。
+- **複数の出力タブ**：Canvas・HTML・PDFのタブ間で1つのVDTを共有する場合（Sandboxでもマウントされたビューポートごとに1つのワーカーハンドルを共有しています）。
 
-ワーカーを使わないのは次の場合です。
+<strong>ワーカーを使わなくてよい場面：</strong>
 
-- **サーバーサイドでの生成**。Nodeにはブラウザーの`FontFaceSet`がなく、スレッドはいずれにしても自分で制御できます。
-- **単発の書き出し**（CLI、ヘッドレスの書き出しスクリプト、Cloud Function）で、ふさいでしまう対話的なUIがない場合。`buildDocument`を直接呼ぶほうが簡単で、最初のフォント転送の費用もかかりません。
+- **サーバーサイドでの生成**：Node環境にはブラウザの `FontFaceSet` がなく、並行実行やスレッド管理もサーバー側で直接制御できます。
+- **単発のヘッドレス書き出し**：CLIツール、バッチ処理スクリプト、Cloud Functionなど、応答性を保つべき対話的UIが存在しない場合。`buildDocument` を直接呼ぶほうがシンプルで、初回のフォント転送コストもかかりません。
 
 

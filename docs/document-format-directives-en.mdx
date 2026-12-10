@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Document format: directives',
   sidebarTitle: 'Directives',
-  description: 'The ::: directives: containers, columns, paper, page breaks, numbering, space, verse, contents and index, line breaks, and the markup of comic pages',
+  description: 'Complete reference for ::: directives in Postext Markdown: containers, multi-column groups, paper stock and die-cuts, page and column breaks, numbering resets, spacing, poetry, generated TOC and indexes, hard line breaks, comics, and composed pages',
   lang: 'en',
   lastUpdated: '2026-12-08',
   readingTime: '35 min',
   order: 27,
   parent: 'document-format',
-  plainSummary: "A directive is a block that starts with three colons, such as :::callout or :::columns. This page lists every directive and what it does. Some put text in a box, set it in columns or print it on another kind of paper. Others start a new page, change the numbering, add space, set a poem line by line, or print the table of contents and the index. The last section covers the marks for comic pages, panels and the words of the characters.",
+  plainSummary: "Directives are special Markdown commands starting with three colons, such as :::callout or :::columns, that control book structure without cluttering your writing. This reference covers every directive available in Postext and shows how each one behaves during pagination. Some wrap content in callout boxes, split prose into columns, or switch paper stocks and die-cuts across runs of pages. Others insert page breaks, reset numbering, add deliberate vertical space, typeset poetry line by line, or generate live tables of contents and indexes. The final sections cover the dedicated directive syntax for comic pages, strips, and composed-page templates.",
 };
 
 # Document format: directives
 
+<Illustration name="DirectivesOverview" data='{"title":"The three directive types in Postext Markdown","desc":"Container directives with three colons for multi-line blocks, leaf directives with two colons for insertions, and inline directives with one colon.","caption":"Three clear levels—block, leaf, and inline—cover every book element without cluttering prose.","containerTitle":"Containers (blocks)","containerSyntax":":::type{attrs} … :::","containerItems":["Callout boxes (:::callout)","Columns (:::columns)","Figures & frames (:::figure)","Front matter & TOC (:::toc)"],"leafTitle":"Leaf (single line)","leafSyntax":"::type{attrs}","leafItems":["Resources & images (::resource)","Page breaks (::pagebreak)","Videos and music scores","Structural markers"],"inlineTitle":"Inline (within text)","inlineSyntax":":type[text]{attrs}","inlineItems":["Cross-references (:ref)","Chips & tags (:chip)","Character styles (:span)","Exercise gaps (:gap)"]}' />
 
 ## Directives
 
-Directives are single-line control tags written as `:::name` or `:::name{attrs}` on their own line. Most produce nothing visible and drive the placement and numbering; `:::toc`, `:::index` and `:::bibliography` print the contents, the index and the bibliography where they stand.
+Directives are block-level commands written as `:::name` or `:::name{attrs}` on their own line. Most are invisible layout controls that steer pagination, spacing, or numbering, while `:::toc`, `:::index`, and `:::bibliography` generate live lists right where they appear.
 
 <table>
   <thead>
@@ -29,78 +30,78 @@ Directives are single-line control tags written as `:::name` or `:::name{attrs}`
   <tbody>
     <tr>
       <td><code>:::pagebreak</code></td>
-      <td>Force the next block to open on a new page.</td>
+      <td>Start the next block on a new page.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="odd"&#125;</code></td>
-      <td>Same, plus ensure the new page is odd (right-hand). Inserts a blank padding page when needed.</td>
+      <td>Start on an odd (right-hand) page, inserting a blank padding page when needed.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="even"&#125;</code></td>
-      <td>Same, but targeting an even (left-hand) page.</td>
+      <td>Same, targeting an even (left-hand) page.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-odd"&#125;</code></td>
-      <td>Guarantee at least one mandatory blank separator page before landing on an odd page. The separator blank belongs to the preceding content; any further parity padding belongs to what follows. Useful when every chapter must start on a fresh spread.</td>
+      <td>Insert at least one mandatory blank separator page before landing on an odd page. The separator blank belongs to the preceding section; any additional parity padding belongs to what follows. Ideal when every chapter must open on a fresh spread.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-even"&#125;</code></td>
-      <td>Same, but targeting an even page.</td>
+      <td>Same, targeting an even page.</td>
     </tr>
     <tr>
       <td><code>:::numbering&#123;format="decimal" startAt=1&#125;</code></td>
-      <td>At the next page boundary, switch the page-numbering sequence. Both attributes are optional — omit <code>format</code> to keep the format, omit <code>startAt</code> to continue the counter.</td>
+      <td>Switch the page-numbering sequence at the next page boundary. Both attributes are optional—omit <code>format</code> to preserve the current format, or omit <code>startAt</code> to keep counting without a reset.</td>
     </tr>
     <tr>
       <td><code>:::columnbreak</code></td>
-      <td>End the current column here: the next block opens in the next column of the same page (or on a new page when the directive lands in the last column). A no-op in an empty column, so it never produces a blank column or page. The column it ends keeps its bottom gap — column balancing does not stretch it. In the text of a composed page's frame that goes on in another (the next frame of its chain, or another page), what follows the directive opens that frame, though it would fit in the first (postext 1.78); a frame that cannot go on sets its text through.</td>
+      <td>End the current column immediately so the next block opens in the next column (or on a new page from the final column). Ignored at the top of an empty column, so it never creates blank columns or pages. Column balancing preserves the open gap below the break rather than stretching it. Inside a chained composed-page frame (linking to another frame or page), content after the break starts in the next frame even if it would have fit in the first (since postext 1.78); unchained frames ignore it.</td>
     </tr>
     <tr>
       <td><code>:::space</code></td>
-      <td>Leave one blank body line here — the explicit way to add a little air between two blocks. <code>:::space&#123;lines=2&#125;</code> leaves two (fractions such as <code>0.5</code> work too). It adds to the margin between the blocks and is dropped at the top of a column or page. See <a href="#space">below</a>.</td>
+      <td>Insert one blank body line of deliberate air between two blocks. <code>:::space&#123;lines=2&#125;</code> inserts two lines (fractions such as <code>0.5</code> also work). The gap adds to surrounding margins and collapses automatically at the top of a column or page. See <a href="#space">below</a>.</td>
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Print the table of contents here: one entry per heading of the listed levels (title, number, page number, optionally the chapter authors) and one row per part divider, typeset per the <code>toc</code> configuration. The entries follow the document — rename, move or renumber a chapter and the contents follow.</td>
+      <td>Print the table of contents here, listing every configured heading level (title, number, page number, and optional chapter authors) plus part dividers, styled per your <code>toc</code> configuration. Rename, reorder, or renumber chapters and the table updates automatically.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
-      <td>Print the back-of-book index here: every term marked with <code>:index</code> in the book, sorted and grouped by letter, with the pages it falls on, typeset per the <code>index</code> configuration. <code>:::index&#123;index="names"&#125;</code> prints a named index. See <a href="/en/docs/document-format-notes-references#back-of-book-index">Back-of-book index</a>.</td>
+      <td>Print the back-of-book index here: every term marked with <code>:index</code>, sorted and grouped alphabetically (or by reading), with live page numbers styled per your <code>index</code> configuration. Pass <code>:::index&#123;index="names"&#125;</code> for a named index. See <a href="/en/docs/document-format-notes-references#back-of-book-index">Back-of-book index</a>.</td>
     </tr>
     <tr>
       <td><code>:::bibliography</code></td>
-      <td>Print the list of works cited here, in the citation style. <code>title</code> changes its heading and <code>scope</code> what it lists. See <a href="/en/docs/document-format-notes-references#the-bibliography">The bibliography</a>.</td>
+      <td>Print the works cited here in your active citation style. Use <code>title</code> to override the heading and <code>scope</code> to filter entries. See <a href="/en/docs/document-format-notes-references#the-bibliography">The bibliography</a>.</td>
     </tr>
     <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
-      <td>A comic page: its <code>::panel</code> lines and their script lines, laid out as panels and lettered balloons on a page of its own. See <a href="#comics">Comics</a>.</td>
+      <td>Define a dedicated comic page with <code>::panel</code> entries and lettered script lines. See <a href="#comics">Comics</a>.</td>
     </tr>
     <tr>
       <td><code>:::strip&#123;…&#125;</code> … <code>:::</code></td>
-      <td>A comic strip in the text flow, a column or a page wide. See <a href="#strip"><code>:::strip</code></a>.</td>
+      <td>Embed a comic strip directly in the text flow, spanning a column or full page. See <a href="#strip"><code>:::strip</code></a>.</td>
     </tr>
     <tr>
       <td><code>:::verse</code> … <code>:::</code></td>
-      <td>A poem, set line by line as written (each line a line of verse, blank lines between stanzas, leading spaces an indent), or in the classical Arabic layout when its lines part their hemistichs with <code>||</code>. See <a href="#verse">below</a>.</td>
+      <td>Typeset poetry line by line (preserving line breaks, stanza gaps, and leading indents), or in classical Arabic two-hemistich layout when lines split on <code>||</code>. See <a href="#verse">below</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Attribute values may be double-quoted (<code>"…"</code>), single-quoted (<code>'…'</code>), or bare (<code>startAt=17</code>). A bare key without `=` is treated as a present-but-empty flag.
+Attribute values can be double-quoted (`"…"`), single-quoted (`'…'`), or bare (`startAt=17`). A key written without `=` acts as a boolean flag with an empty value.
 
-Only `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` and `bibliography` are recognized as single-line directives today (and `references`, `verse`, `page`, `strip` and `figure` as fenced blocks) — any other `:::name` line that is not a container (below) is parsed as a paragraph and surfaces an **Unknown directive** warning in the sandbox. The engine records it too, as an `unknownDirective` entry in the document's `contentWarnings` (see [Configuration › Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
+Currently, Postext recognizes `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, and `bibliography` as single-line directives (plus `references`, `verse`, `page`, `strip`, and `figure` as fenced blocks). Any other `:::name` line that is not a recognized container (see below) falls back to an ordinary paragraph and triggers an **Unknown directive** warning in the Sandbox (`unknownDirective` in `contentWarnings`; see [Configuration › Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
 
 ### Attribute values
 
-The same `key="value"` syntax is read by heading attributes, directive and container fences (`:::name{…}`), inline references (`:ref{…}`), chips (`:chip[…]{…}`), swatches (`:swatch{…}`) and index marks (`:index[…]{…}`). Its rules:
+Heading attributes, directive and container fences (`:::name{…}`), cross-references (`:ref{…}`), chips (`:chip[…]{…}`), swatches (`:swatch{…}`), and index marks (`:index[…]{…}`) all share one consistent attribute grammar:
 
-- **Keys** start with an ASCII letter or `_` and go on with ASCII letters, digits, `_` or `-`. Spaces around `=` are fine, the fullwidth `＝` a Chinese input method types works as `=`, a repeated key keeps its last value, and a key without `=` is a flag with an empty value. A key in another script (`作者=曹雪芹`) is not read and raises an `attributeKeyInvalid` warning; the other keys of the block still apply. Values may be in any script.
-- **Quoted values.** A double-quoted value may hold anything but `"`, single quotes included; a single-quoted one anything but `'`. So a value with double quotes goes in single quotes: `lead='He said "hi"'`. There are no escapes — a backslash is an ordinary character — so a value that needs both ASCII quotes takes typographic ones (`“…”`, `’`). A value may also open with the curly `“` or the corner bracket `「` a Chinese input method types, and then runs to the matching `”` or `」`, spaces included: `title=“甲戌本 眉批”`, `title=「脂批」`.
-- **Bare values** (`startAt=17`, `year=1998`) run to the next space: `title=Hello world` is `title="Hello"` plus a flag `world`.
-- **No braces.** `{` and `}` never go in a value. The first `}` ends the block: a fence whose value holds one is no longer a directive but a paragraph, and inline the rest of the value spills into the text. In a heading, a brace in a value leaves the whole block in the title: `# Title {note="a {b"}` is set as written. (Up to postext 1.8 a `{` after a space started the block over and `b` was read as a flag.)
-- **Dollar signs are plain text.** Attributes are read before inline maths, so `lead="from $5 to $6"` is just text.
-- **One line.** An attribute block never spans lines.
-- **Identifiers.** `#key-idea`, Pandoc's shorthand, is the same as `id="key-idea"`: `{#sec-method}` on a heading, `:::callout{#box-safety}` on a fence. It names the block for [cross-references](/en/docs/document-format-notes-references#cross-references-and-anchors).
+- **Keys.** Keys must start with an ASCII letter or `_`, followed by ASCII letters, digits, `_`, or `-`. Spaces around `=` are allowed, and the full-width `＝` produced by Chinese IMEs works identically to `=`. Repeating a key keeps the last value; omitting `=` sets a present flag with an empty value. Non-ASCII keys (such as `作者=曹雪芹`) are skipped with an `attributeKeyInvalid` warning while the remaining valid keys on that block still apply. Attribute *values*, however, may use any script.
+- **Quoted values.** Double-quoted values accept any character except `"` (including single quotes), and single-quoted values accept any character except `'`. Wrap strings containing double quotes in single quotes: `lead='He said "hi"'`. Because backslashes are literal characters rather than escapes, use typographic quotes (`“…”`, `’`) if a single value needs both ASCII quote marks. Values may also open with curly `“` or Chinese/Japanese corner brackets `「` and run until the matching `”` or `」`, spaces included: `title=“甲戌本 眉批”`, `title=「脂批」`.
+- **Bare values.** Unquoted values (`startAt=17`, `year=1998`) end at the first space: `title=Hello world` parses as `title="Hello"` followed by a bare flag `world`.
+- **No braces.** `{` and `}` are not permitted inside attribute values. The first `}` closes the attribute block—on a fence, that demotes the line to a paragraph; inline, the remainder spills into prose. On a heading, a brace inside a value leaves the whole block as literal title text: `# Title {note="a {b"}` prints verbatim. (Through postext 1.8, a `{` after a space restarted the block and parsed `b` as a flag.)
+- **Dollar signs are plain text.** Attributes parse before inline math, so `lead="from $5 to $6"` stays ordinary text.
+- **Single line only.** Attribute blocks never span multiple lines.
+- **Shorthand IDs.** Pandoc's `#key-idea` shorthand equals `id="key-idea"`—works on headings (`{#sec-method}`) and container fences (`:::callout{#box-safety}`) to create anchors for [cross-references](/en/docs/document-format-notes-references#cross-references-and-anchors).
 
 ```markdown
 # The Long Road {lead='A "road novel", they said' price="$18"}
@@ -110,11 +111,11 @@ The same `key="value"` syntax is read by heading attributes, directive and conta
 :::
 ```
 
-`::resource{id="…"}` is stricter: the id in double quotes and no other attribute (see [Resources](/en/docs/document-format-resources#resources)). In a composed page it also takes `slot="…"` (see [Composed pages](#composed-pages)).
+`::resource{id="…"}` follows a stricter rule: its `id` must be double-quoted and no other attributes are allowed (see [Resources](/en/docs/document-format-resources#resources)), except `slot="…"` inside a composed page (see [Composed pages](#composed-pages)).
 
 ### Containers
 
-A container wraps a run of blocks in a fence: an opening line `:::name` or `:::name{attrs}`, then any ordinary content — paragraphs, headings, lists, blockquotes, formulas, even other directives — and a closing line holding a bare `:::`. Containers may nest; each closing `:::` closes the innermost open one.
+A container wraps multiple Markdown blocks inside a fenced region: an opening `:::name` or `:::name{attrs}` line, any body content (paragraphs, headings, lists, blockquotes, math, or nested directives), and a closing bare `:::` line. Containers nest cleanly—each closing `:::` closes the innermost open container.
 
 ```
 :::callout{type="note"}
@@ -125,7 +126,7 @@ Keep the lantern lit **every** night.
 :::
 ```
 
-Five container names are recognized in the text flow; `:::frame` and `:::module` hold the content of a frame and of a module in a [composed page](#composed-pages), and `:::figure` and `:::label` a figure and a label of several lines. What each one renders is set in its own section of the configuration:
+Postext recognizes six flow containers below, plus `:::frame` and `:::module` for [composed pages](#composed-pages), and `:::figure` and `:::label` for annotated figures and multi-line labels. Visual styling for each container lives in your configuration:
 
 <table>
   <thead>
@@ -137,32 +138,34 @@ Five container names are recognized in the text flow; `:::frame` and `:::module`
   <tbody>
     <tr>
       <td><code>:::callout&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Boxed content — a note, tip or warning set apart from the body in a bordered or tinted box.</td>
+      <td>Set apart notes, tips, objectives, or warnings in a bordered or tinted box.</td>
     </tr>
     <tr>
       <td><code>:::paragraphs&#123;…&#125;</code> … <code>:::</code></td>
-      <td>A run of paragraphs typeset with a named paragraph style (a lead-in, an epigraph, a set of small-print notes) instead of the body style. <code>align</code>, <code>indent</code> and <code>endIndent</code> set the alignment and indents with or without a style: <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> sets a date one character up from the end of the line (地から1字上げ). <code>dropcap</code> switches a <a href="/en/docs/document-format#drop-caps">drop cap</a> on its first paragraph.</td>
+      <td>Style a run of paragraphs with a named paragraph style (lead-ins, epigraphs, fine print). Also accepts <code>align</code>, <code>indent</code>, and <code>endIndent</code> with or without a named style—for example, <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> sets a date one character up from the end of the line (地から1字上げ). Add <code>dropcap</code> to trigger a <a href="/en/docs/document-format#drop-caps">drop cap</a> on the first paragraph.</td>
     </tr>
     <tr>
       <td><code>:::part&#123;…&#125;</code> … <code>:::</code></td>
-      <td>A part or section opener: the enclosed heading and prose form the opener page of a major division.</td>
+      <td>Create a dedicated part or section opener page framing a major division of the book.</td>
     </tr>
     <tr>
       <td><code>:::paper&#123;…&#125;</code> … <code>:::</code></td>
-      <td>A run of pages printed on another paper stock, such as a section of gloss plates in a matte book. Only the Folio viewer shows it.</td>
+      <td>Switch paper stock for a run of pages—such as coated gloss plates inside an uncoated matte book (rendered in the Folio viewer).</td>
     </tr>
     <tr>
       <td><code>:::diecut&#123;die=…&#125;</code> … <code>:::</code></td>
-      <td>A run of pages cut by a die of the configuration: a window, a hole through several leaves. See <a href="#diecut"><code>:::diecut</code></a> below.</td>
+      <td>Punch a configured die-cut window or hole through the pages holding the enclosed content. See <a href="#diecut"><code>:::diecut</code></a> below.</td>
     </tr>
     <tr>
       <td><code>:::columns&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Blocks set in several columns of their own: inside a box, in the text column, or across a page of several columns. See <a href="#columns"><code>:::columns</code></a> below.</td>
+      <td>Flow enclosed blocks across multiple equal-width columns—inside a callout box, inside the main text column, or spanning a multi-column page. See <a href="#columns"><code>:::columns</code></a> below.</td>
     </tr>
   </tbody>
 </table>
 
-The attributes accepted by each container, and how it is styled, are documented in [Configuration](/en/docs/configuration). Attribute values follow the same grammar as directives. A `:::callout` fence takes `type` (the id of a configured callout style — unknown or missing types fall back to the first style), `title` (overrides the style's default title), and `span` / `placement` (`column`, `page` or `side`; `here`, `top`, `bottom` or `fixed`) to override the style's extent and position for that box:
+All container attributes and visual styling options are documented in [Configuration](/en/docs/configuration), and attribute parsing follows the same rules as single-line directives.
+
+**`:::callout` options.** Pass `type` to select a configured callout style (missing or unknown types fall back to the first style), `title` to override the style's default title, and `span` (`column`, `page`, or `side`) plus `placement` (`here`, `top`, `bottom`, or `fixed`) to override width and positioning for a single box:
 
 ```
 :::callout{type="objectives" title="What you will learn" span="page" placement="top"}
@@ -171,19 +174,25 @@ The attributes accepted by each container, and how it is styled, are documented 
 :::
 ```
 
-A floated box (`placement` `auto`, `top` or `bottom`) also takes `columns`, how many adjacent columns it spans on a page of several, as in `:::callout{placement="top" columns="2"}` (since postext 1.18).
+Floated callouts (`placement` set to `auto`, `top`, or `bottom`) also accept `columns` to span multiple adjacent columns on multi-column pages, as in `:::callout{placement="top" columns="2"}` (since postext 1.18). To let subsequent prose wrap alongside a callout, set `wrap` (`left`, `right`, `start`, or `end`), `width` (fraction of column width from 0 to 1, defaulting to `layout.wrap.defaultWidth`), and `wrapGap` (a length such as `6pt`)—for example, `:::callout{wrap="right" width=0.4}` (see [Text wrap](/en/docs/document-format-resources#text-wrap); since postext 1.24).
 
-A box may also run the text after it beside it: `wrap` (`left`, `right`, `start` or `end`), `width` (its share of the column, 0 to 1; `layout.wrap.defaultWidth` when unset) and `wrapGap` (a length, such as `6pt`), as in `:::callout{wrap="right" width=0.4}` (see [Text wrap](/en/docs/document-format-resources#text-wrap); since postext 1.24).
+**Callout splitting and flow.** Callouts keep together by default, moving intact to the next column or page if they don't fit (boxes taller than an entire column still split rather than overflowing). Setting `keepTogether: false` on the style lets a box split cleanly between child blocks or inside paragraphs and list items, leaving at least `splitMinLines` lines (or a figure, table, display formula, or nested box) on each side of the break. Splitting inside a paragraph or list item also honors `layout.boxChildSplitMinLines` (default `2`, or `splitMinLines` if smaller; books saved prior to 1.5 with callouts preserve the 1.4 minimum of `1`).
 
-A callout is laid out as a box — an optional title, then its content typeset with the style's own body and list typography. It keeps together by default, moving whole to the next column or page when it does not fit (a box taller than a whole column splits all the same, rather than overflowing); a style with `keepTogether: false` lets it split between its blocks, or between lines, leaving at least `splitMinLines` text lines — or a figure, table, display formula or nested box — on each side of the cut (a cut inside a paragraph or list item also leaves at least `layout.boxChildSplitMinLines` of its lines on each side: two by default, `splitMinLines` when that is lower; books saved before 1.5 whose chapters hold a box are read with 1, the 1.4 cut).
+Continuation fragments omit the box icon (while preserving its text column alignment) and hide the title unless the style enables `repeatTitle` (such as `"Key points (cont.)"`). Styles can also print a "Continued" indicator beneath every fragment that carries over via `continuesMarkerEnabled`—see [Marks on a split box](/en/docs/configuration-callouts#marks-on-a-split-box).
 
-Each part after the first opens without the icon, though its text keeps the icon's column, and without the title unless the style repeats it (`repeatTitle`: "Key points (cont.)"); a style can also set a "Continued" marker under every part that goes on (`continuesMarkerEnabled`) — see [Marks on a split box](/en/docs/configuration-callouts#marks-on-a-split-box).
+**Spanning, floating, and barriers.** Each placement mode shapes the page differently:
 
-Full-width boxes (`span="page"`) cut the page into column bands; `span="side"` boxes leave the flow into the float-only side column of a one-and-a-half layout (`layout.sideColumnRole: 'floats'`), stacked beside the text they interrupt, and lay out as column boxes where there is no such column; `placement="fixed"` boxes leave the flow and are pinned to page coordinates (a self-assessment badge in the bottom-left corner of a chapter's last page, say), the columns they cover giving up that zone; floating boxes (`placement="top"` / `"bottom"`) leave the flow where they occur and take the first free band after that position — the foot of the page, or the head or foot of the next — while the text after them fills the page they left.
+- `span="page"` slices multi-column pages into horizontal column bands.
+- `span="side"` moves the box into the dedicated float side column of a one-and-a-half layout (`layout.sideColumnRole: 'floats'`), stacking beside the prose it accompanies (falling back to a column box where no side column exists).
+- `placement="fixed"` pins the box to absolute page coordinates (such as a self-assessment badge at the bottom-left corner of a chapter's last page), carving that zone out of underlying columns.
+- `placement="top"` or `"bottom"` floats the box out of flow into the next available band—the foot of the current page, or the head or foot of the next—while prose continues filling the original page.
+- Styles with `floatBarrier: true` (common on end-of-chapter summaries) act as a **float barrier**, flushing every previously cited figure and table onto the page or newly opened pages ahead of the box so no float drifts past the chapter end.
 
-A style with `floatBarrier: true` (a chapter's closing "key points" box, typically) makes the box a **float barrier**: every figure or table referenced before it is placed before it — in the page's free slots, or on pages opened ahead of the box — so no float escapes past the end of its chapter. An unknown `:::name` fence is not a container — the line is treated as text, exactly like an unknown directive.
+An unrecognized `:::name` fence is not treated as a container—it renders as plain text just like an unknown directive.
 
-A `:::part` fence takes `number` (as you want it printed — `"I"`, `"IV"`, `"3"`; it is also parsed so the design can re-format it) and `title`; both are optional. A third attribute, `palette="band=#hex"` (several `id=#hex` pairs, comma-separated), recolours every design colour linked to those palette ids — running heads, opener band, part designs — and the text-flow colours that share their base value (headings, bold, references, bullets, captions, tables, boxes, chips) for the part and the chapters that follow it, until the next part; see [Configuration › Parts](/en/docs/configuration-styles#parts). The container always opens a page of its own: a page break of the configured parity before it, a single body column at the `parts.margins`, the opener design over the whole page, and another page break after the closing fence. The body — usually the list of the chapters the part groups, or nothing at all — is typeset with `parts.bodyStyle`:
+**`:::part` openers.** A `:::part` fence opens a major division on its own page, accepting optional `number` (printed as written, e.g., `"I"`, `"IV"`, `"3"`, and also parsed numerically so designs can reformat it) and `title`. You can also pass `palette="band=#hex"` (comma-separated `id=#hex` pairs) to recolor every linked design color—running heads, opener bands, part art—plus matching text-flow colors (headings, bold, links, bullets, captions, tables, callouts, chips) for the part and all following chapters until the next part (see [Configuration › Parts](/en/docs/configuration-styles#parts)).
+
+Postext inserts a page break of the configured parity before the part, sets a single column inside `parts.margins` over the full-page opener design, typesets any enclosed body (often a chapter list, or left empty) using `parts.bodyStyle`, and breaks the page again after the closing `:::`:
 
 ```
 :::part{number="I" title="Foundations"}
@@ -194,13 +203,16 @@ A `:::part` fence takes `number` (as you want it printed — `"I"`, `"IV"`, `"3"
 # The lantern and its parts
 ```
 
-With the default heading settings this produces the classic sequence: part page on a right-hand page, blank left-hand page, chapter on the next right-hand page. The page is reported as `role: 'part'` so headers and footers can skip it, and `{partTitle}` / `{partNumber}` resolve to the current part on every following page. See [Parts](/en/docs/configuration-styles#parts) in the configuration reference.
+With default heading settings, this produces classic book rhythm: the part page opens on a right-hand recto, followed by a blank left-hand verso, and the first chapter opens on the next right-hand recto. Part pages carry `role: 'part'` so headers and footers can omit them, and `{partTitle}` / `{partNumber}` populate automatically on all subsequent pages. See [Parts](/en/docs/configuration-styles#parts).
 
-A fence does not need a blank line before it: an opening or closing fence glued directly under a paragraph, list or blockquote ends that block. A container left open at the end of the document is closed automatically there, and the sandbox reports an **Unclosed container** warning pointing at the opening line. A stray `:::` with no container open is left in the text as a visible paragraph rather than dropped silently.
+**Fence hygiene.** Opening and closing fences don't require blank lines around them: placing a fence right beneath a paragraph, list, or blockquote cleanly ends that block. If a container is left unclosed at end of file, Postext closes it automatically and raises an **Unclosed container** warning pointing to the opening line. Conversely, an extra `:::` with no open container stays visible as a text paragraph rather than disappearing silently.
 
 ### `:::columns`
 
-A `:::columns{count=2}` … `:::` group sets the blocks between its fences in `count` columns of equal width (2 to 6), the text after it taking the full width again. Inside a `:::callout` the columns share the box's inner width, the style's `columnGap` apart, in the box's body and list typography, and the box grows to the tallest column. In the running text (since postext 1.25) they share the text column, a body line apart, and the blocks keep the text's own typography; with `span="page"`, on a page of several columns, the group cuts the page into a band as a page-span box does: the columns above it close level, the group is set across the content width (the gutter apart) and the text goes on in every column under it. On a one-column page `span="page"` sets it in the column. Headings inside a group keep their style, number and entry in the contents, a footnote cited in it goes to the foot of the text column, and figures it cites float as usual.
+Wrap blocks in `:::columns{count=2}` … `:::` to flow them across `count` equal-width columns (2 to 6), returning seamlessly to the normal width afterward.
+
+- **Inside a `:::callout`**, the columns divide the box's inner width separated by the style's `columnGap`, using the box's typography, and the box grows to fit its tallest column.
+- **In running text** *(since postext 1.25)*, the columns divide the active text column separated by one body line while keeping body typography. On a multi-column page, adding `span="page"` slices the page horizontally just like a page-span box: the columns above balance flush, the group spans the full content width (using `layout.gutterWidth`), and normal columns resume below. (On a single-column page, `span="page"` simply fills the column.) Headings inside a column group retain their style, numbering, and TOC entries; footnotes still route to the foot of the column, and figures float normally.
 
 <table>
   <thead>
@@ -212,42 +224,42 @@ A `:::columns{count=2}` … `:::` group sets the blocks between its fences in `c
   <tbody>
     <tr>
       <td><code>count</code></td>
-      <td>How many columns, 2 to 6. Default 2.</td>
+      <td>Number of columns, from 2 to 6. Default <code>2</code>.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
-      <td>The space between the columns, a length (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Default: the box style's <code>columnGap</code> in a box, a body line in the text column, <code>layout.gutterWidth</code> across the page.</td>
+      <td>Space between columns as a length (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Defaults to the callout's <code>columnGap</code> inside a box, one body line in the text column, or <code>layout.gutterWidth</code> when spanning the page.</td>
     </tr>
     <tr>
       <td><code>rule</code></td>
-      <td>Draw a rule down each gap, in the colour and width of <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
+      <td>Draw a vertical divider rule down each gap using the color and width of <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>breaks</code></td>
-      <td>The blocks that open each column after the first, instead of balancing: <code>breaks="4"</code> opens the second column at the group's fourth block (a comma list for more columns). See below how it counts.</td>
+      <td>Pin which block numbers open each subsequent column instead of auto-balancing: <code>breaks="4"</code> starts column 2 at the fourth block (use a comma-separated list for more columns). See counting rules below.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
-      <td>How a group that does not fit goes on: <code>snake</code> (the default without <code>breaks</code>) or <code>parallel</code> (the default with <code>breaks</code>). See <a href="#splitting-a-group">Splitting a group</a>.</td>
+      <td>Pagination strategy when a group splits across columns or pages: <code>snake</code> (default without <code>breaks</code>) or <code>parallel</code> (default with <code>breaks</code>). See <a href="#splitting-a-group">Splitting a group</a>.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
-      <td>In the running text only: <code>column</code> (the default) or <code>page</code>.</td>
+      <td>In running text only: <code>column</code> (default) or <code>page</code>.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
-      <td>The space above the group, a length as <code>gap</code> takes. It merges with the space pending above the group; none at the head of a column, or when the group opens its box. Since postext 1.28.</td>
+      <td>Minimum space above the group (a length, as in <code>gap</code>), collapsing with preceding margins; omitted at a column head or when opening a box. Since postext 1.28.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
-      <td>The space under the group, a length; <code>0</code> asks for none. In the running text it takes the place of the body's paragraph spacing; in a box it is the space before the next block. Since postext 1.28.</td>
+      <td>Minimum space below the group (a length; <code>0</code> for none), replacing body paragraph spacing in running text or spacing before the next child inside a box. Since postext 1.28.</td>
     </tr>
   </tbody>
 </table>
 
-A group set whole is cut where its columns level best — between blocks, or between the lines of a paragraph or list item, whose tail goes on at the head of the next column without its bullet — unless `breaks` fixes where the columns start, in which case no paragraph is cut (a text column beside a figure column, say). A cut inside a paragraph or list item keeps at least `bodyText.widowMinLines` of its lines at the foot of the column and `bodyText.orphanMinLines` at the head of the next (two each by default; one when `avoidWidows` or `avoidOrphans` is off), and the space before a block vanishes at a column head. Of the cuts these rules allow, the group takes the one whose tallest column is shortest, so two paragraphs of six and five lines set 6 | 5, never 5 | 1 + 5 (since postext 1.39).
+**Automatic balancing.** Unless `breaks` pins exact column starts (ideal for pairing text beside a figure without ever splitting a paragraph), Postext balances a whole group to minimize the height of its tallest column. Splits may fall between blocks or inside paragraphs and list items (continuation fragments omit the bullet), keeping at least `bodyText.widowMinLines` lines at a column foot and `bodyText.orphanMinLines` at the next column head (2 each by default, or 1 if `avoidWidows`/`avoidOrphans` is off) while dropping top margins at column heads. Among all valid breaks, Postext chooses the shortest tallest column—so paragraphs of 6 and 5 lines set `6 | 5`, never `5 | 1 + 5` (since postext 1.39).
 
-**The space around a group.** In the running text a group is followed by the body's paragraph spacing (a line with `bodyText.paragraphSpacing`, none without it), and inside a box by no space of its own. `marginTop` and `marginBottom` on the fence set it: `:::columns{count=3 span="page" marginBottom="0.75em"}`. Each is a minimum that merges with the space the block beside it keeps for itself, as a box's margins do. In the running text the flow returns to the baseline grid under the group, so the space comes out in whole lines, and a group divided between columns or pages keeps the top margin for its first part and the bottom one for its last. An `em` is the size of the text the group stands in; a value that is not a length, or a negative one, is ignored.
+**Margins around a group.** By default, a column group in running text is followed by standard body paragraph spacing (one line when `bodyText.paragraphSpacing` is set, none otherwise), and inside a box takes no extra spacing. Set `marginTop` and `marginBottom` directly on the fence—for instance, `:::columns{count=3 span="page" marginBottom="0.75em"}`. Each acts as a minimum that merges with adjacent block margins. In running text, the flow snaps back to the baseline grid afterward (rounding spacing to whole grid lines), and split groups apply `marginTop` only to the first fragment and `marginBottom` only to the last. Relative `em` values use the surrounding text size; negative or invalid lengths are ignored.
 
 ```md
 :::callout{type="summary"}
@@ -259,7 +271,7 @@ A group set whole is cut where its columns level best — between blocks, or bet
 :::
 ```
 
-**How `breaks` counts.** `breaks` numbers the group's blocks in order — paragraphs, list items (one block each), display formulas, figures and tables — and a nested `:::callout` counts as one block however many it holds. Directives are not blocks: a `:::space` between two stanzas does not shift the count. A number below 2, past the group's last block, or not after the previous break is ignored. Inside a group `:::space` separates two blocks as anywhere else in a box, and it vanishes at the top of the group and at the head of each of its columns (a `breaks` position or a levelling cut) — to open the group lower, put the space before the `:::columns` fence. Two columns that carry the same spacing therefore line up stanza by stanza:
+**How `breaks` counts blocks.** `breaks` counts enclosed blocks sequentially starting from 1—paragraphs, individual list items, display formulas, figures, tables, and nested `:::callout` boxes (each nested callout counts as one block regardless of its contents). Directives such as `:::space` don't increment the count. Numbers below 2, beyond the last block, or out of ascending order are ignored. Inside a column group, `:::space` separates adjacent blocks as usual and vanishes at the top of the group and at every column head (whether set by `breaks` or auto-balancing)—place `:::space` *before* `:::columns` to push the entire group down. Because both columns treat stanza gaps identically, bilingual texts stay neatly aligned stanza by stanza:
 
 ```md
 :::callout{type="verse"}
@@ -283,16 +295,16 @@ El farero duerme de día.
 :::
 ```
 
-Here the fourth block, "La lámpara…", opens the second column; the two `:::space` lines are not counted and leave the same gap in both columns.
+Here block 4 (`"La lámpara…"`) opens column 2, while the two `:::space` directives don't affect the block count and leave identical gaps on both sides.
 
 #### Splitting a group
 
-Since postext 1.25 a group that does not fit the room it has — the rest of its column in the running text, or the part of a box that splits (`keepTogether: false`, or a box taller than a column) — is cut between its columns and goes on in the next column or page, in a box of its own for a group in a box:
+Since postext 1.25, when a `:::columns` group exceeds the remaining space in its column or splittable box (`keepTogether: false`, or a box taller than a column), Postext splits it cleanly across columns or pages (creating continuation box fragments when inside a callout):
 
-- **`flow="snake"`**, the default without `breaks`: the group's blocks run as one galley, like the text of a newspaper story. A part that goes on fills its columns in turn, as level as the cuts allow, cutting between blocks or between the lines of a paragraph or list item (at least `layout.boxChildSplitMinLines` lines of it on each side, two by default); the last part is balanced as a whole group is.
-- **`flow="parallel"`**, the default with `breaks`: each run of blocks that a break starts is a stream that keeps its own column. A part fills every stream down to the room it has, and each one goes on in the same column of the next part, so a poem and its translation set side by side stay level stanza by stanza. A parallel group without `breaks` goes on as a snake group.
+- **`flow="snake"`** *(default without `breaks`)*: flows blocks continuously like a newspaper article. Earlier fragments fill each column evenly—breaking between blocks or inside paragraphs/list items with at least `layout.boxChildSplitMinLines` lines on each side (default `2`)—and the final fragment balances normally.
+- **`flow="parallel"`** *(default with `breaks`)*: treats each `breaks`-delimited column as an independent parallel stream. Each fragment fills all streams down to the available height and continues every stream in its matching column on the next page, keeping side-by-side originals and translations synchronized. Without `breaks`, `parallel` falls back to `snake`.
 
-A nested box in a group stays whole, moving to the next part, and a group inside a nested box is never cut. A group that fits is set exactly as before. `layout.flowColumns: false` keeps the rules of postext 1.24: a fence outside a box is ignored and a group is never cut; books saved before 1.25 that hold a `:::columns` group are read that way. The Sandbox reports a `flow` it does not know (**Unknown column flow**) and columns narrower than six ems of their text (**Columns too narrow**).
+Nested callouts inside a column group stay whole and move to the next fragment, and column groups inside nested callouts never split. Set `layout.flowColumns: false` to restore postext 1.24 behavior (ignoring `:::columns` outside boxes and never splitting groups; books saved before 1.25 preserve this automatically). The Sandbox warns on unrecognized `flow` values (**Unknown column flow**) and on columns narrower than 6 ems of their text (**Columns too narrow**).
 
 ```md
 ## Briefs
@@ -306,9 +318,9 @@ A nested box in a group stays whole, moving to the next part, and a group inside
 :::
 ```
 
-A `:::callout` fence also accepts `label="…"`: the text a style with a `label` tab prints on the box's top corner (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`). Any other attribute on the fence is read by the style's design, if it has one: `:::callout{type="card" kicker="Note"}` gives its texts `{attr.kicker}`, and `{boxText}` prints the box's own content (see [Configuration › Box designs](/en/docs/configuration-callouts#box-designs)).
+**Labels and nested callouts.** A `:::callout` fence also accepts `label="…"` to populate a style's corner label tab (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`), and any custom attribute becomes available inside box design templates as `{attr.<name>}` alongside `{boxText}` for the box's body (for instance, `:::callout{type="card" kicker="Note"}` exposes `{attr.kicker}`; see [Configuration › Box designs](/en/docs/configuration-callouts#box-designs)).
 
-A `:::callout` inside another one is a box of its own — a worksheet card holding answer boxes, say. It takes its own style (background, border, radius, padding, title, icon) at the full inner width of the outer box and stacks among its other blocks; its `span` and `placement` are ignored, since a nested box always flows inside its parent. Each fence closes the innermost box still open:
+You can also nest one `:::callout` inside another—ideal for worksheet cards holding answer boxes. Nested boxes apply their own full styling at the parent's inner width and stack inline with sibling blocks (`span` and `placement` are ignored). Each `:::` closes the innermost open box:
 
 ```md
 :::callout{type="card"}
@@ -324,11 +336,11 @@ A second answer box.
 :::
 ```
 
-When the outer box splits across columns or pages (`keepTogether: false`, or taller than a column), a nested box moves whole to the next fragment unless its own style lets it split too; every fragment redraws the frames it holds, and a continued nested box drops its icon, and its title unless its style repeats it (`repeatTitle`).
+If the outer box splits across a column or page, each nested box moves intact to the next fragment unless its own style also enables splitting; continuation fragments redraw all enclosing frames, drop the icon, and hide the title unless `repeatTitle` is enabled.
 
 ### `:::paper`
 
-A book can change paper stock for a run of pages: a section of plates on coated gloss paper in a book printed on uncoated wove, a card insert, a few leaves of tinted paper. Wrap that content in a `:::paper` container:
+Real books often switch paper stocks mid-volume—glossy coated plates bound into an uncoated novel, a heavyweight card insert, or a signature of tinted stock. Wrap those pages in a `:::paper` container:
 
 ```md
 :::paper{type=coatedGloss grammage=130}
@@ -338,9 +350,9 @@ A book can change paper stock for a run of pages: a section of plates on coated 
 :::
 ```
 
-A stock covers whole sheets, so the content inside the fences starts on a new page, and whatever follows the closing `:::` starts on a new page too. A run that ends the document leaves no blank page after it. Figures and tables cited inside the run are placed before it closes. Every page set with content from inside the container carries the stock in the layout (`VDTPage.paper`, the attributes as the fence writes them); pages outside it carry nothing. The Folio viewer reads it and draws those leaves with the paper's colour, surface, thickness and stiffness. The canvas, PDF and HTML outputs ignore it: the pages are set and printed like any other.
+Because paper changes apply to whole sheets, `:::paper` forces a page break before its content and another after its closing `:::` (omitting any trailing blank page if the container ends the document). Figures and tables cited inside flush before the closing fence. Every page generated from the container records its paper attributes on `VDTPage.paper`, which the Folio viewer renders with realistic color, surface sheen, thickness, and stiffness. Canvas, PDF, and HTML outputs ignore `:::paper` and lay out the pages identically to the rest of the book.
 
-The attributes are those of the `folio.paper` settings, and all of them are optional. An attribute the fence leaves out follows the document's paper, and failing that the stock's defaults:
+All attributes mirror `folio.paper` and are optional—any omitted attribute inherits from the document's base paper, then from the chosen stock's defaults:
 
 <table>
   <thead>
@@ -352,44 +364,44 @@ The attributes are those of the `folio.paper` settings, and all of them are opti
   <tbody>
     <tr>
       <td><code>type</code></td>
-      <td>The stock: <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code>, <code>board</code>. It sets the defaults of the attributes below.</td>
+      <td>Paper stock preset: <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code>, or <code>board</code>. Sets defaults for the properties below.</td>
     </tr>
     <tr>
       <td><code>grammage</code></td>
-      <td>Weight in g/m², a number above 0. Heavier paper is thicker, stiffer and more opaque.</td>
+      <td>Paper weight in g/m² (greater than 0). Higher values produce thicker, stiffer, more opaque sheets.</td>
     </tr>
     <tr>
       <td><code>bulk</code></td>
-      <td>Thickness per weight in cm³/g, a number above 0 (caliper in µm = grammage × bulk).</td>
+      <td>Specific volume in cm³/g (greater than 0; caliper in µm = grammage × bulk).</td>
     </tr>
     <tr>
       <td><code>finish</code></td>
-      <td>The surface: <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code>, <code>gloss</code>.</td>
+      <td>Surface finish: <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code>, or <code>gloss</code>.</td>
     </tr>
     <tr>
       <td><code>texture</code></td>
-      <td>The relief of the surface: <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code>, <code>felt</code>.</td>
+      <td>Surface grain: <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code>, or <code>felt</code>.</td>
     </tr>
     <tr>
       <td><code>textureStrength</code></td>
-      <td>How strongly the texture shows, from 0 to 2.</td>
+      <td>Surface texture intensity, from <code>0</code> to <code>2</code>.</td>
     </tr>
     <tr>
       <td><code>shade</code></td>
-      <td>The colour of the paper: <code>#rgb</code>, <code>#rrggbb</code> or the id of a <code>colorPalette</code> entry.</td>
+      <td>Paper tint: <code>#rgb</code>, <code>#rrggbb</code>, or a <code>colorPalette</code> entry ID.</td>
     </tr>
     <tr>
       <td><code>showThrough</code></td>
-      <td><code>true</code> or <code>false</code>: whether the reverse page shows faintly through. A bare <code>showThrough</code> means <code>true</code>.</td>
+      <td><code>true</code> or <code>false</code>: whether reverse-side ink shows faintly through the sheet (a bare <code>showThrough</code> flag means <code>true</code>).</td>
     </tr>
   </tbody>
 </table>
 
-A `:::paper` inside another one overrides only the attributes it sets, and it also starts and ends on a page break. Inside a `:::callout` the fences are ignored. A value the engine cannot read is dropped, and the sandbox lists it as an **Invalid paper attribute** warning (`paperAttributeInvalid` in the document's `contentWarnings`).
+Nested `:::paper` blocks override only the attributes they specify and also open and close on page breaks. Inside a `:::callout`, `:::paper` fences are ignored. Invalid attribute values are discarded with an **Invalid paper attribute** warning (`paperAttributeInvalid` in `contentWarnings`).
 
 ### `:::diecut`
 
-A die-cut belongs to the form of the book: its shape, its size and where it sits on the page are a die shape of the configuration (`dieCuts.shapes`, see [Special inks and die-cuts](/en/docs/special-inks-die-cuts#die-shapes)). When the content decides which pages are cut, wrap it in a `:::diecut` container that names the die:
+Die-cut shapes—their geometry, size, and coordinates—are defined in your configuration under `dieCuts.shapes` (see [Special inks and die-cuts](/en/docs/special-inks-die-cuts#die-shapes)). When the manuscript itself determines which pages should be cut, wrap that section in `:::diecut`:
 
 ```md
 :::diecut{die=window}
@@ -398,13 +410,16 @@ Through the window, the garden of the next page.
 :::
 ```
 
-Every page set with content from inside the container is cut by the die, and so is the other side of each leaf it lands on, mirrored. As with `:::paper`, the content starts on a new page and whatever follows the closing `:::` starts on a new page too. A `:::diecut` inside another cuts the inner one's die. `die` is the only attribute. A die that `dieCuts.shapes` does not have cuts nothing: the pages are still set on their own, and the Sandbox lists an **Unknown die shape** warning (`dieCutUnknown` in the document's `contentWarnings`). To cut pages by number instead, use `dieCuts.pages`.
+Every page produced by the enclosed content is punched by the named die, along with the reverse side of each leaf (mirrored horizontally). Like `:::paper`, `:::diecut` starts on a fresh page and forces a page break after closing. Nested `:::diecut` blocks switch to the inner die. `die` is the only supported attribute; referencing an undefined die ID leaves the pages uncut (still on their own pages) and emits an **Unknown die shape** warning (`dieCutUnknown` in `contentWarnings`). To target fixed page numbers instead of content blocks, use `dieCuts.pages`.
 
 ### `:::pagebreak`
 
-On its own, the directive forces no parity — only a new page for the next block. Use it to end a preface, force a dedication onto its own page, or mark the end of a section. When both a page break and a numbering reset are wanted at the same point, compose `:::pagebreak` followed by `:::numbering` — the numbering switch applies at the fresh page the `:::pagebreak` just created.
+A bare `:::pagebreak` forces the next block onto a fresh page without enforcing odd or even parity—handy for ending a preface, isolating a dedication, or separating sections. To break a page and reset page numbering simultaneously, stack `:::pagebreak` immediately above `:::numbering`: the numbering change takes effect on the new page just opened.
 
-A page break on a page that is still empty does nothing, so it never adds a blank page. Nor does it replace the `breakBefore` of a heading right after it (level 1 has one by default): the heading still applies its parity, which can add a blank page after the one the directive opened. To start a heading exactly there, turn its break off (see **Configuration → Heading styles**). After a cover heading that fills its page the break is optional: the cover already claims the rest of its page, in single- and multi-column layouts alike, and a `:::pagebreak` right after it does no harm. It is needed only after a cover whose design stops short of the page foot, when the text should still start on the next page (see **Configuration → Reserved height**).
+Two edge cases prevent surprise blank pages:
+
+- **Empty pages.** A `:::pagebreak` on an already empty page is a no-op and never adds a blank page.
+- **Headings with `breakBefore`.** `:::pagebreak` does not suppress a following heading's own `breakBefore` parity (level-1 headings enable one by default), which may still insert a blank page to hit its target side. To start a heading immediately on the page opened by `:::pagebreak`, disable that heading's break in **Configuration → Heading styles**. After a full-page cover heading, `:::pagebreak` is optional and harmless; you only need it after a partial-height cover design whose reserved height stops short of the page foot (see **Configuration → Reserved height**).
 
 ```md
 The old chapter ends here.
@@ -414,7 +429,7 @@ The old chapter ends here.
 # A new chapter
 ```
 
-The flag `center` (`:::pagebreak{center}`, off with `center=false`) centres the text of the page the break opens between the head and the foot of the type area, across the page in vertical text: the ページの左右中央 of a Japanese part title or dedication. Floats, notes and running heads stay where they are, and a page already full is left alone. The flag does not end the page: close it with another `:::pagebreak`.
+Add the `center` flag (`:::pagebreak{center}`, disabled with `center=false`) to center the opened page's text within the type area—vertically in horizontal layouts, or horizontally across the page in vertical layouts (the ページの左右中央 convention for Japanese part titles and dedications). Floats, footnotes, and running heads stay in place, and full pages remain unaffected. Because `center` does not close the page automatically, follow the centered block with another `:::pagebreak`:
 
 ```md
 :::pagebreak{center}
@@ -426,28 +441,28 @@ The flag `center` (`:::pagebreak{center}`, off with `center=false`) centres the 
 
 #### Parity attribute
 
-The `parity` attribute accepts the same five values as `headings.levels[*].breakBefore.parity`:
+`parity` accepts the same five modes as `headings.levels[*].breakBefore.parity`:
 
-- `'any'` — the default: no parity constraint; the break simply opens a new page.
-- `'odd'` / `'even'` — the new page opens on the requested side of the spread; a single blank is inserted only when the natural next page is on the wrong side.
-- `'always-odd'` / `'always-even'` — guarantee at least one mandatory blank separator page between the previous content and the new page, then enforce parity. The separator blank belongs to the **previous** chapter; any further parity padding belongs to whatever follows.
+- `'any'` *(default)*: opens the very next page regardless of side.
+- `'odd'` / `'even'`: opens on the requested side of the spread, inserting one blank padding page only if the natural next page lands on the wrong side.
+- `'always-odd'` / `'always-even'`: guarantees at least one blank separator page after the preceding content, then adds parity padding if needed. The mandatory separator belongs to the **previous** chapter, while any extra parity padding belongs to the **upcoming** content.
 
 #### Blank-page ownership
 
-The two kinds of blank pages `:::pagebreak` (and `breakBefore`) can introduce are distinguished in the `VDTPage` model:
+Postext distinguishes both kinds of generated blank pages in `VDTPage` so running heads and palettes stay consistent:
 
-- `blankForParity: true` — inserted to satisfy a parity constraint. In `{chapterTitle}` headers this page carries the **upcoming** chapter's title, because the blank exists only to push that chapter onto the right parity.
-- `blankForForce: true` — the mandatory leading separator of an `'always-*'` mode. It belongs to the **previous** chapter — a deliberate end-of-chapter breath, not parity padding for the next chapter.
+- `blankForParity: true` — inserted strictly to hit odd/even parity. Its `{chapterTitle}` running head carries the **upcoming** chapter's title.
+- `blankForForce: true` — the intentional separator page of an `'always-*'` break. It belongs to the **previous** chapter as a closing breath rather than leading padding.
 
-The same two rules give a blank page the running heads and palette of a styled section — see [Configuration › Heading styles](/en/docs/configuration-styles#heading-styles).
+These ownership rules also govern styled-section headers and color palettes on blank pages (see [Configuration › Heading styles](/en/docs/configuration-styles#heading-styles)).
 
 #### Document-start exception
 
-When `:::pagebreak` is the very first construct in a document (or a heading with `breakBefore` would pull one in), parity enforcement is skipped while the first page is still empty. The next block lands on page 1 as written, regardless of the requested parity — no spurious leading blank.
+If `:::pagebreak` (or a heading's `breakBefore`) occurs at the very beginning of a document while page 1 is still empty, Postext skips parity padding so the opening content always lands on page 1 without a stray leading blank.
 
 ### `:::numbering`
 
-`:::numbering` is how you restart the page counter mid-document. The canonical book example:
+Use `:::numbering` to switch page-number formats or restart the page counter mid-book—most commonly transitioning from Roman front matter (`i`, `ii`, `iii`) to Arabic body pages starting at `1` on a right-hand recto:
 
 ```md
 ---
@@ -464,13 +479,9 @@ title: "A Book With Front Matter"
 # Chapter 1
 ```
 
-Preface pages are labelled `i`, `ii`, `iii`, …; the first chapter opens on a right-hand page labelled `1`.
+Omit `startAt` to change format without resetting the count (for example, switching from `lower-alpha` to `upper-alpha`). `format` accepts every supported numbering spelling—`roman-lower` and `i` work alongside `lower-roman`, `arabic` alongside `decimal`, and `一` or `あ` alongside `japanese-informal` and `hiragana` (see [Configuration › Numbering format spellings](/en/docs/configuration-page-layout#numbering-format-spellings)). Unrecognized formats leave numbering unchanged and raise a Sandbox warning.
 
-Format-only changes (no `startAt`) keep the counter flowing — useful for, say, switching from `lower-alpha` to `upper-alpha` without resetting.
-
-`format` takes any spelling of a numbering format — `roman-lower` and `i` work as well as `lower-roman`, `arabic` as well as `decimal`, `一` and `あ` as well as `japanese-informal` and `hiragana` (see [Configuration › Numbering format spellings](/en/docs/configuration-page-layout#numbering-format-spellings)). A value that is none of them leaves the format as it was, and the sandbox flags it.
-
-`lines` restarts the count of [line numbers](/en/docs/configuration-notes-references#line-numbers), not the page counter: the next line that is counted takes the number given, whatever `lineNumbers.restart` says. A value that is not a whole number of 0 or more is ignored.
+Pass `lines` to reset [line numbers](/en/docs/configuration-notes-references#line-numbers) independently of page numbers: the next counted line takes that exact value regardless of `lineNumbers.restart` (values must be whole numbers ≥ 0; invalid values are ignored):
 
 ```md
 ## Act II
@@ -480,7 +491,7 @@ Format-only changes (no `startAt`) keep the counter flowing — useful for, say,
 
 ### `:::space`
 
-`:::space` leaves vertical space between two blocks: to separate a closing line from the text above it, to push an epigraph or a signature down a little, or to open a *space break* between two runs of text. Extra blank lines in the Markdown do not do this — as in any Markdown, a run of blank lines is just one paragraph separator, which keeps a document from changing layout when an editor or formatter adds or trims whitespace.
+In Markdown, extra blank lines collapse into a single paragraph break—which protects your layout from accidental whitespace changes in text editors. When you genuinely want visual breathing room—a scene break, a pushed-down signature, or room to write in a worksheet—insert `:::space`:
 
 ```md
 The last paragraph of the scene.
@@ -494,14 +505,14 @@ A new scene begins one line lower.
 Two lines lower still.
 ```
 
-- **`lines`** — how much space, in body lines (the baseline grid). Default `1`. Whole numbers keep every line of text on the grid, so the columns still line up across the page; a fraction (`lines=0.5`) is honoured exactly, at the cost of that alignment until the next block that snaps to the grid. A value that is not a number greater than 0 and at most 20 falls back to one line, and the sandbox flags it (**Invalid space size**).
-- **It adds up.** The space is added to the margin that already separates the two blocks — a heading's top margin, a list's bottom margin — instead of collapsing into it. Two `:::space` lines in a row add two lines.
-- **It is dropped at a break**, like LaTeX's `\vspace`: at the top of a column or page it vanishes, so a page never opens with a hole; and when it does not fit at the foot of a column it simply ends that column, without carrying the rest over.
-- **The paragraph after it is set flush.** When `bodyText.indentAfterHeading` is off, a paragraph right after `:::space` loses its first-line indent, as it does after a heading — the usual convention for text resuming after a blank line.
-- **Inside a callout** (or a `:::columns` group) it separates the box's children the same way, measured in the box's own body lines. Before the box's first block it is dropped, like at the top of a column — the padding already sets the content off the frame — except in two cases where it opens that much room: right under the box's title, and in a box that holds nothing else (an answer box, a space to write in, sized in lines). It always vanishes at the top of a `:::columns` group, at the head of each of its columns, and at the top of the part of a split box that continues on the next column or page. Inside a `:::paragraphs` container it works as between body paragraphs.
-- **Keep-with-next** counts it: a heading followed by `:::space` moves on when the space and the first lines of its text do not fit under it.
+- **Sized in body lines.** `lines` defaults to `1` baseline-grid line. Whole numbers preserve baseline alignment across columns; fractional values like `lines=0.5` are honored exactly until the next grid-snapping block. Values outside `(0, 20]` fall back to `1` with an **Invalid space size** Sandbox warning.
+- **Additive.** Unlike CSS margin collapsing, `:::space` adds onto existing margins (such as a heading's top margin or a list's bottom margin). Two consecutive `:::space` lines add two lines.
+- **Vanishes at breaks.** Like LaTeX's `\vspace`, `:::space` disappears at the top of a column or page so pages never open with an unintended gap; if it overflows the foot of a column, it ends the column cleanly without carrying leftover space forward.
+- **Resets paragraph indent.** When `bodyText.indentAfterHeading` is off, the paragraph immediately following `:::space` sets flush left without a first-line indent—matching standard editorial convention after a scene break.
+- **Inside callouts and columns.** Inside `:::callout` or `:::columns`, `lines` uses the box's own line height. Leading `:::space` at the top of a box collapses (since box padding already frames the content) with two intentional exceptions: right below a box title, and inside an otherwise empty box—perfect for lined answer areas. It always vanishes at the start of `:::columns`, at every column head, and at the top of a split-box continuation fragment. Inside `:::paragraphs`, it behaves just like body text.
+- **Honored by keep-with-next.** A heading followed by `:::space` stays glued to the space and the opening lines of the next paragraph, moving to the next column or page together if they don't fit.
 
-An answer box of a worksheet is a box whose only content is space: the question in its title, four lines of room below it.
+Here is a worksheet answer box built from a callout whose sole content is four lines of space:
 
 ```md
 :::callout{type="answer" title="1. Name the three parts of the lantern."}
@@ -509,16 +520,16 @@ An answer box of a worksheet is a box whose only content is space: the question 
 :::
 ```
 
-For a fixed break rather than space, use `:::columnbreak` or `:::pagebreak`.
+If you want a hard jump to the next column or page rather than vertical space, use `:::columnbreak` or `:::pagebreak`.
 
 
 ### `:::verse`
 
-A poem. `:::verse` sets it in one of two layouts: **line by line**, as most poems are printed, or the **classical Arabic layout** of a qaṣīda, each bayt in two hemistichs side by side. A poem whose lines carry a hemistich separator (`||`, or a spaced `\\`) takes the Arabic layout and any other the line layout; `layout=lines` or `layout=bayt` on the fence names one.
+`:::verse` typesets poetry in one of two layouts: standard **line-by-line** verse or the **classical Arabic two-hemistich layout** of a *qaṣīda*. Postext picks the Arabic layout automatically whenever any line splits its hemistichs with `||` (or a spaced `\\`), and uses line-by-line otherwise; pass `layout=lines` or `layout=bayt` to force one explicitly.
 
 #### Line by line
 
-Write the poem as it is printed: one line of verse a line of Markdown, a blank line between stanzas, and spaces before a line to indent it.
+Write the poem exactly as you want it read: one line of verse per Markdown line, blank lines between stanzas, and leading spaces for indentation.
 
 ```md
 :::verse
@@ -532,15 +543,15 @@ To stop without a farmhouse near
 :::
 ```
 
-- **Lines.** Every non-blank line is a line of verse, read as inline Markdown on its own: italics, small capitals, notes and references all work. A run of blank lines is one stanza break.
-- **Indents.** Each leading space is `indentStep` wide, 0.5 em by default, so two spaces indent a line one em; a tab counts four spaces and an ideographic space (U+3000) two.
-- **Turnovers.** A line a little wider than the measure first tightens its word spaces, down to `bodyText.minWordSpacing` of their natural width (the limit justified text shrinks to), and stays on one line; `tighten=false` on the fence, or `bodyText.verse.tighten: false`, turns it over instead. A line still wider turns over at a word space. With `turnover=hang` (the default) the rest hangs on the next line, `hang` in from the line's own start: the `hangingIndent` of the poem's paragraph style, else 2 em (`bodyText.verse.hang`). With `turnover=right` it is set flush with the end of the measure behind an opening bracket (`turnoverMark`, `[` by default), the custom of English and Spanish editions. Verse is not hyphenated unless its paragraph style sets `hyphenation: true` itself. A line and its turnover never part at a column or page break.
-- **Stanzas.** The space between two stanzas is one line of the poem's leading; `stanzaSpace=0.5` makes it half a line, and a length (`stanzaSpace=6pt`) sets it exactly. On the baseline grid it comes out whole grid lines. Columns and pages break between stanzas first; inside a stanza they break by the orphan and widow rules, which then count the stanza's lines. `keepStanzas=N` keeps any stanza of N lines or fewer whole: a haiku takes `keepStanzas=3`, a tanka `keepStanzas=5`.
-- **Placement.** The poem is centred in the measure on its longest line, every line flush with the poem's start (`align=center`, the usual setting for a poem quoted in prose); `align=start` sets it flush with the start of the measure, the default in vertical text. The paragraph that introduces the poem keeps its last line with the first lines of verse.
-- **Stepped lines.** A line written `+ …` starts where the line above ended, a word space on, as a line of dramatic verse shared between two speakers. Write `\+` for a line that opens with a plus sign.
-- **Empty lines.** A line that holds only a backslash (`\`) is an empty line of its stanza: it keeps a line's space, takes no line number and, in the [editing layout](/en/docs/integration-editing#empty-lines-of-verse), a caret. A single backslash that ends a line of verse ends it and is not printed (up to postext 1.114 it was); two or more are text. A blank line still ends a stanza.
-- **Caesuras.** With `keepSpaces` on the fence, a run of two or more spaces inside a line keeps its width; without it, spaces collapse as in any paragraph.
-- **Type and direction.** `style` names a paragraph style, which gives the face, size, leading, `indent`, and the space above and below the poem. `dir` and `lang` set its direction and language: a Latin poem in an Arabic book (`dir=ltr`) is indented from its own start side. In vertical text each line of verse is a column, indented from the head.
+- **Lines and stanzas.** Every non-blank line renders as a verse line with full inline Markdown support (italics, small caps, footnotes, cross-references). One or more blank lines create a single stanza break.
+- **Indentation.** Each leading space adds `indentStep` (default `0.5 em`, so two spaces indent one em); a tab counts as four spaces and an ideographic space (`U+3000`) counts as two.
+- **Long-line turnovers.** If a line runs slightly past the measure, Postext first tightens word spacing down to `bodyText.minWordSpacing` so it stays on one line (disable with `tighten=false` on the fence or `bodyText.verse.tighten: false`). If it still overflows, it wraps at a word space. With `turnover=hang` *(default)*, the runover hangs indented by `hang` from the line's own start (using the style's `hangingIndent`, or `2 em` from `bodyText.verse.hang`). With `turnover=right`, the runover sets flush with the end of the measure behind an opening bracket (`turnoverMark`, `[` by default)—classic English and Spanish editorial style. Verse never hyphenates unless its paragraph style explicitly enables `hyphenation: true`, and a line never separates from its turnover across a column or page break.
+- **Stanza breaks and pagination.** Stanzas separate by one line of verse leading by default; pass a bare multiplier (`stanzaSpace=0.5`) or an explicit length (`stanzaSpace=6pt`), snapping to whole lines on a baseline grid. Page and column breaks prefer stanza boundaries first, falling back to orphan/widow rules counted per stanza. Use `keepStanzas=N` to keep short stanzas together (`keepStanzas=3` for haiku, `keepStanzas=5` for tanka).
+- **Alignment.** By default (`align=center`), the poem centers optically on its longest line while keeping all lines aligned to a shared start edge—the classic setting for poetry quoted in prose. Set `align=start` to align flush with the column start (the default in vertical text). Any introductory paragraph keeps its final line attached to the opening lines of the poem.
+- **Stepped dialogue lines.** Start a line with `+ ` to begin where the previous line ended plus one word space, as in dramatic verse split across two speakers. Escape a literal leading plus as `\+`.
+- **Empty lines and trailing backslashes.** A line containing only a backslash (`\`) inserts an unnumbered blank line inside a stanza—also editable with a caret in the [editing layout](/en/docs/integration-editing#empty-lines-of-verse). A single trailing backslash at the end of a verse line ends the line without printing (prior to postext 1.115 it printed); two or more print as text. Blank lines still separate stanzas.
+- **Caesuras.** Add `keepSpaces` to preserve runs of two or more internal spaces; without it, internal spaces collapse as in prose.
+- **Styling and direction.** `style` applies a named paragraph style (font, size, leading, `indent`, vertical margins), and `dir` / `lang` set text direction and language (so a Latin poem in an Arabic book with `dir=ltr` indents from the left). In vertical text, each verse line becomes a vertical column indented downward from the head.
 
 <table>
   <thead>
@@ -551,26 +562,26 @@ To stop without a farmhouse near
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code>, or <code>auto</code>: the bayt layout when a line carries a separator.</td></tr>
-    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Width of one leading space.</td></tr>
-    <tr><td><code>turnover</code></td><td><code>hang</code></td><td><code>hang</code> or <code>right</code>.</td></tr>
-    <tr><td><code>hang</code></td><td>the style's <code>hangingIndent</code>, else <code>2em</code></td><td>Indent of a hanging turnover from its line's start.</td></tr>
-    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>The mark before a turnover set flush right.</td></tr>
-    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Space between stanzas: a bare number counts lines of the poem's leading, a length is that length.</td></tr>
-    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Keep stanzas of this many lines or fewer whole; 0 is off.</td></tr>
-    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Tighten the word spaces of a line a little too wide, down to <code>bodyText.minWordSpacing</code>, before turning it over.</td></tr>
-    <tr><td><code>keepSpaces</code></td><td>off</td><td>Keep runs of two or more spaces inside a line.</td></tr>
-    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> in vertical text)</td><td>Centre the poem on its longest line, or set it flush with the start.</td></tr>
-    <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Paragraph style, direction and language of the poem.</td></tr>
-    <tr><td><code>numbered</code></td><td><code>true</code></td><td><code>false</code> leaves the poem out of the line numbers: its lines are not counted.</td></tr>
-    <tr><td><code>lineStart</code></td><td>—</td><td>The line number of the poem's first line. The count starts again there, whatever <code>lineNumbers.restart</code> says.</td></tr>
-    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>The poem's own interval: print the number of every Nth line.</td></tr>
+    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code>, or <code>auto</code> (uses <code>bayt</code> when any line includes a hemistich separator).</td></tr>
+    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Width added by each leading space.</td></tr>
+    <tr><td><code>turnover</code></td><td><code>hang</code></td><td>Long-line wrap style: <code>hang</code> or <code>right</code>.</td></tr>
+    <tr><td><code>hang</code></td><td>the style's <code>hangingIndent</code>, else <code>2em</code></td><td>Hanging indent measured from the line's own start.</td></tr>
+    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>Bracket printed before a flush-right turnover.</td></tr>
+    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Gap between stanzas: a bare number multiplies verse leading; a length sets an exact distance.</td></tr>
+    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Keep stanzas of <code>N</code> lines or fewer intact across breaks (<code>0</code> disables).</td></tr>
+    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Tighten word spaces down to <code>bodyText.minWordSpacing</code> before wrapping a slightly long line.</td></tr>
+    <tr><td><code>keepSpaces</code></td><td>off</td><td>Preserve runs of two or more spaces inside a line (for caesuras).</td></tr>
+    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> in vertical text)</td><td>Center optically on the longest line or align flush with the start edge.</td></tr>
+    <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Paragraph style, writing direction, and language for the poem.</td></tr>
+    <tr><td><code>numbered</code></td><td><code>true</code></td><td>Set <code>false</code> to exclude the poem from line numbering.</td></tr>
+    <tr><td><code>lineStart</code></td><td>—</td><td>Number assigned to the poem's first line, restarting the count regardless of <code>lineNumbers.restart</code>.</td></tr>
+    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>Print a margin number every <code>N</code>th line for this poem.</td></tr>
   </tbody>
 </table>
 
-`bodyText.verse` sets the defaults for every poem (see [Configuration › Verse](/en/docs/configuration-text#verse)). The plain text keeps the poem as written, a line feed between lines and a blank line between stanzas, so a copied passage and a search read it line by line; the reflowable EPUB sets each stanza as an element whose lines hang their turnovers, and the tagged PDF tags each stanza as a paragraph.
+Set global poetry defaults under `bodyText.verse` (see [Configuration › Verse](/en/docs/configuration-text#verse)). Plain-text exports preserve line feeds and stanza breaks for clean copy and search; reflowable EPUBs wrap each stanza with hanging turnovers; tagged PDFs mark each stanza as a paragraph.
 
-**Line numbers.** With `lineNumbers` on, the lines of a poem are counted (see [Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers)). Each line of verse counts once: a turnover takes no number, and the space between stanzas is not counted. By default every fifth line prints its number in the outer margin and the count starts again at each poem. A poem in the classical Arabic layout counts one line per bayt. The fence adjusts one poem: `lineStart=N` gives its first line a number, `interval=N` its own interval, and `numbered=false` leaves it out.
+**Line numbering in verse.** When `lineNumbers` is active, Postext numbers each poetic line once—skipping turnovers and stanza gaps—printing every fifth line in the outer margin by default and restarting at each poem (see [Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers)). Classical Arabic verse counts one line per *bayt*. Override per poem with `lineStart=N`, `interval=N`, or `numbered=false`:
 
 ```md
 :::verse{lineStart=37}
@@ -578,11 +589,11 @@ To stop without a farmhouse near
 :::
 ```
 
-With the default interval of 5, this poem prints 40, 45 and so on beside its lines.
+With the default interval of 5, this poem prints `40`, `45`, and so on in the margin.
 
 #### Classical Arabic layout
 
-A poem in the classical Arabic layout (a qaṣīda, a qiṭʿa): each verse, the *bayt*, on one line in two halves, the *ṣadr* on the start side (the right in Arabic) and the *ʿajuz* on the end side, with a gap between them. Write one bayt a line, its hemistichs separated by `||` (a `\\` with a space on each side, as in Wikisource texts, works too). A line without a separator is a single hemistich, centred on the poem.
+For classical Arabic poetry (*qaṣīda*, *qiṭʿa*), each verse (*bayt*) pairs two balanced hemistichs on one line: the *ṣadr* on the start side (right in Arabic) and the *ʿajuz* on the end side, separated by a central gap. Write one bayt per line with `||` between its halves (a spaced `\\`, as used on Wikisource, also works). A line with no separator renders as a single centered hemistich:
 
 ```md
 فأنشد يقول:
@@ -593,19 +604,21 @@ A poem in the classical Arabic layout (a qaṣīda, a qiṭʿa): each verse, the
 :::
 ```
 
-- **One width.** Every hemistich of the poem is set to one width, so each ṣadr starts on the same vertical and each ʿajuz ends on another, and the rhyme letters line up down the poem. The width is that of the widest hemistich, at most half the measure less the gap; `width` sets it (`width=55mm`). Each hemistich is brought to it with kashidas first (verse elongates more than prose: twice `bodyText.kashidaMaxLength`), then its word spaces; a hemistich of one word that cannot fill it leaves the rest in the gap.
-- **The gap** is 2 em by default; `gap` sets it (`gap=3em`, a bare number is in ems). `ornament` prints a mark in its middle (`ornament="٭"`), which is not part of the text.
-- **Too wide.** A hemistich wider than the common width first tightens its word spaces to `bodyText.minWordSpacing`. If it still does not fit, its bayt is set staggered: the ṣadr flush with the start side on its own line, the ʿajuz flush with the end side on the next.
-- **Placement.** The poem is centred in the column; `align=start` sets it flush with the start side. A bayt is never split between columns or pages, and the poem follows the orphan and widow rules of paragraphs (a poem of three bayts or fewer stays whole). The paragraph before the poem, which introduces it («فأنشد يقول:»), keeps its last line with the first bayts.
-- **Type.** The poem takes the body text's face, size and leading; `style` names a paragraph style for it (`style="verse"`), which is how a vocalised poem gets the extra leading its harakat need. `dir=ltr` or `dir=rtl` sets its direction like any block; a poem in Latin script in a left-to-right book has its ṣadr on the left.
+- **Uniform hemistich width.** Every hemistich matches one common width—automatically the widest hemistich up to half the measure minus the central gap, or a fixed length via `width=55mm`—so every *ṣadr* aligns cleanly down one vertical axis and every rhyme aligns down the other. Postext stretches each hemistich using kashidas first (up to twice `bodyText.kashidaMaxLength`, since verse elongates further than prose), then word spaces; a single-word hemistich leaves any extra width in the gap.
+- **Central gap and ornament.** The gap defaults to `2 em` and can be customized with `gap` (`gap=3em`, or bare ems). Add `ornament="٭"` to center a decorative non-textual mark inside the gap.
+- **Oversized hemistichs.** If a hemistich exceeds the common width, Postext first tightens word spacing down to `bodyText.minWordSpacing`. If it still won't fit, the bayt sets staggered across two lines—the *ṣadr* flush at the start edge, the *ʿajuz* flush at the end edge below it.
+- **Placement and breaks.** The poem centers in the column (`align=start` aligns it flush with the start edge). A bayt never splits across columns or pages, orphan/widow rules apply (keeping poems of three bayts or fewer intact), and the introductory line (`«فأنشد يقول:»`) stays attached to the opening bayts.
+- **Type and direction.** By default the poem uses body typography; pass `style="verse"` to apply a paragraph style with extra leading for vocalized *harakat*. `dir=ltr` or `dir=rtl` works like any block, placing the *ṣadr* on the left in LTR scripts.
 
-The plain text of the poem keeps the hemistichs and bayts apart (a tab and a line break), so a search or a copied passage reads it as written; the kashidas and the ornament are left out.
+Plain-text extraction separates hemistichs with a tab and bayts with line breaks—omitting kashidas and ornaments—so search and copy-paste return clean text.
 
 ### `:::toc`
 
-`:::toc` prints the table of contents where it stands. It expands into ordinary blocks — one per heading of the levels `toc.levels` lists (level 1 by default) and one per `:::part` — so the contents flow through columns and pages like any other text and a click on an entry lands on the directive line. An entry shows the heading's number (its `numberingTemplate` output, else the chapter ordinal), its title, a dotted leader and the label of the page it starts on, and, when `toc.subtitle` is enabled, a second line with a heading attribute such as the chapter's `{author="…"}`. A part gets a row of its own, designed by `toc.parts.design` and coloured with the part's own `palette`. Headings whose style has `numbered: false` are listed without a number; `{toc="false"}` on a heading keeps it out (the contents' own heading, typically).
+`:::toc` generates a live table of contents right where it appears. Because it expands into standard layout blocks—one per heading listed in `toc.levels` (level 1 by default) plus one per `:::part`—it flows smoothly across columns and pages, and clicking any entry jumps straight to the directive in the Sandbox.
 
-In a composed page, a frame with `takes: "toc"`, or a `:::frame` that holds the directive, sets the contents with their part rows, leaders and `keep` (see [Composed pages](/en/docs/composed-pages)).
+Each entry displays the heading number (from `numberingTemplate`, or the chapter ordinal), title, dotted leader, printed page label, and an optional second line when `toc.subtitle` is enabled (pulling a heading attribute such as `{author="…"}`). Parts render using `toc.parts.design` tinted with each part's `palette`. Headings styled with `numbered: false` appear unnumbered, and `{toc="false"}` excludes a heading (typically the Contents heading itself).
+
+On a composed page, either a frame with `takes: "toc"` or a `:::frame` containing `:::toc` lays out the table with full part rows, leaders, and `keep` support (see [Composed pages](/en/docs/composed-pages)).
 
 ```md
 # Contents {style="front-matter" toc="false"}
@@ -613,7 +626,10 @@ In a composed page, a frame with `takes: "toc"`, or a `:::frame` that holds the 
 :::toc
 ```
 
-Two attributes change what one contents prints, whatever the configuration says. `levels` lists the heading levels it names: a range (`levels="1-2"`), one level (`levels="2"`) or a list (`levels="1,3"`); a level for which `toc.levels` gives no style takes the style of the nearest level above it. `keep` keeps each block of the contents on one column and page, as [`toc.groups.keepTogether`](/en/docs/configuration-notes-references#table-of-contents) does: `keep="part"` keeps a part row with its chapters, `keep="1"` (to `"6"`) a heading of that level with the entries under it, and `keep="none"` turns the configured keep off. A block that does not fit moves whole to the next column or page; one taller than a column is cut, and the column it goes on in opens with its head row again, followed by a continuation mark such as *(cont.)*.
+You can override two settings directly on any `:::toc` line:
+
+- **`levels`**: specify a range (`levels="1-2"`), single level (`levels="2"`), or comma list (`levels="1,3"`). Any level without its own style in `toc.levels` inherits from the nearest configured level above it.
+- **`keep`**: keep grouped entries together on one column or page, mirroring [`toc.groups.keepTogether`](/en/docs/configuration-notes-references#table-of-contents). Use `keep="part"` to hold a part header with its chapters, `keep="1"`–`"6"` to group a heading with its sub-entries, or `keep="none"` to disable grouping. Groups that don't fit move whole to the next column or page; a group taller than an entire column splits and repeats its header row with a continuation mark such as *(cont.)*.
 
 ```md
 # Contents {style="front-matter" toc="false"}
@@ -621,11 +637,13 @@ Two attributes change what one contents prints, whatever the configuration says.
 :::toc{keep="part" levels="1-2"}
 ```
 
-The page numbers are the ones the document actually prints. A document laid out on its own is laid out again with the labels of the previous pass until they no longer move — with the numbering restarting after the front matter (the `:::numbering` recipe above) one extra pass settles it. A chapter laid out on its own (the sandbox previews) receives the whole book's outline from its host instead. See [Table of contents](/en/docs/configuration-notes-references#table-of-contents) in the configuration reference.
+Page numbers always reflect the document's actual rendered labels. Standalone documents automatically re-run layout until page numbers converge (typically one extra pass when `:::numbering` restarts after front matter), while single-chapter Sandbox previews receive the book's full outline from the host. See [Table of contents](/en/docs/configuration-notes-references#table-of-contents).
 
 ### `:::index`
 
-`:::index` prints the back-of-book index where it stands: the terms marked with `:index[…]` or `:index{term="…"}` across the book, with their pages, which follow the text as it moves. It is described with the marks in [Back-of-book index](/en/docs/document-format-notes-references#back-of-book-index). A column never ends after the first entry of a group, nor before its last one: two entries of the group stay and two go on, or the group moves whole (`index.groups.splitMinEntries`).
+`:::index` outputs the back-of-book index wherever you place it, gathering every `:index[…]` and `:index{term="…"}` mark across the book with live page numbers that stay accurate as text reflows. For inline markup and sorting options, see [Back-of-book index](/en/docs/document-format-notes-references#back-of-book-index).
+
+To avoid awkward splits, Postext never strands a single index entry alone at the bottom or top of a column: at least two entries stay behind and two carry over, or the entire letter group moves intact (`index.groups.splitMinEntries`).
 
 ```md
 # Index {style="index"}
@@ -635,7 +653,7 @@ The page numbers are the ones the document actually prints. A document laid out 
 
 ### Line breaks
 
-The lines of a paragraph join with a space. To end a line inside a paragraph without starting a new one (an address, the greeting of a letter, a dedication), end the source line with a backslash, CommonMark's hard break, or write `\\` followed by a space:
+Ordinarily, adjacent lines in a Markdown paragraph join with a single space. To force a hard line break inside a paragraph—for postal addresses, letter salutations, or dedications—end the line with a trailing backslash (CommonMark syntax) or write `\\` followed by a space:
 
 ```md
 To the keeper of the lighthouse,\
@@ -644,28 +662,29 @@ at the end of the northern pier.
 Ana Ruiz \\ Calle Mayor 4 \\ 28013 Madrid
 ```
 
-- The line before a break is set at its natural width, as the last line of a paragraph is, never stretched to the measure. The text after it opens a new line of the same paragraph, with no first-line indent and no space above; under a hanging indent it hangs like any line after the first.
-- Paragraphs, quotations (`> First line\` over `> second line`), footnotes and list items take it. A list item is one line of source, so it breaks at `\\`.
-- A backslash that ends the paragraph prints, as in CommonMark, and two breaks in a row make one: for an empty line, start a new paragraph or add a [`:::space`](#space).
-- A `\\` glued to the next character is no break: `C:\\Temp` prints both backslashes. Before a character that a backslash escapes, the two are one backslash: `\\*word*` is a backslash and the word in italics (up to postext 1.105, a backslash and the asterisks). In inline code and in a formula the backslashes belong to the code and to the formula.
-- Two spaces at the end of a line, CommonMark's other hard break, are not one: they cannot be seen in an editor, and many editors leave them behind, so they would break lines nobody meant to break.
-- Text copied from the HTML viewer has a line feed at the break, the reflowable EPUB a `<br/>`, the text of the PDF a line end, and a Word export a manual line break (Shift+Enter), which the Word import reads back as a break.
-- A poem keeps its lines, indents and stanzas in a [`:::verse`](#verse) block, with no backslash on every line.
+- **Formatting.** The line before the break sets at its natural width (never justified to the margin), and the following line starts flush without a first-line indent or extra vertical gap—continuing any hanging indent normally.
+- **Where it works.** Supported in paragraphs, blockquotes (`> First line\` followed by `> second line`), footnotes, and list items (since list items are single lines, use `\\` inside them).
+- **Edge cases.** A lone backslash at the very end of a paragraph prints literally (matching CommonMark), and consecutive breaks collapse into one—use a new paragraph or [`:::space`](#space) for blank lines.
+- **Escaping and literal backslashes.** A `\\` touching the next character is *not* a break, so `C:\\Temp` prints both backslashes. Before an escapable punctuation mark, `\\` renders one literal backslash without escaping what follows: `\\*word*` prints a backslash followed by italicized *word* (through postext 1.105, it printed a backslash and literal asterisks). Inside inline code and math formulas, backslashes belong strictly to code or math.
+- **No trailing double-space breaks.** Postext intentionally ignores CommonMark's invisible two-space line break so stray trailing whitespace from editors never causes accidental line splits.
+- **Output fidelity.** HTML copy-paste emits a newline, reflowable EPUB emits `<br/>`, PDF emits a line end, and Word export writes a manual line break (`Shift+Enter`), which Word import round-trips cleanly.
+- **Poetry.** Use [`:::verse`](#verse) for poems instead of adding backslashes to every line.
 
-Up to postext 1.22 the backslash printed and the lines joined with a space. A book stored then whose text ends a line with a backslash, or sets `\\` before a space, keeps that reading (`bodyText.hardLineBreaks: false`, see [Configuration › Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)).
+Through postext 1.22, backslashes printed literally and lines joined with spaces. Legacy books saved back then that use trailing backslashes or `\\ ` retain that behavior via `bodyText.hardLineBreaks: false` (see [Configuration › Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)).
 
 ### Line breaks in titles
 
-Write `\\` inside a heading (or inside a part's `title` attribute) to force a line break where the title is displayed as a title: the in-column heading keeps flowing and shows a space there, while an opener design's `{titleText}` breaks the line at that point (in every `overflow` mode of the text element). Running heads, `{chapterTitle}`, `{partTitle}` and the PDF outline always render the title on one line. In Chinese or Japanese the break reads as an ideographic space between two characters of the script (a couplet title); where one of them meets a digit or Latin text (`关于举办 \\ 2026年…`) the page sets the Han–Latin space, and the PDF bookmarks and document title join the two halves with nothing, as plain Chinese text is written.
+Place `\\` inside a heading (or a part's `title` attribute) to suggest an intentional display line break. In-column headings keep flowing smoothly (turning `\\` into a space), whereas full-page opener designs break `{titleText}` right at `\\` across every text `overflow` mode. Running heads, `{chapterTitle}`, `{partTitle}`, and PDF bookmarks always collapse titles onto a single line.
+
+In Chinese and Japanese titles, `\\` renders as an ideographic space between two CJK characters (traditional couplet titles), inserts the standard Han–Latin spacing where a CJK character meets a digit or Latin text (`关于举办 \\ 2026年…`), and joins directly with no space inside PDF bookmarks and document titles.
 
 ```md
 # Concepts of health and illness. \\ Community health {author="I. Zango Martín"}
 ```
 
-
 ## Comics
 
-Comic pages, strips and spreads are written in two fenced blocks whose bodies the engine reads itself, line by line: `:::page` and `:::strip`. Inside them, `::panel` lines start the panels and script lines letter them. The guide, with the layout rules, the lettering and the outputs, is [Comics](/en/docs/comics); the settings are in [Configuration › Comics](/en/docs/configuration-comics#comics).
+Write comic pages, strips, and double-page spreads inside two dedicated fenced blocks parsed line by line by the engine: `:::page` and `:::strip`. Inside them, `::panel` divides artwork into panels and script lines add lettered dialogue, captions, and sound effects. For full visual guides and export behavior, see [Comics](/en/docs/comics) and [Configuration › Comics](/en/docs/configuration-comics#comics).
 
 ### `:::page`
 
@@ -683,11 +702,20 @@ sfx{rotate=-8}: KRAK
 :::
 ```
 
-A `:::page` block is one comic page: it opens a fresh page, takes all of it, and the text after its closing `:::` starts on the next page. Its attributes are `split` (how the page is cut into cells: sizes in percent separated by `/` for tiers and `|` for panels side by side, a bracketed list to cut a cell again, `*` for the rest, `a~b` for a slanted line), `gutter` (one length, or two: between tiers and between panels; a bare number is in millimetres), `style` (a named panel style), `bleed`, `direction` (`ltr` or `rtl`, also written `dir`) and `spread` (see [Spreads](#spreads)). Without `split` the panels are stacked in equal tiers. Markdown blocks, containers and directives are not read inside the block; `<!-- comments -->` are.
+A `:::page` block claims an entire page of its own, opening on a fresh page and pushing following prose onto the next page. Supported attributes:
+
+- `split`: grid blueprint dividing the page into cells—percentage tiers separated by `/`, side-by-side panels separated by `|`, nested bracketed splits `[...]`, `*` for remaining space, and `a~b` for slanted dividers. Without `split`, panels stack in equal horizontal tiers.
+- `gutter`: panel spacing—one length for both axes, or two lengths (tier gap, then panel gap); bare numbers default to millimeters.
+- `style`: named panel style.
+- `bleed`: extend outer panels to trim and bleed.
+- `direction` (or `dir`): reading direction (`ltr` or `rtl`).
+- `spread`: span across two facing pages (see [Spreads](#spreads)).
+
+Standard Markdown blocks, containers, and directives are not parsed inside `:::page`, though `<!-- comments -->` are supported.
 
 ### Panels
 
-A line `::panel{…}` starts a panel, which fills the next cell in reading order and runs to the next `::panel` line or the closing fence:
+Each `::panel{…}` line opens a panel in the next grid cell in reading order, continuing until the next `::panel` or the closing `:::`:
 
 <table>
   <thead>
@@ -697,23 +725,23 @@ A line `::panel{…}` starts a panel, which fills the next cell in reading order
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>art=&lt;id&gt;</code></td><td>The picture: a bitmap or SVG resource. Without it the panel is empty.</td></tr>
-    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Crop the picture to fill the cell (never into its safe area), or show it whole.</td></tr>
-    <tr><td><code>focus="x% y%"</code></td><td>The point to keep centred where the safe area leaves room.</td></tr>
-    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>A named panel style, the border, the background (a colour, a palette id or <code>none</code>).</td></tr>
-    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Run the sides that touch the frame out to the trim and the bleed.</td></tr>
-    <tr><td><code>pad="…"</code></td><td>Make the panel smaller than its cell: one to four lengths or percentages (top, end, bottom, start).</td></tr>
-    <tr><td><code>inset="x y w h"</code></td><td>Lay the panel over the previous one, at that box in percentages of it, instead of giving it a cell.</td></tr>
-    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Make the panel a text panel: its body is Markdown set in the panel's frame (<code>valign</code> places it), not a script; <code>box</code> dresses the panel in a callout style. See <a href="/en/docs/comics#text-panels">Comics › Text panels</a>.</td></tr>
-    <tr><td><code>pop=&lt;id&gt;</code></td><td>A transparent cut-out drawn over the border with the art's crop (a broken border).</td></tr>
-    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Flip the picture, or keep it as drawn on a mirrored page.</td></tr>
-    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>The text alternative (else the resource's <code>altText</code>) and an anchor id.</td></tr>
+    <tr><td><code>art=&lt;id&gt;</code></td><td>Resource ID of a bitmap or SVG image. Omit to create an empty panel.</td></tr>
+    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Crop artwork to fill the cell (always respecting its safe area), or scale to show the entire image.</td></tr>
+    <tr><td><code>focus="x% y%"</code></td><td>Focal point to keep centered whenever safe-area framing leaves room to pan.</td></tr>
+    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Apply a named panel style, override border width or remove it, or set a background color (hex, palette ID, or <code>none</code>).</td></tr>
+    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Extend panel edges that touch the page frame all the way out to trim and bleed.</td></tr>
+    <tr><td><code>pad="…"</code></td><td>Inset the panel inside its grid cell using 1–4 lengths or percentages (top, end, bottom, start).</td></tr>
+    <tr><td><code>inset="x y w h"</code></td><td>Overlay this panel on top of the previous panel at percentage coordinates instead of consuming a new grid cell.</td></tr>
+    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Turn the panel into a Markdown text panel rather than a comic script (<code>valign</code> aligns vertically; <code>box</code> applies a callout style). See <a href="/en/docs/comics#text-panels">Comics › Text panels</a>.</td></tr>
+    <tr><td><code>pop=&lt;id&gt;</code></td><td>Overlay a transparent cutout resource over the panel border using the same crop (creating a broken-border effect).</td></tr>
+    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Flip artwork horizontally, or keep it unflipped on a mirrored page.</td></tr>
+    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>Override accessibility alt text (defaults to the resource's <code>altText</code>) and attach an anchor ID.</td></tr>
   </tbody>
 </table>
 
 ### Script lines
 
-Each line of a panel is one balloon, caption or sound effect, written `key{attributes}: text`:
+Inside a panel, each line defines a speech balloon, caption, or sound effect using `key{attributes}: text`:
 
 ```md
 maya: Grandpa! I'm here!
@@ -727,12 +755,12 @@ maya: This line goes on
   and breaks here.
 ```
 
-- The **key** is a speaker id (letters, digits, `_`, `.`, `-`), the same in every translation; `caption`, `sfx` and `note` are reserved. The colon may be the full-width `：`.
-- A bare word in the braces is a **balloon style** (`thought`, `whisper`, `shout`, `radio`, `inner` or one of `comics.balloonStyles`); `style=` says the same.
-- `at` pins the balloon: a point in percentages of the panel's picture (`at="62% 40%"`), or a corner or edge (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` points the tail at a point of the picture; `tail=none` drops it and `tail=top|bottom|start|end|left|right` points it off the panel. `join` and `join=false` join the balloon to the previous one of the same speaker or keep it apart; `break` lets it cross the border, and the crossing is not reported as an overflow. `rotate` (degrees), `skew` (a slant in degrees, for text on an object seen in perspective), `size` (a scale, for sound effects), `color` and `font` change its lettering.
-- `vertical` and `horizontal` (or `mode=vertical`, `mode=horizontal`) set the line's writing mode over the book's: an untranslated `ドン` set in a column in a horizontal edition, a sign written across set in a row in a vertical one. A column in a book of another language follows the rules of its own text (with kana, those of Japanese). In a vertical book a line with no Chinese or Japanese characters is set in a row anyway.
-- A line indented by two spaces or a tab continues the balloon above; a backslash at the end of a line breaks the text there. Blank lines are ignored.
-- The text is inline Markdown: emphasis (lettered bold italic), `:tcy`, `:ruby` (its reading set over the base, except over a right-to-left base), `:ltr` and `:rtl` (a run kept in its own direction). Footnotes and `:ref` marks are not read.
+- **Speaker key.** Use a stable speaker ID (`letters`, `digits`, `_`, `.`, `-`) shared across translations; `caption`, `sfx`, and `note` are reserved. A full-width colon (`：`) works interchangeably with `:`.
+- **Balloon style.** A bare keyword inside braces sets the balloon style (`thought`, `whisper`, `shout`, `radio`, `inner`, or any custom entry in `comics.balloonStyles`), equivalent to `style=…`.
+- **Placement and lettering.** `at` anchors the balloon to panel percentages (`at="62% 40%"`) or an edge/corner (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` aims the tail at a point on the art, `tail=none` hides it, and `tail=top|bottom|start|end|left|right` points off-panel. `join` / `join=false` connects or separates consecutive balloons from the same speaker; `break` lets a balloon intentionally cross the panel border without triggering an overflow warning. Customize display lettering with `rotate` (degrees), `skew` (perspective slant in degrees), `size` (scale factor, especially for SFX), `color`, and `font`.
+- **Writing mode overrides.** `vertical` / `horizontal` (or `mode=vertical` / `mode=horizontal`) override the book's writing mode for a single element—letting an untranslated `ドン` run vertically in an English edition, or a horizontal sign run across a vertical manga page. A vertical line inside a non-CJK book follows its own script rules (Japanese rules if kana are present), while a line with no CJK characters inside a vertical book sets horizontally regardless.
+- **Multi-line balloons.** Indent continuation lines with two spaces or a tab, and end a line with `\` for an explicit break. Blank lines inside a panel are ignored.
+- **Inline markup.** Script text supports inline Markdown emphasis (rendered bold italic), `:tcy`, `:ruby` (over any non-RTL base), and `:ltr` / `:rtl` directional isolates. Footnotes and `:ref` links are not parsed inside balloons.
 
 ### `:::strip`
 
@@ -746,20 +774,28 @@ otto: Is it?
 :::
 ```
 
-A `:::strip` has the body of a page but sits in the text as one unbreakable box, cut into panels: `span` (`column`, the default, or `page`), `placement` (`here`, the default, where it is written; or `top`, `bottom`, `auto`, floated like a figure), and its size, either `height` (a length, a bare number in millimetres) or `aspect` (width over height: `3`, `4/1`, `4:1`; by default the proportions that make its panels square). A page-wide strip set `here` on a page of several columns cuts the columns where it stands, as a page-wide box does. `width` makes it narrower than the measure it spans (`60%` of it, or a length) and `align` sets it at the `start`, `center` (the default) or `end` of that measure, along the text direction. `caption="…"` sets a caption under it in the caption style; with `type=figure` (a resource type) the caption takes the type's label and number and the strip counts in that type's sequence, and with `id=…` a `:ref` names it. Without `split` the panels sit side by side. Strips are read at the top level of a chapter only.
+`:::strip` uses the same `::panel` and script syntax as `:::page`, but embeds as an unbreakable comic strip directly inside running prose. Control its layout with:
+
+- `span`: `column` *(default)* or `page`. A page-wide strip set `here` on a multi-column page cuts the columns into bands just like a page-span box.
+- `placement`: `here` *(default)*, or float it like a figure with `top`, `bottom`, or `auto`.
+- `height` or `aspect`: set an explicit height (a length, or bare millimeters) or a width-to-height ratio (`3`, `4/1`, `4:1`; defaults to proportions that keep panels square).
+- `width` and `align`: narrow the strip relative to its span (`width="60%"` or a length) and align it to `start`, `center` *(default)*, or `end`.
+- `caption`, `type`, and `id`: add a styled caption (`caption="…"`), bind it to a numbered resource sequence (`type=figure`), and give it an anchor (`id=…`) for `:ref`.
+
+Without `split`, panels sit side by side in one row. `:::strip` blocks are recognized only at the top level of a chapter.
 
 ### Spreads
 
-`:::page{spread}` lays one page across two facing pages: the split covers both text areas joined at the spine, without their inner margins, and a panel may cross the spine. The spread opens on an even page, after a blank page when needed. See [Comics › Spreads](/en/docs/comics#spreads).
+Add `spread` (`:::page{spread}`) to lay out a single comic blueprint across two facing pages. The `split` grid spans both text areas seamlessly across the gutter without inner margins so panels can cross the spine. Postext automatically opens spreads on an even (left-hand) page, inserting a blank page beforehand if necessary. See [Comics › Spreads](/en/docs/comics#spreads).
 
 ## Composed pages
 
-A composed page is laid out from a page template of the configuration (`pageTemplates`), its content poured into the template's frames by name. The guide, with the warnings, is [Composed pages](/en/docs/composed-pages).
+Composed pages pour Markdown content into named slots defined by a configuration template (`pageTemplates`)—ideal for fixed-grid textbooks, magazines, and catalogs. See [Composed pages](/en/docs/composed-pages) for the full guide and diagnostics.
 
-- `::::page{template="…"}` … `::::` is the page: four or more colons, closed by a bare fence of as many. Three-colon fences inside it (`:::frame`, `:::callout`, `:::figure`…) work as they do everywhere, and a bare `:::` never closes the page. A three-colon `:::page` stays a comic page.
-- `:::frame{slot="…" label="…"}` … `:::` holds the content of the frame of that name: any Markdown.
-- `slot="…"` on a heading (`## Retos {slot="retos-titulo"}`), on `::resource{id="…" slot="…"}`, on a code fence or on a `:::` container sends that block alone. Content with no slot goes to the template's flow frame.
-- `:::figure{resource="…" slot="…"}` … `:::` places one resource with its `::label[TEXT]{at="…" style="…"}` lines, `at` being an anchor of the picture or a point `"x% y%"`. A figure works in the running text too. Its `alt`, `caption` and `note`, as fence attributes or as `::alt[…]`, `::caption[…]` and `::note[…]` lines, replace the resource's own words for that chapter (see [Composed pages › A figure's own words](/en/docs/composed-pages-figures#a-figures-own-words)).
-- `leader` on a `::label` draws a line from the label to its anchor's point, and `leader="none"` takes it away. `:::label{at="…" style="…"}` … `:::`, inside a figure, writes a label line by line, as a map's key needs; `:icon[alt]{glyph="…"}`, `{resource="…"}` or `{line="dashed"}` sets a symbol in a label, a caption, a note or a table cell (see [Composed pages › Leaders, legends and symbols](/en/docs/composed-pages-figures#leaders-legends-and-symbols)). Since postext 1.48.
-- In a page whose template repeats a card in a grid, each `:::frame{slot="<card>"}` is one card, and a block inside it that names another frame of the card goes to that frame of the same card (see [Composed pages › Repeated slots](/en/docs/composed-pages#repeated-slots)). Since postext 1.48.
-- `:::module{template="…" name="…"}` … `:::` holds the content of one module of the page, a block drawn by a module template and stacked in the page's modules group; the slots inside it are the module's own (see [Composed pages › Modules in a page](/en/docs/composed-pages#modules-in-a-page)). Since postext 1.48.
+- **Page wrapper.** `::::page{template="…"}` … `::::` opens and closes a composed page using four or more colons. Using four colons ensures inner three-colon blocks (`:::frame`, `:::callout`, `:::figure`, …) work naturally without ever closing the outer page prematurely. Three-colon `:::page` remains reserved for comics.
+- **Named frames.** `:::frame{slot="…" label="…"}` … `:::` routes arbitrary Markdown into the named template slot.
+- **Single-block shortcuts.** Attach `slot="…"` directly to a heading (`## Retos {slot="retos-titulo"}`), `::resource{id="…" slot="…"}`, a fenced code block, or any `:::` container to place that block alone. Any content without a slot flows into the template's default flow frame.
+- **Annotated figures.** `:::figure{resource="…" slot="…"}` … `:::` pairs a resource with positioned `::label[TEXT]{at="…" style="…"}` callouts (targeting a named image anchor or `"x% y%"` coordinates) and works in running text as well as composed pages. Override the resource's text per chapter using `alt`, `caption`, and `note` attributes or `::alt[…]`, `::caption[…]`, and `::note[…]` lines (see [Composed pages › A figure's own words](/en/docs/composed-pages-figures#a-figures-own-words)).
+- **Leaders, legends, and symbols** *(since postext 1.48)*. Add `leader` on `::label` to connect the label to its anchor point (`leader="none"` removes it). Inside a figure, use `:::label{at="…" style="…"}` … `:::` for multi-line map legends, and `:icon[alt]{glyph="…"}`, `{resource="…"}`, or `{line="dashed"}` to embed inline legend symbols in labels, captions, notes, or table cells (see [Composed pages › Leaders, legends and symbols](/en/docs/composed-pages-figures#leaders-legends-and-symbols)).
+- **Repeated card grids** *(since postext 1.48)*. When a template repeats a card across a grid, each `:::frame{slot="<card>"}` populates one card instance, and inner blocks targeting sub-slots automatically bind to that same card (see [Composed pages › Repeated slots](/en/docs/composed-pages#repeated-slots)).
+- **Page modules** *(since postext 1.48)*. `:::module{template="…" name="…"}` … `:::` populates a reusable module block stacked inside the page's modules group, scoping inner slots to that module (see [Composed pages › Modules in a page](/en/docs/composed-pages#modules-in-a-page)).

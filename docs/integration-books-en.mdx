@@ -3,148 +3,124 @@
 export const metadata = {
   title: 'Integration: loading books',
   sidebarTitle: 'Loading books',
-  description: 'From the host\'s storage to a laid-out document and back: Markdown and settings, .postext bundles (openBundle, loadBundleFonts, registerBundleImages, buildBundle, layOutChapter), fonts and pictures, the chapters of a book (continuation, outline, pageIndexOffset, ownChapter), layout in a worker (createLayoutWorker, progress, stats, cancelling, tapesKey), caches, what to store, engine upgrades (configVersion, migrateConfig) and languages',
+  description: 'Moving between your storage and laid-out documents: Markdown and configuration, .postext bundles (openBundle, loadBundleFonts, registerBundleImages, buildBundle, layOutChapter), fonts and images, multi-chapter books (continuation, outline, pageIndexOffset, ownChapter), Web Worker layout (createLayoutWorker, progress, stats, cancellation, tapesKey), caches, storage schemas, engine upgrades (configVersion, migrateConfig), and writing directions',
   lang: 'en',
   lastUpdated: '2026-12-07',
   readingTime: '24 min',
   order: 58,
   parent: 'integration',
-  plainSummary: "This page is for developers. It explains how a system that keeps books in its own database turns them into pages. It covers the text of each chapter, the design settings, the fonts and the pictures. It shows how the chapters of a book follow one another, with their page numbers and contents. It shows how to do the work in the background so the screen stays quick while people type. It says what to save, and how to keep old books looking the same after an update of Postext.",
+  plainSummary: "This guide is for developers integrating Postext into an application that stores books in its own database. It explains how to turn chapter Markdown, design settings, fonts, and images into laid-out pages, whether from separate records or a single bundle archive. You will also learn how multi-chapter books share numbering and tables of contents, and how to run layout in a Web Worker so the interface stays responsive while authors type. Finally, it covers what to persist in storage and how to keep published books looking identical across Postext upgrades.",
 };
 
 # Loading books
 
-**A host keeps a book as Markdown files, settings, pictures and fonts. Postext turns them into laid-out documents, one per chapter, and lays a chapter out again each time its text changes.**
+**Your application stores a book as Markdown files, design settings, images, and fonts. Postext compiles those inputs into laid-out documents—one per chapter—and rebuilds a chapter whenever its text changes.**
 
-Every other page of this chapter starts from a laid-out document: the
-`VDTDocument` that `buildDocument` returns. This page is the way there from
-the host's storage, and the way to keep that document current while people
-work on the book.
+Every other guide in this section starts with a laid-out `VDTDocument` returned by `buildDocument`. This page bridges the gap from your own storage to that document, and shows how to keep pages up to date while authors edit.
 
 <table>
   <thead>
     <tr>
-      <th>The host keeps</th>
-      <th>It goes to</th>
+      <th>What your app stores</th>
+      <th>What you call</th>
       <th>Section</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>One Markdown file per chapter, and the book's settings</td>
+      <td>One Markdown file per chapter, plus book settings</td>
       <td><code>buildDocument(&#123; markdown, resources &#125;, config)</code></td>
       <td><a href="#markdown-and-settings">Markdown and settings</a></td>
     </tr>
     <tr>
-      <td>A <code>.postext</code> file</td>
+      <td>A <code>.postext</code> archive</td>
       <td><code>openBundle</code>, then <code>buildBundle</code></td>
       <td><a href="#bundles">Bundles</a></td>
     </tr>
     <tr>
-      <td>Font files and pictures</td>
+      <td>Font files and images</td>
       <td><code>prepareFonts</code>, <code>registerResourceImage</code></td>
       <td><a href="#fonts-and-pictures">Fonts and pictures</a></td>
     </tr>
     <tr>
-      <td>A book of many chapters</td>
-      <td><code>buildBundle</code>, or one chapter with its <code>continuation</code> and <code>outline</code></td>
+      <td>A multi-chapter book</td>
+      <td><code>buildBundle</code>, or single chapters with <code>continuation</code> and <code>outline</code></td>
       <td><a href="#chapters-of-a-book">Chapters of a book</a></td>
     </tr>
     <tr>
-      <td>A chapter people are writing</td>
+      <td>A chapter being actively edited</td>
       <td><code>createLayoutWorker().build(…, &#123; tapesKey &#125;)</code></td>
       <td><a href="#layout-in-a-worker">Layout in a worker</a></td>
     </tr>
   </tbody>
 </table>
 
-[Programmatic usage](/en/docs/configuration-programmatic-usage) and
-[Bundles](/en/docs/configuration-bundles) describe every call in full. This
-page puts them in the order a host uses them.
+For exhaustive API signatures, see [Programmatic usage](/en/docs/configuration-programmatic-usage) and [Bundles](/en/docs/configuration-bundles). Here, we walk through the calls in the order a host application actually wires them together.
 
 ## Markdown and settings
 
-A document is laid out from two values: the content and the settings.
+Laying out a chapter takes two arguments: its content and the book's configuration.
 
 ```js
 import { buildDocument } from 'postext';
 
 const doc = buildDocument(
-  { markdown, resources },          // the content: one chapter
-  config,                           // the settings: the book's design
+  { markdown, resources },          // content for a single chapter
+  config,                           // the book's design configuration
 );
 ```
 
 <table>
   <thead>
     <tr>
-      <th>Field of the content</th>
-      <th>What it holds</th>
+      <th>Content field</th>
+      <th>Purpose</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td>The chapter's text, front matter included. Every offset the engine and the viewer report counts in this string.</td>
+      <td>The chapter's full Markdown source, including front matter. Every offset reported by the engine and viewer indexes into this exact string.</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
-      <td>The figures and tables the text embeds (<code>::resource&#123;id="…"&#125;</code>) or cites (<code>:ref&#123;id="…"&#125;</code>). A picture names its file by <code>bitmap.fileId</code> or <code>svg.fileId</code> and gives its size in pixels.</td>
+      <td>Figures and tables embedded with <code>::resource&#123;id="…"&#125;</code> or referenced with <code>:ref&#123;id="…"&#125;</code>. Image resources identify their asset via <code>bitmap.fileId</code> or <code>svg.fileId</code> and declare their pixel dimensions.</td>
     </tr>
     <tr>
       <td><code>metadata</code></td>
-      <td>Title, author and the rest, for running heads and the PDF. The chapter's own front matter wins over it.</td>
+      <td>Book-level metadata (title, author, and so on) for running heads and PDF properties. The chapter's own front matter takes precedence when present.</td>
     </tr>
     <tr>
       <td><code>continuation</code></td>
-      <td>What the chapters before this one left: pages, page numbering, heading and resource counters. See <a href="#chapters-of-a-book">Chapters of a book</a>.</td>
+      <td>State carried forward from earlier chapters: page offsets, page numbering, heading counters, and resource counters. See <a href="#chapters-of-a-book">Chapters of a book</a>.</td>
     </tr>
     <tr>
       <td><code>outline</code></td>
-      <td>The book's headings and index marks with their pages, for a chapter that prints the contents or an index.</td>
+      <td>Headings and index marks across the book with their resolved page numbers, used by chapters that render a table of contents or an index.</td>
     </tr>
     <tr>
       <td><code>editing</code></td>
-      <td><code>true</code> for a chapter people write in on the page: every space has its own caret stop and an empty paragraph is a block. A text without these is laid out as without the option. See <a href="/en/docs/integration-editing#what-is-typed-has-a-place-the-editing-layout">the editing layout</a>.</td>
+      <td>Set to <code>true</code> when people edit directly on the page: every space gets a caret stop and empty paragraphs remain selectable blocks. Chapters without trailing spaces or empty paragraphs lay out identically with or without this flag. See <a href="/en/docs/integration-editing#what-is-typed-has-a-place-the-editing-layout">the editing layout</a>.</td>
     </tr>
   </tbody>
 </table>
 
-The settings are a `PostextConfig`: any part of it, with the engine's
-defaults for the rest. The host stores the object as its design editor or
-the Sandbox wrote it, and passes it to every layout of the book. The
-[Configuration](/en/docs/configuration) pages describe every field.
+The second argument is a `PostextConfig` object—any subset of settings, with Postext's defaults filling in the rest. Persist the object exactly as your design editor or the Sandbox produced it, and pass it to every chapter build in the book. Every field is documented under [Configuration](/en/docs/configuration).
 
-`buildDocument` runs on the thread that calls it and returns when the
-chapter is laid out. It does not stop at a wrong reference or an unknown
-style: it sets a fallback and records it in `doc.contentWarnings`, each
-entry with a `kind` and, for the content kinds, the range of the Markdown
-(`sourceStart`, `sourceEnd`) and the page. A face the font set could not
-give is a `fontFallback` entry. A host shows these beside the text, as the
-Sandbox's checks do. The kinds are listed under
-[Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document).
+`buildDocument` runs synchronously on the calling thread and returns the finished document. Rather than throwing on a broken cross-reference or an unrecognized style, it falls back gracefully and records an entry in `doc.contentWarnings` with a `kind` and, for content issues, the Markdown range (`sourceStart`, `sourceEnd`) and page index. Missing fonts appear as `fontFallback` warnings. Surface these alongside the editor, just as the Sandbox's design checks do. See [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document) for every warning kind.
 
-**The offsets.** Every range of these pages counts UTF-16 code units in the
-`markdown` string as it was passed: the front matter counts, a `\r` before a
-line break counts, and a character outside the Basic Multilingual Plane (an
-emoji, a rare Chinese character) counts two. Store the text exactly as it
-was laid out. A host that changes line endings or Unicode normalisation when
-it saves moves every offset after the change; do it once, on import, before
-any anchor is made.
+**Keep offsets stable.** All source ranges count UTF-16 code units in the exact `markdown` string you passed in: front matter counts, a `\r` before `\n` counts, and characters outside the Basic Multilingual Plane (emoji, rare CJK ideographs) count as two units. Store the Markdown byte-for-byte as laid out. If your storage pipeline normalizes line endings or Unicode forms on save, every offset after the change shifts—normalize once on import, before creating any anchors.
 
 ## Bundles
 
-A `.postext` file is a whole book in one zip: a `preset.json` manifest, one
-Markdown file per chapter, the pictures and the font files. The Sandbox, the
-command line and the agent skill read and write it. A host can store the
-file as it is, or open it once and keep its parts in its own tables.
+A `.postext` file packages an entire book in a single ZIP archive: a `preset.json` manifest, one Markdown file per chapter, images, and font files. The Sandbox, the CLI, and the Postext agent skill all read and write this format. Your application can store the archive directly or unpack it on import into its own database tables.
 
 ```js
 import { openBundle, loadBundleFonts, registerBundleImages, buildBundle } from 'postext';
 
 const bundle = await openBundle(await file.arrayBuffer(), { locale: 'en' });
-await loadBundleFonts(bundle);      // its faces, into document.fonts and the font registry
-await registerBundleImages(bundle); // its pictures, decoded for the canvas
+await loadBundleFonts(bundle);      // loads bundled fonts into document.fonts and the font registry
+await registerBundleImages(bundle); // decodes bundled images for canvas rendering
 
 const docs = buildBundle(bundle);   // one VDTDocument per chapter, in book order
 ```
@@ -152,79 +128,64 @@ const docs = buildBundle(bundle);   // one VDTDocument per chapter, in book orde
 <table>
   <thead>
     <tr>
-      <th>Field of <code>openBundle</code>'s result</th>
-      <th>What it holds</th>
+      <th>Field on <code>openBundle</code> result</th>
+      <th>What it contains</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>chapters</code></td>
-      <td><code>&#123; title, file, markdown &#125;</code> per chapter, in book order. The offsets of each chapter count in its <code>markdown</code>.</td>
+      <td>Array of <code>&#123; title, file, markdown &#125;</code> entries in book order. Each chapter's offsets index into its own <code>markdown</code> string.</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td>The settings, ready for <code>buildDocument</code>, with the edition's language applied and <code>customFonts</code> naming the bundle's own font files. A manifest written by an older engine is read through <code>migrateConfig</code> (see <a href="#engine-upgrades">Engine upgrades</a>).</td>
+      <td>Ready-to-use settings for <code>buildDocument</code>, with the selected edition's locale applied and <code>customFonts</code> pointing to the bundle's font files. Manifests written by older versions of Postext are automatically passed through <code>migrateConfig</code> (see <a href="#engine-upgrades">Engine upgrades</a>).</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
-      <td>The resources, with the captions of the language read.</td>
+      <td>Resource records with captions localized to the opened edition.</td>
     </tr>
     <tr>
       <td><code>files</code></td>
-      <td>Every file of the zip by its path. A resource's <code>fileId</code> is that path, so <code>bundle.files.get(fileId)</code> gives the bytes.</td>
+      <td>Map of every file in the ZIP keyed by its archive path. Each resource's <code>fileId</code> matches that path, so <code>bundle.files.get(fileId)</code> returns the raw bytes.</td>
     </tr>
     <tr>
       <td><code>fonts</code></td>
-      <td>One entry per face: <code>&#123; family, weight, style, format, file, bytes &#125;</code>.</td>
+      <td>One descriptor per bundled face: <code>&#123; family, weight, style, format, file, bytes &#125;</code>.</td>
     </tr>
     <tr>
       <td><code>locale</code>, <code>locales</code></td>
-      <td>The language read, and every language the book carries.</td>
+      <td>The locale that was opened, and the list of all locales available in the bundle.</td>
     </tr>
     <tr>
       <td><code>start</code></td>
-      <td>Where the book starts when it is part of a longer one (page 58, chapter 4). <code>buildBundle</code> lays the first chapter out from there.</td>
+      <td>Optional starting counters when the bundle represents a later volume (for example, page 58, chapter 4). <code>buildBundle</code> starts the first chapter from there.</td>
     </tr>
     <tr>
       <td><code>warnings</code></td>
-      <td>What could not be read: a font file the zip does not hold, a missing print master.</td>
+      <td>Non-fatal issues encountered while reading the archive, such as a missing font file or missing print master.</td>
     </tr>
   </tbody>
 </table>
 
-`openBundle` throws when the bytes are not a zip, when there is no valid
-`preset.json`, or when a chapter or a picture the manifest names is missing.
+`openBundle` throws if the input is not a valid ZIP archive, lacks a valid `preset.json`, or references a missing chapter or image file.
 
-`createBundle({ name, chapters, config, resources, files })` writes the
-file from the host's own records, for an export or a hand-over to the
-Sandbox or the command line. Its `bytes` are the `.postext` file.
+Going in the other direction, `createBundle({ name, chapters, config, resources, files })` packages your stored records back into a `.postext` archive for export or handoff to the Sandbox and CLI; its `bytes` property holds the binary file.
 
-`layOutChapter(job, context)` is the step `buildBundle` takes for each
-chapter, for a host that spreads the chapters over workers of its own
-(`buildBundleParallel`). [Bundles](/en/docs/configuration-bundles) has every
-field, books in several languages, design bundles and the low-level codec.
+If you want to distribute chapter builds across your own worker pool, `layOutChapter(job, context)` exposes the per-chapter step used internally by `buildBundle` and `buildBundleParallel`. See [Bundles](/en/docs/configuration-bundles) for the full specification, multilingual editions, design bundles, and the low-level codec.
 
 ## Fonts and pictures
 
 ### Fonts for the layout
 
-The layout measures each word with the faces the font set has when it runs.
-A face that is not loaded is measured as a fallback font, and the lines break
-for that font. A page painted later with the real face then shows text that
-runs past the measure or stops short of it. Load every face before the first
-layout.
+Postext measures every word using the fonts currently loaded in the font registry when layout runs. If a face has not finished loading, the engine measures a system fallback font instead—and breaks lines for that fallback. Painting the page later with the real typeface then produces lines that overflow or fall short of the measure. Always load every required face before the first layout.
 
-`prepareFonts(content, config, options)` loads the faces a configuration and
-its text ask for: the body, the headings, lists, boxes, tables, running heads
-and the rest, in each weight and slant the settings use, for the characters
-the text holds. A face the page declares (an `@font-face` rule, a `FontFace`
-already added) is loaded through the font set. A face the page does not
-declare is asked of `resolve`, which answers with the files:
+`prepareFonts(content, config, options)` inspects both the configuration and the chapter text to find every family, weight, and style in use—body copy, headings, lists, boxes, tables, running heads—for the exact characters present in the text. Faces already declared on the page (via `@font-face` or `FontFace`) load through the browser's font set. Anything undeclared is requested from your `resolve` callback:
 
 ```js
 import { prepareFonts, buildDocument } from 'postext';
 
-// The host's own font store: a URL (or bytes) for a face, or null.
+// Resolve a face from your font store to a URL (or raw bytes), or return null.
 async function resolve(family, weight, style) {
   return `/fonts/${family.replaceAll(' ', '')}-${weight}-${style}.woff2`;
 }
@@ -234,47 +195,25 @@ const report = await prepareFonts({ markdown, resources }, config, { resolve });
 const doc = buildDocument({ markdown, resources }, config);
 ```
 
-`resolve(family, weight, style, { text, codePoints })` may also answer
-several files (the `unicode-range` slices of a face). A family served in
-slices, such as the Chinese, Japanese and Arabic families of Google Fonts and
-Fontsource, brings only the slices the text needs.
-`buildDocumentWithFonts(content, config, { resolve })` prepares the faces,
-lays out, loads any face the pages turned out to need, and lays out again.
-The resolver's contract, the report and figure styles are in
-[Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout).
+Your `resolve(family, weight, style, { text, codePoints })` callback can also return multiple files when a face is split into `unicode-range` subsets. For large CJK and Arabic families served in slices (such as Google Fonts or Fontsource), only the subsets covering characters in the text are fetched. If you want an all-in-one helper, `buildDocumentWithFonts(content, config, { resolve })` prepares fonts, runs layout, loads any additional faces discovered during layout, and rebuilds if needed. See [Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout) for the full resolver contract, report format, and figure styles.
 
-A bundle carries its faces. `loadBundleFonts(bundle)` adds them to
-`document.fonts` and to the engine's font registry. A family the bundle
-names but does not carry (one it expects from Google Fonts) still has to be
-loaded by the host, with `prepareFonts`.
+For `.postext` archives, `loadBundleFonts(bundle)` registers every bundled face into both `document.fonts` and Postext's font registry. If a bundle references an external family that it does not embed (for example, a Google Font), load that family separately with `prepareFonts`.
 
-Faces that arrive later (a slice for a character just typed, a weight the
-pages turned out to use) are seen by the next layout. `onFontsChanged`
-tells the host when that happens, so it can lay the chapter out again:
+When new faces arrive after initial layout—such as a subset for a newly typed character or a weight introduced by an edit—the next layout picks them up automatically. Subscribe to `onFontsChanged` to trigger a relayout whenever that happens:
 
 ```js
 import { onFontsChanged } from 'postext';
 
-const off = onFontsChanged((families) => relayout()); // the host's own function
+const off = onFontsChanged((families) => relayout()); // your own relayout trigger
 ```
 
 ### Fonts in a layout worker
 
-A worker has a font set of its own. It holds the faces sent to it and the
-fonts installed on the system, and none of the page's web fonts. Text in a
-family the worker does not have is measured with a fallback font: the
-worker's client prints one console warning per family, and the build's
-stats list it in `missingFonts`.
+A Web Worker has its own isolated font environment: it can see fonts transferred to it and locally installed system fonts, but not the web fonts declared on your main page. Any family missing from the worker falls back to a system font; the worker client logs one console warning per missing family and reports those families in `stats.missingFonts`.
 
-`worker.prepareFonts(content, config, options)` runs `prepareFonts` on the
-page and sends the worker the files of every face it found in the font
-registry: the resolver's files, a bundle's faces, and the page's own
-`@font-face` rules where the page can read their files. With each family
-the configuration names go its other cuts the registry holds (its italic and
-bold), even when the configuration asks only for the regular face: a box set
-in a family of its own sets its italics in the family's italic, not in one
-the worker would make from the upright. Nothing is fetched for them. A host
-with the bytes at hand sends them itself:
+Call `worker.prepareFonts(content, config, options)` to run `prepareFonts` on the main page and automatically transfer every resolved face to the worker—including files from your `resolve` callback, bundled fonts, and readable `@font-face` rules on the page. For each family named in the configuration, it also transfers any sibling cuts already in the registry (such as italic and bold), even if the config only names the regular weight, so italics inside a styled callout use the true italic cut rather than a synthetic slant. No extra network fetches are triggered for those sibling cuts.
+
+If you already hold font bytes in memory, transfer them directly with `registerFonts`:
 
 ```js
 await worker.registerFonts([
@@ -283,52 +222,37 @@ await worker.registerFonts([
 ]);
 ```
 
-`registerFonts` transfers each `buffer`: the host's copy is empty afterwards,
-so send a copy of bytes it keeps. A family whose files change under the same
-name is dropped first with `unregisterFonts([family])`.
+Because `registerFonts` transfers each `buffer` to the worker, your copy is neutered afterward—pass a copy if you need to keep the bytes on the main thread. When replacing a family's files under the same name, clear the old faces first with `unregisterFonts([family])`.
 
 ### Pictures
 
-The layout reads a picture's size from its resource: `bitmap.width` and
-`bitmap.height` in pixels, or the SVG's. It needs no image. The painting
-needs the decoded image, registered under the resource's `fileId` before
-the page is painted:
+During layout, Postext only needs an image's pixel dimensions from its resource metadata (`bitmap.width` and `bitmap.height`, or the SVG's dimensions)—it never needs the decoded image file to break pages. Rendering the page, however, requires registering each decoded image under its `fileId` before painting:
 
 ```js
 import { registerResourceImage, registerSvgImage } from 'postext';
 
-// A bitmap.
+// Bitmap image
 const blob = await (await fetch(`/media/${fileId}`)).blob();
 registerResourceImage(fileId, await createImageBitmap(blob));
 
-// An SVG: its markup, with the faces its text names embedded.
+// SVG markup (with any referenced fonts embedded)
 await registerSvgImage('map.svg', svgText);
 ```
 
-A picture that is not registered is painted as a grey box marked "Image"
-or "SVG", and the rest of the page as usual. `registerBundleImages(bundle)` registers
-every picture of a bundle. The images are kept per copy of the engine's
-module, on the page where they are painted: a layout worker does not need
-them. A picture that arrives after the viewer painted its page needs
-`viewer.repaint()`.
+Any unregistered image renders as a gray placeholder labeled "Image" or "SVG" while the rest of the page paints normally. For bundles, `registerBundleImages(bundle)` registers every image in one call. Decoded images live in module memory on the main thread where painting happens; a layout worker never needs them. If an image finishes loading after the viewer has already painted its page, call `viewer.repaint()`.
 
 ## Chapters of a book
 
-A book is laid out one chapter at a time. Each chapter goes on from the one
-before it: its first page falls on the side the pages before it leave, its
-page numbers go on, its first `#` heading is the next chapter number, and
-its figures go on being numbered. A chapter that prints the contents
-(`:::toc`) or an index (`:::index`) needs the pages of every chapter.
+Postext lays out books one chapter at a time, chaining state from each chapter into the next: a chapter opens on the verso or recto side left by the previous one, continues page numbering, advances the `#` chapter counter, and keeps figure numbering continuous. Meanwhile, any chapter that prints a table of contents (`:::toc`) or index (`:::index`) needs the resolved page numbers of every chapter in the book.
 
 ### The whole book
 
-`buildBundle` does all of this for any object with `chapters`, `config` and
-`resources`, not only for an opened bundle:
+`buildBundle` handles this entire multi-chapter pipeline—and it works on any plain object with `chapters`, `config`, and `resources`, not just an opened `.postext` archive:
 
 ```js
 import { buildBundle, createBundleLayoutCache } from 'postext';
 
-const layoutCache = createBundleLayoutCache(); // kept for the life of the book on screen
+const layoutCache = createBundleLayoutCache(); // reuse while the book stays open
 
 const docs = buildBundle(
   { chapters: rows.map((row) => ({ markdown: row.markdown })), config, resources },
@@ -336,18 +260,16 @@ const docs = buildBundle(
 );
 ```
 
-- **The book's metadata.** The first chapter's front matter is the book's: its `title` and `author` reach every chapter's running heads and `doc.metadata`. A front-matter block at the top of a later chapter is not read, and its characters still count in that chapter's offsets.
-- **The contents and the index.** The book is laid out again, up to three times, while the page labels the contents print still move.
-- **Only what changed.** With a `layoutCache` handed to every build, a chapter whose inputs did not change is taken from the build before. `layoutCache.stats.laidOut[i]` says which chapters were laid out. The cache does not see the fonts: make a new one when the faces change.
-- **A thread.** `buildBundle` runs on the thread that calls it. Call it where a busy page does not matter (an import, an export, a server), or in a worker of the host's own. `buildBundleParallel(book, { layOutChapters })` gives the same documents from an executor that lays several chapters out at once, on as many workers as the host starts.
+- **Book-wide metadata.** The first chapter's front matter supplies the book's metadata (`title`, `author`, and so on) for running heads and `doc.metadata` across every chapter. Front matter at the top of later chapters is not parsed as book metadata, though its characters still count toward that chapter's UTF-16 offsets.
+- **Tables of contents and indexes.** `buildBundle` runs up to three layout passes until every page label printed in `:::toc` or `:::index` settles.
+- **Incremental rebuilds.** Passing a `layoutCache` lets Postext reuse unchanged chapters from the previous build; inspect `layoutCache.stats.laidOut[i]` to see which chapters actually rebuilt. Because the cache does not track font changes, create a fresh cache whenever loaded fonts change.
+- **Main thread vs. workers.** `buildBundle` runs synchronously on the calling thread—ideal for imports, exports, server builds, or inside a dedicated worker. To build multiple chapters concurrently across a worker pool, use `buildBundleParallel(book, { layOutChapters })`.
 
-Each document knows where it stands: `doc.pageIndexOffset` is the number of
-pages before it in the book, and each page's `pageLabel` is the number
-printed on it.
+Each returned document knows its place in the book: `doc.pageIndexOffset` holds the number of pages preceding it, and each page's `pageLabel` holds the formatted number printed on that page.
 
 ### One chapter in the viewer
 
-The viewer shows one document. For chapter `i`:
+The viewer displays a single `VDTDocument` at a time. When opening chapter `i`:
 
 ```js
 import { createViewer } from 'postext-viewer';
@@ -355,35 +277,26 @@ import { createViewer } from 'postext-viewer';
 const viewer = createViewer(el, {
   document: docs[i],
   markdown: rows[i].markdown,
-  geometry: { ownChapter: i },          // the chapter's position in the book
-  spread: 'facing',                     // pairs pages by pageIndexOffset, as the book is bound
-  labels: { page: 'Page {label}' },     // the printed page number, not the count from 1
+  geometry: { ownChapter: i },          // this chapter's 0-based index in the book
+  spread: 'facing',                     // pairs verso/recto pages using pageIndexOffset
+  labels: { page: 'Page {label}' },     // displays the printed page label instead of 1-based index
 });
 ```
 
-The selection, the presses and the marks count in that chapter's Markdown.
-A page of a composed book can hold text that a story carried in from another
-chapter; there the viewer's `click` and `caretAt` give a `chapter` beside the
-offset, and `ownChapter` tells the engine which number means the document's
-own file (see [Text on the page](/en/docs/integration-geometry)). A host
-stores the chapter beside every anchor, since an anchor's offsets mean
-nothing in another chapter's file.
+Selections, clicks, and marks all use offsets into that chapter's Markdown. In composed-page books, a page can carry text from a story threaded across chapters; in that case, the viewer's `click` event and `caretAt` include a `chapter` field alongside the offset, and `ownChapter` tells the geometry helpers which chapter index corresponds to the current file (see [Text on the page](/en/docs/integration-geometry)). Always store the chapter identifier alongside every anchor—offsets from one chapter are meaningless in another.
 
 ### One chapter on its own
 
-While a person works on one chapter, the host lays out that chapter alone,
-in a worker, many times. It gives the chapter what the book around it
-would: a `continuation` and the book's `outline`. Both are read from a
-layout of the whole book:
+While an author edits a single chapter, rebuilding the entire book on every keystroke is wasteful. Instead, lay out that chapter alone in a worker and pass it the book context—`continuation` and `outline`—extracted from the last full-book build:
 
 ```js
 import { continuationAfter, contentOutline, outlineFromDoc } from 'postext';
 
-/** What chapter `i` needs from the rest of its book, read from `docs`
- *  (one laid-out document per chapter, from buildBundle). */
+/** Build the book context chapter `i` needs from `docs`
+ *  (one laid-out document per chapter, returned by buildBundle). */
 function chapterContext(chapters, docs, config, resources, i) {
-  let counters;                // the counters at the end of the chapters so far
-  let inherited;               // those chapter `i` starts from
+  let counters;                // running counters after all chapters seen so far
+  let inherited;               // counters at the start of chapter `i`
   const outline = [];
   chapters.forEach(({ markdown }, k) => {
     if (k === i) inherited = counters;
@@ -401,20 +314,16 @@ function chapterContext(chapters, docs, config, resources, i) {
 }
 ```
 
-- `continuationAfter(content, config, before)` reads the counters from the text alone, with no layout: headings, figures and tables, footnotes numbered through the book, the open `:::part`. Chain it chapter by chapter.
-- The page half (`pageIndexOffset`, `pageNumbering`) comes from the pages before. An edit that changes a chapter's page count moves the side every later chapter starts on, so the host lays the book out again (with its `layoutCache`, only what moved) when a chapter's last page changes.
-- Pass `outline` to every chapter laid out alone, not only to the one that prints the contents. A chapter without it derives an outline of its own and lays itself out again until its page labels settle; in an editing build that is one more pass on every key.
-- A book that prints its total page count (`{bookTotalPages}`) also passes `bookPageCount` in the continuation.
+- `continuationAfter(content, config, before)` computes counters—headings, figures, tables, book-wide footnotes, and any open `:::part`—directly from the text without running layout. Chain it across chapters in order.
+- The pagination fields (`pageIndexOffset` and `pageNumbering`) come from the preceding chapter's laid-out pages. Whenever an edit changes a chapter's page count, subsequent chapters may flip sides or shift page numbers, so rebuild the book with `layoutCache` (which only re-lays out chapters whose inputs changed).
+- Always pass `outline` to standalone chapter builds, even if that chapter does not contain a `:::toc`. Without it, the engine derives an internal outline and runs an extra pass to settle page labels—adding a full pass to every keystroke during editing.
+- If the book's running heads or footers display the total page count (`{bookTotalPages}`), include `bookPageCount` in `continuation` as well.
 
-The function covers a book whose stories do not jump between chapter files.
-A book with such jumps (composed pages whose text goes on in a later
-chapter) is laid out with `buildBundle`, which hands the stories on.
+This helper covers books whose text stories stay within their own chapter files. Books with cross-chapter composed stories should be built with `buildBundle`, which threads stories across chapter boundaries automatically.
 
 ## Layout in a worker
 
-A chapter laid out for the first time takes a tenth of a second or more,
-and a whole book seconds. On the page's main thread that time blocks
-typing, scrolling and painting. `postext/worker` runs the same layout on a Web Worker:
+First-time layout of a chapter can take 100 ms or more, and an entire book can take seconds. Running that on the main thread freezes typing, scrolling, and painting. `postext/worker` moves the exact same layout engine onto a Web Worker:
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
@@ -425,58 +334,48 @@ await worker.prepareFonts({ markdown, resources }, config, { resolve });
 const doc = await worker.build({ markdown, resources }, config);
 ```
 
-`build(content, config, options)` takes what `buildDocument` takes and
-resolves with the same document. The worker keeps a measurement cache for
-its whole life, so a second build of a text with one changed paragraph
-measures that paragraph alone.
+`worker.build(content, config, options)` accepts the same content and configuration as `buildDocument` and resolves to an identical `VDTDocument`. The worker retains a measurement cache for its entire lifetime, so rebuilding a chapter after editing one paragraph only re-measures that paragraph.
 
 <table>
   <thead>
     <tr>
-      <th>Option of <code>build</code></th>
+      <th><code>build</code> option</th>
       <th>What it does</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>signal</code></td>
-      <td>An <code>AbortSignal</code>. Aborting it rejects the build with an <code>AbortError</code>; the worker stops it at the next block, or drops it if it has not started.</td>
+      <td>An <code>AbortSignal</code>. Aborting rejects the build with an <code>AbortError</code>; the worker halts at the next block boundary, or drops the request if it has not started yet.</td>
     </tr>
     <tr>
       <td><code>onProgress</code></td>
-      <td>Called at most every 80 ms with <code>&#123; pass, blocks, totalBlocks, pages &#125;</code>: the placement pass, the blocks placed out of all, the pages opened.</td>
+      <td>Invoked at most every 80 ms with <code>&#123; pass, blocks, totalBlocks, pages &#125;</code>: current placement pass, blocks placed, total blocks, and pages opened so far.</td>
     </tr>
     <tr>
       <td><code>onStats</code></td>
-      <td>Called before the build resolves with <code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>.</td>
+      <td>Invoked right before the build resolves with <code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>.</td>
     </tr>
     <tr>
       <td><code>resourcesKey</code></td>
-      <td>A name for the resource list. Builds under the same key send the list once; the worker keeps it. Change the key when the list changes.</td>
+      <td>A cache identifier for the resource list. Repeated builds with the same key skip resending <code>resources</code>; change the key whenever the resource list changes.</td>
     </tr>
     <tr>
       <td><code>cacheKey</code></td>
-      <td>A fingerprint of everything the document depends on. The worker keeps its last eight documents by key and answers a repeat from them.</td>
+      <td>A fingerprint of all inputs the document depends on. The worker caches its last eight documents by key and returns matching builds immediately.</td>
     </tr>
     <tr>
       <td><code>tapesKey</code></td>
-      <td>The name of the document being edited (a chapter's id). See <a href="#a-chapter-that-changes">A chapter that changes</a>.</td>
+      <td>Identifier for the chapter currently being edited (for example, its chapter ID). See <a href="#a-chapter-that-changes">A chapter that changes</a>.</td>
     </tr>
   </tbody>
 </table>
 
-The settings cross to the worker once. The client compares each build's
-`config` with the last one it sent, by its JSON text, and when it reads the
-same it sends a number in its place; the worker lays out with the object it
-holds. A `config` changed in place is therefore seen and sent again. A
-`config` that cannot be written as JSON (one with a cycle) is sent with every
-build.
+The configuration object is sent across the worker boundary only when it changes. The client compares each build's `config` against the last one sent by serializing it to JSON; when unchanged, it sends a numeric token instead so the worker reuses its cached copy. Mutating `config` in place is detected and re-sent automatically. A `config` that cannot be JSON-serialized (such as one with circular references) is sent on every build.
 
 ### Builds in order
 
-The worker lays out one build at a time, in the order they were asked for.
-A new build does not stop an older one. A preview that only wants the last
-text aborts the build before it:
+The worker processes builds sequentially, in the order they are requested—starting a new build does not automatically cancel an older one. In a live preview where only the latest text matters, abort the previous request with an `AbortController`:
 
 ```js
 let pending = null;
@@ -493,17 +392,11 @@ async function relayout(markdown) {
 }
 ```
 
-`worker.dispose()` ends the worker and rejects every build still pending
-with an `AbortError`. Call it when the view that owns the worker goes away.
+Call `worker.dispose()` when tearing down the view; it terminates the worker thread and rejects any queued builds with `AbortError`.
 
 ### A chapter that changes
 
-`tapesKey` names the chapter being edited. The worker keeps what the last
-build under that name recorded, the checkpoints of each placement pass, and
-lays the next text out from the page before the edit. It then sends only
-the pages that changed (`stats.pagesSent`), and the client gives the host
-the same page objects as before for the others. `viewer.setDocument` keeps
-those pages, their painting and the host's layers without comparing them.
+Pass `tapesKey` to speed up incremental edits on the active chapter. The worker saves placement checkpoints from the previous build under that key and restarts layout from the page immediately before the edit. It then transfers only the modified pages (`stats.pagesSent`), and the client stitches them onto the existing page objects from the previous document. When you hand that document to `viewer.setDocument`, untouched pages keep their cached canvases and overlay layers without any diffing.
 
 ```js
 const doc = await worker.build(
@@ -514,19 +407,18 @@ const doc = await worker.build(
 viewer.setDocument(doc, { markdown, caret });
 ```
 
-- One name at a time. A build under another name starts that chapter anew, and drops what the worker held for the first one.
-- A chapter of fewer than 24 pages is laid out whole on every build, under a name or not: below that size recording the checkpoints costs more than it saves.
-- A document built under a name is not kept in the document cache.
-- The pages kept from the build before are the same objects, with their offsets moved in place to the new text. A document an earlier build under the name returned is therefore not a record of its own text: keep the Markdown beside it, or keep the latest document only.
-- The option is marked experimental in the types: its name and shape may still change in a minor release.
+- **One active chapter at a time.** Building under a different `tapesKey` starts a fresh checkpoint history for the new chapter and discards the previous one.
+- **Short-chapter threshold.** Chapters under 24 pages always lay out in full—below that length, recording checkpoints costs more than it saves.
+- **Not cached by `cacheKey`.** Builds made with `tapesKey` bypass the worker's eight-document cache.
+- **Shared page instances.** Unchanged pages are reused by reference with their source offsets shifted in place for the new text. Earlier `VDTDocument` objects returned under the same `tapesKey` are therefore mutated and should not be kept as historical snapshots—store the Markdown instead, or retain only the latest document.
+- **Experimental API.** `tapesKey` is marked experimental in the TypeScript types; its name and shape may evolve in a minor release.
 
-The page editor (`createPageEditor` of `postext-viewer/editor`) drives the
-worker this way, and is the model for a host that writes its own loop:
+The built-in page editor (`createPageEditor` in `postext-viewer/editor`) uses this exact architecture and serves as a reference if you build your own loop:
 
-- It starts one worker of its own, or takes the host's (`worker`), and builds every state of the text under one name, with `editing: true`, a `resourcesKey` that changes when `setConfig` brings a new resource list, and the settings sent once.
-- It prepares the fonts on the worker before the first layout, after a new design, and again when a character is typed that no text before had: its face may be in another slice of the family. No layout starts while fonts are on their way.
-- It keeps one build in flight. When it lands and the text has moved on, it asks for the text as it is now. Builds are not aborted: a key typed during a build is laid out by the build after it.
-- Its `layout` option replaces the worker with a function of the host's, `(content, config) => document`. A host whose chapter sits in a book adds the chapter's context there:
+- It manages its own layout worker (or accepts yours via `worker`), builds every edit under a single `tapesKey` with `editing: true`, rotates `resourcesKey` whenever `setConfig` supplies new resources, and sends `config` only when it changes.
+- It prepares fonts on the worker before the first layout, after every config change, and whenever the user types a character not previously seen in the chapter (in case it needs another `unicode-range` slice). No layout starts while fonts are loading.
+- It keeps at most one build in flight. When that build finishes, if the text has changed in the meantime, it immediately kicks off a build for the latest Markdown—never aborting mid-build so keystrokes stay smooth.
+- Its `layout` option lets you replace the built-in worker with your own `(content, config) => document` function, which is how you inject book context for a multi-chapter book:
 
 ```js
 import { createPageEditor } from 'postext-viewer/editor';
@@ -545,76 +437,62 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-With `layout` the editor does not load fonts: the host prepares them on its
-worker first. [The page editor](/en/docs/integration-page-editor) has the
-rest: history, layout ahead of the worker on the page's own thread, saving,
-and the measured times of a key.
+When you supply a custom `layout` function, the editor skips automatic font loading—call `worker.prepareFonts` yourself beforehand. See [The page editor](/en/docs/integration-page-editor) for undo history, main-thread layout ahead, saving strategies, and measured keystroke latencies.
 
 ### From a CDN
 
-With a bundler (Vite, webpack, Next.js) `createLayoutWorker()` needs no
-options: the bundler emits the worker as a file of the app. Loaded from
-esm.sh, it starts the matching worker of the same version through a
-one-line module in a `blob:` URL. Any other server is named with
-`createLayoutWorker({ url })`, and must allow cross-origin requests. See
-[Loading the worker from a CDN](/en/docs/configuration-programmatic-usage#loading-the-worker-from-a-cdn).
+In bundled apps (Vite, webpack, Next.js), `createLayoutWorker()` works with zero configuration—your bundler emits the worker asset automatically. When imported from `esm.sh`, it boots the matching worker version via a one-line `blob:` wrapper module. For any other CDN or static host, pass `createLayoutWorker({ url })` pointing to a CORS-enabled URL. See [Loading the worker from a CDN](/en/docs/configuration-programmatic-usage#loading-the-worker-from-a-cdn).
 
 ## Caches
+
+Postext uses five distinct caches across the layout and rendering pipeline:
 
 <table>
   <thead>
     <tr>
       <th>Cache</th>
-      <th>Where</th>
-      <th>Keeps</th>
-      <th>Dropped</th>
+      <th>Lives in</th>
+      <th>Stores</th>
+      <th>Invalidated when</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Measurements</td>
-      <td>The worker, one for its life; on the main thread, the <code>createMeasurementCache()</code> the host passes to <code>buildDocument</code> or <code>buildBundle</code></td>
-      <td>Every paragraph measured, by its text, fonts, width and line-breaking options</td>
-      <td>Per family, when that family's faces change</td>
+      <td>The worker (one per worker lifetime); on the main thread, a <code>createMeasurementCache()</code> passed to <code>buildDocument</code> or <code>buildBundle</code></td>
+      <td>Measured paragraphs keyed by text, fonts, column width, and line-breaking options</td>
+      <td>Per font family, when that family's faces change</td>
     </tr>
     <tr>
       <td>Documents</td>
       <td>The worker</td>
-      <td>The last eight documents, by <code>cacheKey</code></td>
-      <td>When any face changes</td>
+      <td>The last eight built documents, keyed by <code>cacheKey</code></td>
+      <td>When any loaded face changes</td>
     </tr>
     <tr>
       <td>Checkpoints</td>
       <td>The worker</td>
-      <td>One chapter's, by <code>tapesKey</code></td>
-      <td>On a build under another name</td>
+      <td>Placement checkpoints for one chapter, keyed by <code>tapesKey</code></td>
+      <td>When a build uses a different <code>tapesKey</code></td>
     </tr>
     <tr>
-      <td>Chapters of a book</td>
-      <td>The host's <code>createBundleLayoutCache()</code></td>
-      <td>Each chapter's document, by its inputs</td>
-      <td>Never by itself: make a new one when the faces change</td>
+      <td>Book chapters</td>
+      <td>Your <code>createBundleLayoutCache()</code> instance</td>
+      <td>Each chapter's <code>VDTDocument</code>, keyed by its inputs</td>
+      <td>Manual: create a new cache whenever fonts change</td>
     </tr>
     <tr>
-      <td>Pages on screen</td>
+      <td>Rendered pages</td>
       <td>The viewer</td>
-      <td>The painting of each page in view</td>
-      <td>When the page leaves the painted window or changes</td>
+      <td>Painted canvases for visible pages</td>
+      <td>When a page scrolls out of the render window or changes</td>
     </tr>
   </tbody>
 </table>
 
-`worker.warm(content, config, { cacheKey })` lays a document out into the
-worker's cache without sending it back, for a chapter the person may open
-next. The next `build` with that key answers at once. The `editing` option
-is part of the key the worker uses; the host need not put it in its own.
+To preload a chapter the reader is likely to open next, call `worker.warm(content, config, { cacheKey })`. It lays out the chapter into the worker's document cache without serializing the result back to the main thread, so a subsequent `build` with the same key resolves immediately. The worker includes `editing` in its internal key automatically, so you do not need to hash it yourself.
 
-A `cacheKey` is the host's to make, from what the layout reads: the
-Markdown, the settings, the resources, the continuation and outline, and
-the engine version. `stableStringify(value)` of `postext` writes JSON with
-the keys of every object sorted, so equal contents give equal text, and
-`hashStringWide(text)` hashes it into two 32-bit hashes and the length, a key
-that does not confuse two long texts:
+Build your `cacheKey` from every input that affects layout: Markdown, config, resources, continuation, outline, and the Postext engine version. `stableStringify(value)` produces deterministic JSON with sorted object keys, and `hashStringWide(text)` turns it into a collision-resistant fingerprint combining two 32-bit hashes and the string length:
 
 ```js
 import { hashStringWide, stableStringify } from 'postext';
@@ -626,49 +504,49 @@ const cacheKey = hashStringWide(stableStringify([ENGINE, markdown, config, resou
 
 ## What to store
 
-What a host keeps for a book, and why:
+Here is the minimal data model for persisting a Postext book in your own backend:
 
 <table>
   <thead>
     <tr>
-      <th>Record</th>
-      <th>Why</th>
+      <th>What to store</th>
+      <th>Why it matters</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>One Markdown text per chapter, in book order</td>
-      <td>Anchors, marks and edits count in one chapter's text. A book stored as one text would move every offset of every chapter after an edit.</td>
+      <td>One Markdown string per chapter, in book order</td>
+      <td>Anchors, marks, and edits index into a single chapter's Markdown. Storing an entire book in one string would shift every anchor in later chapters whenever an earlier chapter is edited.</td>
     </tr>
     <tr>
-      <td>The settings, with <code>configVersion</code></td>
-      <td>The settings say how the book is set; the version says under which rules they were written, so a later engine reads them as they were meant (see <a href="#engine-upgrades">Engine upgrades</a>).</td>
+      <td>Design settings plus <code>configVersion</code></td>
+      <td>The settings define the typography; <code>configVersion</code> records which engine rules they were authored under so future upgrades preserve the layout (see <a href="#engine-upgrades">Engine upgrades</a>).</td>
     </tr>
     <tr>
-      <td>The resources, and their files by <code>fileId</code></td>
-      <td>A resource record holds the caption, the table or the picture's size; the file is painted. The <code>fileId</code> is the link between them.</td>
+      <td>Resources and their binary files by <code>fileId</code></td>
+      <td>Resource records hold captions, tables, and image dimensions; binary files hold the pixels to paint. <code>fileId</code> links the two.</td>
     </tr>
     <tr>
-      <td>Font files, or where to get them</td>
-      <td>The pages are only right with the faces they were laid out with.</td>
+      <td>Font files (or resolver URLs)</td>
+      <td>Pages only reproduce faithfully when laid out with the exact font files they were designed for.</td>
     </tr>
     <tr>
-      <td>The engine version the pages were laid out with</td>
-      <td>To know when stored pages, page counts and page images are stale.</td>
+      <td>Engine version used for layout</td>
+      <td>Lets you detect when cached page counts, numbering, or rendered page images are stale.</td>
     </tr>
     <tr>
-      <td>Per chapter, its page count and the number of its last page, with stamps</td>
-      <td>A book opens with its chapters already in place, and lays out only the chapter on screen.</td>
+      <td>Per-chapter page count and last page number, with input hashes</td>
+      <td>Allows opening any chapter immediately with accurate starting page numbers, without laying out preceding chapters first.</td>
     </tr>
   </tbody>
 </table>
 
-A schema, in SQL; any store that keeps the same fields will do:
+Here is a reference SQL schema—any document store or relational database that holds the same columns works just as well:
 
 ```sql
 create table books (
   id              text primary key,
-  config          json not null,      -- PostextConfig, as the host's design editor wrote it
+  config          json not null,      -- PostextConfig as written by your design editor
   config_version  integer not null,   -- CONFIG_VERSION when config was written (22 in postext 1.112.0)
   locale          text not null
 );
@@ -676,87 +554,64 @@ create table books (
 create table chapters (
   id        text primary key,
   book_id   text not null references books(id),
-  position  integer not null,         -- book order, from 0: the `ownChapter` of the viewer
-  markdown  text not null             -- byte for byte what was laid out
+  position  integer not null,         -- 0-based book order (passed as ownChapter to the viewer)
+  markdown  text not null             -- stored byte-for-byte as laid out
 );
 
 create table resources (
-  id       text not null,             -- the id the Markdown names
+  id       text not null,             -- ID referenced in the chapter Markdown
   book_id  text not null references books(id),
-  record   json not null,             -- Resource: kind, caption, bitmap { fileId, width, height }…
+  record   json not null,             -- Resource record: kind, caption, bitmap { fileId, width, height }…
   primary key (book_id, id)
 );
 
 create table files (
   book_id  text not null references books(id),
-  file_id  text not null,             -- a resource's fileId, or a font's
+  file_id  text not null,             -- resource or font fileId
   bytes    blob not null,
   primary key (book_id, file_id)
 );
 
--- What a layout of each chapter gave, valid while its stamps match.
+-- Cached pagination summary per chapter, valid while engine and inputs match.
 create table chapter_pages (
   chapter_id        text primary key references chapters(id),
-  engine            text not null,     -- the postext version
-  inputs            text not null,     -- hashStringWide(stableStringify(...)) of what the chapter is laid out from
+  engine            text not null,     -- postext version
+  inputs            text not null,     -- hashStringWide(stableStringify(...)) of chapter layout inputs
   page_count        integer not null,
   last_page_number  integer not null,
   last_page_format  text not null
 );
 ```
 
-The page records are a host's own; the engine has no format for them. A
-record whose stamps match gives the next chapter its `pageIndexOffset` and
-`pageNumbering` without a layout. The Sandbox keeps the same records, and
-writes them into the `.postext` files it exports as `layouts.json`, which
-`openBundle` ignores. [Server and pipelines](/en/docs/integration-server)
-covers that file.
+The `chapter_pages` table is entirely yours—Postext does not prescribe a storage format for pagination caches. When `engine` and `inputs` still match, you can compute the next chapter's `pageIndexOffset` and `pageNumbering` directly from these columns without laying out earlier chapters. The Sandbox uses the same idea and writes this summary into exported `.postext` archives as `layouts.json` (which `openBundle` ignores); see [Server and pipelines](/en/docs/integration-server) for details.
 
-The anchors of comments and highlights go in tables of their own, with the
-chapter's id beside each one: see [Anchors and edits](/en/docs/integration-anchors).
+Store comment and highlight anchors in their own tables alongside each anchor's chapter ID—see [Anchors and edits](/en/docs/integration-anchors).
 
 ## Engine upgrades
 
-A book laid out and approved must keep its pages when the host takes a new
-release of Postext. The engine has three means to that end, and the host one.
+Once a book is proofed and approved, upgrading Postext should not silently reflow its pages. Postext provides three safeguards in the engine, paired with one discipline on the host side.
 
-**Rules are numbered.** `CONFIG_VERSION` (22 in postext 1.112.0) names the
-rules a configuration is written for. When a release changes what a setting
-means, or what the engine does where no setting is given, the number goes
-up, and `migrateConfig` writes into an older configuration the value that
-keeps the old result: a pin. Store the number with the settings, and read
-the settings through `migrateConfig`:
+**1. Versioned rules and migration pins.** `CONFIG_VERSION` (22 in postext 1.112.0) identifies the rule set a configuration was authored for. Whenever a release changes a default behavior or the meaning of a setting, `CONFIG_VERSION` increments and `migrateConfig` inserts explicit compatibility pins into older configs so they keep producing their original layout. Always persist `CONFIG_VERSION` alongside `config`, and run `migrateConfig` on load when the stored version is behind:
 
 ```js
 import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
 
-const book = await db.getBook(bookId);          // the host's own call
-const chapters = await db.getChapters(bookId);  // the host's own call
+const book = await db.getBook(bookId);          // your storage lookup
+const chapters = await db.getChapters(bookId);  // your storage lookup
 let config = book.config;
 if (book.config_version !== CONFIG_VERSION) {
   config = migrateConfig(config, book.config_version, { content: chapters.map((c) => c.markdown) });
-  await db.saveConfig(bookId, config, CONFIG_VERSION); // once: never migrate the same settings twice
+  await db.saveConfig(bookId, config, CONFIG_VERSION); // save once: never migrate the same config twice
 }
 ```
 
-`content` is the book's Markdown. Most pins are given only where the text
-has what they are about (maths, an inline figure, a heading), which keeps
-the stored settings short. Without it every pin the version calls for is
-given. Migrate once and store the result under the new number: some pins
-multiply a value, and a configuration migrated twice would change twice.
-`openBundle` does this for a bundle's manifest. The pins, one per change of
-rules, are listed under [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier).
+Passing `content` (the book's Markdown) keeps migrated configs concise: most pins are added only if the book actually uses the affected feature (such as math, inline figures, or headings). Without `content`, every pin for the version span is added. Always save the migrated config alongside the new `CONFIG_VERSION`—some pins scale existing values, so running migration twice on the same config would apply them twice. `openBundle` handles this migration automatically for `.postext` manifests. For the full list of pins, see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier).
 
-**New levers are off.** A new behaviour that would move lines in a book laid
-out before arrives as a setting that is off by default, such as
-`shrinkListSpacing` of [column balancing](/en/docs/configuration-page-flow).
-A book takes it when its designer turns it on.
+**2. New layout levers default to off.** Any new typographic capability that could shift lines in existing books ships disabled by default—for example, `shrinkListSpacing` in [column balancing](/en/docs/configuration-page-flow). Existing titles only adopt it when a designer opts in.
 
-**Fixes can still move a page.** A fix to the layout that has no setting and
-no pin applies to every book.
+**3. Bug fixes can still shift pagination.** Genuine layout bug fixes that have no config knob or pin apply to every book.
 
-**The host pins the version.** Name the exact versions in the host's
-dependencies, without a range, and the same version on a CDN:
+**4. Pin exact package versions.** Lock both `postext` and `postext-viewer` to exact versions in `package.json` (no `^` or `~`), and match the same version on any CDN:
 
 ```json
 {
@@ -767,37 +622,16 @@ dependencies, without a range, and the same version on a CDN:
 }
 ```
 
-`postext` and `postext-viewer` are released together, and the viewer asks
-for the engine release it was built with, or a later 1.x, as its peer
-(`postext-viewer` 0.10.0 with `postext` 1.112.0). Before taking a new one, lay the
-stored books out with the old version and the new and compare, chapter by
-chapter, the page counts and the page each heading lands on. `postext info
-book.postext --pages --json` gives the pages of a bundle from the command
-line (see [Server and pipelines](/en/docs/integration-server)). Store the
-engine version beside the page records and the page images, and treat
-records of another version as stale.
+`postext` and `postext-viewer` ship in lockstep, with each viewer version declaring its matching engine version (or later `1.x`) as a peer dependency (`postext-viewer` 0.10.0 pairs with `postext` 1.112.0). Before upgrading in production, lay out a representative set of stored books on both the old and new versions and diff chapter page counts and heading page numbers. From the command line, `postext info book.postext --pages --json` outputs a bundle's pagination map (see [Server and pipelines](/en/docs/integration-server)). Always tag cached page summaries and rendered images with the engine version so records from older releases are automatically invalidated.
 
 ## Languages and writing directions
 
-The settings carry the language: `locale` (`'en-us'`, `'ar'`, `'ja'`) sets
-the hyphenation, the built-in labels of figures and tables, the language the
-text is shaped in, and the direction. `direction: 'auto'`, the default, sets a book in Arabic,
-Hebrew, Persian or Urdu right to left; `layout.writingMode: 'vertical-rl'`
-sets a Chinese or Japanese book in vertical lines. See
-[Text direction](/en/docs/configuration-language#text-direction) and
-[Vertical writing](/en/docs/configuration-page-layout#vertical-writing).
+Language and script behavior flows straight from the book's configuration: `locale` (`'en-us'`, `'ar'`, `'ja'`, and so on) controls hyphenation, built-in figure and table labels, text shaping, and default reading direction. With `direction: 'auto'` (the default), Arabic, Hebrew, Persian, and Urdu books lay out right to left; `layout.writingMode: 'vertical-rl'` sets Chinese and Japanese books in vertical columns. See [Text direction](/en/docs/configuration-language#text-direction) and [Vertical writing](/en/docs/configuration-page-layout#vertical-writing).
 
-Nothing changes for the host. The offsets are positions in the Markdown,
-which keeps the text in reading order whatever the direction, so an anchor,
-a mark and an edit are the same calls on a right-to-left page and on a
-vertical page. The engine and the viewer turn the offsets into the right
-shapes: rotated pieces on a vertical page, pieces that run from the right
-on an Arabic line. A book bound on its right edge (Arabic, vertical
-Japanese) pairs its pages the other way in `spread: 'facing'`.
+Your integration code stays completely unchanged across scripts. Offsets always index into the chapter's Markdown in logical reading order regardless of visual direction, so anchors, marks, and edits use the exact same API calls on left-to-right, right-to-left, and vertical pages. Postext and the viewer translate those offsets into the appropriate visual geometry—rotated quads on vertical pages, right-to-left runs on Arabic lines—and `spread: 'facing'` automatically reverses spread pairing for right-bound books (Arabic and vertical Japanese).
 
-- **Fonts.** A family served in `unicode-range` slices brings the slices the text needs through `prepareFonts`. For a vertical page, `loadVerticalAlternates(family, faces)` loads the font's vertical forms of the punctuation, where the browser applies them to canvas text.
-- **Editions.** A bundle in several languages is opened in one with `openBundle(bytes, { locale })`. Each language has chapters of its own, so the host keeps a chapter text, and its anchors, per language.
-- **The viewer's words.** The viewer names its pages and announces selections in English unless its `labels` say otherwise; the keys are listed in the [Viewer reference](/en/docs/integration-viewer-reference#labels).
+- **Fonts.** Families distributed as `unicode-range` subsets load only the slices needed by the chapter through `prepareFonts`. For vertical layouts, call `loadVerticalAlternates(family, faces)` to load vertical punctuation alternates where the browser supports them on canvas.
+- **Multilingual editions.** Open a specific language from a multilingual bundle with `openBundle(bytes, { locale })`. Because each language edition has its own chapter Markdown, store chapter text and anchors per language.
+- **Viewer UI labels.** Page titles and screen-reader announcements default to English unless you supply translated strings via `labels`; every label key is listed in the [Viewer reference](/en/docs/integration-viewer-reference#labels).
 
-The Cookbook draws the same marks on an Arabic page and on a vertical
-Japanese page: [the same marks on right-to-left and vertical pages](/en/cookbook/marks-on-rtl-and-vertical-pages).
+See the Cookbook for a working cross-script demo: [the same marks on right-to-left and vertical pages](/en/cookbook/marks-on-rtl-and-vertical-pages).

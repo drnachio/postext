@@ -3,132 +3,138 @@
 export const metadata = {
   title: 'Introduction à Postext',
   sidebarTitle: 'Introduction',
-  description: 'Ce qu’est Postext, pourquoi il existe et le problème qu’il résout',
+  description: 'Ce qu’est Postext, pourquoi la mise en page éditoriale a longtemps manqué au web et comment fonctionne le moteur',
   lang: 'fr',
   lastUpdated: '2026-10-26',
   readingTime: '8 min',
   order: 1,
-  plainSummary: "Postext est un logiciel libre qui met en page des livres, des revues et des rapports sur le web. Depuis des siècles, les livres imprimés suivent des règles de mise en page précises, comme garder des colonnes de même hauteur et placer les images près du texte qui en parle. Les pages web n’ont jamais eu ces règles, et Postext les leur apporte. Vous écrivez le texte, et Postext place pour vous chaque ligne, chaque image et chaque note sur la page. Cette page explique pourquoi le projet existe et comment il est né.",
+  plainSummary: "Postext est un logiciel libre dédié à la mise en page de livres, de revues et de rapports pour le web comme pour l’imprimé. Depuis des siècles, l’édition obéit à des règles éprouvées, comme équilibrer la hauteur des colonnes ou placer les illustrations au plus près du texte qui les appelle. Parce que les navigateurs n’ont jamais intégré cette grammaire éditoriale, Postext la prend en charge pour vous : vous écrivez votre texte, et le moteur dispose chaque ligne, chaque figure et chaque note sur la page. Cette introduction présente la genèse du projet, les obstacles qu’il lève et les grands principes de son fonctionnement.",
 };
 
 # Introduction à Postext
 
 **Un compositeur programmable pour le web.**
 
-Ouvrez un livre bien composé. Regardez comment le texte s’installe sur la page : des colonnes
-parfaitement équilibrées, des images logées dans le flux, aucun trou disgracieux, aucune ligne isolée
-en haut d’une colonne. Des siècles de métier ont été nécessaires pour que cela paraisse aller de soi.
+Ouvrez un livre bien composé et observez la façon dont le texte repose sur la page : des colonnes
+parfaitement équilibrées, des illustrations logées naturellement dans le flux, un blanc qui respire
+sans trou disgracieux, aucune ligne isolée échouée en haut d’une colonne. Cinq siècles de métier
+typographique rendent cette harmonie presque invisible.
 
-Ouvrez maintenant une page web. Même les meilleures donnent une autre impression. Le texte bute
-contre les images. Les colonnes débordent ou restent à moitié vides. Les notes de bas de page
-filent en bas de la page au lieu de rester près des mots qui les appellent. Le web nous a donné la
-mise en page adaptative, mais jamais la mise en page *éditoriale*.
+Ouvrez maintenant une page web, même soignée. Ses limites sautent aux yeux : le texte vient buter
+contre les images, les colonnes débordent ou restent à moitié vides, et les notes de bas de page
+sont reléguées tout en bas du document au lieu d’accompagner les passages qui les appellent. Le web
+a conquis la mise en page adaptative — écrans de toutes tailles, grilles fluides, boîtes flexibles —,
+mais il n’a jamais reçu la mise en page *éditoriale*.
 
-Postext comble cet écart. C’est un moteur de mise en page : il prend votre contenu, du texte en
-Markdown et des ressources déclarées (images bitmap, diagrammes SVG, tableaux, vidéos) appelées par renvoi,
-et lui applique les règles que suivrait un compositeur professionnel : prévention des
-veuves et des orphelines, équilibrage des colonnes, texte qui contourne les obstacles, espacements
-choisis. Le résultat est une géométrie de mise en page de qualité éditoriale, rendue en canvas,
-en HTML, en PDF, en EPUB ou sous la forme d’un livre en 3D.
+Postext comble ce fossé. Confiez-lui votre texte en Markdown et vos ressources déclarées (images
+bitmap, schémas SVG, tableaux, vidéos) appelées par renvoi : le moteur applique alors le savoir-faire
+d’un compositeur de métier. Prévention des veuves et des orphelines, équilibrage des colonnes,
+habillage du texte autour des obstacles, rythme vertical régulier… Le résultat est une géométrie de
+composition de qualité éditoriale, prête à être restituée en canvas, en HTML, en PDF, en EPUB ou
+sous forme de livre interactif en 3D.
 
-Postext s’appuie sur [`@chenglou/pretext`](https://github.com/chenglou/pretext), qui mesure le texte
-sans passer par le DOM, assez vite pour rendre tout cela possible.
+Sous le capot, Postext s’appuie sur [`@chenglou/pretext`](https://github.com/chenglou/pretext), qui
+mesure le texte hors du DOM assez vite pour rendre cette composition itérative praticable en temps
+réel.
 
 
 ## L’écart entre l’imprimé et le web
 
-Depuis des siècles, les compositeurs suivent des règles qui rendent le texte agréable à lire. Ce
-ne sont pas des préférences esthétiques : ce sont des principes durement acquis, affinés par des
-générations de livres, de journaux et de magazines imprimés :
+Les typographes suivent un ensemble de règles affinées au fil de générations de livres, de journaux
+et de revues. Loin d’être de simples coquetteries visuelles, ces principes guident l’œil sans fatigue
+d’une ligne à l’autre et d’une page à la suivante :
 
-- Pas d’orphelines (une ligne isolée d’un paragraphe échouée en haut d’une colonne).
-- Pas de veuves (une ligne isolée d’un paragraphe laissée seule en bas).
-- Des colonnes équilibrées (une hauteur à peu près égale d’une colonne à l’autre sur une double
-  page).
-- Un texte qui contourne les figures, les citations en exergue et les images incrustées.
-- Des notes de bas de page placées au pied de la colonne où elles sont appelées.
-- Des notes marginales alignées sur le paragraphe qui les cite.
-- Des espacements réguliers et choisis autour des titres, des citations et des figures.
-- Une césure qui évite les lézardes et les drapeaux trop irréguliers.
+- **Aucune orpheline** — ne jamais laisser la dernière ligne d’un paragraphe échouer seule en haut
+  d’une colonne.
+- **Aucune veuve** — ne jamais laisser la première ligne d’un paragraphe isolée au pied d’une colonne.
+- **Des colonnes équilibrées** — faire en sorte que les colonnes d’une même double page s’achèvent
+  à une hauteur comparable.
+- **Un habillage soigné** — faire couler la prose autour des figures, des exergues et des encadrés.
+- **Des notes de bas de page locales** — placer chaque note au pied de la colonne même où elle est
+  appelée.
+- **Des notes marginales alignées** — ancrer chaque manchette exactement en regard du paragraphe qui
+  la cite.
+- **Un rythme vertical maîtrisé** — ménager des blancs réguliers et proportionnés autour des titres,
+  des citations et des illustrations.
+- **Une césure disciplinée** — couper les mots proprement pour éviter les lézardes et les drapeaux
+  trop dentelés.
 
-Au-delà de ces règles, deux dimensions concrètes et mesurables montrent combien le web s’éloigne
-de l’imprimé :
+Au-delà de ces règles, deux grandeurs typographiques mesurables illustrent l’écart qui sépare encore
+le web de l’imprimé :
 
-- **La longueur de ligne.** Bringhurst situe la plage confortable entre
-  **45 et 75 caractères** par ligne sur une seule colonne (et **40 à 50** en plusieurs colonnes) ;
-  la règle d’accessibilité
+- **La justification (longueur de ligne).** Robert Bringhurst situe la plage confortable entre
+  **45 et 75 caractères** par ligne sur une colonne unique (et **40 à 50** en composition
+  multicolonne) ; le critère d’accessibilité
   [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) la plafonne
-  à 80. La plupart des sites laissent les lignes s’étirer jusqu’à 100, 120 caractères ou plus,
-  bien au-delà du point où l’œil peut suivre une ligne sans s’y perdre.
-- **L’interlignage.** La tradition recommande **1,3 à 1,5 fois le corps du caractère**, et
-  [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) exige que le
-  contenu reste utilisable à 1,5 fois ou plus. Mais la bonne valeur dépend de la longueur de
-  ligne : un interlignage confortable à 50 caractères paraît serré à 90. Les compositeurs règlent
-  l’un en fonction de l’autre ; le CSS n’offre aucun moyen automatique de le faire.
+  à 80. Sur la plupart des sites, les lignes s’étirent à 100 ou 120 caractères, bien au-delà du seuil
+  où l’œil retrouve aisément le début de la ligne suivante.
+- **L’interlignage.** La tradition recommande **1,3 à 1,5 fois le corps**, et
+  [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) exige que le contenu
+  reste lisible à 1,5 fois ou davantage. Mais le bon interlignage est indissociable de la
+  justification : aéré sur 50 caractères, il paraît aussitôt étouffé sur 90. Les compositeurs
+  accordent les deux ensemble ; en CSS, aucun mécanisme natif ne permet de les lier automatiquement.
 
-Et c’est là que le CSS s’arrête : vous avez `column-count`, et guère plus. Aucun contrôle sur le
-placement des ressources, aucune prise en compte du débordement, aucune prévention des orphelines
-ou des veuves d’une colonne à l’autre, aucun moyen natif de faire couler le texte autour d’un
-obstacle quelconque. Sur le web, les mises en page éditoriales en plusieurs colonnes restent faites
-à la main : des maquettes statiques qui cassent dès que la taille de l’écran change.
+Sur ce terrain, le CSS s’arrête presque aussitôt qu’il commence. Vous disposez de `column-count`, et
+guère plus : aucune gestion des débordements, aucun placement de figures, aucun affinage des veuves
+et des orphelines d’une colonne à l’autre, aucun moyen natif d’habiller un obstacle quelconque. Sur
+le web, les compositions éditoriales en plusieurs colonnes restent ainsi des maquettes figées à la
+main, qui se brisent au moindre changement de fenêtre.
 
-Le web dispose de la mise en page adaptative depuis plus de dix ans : flexbox, grid, des
-conteneurs qui s’ajustent à n’importe quel écran. Ce qu’il n’a jamais eu, c’est une mise en page
-*éditoriale* adaptative : celle où le contenu se recompose intelligemment d’une colonne à l’autre,
-autour des images, au-delà des notes, en respectant les règles qui rendent le texte *agréable à
-lire*.
+Depuis plus de dix ans, flexbox et grid nous offrent des conteneurs adaptatifs. Ce qui manquait
+jusqu’ici, c’est une mise en page *éditoriale* adaptative : un texte capable de se recomposer
+intelligemment d’une colonne à l’autre, autour des figures et avec ses notes, sans rien sacrifier au
+plaisir de lire.
 
 <Illustration name="CssGapVsEditorial" data='{"title": "L’écart entre le multicolonne CSS et la mise en page éditoriale", "desc": "Le CSS offre column-count et guère plus ; la mise en page éditoriale exige le contrôle des veuves et des orphelines, l’habillage des obstacles, l’équilibrage des colonnes, le placement des notes de bas de page et un affinage par convergence.", "caption": "Ce que donne le CSS, face à ce qu’exige réellement la mise en page éditoriale.", "cssTitle": "Ce que donne le CSS", "cssLead": "column-count", "cssMore": "… et c’est à peu près tout.", "cssCons": ["Aucun contrôle des veuves et orphelines", "Aucun habillage des obstacles", "Aucun équilibrage des colonnes", "Aucun placement des notes", "Aucune convergence ni affinage"], "gap": "l’écart", "editorialTitle": "Ce qu’exige la mise en page éditoriale", "editorialPros": ["Prévention des veuves et orphelines", "Habillage des ressources", "Colonnes équilibrées", "Placement des notes de bas de page", "Maîtrise de la césure", "Affinage par convergence"], "equals": "= Postext"}' />
 
 
 ## Dix ans à chercher la pièce manquante
 
-Le projet [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
-a démarré en 2014, comme une première tentative d’amener la qualité de la mise en page éditoriale
-sur le web. Mises en page en colonnes, expériences de coulée du texte, prototypes successifs, et
-toujours le même mur : **on ne peut pas prendre de bonnes décisions de mise en page sans savoir
-exactement quelle place occupera le texte.**
+Lancé en 2014, le projet
+[Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
+s’était donné pour ambition d’apporter au web une véritable composition éditoriale. Colonnes
+équilibrées, coulée du texte, prototypes successifs : chaque essai se heurtait au même mur : **on ne
+peut pas prendre de bonnes décisions de mise en page sans connaître avec certitude l’encombrement
+exact du texte.**
 
-Cela paraît simple, mais tout le problème est là. Chaque fois que vous demandez au navigateur
-« quelle hauteur fait ce paragraphe à cette largeur ? », vous déclenchez un recalcul complet de la
-mise en page. Faites-le quelques centaines de fois pour un document complexe en plusieurs
-colonnes, et la page se fige. Le navigateur n’a jamais été conçu pour ce genre de mesure
-spéculative : essayer dix largeurs de colonne pour trouver la meilleure, tester où couper un
-paragraphe, vérifier si une image tient ici ou doit passer à la colonne suivante.
+L’énoncé paraît simple, mais tout le verrou technique est là. Chaque fois que vous demandez au
+navigateur « quelle hauteur occupe ce paragraphe à telle largeur ? », vous déclenchez un recalcul
+complet du DOM (*reflow*). Répétez l’opération quelques centaines de fois sur un chapitre complexe en
+plusieurs colonnes, et l’interface se fige. Le navigateur n’a jamais été conçu pour une composition
+spéculative — comparer dix justifications pour retenir la plus juste, tester plusieurs coupures de
+paragraphe ou vérifier si une figure tient ici ou doit flotter à la colonne suivante.
 
-Il manquait un moyen de mesurer le texte assez vite pour expérimenter librement, sans bloquer le
-thread principal. Pendant dix ans, cet outil n’a pas existé.
+Il manquait un outil capable de mesurer le texte assez vite pour explorer librement des hypothèses de
+mise en page, sans jamais bloquer le thread principal. Pendant dix ans, cet outil n’a pas existé.
 
 
 ## La pièce manquante
 
-En 2025, Cheng Lou a publié [`Pretext`](https://github.com/chenglou/pretext) : une bibliothèque de
-mesure du texte sans DOM, de 300 à 600 fois plus rapide que le recalcul de mise en page du navigateur et exacte au
-pixel près dans Chrome, Safari et Firefox. Elle s’appuie sur les métriques de police du canvas et
-sur de la pure arithmétique pour calculer la hauteur du texte et ses coupures de ligne sans jamais
-toucher au DOM.
+En 2025, Cheng Lou a publié [`Pretext`](https://github.com/chenglou/pretext), une bibliothèque de
+mesure du texte sans DOM, 300 à 600 fois plus rapide qu’un recalcul du navigateur et exacte au pixel
+près dans Chrome, Safari et Firefox. En combinant les métriques de police du canvas à de la pure
+arithmétique, elle détermine les coupures de ligne et la hauteur des blocs sans jamais toucher au DOM.
 
-Avec Pretext, le goulot d’étranglement qui bloquait ce travail depuis dix ans disparaît. On mesure
-des milliers de blocs de texte en quelques millisecondes, on essaie dix configurations de colonnes
-pour garder la meilleure, on relance tout l’algorithme de mise en page à chaque redimensionnement
-de la fenêtre sans bloquer le thread principal.
+Cette percée lève d’un coup le goulot d’étranglement qui freinait ces recherches depuis dix ans. On
+peut désormais mesurer des milliers de blocs en quelques millisecondes, comparer dix configurations
+de colonnes pour retenir la meilleure, ou relancer toute la composition au fil du redimensionnement
+de la fenêtre sans ralentir la page.
 
-Postext, c’est la suite.
+Postext prend le relais exactement là.
 
 
 ## Pretext + Postext
 
-Ces noms ne doivent rien au hasard : ce sont les deux moitiés d’une même opération. Il importe de
-les séparer, car leurs responsabilités sont distinctes (l’une mesure, l’autre décide) : isolée, la
-mesure peut servir à n’importe quel moteur de rendu sans le lier aux règles éditoriales.
+Si ces deux noms se répondent, c’est qu’ils désignent les deux temps d’une même opération. Séparer la
+mesure des choix de mise en page est un parti pris d’architecture délibéré : une couche calcule la
+géométrie, l’autre applique les règles typographiques, afin que n’importe quel moteur de rendu puisse
+exploiter les mesures sans dépendre d’une logique éditoriale particulière.
 
-**Pretext**, c’est ce qui se passe *avant* que le texte soit placé : mesurer la place dont il aura
-besoin. Sans DOM, à partir du canvas, avec des nombres et rien d’autre.
-
-**Postext**, c’est ce qui se passe *après* la mesure : les décisions éditoriales. Connaissant les
-dimensions exactes de chaque bloc de texte à n’importe quelle largeur, le moteur décide où va
-chaque élément : dans quelle colonne, à quelle position, autour de quelles ressources, selon
-quelles règles typographiques.
+- **Pretext** intervient *avant* le placement : il mesure la place exacte que réclame le texte, hors
+  du DOM, à partir du canvas et de simples nombres.
+- **Postext** intervient *après* la mesure : fort des dimensions exactes de chaque bloc à n’importe
+  quelle largeur, il décide de la place de chaque élément — dans quelle colonne, à quelles
+  coordonnées, autour de quelles ressources et selon quelles règles de coupure.
 
 ```ts
 import { prepare, layout } from '@chenglou/pretext';
@@ -151,72 +157,74 @@ const html = renderToHtml(vdt);                             // selectable DOM fo
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 ```
 
-Pretext vous donne les mesures. Postext vous donne la mise en page.
+Pretext vous fournit les mesures ; Postext compose la page.
 
 <Illustration name="PretextPostextPipeline" data='{"title": "Pretext mesure, Postext décide", "desc": "Pretext mesure le texte sans DOM, à partir du canvas. Postext utilise ces dimensions exactes pour décider de la colonne, de la position, de l’habillage des ressources et des règles de veuves, d’orphelines et d’équilibrage.", "caption": "Les deux moitiés d’une même opération : Pretext avant, Postext après.", "pretextTitle": "Pretext", "pretextSubtitle": "mesurer", "pretextBullets": ["Sans DOM, à partir du canvas", "300 à 600 fois plus rapide que le reflow", "Coupures de ligne exactes au pixel"], "bridge": ["dimensions", "exactes"], "postextTitle": "Postext", "postextSubtitle": "décider", "postextBullets": ["Quelle colonne, quelle position", "Habillage des ressources", "Veuves, orphelines, équilibrage"]}' />
 
-*Pretext a été créé par [Cheng Lou](https://github.com/chenglou). Postext est construit sur cette bibliothèque.*
+*Pretext a été créé par [Cheng Lou](https://github.com/chenglou). Postext s’appuie sur son travail.*
 
 
 ## Comment ça marche
 
-Le processus se déroule en trois étapes :
+La composition d’un ouvrage avec Postext s’articule en trois temps :
 
-1. **Vous fournissez le contenu.** De la prose en Markdown accompagnée de ressources déclarées :
-   images bitmap, diagrammes SVG, tableaux et vidéos. Un renvoi `:ref{id="..."}` dans le texte numérote
-   une ressource et la fait flotter vers une bande en haut ou en bas, près de son premier appel,
-   comme un compositeur place les figures dans un livre imprimé. Le contenu reste purement
-   sémantique : il décrit *quoi* présenter, pas *comment* ; les décisions de mise en page ne sont
-   jamais figées dans la source. La section Ressources de la page
-   [Format du document](/fr/docs/document-format) détaille toute la syntaxe.
+1. **Rédiger un contenu sémantique.** Vous écrivez votre prose en Markdown, accompagnée de
+   ressources déclarées : images bitmap, schémas SVG, tableaux et vidéos. Un simple renvoi
+   `:ref{id="..."}` inséré dans le fil du texte numérote la ressource et la fait flotter vers une
+   bande en tête ou en pied de page, au plus près de son premier appel — exactement comme un
+   compositeur place les figures dans un livre imprimé. Votre source exprime *quoi* dire, jamais
+   *où* le poser : la maquette ne pollue pas le manuscrit. La section consacrée aux ressources dans
+   [Format du document](/fr/docs/document-format) décrit toute cette syntaxe.
 
-2. **Le moteur prend les décisions.** Postext analyse le contenu, appelle Pretext pour mesurer le
-   texte au pixel près sans toucher au DOM, puis exécute une chaîne de mise en page en plusieurs
-   passes : il équilibre les colonnes, numérote et fait flotter les ressources, évite les veuves
-   et les orphelines, aligne les lignes de base, affine les espacements. Chaque décision dépend de
-   la configuration : géométrie de la page et de la mise en page, texte courant et titres, plus
-   `tableStyle` pour la typographie des cellules de tableau, `captionStyle` pour les légendes des
-   figures, et `diagramStyle` avec `singleInk`, qui recolore les diagrammes SVG en teintes d’une
-   seule encre selon leur luminance, pour une impression en un seul ton direct. Vous
-   fixez les règles, le moteur les applique.
+2. **Laisser le moteur composer les pages.** Postext analyse le manuscrit, sollicite Pretext pour
+   mesurer chaque fragment au pixel près hors du DOM, puis déroule une chaîne de composition en
+   plusieurs passes : équilibrage des colonnes, numérotation et placement des flottants, élimination
+   des veuves et des orphelines, calage sur la grille de lignes de base et affinage des
+   espacements. Chaque choix obéit à votre configuration : géométrie de la page et de l’empagement,
+   texte courant et titres, `tableStyle` pour la typographie des tableaux, `captionStyle` pour les
+   légendes, et `diagramStyle` avec `singleInk` (qui transpose les schémas SVG en nuances d’une
+   seule encre selon leur luminance, pour une impression en un ton direct). Vous fixez les règles
+   typographiques ; le moteur les exécute.
 
-3. **Vous obtenez une mise en page complète.** Les coordonnées et dimensions précises de chaque
-   élément sur chaque page. Les moteurs de rendu traduisent cette géométrie dans le format cible :
-   **canvas** pour un aperçu bitmap exact au pixel près (`renderToCanvas`, `renderPage`),
-   **HTML** pour une typographie sélectionnable sur le web, qui suit le redimensionnement
-   (`renderToHtml`, `renderToHtmlIndexed`), **PDF** pour une sortie prête pour l’impression
-   avec polices incorporées (`renderToPdf`, du paquet `postext-pdf`), **EPUB 3** pour les liseuses
-   (`renderToEpub`, de `postext-epub`), des **paquets SCORM** dont les exercices transmettent leurs
-   résultats à une plateforme d’apprentissage (`renderToScorm`, de `postext-scorm`) et un
-   **livre en 3D** dont on tourne les pages dans le
-   navigateur (`createFolioFromDocument`, de `postext-folio`). Toutes les sorties sont dessinées à
-   partir de la même mise en page.
+3. **Restituer chaque support depuis une mise en page unique.** Le moteur produit les coordonnées et
+   les dimensions exactes de chaque élément sur chaque page, puis des moteurs de rendu spécialisés
+   traduisent cette géométrie vers le format cible :
+   - **Canvas** (`renderToCanvas`, `renderPage`) pour un aperçu bitmap exact au pixel près ;
+   - **HTML** (`renderToHtml`, `renderToHtmlIndexed`) pour une lecture web sélectionnable qui s’adapte
+     au redimensionnement ;
+   - **PDF** (`renderToPdf` dans `postext-pdf`) pour une sortie prête à l’impression avec polices
+     incorporées ;
+   - **EPUB 3** (`renderToEpub` dans `postext-epub`) pour les liseuses numériques ;
+   - **SCORM** (`renderToScorm` dans `postext-scorm`) pour des modules pédagogiques dont les
+     exercices remontent les résultats à une plateforme d’apprentissage ;
+   - **Livre en 3D** (`createFolioFromDocument` dans `postext-folio`) pour feuilleter l’ouvrage
+     directement dans le navigateur.
 
 <Illustration name="LayoutProcess" data='{"title": "Mise en page en trois étapes", "desc": "Le Markdown enrichi et la configuration entrent dans le moteur, qui enchaîne plusieurs passes de mise en page en s’appuyant sur les mesures de Pretext, et produit un rendu HTML ou PDF.", "caption": "Du contenu en entrée, de la géométrie en sortie, puis le rendu dans le format cible.", "inputTitle": "Markdown enrichi", "inputSubtitle": "+ configuration", "parse": "analyse", "engineTitle": "Moteur Postext", "engineSub1": "mesure Pretext intégrée", "engineSub2": "mise en page en plusieurs passes", "render": "rendu", "outputTitle": "HTML / PDF", "outputSubtitle": "sortie rendue"}' />
 
-Pour découvrir en détail les rouages du moteur (l’arbre de document virtuel, la chaîne en
-plusieurs passes et la boucle de convergence), consultez la page
-[Architecture](/fr/docs/architecture). Pour la référence complète de chaque option de
-configuration, de la géométrie de la page au style des tableaux, des légendes et des diagrammes,
-voyez la page [Configuration](/fr/docs/configuration). Et pour tout essayer en direct (un éditeur
-de texte par chapitre, un panneau Ressources avec un éditeur de tableaux et l’import d’images et
-de SVG, un panneau Maquette qui présente chaque réglage en termes éditoriaux, des aperçus canvas,
-PDF, Folio (3D), HTML et EPUB en direct et un export SCORM), ouvrez le [Sandbox](/fr/docs/sandbox).
+Envie d’aller plus loin ? Consultez [Architecture](/fr/docs/architecture) pour explorer l’arbre de
+document virtuel, la chaîne en plusieurs passes et la boucle de convergence, ou parcourez
+[Configuration](/fr/docs/configuration) pour retrouver chaque réglage, de la géométrie de page
+aux tableaux, légendes et schémas. Et si vous souhaitez expérimenter sans attendre, ouvrez le
+[Sandbox](/fr/docs/sandbox) : vous y trouverez un éditeur par chapitre, un panneau Ressources avec
+éditeur de tableaux et import d’images ou de SVG, ainsi qu’un panneau Maquette formulé en termes
+éditoriaux, avec aperçus en direct en canvas, PDF, Folio (3D), HTML, EPUB et export SCORM.
 
 
 ## Remerciements
 
-**[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou : la bibliothèque de mesure du
-texte sur laquelle repose Postext. Sans une mesure exacte au pixel près, indépendante du DOM et
-réalisée en moins d’une milliseconde, rien de tout cela ne serait praticable.
+**[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou — la bibliothèque de mesure du
+texte sur laquelle repose tout l’édifice. Sans mesure exacte au pixel près, indépendante du DOM et
+calculée en moins d’une milliseconde, rien de tout cela ne serait envisageable.
 
-**Content First** (vers 2014) : la première exploration d’une mise en page éditoriale de qualité
-sur le web. Dix ans à se heurter à des murs, à apprendre ce qui ne fonctionne pas, et à se
-convaincre que ce problème méritait une vraie solution.
+**Content First** (vers 2014) — la première exploration d’une véritable mise en page éditoriale sur
+le web : dix ans à tester des pistes, à buter sur les limites des navigateurs et à forger la
+conviction que le web méritait une vraie composition typographique.
 
-Postext repose sur des siècles de tradition typographique. Les règles qu’il applique ne sont pas
-inventées : elles sont héritées du travail des compositeurs, des typographes et des graphistes qui
-ont perfectionné la lisibilité du texte bien avant l’apparition des écrans. Des caractères mobiles
-de Gutenberg à la typographie asymétrique de Tschichold et aux *Elements of Typographic Style* de
-Bringhurst, la façon de disposer le texte sur une page évolue depuis plus de cinq cents ans.
-Postext apporte ce savoir accumulé au web, où il brillait par son absence.
+Mais avant tout, Postext est l’héritier de cinq siècles de tradition typographique. Aucune de ces
+règles n’a été inventée ex nihilo : elles viennent de générations de graveurs de poinçons, de
+compositeurs et de maquettistes qui ont consacré leur métier à rendre le texte imprimé clair et
+accueillant. Des caractères mobiles de Gutenberg à la typographie asymétrique de Jan Tschichold et
+aux *Elements of Typographic Style* de Robert Bringhurst, l’art de disposer la lettre sur la page
+mûrit depuis plus d’un demi-millénaire. Postext transpose enfin cette discipline exigeante sur le
+web.

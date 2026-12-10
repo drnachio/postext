@@ -3,40 +3,41 @@
 export const metadata = {
   title: 'Uso programmatico: HTML, Folio, EPUB e SCORM',
   sidebarTitle: 'HTML, Folio, EPUB, SCORM',
-  description: 'Mostrare il libro impaginato in una pagina web, come libro 3D con postext-folio, come EPUB 3 a layout fisso o fluido con postext-epub e come pacchetto SCORM per un LMS con postext-scorm',
+  description: 'Come pubblicare il libro impaginato in una pagina web, sfogliarlo in 3D con postext-folio, esportarlo in EPUB 3 fisso o fluido con postext-epub e confezionarlo in SCORM per un LMS con postext-scorm',
   lang: 'it',
   lastUpdated: '2026-10-26',
   readingTime: '18 min',
   order: 23,
   parent: 'configuration',
-  plainSummary: "Questa pagina è per chi scrive codice e vuole mostrare un libro su uno schermo. La prima sezione mette le pagine dentro una pagina web e spiega in che cosa questa vista differisce dal canvas e dal PDF. La seconda mostra il libro in 3D, aperto su una scrivania, con pagine che il lettore sfoglia. La terza crea un e-book EPUB, a pagine fisse o con un testo che si adatta allo schermo, e verifica il file. L’ultima crea un pacchetto SCORM, il tipo di file che la piattaforma di apprendimento di una scuola o di un’azienda (un LMS come Moodle) installa come corso, e i cui esercizi inviano i punteggi alla piattaforma.",
+  plainSummary: "Questa pagina è pensata per chi scrive codice e vuole portare un libro impaginato sullo schermo. La prima sezione spiega come integrare le pagine in una pagina web e in che cosa questo output differisce da canvas e PDF. La seconda mostra il libro in 3D, aperto su una scrivania virtuale con fogli che chi legge può girare e sfogliare. La terza descrive come generare e validare un e-book EPUB, a gabbia fissa oppure a testo fluido che si adatta a qualsiasi schermo. L’ultima illustra la creazione di un pacchetto SCORM pronto per un LMS come Moodle, dove gli esercizi inviano punteggi e avanzamento alla piattaforma.",
 };
 
 # Uso programmatico: HTML, Folio, EPUB e SCORM
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"Output digitali da un’unica impaginazione","desc":"Dallo stesso calcolo di Postext si ottengono HTML semantico, visualizzatore 3D Folio ed e-book EPUB 3 fisso o fluido.","caption":"Pubblica su web, visualizzatore 3D o e-book senza rifare l’impaginazione.","vdtTitle":"Geometria VDT","vdtSub":"Fonte unica","targets":[{"name":"HTML","sub":"DOM semantico, link e testo selezionabile","tag":"Web"},{"name":"Folio 3D","sub":"Libro interattivo con sfoglio reale","tag":"3D"},{"name":"EPUB fisso","sub":"Conserva la gabbia esatta pagina per pagina","tag":"EPUB 3"},{"name":"EPUB fluido","sub":"Si adatta a qualsiasi lettore elettronico","tag":"Fluido"},{"name":"PDF","sub":"Stessa impaginazione pronta da scaricare","tag":"Stampa"}]}' />
 
 ## Integrare il visualizzatore HTML
 
-Il visualizzatore HTML è il renderer di Postext pensato prima di tutto per lo schermo. Invece di rasterizzare le pagine in una bitmap emette nodi DOM posizionati in modo assoluto, la cui geometria è determinata dalla stessa pipeline che produce l’output di stampa. Per questo è la scelta giusta quando vuoi in un browser una tipografia leggibile, selezionabile e sensibile al ridimensionamento (un’app di lettura, un’anteprima dentro un prodotto o una superficie di documentazione incorporata) senza dover includere un visualizzatore PDF.
+Il visualizzatore HTML è il renderer di Postext pensato espressamente per lo schermo. Invece di rasterizzare le pagine in una bitmap, genera nodi DOM posizionati in modo assoluto, la cui geometria nasce dalla stessa pipeline che governa la stampa. È la soluzione ideale quando vuoi offrire nel browser una tipografia nitida, selezionabile e reattiva al ridimensionamento — ad esempio in un’app di lettura, in un’anteprima di prodotto o in una guida integrata nell’interfaccia — senza dover includere un visualizzatore PDF.
 
-I pezzi principali dell’API pubblica:
+Ecco gli elementi principali dell’API pubblica:
 
 - **`buildDocument(content, config, cache?)`**: esegue l’intera pipeline di impaginazione e restituisce un `VDTDocument`.
-- **`renderToHtmlIndexed(doc, options)`**: trasforma il VDT in un’unica stringa HTML più una scomposizione per pagina e per blocco. La scomposizione permette di aggiornare il DOM a basso costo quando tra due rendering cambiano solo pochi blocchi.
+- **`renderToHtmlIndexed(doc, options)`**: trasforma il VDT in un’unica stringa HTML accompagnata da un indice per pagina e per blocco. Questo indice consente di aggiornare il DOM in modo incrementale quando tra un rendering e l’altro cambiano solo pochi blocchi.
 - **`resolveHtmlViewerConfig(partial)`**: completa i valori predefiniti del visualizzatore HTML (`maxCharsPerLine`, `columnGap`, `optimalLineBreaking`).
-- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**: primitive di misurazione usate per ricavare una larghezza di colonna reale in pixel da un numero di caratteri desiderato.
-- **`createMeasurementCache` / `clearMeasurementCache`**: cache intercambiabili che ti permettono di riutilizzare le misure tra un’impaginazione e l’altra.
-- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**: caricano i caratteri del documento prima dell’impaginazione e impaginano di nuovo quando i caratteri arrivano (vedi [Caricare i font prima dell’impaginazione](/it/docs/configuration-programmatic-usage#caricare-i-font-prima-dellimpaginazione)).
+- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**: primitive di misurazione per ricavare la larghezza reale di colonna in pixel a partire dal numero di caratteri desiderato per riga.
+- **`createMeasurementCache` / `clearMeasurementCache`**: cache riutilizzabile che evita di ricalcolare le misure dei testi tra un’impaginazione e l’altra.
+- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**: caricano i font del documento prima di impaginare e rilanciano la composizione appena arrivano i file dei caratteri (vedi [Caricare i font prima dell’impaginazione](/it/docs/configuration-programmatic-usage#caricare-i-font-prima-dellimpaginazione)).
 
 ### Esempio dal vivo: una stringa HTML
 
-L’intero percorso in JavaScript semplice, prima dell’integrazione con React più sotto: costruisci il documento, passa il `VDTDocument` a `renderToHtml` e inserisci la stringa in un contenitore. `mode: 'single'` impila le pagine in verticale; `background` dà loro un colore, perché per impostazione predefinita le pagine sono trasparenti. Il pen stampa anche il markup generato, così puoi vedere le righe posizionate in modo assoluto che il renderer emette: il browser le disegna ma non le reimpagina mai.
+Qui vedi l’intero flusso in puro JavaScript, prima di passare al componente React qui sotto: impagina il documento, passa il `VDTDocument` a `renderToHtml` e inserisci la stringa ottenuta in un contenitore. L’opzione `mode: 'single'` impila le pagine in verticale, mentre `background` assegna uno sfondo (per impostazione predefinita le pagine sono trasparenti). L’esempio stampa anche il markup generato, così puoi osservare le righe posizionate in modo assoluto: il browser le disegna esattamente dove previsto, senza mai reimpaginarle.
 
 <CodePenExample name="render-html" title="Postext · trasformare un documento in HTML" description="Impagina un documento Markdown con postext e trasformalo in una stringa HTML." height={600} />
 
 ### Integrazione minima
 
-Il frammento qui sotto è l’integrazione utile più breve: costruisce il documento alla dimensione attuale della finestra, lo inserisce in un contenitore e ripete il tutto a ogni ridimensionamento.
+Il frammento qui sotto racchiude l’integrazione minima completa: impagina il documento in base alle dimensioni attuali del contenitore, lo inserisce nel DOM e ricalcola la gabbia a ogni ridimensionamento.
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -171,30 +172,30 @@ export function PostextHtmlViewer({
 }
 ```
 
-Qualche nota su che cosa fa questo esempio:
+Qualche dettaglio chiave su come lavora questo componente:
 
-- **Misurare la colonna, non stimarla.** Poiché `maxCharsPerLine` è un *obiettivo* espresso in caratteri, la larghezza reale in pixel dipende dal font del testo corrente. `measureGlyphWidth` fornisce una misura reale con il font scelto, il che mantiene coerente la giustezza quando cambi font.
-- **Riscrivere la pagina.** Il visualizzatore HTML tratta ogni «pagina» del VDT come una colonna sullo schermo. L’esempio sostituisce `page.width` con la larghezza di colonna misurata, azzera i margini (il padding sta fuori dalla pagina, nel div `.pt-doc` che la avvolge) e usa `HTML_DPI = 144` perché un testo corrente di `8pt` diventi `16px`.
-- **Attenzione al caricamento dei font.** `watchFonts` ascolta `document.fonts` e, una volta per frame, scarta ciò che era stato misurato nelle famiglie i cui caratteri sono arrivati; `onFontsChanged` impagina poi di nuovo la colonna. Senza la nuova impaginazione, il primo rendering usa le metriche di un font di ripiego e il testo salta quando arriva il font vero.
-- **Riutilizzare la cache delle misure.** Creare la cache una volta per componente significa che i ridimensionamenti e i cambi di scala del font riutilizzano le misure del rendering precedente invece di rimisurare ogni paragrafo.
+- **Misurare la colonna, non stimarla.** Poiché `maxCharsPerLine` è una giustezza *obiettivo* espressa in caratteri, la larghezza effettiva in pixel varia da un carattere tipografico all’altro. `measureGlyphWidth` misura una frase campione con il font scelto, mantenendo costante la lunghezza ideale della riga quando cambi famiglia di caratteri.
+- **Adattare la gabbia allo schermo.** Il visualizzatore HTML tratta ogni «pagina» del VDT come una colonna a schermo. L’esempio sostituisce `page.width` con la larghezza di colonna calcolata, azzera i margini interni (il padding viene gestito fuori dalla pagina, sul contenitore `.pt-doc`) e usa `HTML_DPI = 144` perché un corpo di `8pt` corrisponda esattamente a `16px`.
+- **Reagire al caricamento dei font.** `watchFonts` osserva `document.fonts` e, una volta per frame, invalida le misure delle famiglie appena arrivate; `onFontsChanged` rilancia quindi la composizione. Senza questa seconda passata, il primo rendering userebbe le metriche del font di ripiego e il testo scatterebbe all’arrivo del webfont reale.
+- **Riutilizzare la cache delle misure.** Mantenere una sola cache per componente permette ai ridimensionamenti e ai cambi di scala di recuperare le misurazioni precedenti senza ricalcolare ogni paragrafo da capo.
 
 ### Andare oltre
 
-L’esempio qui sopra è volutamente essenziale. Le integrazioni in produzione di solito aggiungono:
+L’esempio qui sopra è volutamente essenziale. Nelle integrazioni in produzione conviene aggiungere qualche accorgimento in più:
 
-- **Isolamento con Shadow DOM**: esegui il rendering dentro `host.attachShadow({ mode: 'open' })` così che niente della pagina esterna possa far trapelare CSS nel visualizzatore.
-- **Aggiornamento incrementale**: `renderToHtmlIndexed` restituisce `pages[i].blocks`, ognuno con un `id` stabile e l’HTML esterno del blocco. Quando tra due rendering differiscono solo pochi blocchi puoi sostituire sul posto quei contenitori di blocco invece di ricostruire `innerHTML`.
-- **Sovrapposizioni**: un SVG posizionato in modo assoluto sopra ogni `.pt-page` per cursori, selezioni o griglie della linea di base.
-- **Link**: le parole di un link Markdown sono avvolte in `<a href="…" rel="noopener noreferrer">`, che prende il colore del testo e non ha sottolineatura; vedi [Formato del documento › Link](/it/docs/document-format-inline#link). In un visualizzatore simile a un editor, intercetta i clic sugli `a[href]` che non cominciano con `#` e aprili in una nuova scheda (le ancore di `:ref` puntano dentro il documento).
-- **Esercizi da risolvere**: l’HTML di un documento con blocchi `:::exercise` contiene i loro dati in uno `<script type="application/json" class="pt-exercises">`, ma nessun codice per rispondere: i controlli li aggiunge la pagina che lo mostra. Quando il markup è al suo posto, chiama `attachExercises(root, options?)` da `postext` sull’elemento (o sulla shadow root) che lo contiene, e chiama la funzione che restituisce prima di sostituire il markup. `attachExercises` dispone sulle pagine i campi, le opzioni da selezionare e la barra con «Verifica», «Mostra la soluzione» e «Ricomincia», e aggiunge un proprio foglio di stile. `storageKey` indica il libro e il capitolo sotto cui si conservano le risposte, `store` le tiene altrove invece che in `localStorage` (qualsiasi oggetto con `getItem`, `setItem` e `removeItem`), e `onResult(result)` riceve ogni verifica, ogni nuovo tentativo e ogni soluzione mostrata, con il punteggio (`right` su `total`) e ogni risposta valutata. Un host che sostituisce i blocchi uno per uno a partire da `renderToHtmlIndexed` passa gli `exercises` dell’indice come `data`. `EXERCISE_SCRIPT` è lo stesso codice come script autonomo, per un file HTML senza una pagina host che lo chiami. Vedi [Esercizi in HTML ed EPUB](/it/docs/exercises#esercizi-in-html-ed-epub).
-- **Immagini a un solo inchiostro**: con `diagramStyle.singleInk` attivo, gli `<img>` SVG ricevono un filtro CSS, a meno che tu non passi `singleInk: false` per URL già ricolorati; vedi [Un solo inchiostro su canvas e in HTML](/it/docs/configuration-resources#inchiostro-unico-sul-canvas-e-in-html).
-- **Pagine composte e di fumetto su un foglio di stampa**: su una pagina larga quanto lo schermo e alta quanto lo scorrimento, una cornice ancorata al piede di una pagina composta (`::::page{template}`) finirebbe al piede dello scorrimento. Passa `composedViewerLeaf: { width, height, margins? }` (formato e margini della pagina stampata) nella configurazione che impagini: ogni pagina composta viene impaginata su una pagina di quel formato, con la sua geometria di stampa, e tu la scali allo schermo (da postext 1.47); `comics.viewerLeaf` fa lo stesso con le pagine di fumetto, scalate a `fitWidth` px (vedi [Fumetti](/it/docs/configuration-comics)). Entrambe sono per gli host: le imposta il visualizzatore HTML del Sandbox e non vengono mai salvate con un documento.
+- **Isolamento con Shadow DOM**: esegui il rendering dentro `host.attachShadow({ mode: 'open' })`, così nessuno stile della pagina ospite può interferire con la composizione interna.
+- **Aggiornamento incrementale**: `renderToHtmlIndexed` restituisce `pages[i].blocks`, ciascuno identificato da un `id` stabile e dal proprio HTML esterno. Quando tra un rendering e l’altro cambiano solo pochi blocchi, puoi sostituire soltanto quei nodi sul posto invece di rigenerare l’intero `innerHTML`.
+- **Sovrapposizioni**: applica un SVG posizionato in modo assoluto sopra ogni `.pt-page` per disegnare cursori, selezioni di testo o griglie della linea di base.
+- **Link**: i collegamenti Markdown avvolgono il testo in `<a href="…" rel="noopener noreferrer">`, ereditando il colore del testo senza sottolineatura (vedi [Formato del documento › Link](/it/docs/document-format-inline#link)). In un’interfaccia simile a un editor, intercetta i clic sugli `a[href]` che non iniziano con `#` per aprirli in una nuova scheda (le ancore di `:ref` puntano all’interno del documento).
+- **Esercizi interattivi**: l’HTML di un documento con blocchi `:::exercise` include i dati degli esercizi in uno `<script type="application/json" class="pt-exercises">`, senza incorporare codice JavaScript di runtime. Una volta inserito il markup nel DOM, chiama `attachExercises(root, options?)` di `postext` sull’elemento ospite (o sulla shadow root) per aggiungere campi di testo, opzioni selezionabili, foglio di stile e la barra con «Verifica», «Mostra la soluzione» e «Ricomincia»; ricorda di invocare la funzione di pulizia restituita prima di sostituire il markup. Usa `storageKey` per salvare le risposte per libro e capitolo, `store` per sostituire `localStorage` con qualsiasi archivio dotato di `getItem`, `setItem` e `removeItem`, e `onResult(result)` per intercettare ogni verifica, nuovo tentativo o soluzione mostrata insieme al punteggio (`right` su `total`) e alle singole risposte valutate. Se aggiorni i blocchi singolarmente con `renderToHtmlIndexed`, passa gli `exercises` dell’indice come `data`. Per file HTML autonomi senza codice host, `EXERCISE_SCRIPT` fornisce lo stesso runtime come script indipendente. Vedi [Esercizi in HTML ed EPUB](/it/docs/exercises#esercizi-in-html-ed-epub).
+- **Immagini a un solo inchiostro**: con `diagramStyle.singleInk` attivo, gli `<img>` SVG ricevono un filtro CSS, a meno che tu non passi `singleInk: false` per gli URL già ricolorati; vedi [Un solo inchiostro su canvas e in HTML](/it/docs/configuration-resources#inchiostro-unico-sul-canvas-e-in-html).
+- **Pagine composte e di fumetto su un foglio di stampa**: su una pagina continua alta quanto lo scorrimento, una cornice ancorata al piede di una pagina composta (`::::page{template}`) finirebbe in fondo allo scorrimento anziché al piede del foglio. Passando `composedViewerLeaf: { width, height, margins? }` (formato e margini della pagina stampata) nella configurazione, ogni pagina composta conserva la propria geometria di stampa per essere scalata a schermo (da postext 1.47). `comics.viewerLeaf` fa lo stesso per le pagine di fumetto, scalate a `fitWidth` px (vedi [Fumetti](/it/docs/configuration-comics)). Entrambe le opzioni sono riservate ai visualizzatori host — il visualizzatore HTML della Sandbox le imposta automaticamente e nessuna delle due viene salvata nel documento.
 
-Il componente `HtmlPreview` della Sandbox (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) implementa tutto questo sopra la stessa API mostrata qui e può servire da riferimento. Inoltre fa passare ogni build da un worker di impaginazione condiviso (vedi [Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker)), così le modifiche dal vivo e i ridimensionamenti non bloccano mai il thread principale: sostituisci la chiamata diretta `buildDocument(...)` del frammento qui sopra con `layoutWorker.build(...)` quando sei pronto a spostare l’impaginazione fuori dal thread principale.
+Il componente `HtmlPreview` della Sandbox (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) mette in pratica tutti questi accorgimenti sopra la stessa API ed è un ottimo riferimento. Inoltre instrada ogni composizione attraverso un Web Worker condiviso (vedi [Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker)), evitando di bloccare il thread principale durante le modifiche dal vivo o i ridimensionamenti: quando sei pronto a spostare il calcolo fuori dal thread principale, ti basta sostituire `buildDocument(...)` con `layoutWorker.build(...)`.
 
 ### In che cosa l’output HTML differisce da canvas e PDF
 
-`renderToHtml` colloca ogni riga, figura ed elemento grafico esattamente dove li collocano il canvas e il PDF, ma attorno a essi disegna meno:
+`renderToHtml` posiziona ogni riga, figura ed elemento grafico esattamente alle stesse coordinate di canvas e PDF, ma omette alcuni elementi tipici della resa su pagina fisica:
 
 <table>
   <thead>
@@ -238,21 +239,21 @@ Il componente `HtmlPreview` della Sandbox (`packages/postext-sandbox/src/viewpor
     </tr>
     <tr>
       <td>Testo</td>
-      <td>Pixel</td>
-      <td>Testo selezionabile in elementi posizionati in modo assoluto, composto nelle famiglie di caratteri CSS: la pagina deve caricare gli stessi font.</td>
+      <td>Pixel rasterizzati</td>
+      <td>Testo selezionabile in elementi posizionati in modo assoluto, composto con famiglie CSS: la pagina ospite deve caricare gli stessi font.</td>
       <td>Font incorporati dal tuo <code>fontProvider</code>; selezionabile, ricercabile e taggato.</td>
     </tr>
     <tr>
       <td>Testo verticale (<code>layout.writingMode: 'vertical-rl'</code>)</td>
-      <td>Caratteri disegnati una cella alla volta, raddrizzati; forme verticali tramite un font gemello (<code>loadVerticalAlternates</code>).</td>
-      <td>Il flusso in un unico riquadro ruotato di un quarto di giro; ogni riga raddrizzata e composta con <code>writing-mode: vertical-rl</code>, così il browser prende le forme verticali e mette in piedi i caratteri; i numeri brevi in <code>text-combine-upright: all</code>; una lineetta, un’ellissi, un punto mediano o una tilde ondulata in un riquadro della sua cella (il browser la farebbe avanzare della sua larghezza orizzontale); una lineetta allungata da <code>flow.dashAdvances</code> per riempirla.</td>
-      <td>Caratteri in piedi tramite un gemello <code>Identity-V</code> di ogni font; vedi <a href="/it/docs/configuration-pdf-output#testo-verticale-nel-pdf">Testo verticale nel PDF</a>.</td>
+      <td>Caratteri disegnati una cella alla volta e raddrizzati; forme verticali tramite un font gemello (<code>loadVerticalAlternates</code>).</td>
+      <td>Flusso collocato in un contenitore ruotato, con ogni riga raddrizzata in <code>writing-mode: vertical-rl</code> così il browser applica le forme verticali e l’orientamento verticale. I numeri brevi usano <code>text-combine-upright: all</code>; lineette, ellissi, punti mediani e tildi ondulate stanno in riquadri grandi quanto la loro cella (evitando l’avanzamento orizzontale del browser), mentre le lineette si allungano tramite <code>flow.dashAdvances</code>.</td>
+      <td>Caratteri raddrizzati tramite un gemello <code>Identity-V</code> di ogni font; vedi <a href="/it/docs/configuration-pdf-output#testo-verticale-nel-pdf">Testo verticale nel PDF</a>.</td>
     </tr>
     <tr>
       <td>Immagini</td>
       <td><code>registerResourceImage</code></td>
-      <td>L’opzione <code>resourceImageUrl(fileId)</code>; senza di essa, un riquadro grigio segnaposto.</td>
-      <td>L’opzione <code>resourceBytes(fileId)</code>.</td>
+      <td>Risolte tramite l’opzione <code>resourceImageUrl(fileId)</code>; se manca, mostra un riquadro grigio segnaposto.</td>
+      <td>Incorporate tramite l’opzione <code>resourceBytes(fileId)</code>.</td>
     </tr>
     <tr>
       <td>Formule</td>
@@ -263,26 +264,26 @@ Il componente `HtmlPreview` della Sandbox (`packages/postext-sandbox/src/viewpor
     <tr>
       <td>Link</td>
       <td>Nessuno</td>
-      <td>I rimandi <code>:ref</code> puntano alla loro risorsa; le righe dell’indice no.</td>
-      <td>I rimandi <code>:ref</code> e le righe dell’indice, più la struttura (segnalibri).</td>
+      <td>I rimandi <code>:ref</code> puntano alla rispettiva destinazione; le righe dell’indice no.</td>
+      <td>Rimandi <code>:ref</code> e righe dell’indice cliccabili, più l’albero dei segnalibri.</td>
     </tr>
     <tr>
       <td>Pagine composte (<code>::::page</code>)</td>
-      <td>Cornici in ordine di livello, ruotate e ritagliate</td>
-      <td>Gli stessi riquadri, scritti in ordine di lettura e disegnati in ordine di livello con <code>z-index</code>; le etichette di una figura seguono il suo <code>alt</code></td>
+      <td>Cornici disegnate in ordine di livello, ruotate e ritagliate</td>
+      <td>Le stesse cornici, scritte in ordine di lettura e disegnate in ordine di livello con <code>z-index</code>; le etichette di una figura seguono il suo <code>alt</code></td>
       <td>Lo stesso disegno; l’albero della struttura legge le cornici nell’ordine del Markdown</td>
     </tr>
   </tbody>
 </table>
 
-La pagina trasparente conta su un sito scuro: un’anteprima senza `background` mostra testo nero sullo sfondo scuro del sito. Passa `renderToHtml(doc, { background: '#ffffff' })`, oppure dai al documento un `page.backgroundColor`.
+La trasparenza predefinita diventa evidente su uno sfondo scuro: senza `background`, un’anteprima mostrerà testo nero su fondo scuro. Passa `renderToHtml(doc, { background: '#ffffff' })` oppure imposta un `page.backgroundColor` sul documento.
 
-**Gli stili di testo della pagina ospite restano fuori.** Ogni riga è composta alle larghezze misurate dal motore, quindi un `letter-spacing`, `word-spacing`, `text-transform` o `font-variant` che l’output ereditasse dalla pagina circostante allargherebbe le sequenze di glifi e farebbe sovrapporre le righe. Per questo la radice `.pt-doc` reimposta le proprietà di testo ereditate (spaziatura tra lettere e tra parole, maiuscole e minuscole, rientro, spazi bianchi, stile, variante, peso ed estensione del font, funzioni OpenType e crenatura, interlinea, allineamento, ombra ed enfasi del testo, sillabazione, direzione, modo di scrittura, contorno e riempimento del testo, e l’ingrandimento automatico del testo su mobile) prima delle proprie dichiarazioni di impaginazione, così l’output appare uguale dentro una shadow root o sotto un elemento con stili propri. L’elenco è esportato come `HTML_TEXT_RESET`, una stringa di dichiarazioni CSS: un’applicazione ospite che monta l’`innerHtml` delle pagine (da `renderToHtmlIndexed`) in contenitori propri la imposta sulla loro radice. Fino a postext 1.4 la radice non reimpostava nulla; la soluzione era un contenitore con `all: initial`.
+**Gli stili di testo della pagina ospite restano isolati.** Poiché ogni riga è composta esattamente alle larghezze misurate dal motore, qualsiasi `letter-spacing`, `word-spacing`, `text-transform` o `font-variant` ereditato dal sito circostante dilaterebbe le sequenze di glifi fino a far sovrapporre le righe. Per impedirlo, la radice `.pt-doc` azzera esplicitamente le proprietà tipografiche ereditate — spaziatura tra lettere e parole, maiuscole/minuscole, rientro, spazi bianchi, stile, variante, peso ed estensione del font, funzioni OpenType e crenatura, interlinea, allineamento, ombra ed enfasi, sillabazione, direzione, modo di scrittura, contorno e riempimento, più il ridimensionamento automatico su mobile — prima di applicare le proprie dichiarazioni di impaginazione. L’output risulta così identico sia dentro una shadow root sia sotto un contenitore con stili propri. Questo reset è esportato come stringa di dichiarazioni CSS in `HTML_TEXT_RESET`, utile quando un’app ospite monta l’`innerHtml` delle singole pagine (da `renderToHtmlIndexed`) in contenitori personalizzati. Prima di postext 1.4 la radice non includeva questo reset e richiedeva un contenitore con `all: initial`.
 
 
 ## Un libro in 3D (`postext-folio`)
 
-`postext-folio` presenta sullo schermo un documento impaginato come un libro stampato aperto su una scrivania: doppie pagine secondo la regola del recto, e fogli che chi legge gira con i pulsanti ‹ ›, i tasti freccia, uno swipe, un clic su una pagina, oppure prendendo una pagina per il bordo e trascinandola. Ogni foglio si incurva in three.js secondo la sua carta e proietta un’ombra vera sulle pagine sottostanti. Il canvas WebGL disegna il libro allo stesso modo sia fermo sia mentre si gira, quindi una pagina non cambia mai aspetto quando si posa. È il visualizzatore delle ricette del Ricettario e della scheda **Folio** della Sandbox.
+`postext-folio` porta sullo schermo il documento impaginato sotto forma di libro fisico aperto su una scrivania. Le doppie pagine rispettano la regola di recto e verso, e chi legge può sfogliare i fogli con i pulsanti ‹ ›, i tasti freccia, uno swipe, un clic sulla pagina o afferrandone un bordo e trascinandolo. Ogni foglio si flette in Three.js in base alle caratteristiche della propria carta e proietta un’ombra realistica sulle pagine sottostanti. Poiché lo stesso canvas WebGL disegna il libro sia da fermo sia durante lo sfoglio, la pagina non cambia mai aspetto quando si posa. È il visualizzatore che anima le ricette del Ricettario e la scheda **Folio** della Sandbox.
 
 ```bash
 npm install postext postext-folio three

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: text de cos',
   sidebarTitle: 'Text de cos',
-  description: "La tipografia del text corregut: la font, la mida i l'interlineat, els colors, els sagnats, les cites, el vers, les tabulacions i les caplletres",
+  description: "Tipografia del text corregut a Postext: família, cos i interlineat, colors d'èmfasi, sagnats, justificació, regles de composició, cites, vers, tabulacions i caplletres.",
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els paràmetres del text principal d'un llibre. Hi tries la font, la mida i l'espai entre les línies, i el color de les paraules en negreta i en cursiva. També hi fixes el sagnat de la primera línia i l'espai entre paràgrafs. La pàgina també explica les cites separades del text, els poemes, les tabulacions per al text en columnes i la lletra gran amb què comencen alguns capítols. La partició de mots, els encapçalaments i les llistes tenen pàgines pròpies.",
+  plainSummary: "Aquesta pàgina reuneix tots els paràmetres que defineixen la tipografia del text principal d'un llibre. Hi pots triar la família tipogràfica, el cos de lletra, l'interlineat, els colors d'èmfasi, els sagnats i les regles de justificació i composició. També cobreix com donar forma a les cites separades, als poemes en vers, a les tabulacions per alinear columnes i a les caplletres d'inici de capítol. Si busques detalls sobre la partició de mots, els encapçalaments o les llistes, cada tema té la seva pàgina dedicada.",
 };
 
 # Configuració: text de cos
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Text de cos
 
-La propietat `bodyText` controla la tipografia de tot el text de paràgraf.
+La secció `bodyText` estableix la base tipogràfica del llibre: controla com es compon tot el text corregut, el ritme vertical sobre la retícula base, la justificació dels paràgrafs i el comportament dels elements que n'hereten l'estil.
 
 <Illustration name="TypographyScale" data='{"title": "Escala tipogràfica", "desc": "La jerarquia tipogràfica, de l’H1 fins al text petit, amb les mides relatives dels encapçalaments, el text de cos i els peus.", "caption": "Amb una escala coherent, la jerarquia es llegeix d’un cop d’ull.", "rows": [{"role": "H1", "sample": "Encapçalament 1", "size": "32px"}, {"role": "H2", "sample": "Encapçalament 2", "size": "24px"}, {"role": "H3", "sample": "Encapçalament 3", "size": "20px"}, {"role": "Cos", "sample": "Text de cos", "size": "16px"}, {"role": "Petit", "sample": "Peu / nota", "size": "13px"}]}' />
 
@@ -37,320 +37,322 @@ La propietat `bodyText` controla la tipografia de tot el text de paràgraf.
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>Família de fonts del text de cos. Qualsevol font de Google Fonts, del sistema, o declarada a [`customFonts`](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades). Una sola família, no una llista de fonts CSS (vegeu més avall).</td>
+      <td>Família tipogràfica del text de cos. Admet qualsevol font de Google Fonts, del sistema o declarada a [`customFonts`](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades). Ha de ser una sola família, no una llista CSS (vegeu més avall).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>les de la font</td>
-      <td>Les xifres del text corrent: <code>'oldstyle'</code> per a la prosa d'un llibre. Els estils de paràgraf, les taules, els peus, les llistes i el cos dels requadres que prenen la família del cos també les prenen. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
+      <td>Estil de xifres del text corregut (per exemple, <code>'oldstyle'</code> per a la prosa d'un llibre). També l'hereten els estils de paràgraf, les taules, els peus, les llistes i els cossos dels requadres que facin servir la mateixa família del cos. Consulta [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>8 pt</code></td>
-      <td>Mida base de la lletra del text de cos.</td>
+      <td>Cos base de la lletra del text corregut.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espaiat vertical entre línies. Les unitats relatives (em, rem) s'escalen amb la mida de font.</td>
+      <td>Interlineat base. Les unitats relatives (<code>em</code>, <code>rem</code>) s'escalen proporcionalment al cos de lletra.</td>
     </tr>
     <tr>
       <td><code>paragraphSpacing</code></td>
       <td><code>boolean | Dimension</code></td>
       <td><code>false</code></td>
-      <td>L'espai entre dos paràgrafs. <code>true</code> insereix una línia en blanc (igual al <code>lineHeight</code>), com fan algunes editorials; una mida com <code>&#123; value: 2, unit: 'mm' &#125;</code> o <code>0.33em</code> del cos del text deixa exactament aquest espai, al text corregut, als requadres i als marcs de les pàgines compostes. Una mida que no sigui un nombre enter de línies treu els paràgrafs de la retícula base; el bloc següent que s'hi ajusta (un títol, l'últim element d'una llista, una fórmula destacada) hi torna el text. És el mateix espai que <code>paragraphStyles[].spaceBetween</code>, que el substitueix dins d'un contenidor <code>:::paragraphs</code>. Un requadre fixa el seu a <code>calloutStyles[].body.paragraphSpacing</code>.</td>
+      <td>Separació vertical entre dos paràgrafs consecutius. <code>true</code> afegeix una línia en blanc (equivalent a <code>lineHeight</code>), com en algunes col·leccions editorials. Si passes una mida concreta —com <code>&#123; value: 2, unit: 'mm' &#125;</code> o <code>0.33em</code> del cos—, s'aplica aquesta distància exacta al text corregut, als requadres i als marcs de pàgines compostes. Una mida que no sigui múltiple de l'interlineat treu els paràgrafs de la retícula base fins al bloc següent que s'hi torni a ajustar (un encapçalament, l'últim element d'una llista o una fórmula destacada). Equival a <code>paragraphStyles[].spaceBetween</code>, que té prioritat dins d'un bloc <code>:::paragraphs</code>; els requadres defineixen el seu a <code>calloutStyles[].body.paragraphSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comença cada paràgraf del cos i cada cita en una línia de la retícula: l’espai de damunt s’arrodoneix fins a la següent, acabi com acabi el bloc anterior (un títol fora de la retícula, un requadre o una figura amb marges exactes). <code>false</code> deixa el paràgraf on l’ha deixat el bloc anterior. Un paràgraf dins d’un contenidor <code>:::paragraphs</code> segueix en canvi el <code>snapTopToGrid</code> del seu estil, i el vers el del seu estil de paràgraf, o aquest quan no en té. Per recuperar la retícula només sota un títol que n’és fora, fes servir el <code>regainGrid</code> del títol. Al Sandbox: <strong>Començar els paràgrafs en una línia de la retícula</strong>.</td>
+      <td>Alinea l'inici de cada paràgraf del cos i de cada cita amb una línia de la retícula base: arrodoneix l'espai superior fins a la línia següent, vingui del bloc que vingui (un títol fora de retícula, un requadre o una figura amb marges exactes). Amb <code>false</code>, el paràgraf arrenca exactament on l'ha deixat el bloc anterior. Dins de <code>:::paragraphs</code> preval el <code>snapTopToGrid</code> de l'estil de paràgraf, i el vers segueix el del seu estil o aquest si no en té. Si només vols recuperar la retícula després d'un títol que en surt, fes servir el <code>regainGrid</code> del títol. Al Sandbox: <strong>Començar els paràgrafs en una línia de la retícula</strong>.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Color del text.</td>
+      <td>Color principal del text.</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color aplicat als fragments en negreta. Està lligat a l'entrada <code>main-color</code> de la paleta per defecte, de manera que, si canvies aquest color, canvia el de tots els fragments en negreta del document.</td>
+      <td>Color aplicat als fragments en negreta. Està vinculat per defecte a l'entrada <code>main-color</code> de la paleta: si canvies aquest color de la paleta, s'actualitzen automàticament totes les negretes del document.</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color aplicat als fragments en cursiva. Lligat a la paleta igual que <code>boldColor</code>.</td>
+      <td>Color aplicat als fragments en cursiva. Vinculat a la paleta igual que <code>boldColor</code>.</td>
     </tr>
     <tr>
       <td><code>referenceColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color aplicat a les etiquetes de <code>:ref</code> en línia (referències a recursos). Lligat a la paleta igual que <code>boldColor</code>. Segueix la paleta des de postext 1.5; fins a la 1.4 es quedava en <code>#295AA3</code> fos quin fos el color principal.</td>
+      <td>Color aplicat a les etiquetes de <code>:ref</code> en línia (referències creuades a recursos). Vinculat a la paleta com <code>boldColor</code> des de postext 1.5; fins a la 1.4 es mantenia fix a <code>#295AA3</code> fos quin fos el color principal.</td>
     </tr>
     <tr>
       <td><code>referenceBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Renderitza les etiquetes de <code>:ref</code> en línia amb la font en negreta. Una referència conserva l'èmfasi del text que l'envolta (dins de <code>***…***</code> continua en negreta cursiva amb qualsevol valor); aquesta opció només hi afegeix la negreta.</td>
+      <td>Compon en negreta les etiquetes de <code>:ref</code> en línia. Una referència sempre hereta l'èmfasi del text que l'envolta (dins de <code>***…***</code> continuarà en negreta cursiva amb qualsevol valor); aquesta opció només hi afegeix negreta.</td>
     </tr>
     <tr>
       <td><code>referenceItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza les etiquetes de <code>:ref</code> en línia en cursiva. Una referència dins de text en cursiva continua en cursiva amb qualsevol valor.</td>
+      <td>Compon en cursiva les etiquetes de <code>:ref</code> en línia. Dins de text que ja és en cursiva, la referència es manté en cursiva sigui quin sigui el valor.</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'bold' | 'color' | 'overline'</code></td>
       <td><code>'auto'</code></td>
-      <td>Com es compon <code>*…*</code>: en cursiva, en negreta amb <code>boldColor</code>, en rodona amb <code>italicColor</code>, o en rodona amb una ratlla damunt de les paraules. <code>'auto'</code> és <code>'bold'</code> en un document escrit en alfabet àrab i <code>'italic'</code> en qualsevol altre. Vegeu <a href="/ca/docs/configuration-language#text-àrab">Text àrab</a>.</td>
+      <td>Defineix com es compon l'èmfasi <code>*…*</code>: en cursiva, en negreta amb <code>boldColor</code>, en rodona amb <code>italicColor</code> o en rodona amb una línia superior. <code>'auto'</code> tria <code>'bold'</code> en documents en alfabet àrab i <code>'italic'</code> a la resta. Consulta <a href="/ca/docs/configuration-language#text-àrab">Text àrab</a>.</td>
     </tr>
     <tr>
       <td><code>tashkil</code></td>
       <td><code>'keep' | 'strip' | 'strip-vowels'</code></td>
       <td><code>'keep'</code></td>
-      <td>Signes vocàlics de l'àrab: tal com estan escrits, tots suprimits, o suprimits llevat de la shadda. Vegeu <a href="/ca/docs/configuration-language#text-àrab">Text àrab</a>.</td>
+      <td>Tractament dels signes vocàlics de l'àrab: conservar-los tots tal com estan escrits, suprimir-los tots o suprimir-los excepte la <em>xadda</em>. Consulta <a href="/ca/docs/configuration-language#text-àrab">Text àrab</a>.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'justify'</code></td>
-      <td>Alineació del text. <code>'left'</code> (o <code>'start'</code>) és el costat per on comença la línia: la dreta d'un paràgraf de dreta a esquerra (vegeu <a href="/ca/docs/configuration-language#direcció-del-text">Direcció del text</a>). <code>'right'</code> (o <code>'end'</code>) és el costat per on acaba, i <code>'center'</code> centra cada línia. El text justificat distribueix l'espaiat al llarg de cada línia per obtenir vores uniformes. Les últimes línies dels paràgrafs justificats es componen en bandera, a la seva amplada natural. L'excepció és quan Knuth-Plass ha acceptat una línia final sobreomplerta comptant que la cola (*glue*) es pot comprimir: en aquest cas, els espais entre paraules es comprimeixen perquè la línia encaixi exactament en la mesura (la semàntica de *glue-setting* de TeX, aplicada igual a les sortides canvas, HTML i PDF).</td>
+      <td>Alineació del text. <code>'left'</code> (o <code>'start'</code>) alinea al marge d'inici —el dret en paràgrafs de dreta a esquerra (consulta <a href="/ca/docs/configuration-language#direcció-del-text">Direcció del text</a>)—, <code>'right'</code> (o <code>'end'</code>) al marge final i <code>'center'</code> centra cada línia. Amb <code>'justify'</code>, l'espai entre paraules es reparteix per aconseguir vores rectes, mentre que l'última línia del paràgraf queda en bandera a la seva amplada natural. L'única excepció és quan Knuth-Plass accepta una línia final lleugerament sobreomplerta comptant que la cola (<em>glue</em>) es pot comprimir: aleshores els espais s'estrenyen perquè la línia encaixi exactament a la mesura (la semàntica de <em>glue-setting</em> de TeX, idèntica en canvas, HTML i PDF).</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code></td>
-      <td>Pes per al text normal (100–900).</td>
+      <td>Pes tipogràfic del text normal (100–900).</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Pes per al text en negreta (strong) (100–900).</td>
+      <td>Pes tipogràfic del text en negreta (100–900).</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>HyphenationConfig</code></td>
       <td>activada, <code>'en-us'</code></td>
-      <td>Configuració de la partició de mots automàtica. Vegeu més avall.</td>
+      <td>Configuració de la partició automàtica de mots (vegeu la pàgina d'idioma i partició).</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Sagnat aplicat a la primera línia de cada paràgraf (o a totes les línies excepte la primera quan el sagnat francès està activat).</td>
+      <td>Sagnat de la primera línia de cada paràgraf (o de totes les línies menys la primera si actives el sagnat francès).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Quan està activat, el sagnat s'aplica a totes les línies excepte la primera (sagnat francès).</td>
+      <td>Si s'activa, inverteix el sagnat i l'aplica a totes les línies excepte la primera (sagnat francès).</td>
     </tr>
     <tr>
       <td><code>indentAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan val <code>false</code>, el primer paràgraf immediatament posterior a un encapçalament es compon sense sagnat de primera línia, una convenció tipogràfica habitual en publicacions científiques i en molts estils editorials. El mateix val per a un paràgraf just després d'una línia <a href="/ca/docs/document-format-directives#space"><code>:::space</code></a>. Un requadre que surt del text entre tots dos —a la columna lateral (<code>span: 'side'</code>), flotat al cap o al peu d'una pàgina, o fix— i una figura flotant no compten: a la seva columna, el paràgraf segueix l'encapçalament i es compon sense sagnat. Un requadre compost en el text (<code>placement: 'here'</code>) sí que compta, i el paràgraf que el segueix porta sagnat. No té efecte quan <code>hangingIndent</code> està activat.</td>
+      <td>Si val <code>false</code>, el primer paràgraf després d'un encapçalament o d'una directiva <a href="/ca/docs/document-format-directives#space"><code>:::space</code></a> es compon sense sagnat de primera línia —una convenció clàssica de la tipografia editorial i científica. Els elements que surten del flux entre l'encapçalament i el paràgraf —un requadre a la columna lateral (<code>span: 'side'</code>), un requadre flotat al cap o al peu de pàgina o fix, o una figura flotant— no trenquen aquesta relació i el paràgraf continua sense sagnat; en canvi, un requadre integrat en el flux (<code>placement: 'here'</code>) sí que hi compta i restableix el sagnat. No té efecte si <code>hangingIndent</code> és actiu.</td>
     </tr>
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Límit superior de l'espaiat entre paraules en text justificat, expressat com a multiplicador de l'amplada de l'espai normal. Knuth-Plass hi manté totes les línies que el paràgraf permet, i abans parteix una paraula o reparteix l'excés d'espai entre les línies veïnes; si cap combinació de talls no deixa una línia dins del límit, la línia el supera, i la que passa de 3 vegades l'espai normal es compon en bandera. Les línies que superen aquesta proporció es consideren "fluixes": vegeu <a href="/ca/docs/justification#línies-que-lalgorisme-no-pot-omplir">Línies que l'algorisme no pot omplir</a>, i <code>maxJustifyTracking</code> perquè prenguin una mica de tracking en lloc seu.</td>
+      <td>Límit superior de l'espai entre paraules en text justificat, expressat com a múltiple de l'espai normal. Knuth-Plass intenta mantenir totes les línies dins d'aquest límit partint mots o redistribuint l'espai entre línies veïnes; si cap combinació ho aconsegueix, la línia el supera, i per damunt de 3 vegades l'espai normal passa a compondre's en bandera. Les línies que depassen aquest topall es consideren fluixes: consulta <a href="/ca/docs/justification#línies-que-lalgorisme-no-pot-omplir">Línies que l'algorisme no pot omplir</a>, o configura <code>maxJustifyTracking</code> per compensar-les amb un lleuger espaiat entre lletres.</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Límit inferior de l'espaiat entre paraules en text justificat, com a multiplicador de l'amplada de l'espai normal. Tots dos límits fiten el canvi de cada espai respecte de la seva pròpia amplada, comptat en espais de rodona: una línia que conté un espai en cursiva o en negreta, més estret o més ample que el de la rodona, es pinta unes centèsimes d'espai per sota o per sobre del límit dins del qual es va tallar. <code>lineWordSpacing(line)</code> dona el nombre que fiten els límits; vegeu <a href="/ca/docs/justification#implementació-de-postext">Partició de mots i justificació</a>.</td>
+      <td>Límit inferior de l'espai entre paraules en text justificat, com a múltiple de l'espai normal. Tots dos límits acoten la variació de cada espai respecte de la seva amplada pròpia mesurada en espais de rodona; per això una línia amb espais en cursiva o negreta (més estrets o més amples que els de rodona) pot dibuixar-se unes centèsimes per sota o per sobre del límit amb què s'ha tallat. <code>lineWordSpacing(line)</code> retorna exactament aquest valor; consulta <a href="/ca/docs/justification#implementació-de-postext">Partició de mots i justificació</a>.</td>
     </tr>
     <tr>
       <td><code>maxJustifyTracking</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Tracking màxim que pot prendre una línia justificada, en mil·lèsimes d'em en un sentit o en l'altre (la unitat d'InDesign: 10 = 0,01 em per caràcter), quan només amb els seus espais entre paraules s'estiraria més enllà de <code>maxWordSpacing</code> o es comprimiria per sota de <code>minWordSpacing</code>. La part de l'estirament o de la compressió que passa del límit va a les lletres, així que els espais d'una línia fluixa tornen a <code>maxWordSpacing</code> i una línia atapeïda hi cap amb <code>minWordSpacing</code>. Knuth-Plass el té en compte en triar els talls, i només a les línies que l'espaiat entre paraules duria més enllà dels límits: les altres, l'última línia d'un paràgraf (llevat que es desbordi), una línia d'una sola paraula i una línia amb un xip no el fan servir. La línia el desa com a <code>letterSpacing</code>, i canvas, HTML i PDF el pinten. Requereix <code>optimalLineBreaking</code>. Amb <code>0</code> queda desactivat. Vegeu <a href="/ca/docs/justification#tracking-com-a-últim-recurs">Tracking com a últim recurs</a>.</td>
+      <td>Tracking màxim permès en una línia justificada —en mil·lèsimes d'<code>em</code> cap amunt o cap avall, la mateixa unitat d'InDesign (10 = 0,01 em per caràcter)— quan ajustar només els espais entre paraules superaria <code>maxWordSpacing</code> o baixaria de <code>minWordSpacing</code>. L'excés d'estirament o compressió es reparteix entre les lletres, de manera que una línia fluixa torna a <code>maxWordSpacing</code> i una de molt atapeïda hi cap dins <code>minWordSpacing</code>. Knuth-Plass ho considera en escollir els talls i només ho aplica a les línies que realment ho necessiten —mai a la resta de línies, ni a l'última del paràgraf (llevat que es desbordi), ni a línies d'una sola paraula o amb xips. El valor es desa a <code>letterSpacing</code> i es renderitza en canvas, HTML i PDF. Requereix <code>optimalLineBreaking</code>; <code>0</code> ho desactiva. Consulta <a href="/ca/docs/justification#tracking-com-a-últim-recurs">Tracking com a últim recurs</a>.</td>
     </tr>
     <tr>
       <td><code>kashida</code></td>
       <td><code>'auto' | 'none'</code></td>
-      <td><code>'auto'</code> en un document en alfabet àrab; si no, <code>'none'</code></td>
-      <td>Justificació amb caixida: una línia justificada de text en alfabet àrab pren el sobrant als espais entre paraules (fins a una quarta part de la seva amplada) i després en caixides, tatweels sencers (U+0640) inserits entre dues lletres enllaçades, mai com a espaiat entre lletres. Knuth-Plass compta l'allargament de cada paraula com a estirament. Mai en paraules llatines, xifres, títols, línies en bandera ni a l'última línia d'un paràgraf. Els tatweels es pinten però queden fora del text pla i del text copiat. Vegeu <a href="/ca/docs/justification#caixida-en-el-text-àrab">Caixida en el text àrab</a>.</td>
+      <td><code>'auto'</code> en documents en alfabet àrab; si no, <code>'none'</code></td>
+      <td>Justificació mitjançant caixida: en text justificat en alfabet àrab, la línia absorbeix primer fins a una quarta part del sobrant als espais entre paraules i cobreix la resta inserint <em>tatweels</em> sencers (U+0640) entre lletres enllaçades, sense separar mai caràcters. Knuth-Plass comptabilitza aquest allargament com a estirament natural de la paraula. No s'aplica mai a paraules llatines, xifres, títols, línies en bandera ni a l'última línia del paràgraf. Els <em>tatweels</em> es dibuixen visualment però s'ometen del text pla i en copiar text. Consulta <a href="/ca/docs/justification#caixida-en-el-text-àrab">Caixida en el text àrab</a>.</td>
     </tr>
     <tr>
       <td><code>kashidaPatterns</code></td>
       <td><code>'auto' | 'naskh' | 'simple' | 'nastaliq'</code></td>
       <td><code>'auto'</code></td>
-      <td>Quins enllaços prenen caixida i en quin ordre: les regles clàssiques del naskh, les prioritats de Microsoft o les regles del naskh adaptades al nastaʿlīq (segons raqim-kashida). <code>'auto'</code> mira la font del text: cap en un tipus ruqʿa o dīwānī (Aref Ruqaa), regles de nastaʿlīq en un tipus nastaʿlīq, naskh en els altres.</td>
+      <td>Determina quins enllaços admeten caixida i amb quina prioritat: les regles clàssiques del <em>naskh</em>, les prioritats de Microsoft o l'adaptació del <em>naskh</em> al <em>nastaʿlīq</em> (segons <code>raqim-kashida</code>). Amb <code>'auto'</code>, el motor inspecciona la font: no n'aplica en tipus <em>ruqʿa</em> o <em>dīwānī</em> (com Aref Ruqaa), usa les regles de <em>nastaʿlīq</em> en fonts <em>nastaʿlīq</em> i <em>naskh</em> a la resta.</td>
     </tr>
     <tr>
       <td><code>kashidaPerWord</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Màxim d'allargaments en una paraula.</td>
+      <td>Nombre màxim d'allargaments permesos dins d'una mateixa paraula.</td>
     </tr>
     <tr>
       <td><code>kashidaMaxLength</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Allargament màxim en un enllaç, en em; s'hi posen tants tatweels sencers com hi càpiguen.</td>
+      <td>Allargament màxim en un sol enllaç, expressat en <code>em</code>; el motor hi col·loca tants <em>tatweels</em> sencers com hi càpiguen.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Fa servir el tall òptim de línies de Knuth-Plass en lloc del tall voraç, línia a línia. Produeix un espaiat entre paraules més uniforme en tot el paràgraf. Un paràgraf en xinès, japonès o coreà (vegeu <a href="/ca/docs/configuration-east-asian#tipografia-de-làsia-oriental">Tipografia de l'Àsia oriental</a>), o amb una paraula més ampla que la columna, es compon igualment línia a línia; un paràgraf llatí que cita unes poques paraules CJK el conserva. El text en bandera també el fa servir amb <code>optimalRagged</code>. Vegeu <a href="/ca/docs/justification">Partició de mots i justificació</a>.</td>
+      <td>Fa servir l'algorisme de tall òptim de Knuth-Plass per equilibrar tot el paràgraf alhora en lloc del tall voraç línia a línia, cosa que dona un gris tipogràfic molt més homogeni. Els paràgrafs en xinès, japonès o coreà (consulta <a href="/ca/docs/configuration-east-asian#tipografia-de-làsia-oriental">Tipografia de l'Àsia oriental</a>) o amb una paraula més ampla que la columna es componen igualment línia a línia; en canvi, un paràgraf llatí que cita algunes paraules CJK conserva Knuth-Plass. També s'aplica al text en bandera si actives <code>optimalRagged</code>. Consulta <a href="/ca/docs/justification">Partició de mots i justificació</a>.</td>
     </tr>
     <tr>
       <td><code>optimalRagged</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compon també amb Knuth-Plass el text corregut en bandera: el text de cos, les cites i els elements de llista alineats a l'esquerra, a la dreta o centrats, i els estils de paràgraf, els cossos de requadre i els cossos de les parts i dels estils de secció en bandera. Els espais entre paraules no canvien d'amplada. L'algorisme pondera quant es queda curta cada línia respecte de la mesura (una línia 3 em més curta costa el mateix que una línia justificada amb <code>maxWordSpacing</code>), així que iguala el marge irregular en lloc d'omplir cada línia abans de passar a la següent, i les regles contra les línies curtes (<code>avoidRunts</code>, <code>tightenRunts</code>) i <code>hyphenateAcrossColumns</code> actuen en el text en bandera com en el justificat. Amb <code>hyphenation.ragged</code>, la zona continua decidint quines síl·labes poden acabar una línia (vegeu <a href="/ca/docs/configuration-language#text-en-bandera">Text en bandera</a>). Els títols en bandera, els peus, les notes, les cel·les de taula i l'índex de continguts es continuen component línia a línia. Requereix <code>optimalLineBreaking</code>. <code>false</code> compon el text en bandera línia a línia, com fins a postext 1.4; així es llegeixen les configuracions desades abans que posen en bandera algun text corregut (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
+      <td>Estén Knuth-Plass al text corregut en bandera (alineat a l'esquerra, a la dreta o centrat): paràgrafs del cos, cites, llistes, estils de paràgraf, cossos de requadres i cossos de parts o seccions. Els espais entre paraules mantenen la seva amplada fixa, però l'algorisme penalitza quant es queda curta cada línia (una línia 3 em més curta equival en cost a una línia justificada al límit de <code>maxWordSpacing</code>) per obtenir un marge irregular harmònic i evitar salts bruscos; a més, fa actives les regles contra línies curtes (<code>avoidRunts</code>, <code>tightenRunts</code>) i <code>hyphenateAcrossColumns</code>. Amb <code>hyphenation.ragged</code>, la zona de bandera continua decidint quines síl·labes poden tancar línia (consulta <a href="/ca/docs/configuration-language#text-en-bandera">Text en bandera</a>). Els títols, peus, notes, cel·les de taula i l'índex general en bandera es continuen tallant línia a línia. Requereix <code>optimalLineBreaking</code>. Amb <code>false</code> es torna al comportament línia a línia de postext 1.4, que és com es carreguen les configuracions anteriors que tenien text corregut en bandera (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
     </tr>
     <tr>
       <td><code>breakAfterDashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet que una línia acabi després d'un guió o d'un guió curt posat entre dues paraules sense espais: <code>Madrid–Barcelona</code>, <code>I.—Que trata</code> (un títol de capítol a l'antiga) o, en un text en anglès, <code>say—that’s</code>, també quan la paraula que segueix el guió va en un altre estil (<code>calidad–*precio*</code>). Knuth-Plass el pren com un espai entre paraules, i la línia acaba al guió sense afegir-hi res. Mai després del guió que obre un incís o un diàleg (<code>—dijo</code>, <code>dijo "—Hola</code>, <code>sagte »—Ich</code>: amb un espai, o un espai i unes cometes, davant del guió; després d'unes cometes que tanquen una paraula, com a <code>«no»—y</code>, l'alemany <code>„nein“—und</code> o el francès <code>« non »—et</code>, la línia sí que pot acabar), davant d'un signe de puntuació (<code>él—,</code>), davant d'unes cometes o un parèntesi (<code>pensaba—» y</code>, <code>dijo—«no»</code>, <code>dijo—(no)</code>: després d'un guió, unes cometes solen tancar la cita que el guió interromp), dins d'una sèrie de guions ni dins d'un interval de números amb guió curt (<code>1914–1918</code>). <code>false</code> manté els talls de la 1.4: Knuth-Plass mai no talla després d'un guió, i el divisor línia a línia del text amb format o del text en bandera amb partició de mots només entre dues lletres; així es llegeixen les configuracions desades abans amb un text que tingui algun d'aquests guions (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). S'aplica al text corregut, els títols, les llistes, les cites i els requadres. Els peus, les notes, les cel·les de taula i l'índex de continguts conserven els talls de la 1.4, i un paràgraf en bandera sense format compost línia a línia segueix en tots dos casos les regles pròpies de pretext.</td>
+      <td>Permet tancar una línia després d'un guió llarg o curt situat sense espais entre dues paraules (<code>Madrid–Barcelona</code>, <code>I.—Que trata</code> o, en anglès, <code>say—that’s</code>), fins i tot si la paraula següent canvia d'estil (<code>calidad–*precio*</code>). Knuth-Plass el tracta com un espai entre paraules i la línia acaba al guió sense afegir-hi cap signe. No talla mai després d'un guió que obre un incís o un diàleg (<code>—dijo</code>, <code>dijo "—Hola</code>, <code>sagte »—Ich</code>, amb espai o espai i cometes al davant; en canvi, sí que pot tallar després de cometes de tancament com <code>«no»—y</code>, <code>„nein“—und</code> o <code>« non »—et</code>), ni davant d'un signe de puntuació (<code>él—,</code>), ni davant de cometes o parèntesis (<code>pensaba—» y</code>, <code>dijo—«no»</code>, <code>dijo—(no)</code>), ni dins d'una sèrie de guions ni d'un interval numèric (<code>1914–1918</code>). Amb <code>false</code> es mantenen els talls de postext 1.4 (Knuth-Plass no talla mai després d'un guió, i el tallador línia a línia del text amb format o en bandera amb partició només entre dues lletres); així es carreguen les configuracions anteriors que contenen aquests guions (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). S'aplica al text corregut, títols, llistes, cites i requadres; peus, notes, cel·les de taula i l'índex general conserven el comportament de la 1.4, i un paràgraf en bandera sense format compost línia a línia segueix les regles de <code>pretext</code>.</td>
     </tr>
     <tr>
       <td><code>breakAfterHyphens</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet que una línia acabi després del guionet d'un compost, un guionet entre dues lletres (<code>físico-</code> · <code>química</code>, <code>vencer-</code> · <code>se</code>), en qualsevol paràgraf que talla Knuth-Plass. La línia acaba al guionet i no s'hi afegeix res; el tall costa el mateix que una síl·laba. Mai després d'un guionet al costat d'una xifra o un signe (<code>COVID-19</code>, <code>-5 °C</code>). Un paràgraf justificat sense format en línia només hi talla amb dues lletres a cada costat del guionet, perquè cap línia no acabi en la <code>e-</code> d'<code>e-mail</code>. <code>false</code> manté els talls de la 1.4: un paràgraf justificat sense format en línia mai no hi talla, mentre que el mateix paràgraf amb una paraula en cursiva en qualsevol lloc, un paràgraf en bandera i un de compost línia a línia sí que ho fan; així es llegeixen les configuracions desades abans amb un text que tingui algun compost (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). S'aplica al text corregut, els títols, les llistes, les cites i els requadres. Vegeu <a href="/ca/docs/justification#paraules-compostes">Paraules compostes</a>.</td>
+      <td>Permet acabar una línia després del guionet d'una paraula composta —entre dues lletres, com <code>físico-</code> · <code>química</code> o <code>vencer-</code> · <code>se</code>— en qualsevol paràgraf tallat amb Knuth-Plass. La línia acaba al guionet sense afegir-hi res, amb el mateix cost que un tall sil·làbic. No talla mai al costat d'una xifra o d'un signe (<code>COVID-19</code>, <code>-5 °C</code>), i en un paràgraf justificat sense format en línia exigeix almenys dues lletres a cada costat per evitar finals com <code>e-</code> d'<code>e-mail</code>. Amb <code>false</code> es conserva el comportament de la 1.4 (no talla en paràgrafs justificats sense format, però sí si contenen cursives, en bandera o línia a línia), que és com es llegeixen les configuracions antigues amb compostos (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). S'aplica al text corregut, títols, llistes, cites i requadres. Consulta <a href="/ca/docs/justification#paraules-compostes">Paraules compostes</a>.</td>
     </tr>
     <tr>
       <td><code>breakAfterSlashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet que una línia de text amb format acabi després d'una barra entre dues paraules (<code>entrada/</code> · <code>sortida</code>, <code>ACC/</code> · <code>AHA</code>): cada costat amb almenys tres lletres o xifres seguides, i no dues xifres, de manera que <code>km/h</code>, <code>kg/m³</code>, <code>i/o</code>, <code>1/2</code> i <code>10/03/2026</code> no se separen. La línia acaba a la barra i no s'hi afegeix res. Una paraula més ampla que la seva línia es divideix primer després d'una barra. S'aplica allà on es compon text amb format: el text corrent, els peus, les cel·les, les notes i les bibliografies; un paràgraf sense format en línia talla després de qualsevol barra en tots dos casos. <code>false</code> manté els talls de postext 1.51, després d'una barra només dins d'una adreça web; les configuracions desades abans de <code>configVersion</code> 19 es llegeixen amb aquest valor (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Vegeu <a href="/ca/docs/justification#com-sintegra-la-partició-de-mots-amb-knuth-plass">Com s'integra la partició de mots amb Knuth-Plass</a>.</td>
+      <td>Permet acabar una línia de text amb format després d'una barra entre dues paraules (<code>entrada/</code> · <code>sortida</code>, <code>ACC/</code> · <code>AHA</code>), sempre que cada costat tingui almenys tres lletres o xifres seguides i no siguin dues xifres —així <code>km/h</code>, <code>kg/m³</code>, <code>i/o</code>, <code>1/2</code> o <code>10/03/2026</code> no es parteixen mai. La línia acaba a la barra sense afegir-hi res, i si una paraula supera l'amplada de la columna es divideix preferentment per la barra. S'aplica a tot el text amb format (text corregut, peus, cel·les, notes i bibliografies); un paràgraf sense format en línia talla després de qualsevol barra en tots dos casos. Amb <code>false</code> es conserven els talls de postext 1.51 (només després d'una barra dins d'un URL), valor amb què es carreguen les configuracions anteriors a <code>configVersion</code> 19 (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Consulta <a href="/ca/docs/justification#com-sintegra-la-partició-de-mots-amb-knuth-plass">Com s'integra la partició de mots amb Knuth-Plass</a>.</td>
     </tr>
     <tr>
       <td><code>repeatHyphen</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comença també amb un guionet la línia que segueix un tall al guionet d'un compost: <code>léxico-</code> · <code>-semántico</code>, com demanen les normes de la Real Academia Española des del 2010, i <code>vencer-</code> · <code>-se</code>, com demana l'ortografia portuguesa. El guionet repetit es mesura i es pinta amb la línia, que l'anota com a <code>repeatedHyphen</code>; el <code>plainStart</code> i el <code>sourceStart</code> de la línia apunten darrere del guionet, de manera que els enllaços, les capçaleres i el Sandbox llegeixen la paraula tal com està escrita. El PDF el pinta sota un <code>/ActualText</code> que l'omet, així que el text que es copia o s'extreu del PDF llegeix la paraula una sola vegada. Una adreça web mai no el porta. S'aplica al text corregut, els títols, les llistes, les cites i els requadres; un paràgraf sense format que conté un compost es talla llavors amb el divisor del text amb format.</td>
+      <td>Repeteix el guionet al començament de la línia següent quan un mot compost es parteix pel seu guionet: <code>léxico-</code> · <code>-semántico</code> (norma de la Real Academia Española des del 2010) o <code>vencer-</code> · <code>-se</code> (ortografia portuguesa). El guionet repetit es mesura i es dibuixa amb la línia i queda registrat a <code>repeatedHyphen</code>, però <code>plainStart</code> i <code>sourceStart</code> apunten just darrere seu perquè els enllaços, les capçaleres i el Sandbox llegeixin la paraula original. Al PDF es pinta sota un <code>/ActualText</code> que l'omet, de manera que copiar o extreure text no duplica el guionet. No s'aplica mai a adreces web. Actua en el text corregut, títols, llistes, cites i requadres (un paràgraf sense format que contingui un compost passa automàticament pel tallador de text amb format).</td>
     </tr>
     <tr>
       <td><code>stacks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Repeticions: dues línies seguides d'un paràgraf, en una mateixa columna, que acaben en la mateixa paraula, o en els mateixos <code>stackMinCharacters</code> últims caràcters, espais inclosos (<code>-ment</code> / <code>-ment</code>, <code>de la</code> / <code>a la</code>), o que comencen amb la mateixa paraula o els mateixos primers caràcters (<code>de la</code> / <code>de les</code>). <code>'allow'</code> compon les línies tal com les troba l'algorisme i no informa de res. <code>'warn'</code> les compon igual i informa de cada repetició amb un avís de contingut <code>stack</code>, que el Sandbox llista a Revisió i marca a la pàgina. <code>'avoid'</code> suma <code>stackPenalty</code> als demèrits de cada repetició, de manera que l'algorisme compon el paràgraf d'una altra manera on l'espaiat entre paraules ho permet, i informa de les repeticions que manté. No compten els accents ni les majúscules («sól» és «sol»). Les paraules només es comparen en les escriptures que les separen amb espais: el text en xinès, japonès, tai, lao, khmer, birmà o tibetà no té repeticions. Una fórmula, un xip o una mostra de color a la vora d'una línia no es compara mai. Amb <code>'avoid'</code>, els peus de figura, les notes i les cel·les de taula, justificats o en bandera, es tallen sencers amb Knuth–Plass per seguir la regla; el marc d'una pàgina composta compon el seu text sense ella. La regla també val en els versos que passen a la línia següent i en les entrades de l'índex general i de l'índex alfabètic que ocupen més d'una línia, que es componen igual, i en el text en bandera sense <code>optimalRagged</code>. Un paràgraf que Knuth–Plass no pot compondre dins la seva mesura (una paraula més ampla que la columna), i qualsevol text amb <code>optimalLineBreaking</code> desactivat, es compon línia a línia: aquest algorisme talla la línia en un espai anterior quan el tall la faria acabar en la paraula o els caràcters en què acaba la de sobre, sempre que la línia més curta mantingui l'espaiat dins de <code>maxWordSpacing</code> (en bandera, almenys mitja mesura). <code>'warn'</code> i <code>'avoid'</code> també informen de les repeticions dels peus, les notes i les cel·les de taula, amb el recurs i la part on són. En portar un llibre, deixa-la a <code>'allow'</code> o fes servir <code>'warn'</code> per a les proves: el port reprodueix els talls de l'original.</td>
+      <td>Controla les repeticions verticals (empilaments de paraules o caràcters): dues línies consecutives dins la mateixa columna que comencen o acaben amb la mateixa paraula o amb els mateixos <code>stackMinCharacters</code> caràcters, espais inclosos (<code>-ment</code> / <code>-ment</code>, <code>de la</code> / <code>a la</code>, <code>de la</code> / <code>de les</code>). <code>'allow'</code> no intervé ni avisa. <code>'warn'</code> manté els talls però emet un avís de contingut <code>stack</code> visible al panell Revisió i marcat sobre la pàgina al Sandbox. <code>'avoid'</code> afegeix <code>stackPenalty</code> als demèrits de cada repetició perquè Knuth-Plass reequilibri el paràgraf sempre que l'espaiat ho permeti, i avisa de les que no es puguin evitar. S'ignoren accents i majúscules («sól» coincideix amb «sol»). Només compara escriptures que separen paraules amb espais (no s'aplica a xinès, japonès, tai, lao, khmer, birmà ni tibetà) i ignora fórmules, xips i mostres de color a les vores. Amb <code>'avoid'</code>, els peus, notes i cel·les de taula —justificats o en bandera— passen sencers per Knuth-Plass per respectar la regla (els marcs de pàgines compostes no l'apliquen); també actua en versos plegats, entrades multilínia dels índexs i text en bandera sense <code>optimalRagged</code>. Si un paràgraf es compon línia a línia (per una paraula més ampla que la columna o amb <code>optimalLineBreaking: false</code>), el motor recula un espai abans d'una repetició final sempre que l'espaiat quedi dins <code>maxWordSpacing</code> (o mitja mesura en bandera). <code>'warn'</code> i <code>'avoid'</code> també notifiquen repeticions en peus, notes i cel·les indicant el recurs i la part. Quan migris o adaptis un llibre ja existent, deixa-ho a <code>'allow'</code> o usa <code>'warn'</code> per revisar proves sense alterar els talls originals.</td>
     </tr>
     <tr>
       <td><code>stackMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Caràcters, espais inclosos, que la mateixa vora de dues línies seguides ha de compartir perquè hi hagi repetició (<code>stacks</code>). La puntuació de l'extrem no compta, i la mateixa paraula sempre és repetició.</td>
+      <td>Nombre mínim de caràcters idèntics (espais inclosos) al principi o al final de dues línies consecutives per detectar una repetició (<code>stacks</code>). La puntuació de l'extrem no compta, i una mateixa paraula sencera sempre compta com a repetició.</td>
     </tr>
     <tr>
       <td><code>stackPenalty</code></td>
       <td><code>number</code></td>
       <td><code>3000</code></td>
-      <td>El que costa una repetició a l'algorisme amb <code>stacks: 'avoid'</code>, en demèrits que se sumen als del paràgraf, en l'escala de <code>consecutiveHyphenDemerit</code> (dues línies seguides amb guionet costen 3000). Un monosíl·lab repetit («a», «i», «de», amb les vocals de les escriptures llatina, grega i ciríl·lica) costa el doble. Un valor més alt evita més repeticions a canvi de línies més soltes; amb 0 es mantenen totes.</td>
+      <td>Penalització que aplica l'algorisme a cada repetició quan <code>stacks: 'avoid'</code>, sumada als demèrits del paràgraf en la mateixa escala que <code>consecutiveHyphenDemerit</code> (dues línies seguides acabades en guionet costen 3000). Un monosíl·lab repetit («a», «i», «de», amb vocals d'escriptures llatina, grega o ciríl·lica) penalitza el doble. Un valor més alt elimina més repeticions a costa de línies més fluixes; <code>0</code> no en penalitza cap.</td>
     </tr>
     <tr>
       <td><code>citationBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Una línia que comença amb una cita numerada entre claudàtors o parèntesis posada després d'una paraula, o amb un tros d'una: <code>autors [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code>, i la marca que un estil numèric posa per a <code>[@clau]</code> (<code>[3, p. 12]</code>). Mai després d'un número: <code>2016 (3)</code> és un any i un número de revista. <code>'allow'</code> compon les línies tal com les troba l'algorisme i no informa de res. <code>'warn'</code> les compon igual i informa de cada tall així amb un avís de contingut <code>citationBreak</code>, que el Sandbox llista a Revisió. <code>'avoid'</code> suma <code>citationBreakPenalty</code> als demèrits d'un tall a l'espai anterior a la cita o dins d'ella, de manera que l'algorisme compon el paràgraf d'una altra forma on l'espaiat entre paraules ho permet, i informa dels talls que manté. L'espai continua sent un espai entre paraules i s'estira amb els altres; el text no canvia. Paràgrafs, llistes, cites, caixes, notes, peus i cel·les de taula compostos en horitzontal; cada cita es llegeix en l'escriptura que l'envolta, i el text de dreta a esquerra i el CJK queden com són. Amb <code>'avoid'</code> el text en bandera, els peus, les notes i les cel·les es componen amb l'algorisme de Knuth–Plass perquè també segueixin la regla; el marc d'una pàgina composta compon el seu text sense ella. La regla també val en els versos que passen a la línia següent i en les entrades de l'índex general i de l'índex alfabètic que ocupen més d'una línia, que es componen igual. Un paràgraf que Knuth–Plass no pot compondre dins la seva mesura (una paraula més ampla que la columna), i qualsevol text amb <code>optimalLineBreaking</code> desactivat, es compon línia a línia: aquest algorisme talla la línia en un espai anterior quan el tall deixaria una cita o un operador solt a la vora d'una línia, sempre que la línia més curta mantingui l'espaiat dins de <code>maxWordSpacing</code> (en bandera, almenys mitja mesura). <code>'warn'</code> i <code>'avoid'</code> també informen d'aquests talls als peus, les notes i les cel·les de taula, amb el recurs i la part on són. Per mantenir juntes dues paraules concretes sigui quina sigui la regla, escriu un espai indivisible.</td>
+      <td>Evita que una línia comenci amb una cita numerada entre claudàtors o parèntesis separada de la seva paraula, o amb un fragment partit d'una cita: <code>autors [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code> i marques numèriques de <code>[@clau]</code> com <code>[3, p. 12]</code> (mai després d'un número, perquè <code>2016 (3)</code> és un any i un número de revista). <code>'allow'</code> no intervé; <code>'warn'</code> emet un avís <code>citationBreak</code> visible a Revisió del Sandbox; <code>'avoid'</code> suma <code>citationBreakPenalty</code> als talls abans o dins de la cita perquè Knuth-Plass recomposi el paràgraf sense alterar el text ni impedir que l'espai s'estiri normalment, i avisa dels talls que subsisteixin. S'aplica a paràgrafs, llistes, cites, requadres, notes, peus i cel·les en horitzontal —llegint cada cita segons l'escriptura que l'envolta i sense tocar text RTL ni CJK— i, amb <code>'avoid'</code>, fa passar per Knuth-Plass també el text en bandera, peus, notes i cel·les (sense afectar marcs de pàgines compostes); també cobreix versos plegats i entrades multilínia d'índexs. En paràgrafs compostos línia a línia, el motor recula un espai per no deixar una cita o un operador aïllat a la vora sempre que respecti <code>maxWordSpacing</code> (o mitja mesura en bandera). <code>'warn'</code> i <code>'avoid'</code> informen igualment dels casos en peus, notes i cel·les amb el recurs i la part. Si vols lligar dues paraules concretes amb independència d'aquesta regla, insereix un espai indivisible.</td>
     </tr>
     <tr>
       <td><code>citationBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>El que costa a l'algorisme, amb <code>citationBreaks: 'avoid'</code>, un tall abans d'una cita o dins d'ella, en demèrits que se sumen als del paràgraf. Per defecte, el mateix que una línia estirada fins al límit de l'espaiat, de manera que l'algorisme mai no passa aquest límit per deixar una cita amb la seva paraula. Un valor més alt manté més cites a canvi de línies més soltes; 0 deixa passar tots els talls.</td>
+      <td>Penalització en demèrits que s'aplica amb <code>citationBreaks: 'avoid'</code> a un tall abans o dins d'una cita. Per defecte equival al cost d'una línia estirada al límit d'espaiat, de manera que l'algorisme no excedeix aquest límit per arrossegar una cita. Valors més alts retenen més cites a costa de línies més fluixes; <code>0</code> no penalitza cap tall.</td>
     </tr>
     <tr>
       <td><code>operatorBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Una línia que acaba o comença amb un signe de relació o d'operació posat entre espais (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>): <code>LR+ = 18,29</code>, <code>p &lt; 0,05</code>. Els nivells són els de <code>citationBreaks</code>, l'avís és <code>operatorBreak</code> (amb la vora, final o inici) i <code>'avoid'</code> posa preu als espais de tots dos costats del signe, en els mateixos blocs. Una configuració de postext 1.78 amb <code>bindCitations: true</code> o <code>bindOperators: true</code> es llegeix com a <code>'avoid'</code> a la regla corresponent.</td>
+      <td>Evita que una línia comenci o acabi amb un signe de relació o operació entre espais (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>), com a <code>LR+ = 18,29</code> o <code>p &lt; 0,05</code>. Segueix els mateixos nivells i blocs que <code>citationBreaks</code>: emet l'avís <code>operatorBreak</code> (indicant si cau a l'inici o al final) i amb <code>'avoid'</code> penalitza el tall tant abans com després del signe. Les configuracions de postext 1.78 amb <code>bindCitations: true</code> o <code>bindOperators: true</code> es tradueixen automàticament a <code>'avoid'</code>.</td>
     </tr>
     <tr>
       <td><code>operatorBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>El que costa a l'algorisme, amb <code>operatorBreaks: 'avoid'</code>, un tall al costat d'un signe solt, en demèrits que se sumen als del paràgraf, en l'escala de <code>citationBreakPenalty</code>.</td>
+      <td>Penalització en demèrits amb <code>operatorBreaks: 'avoid'</code> per un tall al costat d'un signe aïllat, en la mateixa escala que <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td><code>'avoid'</code> en un document amb un <code>locale</code> que s'escriu en ciríl·lic; si no, <code>'allow'</code></td>
-      <td>Les paraules que aquesta llengua manté juntes: una preposició, conjunció o partícula breu amb la paraula següent (<code>в лесу</code>), una d'enclítica amb l'anterior (<code>сказал бы</code>), les inicials amb el cognom, un número amb la seva unitat, <code>№</code>, <code>§</code> i una abreviatura amb allò que anuncien, les parts de <code>и т. д.</code>, els grups d'un número gran i un guió llarg amb la paraula anterior. Els nivells són els de <code>citationBreaks</code> i l'avís, <code>wordTie</code> (amb <code>'avoid'</code> no s'informa d'una paraula curta que queda a final de línia). També en encapçalaments, peus, notes i cel·les. Amb <code>'avoid'</code>, el guió llarg que obre una línia de diàleg conserva el seu espai amb l'amplada pròpia. No té efecte en les altres llengües. Vegeu <a href="/ca/docs/cyrillic-layout#paraules-que-van-juntes">Paraules que van juntes</a>. Des de postext 1.100.</td>
+      <td><code>'avoid'</code> en documents amb un <code>locale</code> escrit en ciríl·lic; si no, <code>'allow'</code></td>
+      <td>Manté unides les combinacions de mots que la tipografia ciríl·lica no separa mai: preposicions, conjuncions o partícules breus amb la paraula següent (<code>в лесу</code>), enclítics amb l'anterior (<code>сказал бы</code>), inicials amb el cognom, números amb la seva unitat, <code>№</code>, <code>§</code> i abreviatures amb el terme següent, els components de <code>и т. д.</code>, els grups d'un nombre gran i el guió llarg amb la paraula precedent. Segueix els nivells de <code>citationBreaks</code> amb l'avís <code>wordTie</code> (amb <code>'avoid'</code> no avisa d'una paraula curta a final de línia) i actua també en encapçalaments, peus, notes i cel·les. Amb <code>'avoid'</code>, el guió llarg que obre un diàleg conserva el seu espai d'amplada fixa. No té efecte en altres escriptures. Consulta <a href="/ca/docs/cyrillic-layout#paraules-que-van-juntes">Paraules que van juntes</a>. Des de postext 1.100.</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
       <td><code>number</code></td>
       <td><code>50000</code></td>
-      <td>El que costa a l'algorisme, amb <code>wordTies: 'avoid'</code>, un tall entre dues d'aquestes paraules, en demèrits que se sumen als del paràgraf, en l'escala de <code>citationBreakPenalty</code>; una paraula curta costa la meitat.</td>
+      <td>Penalització en demèrits amb <code>wordTies: 'avoid'</code> per trencar una d'aquestes unions, en l'escala de <code>citationBreakPenalty</code>; una paraula curta penalitza la meitat.</td>
     </tr>
     <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Llegeix una barra inversa al final d'una línia del text, i <code>{'\\\\'}</code> davant d'un espai, com un salt de línia forçat dins d'un paràgraf, una cita o un element de llista (el salt forçat de CommonMark): les paraules següents comencen una línia nova del mateix paràgraf, i la línia anterior es compon amb la seva amplada natural, com una última línia. Una barra inversa al final del paràgraf s'imprimeix, i dos espais al final d'una línia no són un salt (vegeu <a href="/ca/docs/document-format-directives#salts-de-línia">Format del document › Salts de línia</a>). <code>false</code> conserva la lectura de la 1.22: les barres s'imprimeixen i les línies s'uneixen amb un espai; les configuracions desades abans amb una barra així al text es llegeixen amb aquest valor (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Els títols, els peus, les notes i les cel·les de taula es parteixen a <code>{'\\\\'}</code> en tots dos casos.</td>
+      <td>Interpreta una barra inversa al final d'una línia, o <code>{'\\\\'}</code> seguit d'un espai, com un salt de línia forçat dins d'un paràgraf, una cita o una llista (el salt forçat de CommonMark): el text següent obre una línia nova dins el mateix paràgraf i l'anterior es compon a la seva amplada natural, com una última línia. Una barra inversa al final del paràgraf s'imprimeix literalment, i dos espais finals no generen cap salt (consulta <a href="/ca/docs/document-format-directives#salts-de-línia">Format del document › Salts de línia</a>). Amb <code>false</code> es manté el comportament de la 1.22 (les barres s'imprimeixen i les línies s'uneixen amb un espai), valor amb què es carreguen les configuracions antigues que contenien aquesta barra (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Els títols, peus, notes i cel·les sempre admeten el tall a <code>{'\\\\'}</code>.</td>
     </tr>
     <tr>
       <td><code>justifyHardBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En text justificat, justifica la línia anterior a un salt de línia forçat, com fan els programes de maquetació: es compon a la mida com les línies que talla el motor, i només l'última línia del paràgraf amb la seva amplada natural. Un llibre les línies del qual es van decidir en un altre lloc (una importació que conserva els salts de línia de l'original, una adaptació que segueix una edició impresa línia a línia) es llegeix bé amb ell. Una línia massa curta per als seus espais es deixa en bandera i s'avisa, com qualsevol línia justificada que el motor no ha pogut omplir; una línia amb tabulació conserva les seves amplades. El text en bandera i el text justificat entre caràcters (xinès, japonès) es componen com sense ell. Des de postext 1.76.</td>
+      <td>En text justificat, estira fins al marge dret la línia anterior a un salt de línia forçat, tal com fan els programes de maquetació clàssics, deixant a l'amplada natural només l'última línia del paràgraf. Resulta especialment útil en llibres on els salts de línia ja venen fixats d'origen (importacions o adaptacions línia a línia d'una edició impresa). Si una línia queda massa curta per omplir la mesura, es compon en bandera i emet un avís com qualsevol línia injustificable; les línies amb tabulació conserven les seves amplades. No altera el text en bandera ni la justificació entre caràcters (xinès, japonès). Des de postext 1.76.</td>
     </tr>
     <tr>
       <td><code>plusUnderline</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Llegeix <code>++text++</code> com a text subratllat, a més de <code>:underline[text]</code>, que es llegeix sempre. Cada parell de dos signes més a cada banda subratlla, també <code>use ++i rather than i++</code>; <code>{'\\+\\+'}</code> escriu un parell literal, una lletra o una xifra enganxada als signes els deixa com a text (<code>C++</code>, <code>g++</code>), i el codi en línia i els blocs de codi no se subratllen mai. S'aplica on es llegeixen les marques en línia: el text corregut, els títols, les llistes, els peus, les cel·les de taula, les notes i els xips. <code>false</code>: els signes més s'imprimeixen. Vegeu <a href="/ca/docs/document-format-inline#subratllat">Format del document › Subratllat</a>.</td>
+      <td>Activa la sintaxi breu <code>++text++</code> per subratllar, addicional a <code>:underline[text]</code> (que sempre funciona). Qualsevol parell de signes <code>++</code> delimita un subratllat (fins i tot en <code>use ++i rather than i++</code>); escriu <code>{'\\+\\+'}</code> per a signes literals. Si hi ha una lletra o xifra enganxada, es deixa intacte (<code>C++</code>, <code>g++</code>), i el codi en línia o en bloc no se subratlla mai. S'aplica arreu on s'admet marcatge en línia (text corregut, títols, llistes, peus, cel·les, notes i xips). Amb <code>false</code>, els signes més s'imprimeixen tal qual. Consulta <a href="/ca/docs/document-format-inline#subratllat">Format del document › Subratllat</a>.</td>
     </tr>
     <tr>
       <td><code>scriptContext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compon una paraula sense lletres (<code>46.</code>, <code>1367)</code>, <code>».</code>: xifres, signes de puntuació o símbols sols) en l'escriptura del text que l'envolta. Una font pot dibuixar aquests signes segons l'escriptura (Amiri compon el punt i els parèntesis llatins en text llatí i els àrabs a la resta, amb altres amplades), i un motor que rep la paraula aïllada tria una escriptura amb una regla pròpia, diferent entre versions de navegador i el PDF. Amb això activat, la paraula agafa l'escriptura de la lletra més propera abans d'ella dins del seu aïllat (i si no, després), la de la lletra de dreta a esquerra més propera quan es pinta de dreta a esquerra, i la de la llengua del document si no hi ha lletres a prop; la maquetació la mesura en aquesta escriptura, i el canvas, l'HTML, l'EPUB de maquetació fixa i el PDF pinten aquestes formes amb aquesta amplada. Actua en contextos llatí, grec, ciríl·lic, àrab i hebreu, i només en una font en què la puntuació o les xifres canvien segons l'escriptura; una paraula composta en l'escriptura àrab no porta espaiat entre lletres. Un tros sense lletres d'una paraula que sí que en té (<code>10.1006/</code> i <code>.2001</code> d'un DOI que es talla a final de línia per les juntures) agafa l'escriptura que té dins de la paraula. En un document xinès o japonès, els punts suspensius dobles i el guió llarg doble (<code>……</code>, <code>——</code>) citats en una frase d'una altra escriptura conserven les formes del text han. No afecta els marcadors de llista, les etiquetes de les referències creuades, el text de disseny, la retolació de còmic ni els paràgrafs del compositor CJK. <code>false</code> compon la paraula aïllada, com fins a postext 1.27; una configuració desada abans de <code>configVersion</code> 12 es llegeix així (<code>pinLegacyScriptContext</code>). Vegeu <a href="/ca/docs/arabic-layout#paraules-sense-lletres">Paraules sense lletres</a>.</td>
+      <td>Assigna l'escriptura del context circumdant a les paraules formades només per xifres, puntuació o símbols (<code>46.</code>, <code>1367)</code>, <code>».</code>). Algunes fonts canvien els glifs i les amplades d'aquests signes segons l'escriptura —Amiri, per exemple, usa punts i parèntesis llatins en context llatí i àrabs a la resta—, i passar la paraula aïllada al navegador produeix diferències entre navegadors i el PDF. Amb <code>true</code>, hereta l'escriptura de la lletra més propera anterior dins el seu tram aïllat bidireccional (o posterior si no n'hi ha), la de la lletra RTL més propera en trams de dreta a esquerra, o la de la llengua del document; totes les sortides (canvas, HTML, EPUB fix i PDF) mesuren i dibuixen exactament els mateixos glifs. Actua en escriptures llatina, grega, ciríl·lica, àrab i hebrea només quan la font varia aquests signes (i evita l'espaiat entre lletres en context àrab). Un fragment sense lletres d'una paraula que sí que en té (com <code>10.1006/</code> i <code>.2001</code> en un DOI partit a final de línia) conserva l'escriptura de la paraula. En documents xinesos o japonesos, els punts suspensius dobles i el guió doble (<code>……</code>, <code>——</code>) citats dins una altra escriptura mantenen les formes han. No afecta marcadors de llista, etiquetes de referències creuades, text de disseny, retolació de còmic ni el compositor CJK. Amb <code>false</code> es compon aïlladament com fins a postext 1.27, valor aplicat a configuracions anteriors a <code>configVersion</code> 12 (<code>pinLegacyScriptContext</code>). Consulta <a href="/ca/docs/arabic-layout#paraules-sense-lletres">Paraules sense lletres</a>.</td>
     </tr>
     <tr>
       <td><code>shapingLanguage</code></td>
       <td><code>'document' | 'host'</code></td>
       <td><code>'document'</code></td>
-      <td>La llengua en què es compon el text: en què es mesura, es pinta i s'incrusta. Una font respon amb altres glifs segons la llengua (<code>locl</code> d'OpenType): Noto Serif SC compon les xifres d'una altra manera en xinès, una font amb una forma catalana dibuixa <code>l·l</code> d'una altra manera, una amb la regla turca deixa <code>fi</code> sense lligar. <code>'document'</code> (el valor per defecte des de postext 1.30): la del mateix document (<code>locale</code> i, si no, la llengua de la partició de mots; un document que no n'indica cap és anglès, <code>en-US</code>, i un que té un <code>locale</code> que no és cap etiqueta de llengua es compon sense llengua), i la d'un tram quan n'indica una de pròpia (<code>:ltr[…]&#123;lang=en&#125;</code>). La maquetació la fixa a cada context amb què mesura, de manera que un document parteix les línies igual en una pàgina en qualsevol llengua i en un worker de composició; el canvas pinta en aquesta llengua, el visor HTML i l'EPUB la declaren al document i a cada pàgina, i el PDF compon amb el sistema d'idioma OpenType d'aquesta llengua. Des de postext 1.30, amb aquest valor el text es mesura tal com es pinta. Una cadena té una sola amplada, s'hagi mesurat el que s'hagi mesurat abans: Chrome desa les paraules que ja ha compost, i Noto Serif SC compon <code>2026</code> amb 2,20 quadratins d'amplada en una cadena sense cap caràcter per sobre d'U+00FF i amb 2,23 en una que en té algun, de manera que les dues menes de cadena es mesuren en contextos diferents. Una paraula de dreta a esquerra es mesura de dreta a esquerra amb qualsevol font. Una paraula que el tall de línies pot partir (per una síl·laba o per un guionet) es mesura sencera i es compon sencera quan queda en una sola línia, al canvas, al visor HTML i al PDF, en qualsevol paràgraf (des de postext 1.31: fins a la 1.30.1 un paràgraf sense format mesurava per separat cada tros d'una paraula així, de manera que el que una font dibuixa a través d'un punt de partició, la <code>ff</code> d'<code>of·fice</code> a EB Garamond o el punt català ample de Crimson Pro a <code>l·l</code>, apareixia en una paraula d'un paràgraf amb una cursiva i no en la mateixa paraula d'un paràgraf sense format). Amb <code>'host'</code> un paràgraf sense format continua mesurant per separat cada tros d'una paraula així. D'una paraula partida a final de línia, cada part es mesura com el text que es pinta: la que obre la línia següent com un text propi, i la primera part de <code>col·lecció</code> com <code>col-</code>. Un text de disseny (una capçalera, una obertura, el disseny d'un encapçalament) es mesura tram a tram, cada tram en la direcció en què es pinta. El PDF compon paraula a paraula com el canvas del navegador (una paraula s'acaba en un espai, una tabulació, U+3000 o U+200B, i abans d'un caràcter han), compon d'un en un els caràcters xinesos i japonesos que la maquetació ha mesurat així, i pren cada caràcter del fitxer de font d'on el va prendre el navegador quan el proveïdor de fonts diu quin és (vegeu <a href="/ca/docs/configuration-pdf-output#fonts-xineses-japoneses-i-coreanes">Fonts xineses, japoneses i coreanes</a>). <code>'host'</code>: com fins a postext 1.28, la maquetació mesura en la llengua de la pàgina que l'allotja (en cap dins d'un worker) i el canvas pinta en aquesta mateixa llengua; el visor HTML declara la llengua d'un document xinès, japonès, coreà o de dreta a esquerra. Un document amb <code>'host'</code> conserva les amplades i el PDF que tenia; en un paràgraf amb format, el canvas i el visor HTML també hi componen sencera la paraula que queda en una sola línia (fins a postext 1.29.2 la pintaven tros a tros). Amb aquest valor, la part d'una paraula partida que obre la línia següent es mesura com la paraula sencera menys la primera part, de manera que una font que, per a aquesta llengua, necessita les lletres dels dos costats del tall per formar un caràcter (la <code>l·l</code> catalana de Crimson Pro, un punt ample que només es posa entre dues <code>l</code>) deixa un buit darrere de la resta de la paraula, d'un terç de quadratí en aquesta font, en una pàgina en aquesta llengua. El valor per defecte va ser <code>'document'</code> només a postext 1.29.0, on el canvas i el PDF no seguien la mesura, <code>'host'</code> a la 1.29.1 i la 1.29.2, i torna a ser <code>'document'</code> des de la 1.30.0. Si una configuració desada abans de <code>configVersion</code> 14 no indica aquest paràmetre, se li escriu <code>'host'</code> (<code>pinLegacyShapingLanguage</code>), de manera que un document desat conserva les línies; si n'indica un valor, el conserva. Un navegador amb un canvas sense <code>lang</code> (Chrome anterior a la 136, i Firefox i Safari on falta) no rep cap llengua i conserva les formes que sempre ha mesurat, i la línia d'ordres maqueta sempre amb <code>'host'</code> (vegeu <a href="/ca/docs/command-line#diferències-amb-el-sandbox">Diferències amb el Sandbox</a>).</td>
+      <td>Defineix la llengua OpenType (<code>locl</code>) amb què es mesura, es dibuixa i s'incrusta el text: per exemple, Noto Serif SC varia les xifres en xinès, algunes fonts adapten la <code>l·l</code> catalana i les regles turques eviten la lligadura <code>fi</code>. Amb <code>'document'</code> (per defecte des de postext 1.30), s'utilitza la llengua del document (<code>locale</code> o, si falta, la de partició de mots; sense cap de les dues assumeix <code>en-US</code>, i si <code>locale</code> no és una etiqueta de llengua vàlida es compon sense llengua) o la d'un tram concret (<code>:ltr[…]&#123;lang=en&#125;</code>). Així la maquetació talla les línies de manera idèntica en qualsevol navegador o <em>worker</em>, el canvas pinta en aquesta llengua, l'HTML i l'EPUB la declaren al document i a cada pàgina, i el PDF aplica el sistema de llengua OpenType corresponent. Des de la 1.30, el text es mesura exactament com es dibuixa: les cadenes amb caràcters per sobre d'U+00FF es mesuren en un context separat perquè la memòria cau de Chrome no alteri l'amplada de xifres com <code>2026</code> a Noto Serif SC (2,20 vs. 2,23 quadratins), les paraules RTL es mesuren sempre de dreta a esquerra, i des de la 1.31 qualsevol paraula particionable que queda sencera en una línia es mesura i es dibuixa d'una peça —conservant lligadures com la <code>ff</code> d'<code>of·fice</code> a EB Garamond o la <code>l·l</code> de Crimson Pro també en paràgrafs sense format (fins a la 1.30.1 es mesurava tros a tros). Quan una paraula es parteix a final de línia, cada meitat es mesura tal com es dibuixa (per exemple, <code>col-</code> i la segona part com a text independent). Els textos de disseny es mesuren tram a tram en la seva direcció, i el PDF compon paraula a paraula com el canvas (tallant a espais, tabulacions, U+3000, U+200B i abans de caràcters han), caràcter a caràcter els glifs CJK mesurats així i des del mateix fitxer de font que el navegador (consulta <a href="/ca/docs/configuration-pdf-output#fonts-xineses-japoneses-i-coreanes">Fonts xineses, japoneses i coreanes</a>). Amb <code>'host'</code> es manté el comportament fins a postext 1.28 (mesura i dibuix en la llengua de la pàgina amfitriona, o sense llengua en un <em>worker</em>, mentre que el visor HTML declara la llengua en documents CJK i RTL): conserva intactes les amplades i el PDF de documents antics, tot i que en paràgrafs sense format mesura els trossos per separat (fins a la 1.29.2 també ho feien el canvas i l'HTML en paràgrafs amb format) i una paraula partida la segona meitat de la qual depèn del context anterior (com la <code>l·l</code> catalana de Crimson Pro) pot deixar un petit buit darrere seu (d'un terç de quadratí en aquesta font). Històric del valor per defecte: <code>'document'</code> a la 1.29.0 (sense correspondència exacta a canvas/PDF), <code>'host'</code> a la 1.29.1–1.29.2, i <code>'document'</code> des de la 1.30.0. Les configuracions anteriors a <code>configVersion</code> 14 sense aquest camp es fixen automàticament a <code>'host'</code> (<code>pinLegacyShapingLanguage</code>). Els navegadors sense <code>lang</code> al canvas (Chrome anterior al 136 i versions de Firefox o Safari sense suport) conserven les formes anteriors, i la CLI maqueta sempre amb <code>'host'</code> (consulta <a href="/ca/docs/command-line#diferències-amb-el-sandbox">Diferències amb el Sandbox</a>).</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td>sense fixar</td>
-      <td>Tabulacions de tots els paràgrafs, elements de llista i cites: on porta un tabulador (<code>:tab</code>, o un caràcter de tabulació al text) les paraules que el segueixen. Si un estil de paràgraf o el cos d'un requadre en fixen de pròpies, substitueixen aquestes. Sense fixar, un caràcter de tabulació és un espai entre paraules, com fins ara, i un <code>:tab</code> sense cap tabulació on anar també ho és. Vegeu <a href="#tabulacions">Tabulacions</a>. Des de postext 1.23.</td>
+      <td>Posicions de tabulació per a tots els paràgrafs, llistes i cites: defineixen fins on salta un tabulador (<code>:tab</code> o un caràcter de tabulació). Si un estil de paràgraf o el cos d'un requadre defineixen les seves pròpies tabulacions, substitueixen aquestes. Si no n'hi ha cap de definida, tant el caràcter de tabulació com <code>:tab</code> es comporten com un espai entre paraules. Consulta <a href="#tabulacions">Tabulacions</a>. Des de postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td>sense fixar</td>
-      <td>Tabulacions per defecte a intervals regulars des de l'inici de la mesura, passada l'última de <code>tabStops</code>. Sense fixar, un tabulador més enllà de l'última tabulació és un espai entre paraules. Des de postext 1.23.</td>
+      <td>Tabulacions implícites a intervals regulars comptats des de l'inici de la mesura un cop superada l'última entrada de <code>tabStops</code>. Si no es defineix, un tabulador més enllà de l'última parada actua com un espai entre paraules. Des de postext 1.23.</td>
     </tr>
     <tr>
       <td><code>blockquote</code></td>
       <td><code>BlockquoteConfig</code></td>
       <td>vegeu a sota</td>
-      <td>Com es componen les cites de Markdown (<code>&gt; …</code>): color, cursiva i sagnats. Vegeu <a href="#cites">Cites</a>.</td>
+      <td>Estil de les cites de Markdown (<code>&gt; …</code>): color, cursiva i sagnats. Consulta <a href="#cites">Cites</a>.</td>
     </tr>
     <tr>
       <td><code>verse</code></td>
       <td><code>VerseConfig</code></td>
       <td>vegeu a sota</td>
-      <td>Com es componen els poemes <code>:::verse</code> disposats vers a vers: sagnats, versos que no hi caben, espai entre estrofes i estrofes que no es parteixen. Vegeu <a href="#vers">Vers</a>.</td>
+      <td>Estil dels poemes <code>:::verse</code> compostos vers a vers: sagnats, plegament de versos llargs, espai entre estrofes i estrofes indivisibles. Consulta <a href="#vers">Vers</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Convencions de composició
 
-Les regles de composició de `bodyText` (les regles de partició de mots, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` i els seus límits i penalitzacions) estan desactivades per defecte, llevat de `wordTies` en una llengua escrita en ciríl·lic. Un llibre compost en una tradició tipogràfica les pot prendre juntes: el motor porta les regles de sis tradicions com a convencions de composició (des de postext 1.80), dissenys que només porten la part `composition` (vegeu [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)). Cadascuna fixa una regla només on la tradició l'estableix; les altres es queden en els seus valors per defecte, i les penalitzacions són les del motor.
+Totes les regles de composició fina de `bodyText` (partició de mots, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` i els seus límits i penalitzacions) venen desactivades per defecte, llevat de `wordTies` en llengües escrites en ciríl·lic.
+
+En lloc d'activar-les una per una, pots adoptar en bloc les regles pròpies d'una tradició tipogràfica: des de postext 1.80, el motor inclou sis convencions de composició en forma de fitxers de disseny centrats exclusivament en el bloc `composition` (consulta [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)). Cada convenció només fixa les regles que estableix la seva tradició i deixa la resta als valors i penalitzacions per defecte del motor.
 
 <table>
   <thead>
@@ -366,11 +368,13 @@ Les regles de composició de `bodyText` (les regles de partició de mots, `stack
   </tbody>
 </table>
 
-Una convenció no canvia res per si sola. Al Sandbox les sis són a la galeria de dissenys, i el grup Composició ofereix la de la llengua del llibre (vegeu [Tauler Disseny](/ca/docs/sandbox-design-checks)); la línia d'ordres en posa una amb `--composition` (vegeu [Línia d'ordres](/ca/docs/command-line#design)); en codi, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Aplicar-ne una fixa les seves regles i torna les altres regles de composició als seus valors per defecte, i deixa com estan la tipografia, la llengua de la partició de mots i les excepcions de paraules. El català, l'italià i el portuguès encara no en tenen cap.
+Cap convenció no s'activa automàticament. Pots aplicar-les des de la galeria de dissenys o el grup **Composició** del Sandbox (que suggereix directament la de l'idioma del llibre; consulta [Tauler Disseny](/ca/docs/sandbox-design-checks)), des de la línia d'ordres amb `--composition` (consulta [Línia d'ordres](/ca/docs/command-line#design)) o en codi amb `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`.
+
+Quan apliques una convenció, s'activen les seves regles i la resta de regles de composició tornen al valor per defecte, però es conserven intactes la tipografia, la llengua de partició de mots i les excepcions de paraules. El català, l'italià i el portuguès encara no disposen d'una convenció pròpia.
 
 ### Cites
 
-Una cita (les línies que comencen per `>`) pren la família, el cos, l'interlineat, els pesos, l'alineació i la partició de mots del text de cos. `bodyText.blockquote` fixa la resta; si no es fixa, una cita es veu com fins a postext 1.4: grisa, en cursiva, amb el sagnat de primera línia del cos i sense sagnat lateral.
+Les cites de Markdown (línies que comencen amb `>`) hereten la família tipogràfica, el cos, l'interlineat, els pesos, l'alineació i la partició de mots del text de cos. Amb `bodyText.blockquote` pots ajustar-ne l'aparença específica; si l'omets, es manté l'estil clàssic fins a postext 1.4: text gris en cursiva, amb el sagnat de primera línia del cos i sense sagnat lateral.
 
 <table>
   <thead>
@@ -386,25 +390,25 @@ Una cita (les línies que comencen per `>`) pren la família, el cos, l'interlin
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#666666</code></td>
-      <td>Color del text. Un color enllaçat a una entrada de la paleta (<code>paletteId</code>) segueix aquella entrada, com arreu; els colors de negreta, cursiva i referències del cos no s'apliquen dins d'una cita.</td>
+      <td>Color del text de la cita. Si el vincules a una entrada de la paleta (<code>paletteId</code>), s'actualitza amb ella com a la resta del document; dins d'una cita no s'apliquen els colors de negreta, cursiva ni referències del cos.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compon el text en cursiva. Un tram <code>*…*</code> dins torna a rodona; amb <code>false</code> va en cursiva, com en un paràgraf.</td>
+      <td>Compon la cita en cursiva. En aquest cas, un fragment <code>*…*</code> intern retorna a rodona; amb <code>false</code>, la cita va en rodona i <code>*…*</code> va en cursiva com en un paràgraf normal.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat de totes les línies des de la vora esquerra de la columna o del requadre. La mesura s'estreny en aquesta quantitat, de manera que les línies justificades acaben a la vora dreta. <code>em</code> és el cos del text.</td>
+      <td>Sagnat de tot el bloc des del marge esquerre de la columna o del requadre. La mesura s'estreny en aquesta quantitat, de manera que les línies justificades continuen arribant fins al marge dret. Les unitats <code>em</code> es refereixen al cos del text.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td>la del cos</td>
-      <td>Sagnat de la primera línia de cada paràgraf citat, comptat des d'<code>indent</code> (amb el <code>hangingIndent</code> del cos, el de totes les línies llevat de la primera). Si no es fixa: <code>bodyText.firstLineIndent</code>.</td>
+      <td>el del cos</td>
+      <td>Sagnat de la primera línia de cada paràgraf dins la cita, comptat a partir d'<code>indent</code> (o de totes les línies excepte la primera si el cos té <code>hangingIndent</code> actiu). Si no es defineix, hereta <code>bodyText.firstLineIndent</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -417,11 +421,11 @@ bodyText: {
 }
 ```
 
-Al Sandbox són el grup **Cites** de la secció **Text de cos**.
+Al Sandbox trobaràs aquestes opcions al grup **Cites** dins la secció **Text de cos**.
 
 ### Vers
 
-Un poema `:::verse` sense separador d'hemistiquis a les línies es compon línia a línia (vegeu [Format del document › `:::verse`](/ca/docs/document-format-directives#verse)). `bodyText.verse` dona els valors per defecte d'aquests poemes; un atribut del mateix nom a la línia d'obertura d'un poema el fixa per a aquell poema.
+Quan escrius un poema amb `:::verse` sense separador d'hemistiquis, Postext el compon vers a vers (consulta [Format del document › `:::verse`](/ca/docs/document-format-directives#verse)). L'objecte `bodyText.verse` estableix les regles per defecte de tots aquests poemes, i pots sobreescriure qualsevol propietat puntualment amb un atribut del mateix nom a la línia d'obertura del poema.
 
 <table>
   <thead>
@@ -437,68 +441,70 @@ Un poema `:::verse` sense separador d'hemistiquis a les línies es compon línia
       <td><code>layout</code></td>
       <td><code>'auto' | 'bayt'</code></td>
       <td><code>'auto'</code></td>
-      <td>Com es compon un poema que no indica cap composició a la línia d'obertura. <code>'auto'</code>: en baits quan una línia porta separador (<code>||</code>), línia a línia si no. <code>'bayt'</code>: sempre en baits, i un poema sense separador com a hemistiquis solts centrats, com fins a postext 1.22.</td>
+      <td>Mode de composició quan el poema no n'especifica cap a la línia d'obertura. <code>'auto'</code> compon en baits si alguna línia duu separador (<code>||</code>) i vers a vers en cas contrari. <code>'bayt'</code> compon sempre en baits, i tracta els poemes sense separador com a hemistiquis aïllats centrats, tal com feia postext 1.22.</td>
     </tr>
     <tr>
       <td><code>indentStep</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Amplada d'un espai inicial d'un vers (un tabulador en compta quatre, un espai ideogràfic dos); <code>em</code> és el cos del poema.</td>
+      <td>Amplada d'un espai inicial d'indentació en un vers (una tabulació equival a quatre espais i un espai ideogràfic a dos); <code>em</code> es basa en el cos del poema.</td>
     </tr>
     <tr>
       <td><code>turnover</code></td>
       <td><code>'hang' | 'right'</code></td>
       <td><code>'hang'</code></td>
-      <td>Com es parteix un vers més ample que la caixa: penjat a la línia següent, o contra el final de la caixa darrere de <code>turnoverMark</code>.</td>
+      <td>Com es plega un vers que supera l'amplada de la caixa: penjat a la línia següent o alineat contra el marge dret precedit de <code>turnoverMark</code>.</td>
     </tr>
     <tr>
       <td><code>hang</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Sagnat de la resta penjada des de l'inici del seu vers, quan l'estil de paràgraf del poema no fixa <code>hangingIndent</code>.</td>
+      <td>Sagnat de la continuació penjada respecte de l'inici del vers, aplicat quan l'estil de paràgraf del poema no defineix <code>hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>turnoverMark</code></td>
       <td><code>string</code></td>
       <td><code>'['</code></td>
-      <td>El signe davant d'una resta composta a la dreta.</td>
+      <td>Signe editorial que precedeix la continuació del vers quan s'alinea a la dreta.</td>
     </tr>
     <tr>
       <td><code>stanzaSpace</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Espai entre estrofes, en línies de l'interlineat del poema. A la retícula de base surt en línies senceres; un estil de paràgraf amb <code>snapToGrid: false</code> el conserva exacte.</td>
+      <td>Espai vertical entre estrofes, mesurat en línies d'interlineat del poema. Sobre la retícula base s'arrodoneix a línies senceres; un estil de paràgraf amb <code>snapToGrid: false</code> en conserva el valor exacte.</td>
     </tr>
     <tr>
       <td><code>keepStanzas</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Mantenir en una sola columna tota estrofa d'aquests versos o menys. <code>0</code> ho desactiva.</td>
+      <td>Impedeix partir entre columnes o pàgines qualsevol estrofa que tingui aquest nombre de versos o menys. <code>0</code> ho desactiva.</td>
     </tr>
     <tr>
       <td><code>tighten</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Estrènyer els espais entre paraules d'un vers una mica més ample que la caixa, fins a <code>bodyText.minWordSpacing</code> de la seva amplada natural, i mantenir-lo en una línia; només es parteix el que continua sense cabre. Les lletres mai no s'espaien per a això. <code>false</code> parteix tot vers més ample que la caixa, com feia postext 1.23. L'EPUB adaptable no estreny els espais, perquè les línies les talla el sistema de lectura.</td>
+      <td>Comprimeix lleugerament els espais entre paraules d'un vers que sobresurt una mica de la caixa —fins al límit de <code>bodyText.minWordSpacing</code>— per evitar plegar-lo innecessàriament, sense alterar mai l'espaiat entre lletres. Si continua sense cabre, es plega normalment. Amb <code>false</code> es plega tot vers més ample que la caixa, com a postext 1.23. En EPUB adaptable no s'aplica, ja que els salts de línia els decideix el lector.</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 bodyText: {
-  // Restes a la dreta darrere d'un claudàtor; les tankes, senceres.
+  // Continuacions a la dreta darrere d'un claudàtor; les tankes es mantenen senceres.
   verse: { turnover: 'right', keepStanzas: 5 },
 }
 ```
 
-Una configuració desada abans d'aquests paràmetres (`configVersion` 8 o anterior) que compon un poema sense separador es llegeix amb `layout: 'bayt'`, de manera que el poema conserva les línies centrades que li donava postext 1.22. Una desada amb postext 1.23 (`configVersion` 9) que compon un poema vers a vers es llegeix amb `tighten: false`, de manera que els seus versos es parteixen on els partia la 1.23.
+Per preservar la maquetació de documents antics, una configuració desada abans de `configVersion` 8 que contingui un poema sense separador es carrega automàticament amb `layout: 'bayt'` (conservant les línies centrades de postext 1.22), i una configuració de postext 1.23 (`configVersion` 9) amb poemes vers a vers es carrega amb `tighten: false` per mantenir els mateixos plegaments.
 
-Al Sandbox són el grup **Vers** de la secció **Text de cos**.
+Al Sandbox trobaràs aquests paràmetres al grup **Vers** de la secció **Text de cos**.
 
 
 ### Tabulacions
 
-`bodyText.tabStops` enumera les tabulacions on va un tabulador: `:tab`, o un caràcter de tabulació en un paràgraf que té tabulacions (vegeu [Format del document › Tabuladors i tabulacions](/ca/docs/document-format-inline#tabuladors-i-tabulacions) per al marcatge i per a com es compon una línia). Els `tabStops` d'un estil de paràgraf les substitueixen als seus paràgrafs, i el `body.tabStops` d'un estil de requadre dins de les seves caixes; una llista buida no en fixa cap. Cada tabulació és un `TabStop`:
+Les tabulacions et permeten alinear preus, dades, índexs senzills o entrades en columnes dins d'un paràgraf sense haver de muntar una taula completa. `bodyText.tabStops` defineix les parades a les quals salta cada tabulador —tant `:tab` com un caràcter de tabulació real en un paràgraf amb tabulacions configurades (consulta [Format del document › Tabuladors i tabulacions](/ca/docs/document-format-inline#tabuladors-i-tabulacions)).
+
+Un estil de paràgraf (`tabStops`) o el cos d'un requadre (`body.tabStops`) poden substituir aquesta llista en el seu àmbit; passar una llista buida elimina les tabulacions heretades. Cada entrada és un objecte `TabStop`:
 
 ```ts
 bodyText: {
@@ -524,46 +530,53 @@ bodyText: {
       <td><code>position</code></td>
       <td><code>{"Dimension | 'end' | `${number}%`"}</code></td>
       <td>obligatòria</td>
-      <td>On és la tabulació, des de la vora d'inici de la mesura del paràgraf (després de l'<code>indent</code> d'un estil de paràgraf; <code>em</code> és el cos del mateix paràgraf): una longitud, <code>'end'</code> per a la vora final de la mesura, o una part de la mesura (<code>'50%'</code>). En text de dreta a esquerra la vora d'inici és la dreta.</td>
+      <td>Posició de la parada comptada des del marge d'inici de la mesura del paràgraf (després de l'<code>indent</code> de l'estil; <code>em</code> es refereix al cos del mateix paràgraf). Admet una longitud, <code>'end'</code> per al marge final o un percentatge de la mesura (<code>'50%'</code>). En text de dreta a esquerra, el marge d'inici és el dret.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'end' | 'center' | 'decimal'</code></td>
       <td><code>'start'</code></td>
-      <td>Com es col·loca a la tabulació el text que segueix el tabulador: hi comença, hi acaba (el text fins al tabulador següent o fins al final del paràgraf), s'hi centra o hi posa el separador decimal (un tram sense separador hi acaba).</td>
+      <td>Com s'alinea a la parada el text següent (fins al proper tabulador o el final del paràgraf): hi comença, hi acaba, s'hi centra o hi alinea el separador decimal (si el text no duu separador, s'alinea pel final).</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>El farciment que es repeteix al llarg de l'espai abans de la tabulació: <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> o qualsevol text breu, amb la lletra i el color del paràgraf; <code>'rule'</code> traça una línia una mica per sota de la línia de base. El farciment acaba arran del final del seu espai, de manera que els farciments de diverses línies queden alineats. Es mesura com una tira sencera, com la línia de punts d'una entrada de l'índex general.</td>
+      <td>Caràcter o patró repetit per omplir el buit abans de la parada: <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> o qualsevol text curt en la lletra i el color del paràgraf; <code>'rule'</code> dibuixa un filet continu just sota la línia de base. El farciment s'ajusta a la vora final de l'espai perquè els farciments de línies consecutives quedin alineats verticalment, i es mesura d'una peça com els punts conductors de l'índex general.</td>
     </tr>
     <tr>
       <td><code>leaderGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>L'espai que es deixa entre el farciment i el text a cada costat, com el <code>leader.gap</code> de l'índex general. No n'hi ha abans del farciment quan el tabulador obre la línia, ni després quan no el segueix res.</td>
+      <td>Marge de respiració entre el farciment i el text a banda i banda (com <code>leader.gap</code> a l'índex general). S'omet abans del farciment si el tabulador inicia la línia, i després si no el segueix cap text.</td>
     </tr>
     <tr>
       <td><code>decimalChar</code></td>
       <td><code>string</code></td>
       <td>el de la llengua del document</td>
-      <td>El separador amb què s'alinea una tabulació <code>'decimal'</code>: <code>.</code> en anglès, xinès, japonès i àrab, <code>,</code> en castellà, català, portuguès, francès, alemany i altres.</td>
+      <td>Separador utilitzat per a l'alineació <code>'decimal'</code>: <code>.</code> en anglès, xinès, japonès i àrab; <code>,</code> en català, castellà, portuguès, francès, alemany i altres llengües.</td>
     </tr>
   </tbody>
 </table>
 
-`tabInterval` afegeix tabulacions a cada interval des de l'inici de la mesura, passada l'última tabulació de la llista; sense aquest valor, un tabulador més enllà de l'última tabulació és un espai entre paraules. Un caràcter de tabulació escrit al text només fa de tabulador en un paràgraf amb un estil que tingui tabulacions o un interval, propis o heretats del text de cos; a la resta de llocs continua sent l'espai entre paraules que sempre ha estat, de manera que un document desat es compon com abans i no cal fixar-lo a cap versió.
+Si defines `tabInterval`, el motor genera parades addicionals a intervals regulars des de l'inici de la mesura un cop passada l'última parada de `tabStops`; sense aquest paràmetre, qualsevol tabulador posterior a l'última parada es comporta com un espai normal. Un caràcter de tabulació escrit directament al text només actua com a tabulador si el paràgraf té parades o interval configurats (propis o heretats de `bodyText`); fora d'aquests casos continua funcionant com un espai entre paraules, de manera que cap document antic no veu alterada la seva composició.
 
-Les tabulacions es comproven amb la resta de la configuració (vegeu [Avisos de configuració](/ca/docs/configuration-fonts-colors-viewers#avisos-de-configuració)): una clau desconeguda en una tabulació (`leaders`) es notifica com a `unknownConfigKey` amb la clau a què més s'assembla; un `align` que no és cap dels quatre, com a `unknownConfigValue`, i la tabulació es compon com a `'start'`; una `position` que no és una longitud, `'end'` ni un percentatge, com a `unknownConfigValue` amb `used: 'none'`, i la tabulació es deixa fora.
+Les tabulacions es validen juntament amb la resta de la configuració (consulta [Avisos de configuració](/ca/docs/configuration-fonts-colors-viewers#avisos-de-configuració)): una clau desconeguda (com `leaders`) genera `unknownConfigKey` amb el suggeriment més proper; un valor no vàlid d'`align` genera `unknownConfigValue` i aplica `'start'`; i una `position` no reconeguda genera `unknownConfigValue` amb `used: 'none'` i descarta la parada.
 
-El color i la lletra del farciment són els del paràgraf; encara no tenen cap paràmetre propi.
+El farciment hereta sempre el color i la font del paràgraf; de moment no té paràmetres independents.
 
 ### Caplletres
 
-Un paràgraf de cos pot començar amb una caplletra: la primera lletra, gran, al costat de les primeres línies, que s'escurcen en l'amplada de la lletra més un espai i es componen com qualsevol altra línia (tallades amb Knuth–Plass, justificades, partides per síl·labes). Un estil de paràgraf en dona una al primer paràgraf de cada grup `:::paragraphs` de l'estil (a tots els paràgrafs amb `each: true`, per a un catàleg d'entrades); un nivell d'encapçalament o un estil d'encapçalament en dona una al primer paràgraf de cos després de l'encapçalament (vegeu el camp `dropCap` de [Configuració per nivell](/ca/docs/configuration-headings#configuració-per-nivell), [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf) i [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament)). El paràgraf que segueix l'encapçalament es busca més enllà de les línies d'obertura i tancament dels contenidors, les directives, les caixes que han sortit del flux i les figures flotants, igual que el troba `indentAfterHeading`; un paràgraf dins d'una caixa, un element de llista, una cita, un poema o una nota no en porta mai. Al text, `{dropcap}`, `{dropcap=false}` i `{dropcap=N}` en una línia d'encapçalament o en la línia d'obertura d'un `:::paragraphs` l'activen, la desactiven o en fixen les línies per a aquell capítol o grup (vegeu [Format del document › Caplletres](/ca/docs/document-format#caplletres)). Des de postext 1.23.
+Una caplletra dona presència editorial a l'obertura d'un capítol o d'una secció: agrandeix la primera lletra (o les primeres lletres) i escurça les primeres línies del paràgraf en l'amplada de la inicial més un petit espai, tot component-les amb la mateixa cura que la resta del text (Knuth-Plass, justificació i partició sil·làbica).
 
-Un marc d'una pàgina composta no és un requadre: és text corregut, i els seus paràgrafs porten caplletra com els del flux, per un grup `:::paragraphs`, per un estil de paràgraf o pel nivell d'un encapçalament que és al mateix marc (un encapçalament que la plantilla envia a un marc propi, `takes: 'h1'`, dona la caplletra del seu nivell al paràgraf que el segueix al Markdown quan aquest paràgraf obre el text del marc de flux, des de postext 1.39). Un grup que demana caplletra dins d'un requadre `:::callout` es compon sense caplletra i dona un avís `dropCap` (`inBox`). Des de postext 1.38. Un paràgraf que comença amb caplletra no es talla mai abans de l'última línia de la inicial, ni en una cadena de marcs (`next`) ni en un marc que continua en una altra pàgina, igual que al flux: passa sencer, i només es talla allà quan obre un marc massa baix per a aquestes línies, amb un avís `dropCap` (`split`). Des de postext 1.39.
+Pots activar-la a tres llocs:
+- En un **estil de paràgraf**, per aplicar-la al primer paràgraf de cada bloc `:::paragraphs` (o a cada paràgraf amb `each: true`, ideal per a catàlegs i diccionaris).
+- En un **nivell d'encapçalament** o un **estil d'encapçalament**, per aplicar-la al primer paràgraf de cos que el segueix (consulta `dropCap` a [Configuració per nivell](/ca/docs/configuration-headings#configuració-per-nivell), [Estils de paràgraf](/ca/docs/configuration-styles#estils-de-paràgraf) i [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament)).
+- Directament al **Markdown**, afegint `{dropcap}`, `{dropcap=false}` o `{dropcap=N}` a una línia d'encapçalament o a l'obertura de `:::paragraphs` per activar-la, anul·lar-la o ajustar-ne l'alçada en un capítol concret (consulta [Format del document › Caplletres](/ca/docs/document-format#caplletres)).
+
+Per trobar el paràgraf posterior a un encapçalament, el motor salta les obertures i tancaments de contenidors, les directives, els requadres fora de flux i les figures flotants —exactament igual que `indentAfterHeading`. Els paràgrafs dins d'un requadre, les llistes, les cites, els poemes i les notes no porten mai caplletra. Disponible des de postext 1.23.
+
+En pàgines compostes, un marc de flux sí que és text corregut: els seus paràgrafs admeten caplletres per `:::paragraphs`, per estil de paràgraf o per un encapçalament dins del mateix marc —i, des de postext 1.39, també quan la plantilla envia l'encapçalament a un marc propi (`takes: 'h1'`) i el paràgraf següent al Markdown obre el marc de flux. En canvi, un grup amb caplletra dins un requadre `:::callout` es compon sense inicial i emet un avís `dropCap` (`inBox`, des de postext 1.38). De la mateixa manera que en el flux normal, un paràgraf amb caplletra no es parteix mai abans d'acabar les línies de la inicial en una cadena de marcs (`next`) ni en un marc que continua a la pàgina següent: passa sencer al marc següent i només es divideix si obre un marc massa baix per encabir-les, amb l'avís `dropCap` (`split`, des de postext 1.39).
 
 ```ts
 headings: {
@@ -587,89 +600,89 @@ headings: {
       <td><code>lines</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Línies que abasta la inicial, des de la part alta de les majúscules fins a la línia de base. <code>1</code> amb un <code>fontSize</code> més gran és una inicial alçada, assentada a la primera línia de base.</td>
+      <td>Nombre de línies que abraça la inicial des de l'alçada de majúscules fins a la línia de base. Un valor d'<code>1</code> combinat amb un <code>fontSize</code> més gran crea una inicial alçada assentada a la primera línia de base.</td>
     </tr>
     <tr>
       <td><code>sink</code></td>
       <td><code>number</code></td>
       <td><code>lines</code></td>
-      <td>Línies que la inicial baixa dins del text: s'assenta a la línia de base de la línia <code>sink</code>, i aquestes línies s'escurcen. Un valor inferior a <code>lines</code> l'alça per damunt de la primera línia.</td>
+      <td>Nombre de línies que la inicial s'enfonsa dins del text: reposa a la línia de base de la línia <code>sink</code> i escurça aquestes línies. Si és menor que <code>lines</code>, la inicial sobresurt per damunt de la primera línia.</td>
     </tr>
     <tr>
       <td><code>characters</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Grups de grafemes que es componen grans: <em>É</em>, una lletra amb un signe combinant o un caràcter de fora del pla multilingüe bàsic compten com un. Mai més enllà de la primera paraula.</td>
+      <td>Nombre de grups de grafemes que formen la caplletra: una <em>É</em>, una lletra amb diacrític combinant o un caràcter fora del pla multilingüe bàsic compten com una unitat. No sobrepassa mai la primera paraula.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code>, <code>italic</code></td>
       <td><code>string</code>, <code>number</code>, <code>boolean</code></td>
       <td>els del paràgraf; <code>false</code></td>
-      <td>Font de la inicial. Es carrega i s'incrusta amb les altres fonts del document.</td>
+      <td>Tipografia de la inicial. Es carrega i s'incrusta automàticament amb la resta de fonts del document.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>vegeu a sota</td>
-      <td>Mida de la inicial. Sense fixar: la mida que enrasa la part alta de les majúscules de la inicial amb les de la primera línia mentre s'assenta <code>lines</code> línies més avall.</td>
+      <td>Cos explícit de la inicial. Si l'omets, es calcula automàticament perquè el cim de la inicial enrasi amb les majúscules de la primera línia i la seva base reposi <code>lines</code> línies més avall.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el del paràgraf</td>
-      <td>Un color enllaçat a la paleta segueix les paletes de la part i de la secció.</td>
+      <td>Color de la inicial. Si està vinculat a la paleta, segueix automàticament les paletes de part i de secció.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Espai entre la inicial i les línies escurçades; l'<code>em</code> és el cos del text.</td>
+      <td>Separació horitzontal entre la inicial i les línies escurçades, en <code>em</code> del text de cos.</td>
     </tr>
     <tr>
       <td><code>punctuation</code></td>
       <td><code>'with-cap' | 'hang' | 'text'</code></td>
       <td><code>'with-cap'</code></td>
-      <td>Unes cometes d'obertura, un <code>¿</code>, un <code>¡</code> o un parèntesi davant de la lletra: compost gran com a part de la inicial, penjat a la mida del text fora de la mesura, davant de la inicial, o compost a la mida del text a l'inici de la primera línia, després de la inicial.</td>
+      <td>Com es tracten les cometes d'obertura, un <code>¿</code>, un <code>¡</code> o un parèntesi davant la primera lletra: integrats en gran dins la caplletra, penjats al marge a mida de text davant la inicial, o compostos a mida de text a l'inici de la primera línia darrere la inicial.</td>
     </tr>
     <tr>
       <td><code>leadIn</code></td>
       <td><code>&#123; words, smallCaps, uppercase &#125;</code></td>
       <td>cap</td>
-      <td>Les primeres <code>words</code> paraules després de la inicial, en versaletes (per defecte) o en majúscules (<code>uppercase: true</code>); <code>words: 'line'</code> pren les paraules de la primera línia. Les paraules de la primera línia es compten en una primera composició i es componen en una segona: en versaletes, la línia pot encabir llavors una paraula més, que es compon tal com està escrita.</td>
+      <td>Destaca les primeres <code>words</code> paraules després de la inicial en versaletes (per defecte) o en majúscules (<code>uppercase: true</code>). Amb <code>words: 'line'</code>, el destacat cobreix les paraules de la primera línia: el motor les compta en una primera passada i les recompon en una segona (si amb versaletes hi cap una paraula extra al final de la línia, aquesta es compon normal).</td>
     </tr>
     <tr>
       <td><code>shortParagraph</code></td>
       <td><code>'reserve' | 'shrink' | 'skip'</code></td>
       <td><code>'reserve'</code></td>
-      <td>Un paràgraf de menys línies que <code>sink</code>: manté el bloc amb una alçada de <code>sink</code> línies perquè el bloc següent quedi per sota de la inicial, compon la inicial sobre les línies pròpies del paràgraf, o compon el paràgraf sense caplletra. Cada cas genera un avís de contingut <code>dropCap</code>.</td>
+      <td>Com actuar si el paràgraf té menys línies que <code>sink</code>: reservar igualment l'alçada de <code>sink</code> línies perquè el bloc següent quedi net sota la inicial, encongir la inicial a les línies reals del paràgraf, o ometre la caplletra. Tots tres casos emeten un avís de contingut <code>dropCap</code>.</td>
     </tr>
     <tr>
       <td><code>each</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Només en estils de paràgraf: tots els paràgrafs del grup comencen amb la caplletra, no només el primer.</td>
+      <td>Només per a estils de paràgraf: aplica la caplletra a tots els paràgrafs del bloc <code>:::paragraphs</code> en lloc de només al primer.</td>
     </tr>
   </tbody>
 </table>
 
-Com es compon la lletra:
+Detalls clau de com es compon i s'exporta la caplletra:
 
-- **Mida.** Les dues alçades de majúscula, la del text i la de la inicial, es mesuren a les seves fonts (la tinta d'una `H`; la de la inicial mateixa en text xinès o japonès), i amb una font que no dona mètriques de tinta es considera que les majúscules fan 0,72 de la mida. La mida per defecte serveix per a qualsevol parell de fonts, així que no cal cap correcció per font. El `dropCap` d'un text de disseny conserva el seu 0,72 fix (vegeu [Elements de text](/ca/docs/configuration-headers-footers#elements-de-text)).
-- **La lletra i la paraula.** La inicial pren grups de grafemes sencers. La resta de la primera paraula continua darrere seu sense espai; una paraula d'una sola lletra (*A*, *I*) conserva l'espai entre paraules a l'inici de la primera línia. Es descarta el sagnat de primera línia propi del paràgraf. La còpia, la cerca, el mapa d'origen i el cursor del Sandbox llegeixen el paràgraf tal com està escrit: el text pla del bloc inclou la lletra, el `plainStart` de la primera línia compta a partir d'ella, i `VDTBlock.dropCap` en desa el rang i la geometria al fragment que porta la primera línia.
-- **Una inicial alçada** (`lines: 1` amb un `fontSize` més gran, o un `sink` inferior a `lines`) s'alça per damunt de la primera línia, i el paràgraf manté aquesta alçada lliure al damunt, en línies senceres de la retícula, perquè no se sobreimprimeixi al text anterior.
-- **Talls.** El paràgraf no es talla mai abans de la línia `sink`: passa sencer a la columna o la pàgina següent, tret que estigui sol en una columna buida que no pot encabir aquestes línies; llavors es talla igualment i genera un avís `dropCap`. Un encapçalament lligat al seu text manté aquestes línies a sota. La part que continua a la columna següent no porta inicial i té les línies a amplada completa; si es torna a tallar per a una columna d'una altra amplada, les primeres línies conserven el sagnat. L'equilibratge de columnes pot compondre el paràgraf fluix o estret com qualsevol altre, i no afegeix mai espai entre les línies escurçades.
-- **Escriptures.** Les línies s'escurcen pel costat d'inici: l'esquerra en text llatí, la dreta en àrab i hebreu. Una lletra que s'enllaça amb la següent (àrab, siríac, n'ko) no se separa, i el paràgraf genera un avís `dropCap`; el xinès i el japonès horitzontals prenen una inicial d'un caràcter (首字下沉). El text vertical no en porta (avís). Un paràgraf que no comença amb cap lletra ni xifra (una referència, una fórmula, una marca de nota) tampoc no en porta (avís).
-- **Sortides.** El canvas, el visor HTML i l'EPUB de maquetació fixa pinten la inicial al costat de les línies; l'HTML l'escriu just abans del text de la primera línia, sense res entremig, de manera que un lector de pantalla llegeix la paraula sencera. En un PDF etiquetat la inicial forma part del `P` del paràgraf, i, juntament amb la resta de la paraula, d'un `Span` que té la paraula com a `/ActualText`: l'extracció de text llegeix *Molt abans*, mai *M olt abans*. Un EPUB de maquetació fluida la compon com un `initial-letter` de CSS (línies, enfonsament), flotant on el sistema de lectura no l'admet.
+- **Mida**. El motor mesura directament les alçades reals de majúscula tant de la font del cos com de la inicial (la tinta d'una `H`, o la del glif mateix en xinès i japonès); només quan una font no proporciona mètriques de tinta aplica la proporció 0,72. Això fa que la mida automàtica funcioni amb qualsevol combinació de fonts sense ajustos manuals. En textos de disseny, `dropCap` manté el factor fix 0,72 (consulta [Elements de text](/ca/docs/configuration-headers-footers#elements-de-text)).
+- **La lletra i la paraula**. La inicial agafa grups de grafemes sencers. La resta de la primera paraula segueix enganxada sense espai; si la primera paraula té una sola lletra (*A*, *I*), l'espai posterior es conserva a l'inici de la primera línia. El sagnat de primera línia del paràgraf s'anul·la. Tant copiar text com la cerca, el mapa d'origen i el cursor del Sandbox llegeixen el paràgraf intacte: el text pla inclou la inicial, `plainStart` compta des d'ella i `VDTBlock.dropCap` en desa el rang i la geometria al fragment de la primera línia.
+- **Inicials alçades**. Tant `lines: 1` amb un `fontSize` més gran com un `sink` inferior a `lines` fan sobresortir la inicial per damunt de la primera línia; el paràgraf reserva automàticament l'espai lliure necessari en línies senceres de retícula perquè no xoqui amb el bloc anterior.
+- **Talls de columna i pàgina**. El paràgraf no es parteix mai abans de la línia `sink`: salta sencer a la columna o pàgina següent, llevat que quedi sol en una columna buida massa baixa (llavors es parteix amb avís `dropCap`). Un encapçalament unit al seu text manté aquestes línies juntes a sota. La continuació a la columna següent reprèn l'amplada completa sense inicial, i si es remaqueta per a una columna d'amplada diferent, les primeres línies conserven el rebaix. L'equilibratge de columnes pot compactar o obrir el paràgraf sense afegir mai espai entre les línies escurçades.
+- **Escriptures**. Les línies s'escurcen pel marge d'inici: esquerra en escriptures llatines, dreta en àrab i hebreu. Si la primera lletra enllaça amb la següent (àrab, siríac, n'ko), no se separa i el motor emet un avís `dropCap`. En xinès i japonès horitzontals s'admet una inicial d'un caràcter (首字下沉); en text vertical o en paràgrafs que no comencen per lletra ni xifra (una referència, una fórmula o una marca de nota), la caplletra s'omet amb avís.
+- **Sortides**. Canvas, HTML i EPUB de maquetació fixa dibuixen la inicial al costat de les línies; l'HTML la col·loca immediatament davant la resta de la primera línia sense separació perquè els lectors de pantalla llegeixin la paraula sencera. En PDF etiquetat forma part del `P` del paràgraf i comparteix amb la resta del mot un `Span` amb `/ActualText`, així que en extreure text sempre es llegeix *Molt abans* i mai *M olt abans*. En EPUB fluid s'exporta amb `initial-letter` de CSS (amb alternativa flotant per a lectors que no l'admetin).
 
-Aquests paràmetres es comproven amb la resta de la configuració (vegeu [Avisos de configuració](/ca/docs/configuration-fonts-colors-viewers#avisos-de-configuració)): una clau desconeguda en una caplletra o en les paraules inicials es notifica com a `unknownConfigKey`; un `punctuation` o un `shortParagraph` amb un valor que no és cap dels admesos, o un `lines`, un `sink` o un `characters` que no és un nombre enter a partir d'1, com a `unknownConfigValue`, i es fa servir el valor per defecte. Les caplletres estan desactivades per defecte, de manera que cap document desat no canvia.
+Igual que la resta de la configuració, les caplletres es validen automàticament (consulta [Avisos de configuració](/ca/docs/configuration-fonts-colors-viewers#avisos-de-configuració)): una clau desconeguda genera `unknownConfigKey`, i un valor fora de rang per a `punctuation`, `shortParagraph` o enters inferiors a 1 a `lines`, `sink` o `characters` genera `unknownConfigValue` i aplica el valor per defecte. Com que les caplletres venen desactivades per defecte, cap document desat anteriorment no canvia.
 
 ### Una sola família per `fontFamily`
 
-`fontFamily` (aquí i en qualsevol altre camp de família de fonts (`headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, el `fontFamily` d'un estil de xip o d'un element de disseny…) indica **una** família. El canvas, la sortida HTML i el PDF han de compondre amb la mateixa font, i el PDF incrusta una font per família, sense cadena de reserva, de manera que una llista de fonts CSS no té a què recórrer. Si hi poses una llista, es compon amb la primera família i Postext en dona un [avís de configuració](/ca/docs/configuration-fonts-colors-viewers#avisos-de-configuració):
+Tant aquí com en qualsevol altre camp de família tipogràfica (`headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, o el `fontFamily` d'un estil de xip o d'un element de disseny), `fontFamily` accepta sempre **una única** família. El canvas, l'HTML i el PDF han de compondre exactament amb la mateixa font, i com que el PDF incrusta una sola font per família sense cadena de reserva, una llista de fonts CSS no tindria on recórrer. Si hi escrius una llista separada per comes, Postext agafarà només la primera família i emetrà un [avís de configuració](/ca/docs/configuration-fonts-colors-viewers#avisos-de-configuració):
 
 ```ts
 bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // es compon en EB Garamond
 ```
 
-Carrega aquesta família abans de compondre (consulta [Fonts personalitzades](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades) i el proveïdor de fonts a [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf)); si falta, el navegador mesura amb la seva font per defecte, digui el que digui la resta de la llista. Una coma entre cometes forma part del nom (`'"Foo, Bar"'` és una sola família).
+Assegura't de carregar aquesta família abans de compondre (consulta [Fonts personalitzades](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades) i el proveïdor de fonts a [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf)); si no està disponible, el navegador mesurarà amb la seva font per defecte sense fer cas de la resta de la llista. Si el nom real d'una font conté una coma, posa'l entre cometes (`'"Foo, Bar"'` es llegeix com una sola família).
 

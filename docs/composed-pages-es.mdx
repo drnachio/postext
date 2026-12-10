@@ -3,23 +3,27 @@
 export const metadata = {
   title: 'Páginas compuestas',
   sidebarTitle: 'Páginas compuestas',
-  description: 'Cómo se escribe una página compuesta en Markdown: el bloque de página, delimitado por cuatro signos de dos puntos, que indica la plantilla; los marcos y el atributo slot, que reparten el contenido entre los marcos de la plantilla; las ranuras repetidas y los módulos, y los avisos que saltan cuando el contenido no encaja con la plantilla o tapa otro marco',
+  description: 'Guía completa para escribir páginas compuestas en Markdown: el bloque de página, los marcos y ranuras, las rejillas de tarjetas repetidas, los módulos, las dobles páginas, el ajuste por desbordamiento y todos los avisos de revisión.',
   lang: 'es',
   lastUpdated: '2026-10-21',
   readingTime: '47 min',
   order: 39,
-  plainSummary: "Algunas páginas no son una columna de texto corrido, sino un conjunto de cajas, como la página de un libro de texto escolar con una banda para el título, un texto y tres cajas de colores con fotos. Postext las llama páginas compuestas. La forma de la página está en una plantilla de la configuración, y el Markdown solo dice qué trozo de texto va en cada caja. Esta página enseña a escribir ese Markdown: el bloque de página, los marcos, los nombres de ranura, las tarjetas repetidas en una rejilla y los bloques apilados como módulos. También recoge los avisos que da Postext cuando el texto y la plantilla no encajan.",
+  plainSummary: "No todas las páginas de una publicación son una simple columna de texto corrido: muchas combinan una banda de título, texto principal y varias cajas con fotos o actividades, como ocurre en un libro de texto o una revista. En Postext, ese tipo de diseño se resuelve mediante páginas compuestas. La geometría y el estilo viven en una plantilla dentro de la configuración, mientras que el Markdown se limita a aportar el contenido y a indicar en qué marco va cada pieza. En esta guía verás cómo escribir el bloque de página, asignar marcos mediante ranuras, usar tarjetas repetidas y módulos, y manejar dobles páginas o continuaciones. También encontrarás la referencia completa de los avisos que emite Postext cuando el texto y la plantilla no encajan.",
 };
 
 # Páginas compuestas
 
-**La plantilla guarda la forma de la página; el Markdown guarda el contenido y dice a qué marco va cada trozo.**
+**La plantilla define la arquitectura visual de la página; el Markdown aporta el texto y decide en qué marco entra cada contenido.**
 
-Una página compuesta se maqueta a partir de una plantilla definida en la configuración, en `pageTemplates`: marcos con nombre (una banda de título, un texto, una caja con su foto), grupos que se mueven juntos y una decoración. En el Markdown, la página es un bloque delimitado que indica qué plantilla usa y reparte el contenido entre los marcos por su nombre. En el Markdown nunca se escriben posiciones ni tamaños, y en la configuración nunca se escribe el texto, así que una traducción reutiliza la misma plantilla con otras palabras.
+Una página compuesta se construye a partir de una plantilla definida en `pageTemplates` dentro de la configuración. Esa plantilla describe el esqueleto visual: marcos con nombre (una banda de título, una columna de lectura, una caja de resumen con su foto), grupos que se desplazan juntos y elementos decorativos.
 
-Esta página trata del Markdown y de cómo se compone la página a partir de él. La plantilla en sí (sus marcos, tamaños, estilos y decoración) se describe en [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages). Un documento sin páginas compuestas se maqueta exactamente igual que antes.
+En el archivo Markdown solo declaras qué plantilla usa la página y repartes el contenido entre sus marcos por nombre. Nunca escribes coordenadas ni medidas en el texto, y nunca guardas párrafos en la configuración. Gracias a esa separación, traducir un libro o crear otra edición reutiliza exactamente la misma plantilla con un texto distinto.
+
+Aquí nos centramos en cómo escribir el Markdown de una página compuesta y en cómo Postext lo maqueta paso a paso. Para definir la plantilla en sí —sus marcos, dimensiones, estilos y decoración—, consulta [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages). Si tu documento no incluye páginas compuestas, todo sigue maquetándose exactamente igual que siempre.
 
 <YouTubeVideo film="composedPages" />
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"Cómo se combinan la plantilla y el Markdown en una página compuesta","desc":"La plantilla define los marcos y ranuras; el Markdown aporta el contenido por nombre de ranura; Postext compone la página final.","caption":"La plantilla fija la geometría de los marcos; tu Markdown solo rellena cada ranura por su nombre.","templateTitle":"1. Plantilla (config)","templateSub":"pageTemplates","markdownTitle":"2. Contenido (Markdown)","markdownSub":"::::page + :::frame","outputTitle":"3. Página compuesta","outputSub":"Geometría resuelta","slotHeader":"slot: cabecera","slotMain":"flow (principal)","slotCard":"slot: caja","slotPhoto":"slot: foto","plus":"+","equals":"compone"}' />
 
 ## El bloque de página
 
@@ -31,7 +35,9 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
 ::::
 ```
 
-Una página compuesta se escribe como un *bloque de página*: se abre con una línea de **cuatro signos de dos puntos** seguida de `page` y sus atributos, y se cierra con una línea que solo contiene el **mismo número de signos de dos puntos**. Dentro, los contenedores de tres signos (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) se abren y se cierran como siempre, así que un `:::` suelto cierra el más interior de ellos y nunca la página. Una página abierta con cinco signos (`:::::page`) se cierra con cinco, y entonces una línea de cuatro signos dentro de ella es texto normal.
+Cada página compuesta se escribe dentro de un **bloque de página**: empieza con cuatro signos de dos puntos seguidos de `page` y sus atributos (`::::page{...}`), y se cierra con una línea formada solo por esos mismos cuatro signos (`::::`).
+
+¿Por qué cuatro signos de dos puntos en lugar de tres? Porque así puedes anidar dentro cualquier contenedor habitual de tres signos (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) sin que haya ambigüedades: un `:::` siempre cierra el contenedor interno más cercano y jamás cierra la página por error. Si abres una página con cinco signos (`:::::page`), deberás cerrarla también con cinco, y cualquier línea de cuatro signos que quede en medio se tratará como texto normal.
 
 <table>
   <thead>
@@ -41,25 +47,25 @@ Una página compuesta se escribe como un *bloque de página*: se abre con una l�
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>template="…"</code></td><td>Obligatorio. El id de una entrada de <code>pageTemplates</code>.</td></tr>
-    <tr><td><code>spread</code></td><td>La página es una doble página, formada por dos páginas enfrentadas (véase <a href="#dobles-páginas">Dobles páginas</a>). Tiene que coincidir con el <code>spread</code> de la plantilla; si no, manda la plantilla y salta el aviso <code>spreadMismatch</code>.</td></tr>
-    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Un ancla: un <code>:ref</code> que remita a ella imprime el número de página de la página compuesta.</td></tr>
-    <tr><td><code>palette="…"</code></td><td>Colores de las entradas de la paleta para esta página, como pares <code>entrada=#hex</code> separados por comas: <code>palette="tinte=#f6c3d0"</code> para una página cuyas cajas toman el tono del tema. Todos los colores de sus marcos y de su decoración vinculados a la paleta los toman, por encima de la <code>palette</code> de la plantilla. Desde postext 1.42.</td></tr>
-    <tr><td>una marca como <code>frontmatter</code></td><td>Un atributo que un elemento de la plantilla nombra en <code>when</code> o <code>unless</code>: <code>frontmatter</code> en una portadilla quita el folio y la banda que la plantilla dibuja en las páginas del cuerpo. Escrito solo queda fijado, y también con cualquier valor salvo <code>false</code>. Véase <a href="/es/docs/configuration-composed-pages#se-dibuja-si-la-página-lo-dice">Se dibuja si la página lo dice</a>. Desde postext 1.50.</td></tr>
-    <tr><td>cualquier otro</td><td>Un valor que la plantilla lee como <code>&#123;attr.name&#125;</code>, por ejemplo una imagen de fondo elegida página a página: <code>fondo="banda-retos"</code> con <code>resourceId: "&#123;attr.fondo&#125;"</code> en la decoración.</td></tr>
+    <tr><td><code>template="…"</code></td><td>Obligatorio. Identificador de una plantilla declarada en <code>pageTemplates</code>.</td></tr>
+    <tr><td><code>spread</code></td><td>Indica que se trata de una doble página formada por dos páginas enfrentadas (consulta <a href="#dobles-páginas">Dobles páginas</a>). Debe coincidir con el ajuste <code>spread</code> de la plantilla; si discrepan, prevalece la plantilla y salta el aviso <code>spreadMismatch</code>.</td></tr>
+    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Crea un ancla en la página para que cualquier referencia <code>:ref</code> imprima su número de página.</td></tr>
+    <tr><td><code>palette="…"</code></td><td>Redefine colores de la paleta solo para esta página, mediante pares <code>entrada=#hex</code> separados por comas (por ejemplo, <code>palette="tinte=#f6c3d0"</code> para dar a todas las cajas el color temático de la unidad). Todos los marcos y elementos decorativos vinculados a la paleta adoptan estos colores por encima de la <code>palette</code> de la plantilla. Disponible desde postext 1.42.</td></tr>
+    <tr><td>una marca como <code>frontmatter</code></td><td>Atributo booleano que los elementos de la plantilla pueden consultar en <code>when</code> o <code>unless</code>: por ejemplo, añadir <code>frontmatter</code> en una portadilla oculta el folio y la banda habituales del cuerpo. Basta con escribir el nombre del atributo (o asignarle cualquier valor distinto de <code>false</code>). Consulta <a href="/es/docs/configuration-composed-pages#se-dibuja-si-la-página-lo-dice">Se dibuja si la página lo dice</a>. Disponible desde postext 1.50.</td></tr>
+    <tr><td>cualquier otro</td><td>Pasa un valor personalizado que la plantilla lee mediante <code>&#123;attr.name&#125;</code>. Es muy útil para variar fondos página a página: si escribes <code>fondo="banda-retos"</code> y la decoración usa <code>resourceId: "&#123;attr.fondo&#125;"</code>, cada página muestra su propia imagen.</td></tr>
   </tbody>
 </table>
 
-Una página compuesta empieza siempre una página nueva (o una doble página), y el texto que sigue a su línea de cierre empieza en la siguiente.
+Una página compuesta siempre arranca en una página nueva (o en una doble página nueva), y el contenido que escribas después de su cierre pasa a la página siguiente.
 
-El `:::page{split=…}`, con tres signos de dos puntos, es una página de cómic (véase [Cómics](/es/docs/comics)) y conserva ese significado. Un `:::page` de tres signos que lleve `template=` se sigue leyendo como página de cómic, y el aviso `pageFenceLength` indica que una página compuesta necesita cuatro signos de dos puntos.
+Ten en cuenta que `:::page{split=…}`, con solo tres signos de dos puntos, sigue reservado para las páginas de cómic (consulta [Cómics](/es/docs/comics)). Si escribes `:::page` con `template=` y solo tres signos, Postext lo interpreta como página de cómic y te avisa con `pageFenceLength` para recordarte que las páginas compuestas requieren cuatro signos.
 
-Cuando falta un delimitador, el analizador se recupera sin perder texto:
+Si te olvidas de cerrar algún delimitador, el analizador se recupera sin descartar tu texto:
 
-- una página que se queda abierta llega hasta el final del capítulo, y un aviso la marca como contenedor sin cerrar en su línea de apertura;
-- si aparece una línea `::::page` con una página todavía abierta, primero se cierra ahí la página abierta (con el mismo aviso);
-- la línea de cierre cierra cualquier marco o caja que siga abierto dentro de la página, con un aviso para cada uno;
-- una línea de cierre con otro número de signos de dos puntos no cierra la página: se queda en el texto, a la vista.
+- Si una página queda sin cerrar, se extiende hasta el final del capítulo y emite un aviso de contenedor sin cerrar en su línea inicial.
+- Si abres un nuevo `::::page` mientras el anterior sigue abierto, el bloque previo se cierra automáticamente en ese punto (con el mismo aviso).
+- El cierre de la página cierra también cualquier marco o recuadro que haya quedado abierto dentro, registrando un aviso para cada uno.
+- Una línea de cierre con un número distinto de signos de dos puntos no cierra la página y queda visible como texto normal.
 
 ## Marcos y ranuras
 
@@ -71,9 +77,11 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 :::
 ```
 
-Una **ranura** (el atributo `slot`) indica a qué marco va un trozo de contenido: coincide con el nombre de un marco de la plantilla. `:::frame{slot="…"}` envía a ese marco todo lo que contiene. Su contenido es Markdown completo: párrafos, listas, encabezados, chips, inserciones `::resource`, referencias `:ref`, notas al pie, `:::columns` y recuadros anidados. `label` y `title` fijan el texto de la pestaña o del título del marco, igual que en un `:::callout`; el aspecto del marco lo da el estilo de recuadro que le asigna la plantilla, y un trozo puede indicar un aspecto propio (véase [Aspectos de marco](#aspectos-de-marco)).
+Para dirigir cada parte de tu contenido a su caja correspondiente en la plantilla usas una **ranura** (el atributo `slot`), cuyo valor coincide con el nombre de un marco de la plantilla.
 
-Un bloque suelto también puede indicar su propia ranura:
+El contenedor `:::frame{slot="…"}` envía todo su contenido a ese marco. Dentro puedes escribir Markdown completo: párrafos, listas, encabezados, chips, recursos con `::resource`, referencias `:ref`, notas al pie, `:::columns` e incluso recuadros anidados. Los atributos `label` y `title` fijan el texto de la pestaña o del título del marco, exactamente igual que en `:::callout`. El estilo visual viene dado por el estilo de recuadro configurado en la plantilla, aunque también puedes asignar un aspecto distinto a un bloque concreto (consulta [Aspectos de marco](#aspectos-de-marco)).
+
+Cuando el contenido es un único bloque, no hace falta envolverlo en `:::frame`: puedes añadir `slot` directamente al bloque.
 
 <table>
   <thead>
@@ -84,26 +92,26 @@ Un bloque suelto también puede indicar su propia ranura:
   </thead>
   <tbody>
     <tr><td>Un encabezado</td><td><code>## Retos &#123;slot="retos-titulo"&#125;</code></td></tr>
-    <tr><td>Una inserción de recurso</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (los dos atributos, en cualquier orden)</td></tr>
-    <tr><td>Un listado de código</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
-    <tr><td>Un recuadro o cualquier otro contenedor</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code>: el recuadro entero va a la ranura</td></tr>
-    <tr><td>Una figura</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code> (véase más abajo)</td></tr>
+    <tr><td>Un recurso (imagen, ilustración…)</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (los atributos pueden ir en cualquier orden)</td></tr>
+    <tr><td>Un bloque de código</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
+    <tr><td>Un recuadro u otro contenedor</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code> (el contenedor completo va a esa ranura)</td></tr>
+    <tr><td>Una figura con rótulos</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code> (consulta <a href="/es/docs/composed-pages-figures">Figuras con rótulos</a>)</td></tr>
   </tbody>
 </table>
 
-Cómo se reparte el contenido:
+Así reparte Postext el contenido dentro de la página:
 
-- Si varios trozos tienen la misma ranura, se unen en el orden del Markdown, salvo en una rejilla que se repite, donde cada trozo es una tarjeta propia (véase [Ranuras repetidas](#ranuras-repetidas)).
-- El contenido sin ranura va al **marco de flujo** de la plantilla (el marcado con `flow`).
-- Un encabezado sin ranura va primero al marco que recibe su nivel (`takes: "h1"`), si la plantilla tiene alguno; así, el título de un tema de libro de texto es un simple `# Título` al principio de la página.
-- Un `:::toc` sin ranura va al marco con `takes: "toc"`, si la plantilla tiene alguno (véase *El índice en un marco*, más abajo).
-- El contenido que indica una ranura que no existe en la plantilla va al marco de flujo, con el aviso `slotUnknown`.
+- Si varios bloques apuntan a la misma ranura, se concatenan en el orden en que aparecen en el Markdown. La única excepción son las rejillas repetidas, donde cada bloque genera una tarjeta independiente (consulta [Ranuras repetidas](#ranuras-repetidas)).
+- Todo el contenido sin `slot` va al **marco de flujo** de la plantilla (el marco marcado con `flow`).
+- Un encabezado sin `slot` se envía primero al marco que captura su nivel (`takes: "h1"`), si la plantilla define uno. Así basta con escribir un `# Título` limpio al comienzo de la página para rellenar la banda de cabecera.
+- Un bloque `:::toc` sin `slot` va al marco que tiene `takes: "toc"`, si existe (consulta [El índice en un marco](#el-índice-en-un-marco)).
+- Si indicas una ranura que no existe en la plantilla, el contenido no se pierde: pasa al marco de flujo y se emite el aviso `slotUnknown`.
 
-Fuera de una página compuesta, `slot` se acepta pero no tiene ningún efecto.
+Fuera de una página compuesta, el atributo `slot` se admite sin errores pero no surte efecto.
 
 ### Ranuras repetidas
 
-Cuando la plantilla dibuja una tarjeta una sola vez y la coloca en una rejilla tantas veces como necesite la página (un grupo con `repeat`; véase [Configuración › Rejillas que repiten un juego de marcos](/es/docs/configuration-composed-pages#rejillas-que-repiten-un-juego-de-marcos)), cada `:::frame` que indica la ranura principal de la tarjeta es una tarjeta, en el orden en que se escribe:
+Cuando necesitas una cuadrícula de tarjetas idénticas —por ejemplo, una galería de animales con foto y pie—, no hace falta duplicar marcos en la plantilla. Basta con diseñar una sola tarjeta y marcar el grupo con `repeat` (consulta [Configuración › Rejillas que repiten un juego de marcos](/es/docs/configuration-composed-pages#rejillas-que-repiten-un-juego-de-marcos)). En el Markdown, cada `:::frame` dirigido a la ranura principal crea una nueva tarjeta, respetando el orden de escritura:
 
 ```md
 ::::page{template="fotos"}
@@ -127,16 +135,16 @@ La nutria
 ::::
 ```
 
-- **Miembros de la tarjeta.** Dentro del trozo de la tarjeta, un bloque o un `:::frame` que indica otro marco del juego (aquí `pie`, la pastilla del pie) va a ese marco de la misma tarjeta. Todo lo demás va al marco principal de la tarjeta.
-- **Un bloque, una tarjeta.** Un `::resource{id="…" slot="foto"}` suelto, fuera de cualquier contenedor, también es una tarjeta.
-- **Nombres.** Las tarjetas se numeran desde 1: los marcos de la segunda tarjeta son `foto[2]` y `pie[2]`, y así aparecen en los avisos, en el registro de recomposición y en el Sandbox.
-- **Cuántas.** La página tiene tantas tarjetas como trozos. Una edición en español con cinco animales y una en inglés con cuatro usan la misma plantilla. Una rejilla con `repeat.max` admite ese número; cada trozo de más da el aviso `repeatOverflow` y va al marco de flujo.
+- **Submarcos de la tarjeta.** Dentro del bloque principal de una tarjeta, cualquier bloque o `:::frame` que apunte a otro marco del mismo conjunto (como `pie` en el ejemplo) se asigna a ese marco dentro de esa misma tarjeta. Todo el resto va al marco principal.
+- **Atajo para bloques individuales.** Un `::resource{id="…" slot="foto"}` suelto, sin contenedor envolvente, también genera su propia tarjeta.
+- **Numeración.** Las tarjetas se numeran empezando por 1. Así, los marcos de la segunda tarjeta se identifican como `foto[2]` y `pie[2]` en los avisos, en el registro de recomposición y en el Sandbox.
+- **Cantidad flexible.** La página genera tantas tarjetas como bloques escribas. Una edición en español con cinco animales y otra en inglés con cuatro comparten exactamente la misma plantilla. Si la rejilla define un límite `repeat.max`, cada tarjeta que lo supere provoca el aviso `repeatOverflow` y cae al marco de flujo.
 
-Un marco del juego solo se notifica como `slotEmpty` cuando ninguna tarjeta de la página lo rellena. Un marco repetido nunca recibe un encabezado, y nunca es el marco de flujo.
+Un marco perteneciente a una tarjeta repetida solo genera el aviso `slotEmpty` si queda vacío en todas las tarjetas de la página. Además, los marcos repetidos nunca capturan encabezados automáticamente ni actúan como marco de flujo.
 
 ### Aspectos de marco
 
-Un trozo puede llevar un aspecto con nombre: un juego de colores que la configuración define en `frameLooks` (véase [Configuración › Aspectos de marco](/es/docs/configuration-composed-pages#aspectos-de-marco)). El Markdown dice qué aspecto lleva y la configuración dice cómo es. En una rejilla, así cada tarjeta tiene su color y todas comparten una plantilla y un estilo:
+A veces conviene variar el color de un marco concreto —por ejemplo, dar un tono distinto a cada tarjeta de una rejilla— sin duplicar plantillas ni estilos de caja. Para eso existen los **aspectos de marco** (`frameLooks`; consulta [Configuración › Aspectos de marco](/es/docs/configuration-composed-pages#aspectos-de-marco)): juegos de colores con nombre que se definen en la configuración y se aplican desde el Markdown con el atributo `look`.
 
 ```md
 ::::page{template="fotos"}
@@ -160,13 +168,13 @@ La nutria
 ::::
 ```
 
-- **Dónde.** `look` va en la línea de apertura de cualquier trozo `:::frame{slot="…"}`. El trozo principal de una tarjeta (aquí el marco de la segunda foto) y un miembro anidado en él (cada pastilla) indican el suyo.
-- **Qué cambia.** El aspecto se pone sobre el estilo del marco y los colores propios de la plantilla, solo para ese trozo: las demás tarjetas conservan los suyos. El texto que sigue en otro marco (una cadena, una página de continuación) mantiene el aspecto.
-- **Un id desconocido.** Un id que `frameLooks` no tiene da el aviso `lookUnknown` en el atributo, con el id más parecido, y el marco conserva sus colores.
+- **Dónde se escribe.** Añade `look="…"` en la línea inicial de cualquier `:::frame{slot="…"}`. Funciona tanto en el marco principal de una tarjeta (como la segunda foto del ejemplo) como en cualquiera de sus submarcos anidados (las pastillas de pie).
+- **Alcance.** El aspecto sobrescribe el estilo y los colores del marco únicamente en ese bloque; las demás tarjetas conservan su diseño original. Si el texto continúa en otro marco encadenado o en una página añadida, mantiene el mismo aspecto.
+- **Identificadores desconocidos.** Si escribes un `look` que no existe en `frameLooks`, Postext emite el aviso `lookUnknown` sugiriendo el nombre más parecido y mantiene los colores originales del marco.
 
 ### Módulos en una página
 
-Una plantilla de página con un grupo de módulos (`modules: true`; véase [Configuración › Módulos](/es/docs/configuration-composed-pages#módulos)) toma sus bloques de los contenedores `:::module`, colocados uno debajo de otro en el orden en que se escriben. La plantilla del módulo dibuja el bloque; el contenedor guarda sus palabras:
+Si una plantilla incluye un grupo de módulos (`modules: true`; consulta [Configuración › Módulos](/es/docs/configuration-composed-pages#módulos)), puedes componer páginas flexibles apilando bloques `:::module` en el orden que necesites. Cada módulo tiene su propia miniplantilla y el Markdown solo rellena sus ranuras:
 
 ```md
 ::::page{template="tema"}
@@ -193,15 +201,15 @@ La vida en sus orillas
 ::::
 ```
 
-- **`template`** indica una plantilla con `role: 'module'`. **`name`** es opcional: da nombre a la instancia del módulo, de modo que sus marcos son `ramas.raiz` y `ramas.izq`. Sin él, la instancia es `<template>[n]`, el número del módulo entre los módulos de esa plantilla en la página: `arbol[1].raiz`. Un nombre que ya está ocupado en la página, o que contiene un espacio, `.`, `#`, `[` o `]`, se sustituye por ese nombre por defecto (`moduleNameRejected`).
-- **Las ranuras** de dentro de un `:::module` son las del propio módulo: `slot="raiz"` llega al marco `raiz` de este módulo, y dos módulos de una misma plantilla en una página no mezclan sus palabras. El contenido sin ranura va al marco de flujo del módulo, y un encabezado, al marco del módulo que recibe su nivel; si no hay ninguno de los dos, al marco de flujo de la página.
-- **Orden.** Los módulos se apilan en el orden del Markdown, así que otra página puede poner los mismos bloques en otro orden, o con un árbol más, sin plantilla nueva.
-- **Uno al lado de otro.** Si el grupo de módulos es una fila o una rejilla, o tiene grupos propios dentro (`within`), los mismos bloques quedan uno al lado de otro: dos `:::module{template="aviso"}` seguidos de cuatro `:::module{template="tarjeta"}` forman una fila de dos recuadros sobre una rejilla de 2 × 2 tarjetas. El Markdown sigue diciendo solo qué módulos van y en qué orden (consulta [Configuración › Módulos](/es/docs/configuration-composed-pages#módulos)). Desde postext 1.51 un grupo también puede estar dentro de una fila, así que un recuadro se coloca al lado de una columna de tarjetas, y los módulos de una fila se reparten su espacio con `grow` y `shrink`.
-- Un `:::module` fuera de un bloque de página es una caja normal con su contenido. Un módulo dentro de otro no está admitido (`moduleNested`).
+- **Identificación del módulo.** `template` señala una plantilla declarada con `role: 'module'`. El atributo opcional `name` asigna un nombre propio a esa instancia para que sus marcos se identifiquen como `ramas.raiz` o `ramas.izq`. Si lo omites, Postext genera `<template>[n]` según el orden de aparición de esa plantilla en la página (por ejemplo, `arbol[1].raiz`). Si el nombre ya está en uso en la página o contiene espacios, `.`, `#`, `[` o `]`, se sustituye por el nombre automático y se emite `moduleNameRejected`.
+- **Ranuras aisladas.** Las ranuras dentro de un `:::module` pertenecen solo a ese módulo: `slot="raiz"` siempre va al marco `raiz` de esa instancia, de modo que puedes repetir un mismo módulo varias veces en la página sin que se mezclen sus textos. El contenido sin ranura va al marco de flujo del módulo y los encabezados al marco que capture su nivel; si el módulo no tiene ninguno, pasan al marco de flujo de la página.
+- **Orden y variedad.** Los módulos se colocan en el orden en que aparecen en el Markdown. Así, otra página puede reordenar los mismos bloques o añadir un segundo árbol sin crear una nueva plantilla de página.
+- **Disposición horizontal y combinada.** Si el grupo de módulos se configura como fila o rejilla, o define subgrupos internos (`within`), los bloques se sitúan uno junto a otro: por ejemplo, dos `:::module{template="aviso"}` seguidos de cuatro `:::module{template="tarjeta"}` forman automáticamente una fila de dos avisos sobre una rejilla de 2 × 2 tarjetas, sin cambiar nada en el Markdown (consulta [Configuración › Módulos](/es/docs/configuration-composed-pages#módulos)). Desde postext 1.51, un grupo también puede vivir dentro de una fila —permitiendo colocar un recuadro junto a una columna de tarjetas— y los módulos de una fila reparten su anchura mediante `grow` y `shrink`.
+- **Restricciones.** Fuera de una página compuesta, `:::module` se renderiza como una caja corriente. No está permitido anidar un módulo dentro de otro (`moduleNested`).
 
 ## Ejemplo
 
-La página de un libro de texto escolar, con una banda de título, un texto con su lista y tres cajas de colores, cada una con su foto al lado:
+Veamos una página completa de un libro de texto escolar: una banda de título, una introducción con lista y tres cajas temáticas acompañadas cada una por su fotografía.
 
 ```md
 ::::page{template="tema-cajas" fondo="banda-retos"}
@@ -235,27 +243,33 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-El título va al marco que recibe `h1`; el subtítulo, el párrafo y la lista, al marco de flujo; cada caja y cada foto, al marco de su ranura. La edición en catalán tiene las mismas líneas con otras palabras: la plantilla, las ranuras y las fotos no cambian.
+El título entra automáticamente en el marco que recibe `h1`; el subtítulo, el párrafo y la lista fluyen en el marco principal (`flow`); y cada caja con su fotografía ocupa la ranura indicada. Cuando toque preparar la edición en catalán o en inglés, bastará con traducir los textos: la plantilla, las ranuras y los recursos permanecen intactos.
 
 ## Cómo se compone la página
 
-Una página compuesta ocupa una página propia (con el rol `composed` para el filtro `pages` de los elementos de diseño). La plantilla se elige según el lado en que cae la página, de modo que se aplica su `variants.recto` o su `variants.verso`. Después se coloca y se rellena cada marco, uno tras otro, con la tipografía del resto del libro: los estilos de párrafo y de encabezado, las listas, los chips, las llamadas de nota y el estilo de recuadro del marco.
+Cada página compuesta ocupa una página independiente con el rol `composed` (útil para filtrar elementos de diseño mediante `pages`). Al empezar a maquetarla, Postext identifica si cae en página impar o par y aplica `variants.recto` o `variants.verso` según corresponda.
+
+A continuación coloca y compone cada marco aplicando la tipografía general del libro: estilos de párrafo y de encabezado, listas, chips, llamadas de nota al pie y el estilo de recuadro asignado al marco.
 
 ### Colocar los marcos
 
-Un marco se coloca en su celda de la retícula, o donde indique su `placement` (un anclaje, un borde y un desplazamiento, como un elemento de diseño), o, si no tiene ninguno de los dos, en la esquina superior izquierda del área de la plantilla, con todo el ancho del área. Un marco anclado a otro (`"to": "#dinero"`) se coloca después de él y se mueve con él: `below` lo pone debajo del otro marco; `right-of`, a su lado, y una esquina como `top-right` lo fija a esa esquina de la caja del otro marco.
+Cada marco se posiciona en su celda de la retícula o según su `placement` (anclaje, borde y desplazamiento, igual que cualquier elemento de diseño). Si no especifica ninguno de los dos, parte de la esquina superior izquierda del área de la plantilla ocupando todo su ancho.
 
-Su altura puede ser fija (una longitud o un porcentaje), `fill` (hasta el borde del área) o `auto`, el valor predeterminado: la altura del contenido que recibe, entre `minHeight` y `maxHeight`, sin pasar nunca del pie del área. En un marco más alto que su contenido, `verticalAlign` indica dónde queda ese contenido (`top`, `middle`, `bottom`, o `justify` para repartir el espacio entre sus bloques). El estilo de recuadro del marco dibuja el fondo, el borde, las esquinas redondeadas, la banda y el icono al tamaño completo del marco; el `label` de la línea de apertura `:::frame` se imprime en la pestaña del estilo.
+Cuando un marco se ancla a otro (`"to": "#dinero"`), se calcula después de su referencia y se desplaza junto con ella: `below` lo sitúa debajo, `right-of` a su derecha, y una esquina como `top-right` lo fija a esa esquina del marco de referencia.
+
+La altura de un marco puede ser fija (una medida o porcentaje), `fill` (hasta el límite inferior del área) o `auto` (valor por defecto), que se adapta al contenido entre `minHeight` y `maxHeight` sin rebasar nunca el pie del área. Si el marco es más alto que su contenido, `verticalAlign` decide cómo se reparte el espacio (`top`, `middle`, `bottom`, o `justify` para distribuir bloques verticalmente). El estilo de recuadro pinta el fondo, borde, esquinas redondeadas, banda lateral e icono a tamaño completo del marco, y el atributo `label` de `:::frame` rellena su pestaña.
 
 ### El marco de flujo y los encabezados
 
-El contenido que no indica ninguna ranura va al marco marcado con `flow`; el primer encabezado de cada nivel va al marco que lo recibe con `takes`. Los marcos de una página se leen en el orden en que su contenido aparece por primera vez en el Markdown, cada uno completo: un lector de pantalla, el PDF etiquetado y las salidas de maquetación fluida leen una caja después del texto que abre la página, no en medio de él.
+Todo contenido sin ranura cae en el marco marcado con `flow`, mientras que el primer encabezado de cada nivel se dirige al marco que lo captura con `takes`.
 
-Un encabezado colocado en un marco conserva el diseño de su nivel o de su estilo de encabezado (una pestaña, una banda, el `{titleText}` que fija el diseño), maquetado al ancho del marco como en una columna de la página, y el marco deja sitio para ese diseño; si el texto del marco se reduce, el diseño se reduce con él, y si el marco está girado, gira con él. Consulta [En cajas y marcos](/es/docs/configuration-headings#en-cajas-y-marcos). Hasta postext 1.36, estos encabezados se componían sin diseño.
+El orden de lectura de una página sigue siempre la primera aparición de cada ranura en el Markdown, leyendo cada marco completo antes de pasar al siguiente. Así, los lectores de pantalla, el PDF etiquetado y los libros de maquetación fluida recorren las cajas en un orden lógico —por ejemplo, después del texto introductorio— y no intercaladas a mitad de un párrafo.
+
+Los encabezados colocados dentro de un marco conservan el diseño configurado para su nivel o estilo (pestañas, bandas o el patrón `{titleText}`), maquetado al ancho del marco igual que en una columna normal. El marco reserva el espacio necesario para ese diseño; si el marco reduce su escala o gira, el diseño del encabezado lo acompaña (consulta [En cajas y marcos](/es/docs/configuration-headings#en-cajas-y-marcos)). Hasta postext 1.36, estos encabezados se componían sin su diseño decorativo.
 
 ### El índice en un marco
 
-Un marco puede componer el índice (desde postext 1.42). Da a la plantilla un marco con `takes: "toc"` y escribe `:::toc` dentro del bloque de página, o escríbelo dentro del `:::frame` que indica la ranura:
+Desde postext 1.42, puedes insertar un índice directamente dentro de un marco. Solo tienes que añadir a la plantilla un marco con `takes: "toc"` y escribir `:::toc` en la página (o colocarlo dentro de un `:::frame` dirigido a esa ranura):
 
 ```md
 ::::page{template="contents"}
@@ -265,28 +279,34 @@ Un marco puede componer el índice (desde postext 1.42). Da a la plantilla un ma
 ::::
 ```
 
-El marco compone las filas con las reglas del índice, igual que el texto corrido. Cada parte tiene su fila, dibujada según `toc.parts.design`; cada entrada conserva su número, su línea de puntos y su folio, y enlaza con la página a la que remite; el marco no añade espacio de párrafo entre las entradas. `keep` funciona en el marco: con `overflow.continueIn: "next-page"`, un bloque del índice que cabe entero en un marco pasa entero a la página añadida, y uno más alto que el marco se corta después de la entrada que lo encabeza y de `toc.groups.minEntriesAfterHead` entradas más, y la página añadida empieza repitiendo esa entrada (`toc.groups.continuation`). La marca del corte (`overflow.mark`) y el texto al principio de la página añadida (`overflow.fromMark`) funcionan como en cualquier marco.
+El marco compone el índice siguiendo las mismas reglas que en texto corrido: cada parte usa `toc.parts.design`, cada entrada conserva su numeración, línea de puntos, folio y enlace interactivo, y no se añade espaciado extra entre filas.
 
-El título que va sobre la lista es un encabezado corriente, y el índice lo incluye salvo que su estilo de encabezado diga `toc: false` o el encabezado tenga `{toc="false"}`, igual que en el texto corrido. El fondo de la página (un color o una imagen bajo toda la hoja) es la decoración de la plantilla: se pinta bajo los marcos y se repite en cada página que añade el índice. Un salto de página entre partes (`toc.parts.breakBefore`) funciona en un marco que puede continuar (`overflow.continueIn: "next-page"`, o un marco con `next`): el marco se corta antes de cada parte salvo la primera, aunque todo cupiera, y cada parte abre la página añadida o el marco siguiente. Un marco que no puede continuar ignora el salto. Desde postext 1.43.
+También se respeta `keep`: si el marco tiene `overflow.continueIn: "next-page"`, un bloque del índice que cabe entero pasa completo a la página añadida. Si supera la altura del marco, se divide después de su entrada principal y al menos `toc.groups.minEntriesAfterHead` entradas más, repitiendo esa cabecera en la nueva página (`toc.groups.continuation`). Tanto la marca de corte (`overflow.mark`) como el texto de procedencia (`overflow.fromMark`) funcionan igual que en cualquier otro marco.
+
+El título sobre el índice es un encabezado normal y aparecerá en el propio índice a menos que su estilo incluya `toc: false` o le añadas `{toc="false"}`. El fondo decorativo de la plantilla se pinta bajo los marcos y se repite en cada página adicional que necesite el índice.
+
+Desde postext 1.43, los saltos de página entre partes (`toc.parts.breakBefore`) también funcionan en marcos con continuación (`overflow.continueIn: "next-page"` o encadenados con `next`): el marco corta antes de cada nueva parte (salvo la primera) aunque sobre espacio, abriendo una página añadida o pasando al marco siguiente. En un marco sin continuación, este salto se ignora.
 
 ### Encadenar marcos
 
-`next` envía lo que no cabe en un marco a otro marco de la misma página, y lo que no cabe en ese, a otro, como los marcos de texto enlazados:
+Con la propiedad `next` puedes enlazar marcos de una misma página para que el texto que no cabe en uno fluya automáticamente hacia el siguiente, al estilo de los marcos de texto enlazados en maquetación editorial:
 
 ```json
 { "name": "columna-1", "flow": true, "next": "columna-2", "height": { "value": 120, "unit": "mm" } },
 { "name": "columna-2", "placement": { "anchor": { "to": "#columna-1", "edge": "right-of" } } }
 ```
 
-El texto se corta entre dos líneas y continúa en el marco siguiente, donde se vuelve a cortar al ancho de ese marco, sin que se pierda ni se repita nada. `overflow.continueIn: "#frame"` significa lo mismo.
+El corte se produce limpiamente entre líneas y el texto se recompone al ancho del marco destino sin perder ni duplicar una sola palabra. Escribir `overflow.continueIn: "#frame"` produce exactamente el mismo resultado.
 
-Un marco se corta igual que el texto corrido. Un encabezado nunca termina un trozo: va con las líneas que introduce. Un corte entre los elementos de una lista deja al menos dos elementos a cada lado (uno si `bodyText.avoidOrphansInLists` o `bodyText.avoidWidowsInLists` están desactivados), y con `bodyText.shortListSplit: 'avoid'` una lista de hasta `bodyText.shortListMaxItems` elementos no se corta entre sus elementos. Cuando ningún corte lo permite, el trozo termina antes del encabezado o de la lista, o dentro de uno de los elementos de la lista. Para seguir en una página añadida después de esta, consulta [Cuando el texto sigue](#cuando-el-texto-sigue).
+Las reglas tipográficas de partición son las mismas que en texto corrido: un encabezado nunca queda huérfano al pie de un marco, las listas mantienen al menos dos elementos a cada lado (o uno si desactivas `bodyText.avoidOrphansInLists` o `bodyText.avoidWidowsInLists`), y con `bodyText.shortListSplit: 'avoid'` las listas cortas de hasta `bodyText.shortListMaxItems` elementos no se parten. Si ninguna división limpia es posible, el corte se realiza antes del encabezado o de la lista, o dentro de uno de sus elementos. Para continuar el texto en una página nueva, consulta [Cuando el texto sigue](#cuando-el-texto-sigue).
 
 ### Marcos que apartan el texto
 
-Un marco con `exclude: "push"` aparta de su rectángulo el texto de los demás marcos: una línea de otro marco que choca con él se compone más corta por el lado que cubre el rectángulo, igual que el texto rodea una imagen en el texto corrido. Una foto anclada a la esquina de una caja y marcada con `push` hace que el texto de la caja corra a su lado. Si una caja debe dejar libre una columna fija para sus imágenes, puede usar `padding` en su lugar.
+Cuando marcas un marco con `exclude: "push"`, su rectángulo empuja el texto de los demás marcos que coinciden en altura: las líneas se acortan por el lado cubierto para rodear el obstáculo, igual que el texto rodea una imagen flotante. Es perfecto para anclar una fotografía en una esquina de una caja y dejar que el texto fluya a su alrededor. Si en cambio necesitas reservar una columna fija vacía a un lado, te resultará más limpio usar `padding`.
 
-Si además tiene `"wrap": "contour"`, el marco aparta el texto con la forma de las imágenes que contiene en lugar de con su rectángulo: el canal alfa de una ilustración recortada o el polígono del `contour` de su recurso. Cada línea del otro marco se acorta tanto como ocupa la forma a su lado, así que el texto de una caja sigue la silueta de un dibujo colocado encima, sin tener que escribir saltos de línea ni sangrías línea a línea. Los pies y demás textos del marco que aparta conservan sus cajas, un marco girado aparta con su caja, y una imagen cuya forma no se conoce también aparta con su caja, con un aviso `textWrap` (motivo `noContour`). Consulta [Formato del documento › Ajuste al contorno](/es/docs/document-format-resources#ajuste-al-contorno) para la forma, su umbral y su margen.
+Si además añades `"wrap": "contour"`, el texto deja de rodear un simple rectángulo y se ciñe a la silueta real de la imagen —ya sea el canal alfa de una ilustración recortada o el polígono definido en el `contour` del recurso—. Así el texto recorre la forma de un dibujo sin necesidad de saltos manuales ni sangrías artesanales.
+
+Ten en cuenta tres detalles: los pies y demás textos del marco que aparta conservan su propia caja rectangular; un marco girado siempre aparta con su caja exterior; y si una imagen no tiene silueta conocida, también aparta con su rectángulo y lanza el aviso `textWrap` (motivo `noContour`). Para ajustar el contorno, el umbral y el margen de separación, consulta [Formato del documento › Ajuste al contorno](/es/docs/document-format-resources#ajuste-al-contorno).
 
 ```json
 { "name": "drawing", "exclude": "push", "wrap": "contour", "layer": 2,
@@ -295,28 +315,34 @@ Si además tiene `"wrap": "contour"`, el marco aparta el texto con la forma de l
 
 ### Decoración, cabeceras y capas
 
-La `decoration` de la plantilla (imágenes, filetes, cajas y textos breves) se coloca cuando los marcos ya tienen su caja definitiva, así que un elemento puede anclarse a un marco (`"to": "#gasto"`) y seguirlo, y un [conector](/es/docs/configuration-composed-pages#conectores) puede unir dos marcos con una línea que se mantiene sobre ellos por mucho que sus palabras los muevan. Sus textos leen los atributos de la propia página: `fondo="banda-retos"` en el bloque de página da `{attr.fondo}`, por ejemplo para elegir página a página una imagen de fondo con `"resourceId": "{attr.fondo}"`. Las cabeceras y los pies de página también los leen. El `header` o el `footer` de una plantilla sustituye al de la sección, `false` lo oculta y, si la plantilla no fija ninguno, se imprimen los de la sección. En una página de derecha a izquierda o vertical, los marcos siguen el flujo en espejo o girado, mientras que la decoración se queda fija en la hoja: un elemento colocado en un borde de inicio o de final (`top-start`, véase [Colocación de elementos](/es/docs/configuration-headers-footers#colocación-de-elementos)) queda junto a su marco en todas las ediciones.
+La `decoration` de la plantilla (imágenes de fondo, filetes, cajas gráficas y textos breves) se calcula una vez resuelto el tamaño definitivo de todos los marcos. Gracias a eso, un elemento decorativo puede anclarse a un marco (`"to": "#gasto"`) y acompañarlo si crece, y un [conector](/es/docs/configuration-composed-pages#conectores) puede unir dos cajas manteniéndose siempre conectado aunque cambie la longitud del texto.
 
-Los marcos se pintan en el orden de su `layer`: la decoración en la capa 0, los marcos en la 1 por defecto, una capa más alta encima de una más baja y una capa negativa debajo de la decoración. `rotate` gira un marco junto con su contenido, en cualquier ángulo y alrededor del centro del marco, en el canvas, en el PDF, en el visor HTML y en el EPUB de maquetación fija.
+Tanto la decoración como las cabeceras y pies de página leen los atributos del bloque de página: si escribes `fondo="banda-retos"` al abrir la página, cualquier `"resourceId": "{attr.fondo}"` cargará esa imagen en esa página concreta.
+
+En cuanto a cabeceras y pies (`header` y `footer`), los definidos en la plantilla sustituyen a los de la sección; asignar `false` los oculta, y omitirlos hereda los de la sección. En libros de derecha a izquierda o escritura vertical, los marcos se reflejan o giran siguiendo el flujo de lectura, mientras que la decoración permanece fija sobre la hoja física; para que un elemento siga a su marco en todos los idiomas, colócalo en un borde lógico de inicio o final como `top-start` (consulta [Colocación de elementos](/es/docs/configuration-headers-footers#colocación-de-elementos)).
+
+El orden de pintado se controla mediante `layer`: la decoración se dibuja en la capa `0` y los marcos, por defecto, en la capa `1`. Una capa más alta cubre a una más baja, y una capa negativa queda detrás de la decoración. Por su parte, `rotate` gira un marco junto con todo su contenido alrededor de su centro en cualquier ángulo, tanto en el canvas como en el PDF, el visor HTML y el EPUB de maquetación fija.
 
 ### Contenido que no cabe
 
-Si el contenido de un marco es más alto que el marco y no hay un marco siguiente en el que continuar ni una página en la que seguir (`overflow.continueIn`), el documento lo conserva entero, pero solo se muestra lo que cabe: en la salida paginada, el resto se corta al pie del marco, y el aviso [`frameOverflow`](#frameoverflow) indica cuánto. El contenido que no recoge ningún marco (porque no hay marco de flujo o falta un marco en ese lado) se compone como texto corrido en la página que sigue a la página compuesta.
+Si el contenido supera la altura de un marco y este no tiene un marco siguiente (`next`) ni continuación en otra página (`overflow.continueIn`), nada se borra del documento, pero en las salidas paginadas el excedente se recorta al pie del marco y salta el aviso [`frameOverflow`](#frameoverflow) indicando cuántos milímetros sobran.
+
+Por otro lado, si algún contenido queda huérfano sin marco asignado (porque la plantilla carece de marco de flujo o ese lado de la página omite el marco), Postext lo compone como texto corrido en la página inmediatamente posterior.
 
 ## Fuera del papel: HTML, EPUB y PDF etiquetado
 
-Todas las salidas leen una página compuesta en el orden de su Markdown, no en el orden en que la plantilla enumera sus marcos ni en el que pinta sus capas.
+Un principio esencial de Postext es que el orden de lectura nunca depende de cómo estén ordenados los marcos en la plantilla ni de sus capas de pintado: todas las salidas leen la página en el orden exacto de tu Markdown.
 
-- **EPUB de maquetación fluida.** La página se convierte en una sección (`<section class="pt-composed pt-composed-tema-cajas">`) que se abre con la marca de salto de página. Cada marco es un bloque de esa sección (`<div class="pt-frame pt-frame-dinero">`), colocado donde su contenido aparece por primera vez en el Markdown; un marco y los marcos en los que continúa su cadena `next` forman un solo bloque, igual que un marco cuyo contenido sigue en páginas añadidas: los trozos se unen, un párrafo cortado entre dos páginas es un solo párrafo y la marca de salto de la página añadida queda dentro de él, donde empieza el texto de esa página. Un marco dibujado con un estilo de recuadro conserva la caja de ese estilo: fondo, borde, relleno interior, texto base y su `label` como título de la caja. Un marco sin estilo es un bloque sin más. La decoración (imágenes de fondo, tarjetas, textos de diseño) pertenece a la página impresa y se deja fuera.
-- **Rótulos de las figuras.** El visor HTML y el EPUB de maquetación fija escriben cada rótulo dibujado como texto justo después de su imagen, en el orden en que se escribieron (`<div class="pt-figure-label">`, girado con una matriz CSS), así que un lector de pantalla lee el texto alternativo de la imagen y después sus palabras. La imagen que incluye el EPUB no los muestra. El libro de maquetación fluida dibuja los rótulos sencillos en un SVG superpuesto a la imagen (`pt-label-layer`, en las coordenadas de la propia imagen, de modo que las palabras se escalan con ella; desde postext 1.40): palabras en negrita o cursiva, con el halo y la placa de su estilo y el giro de `rotate`. Los rótulos verticales y los que contienen una fórmula, un chip o una marca quedan fuera del SVG. Los rótulos de un libro de derecha a izquierda se dibujan tal como quedan en la hoja (desde postext 1.42): cada palabra en la x que midió la impresión, y cada palabra en una escritura de derecha a izquierda como un texto propio de derecha a izquierda anclado en su borde derecho, para que el navegador una sus letras. Todos se enumeran después de la imagen, dentro de su figura, en una lista oculta a la vista (`pt-figure-labels pt-hidden`) que un lector de pantalla lee una sola vez. Un rótulo que no se dibuja (porque su ancla no existe) va, en cambio, a continuación del texto alternativo de la imagen: `Mapa de Europa (Madrid)`; los rótulos en chino y japonés usan `（…、…）`, y los árabes, la coma árabe.
-- **Visor HTML y EPUB de maquetación fija.** Los dos muestran la página impresa con su plantilla aplicada: cada marco en su caja, girado según `rotate`, recortado cuando su contenido desborda, pintado sobre los marcos de capas inferiores y con la decoración en la capa 0. El marcado enumera los marcos en orden de lectura y los pinta en orden de capas con `z-index`, de modo que las tecnologías de apoyo siguen el Markdown mientras la página se ve como impresa. Las imágenes decorativas quedan ocultas para las tecnologías de apoyo (`alt=""`). Las fuentes de la decoración están entre las que el Sandbox incrusta en un EPUB; un EPUB de maquetación fija generado sin alguna de ellas da el aviso `missingFont`.
-- **PDF etiquetado.** El árbol de estructura lee los marcos en el mismo orden. Cada marco, o cadena de marcos, es un `Div` con sus encabezados, párrafos y listas, y los trozos de un marco que sigue en páginas añadidas forman ese mismo `Div` (un párrafo cortado entre páginas es un solo `P`, y la marca de continuación, un artefacto); cada una de sus imágenes es un `Figure` seguido de un `Div` con un `P` por rótulo dibujado, en el orden en que se escribieron. El halo y la placa de un rótulo son artefactos de maquetación, así que sus palabras se leen una sola vez; la decoración también es un artefacto de maquetación.
+- **EPUB de maquetación fluida.** Cada página compuesta genera una sección (`<section class="pt-composed pt-composed-tema-cajas">`) precedida de una marca de salto de página. Cada marco se exporta como un bloque (`<div class="pt-frame pt-frame-dinero">`) en el punto donde su contenido aparece por primera vez en el Markdown. Los marcos encadenados con `next` y las continuaciones en páginas añadidas se reagrupan en un único bloque continuo: un párrafo partido entre dos páginas vuelve a ser un solo párrafo con la marca de salto de página en su interior. Si el marco utiliza un estilo de recuadro, conserva su caja visual (fondo, borde, relleno, tipografía y `label` como título); si no tiene estilo, sale como un bloque limpio. La decoración puramente visual (fondos, adornos, textos de diseño) se omite.
+- **Rótulos de las figuras.** En el visor HTML y el EPUB de maquetación fija, cada rótulo se escribe como texto real justo después de la imagen, en orden de escritura (`<div class="pt-figure-label">`, girado con matriz CSS), de modo que un lector de pantalla lee el texto alternativo y después cada rótulo. La imagen incrustada en el EPUB queda limpia, sin texto quemado. En el EPUB de maquetación fluida (desde postext 1.40), los rótulos sencillos se renderizan en una capa SVG superpuesta (`pt-label-layer`) en las coordenadas de la imagen para escalar con ella, conservando negritas, cursivas, halo, placa y `rotate`; los rótulos verticales o con fórmulas, chips o marcas de resaltado quedan fuera del SVG. En libros de derecha a izquierda (desde postext 1.42), cada palabra se coloca en la coordenada X calculada para impresión y las palabras en escritura RTL se anclan a su borde derecho para mantener la ligadura correcta de sus letras. Todos los rótulos se agrupan además en una lista oculta visualmente (`pt-figure-labels pt-hidden`) para que los lectores de pantalla los lean una sola vez. Si un rótulo no pudo dibujarse porque faltaba su ancla, se añade al texto alternativo de la imagen: `Mapa de Europa (Madrid)` (usando `（…、…）` en chino y japonés, y la coma árabe en árabe).
+- **Visor HTML y EPUB de maquetación fija.** Reproducen fielmente la página maquetada: cada marco en su caja, con su giro `rotate`, recorte por desbordamiento, orden de capas mediante `z-index` y la decoración en la capa `0`. En el DOM, sin embargo, los marcos se listan en orden de lectura para que las tecnologías de apoyo sigan el Markdown mientras el ojo ve el diseño impreso. Las imágenes decorativas llevan `alt=""`. Las fuentes utilizadas en la decoración se incluyen entre las que el Sandbox incrusta en el EPUB; si falta alguna al generar un EPUB de maquetación fija, aparece el aviso `missingFont`.
+- **PDF etiquetado.** El árbol de estructura sigue el mismo orden de lectura. Cada marco (o cadena de marcos y páginas de continuación) es un `Div` con sus encabezados, párrafos y listas: un párrafo dividido entre páginas se representa como un único `P`, y las marcas de continuación se etiquetan como artefactos. Cada imagen se etiqueta como `Figure`, seguida de un `Div` con un `P` por cada rótulo dibujado en su orden de escritura. Tanto el halo y la placa de los rótulos como toda la decoración se marcan como artefactos de maquetación para que el texto se lea una sola vez.
 
-Desde el código, los rótulos de una figura están en su bloque, en `resourceBlock.labels`: texto, ancla o punto, estilo y rango de origen, además de `layout` (las líneas, la caja, el giro y el aspecto de un rótulo dibujado) y `rect` (dónde se pinta; es lo que usa `sourceAt` para responder a un clic). `composedReadingOrder(composedPaintOrder(page))` da la decoración y los marcos de una página en orden de lectura.
+Si trabajas desde código, encontrarás los rótulos de cada figura en `resourceBlock.labels` (con su texto, ancla o coordenadas, estilo y rango de origen, más `layout` con sus líneas, caja, giro y aspecto, y `rect` con las coordenadas usadas por `sourceAt` al hacer clic). Para obtener la decoración y los marcos de una página en orden de lectura, usa `composedReadingOrder(composedPaintOrder(page))`.
 
 ## Avisos
 
-Las comprobaciones leen el Markdown y la configuración antes de maquetar nada, así que aparecen en el panel **Revisión** mientras escribes, en `postext check` y en los `contentWarnings` del documento, cada una con el rango de origen de aquello a lo que se refiere (véase [Configuración › Avisos del documento](/es/docs/configuration-programmatic-usage#avisos-del-documento)).
+Postext analiza tu Markdown y tu configuración antes incluso de empezar a maquetar. Por eso, los avisos de estructura aparecen al instante en el panel **Revisión** mientras escribes, en `postext check` y en la lista `contentWarnings` del documento, siempre apuntando al rango exacto del archivo donde está el problema (consulta [Configuración › Avisos del documento](/es/docs/configuration-programmatic-usage#avisos-del-documento)).
 
 <table>
   <thead>
@@ -329,129 +355,141 @@ Las comprobaciones leen el Markdown y la configuración antes de maquetar nada, 
   <tbody>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>El bloque de página indica una plantilla que no está en <code>pageTemplates</code>, o no indica ninguna. Sus ranuras no se comprueban.</td>
-      <td>Corrige el id o añade la plantilla a la configuración.</td>
+      <td>El bloque de página indica una plantilla que no existe en <code>pageTemplates</code>, o no indica ninguna. En ese caso no se validan sus ranuras.</td>
+      <td>Corrige el identificador o añade la plantilla a la configuración.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>Un <code>slot="…"</code> no corresponde a ningún marco de la plantilla de la página (cuentan los marcos heredados con <code>extends</code> y los de una página de <code>variants</code>). El contenido va al marco de flujo, que el aviso indica (<code>frame</code>).</td>
-      <td>Corrige el nombre de la ranura o añade a la plantilla un marco con ese nombre.</td>
+      <td>Un <code>slot="…"</code> no corresponde a ningún marco de la plantilla (incluidos los heredados con <code>extends</code> y los definidos en <code>variants</code>). El contenido pasa al marco de flujo indicado por <code>frame</code>.</td>
+      <td>Corrige el nombre de la ranura o crea un marco con ese nombre en la plantilla.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Un marco de la plantilla no recibe nada en esta página: ninguna ranura remite a él, no recibe ningún encabezado y, si es el marco de flujo, no queda contenido sin ranura. No se avisa de un marco que solo recibe lo que otro marco continúa en él (<code>next</code>), ni del marco al que salta una historia desde una página anterior (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). <code>postext check</code> lo muestra como nota.</td>
-      <td>Escribe contenido para ese marco con su ranura, o márcalo como <code>optional: true</code> en la plantilla.</td>
+      <td>Un marco de la plantilla queda vacío en esta página: ninguna ranura apunta a él, no captura ningún encabezado y, si es el marco de flujo, no hay contenido sin ranura. No salta para marcos que solo reciben texto encadenado (<code>next</code>) ni para marcos destino de un salto desde una página anterior (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). En <code>postext check</code> aparece como nota informativa.</td>
+      <td>Añade contenido para ese marco o márcalo como <code>optional: true</code> en la plantilla.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>Un <code>:::page</code> de tres signos de dos puntos tiene <code>template=</code>. Se lee como página de cómic, igual que antes.</td>
-      <td>Abre la página con cuatro signos de dos puntos, <code>::::page&#123;template="…"&#125;</code>, y ciérrala con <code>::::</code>.</td>
+      <td>Un bloque <code>:::page</code> abierto con tres signos de dos puntos incluye <code>template=</code>. Se interpreta como página de cómic, igual que siempre.</td>
+      <td>Abre la página compuesta con cuatro signos de dos puntos (<code>::::page&#123;template="…"&#125;</code>) y ciérrala con <code>::::</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>El <code>spread</code> de la línea de apertura y el de la plantilla no coinciden. La página se compone como dice la plantilla (véase <a href="#spreadmismatch">spreadMismatch</a>).</td>
-      <td>Escribe <code>spread</code> en la línea de apertura si la plantilla es de doble página, o quítalo si es de una sola página.</td>
+      <td>El atributo <code>spread</code> del bloque de página y el de la plantilla no coinciden. Prevalece la plantilla (consulta <a href="#spreadmismatch">spreadMismatch</a>).</td>
+      <td>Añade <code>spread</code> al abrir la página si la plantilla es de doble página, o quítalo si es sencilla.</td>
     </tr>
     <tr>
       <td><code>unclosedContainer</code></td>
-      <td>Una página compuesta, un marco o una figura no se cierra nunca (véanse las reglas de recuperación de más arriba). El panel Revisión llama <code>::::page</code> a la página compuesta.</td>
-      <td>Añade la línea de cierre: tantos signos de dos puntos como en la línea de apertura de la página, o <code>:::</code> para un marco o una figura.</td>
+      <td>Una página compuesta, un marco o una figura nunca se cerró (consulta las reglas de recuperación más arriba). El panel Revisión identifica la página compuesta como <code>::::page</code>.</td>
+      <td>Añade la línea de cierre correspondiente: el mismo número de signos de dos puntos que al abrir la página, o <code>:::</code> para un marco o una figura.</td>
     </tr>
     <tr>
       <td><code>strayFence</code></td>
-      <td>Un <code>:::</code> suelto justo después de una directiva de una línea (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code>…) sin marco ni caja abiertos que cerrar. Esas directivas no llevan línea de cierre, así que la línea se descarta en vez de imprimirse.</td>
-      <td>Borra el <code>:::</code>.</td>
+      <td>Aparece un <code>:::</code> suelto justo después de una directiva de una sola línea (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code>…) sin ningún contenedor abierto que cerrar. Como estas directivas no llevan cierre, esa línea se descarta para que no se imprima.</td>
+      <td>Elimina el <code>:::</code> sobrante.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Una rejilla que se repite admite <code>repeat.max</code> tarjetas y la página le da más (véase <a href="#ranuras-repetidas">Ranuras repetidas</a>). Uno por cada tarjeta de más, en su <code>slot="…"</code>: la tarjeta va al marco de flujo, o detrás de la página.</td>
-      <td>Sube o quita el <code>max</code> de la plantilla, o pasa las tarjetas sobrantes a otra página.</td>
+      <td>Una rejilla repetida tiene un tope <code>repeat.max</code> y la página incluye más tarjetas de las permitidas (consulta <a href="#ranuras-repetidas">Ranuras repetidas</a>). Se emite un aviso por cada tarjeta sobrante sobre su <code>slot="…"</code>; esas tarjetas pasan al marco de flujo o detrás de la página.</td>
+      <td>Aumenta o elimina <code>max</code> en la plantilla, o mueve las tarjetas sobrantes a otra página.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>Un trozo <code>:::frame</code> escribe <code>look="…"</code> con un id que ninguna entrada de <code>frameLooks</code> tiene (véase <a href="#aspectos-de-marco">Aspectos de marco</a>). El marco conserva su estilo y los colores de su plantilla. El aviso indica el id más parecido (<code>suggestion</code>).</td>
-      <td>Corrige el id, o añade el aspecto a <code>frameLooks</code>.</td>
+      <td>Un bloque <code>:::frame</code> usa <code>look="…"</code> con un identificador que no existe en <code>frameLooks</code> (consulta <a href="#aspectos-de-marco">Aspectos de marco</a>). El marco conserva su estilo y colores habituales, y el aviso propone el identificador más parecido (<code>suggestion</code>).</td>
+      <td>Corrige el identificador o añade ese aspecto en <code>frameLooks</code>.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module</code> no indica ninguna plantilla, indica una plantilla que no es un módulo, o la plantilla de la página no tiene grupo de módulos (<code>reason</code>). Su contenido va al marco de flujo.</td>
-      <td>Corrige el <code>template</code> del módulo, o da a la plantilla de la página un grupo con <code>modules: true</code>.</td>
+      <td>Un <code>:::module</code> omite <code>template</code>, apunta a una plantilla que no es de módulo, o la plantilla de página no dispone de un grupo de módulos (<code>reason</code>). Su contenido pasa al marco de flujo.</td>
+      <td>Corrige el atributo <code>template</code> del módulo o añade un grupo con <code>modules: true</code> a la plantilla de página.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un bloque de página indica una plantilla de módulo. Su contenido se compone en el flujo, como con una plantilla desconocida.</td>
-      <td>Indica una plantilla de página en el bloque y escribe el módulo dentro de él como <code>:::module</code>.</td>
+      <td>Un bloque de página apunta directamente a una plantilla de módulo. Su contenido se compone en el flujo, igual que con una plantilla desconocida.</td>
+      <td>Indica una plantilla de página en <code>::::page</code> e inserta el módulo dentro mediante <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> está escrito dentro de otro módulo. Sus bloques pasan a ser del módulo exterior.</td>
-      <td>Cierra el módulo exterior antes de abrir el siguiente.</td>
+      <td>Hay un <code>:::module</code> anidado dentro de otro. Sus bloques se incorporan al módulo exterior.</td>
+      <td>Cierra el primer módulo antes de abrir el siguiente.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>El <code>name</code> de un módulo ya lo usa otro módulo de la página, o contiene un espacio, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code>. El módulo toma el nombre <code>used</code> (<code>arbol[2]</code>).</td>
-      <td>Da a cada módulo de la página un nombre propio, hecho de letras, cifras y guiones.</td>
+      <td>El <code>name</code> del módulo ya está ocupado por otro en la misma página o contiene espacios, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code>. Postext le asigna el nombre automático indicado en <code>used</code> (por ejemplo, <code>arbol[2]</code>).</td>
+      <td>Asigna a cada módulo un nombre único usando solo letras, números y guiones.</td>
     </tr>
   </tbody>
 </table>
 
-Los avisos de módulos y `repeatOverflow` existen desde postext 1.48, y `lookUnknown` desde postext 1.50; la parte de cada uno que toca a la plantilla se describe en [Configuración › Avisos de solapamiento, repetición y módulos](/es/docs/configuration-composed-pages#avisos-de-solapamiento-repetición-y-módulos).
+Los avisos de módulos y `repeatOverflow` existen desde postext 1.48, y `lookUnknown` desde postext 1.50. La parte de cada comprobación que afecta a la configuración de la plantilla está detallada en [Configuración › Avisos de solapamiento, repetición y módulos](/es/docs/configuration-composed-pages#avisos-de-solapamiento-repetición-y-módulos).
 
-Una vez maquetado el libro, cada uno de estos avisos indica además la página a la que se refiere (`pageIndex`), así que el panel **Revisión** y `postext check` dan el número de página junto a la plantilla, el marco o la ranura y el rango de origen.
+Una vez maquetado el libro, cada aviso añade además el número de página (`pageIndex`), así que tanto el panel **Revisión** como `postext check` te muestran la página exacta junto a la plantilla, el marco o ranura y el tramo del archivo origen.
 
 ### frameOverflow
 
-Este aviso lo da la maquetación, no las comprobaciones previas del Markdown que se describen arriba: aparece cuando la página ya está compuesta, en el panel **Revisión**, en `postext check` y en los `contentWarnings` del documento.
+A diferencia de las comprobaciones previas sobre el Markdown, `frameOverflow` nace durante la maquetación: aparece cuando la página ya se ha compuesto, tanto en el panel **Revisión** como en `postext check` y en `contentWarnings`.
 
-**Causa.** El contenido que entra en un marco (por su ranura, o el que recibe el marco de flujo) es más alto que el marco, el marco no tiene ningún `next` en el que continuar y ninguno de los pasos de la [escalera de reajuste](#cuando-aun-así-no-cabe) ha conseguido que quepa. Casi siempre hay más texto del que cabe: una traducción más larga que el original, o un marco limitado por un `height` o un `maxHeight` fijos. En la salida paginada, lo que no cabe se corta al pie del marco, pero sigue en el documento, en el mapa de origen y en el EPUB de maquetación fluida. El aviso indica la plantilla, el marco, la página, el `locale` del documento, la altura cortada (`overflowMm`), `configPath` (el puntero JSON del marco en la configuración, `/pageTemplates/0/frames/2`), los pasos que ha probado (`stepsTried`), la escala a la que han quedado su texto y sus imágenes (`scale`, `imageScale`) y `proposals`, los cambios que harían que cupiera.
+**Causa.** El contenido asignado a un marco supera su altura disponible, el marco no tiene un `next` donde seguir y ningún paso de la [escalera de reajuste](#cuando-aun-así-no-cabe) ha logrado encajarlo. Lo más habitual es que simplemente haya más texto del que cabe —por ejemplo, una traducción más extensa que el original— o que un `height` o `maxHeight` fijos sean demasiado estrictos.
 
-**Solución.** Aplica una de las propuestas: cada una incluye su valor, calculado sobre la página (véase [El aviso y sus propuestas](#el-aviso-y-sus-propuestas)). Si no, da más sitio al marco, encadénalo a otro marco con `next`, acorta el texto o compón la página con otra plantilla.
+En las salidas paginadas el sobrante se recorta al pie del marco, aunque permanece intacto en el documento, en el mapa de origen y en el EPUB de maquetación fluida. El aviso incluye la plantilla, el marco, la página, el `locale` del documento, la altura recortada (`overflowMm`), `configPath` (el puntero JSON en la configuración, como `/pageTemplates/0/frames/2`), los pasos intentados (`stepsTried`), la escala aplicada al texto y a las imágenes (`scale`, `imageScale`) y `proposals`, una lista de ajustes calculados para resolver el problema.
 
-También se avisa de un marco vacío. En una pila cuyos marcos ya no tienen nada que ceder, un marco recortado por debajo de su `minHeight` o de su altura fija (un espacio para respuestas, el hueco de una imagen) desborda en la altura recortada, aunque no tenga ningún contenido. Sus propuestas bajan su propio `minHeight`, o el `minHeight` de un marco de su grupo que tiene menos contenido que esa altura; nunca le quitan el sitio a otro marco vacío.
+**Solución.** Aplica alguna de las propuestas calculadas automáticamente sobre esa página (consulta [El aviso y sus propuestas](#el-aviso-y-sus-propuestas)). También puedes dar más espacio al marco, encadenarlo con `next`, acortar el texto o elegir otra plantilla.
+
+Ten en cuenta que un marco vacío también puede emitir `frameOverflow`. Si en una pila sin espacio libre un marco vacío —por ejemplo, un hueco para respuestas o un espacio reservado para una imagen— se recorta por debajo de su `minHeight` o su altura fija, desborda en la medida recortada. En ese caso, las propuestas sugieren reducir su propio `minHeight` o el de otro marco del grupo que tenga menos contenido que esa altura mínima, pero nunca quitan espacio a otro marco vacío.
 
 ### frameContinuationLimit
 
-**Causa.** Un marco cuyo `overflow.continueIn` es `'next-page'` o `'template:<id>'` ha enviado lo que no le cabía a una página añadida, y el marco de esa página ha vuelto a enviar el resto, página tras página, hasta que la página compuesta ha llegado al máximo de 16 páginas añadidas (véase [Cuando el texto sigue](#cuando-el-texto-sigue)). Lo que queda se corta al pie del marco en la última página añadida, pero sigue en el documento, en el mapa de origen y en el EPUB de maquetación fluida. El aviso indica la plantilla y el marco de esa página, el número de páginas añadidas (`pages`), la altura cortada (`overflowMm`), el `configPath` del marco y la página. Lo más habitual es que el marco que recibe el contenido en la página añadida sea mucho más pequeño que el texto.
+**Causa.** Un marco con `overflow.continueIn` configurado como `'next-page'` o `'template:<id>'` ha ido pasando el sobrante de una página añadida a otra hasta alcanzar el límite de seguridad de 16 páginas añadidas (consulta [Cuando el texto sigue](#cuando-el-texto-sigue)). El texto restante se recorta al pie del marco en la última página añadida, sin perderse del documento, del mapa de origen ni del EPUB fluido.
 
-**Solución.** Da más sitio a ese marco (más altura, o un `overflowTemplate` con un marco mayor) o acorta el texto. Una caja que ocupa más de unas pocas páginas suele estar mejor en el texto corrido.
+El aviso indica la plantilla, el marco, el número de páginas añadidas (`pages`), la altura recortada (`overflowMm`), el `configPath` del marco y la página. Suele ocurrir cuando el marco receptor en la página añadida es demasiado pequeño en comparación con el texto que recibe.
+
+**Solución.** Amplía ese marco (con más altura o un `overflowTemplate` más generoso) o reduce el texto. Si una caja ocupa tantas páginas, probablemente funcione mejor como texto corrido.
 
 ### continueTargetMissing
 
-**Causa.** El `overflow.continueIn` de un marco es `'page:<id>'` (véase [Saltar a una página posterior](#saltar-a-una-página-posterior)) y no hay ningún bloque de página `::::page{id="<id>"}` después de la página en la que está la historia: el id está mal escrito, el bloque no lo tiene, falta el atributo de la línea de apertura que lee la regla (`'page:{attr.sigue}'`) o el bloque está antes (`before: true`). El resto continúa en una página añadida justo después, como con `'next-page'`. El aviso indica la plantilla, el marco, `target` (el id que buscaba), el `configPath` del marco y la página. El id también puede ser el de un bloque de página de un capítulo posterior del libro; un capítulo maquetado por separado con `buildDocument` y sin `laterPageIds` solo conoce sus propias páginas.
+**Causa.** El marco tiene `overflow.continueIn: 'page:<id>'` (consulta [Saltar a una página posterior](#saltar-a-una-página-posterior)), pero no existe ningún bloque `::::page{id="<id>"}` más adelante: puede que el identificador esté mal escrito, que falte en la página destino, que falte el atributo de página usado en la regla (`'page:{attr.sigue}'`) o que esa página esté colocada antes de la actual (`before: true`). Como respaldo, el contenido sobrante continúa en una página añadida justo detrás, como con `'next-page'`.
 
-**Solución.** Pon ese id en el bloque de la página posterior, o corrige el nombre en `continueIn` o en el atributo de la línea de apertura que lee. Una página anterior a la historia no puede recibirla: mueve ese bloque detrás de la historia o indica una página posterior.
+El aviso indica la plantilla, el marco, el destino buscado (`target`), el `configPath` y la página. El identificador puede apuntar a una página de un capítulo posterior del libro; eso sí, si maquetas un capítulo aislado con `buildDocument` sin pasar `laterPageIds`, el motor solo conocerá las páginas de ese capítulo.
+
+**Solución.** Añade el `id` correspondiente al bloque de página posterior, corrige el nombre en `continueIn` o en el atributo de la página. Como una historia nunca puede saltar hacia atrás, si el bloque destino estaba antes tendrás que moverlo detrás o apuntar a una página posterior.
 
 ### frameCovered
 
-**Causa.** Parte de un marco queda debajo de otro marco pintado encima (una `layer` más alta, o la misma capa pero más adelante en el orden de la plantilla), allí donde ese marco es opaco: un pie debajo de una foto, una pestaña debajo de una imagen recortada, las últimas líneas de una caja debajo de una banda. La comprobación se hace cuando la página ya está compuesta, sobre las cajas que el contenido dio a los marcos, así que una página que está despejada en español puede quedar tapada en una edición más larga. Un marco tapa con su fondo (el fondo de su estilo o `look.background`, su pestaña, su franja), con sus imágenes y con sus líneas de texto; un contorno no tapa nada, y un marco que aparta el texto siguiendo la forma de sus imágenes (`wrap: 'contour'`) no tapa las líneas con su caja. Lo que puede quedar tapado: las líneas del marco, su pestaña y su título, sus imágenes y tablas. Las palabras sobre una imagen no se notifican: si se leen o no lo decide la comprobación de contraste. Un corte de menos de 0,3 mm es un roce, y una pareja de menos de 1 mm² se deja fuera.
+**Causa.** Parte de un marco queda oculta bajo otro marco pintado encima (por tener una `layer` superior o por figurar más tarde en la plantilla dentro de la misma capa) en una zona opaca: un pie tapado por una foto, una pestaña cubierta por una ilustración o las últimas líneas de una caja ocultas tras una banda.
 
-El aviso indica la plantilla, el marco, el marco que lo tapa (`coveredBy`, `coveredByPath`), la superficie oculta (`overlapMm2`), las primeras palabras tapadas (`text`) o la imagen (`picture`), el idioma y la página, y señala el contenido del marco tapado. Un aviso por pareja.
+Esta comprobación se ejecuta al terminar de maquetar la página, sobre las cajas reales que generó el contenido. Por eso, una página impecable en español puede disparar este aviso en una traducción más extensa. Un marco puede tapar a otro con su fondo (del estilo o de `look.background`), su pestaña, su franja, sus imágenes o sus líneas de texto; un simple contorno no tapa nada, y un marco con `wrap: 'contour'` no tapa texto con su rectángulo exterior. Se vigilan líneas de texto, pestañas, títulos, imágenes y tablas. El texto colocado deliberadamente sobre una imagen no genera este aviso (su legibilidad se evalúa en la comprobación de contraste). Los roces menores de 0,3 mm y las áreas inferiores a 1 mm² se ignoran.
 
-**Solución.** Cada propuesta es un dato, igual que las de `frameOverflow`:
+Se emite un aviso por cada pareja de marcos en conflicto, señalando el contenido tapado e informando de la plantilla, el marco afectado, el marco que lo tapa (`coveredBy`, `coveredByPath`), el área cubierta (`overlapMm2`), las primeras palabras ocultas (`text`) o la imagen (`picture`), el idioma y la página.
 
-- `layer`: la `layer` del marco que tapa, puesta debajo de la del tapado; solo se propone cuando así no se oculta otra cosa;
-- `exclude`: `'push'` en el marco que tapa, para que el texto tapado lo rodee (solo cuando se tocan líneas del texto);
-- `move`: `frame`, `dxMm`, `dyMm`, el desplazamiento más pequeño del marco que tapa que despeja la pareja, probado sobre la página: solo se ofrece cuando el marco movido, y los marcos anclados a él, quedan libres de cualquier otro marco y dentro de lo que los contiene. Si ninguna dirección queda libre, o el marco tapado cuelga del que lo tapa, no se ofrece ningún desplazamiento.
+**Solución.** Igual que en `frameOverflow`, el aviso ofrece propuestas concretas listas para aplicar:
 
-Cuando el solapamiento es buscado (un dibujo que pasa por encima del texto a propósito), pon `overlap: 'allow'` en cualquiera de los dos marcos. Desde postext 1.48.
+- `layer`: baja la capa del marco que tapa por debajo del tapado (solo se propone si ese cambio no oculta otro elemento).
+- `exclude`: activa `'push'` en el marco superior para que el texto afectado lo rodee (solo cuando hay líneas de texto tapadas).
+- `move`: indica el desplazamiento mínimo (`frame`, `dxMm`, `dyMm`) para despejar el solapamiento, verificado sobre la propia página. Solo se ofrece si el marco movido —junto con los anclados a él— queda libre de otros marcos y dentro de sus límites; si no hay salida limpia o el marco tapado depende del que lo tapa, no se propone moverlo.
+
+Si el solapamiento es intencionado (por ejemplo, una ilustración que cruza a propósito sobre una caja), añade `overlap: 'allow'` en cualquiera de los dos marcos. Disponible desde postext 1.48.
 
 ### frameOutsideArea
 
-**Causa.** Un marco se sale de lo que lo contiene: su texto pasa del corte, donde se recorta, o su fondo y sus imágenes pasan del sangrado (sin sangrado, los dos límites son el corte); o cualquier parte de él pasa del marco o del grupo dentro del que está anclado, como una nota anclada dentro de una tarjeta (`top-left` de `'#card'` con un desplazamiento hacia dentro) que su texto empuja por debajo del pie de la tarjeta. Un marco anclado a un borde exterior de la otra caja (`below`, `right-of`) nunca está dentro de ella. Los excesos de menos de 0,3 mm se dejan fuera.
+**Causa.** Un marco rebasa los límites que lo contienen: su texto supera la línea de corte (donde la guillotina lo recortaría), su fondo o sus imágenes sobrepasan el sangrado (o la línea de corte si no hay sangrado), o bien parte del marco se sale del marco o grupo en el que está anclado internamente —por ejemplo, una nota fijada en `top-left` dentro de `#card` que al crecer desborda el borde inferior de la tarjeta—. Los marcos anclados a bordes exteriores (`below`, `right-of`) no se consideran internos. Los desbordes menores de 0,3 mm se ignoran.
 
-El aviso da `past` (`'trim'`, `'bleed'`, `'frame'` o `'group'`), `target` (el nombre del marco o del grupo), `excessMm` (el exceso mayor), `sides` (el de cada lado), el idioma y la página.
+El aviso informa de qué límite se rebasó en `past` (`'trim'`, `'bleed'`, `'frame'` o `'group'`), el nombre del contenedor en `target`, el máximo exceso (`excessMm`), el exceso por cada lado (`sides`), el idioma y la página.
 
-**Solución.** Las propuestas: `maxHeight`, el sitio que tiene el marco (no se propone para un marco sujeto por su pie, al que una altura menor no hace entrar); con ella, `continueNextPage` para un marco de texto, de modo que lo que ya no cabe continúe; `minHeight` del marco dentro del que está anclado, aumentado en lo que sobresale; `move`, el desplazamiento que lo hace entrar cuando solo se sale por un lado, que se ofrece cuando queda libre de los demás marcos. Una insignia que cuelga de su tarjeta a propósito lleva `overlap: 'allow'`. Desde postext 1.48.
+**Solución.** El aviso calcula varias opciones según el caso: ajustar `maxHeight` al espacio real disponible (salvo en marcos anclados por su base, donde reducir altura no los mete dentro), combinarlo con `continueNextPage` en marcos de texto para no perder contenido, aumentar el `minHeight` del marco contenedor en la medida exacta que sobresale, o aplicar `move` cuando solo se sale por un lado y el desplazamiento queda despejado. Si una insignia sobresale de su tarjeta a propósito, márcala con `overlap: 'allow'`. Disponible desde postext 1.48.
 
 ## Cuando el texto crece
 
-Una página compuesta se reorganiza dentro de los límites que declara su plantilla. Si escribes un texto más largo en la primera caja de una página cuyas cajas forman un grupo apilado, la caja crece para darle cabida y las cajas de debajo, con las fotos y la decoración ancladas a ellas, bajan; no cambia ni una línea de la plantilla. Con un texto más corto, la caja recupera la altura declarada. Un marco o un elemento de decoración con `pin` se queda donde lo pone la plantilla, para una caja que tiene que quedar sobre la ilustración. Cómo se reparten el espacio las pilas y las filas, y qué marco cede primero, se decide en la plantilla: consulta [Configuración › Cómo se reparten el espacio los grupos](/es/docs/configuration-composed-pages#cómo-se-reparten-el-espacio-los-grupos).
+Una página compuesta no es rígida: respira y se reacomoda dentro de los márgenes de maniobra que autoriza su plantilla. Si alargas el texto de la primera caja dentro de un grupo apilado, esa caja crece y empuja hacia abajo las cajas siguientes junto con sus fotos y elementos decorativos anclados, sin tocar una sola línea de configuración. Si más adelante acortas el texto, la caja vuelve a su tamaño declarado.
 
-Cuando las cajas llegan al pie del área y ningún marco del grupo puede ceder más espacio, el marco que no cabe recorre la escalera de reajuste que se describe a continuación; los grupos no añaden ningún aviso propio.
+Cuando un marco o un adorno debe quedarse exactamente en su sitio pase lo que pase —por ejemplo, una etiqueta que descansa sobre un detalle fijo de una ilustración—, basta con marcarlo con `pin`. Para controlar cómo se reparten el espacio pilas y filas y qué marcos ceden primero, consulta [Configuración › Cómo se reparten el espacio los grupos](/es/docs/configuration-composed-pages#cómo-se-reparten-el-espacio-los-grupos).
+
+<Illustration name="ComposedFrameFlow" data='{"title":"Flujo entre marcos encadenados, tarjetas repetidas y ajuste por desbordamiento","desc":"Tres mecanismos de páginas compuestas: marcos encadenados con next, rejillas de ranuras repetidas y escalera de ajuste cuando sobra texto.","caption":"Marcos encadenados, rejillas de tarjetas repetidas y escalera de ajuste automático cuando el texto crece.","chainTitle":"Marcos encadenados","chainSub":"next: \"col-2\"","frameA":"col-1","frameB":"col-2","repeatTitle":"Ranuras repetidas","repeatSub":"rejilla automática","cardLabel":"Tarjeta","ladderTitle":"Escalera de ajuste","ladderSub":"Si el texto no cabe","ladderSteps":["Cede espacio a vecinos","Ajusta escala del marco","Emite aviso de revisión"]}' />
+
+Si las cajas alcanzan el borde inferior del área y ningún vecino del grupo puede ceder más espacio, el marco desbordado entra en la escalera de reajuste descrita a continuación. Los grupos por sí solos no generan avisos adicionales.
 
 ## Cuando aun así no cabe
 
-Un marco cuyo contenido no cabe prueba, uno tras otro, los modos de hacer sitio que le permite su plantilla, y se detiene en el primero que funciona. Cada paso se prueba sumado a los anteriores, en este orden:
+Cuando el contenido sigue sin caber en su marco, Postext recorre de forma ordenada la **escalera de reajuste**: prueba cada recurso permitido por la plantilla, acumulándolo sobre los anteriores, y se detiene en cuanto el texto encaja.
 
 <table>
   <thead>
@@ -463,38 +501,42 @@ Un marco cuyo contenido no cabe prueba, uno tras otro, los modos de hacer sitio 
   <tbody>
     <tr>
       <td><code>free</code></td>
-      <td>El marco ocupa espacio libre. Un marco cuya altura depende de su contenido ya crece hasta donde le dejan su área y su grupo; un marco con un <code>height</code> fijo crece hasta su <code>maxHeight</code>, si lo tiene.</td>
+      <td>Aprovecha el espacio libre disponible. Un marco de altura <code>auto</code> ya crece hasta el límite de su área o grupo; un marco con <code>height</code> fijo puede expandirse hasta su <code>maxHeight</code> si lo tiene definido.</td>
     </tr>
     <tr>
       <td><code>push</code></td>
-      <td>Su grupo baja los marcos que van detrás y los marcos con <code>shrink</code> devuelven espacio (véase <a href="/es/docs/configuration-composed-pages#cómo-se-reparten-el-espacio-los-grupos">Cómo se reparten el espacio los grupos</a>).</td>
+      <td>El grupo desplaza hacia abajo los marcos posteriores y los marcos configurados con <code>shrink</code> ceden espacio (consulta <a href="/es/docs/configuration-composed-pages#cómo-se-reparten-el-espacio-los-grupos">Cómo se reparten el espacio los grupos</a>).</td>
     </tr>
     <tr>
       <td><code>scaleImages</code></td>
-      <td>Las imágenes del marco y de los demás marcos de su grupo se componen más pequeñas, en pasos del 2,5 %, hasta <code>fit.imageMinScale</code> (80 % por defecto), a la mayor escala con la que el contenido cabe. El texto que sigue a una imagen sube con ella.</td>
+      <td>Reduce progresivamente las imágenes del marco y de sus compañeros de grupo en pasos del 2,5 %, hasta <code>fit.imageMinScale</code> (80 % por defecto), quedándose con la mayor escala en la que todo cabe. El texto debajo de cada imagen sube con ella.</td>
     </tr>
     <tr>
       <td><code>redistribute</code></td>
-      <td>Los demás marcos de su grupo devuelven espacio, tengan <code>shrink</code> o no: cada uno baja hasta su <code>minHeight</code>, nunca por debajo de lo que necesita su propio contenido. En una fila ceden anchura, cada uno hasta la anchura más estrecha en la que todavía cabe su propio texto.</td>
+      <td>Todos los demás marcos del grupo ceden espacio, tengan o no <code>shrink</code>: cada uno se encoge hasta su <code>minHeight</code>, pero nunca por debajo de lo que exige su propio contenido. En una fila ceden anchura, respetando siempre el mínimo donde sigue cabiendo su texto.</td>
     </tr>
     <tr>
       <td><code>shrinkText</code></td>
-      <td>El texto del marco se compone más pequeño, en pasos del 2,5 %, hasta <code>fit.minScale</code> (90 % por defecto), a la mayor escala con la que cabe. El cuerpo, el interlineado y los espacios se reducen a la vez, como si todo el marco se compusiera en un cuerpo menor. Un marco encadenado con <code>next</code> se reduce junto con los marcos de su cadena. Con <code>fit.shrinkText: false</code>, el texto conserva su tamaño.</td>
+      <td>Reduce el texto del marco en pasos del 2,5 % hasta <code>fit.minScale</code> (90 % por defecto), eligiendo la mayor escala que encaja. Cuerpo, interlineado y espacios bajan proporcionalmente, como si todo el marco se compusiera a un cuerpo menor. Si el marco forma parte de una cadena <code>next</code>, toda la cadena se escala junta. Con <code>fit.shrinkText: false</code> el texto no se reduce.</td>
     </tr>
     <tr>
       <td><code>continue</code></td>
-      <td>El marco continúa en otra página (<code>overflow.continueIn: 'next-page'</code>, <code>'template:&lt;id&gt;'</code> o <code>'page:&lt;id&gt;'</code>): se corta al pie con su marca y el resto sigue en una página añadida después de esta (véase <a href="#cuando-el-texto-sigue">Cuando el texto sigue</a>). Su texto y sus imágenes recuperan su tamaño completo, porque lo que no cabe continúa de todos modos. No se da ningún aviso.</td>
+      <td>Envía el sobrante a otra página (<code>overflow.continueIn: 'next-page'</code>, <code>'template:&lt;id&gt;'</code> o <code>'page:&lt;id&gt;'</code>): cierra el marco con su marca de continuación y retoma el resto en la página destino (consulta <a href="#cuando-el-texto-sigue">Cuando el texto sigue</a>). Tanto el texto como las imágenes recuperan su escala al 100 %, porque lo que no cabe fluye a la siguiente página, y no se emite ningún aviso.</td>
     </tr>
   </tbody>
 </table>
 
-Un marco que puede continuar en otra página da ese paso antes: después de `redistribute` y antes de `scaleImages` y `shrinkText`. Así, una historia compuesta a lo largo de varias páginas conserva un mismo cuerpo de letra, y su última página no sale más pequeña que las anteriores. Sus imágenes y su texto solo se reducen cuando ya no puede continuar: en la última página que la continuación puede añadir, o cuando el marco que debería recibir el resto no recibe nada. `fit.preferContinue: false` mantiene el orden de la tabla, para una caja que conviene que pierda unos puntos antes que añadir una página.
+Fíjate en una excepción muy práctica: si un marco tiene activada la continuación en otra página, ejecuta el paso `continue` **antes** de `scaleImages` y `shrinkText` (justo después de `redistribute`). Así una historia de varias páginas mantiene un cuerpo uniforme de principio a fin y su última página no aparece de pronto en letra más pequeña. Solo reduce imágenes o texto cuando ya no puede continuar —por ejemplo, en la última página añadida permitida o si el marco receptor no acepta nada—. Si prefieres que una caja encoja unos puntos antes que abrir una página nueva, fija `fit.preferContinue: false` para seguir el orden estricto de la tabla.
 
-Si ningún paso consigue que el contenido quepa, el marco se corta al pie, conserva las escalas a las que llegó la escalera y la maquetación da el aviso `frameOverflow`. Un marco de una página añadida que no recibe nada del contenido que le llega no lo vuelve a enviar (añadiría páginas sin fin): también da el aviso `frameOverflow`, con `continue` entre los pasos probados. Cada paso vuelve a maquetar la página entera, así que el resultado depende solo de esa página: la misma entrada da la misma página, los marcos que desbordan se tratan en el orden de la plantilla y un cambio en una página compuesta deja todas las demás como estaban. Los ajustes están en [Configuración › Cuando el contenido no cabe](/es/docs/configuration-composed-pages#cuando-el-contenido-no-cabe).
+Si tras recorrer toda la escalera el contenido sigue sin caber, el sobrante se recorta al pie del marco manteniendo las escalas alcanzadas y se emite `frameOverflow`. Lo mismo sucede si una página añadida recibe un marco donde no cabe ni una línea: en lugar de crear páginas infinitas, detiene el bucle y lanza `frameOverflow` (indicando `continue` entre los pasos probados).
+
+Cada intento recompone la página entera de manera determinista: la misma entrada produce siempre el mismo resultado, los marcos con desbordamiento se resuelven en el orden de la plantilla y ajustar una página compuesta jamás altera las demás. Para configurar estos parámetros, consulta [Configuración › Cuando el contenido no cabe](/es/docs/configuration-composed-pages#cuando-el-contenido-no-cabe).
 
 ### El aviso y sus propuestas
 
-`frameOverflow` indica la página, la plantilla, el marco y el idioma del documento (así, si una página cabe en español y desborda en catalán, el aviso lo dice) y enumera los pasos que ha probado. Cada propuesta es un dato, `{ kind, path, value }`: `path` es el puntero JSON del ajuste que hay que cambiar y `value`, el valor que hay que darle, calculado a partir de lo que falta.
+Cuando aparece `frameOverflow`, el aviso te dice exactamente en qué página, plantilla, marco e idioma ocurre (muy útil cuando una página cabe en español pero desborda en catalán) y enumera los pasos que intentó la escalera.
+
+Además incluye propuestas accionables con el formato `{ kind, path, value }`: `path` señala el puntero JSON del ajuste a modificar y `value` trae el valor exacto calculado sobre esa misma página para que el texto quepa.
 
 <table>
   <thead>
@@ -506,42 +548,42 @@ Si ningún paso consigue que el contenido quepa, el marco se corta al pie, conse
   <tbody>
     <tr>
       <td><code>allowShrink</code></td>
-      <td><code>fit.minScale</code> del marco: la mayor escala de texto, en pasos del 2,5 % hasta el 50 %, con la que el contenido cabe, probada sobre la página. Si esa escala parte una palabra más ancha que el marco, la propuesta da la mayor escala menor con la que cabe y todas las palabras van enteras, con <code>word: 'whole'</code>; si ninguna hasta el 50 % la deja entera, se queda con la mayor que cabe y lleva <code>word: 'divided'</code>. Con <code>fit.shrinkText: false</code>, <code>also</code> lo activa.</td>
+      <td>Ajusta <code>fit.minScale</code> del marco a la mayor escala de texto (en pasos del 2,5 %, hasta el 50 %) con la que el contenido cabe, comprobada sobre la página. Si esa escala obligase a partir una palabra más ancha que el marco, busca la escala inmediatamente inferior que mantenga todas las palabras enteras (<code>word: 'whole'</code>); si ninguna hasta el 50 % lo logra, conserva la mayor que cabe con <code>word: 'divided'</code>. Si <code>fit.shrinkText</code> estaba en <code>false</code>, <code>also</code> lo reactiva.</td>
     </tr>
     <tr>
       <td><code>raiseMax</code></td>
-      <td><code>maxHeight</code> del marco: su altura más lo que falta, en milímetros enteros. Solo se propone si la página tiene sitio, y eso se prueba sobre ella.</td>
+      <td>Sube <code>maxHeight</code> del marco sumándole lo que falta (redondeado a milímetros enteros). Solo se propone si se verifica que hay hueco real en la página.</td>
     </tr>
     <tr>
       <td><code>lowerMin</code></td>
-      <td><code>minHeight</code> de otro marco de su grupo (<code>frame</code>) que está en su mínimo y tiene menos contenido que esa altura: lo baja en lo que falta, nunca por debajo de su contenido. Se prueba sobre la página.</td>
+      <td>Reduce el <code>minHeight</code> de otro marco del mismo grupo (<code>frame</code>) que esté en su mínimo con espacio libre interior, bajándolo en lo necesario sin invadir nunca su propio texto. También se verifica sobre la página.</td>
     </tr>
     <tr>
       <td><code>continueNextPage</code></td>
-      <td><code>overflow.continueIn</code> del marco, con el valor <code>'next-page'</code>.</td>
+      <td>Activa <code>overflow.continueIn: 'next-page'</code> en el marco para que el sobrante continúe en una página añadida.</td>
     </tr>
     <tr>
       <td><code>useTemplate</code></td>
-      <td>Otra plantilla del libro con un marco del mismo nombre en el que el contenido cabe tal como está, probada sobre la página en el orden de <code>pageTemplates</code>. La prueba compone la página como lo haría la compilación con esa plantilla: las ranuras para las que no tiene marco van a su marco de flujo, se recorre su propia escalera, y solo se propone si ningún marco desborda y nada continúa en otra página (desde postext 1.39). Una página añadida por continuación no recibe esta propuesta. Es un cambio en el Markdown: <code>sourceStart</code> y <code>sourceEnd</code> dan el rango del valor de <code>template</code> en la línea de apertura de la página.</td>
+      <td>Propone cambiar a otra plantilla del libro que tenga un marco del mismo nombre donde el contenido encaje sin desbordar (probadas en el orden de <code>pageTemplates</code>). La simulación maqueta la página completa —enviando al flujo las ranuras sin marco y aplicando su escalera— y solo se sugiere si ningún marco desborda ni abre páginas adicionales (desde postext 1.39). No se ofrece en páginas añadidas por continuación. Al ser un cambio en el Markdown, <code>sourceStart</code> y <code>sourceEnd</code> señalan el valor de <code>template</code> al abrir la página.</td>
     </tr>
     <tr>
       <td><code>shortenText</code></td>
-      <td>Cuántos caracteres hay que recortar, aproximadamente: las líneas que no caben, multiplicadas por los caracteres por línea del marco. El rango es el contenido del marco.</td>
+      <td>Estima cuántos caracteres conviene recortar multiplicando las líneas sobrantes por la media de caracteres por línea del marco, apuntando al rango de texto del marco.</td>
     </tr>
   </tbody>
 </table>
 
-`postext check` escribe el aviso con sus pasos y sus propuestas explicados en palabras, y `--json` incluye los mismos datos en el `data` del aviso:
+En la consola, `postext check` redacta el aviso con los pasos intentados y las propuestas en lenguaje claro; con `--json` entrega todos los campos estructurados dentro de `data`:
 
 ```text
 warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template "tema" (ca) is 4.2 mm short of its content after free space, text down to 90 % — the rest is cut at the frame's foot; to fit: let its text shrink to 85 % (fit.minScale: 0.85); or raise maxHeight to 68 mm; or continue on the next page (overflow.continueIn: "next-page"); or cut about 180 characters (page 17, offset 412)
 ```
 
-El panel **Revisión** muestra la misma entrada en el idioma de la interfaz.
+El panel **Revisión** del Sandbox muestra exactamente la misma información traducida al idioma de la interfaz y con botones directos para aplicar cada ajuste.
 
 ## Cuando el texto sigue
 
-Un marco puede enviar lo que no le cabe a una página añadida después de su página compuesta, o a una página posterior del libro. Lo decide el `overflow.continueIn` del marco:
+Cuando un marco no basta para un contenido largo —por ejemplo, una actividad extensa o un reportaje de revista—, puedes configurar `overflow.continueIn` para que el resto fluya automáticamente a una página añadida o salte a una página posterior del libro.
 
 <table>
   <thead>
@@ -553,19 +595,19 @@ Un marco puede enviar lo que no le cabe a una página añadida después de su p�
   <tbody>
     <tr>
       <td><code>'#frame'</code></td>
-      <td>En otro marco de la misma página, como con <code>next</code> (véase <a href="#encadenar-marcos">Encadenar marcos</a>).</td>
+      <td>Continúa en otro marco de la misma página, igual que con <code>next</code> (consulta <a href="#encadenar-marcos">Encadenar marcos</a>).</td>
     </tr>
     <tr>
       <td><code>'next-page'</code></td>
-      <td>En el mismo marco, en una página añadida después de esta y construida con el <code>overflowTemplate</code> de la plantilla. Si no lo tiene, la página es la misma plantilla compuesta de nuevo, con solo ese marco relleno: los demás marcos no ocupan sitio (su altura se ajusta a su contenido vacío y salen de sus grupos), así que el marco empieza cerca de la parte superior de la página, y la decoración y las cabeceras son las de la plantilla.</td>
+      <td>Continúa en el mismo marco dentro de una página añadida justo detrás, usando el <code>overflowTemplate</code> de la plantilla. Si no defines ninguno, se reutiliza la misma plantilla rellenando solo ese marco: los demás marcos vacíos colapsan y salen de sus grupos para que la continuación arranque arriba, conservando decoración y cabeceras.</td>
     </tr>
     <tr>
       <td><code>'template:&lt;id&gt;'</code></td>
-      <td>En una página de esa plantilla.</td>
+      <td>Continúa en una página añadida que utiliza esa plantilla concreta.</td>
     </tr>
     <tr>
       <td><code>'page:&lt;id&gt;'</code></td>
-      <td>En un marco del bloque de página posterior <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, saltándose las páginas intermedias (véase <a href="#saltar-a-una-página-posterior">Saltar a una página posterior</a>).</td>
+      <td>Salta directamente a un marco del bloque posterior <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, pasando por encima de las páginas intermedias (consulta <a href="#saltar-a-una-página-posterior">Saltar a una página posterior</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -579,19 +621,19 @@ Un marco puede enviar lo que no le cabe a una página añadida después de su p�
   "frames": [ { "name": "dinero", "style": "caja-azul" } ] }
 ```
 
-Continuar en otra página es un paso de la [escalera de reajuste](#cuando-aun-así-no-cabe): el marco primero crece y hace sitio en su grupo, y cuando eso no basta se corta al pie, antes de que sus imágenes o su texto se compongan más pequeños (salvo que su `fit.preferContinue` sea `false`). Su texto y sus imágenes conservan su tamaño completo, el trozo termina con la marca de continuación y el resto sigue desde la línea en la que se cortó, cortado de nuevo al ancho del marco que lo recibe. No se pierde ni se repite nada, y no se da ningún aviso.
+Continuar en otra página forma parte de la [escalera de reajuste](#cuando-aun-así-no-cabe): el marco intenta primero crecer y hacer sitio en su grupo y, si no basta, parte el contenido antes de reducir texto o imágenes (a menos que fijes `fit.preferContinue: false`). El texto y las imágenes mantienen su tamaño íntegro, el fragmento termina con su marca de continuación y el resto se retoma en la línea exacta siguiente, recomponiéndose al ancho del marco destino sin pérdidas, duplicados ni avisos.
 
-- **Qué marco lo recibe.** En la página añadida, el contenido continúa en el marco del mismo nombre; si la plantilla no tiene ninguno, en su marco de flujo y, si tampoco lo hay, en el primero de sus marcos que no esté ya ocupado. Una historia que recorre varios marcos enlazados con `next` continúa donde empieza su cadena: el resto de la tercera de tres columnas encadenadas sigue en la primera columna de la página añadida (el marco que se llama como el primero de la cadena o, si no lo hay, el marco de flujo), de modo que una plantilla de texto que continúa en sí misma llena todas las columnas de todas las páginas. Si varios marcos de una página continúan en la misma plantilla, comparten una sola página añadida cuando esa plantilla tiene un marco para cada uno; si no, el siguiente recibe una página para él solo. Un marco de la página añadida que no recibe nada se queda vacío.
-- **Una y otra vez.** Un trozo que sigue sin caber vuelve a continuar en la siguiente página añadida, con el `overflow.continueIn` que el marco tenga allí o, si no tiene, con la regla que lo trajo. Una página compuesta añade como máximo 16 páginas seguidas; lo que aún no cabe en la última se corta y da el aviso [`frameContinuationLimit`](#framecontinuationlimit). Si un marco de una página añadida es demasiado pequeño para recibir nada de ese contenido, da el aviso `frameOverflow` en vez de añadir páginas.
-- **Dónde se corta el trozo.** Igual que en la página: un encabezado se queda con sus primeras líneas y una lista conserva dos elementos a cada lado (véase [Encadenar marcos](#encadenar-marcos)). Si no cabe nada de la caja en la página, la caja entera pasa a la siguiente, pestaña incluida: la página no se queda con una pestaña y una marca sobre un trozo vacío. Tampoco ocupa sitio en la página que deja, y si el espacio para la respuesta que va debajo no conservara allí su tamaño, la caja pasa entera junto con él.
-- **Qué conservan las páginas.** El marco que se corta es el primero en ceder el sitio de su grupo, así que los marcos que van detrás conservan su tamaño. Cuando el resto continúa en la misma plantilla compuesta de nuevo, los marcos vacíos que van justo detrás de él en su pila (el espacio para la respuesta bajo una caja de actividad: marcos que no reciben contenido) se van con él. En la página original no ocupan sitio; en la página añadida conservan su tamaño bajo el resto de la caja, con la decoración anclada a ellos. Los demás marcos de esa página añadida no ocupan sitio y su decoración no se dibuja, y una pila conserva el lugar que su primer marco tiene en la plantilla, así que el resto de la caja empieza donde empieza la pila, sin tocar el antetítulo ni la cabecera de la página.
-- **Páginas corrientes.** Las páginas añadidas son páginas del libro: tienen número, muestran las cabeceras de su plantilla (o las de la sección), usan las `variants` de su lado, y el `{attr.x}` del bloque de página sigue llegando a su decoración. Una plantilla de desbordamiento con `spread: true` empieza en la siguiente página par, con una página en blanco delante si hace falta para cuadrar la paridad, y ocupa también la impar que la sigue; una doble página cuyo `overflowTemplate` es de una sola página continúa en páginas sencillas. El texto que va después del bloque de página empieza en la página siguiente a la última añadida.
-- **Ids.** Un marco de la n-ésima página añadida es `cp0:<name>~<n>`; el marco que recibe el contenido toma el nombre del marco de la página del bloque que lo envió primero (`cp0:dinero~1`, `cp0:dinero~2`), de modo que una selección conserva su elemento sea cual sea el marco que lo recibe. Cada marco anota de qué marco viene y en cuál continúa (`continuedFrom`, `continuesTo`), el `VDTPage.composed.continuationOf` de la página es el índice de la página del bloque, y los bloques de los trozos tienen el id de la caja con `-cont-<n>`, como los recuadros partidos.
-- **Recomposición.** Una página compuesta cuyo contenido continúa en otras páginas se vuelve a maquetar desde cero, con sus páginas añadidas, en cada compilación: la memoria de páginas solo guarda las páginas cuyo contenido no sale de ellas.
+- **Elección del marco destino.** En la página añadida, el contenido entra en el marco con el mismo nombre; si no existe, en el marco de flujo y, en último término, en el primer marco libre. Si la historia venía recorriendo una cadena `next` (por ejemplo, tres columnas enlazadas), la continuación arranca al principio de la cadena en la nueva página (el marco con el nombre del primero de la cadena o el marco de flujo), llenando todas las columnas página tras página. Si varios marcos de una página continúan hacia la misma plantilla, comparten una única página añadida siempre que haya marco disponible para cada uno; si no, cada marco sobrante abre su propia página. Los marcos no utilizados en la página añadida permanecen vacíos.
+- **Múltiples continuaciones.** Si el resto tampoco cabe en la página añadida, vuelve a continuar siguiendo el `overflow.continueIn` del marco destino (o heredando la regla original). El límite es de 16 páginas añadidas seguidas; lo que sobre tras la última se recorta y dispara [`frameContinuationLimit`](#framecontinuationlimit). Si el marco añadido es tan pequeño que no admite ni una línea, se detiene y lanza `frameOverflow`.
+- **Puntos de corte limpios.** Se aplican las mismas normas que en [Encadenar marcos](#encadenar-marcos): los encabezados no quedan sueltos al pie y las listas conservan al menos dos elementos por lado. Si en la página original no cabe nada útil de la caja, la caja completa —con su pestaña— salta a la siguiente página sin dejar una pestaña huérfana ni ocupar hueco. Si debajo tenía un espacio vacío para respuestas que ya no cabría con su tamaño, ambos pasan juntos.
+- **Comportamiento del resto de la página.** El marco que corta cede espacio en su grupo antes que los demás, protegiendo el tamaño de los marcos que lo siguen. Cuando la continuación reutiliza la misma plantilla, los marcos vacíos situados inmediatamente detrás en la pila (como el espacio de respuesta bajo una actividad) viajan con él: desaparecen de la página original y conservan su tamaño y su decoración anclada bajo el resto de la caja en la página añadida. Los demás marcos y su decoración no ocupan espacio ni se pintan en la página añadida, pero la pila respeta el punto de inicio de su primer marco para no chocar con el antetítulo ni la cabecera.
+- **Páginas de pleno derecho.** Las páginas añadidas forman parte normal de la paginación: llevan folio, cabeceras de su plantilla o sección, aplican `variants` según paridad y siguen recibiendo `{attr.x}` del bloque de página. Si la plantilla de desbordamiento tiene `spread: true`, arranca en la siguiente página par (añadiendo una página en blanco previa si hace falta para cuadrar paridad) y ocupa la doble página; a la inversa, una doble página con un `overflowTemplate` sencillo continúa en páginas individuales. El contenido posterior al bloque de página comienza tras la última página añadida.
+- **Identificadores estables.** En la n-ésima página añadida, el marco toma el id `cp0:<name>~<n>`, conservando el nombre del marco emisor original (`cp0:dinero~1`, `cp0:dinero~2`) para no romper selecciones. Cada marco guarda sus enlaces `continuedFrom` y `continuesTo`, la página señala el índice de la página madre en `VDTPage.composed.continuationOf`, y los bloques reciben el sufijo `-cont-<n>`, igual que los recuadros partidos.
+- **Caché de recomposición.** Una página cuyo contenido salta a páginas añadidas se recompone completa con todas sus continuaciones en cada compilación; la caché solo conserva páginas autocontenidas.
 
 ### Saltar a una página posterior
 
-Una historia de revista que no cabe en sus páginas salta a una página más adelante, pasando por encima de otras historias: «sigue en la página 47». `overflow.continueIn: 'page:<id>'` envía el resto al bloque de página con ese `id`, esté donde esté más adelante en el capítulo:
+En revistas y boletines es habitual que un artículo interrumpa su lectura en la portada o en las primeras páginas y continúe al final del número: «Sigue en la página 47». Para lograrlo, usa `overflow.continueIn: 'page:<id>'`, que envía el resto directamente al bloque de página identificado con ese `id` más adelante:
 
 ```markdown
 ::::page{template="articulo" sigue="p47"}
@@ -613,16 +655,16 @@ Una historia de revista que no cabe en sus páginas salta a una página más ade
     "mark": "Sigue en la página {page}", "fromMark": "Viene de la página {page}" } }
 ```
 
-- **Qué página.** `<id>` puede ser `{attr.name}`, leído de la línea de apertura de la página en la que está la historia, de modo que una sola plantilla de artículo sirve para todos los artículos y el Markdown dice adónde salta cada uno.
-- **Qué marco.** El que indica `'page:<id>#<frame>'`; si no indica ninguno, el marco que se llama como el primero de la cadena que envía o, si no lo hay, el primer marco que el contenido propio de esa página deja vacío. La página conserva su propio contenido en sus otros marcos.
-- **Después del salto.** Lo que no cabe en ese marco continúa en páginas añadidas después de la página de destino, como haría `'next-page'` desde allí; una historia que no encuentra ningún marco libre en esa página también continúa en esas páginas.
-- **Ids y enlaces.** Los marcos de la página de destino conservan sus propios ids (`cp2:resto`). El `continuesTo` del marco que envía y el `continuedFrom` del que recibe enlazan los trozos, y el registro de recomposición de la página que envía dice «cuerpo continued on page 47». El EPUB de maquetación fluida y el PDF etiquetado leen la historia de un tirón, como un solo texto.
-- **Una página que no viene después.** Si ningún bloque de página posterior tiene ese id, salta el aviso [`continueTargetMissing`](#continuetargetmissing) y el resto continúa en la página siguiente.
-- **En un archivo de capítulo posterior.** Una revista guardada con un archivo de capítulo por artículo salta de la misma manera: la página con el `id` puede estar en un capítulo posterior del libro (desde postext 1.41). El capítulo que envía entrega el resto, y el capítulo que tiene la página lo compone en el marco que esa página deja libre, igual que compone un salto dentro de un solo archivo. Las notas al pie, los números de los encabezados y de las figuras y las referencias del resto conservan los números que les dio su propio capítulo, y las marcas imprimen los números de página del libro: «Continúa en la página 47» indica la página tal como la imprimió el capítulo que la contiene, sean cuantas sean las páginas que añadan los capítulos intermedios. Un clic en las palabras que llegaron de otro capítulo pone el cursor en el Markdown del capítulo donde se escribieron. Si se envían varias historias a una misma página, ocupan sus marcos libres en el orden de los capítulos. Editar el artículo vuelve a maquetar el capítulo que tiene la página; editar un capítulo intermedio, no. El PDF etiquetado lee el resto en su página, después de lo que la página contiene por sí misma, y el EPUB de maquetación fluida, en el capítulo que tiene la página. El resto se compone con la tipografía del texto del libro, no con la de una sección con estilo propio del capítulo que tiene la página, y una marca de índice, un ancla o un encabezado escritos en él aparecen (en el índice analítico, en el índice general y en las referencias, y como destino en el PDF) en la página donde el capítulo que tiene la página compone esas palabras, no en la página donde empieza su historia (desde postext 1.42). En el canvas del Sandbox, la selección y el cursor del editor del capítulo que envía se pintan sobre las palabras traídas.
+- **Destino dinámico.** Puedes usar `{attr.name}` en lugar de un `<id>` fijo para leer el destino desde el bloque de página. Así una misma plantilla de artículo sirve para todos los reportajes, y cada uno indica en el Markdown adónde salta.
+- **Marco receptor.** Puedes especificar un marco exacto con `'page:<id>#<frame>'`. Si lo omites, Postext busca un marco con el nombre del primero de la cadena emisora o, en su defecto, el primer marco que el contenido propio de la página destino haya dejado vacío. El contenido propio de la página destino se mantiene intacto en sus demás marcos.
+- **Si vuelve a desbordar.** Si el resto tampoco cabe en el marco de la página destino (o no queda ningún marco libre), continúa en páginas añadidas inmediatamente después de esa página destino, igual que `'next-page'`.
+- **Ids y lectura continua.** Los marcos de la página destino conservan sus propios identificadores (`cp2:resto`), enlazados mediante `continuesTo` y `continuedFrom`, y el registro de recomposición anota «cuerpo continued on page 47». Tanto el EPUB de maquetación fluida como el PDF etiquetado reconstruyen el artículo de un tirón como un texto continuo.
+- **Si el destino no existe.** Cuando no hay ningún bloque posterior con ese `id`, salta [`continueTargetMissing`](#continuetargetmissing) y el sobrante continúa en la página siguiente.
+- **Saltos entre archivos de capítulo.** Si tu revista organiza cada artículo en su propio archivo de capítulo, el bloque destino puede estar en cualquier capítulo posterior del libro (desde postext 1.41). El capítulo emisor entrega el sobrante y el capítulo destino lo maqueta en el marco libre de su página. Notas al pie, numeración de encabezados y figuras y referencias conservan la secuencia de su capítulo de origen, mientras que las marcas imprimen el folio real del libro («Continúa en la página 47») aunque cambien las páginas intermedias. Hacer clic en ese texto en el Sandbox abre el Markdown del capítulo donde se escribió, y el cursor o selección del capítulo emisor se reflejan allí mismo. Si varias historias saltan a la misma página, ocupan sus marcos libres en orden de capítulos. Editar el artículo recompone también el capítulo destino, pero editar un capítulo intermedio no lo invalida. El PDF etiquetado sitúa el fragmento en su página física después del contenido propio de esa página, y el EPUB fluido lo incluye en el capítulo destino. Además, el texto conserva la tipografía base del libro (sin heredar estilos propios de sección del capítulo destino) y sus entradas de índice, anclas y encabezados apuntan siempre a la página real donde se imprimen (desde postext 1.42).
 
 ### La marca de continuación
 
-`overflow.mark` fija las palabras con las que termina un trozo cortado:
+Con `overflow.mark` decides qué texto indica al lector que el contenido prosigue en otra página:
 
 <table>
   <thead>
@@ -634,28 +676,30 @@ Una historia de revista que no cabe en sus páginas salta a una página más ade
   <tbody>
     <tr>
       <td>sin fijar</td>
-      <td>Las palabras de continuación del estilo del marco (el <code>continuesMarker</code> de su estilo de recuadro), que siguen el idioma del documento: «Continued» en inglés, «Continúa» en español, «Continua» en catalán, italiano y portugués, «À suivre» en francés, «Wird fortgesetzt» en alemán, «接下页» en chino, «次ページへ続く» en japonés, «يتبع» en árabe, «Συνεχίζεται» en griego y «Продолжение на след. стр.» en ruso. Son las mismas que usan las tablas y los recuadros partidos.</td>
+      <td>Usa la etiqueta de continuación del estilo del marco (<code>continuesMarker</code>), adaptada automáticamente al idioma del documento: «Continued» en inglés, «Continúa» en español, «Continua» en catalán, italiano y portugués, «À suivre» en francés, «Wird fortgesetzt» en alemán, «接下页» en chino, «次ページへ続く» en japonés, «يتبع» en árabe, «Συνεχίζεται» en griego y «Продолжение на след. стр.» en ruso. Es la misma que se emplea en tablas y recuadros partidos.</td>
     </tr>
     <tr>
       <td>una cadena</td>
-      <td>Esas palabras: <code>"sigue en la página siguiente"</code>. Si incluyen <code>&#123;page&#125;</code>, se sustituye por el número de la página en la que continúa el resto, tal como se imprime: <code>"Sigue en la página &#123;page&#125;"</code>.</td>
+      <td>Muestra el texto que escribas, por ejemplo <code>"sigue en la página siguiente"</code>. Si incluyes <code>&#123;page&#125;</code>, Postext lo sustituye por el número impreso de la página donde continúa el texto: <code>"Sigue en la página &#123;page&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>false</code></td>
-      <td>Ninguna marca; en el trozo cabe una línea más.</td>
+      <td>No imprime ninguna marca, liberando el espacio para una línea adicional.</td>
     </tr>
   </tbody>
 </table>
 
-Una marca puede incluir `{page}`: el número impreso de la página donde continúa el resto, como lo escribe una revista (`mark: "Sigue en la página {page}"`). Funciona en una página añadida (`'next-page'`, `'template:<id>'`) y en un bloque de página posterior al que salta la historia (`'page:<id>'`). Los números se rellenan cuando las páginas ya están numeradas.
+El marcador `{page}` funciona tanto con páginas añadidas (`'next-page'`, `'template:<id>'`) como con saltos a páginas posteriores (`'page:<id>'`), y se resuelve cuando toda la numeración del libro está cerrada.
 
-La marca se compone bajo la última línea del trozo, con la letra del texto de la caja, alineada e inclinada según digan `continuesMarkerAlign` y `continuesMarkerItalic` del estilo (a la derecha y en cursiva por defecto). Es un elemento de la paginación: el EPUB de maquetación fluida la omite y el PDF etiquetado la marca como artefacto. Un marco encadenado con `next` en la misma página no lleva marca.
+La marca se compone bajo la última línea del fragmento usando la tipografía del marco, alineada e inclinada según `continuesMarkerAlign` y `continuesMarkerItalic` del estilo (derecha y cursiva por defecto). Al ser un elemento puramente paginado, el EPUB fluido la omite y el PDF etiquetado la marca como artefacto. Los marcos encadenados con `next` dentro de la misma página nunca llevan marca.
 
-El trozo de la otra página empieza sin la pestaña ni el título del marco, como las partes siguientes de un recuadro partido. `overflow.fromMark` fija un texto al principio del trozo, donde `{page}` es el número de la página de la que viene: `"Viene de la página {page}"`. El `fromMark` del marco que recibe tiene prioridad sobre el del marco que envía; si ninguno lo fija, el trozo empieza sin texto. Un estilo con `repeatTitle: true` repite allí su título seguido de su `continuedSuffix` («(cont.)»). Las dos marcas se componen con la letra del texto de la caja, alineadas e inclinadas como la marca final, y son elementos de la paginación.
+Al llegar a la página siguiente, la continuación arranca sin repetir la pestaña ni el título del marco, como cualquier recuadro partido. Si quieres señalar de dónde viene el texto, configura `overflow.fromMark` con un texto como `"Viene de la página {page}"` (el `fromMark` del marco receptor tiene prioridad sobre el del emisor; si ninguno lo define, no se imprime nada). Si prefieres repetir el título del marco seguido de `continuedSuffix` («(cont.)»), activa `repeatTitle: true` en su estilo. Ambas marcas comparten la tipografía y alineación de la marca final y se tratan como elementos de paginación.
 
 ## Registro de recomposición
 
-Cada página compuesta guarda un registro de lo que la maquetación cambió respecto a la plantilla tal como está dibujada: qué marco creció, cedió espacio o se movió, cuánto, y qué marco lo provocó. Una página cuyo texto cabe en su plantilla no registra nada. Un marco de altura `auto` sin `minHeight` no declara una altura propia: en el registro nunca crece, y los marcos anclados a él nunca se mueven, por mucho que se alargue su texto (la entradilla de una revista, con las columnas colgadas debajo). Dale como `minHeight` la altura a la que está dibujado para que ambas cosas queden registradas. La prueba de estrés del Recetario (C38) compara esos marcos con la maquetación del texto tal como está escrito.
+Cada página compuesta guarda un historial detallado de los ajustes geométricos que tuvo que hacer respecto a la plantilla original: qué marco creció, cuál cedió espacio, cuál se desplazó, cuántos milímetros cambió y qué marco desencadenó la cadena. Si todo cupo a la primera, el registro queda vacío.
+
+Un detalle importante: un marco de altura `auto` sin `minHeight` no tiene una altura base declarada, así que nunca figura como «crecido» ni hace que los marcos anclados a él aparezcan como «movidos» (piensa en una entradilla de revista sobre columnas). Si quieres que esos desplazamientos aparezcan en el registro, dale como `minHeight` su altura de referencia en el diseño. La prueba de estrés del Recetario (C38) compara estos marcos frente a la maquetación del texto original.
 
 ```text
 dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; ahorro moved down 13.9 mm
@@ -671,56 +715,58 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
   <tbody>
     <tr>
       <td><code>grew</code></td>
-      <td>El marco es más alto (con <code>axis: 'x'</code>, más ancho) que lo declarado: <code>fromMm</code> es el tamaño declarado y <code>toMm</code> el que ha recibido.</td>
+      <td>El marco creció en altura (o en anchura si <code>axis: 'x'</code>) sobre su tamaño declarado: <code>fromMm</code> indica el tamaño original y <code>toMm</code> el final.</td>
     </tr>
     <tr>
       <td><code>resized</code></td>
-      <td>El marco es más pequeño que lo declarado: ha cedido espacio a <code>cause</code>.</td>
+      <td>El marco quedó más pequeño de lo declarado porque cedió espacio a <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>El borde superior del marco (con <code>axis: 'x'</code>, el izquierdo) se ha movido, en mm desde el borde de la hoja; <code>cause</code> es el marco cuyo crecimiento lo ha desplazado.</td>
+      <td>El borde superior del marco (o el izquierdo con <code>axis: 'x'</code>) se desplazó respecto a la hoja en milímetros; <code>cause</code> identifica el marco cuyo crecimiento lo empujó.</td>
     </tr>
     <tr>
       <td><code>imageScaled</code></td>
-      <td>La escalera de reajuste ha reducido las imágenes del marco a <code>scale</code>; <code>cause</code> es el marco del grupo que necesitaba el sitio, cuando es otro.</td>
+      <td>La escalera de reajuste redujo las imágenes del marco a <code>scale</code>; si fue para ayudar a otro marco del grupo, este aparece en <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>textScaled</code></td>
-      <td>La escalera de reajuste ha reducido el texto del marco a <code>scale</code>.</td>
+      <td>La escalera de reajuste redujo el texto del marco a <code>scale</code>.</td>
     </tr>
     <tr>
       <td><code>continued</code></td>
-      <td>El contenido del marco continúa en una página añadida después de esta: <code>toPage</code> es el índice de esa página en el documento y <code>toFrame</code>, el id del marco que lo recibe allí (<code>cp0:dinero&#126;1</code>). En palabras: «dinero continued on page 9», con el número impreso de la página.</td>
+      <td>El contenido siguió en una página añadida posterior: <code>toPage</code> indica su índice en el documento y <code>toFrame</code> el id del marco destino (<code>cp0:dinero&#126;1</code>). En texto legible: «dinero continued on page 9», con el folio impreso.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
-      <td>El contenido no cabía: <code>toMm</code> es la altura cortada, como en <code>frameOverflow</code>.</td>
+      <td>El contenido no cupo: <code>toMm</code> indica la altura recortada, coincidiendo con <code>frameOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>covered</code></td>
-      <td>Parte del marco queda debajo de <code>cause</code>, el marco pintado encima: <code>areaMm2</code> es la superficie oculta, como en <code>frameCovered</code>. En palabras: «card lies under cutout (25.3 mm²)». Desde postext 1.48.</td>
+      <td>Parte del marco quedó bajo <code>cause</code>: <code>areaMm2</code> recoge la superficie tapada, como en <code>frameCovered</code> (ejemplo: «card lies under cutout (25.3 mm²)»). Disponible desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>outside</code></td>
-      <td>El marco se sale <code>toMm</code> de <code>past</code>: <code>'trim'</code>, <code>'bleed'</code> o <code>'#name'</code>, el marco o el grupo dentro del que está anclado, como en <code>frameOutsideArea</code>. En palabras: «note runs 26 mm past card». Desde postext 1.48.</td>
+      <td>El marco rebasó en <code>toMm</code> el límite <code>past</code> (<code>'trim'</code>, <code>'bleed'</code> o <code>'#name'</code> del marco o grupo contenedor), como en <code>frameOutsideArea</code> (ejemplo: «note runs 26 mm past card»). Disponible desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>connectorDropped</code></td>
-      <td>Un conector (<code>cause</code>, su id) dejó fuera su extremo en <code>frame</code>, una caja que la página no muestra: plegada, opcional y vacía, una tarjeta más allá de los elementos de la página, o un punto de la imagen que su marco recorta. Es una nota, no un aviso. En palabras: «connector ramas left out izq (not on the page)». Desde postext 1.48.</td>
+      <td>Un conector (<code>cause</code>) omitió el extremo que apuntaba a <code>frame</code> porque esa caja no existe en esta página (plegada, opcional vacía, tarjeta inexistente o punto de imagen recortado). Es solo una nota informativa, no un aviso (ejemplo: «connector ramas left out izq (not on the page)»). Disponible desde postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-Los cambios de menos de medio milímetro no se registran, y cada cambio se redondea una sola vez a la décima de milímetro, de modo que los marcos que se movieron juntos dan la misma cifra. La decoración que sigue a un marco no aparece en la lista.
+Los movimientos menores de 0,5 mm se omiten y cada cifra se redondea una única vez a la décima de milímetro para que los marcos desplazados en bloque muestren exactamente el mismo valor. La decoración que acompaña a un marco no ensucia esta lista.
 
-`postext check` escribe una línea `reflow` por cada página compuesta con sucesos, después de los avisos; con `--json`, el informe incluye una lista `reflow` con una entrada por página: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` y `lines` (los sucesos en palabras).
+Tras los avisos, `postext check` imprime una línea `reflow` por cada página con sucesos. Con `--json`, el informe añade un array `reflow` donde cada página trae `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` y `lines` (las descripciones legibles).
 
-Desde el código, el registro es `VDTPage.composed.log`, y cada marco guarda en `VDTFrame.declaredRect` la caja que le declara su plantilla cuando no coincide con `rect`. `composedReflowLog(doc)` devuelve las entradas que escribe `postext check`, y `describeReflowEvent(event)` explica un suceso en palabras; `describeFitStep(step)` y `describeFrameOverflowProposal(proposal)` hacen lo mismo con un paso de la escalera y con una propuesta. Si la escalera ha reducido el texto de un marco, su `VDTFrame.scale` es menor que 1: sus bloques se maquetan en una caja `1 / scale` veces mayor (`frameContentRect(frame)`) y `frameMatrix(frame)` los coloca en la hoja; la escala de sus imágenes es `VDTFrame.imageScale`.
+Desde la API, el registro vive en `VDTPage.composed.log`, y todo marco cuya caja final difiere de la declarada conserva la original en `VDTFrame.declaredRect`. Tienes a mano los helpers `composedReflowLog(doc)`, `describeReflowEvent(event)`, `describeFitStep(step)` y `describeFrameOverflowProposal(proposal)` para presentar el registro en lenguaje claro. Si la escalera redujo el texto de un marco, `VDTFrame.scale` será menor que `1`: sus bloques se componen en una caja `1 / scale` veces mayor (`frameContentRect(frame)`), colocada en la hoja mediante `frameMatrix(frame)`, mientras que la escala de sus imágenes se consulta en `VDTFrame.imageScale`.
 
 ## Dobles páginas
 
-Una plantilla con `spread: true` es una sola hoja de dos páginas enfrentadas: una banda que cruza el lomo, una tira de dibujos de un borde exterior al otro, fichas a cada lado. La línea de apertura de la página lo indica con `spread`:
+Cuando quieres diseñar dos páginas enfrentadas como una sola composición —por ejemplo, una línea del tiempo que atraviesa el lomo, un mapa panorámico o un reportaje de apertura—, activa `spread: true` en la plantilla y añade el atributo `spread` al abrir el bloque de página:
+
+<Illustration name="ComposedSpread" data='{"title":"Anatomía de una doble página compuesta","desc":"Una hoja doble reúne página izquierda y derecha con una banda a sangre que cruza el lomo y márgenes interiores y exteriores diferenciados.","caption":"Con spread: true, ambos lados comparten lienzo y las bandas cruzan el lomo sin cortes.","verso":"Página izquierda (verso)","recto":"Página derecha (recto)","spine":"Lomo","bleedBand":"Banda a sangre continua sobre el lomo","innerMargin":"Zona segura del lomo","outerMargin":"Margen exterior"}' />
 
 ```md
 ::::page{template="linea-tiempo" spread}
@@ -736,39 +782,47 @@ Con relojes de máquina
 ::::
 ```
 
-- **Dónde empieza.** Una doble página empieza en una página par (la izquierda en un libro que se lee de izquierda a derecha, la derecha en uno que se lee de derecha a izquierda) y ocupa también la impar que la sigue. Si el texto anterior acaba en una página par, la siguiente queda en blanco (una página en blanco para cuadrar la paridad, como antes de una doble página de cómic), para que las dos mitades queden enfrentadas. El texto que sigue a la línea de cierre empieza en la página siguiente a la impar.
-- **Una sola hoja.** Los marcos se colocan en una hoja tan ancha como las dos páginas. El área `content` va del margen exterior de una página al de la otra, con los dos márgenes interiores dentro; `trim` son las dos páginas cortadas, una junto a otra; `bleed` añade el sangrado de cabeza, de pie y de los dos bordes exteriores, nunca en el lomo. Una `grid` divide todo el ancho: con seis columnas, quedan tres en cada página. En un libro de derecha a izquierda la hoja se refleja igual que sus páginas, así que la primera columna queda en la página derecha.
-- **El lomo.** `gutter` es una banda de ese ancho centrada en el lomo. Un marco sin `crossGutter: true` se mantiene fuera de ella: si atraviesa la banda entera, se corta en el borde de la banda del lado en que está su centro, y si su borde interior cae dentro de la banda, sale de ella entero. Una altura `auto` se mide con el ancho más estrecho, y el registro de recomposición de la página anota el cambio (`resized` o `moved`, con la causa `gutter`). Sin `gutter`, la banda es el propio lomo, así que solo cruzan el pliegue los marcos que lo piden.
-- **Por encima del lomo.** Un marco con `crossGutter: true` puede cruzarlo. Su texto se lee una sola vez, en la página que contiene el centro del marco; la página de enfrente pinta su propia mitad del marco, cortada en el borde de su hoja, de modo que una banda o un dibujo se ven de una pieza con el libro abierto. Un PDF etiquetado marca esa mitad como artefacto, el HTML la oculta a las tecnologías de apoyo, y al seleccionar o buscar el texto se encuentra una sola vez.
-- **La decoración** se coloca una sola vez sobre toda la hoja y se corta en el lomo del mismo modo: un fondo, una tarjeta que va de una página a otra, un titulillo en la página derecha. Un elemento anclado a `#marco` sigue a ese marco a la página en la que cae. Una doble página no admite `variants`, porque ya tiene los dos lados; `header` y `footer` funcionan en cada una de sus páginas como en cualquier otra.
+- **Paridad y comienzo.** Una doble página siempre empieza en página par (la izquierda en lectura occidental; la derecha en libros de derecha a izquierda) y se extiende sobre la impar siguiente. Si el contenido previo terminaba en página par, Postext inserta automáticamente una página en blanco para cuadrar la paridad (igual que en las dobles páginas de cómic) y garantizar que ambas mitades queden enfrentadas. El contenido posterior arranca en la página siguiente a la impar.
+- **Un único lienzo.** Los marcos se colocan sobre una hoja tan ancha como las dos páginas juntas. El área `content` va de un margen exterior al otro (incluyendo ambos márgenes interiores); `trim` abarca las dos páginas recortadas lado a lado; y `bleed` añade sangrado en cabeza, pie y ambos bordes exteriores, nunca en el lomo. La retícula `grid` divide todo el ancho continuo (seis columnas dan tres en cada página). En libros de derecha a izquierda toda la hoja se refleja, de modo que la primera columna cae en la página derecha.
+- **Protección del lomo.** El valor `gutter` define una banda de seguridad centrada sobre el pliegue. Cualquier marco que no tenga `crossGutter: true` respeta esa banda: si la atraviesa entera, se recorta en el borde de la banda del lado donde cae su centro; si solo entra su borde interior, se desplaza entero fuera de ella. Las alturas `auto` se calculan ya con el ancho ajustado y el cambio queda anotado en el registro de recomposición (`resized` o `moved` con causa `gutter`). Si no defines `gutter`, la línea del propio lomo actúa como límite.
+- **Cruzar el lomo.** Con `crossGutter: true`, un marco atraviesa deliberadamente el pliegue. Su texto pertenece en orden de lectura a la página donde cae el centro del marco, mientras que la página opuesta pinta su mitad correspondiente recortada al lomo para que la banda o el mapa se vean continuos al abrir el libro. Para evitar lecturas duplicadas, el PDF etiquetado marca la segunda mitad como artefacto, el HTML la oculta a las tecnologías de apoyo y las búsquedas o selecciones solo encuentran el texto una vez.
+- **Decoración y cabeceras.** La decoración se sitúa una vez sobre toda la doble hoja y se divide limpiamente por el lomo; cualquier elemento anclado a `#marco` sigue a ese marco a su página. Como una doble página ya contempla ambos lados, no admite `variants`, aunque `header` y `footer` funcionan de forma normal en cada mitad.
 
-En el canvas, en la vista de doble página del Sandbox y en el Folio, las dos páginas aparecen una junto a otra. El PDF tiene dos páginas, cada una recortada en su sangrado. El EPUB de maquetación fija les da `page-spread-left` y `page-spread-right` con `rendition:spread-both`, para que el lector las muestre juntas en cualquier orientación. El EPUB de maquetación fluida lee los marcos como en cualquier página compuesta, en el orden del Markdown.
+En el canvas, la vista de doble página del Sandbox y Folio, verás las dos mitades lado a lado. Al exportar a PDF se generan dos páginas independientes recortadas a su sangrado. El EPUB de maquetación fija añade `page-spread-left` y `page-spread-right` junto con `rendition:spread-both` para mantenerlas unidas en cualquier orientación, y el EPUB de maquetación fluida las lee en el orden del Markdown como cualquier otra página compuesta.
 
 ### spreadMismatch
 
-**Causa.** La línea de apertura de la página y su plantilla no coinciden: la línea de apertura tiene `spread` y la plantilla es de una sola página, o la plantilla es de doble página (por su propio `spread: true` o a través de `extends`) y a la línea de apertura le falta. Manda la plantilla: una plantilla de doble página se compone en dos páginas enfrentadas, y cualquier otra, en una. El aviso indica la plantilla, la marca de la línea de apertura (`fence`) y la de la plantilla (`templateSpread`), y apunta al atributo `spread`, o al nombre de la plantilla si la línea de apertura no lo tiene.
+**Causa.** El atributo `spread` del bloque de página contradice a la plantilla: pusiste `spread` al abrir la página pero la plantilla es sencilla, o la plantilla es de doble página (directamente o heredada vía `extends`) y olvidaste escribir `spread` en el Markdown. Siempre manda la plantilla: si es doble, se compone en dos páginas enfrentadas; si no, en una sola. El aviso informa de la plantilla, de lo declarado en el bloque (`fence`) y en la plantilla (`templateSpread`), señalando el atributo `spread` o el nombre de la plantilla.
 
-**Corrección.** Haz que la línea de apertura diga lo que es la plantilla: escribe `spread` si la plantilla es de doble página, quítalo si es de una sola, o elige otra plantilla.
+**Corrección.** Alinea ambos lados: escribe `spread` si usas una plantilla de doble página, quítalo si es sencilla o cambia a la plantilla adecuada.
 
 ## Migrar un libro con el texto en sus estilos
 
-Un libro hecho antes de que existieran las páginas compuestas puede guardar el texto de sus páginas en estilos de encabezado: un encabezado oculto en cada página cuya cabecera coloca cada texto donde lo tenía la página impresa. La comprobación *Texto guardado en la configuración* lo detecta. En el Sandbox, **Pasar el texto al Markdown**, en el panel **Revisión**, convierte cada diseño de página en una plantilla de página con los marcos donde estaban los textos, y cada página en un bloque de página con su texto en ranuras `:::frame`; muestra cada página antes y después, y se puede deshacer. Consulta [Pasar el texto al Markdown](/es/docs/sandbox-composed-pages#pasar-el-texto-al-markdown). Desde el código, `moveTextToMarkdown({ config, chapters, metadata }, options)` hace lo mismo y devuelve la configuración nueva, los capítulos y un informe.
+En libros creados antes de existir las páginas compuestas, era frecuente simular páginas complejas mediante estilos de encabezado ocultos cuya cabecera posicionaba manualmente cada bloque de texto. El aviso *Texto guardado en la configuración* detecta exactamente ese patrón.
 
-Con `labelsOnPictures: true` (desde postext 1.38), las palabras que un diseño colocaba sobre una imagen se convierten en rótulos de esa imagen en vez de en marcos: un texto de una línea y cuatro palabras como máximo, no mayor que tres cuartos del texto base (`labelsOnPictures: { maxFontSize }` fija otro límite), cuya caja cae dentro de una imagen del mismo diseño. La imagen sale de la decoración y pasa a un marco en la caja donde se dibujaba, con un `:::figure` y una línea `::label` por texto, y cada texto se convierte en un ancla del recurso de la imagen, en el punto donde el diseño lo situaba (su primera línea base, el lado que indica su alineación, el ancho de su caja), con un estilo de rótulo para su aspecto. Pasa los `resources` del libro en la entrada: el resultado los devuelve con las anclas (`result.resources`), y un mapa de bits más pequeño que la caja sobre la que el diseño lo estiraba recibe la `resolution` que lo compone a ese ancho. Una imagen que aparece en varias páginas comparte sus anclas. El campo `labels` del informe cuenta imágenes, rótulos, anclas y estilos de rótulo. El diálogo del Sandbox lo ofrece como opción, desactivada por defecto, cuando el libro tiene palabras que convertir en rótulos. Si el diseño pintaba decoración sobre la imagen (una etiqueta que cruza el mapa) y ninguna debajo, el marco de la imagen pasa a la capa `-1`, bajo la decoración, para que la etiqueta siga sobre el mapa (desde postext 1.40). Si además hay decoración debajo de la imagen, o encima de uno de sus rótulos, una sola ranura no puede respetar los dos órdenes: el marco se queda en la capa 0 y el informe marca la página como una que puede verse distinta (`overPicture`).
+Desde el Sandbox, la herramienta **Pasar el texto al Markdown** (en el panel **Revisión**) automatiza la migración: convierte cada diseño en una plantilla de página con sus marcos, transforma cada página en un bloque `::::page` con su texto en ranuras `:::frame`, te enseña la comparativa «antes y después» y permite deshacer el cambio (consulta [Pasar el texto al Markdown](/es/docs/sandbox-composed-pages#pasar-el-texto-al-markdown)). Desde código puedes invocar `moveTextToMarkdown({ config, chapters, metadata }, options)` para obtener la configuración migrada, los capítulos actualizados y el informe completo.
+
+Con la opción `labelsOnPictures: true` (desde postext 1.38), los textos breves situados sobre una imagen —una sola línea, hasta cuatro palabras y un cuerpo no superior a tres cuartos del texto base, configurable mediante `labelsOnPictures: { maxFontSize }`— se convierten en rótulos de figura en lugar de marcos independientes. La imagen sale de la decoración y pasa a un marco con su `:::figure` y sus líneas `::label`, creando en el recurso las anclas correspondientes (con su línea base, alineación y ancho) y un estilo de rótulo para su aspecto.
+
+Recuerda pasar los `resources` del libro en la entrada para recibirlos actualizados con las anclas en `result.resources` (si un mapa de bits se estiraba para cubrir una caja mayor, se le asigna la `resolution` adecuada). Si una misma imagen aparece en varias páginas, comparte sus anclas. El campo `labels` del informe resume imágenes, rótulos, anclas y estilos generados, y en el Sandbox esta opción aparece desactivada por defecto cuando se detectan textos candidatos.
+
+Si el diseño antiguo pintaba decoración encima de la imagen (como una etiqueta sobre un mapa) pero nada debajo, el marco de la imagen baja a la capa `-1` para respetar ese orden (desde postext 1.40). Si había decoración tanto por debajo como por encima (o sobre alguno de los rótulos), una sola ranura no puede preservar ambos niveles: el marco se queda en la capa `0` y el informe marca la página con `overPicture` para que la revises visualmente.
 
 ## Desde el código
 
-`composedPages(blocks)` lee los bloques analizados de un capítulo (`parseMarkdownWithIssues(markdown).blocks`) y devuelve un nodo por cada bloque de página, en orden: su `template`, `spread`, `attrs` con el rango de origen de cada valor (`attrSources`), su `fenceIndex` (el ordinal del bloque en el capítulo, el mismo en todos los idiomas), `slots` (los índices de los bloques de cada ranura, en el orden del Markdown), `unassigned` (los bloques sin ranura) y el rango de origen de la página entera. Cada bloque guarda la ranura que indica en `ContentBlock.slot`, con el rango de origen del valor; una figura es un `resourceBlock` cuyo `figure` guarda sus atributos y sus rótulos, cada rótulo con su texto, sus tramos en línea y un mapa de origen que remite al Markdown. `checkComposedSlots(pages, config)` devuelve los tres avisos de ranura de esas páginas.
+La función `composedPages(blocks)` analiza los bloques devueltos por `parseMarkdownWithIssues(markdown).blocks` y entrega un nodo por cada bloque de página en orden de aparición. Cada nodo contiene `template`, `spread`, `attrs` junto con sus rangos de origen (`attrSources`), `fenceIndex` (ordinal del bloque dentro del capítulo, estable entre idiomas), `slots` (índices de bloque por ranura en orden del Markdown), `unassigned` (bloques sin ranura) y el rango completo de la página.
 
-Tras la maquetación, el `VDTPage.composed` de una página compuesta registra su plantilla, la variante aplicada, los atributos de la línea de apertura y, para cada marco, su id (`cp0:dinero`: el ordinal del bloque de página y el nombre del marco, el mismo en todos los idiomas), su caja, su capa, su giro, la altura del contenido que no cupo (`overflowPx`), el marco del que viene o en el que continúa, su ruta en la configuración (`/pageTemplates/0/frames/2`) y los ids de sus bloques. Esos bloques son bloques de recuadro corrientes en `page.floats` y `doc.blocks`, con sus rangos de origen, así que un clic en un marco sin girar de la vista previa del Sandbox lleva a su Markdown. `composedPaintOrder(page)` da el orden en que un renderizador pinta los marcos y la decoración, y `frameMatrix(frame)`, el giro de un marco.
+Cada bloque conserva su ranura en `ContentBlock.slot` con el rango de origen del atributo. Por su parte, cada figura se representa como un `resourceBlock` cuya propiedad `figure` reúne sus atributos y rótulos (texto, tramos en línea y mapa de origen hacia el Markdown). Para ejecutar las comprobaciones previas de ranuras y plantillas, llama a `checkComposedSlots(pages, config)`.
+
+Una vez maquetado el documento, `VDTPage.composed` recoge la plantilla usada, la variante aplicada, los atributos de apertura y la lista de marcos con su id estable (`cp0:dinero`, idéntico en todas las traducciones), caja, capa, ángulo de giro, altura desbordada (`overflowPx`), enlaces de continuación, puntero de configuración (`/pageTemplates/0/frames/2`) e ids de sus bloques. Como esos bloques son recuadros normales en `page.floats` y `doc.blocks` con sus rangos de origen, cualquier clic en la vista previa navega de inmediato al Markdown. Para renderizar, usa `composedPaintOrder(page)` (orden de pintado de marcos y decoración) y `frameMatrix(frame)` (transformación de giro).
 
 ## Mapa de origen
 
-Todo lo que pinta una página compuesta sabe dónde se escribió, de modo que un editor puede ir de un punto de la página al Markdown o a la configuración, y de un tramo del Markdown a lo que ese tramo produjo en la página.
+Cada píxel dibujado en una página compuesta sabe de qué línea de Markdown o qué clave de configuración procede. Gracias a ese mapa bidireccional, cualquier editor visual puede saltar de un punto en la página al texto o a la plantilla, y viceversa.
 
-`sourceAt(doc, pageIndex, x, y)` recibe un punto de una página ya maquetada, en píxeles de página desde la esquina superior izquierda de la hoja, y devuelve lo que hay allí, de dentro afuera: cada elemento seguido de los que lo contienen. Un carácter de una caja llega con su línea, su párrafo, su marco, los grupos del marco y la plantilla; una palabra de la decoración, con su elemento de diseño, la decoración y la plantilla. Cada elemento tiene un `level`, un `id` estable, un `source` y, en la mayoría de los casos, su `rect` en la página (sin girar, antes del `rotate` de un marco girado).
+`sourceAt(doc, pageIndex, x, y)` recibe unas coordenadas de página en píxeles (desde la esquina superior izquierda de la hoja) y devuelve la cadena completa de elementos en ese punto, de dentro hacia fuera: un carácter dentro de una caja llega acompañado de su línea, párrafo, marco, grupos y plantilla; un texto decorativo llega con su elemento de diseño, la decoración y la plantilla. Cada entrada incluye `level`, un `id` estable, `source` y, casi siempre, su `rect` en página (antes de aplicar el `rotate` si el marco está girado).
 
-En una página de derecha a izquierda o vertical, los marcos se colocan en el marco del flujo de la página, que se muestra en la hoja en espejo o girado un cuarto de vuelta, mientras que la decoración y las cabeceras se quedan fijas en la hoja. `sourceAt` sigue recibiendo puntos de la hoja y los traslada para los marcos. Un elemento cuyo `rect` está en el marco del flujo llega con `flow: true`, tanto en `sourceAt` como en `elementsForSource` y `findElement`; `flowRectToPage(page, rect)` da su caja en la hoja, y `flowToPage(page, x, y)`, un punto de ella. Hasta postext 1.38, un punto de la hoja sobre un marco de una página así solo encontraba la plantilla.
+En libros de derecha a izquierda o escritura vertical, los marcos se componen en el espacio de flujo (que luego se refleja o rota un cuarto de vuelta sobre la hoja), mientras que la decoración y las cabeceras permanecen fijas en la hoja física. `sourceAt` acepta igualmente coordenadas físicas de hoja y hace la conversión automáticamente. Cualquier elemento cuyo `rect` venga expresado en coordenadas de flujo incluye `flow: true` (en `sourceAt`, `elementsForSource` y `findElement`); puedes pasarlo a coordenadas físicas de hoja con `flowRectToPage(page, rect)` y `flowToPage(page, x, y)`. Hasta postext 1.38, consultar un punto sobre un marco en estos modos devolvía únicamente la plantilla.
 
 <table>
   <thead>
@@ -781,28 +835,28 @@ En una página de derecha a izquierda o vertical, los marcos se colocan en el ma
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td><code>start</code>, <code>end</code> (posiciones en el archivo del capítulo, contando el frontmatter), <code>file</code></td>
-      <td>un carácter (un chip, una referencia o una fórmula enteros cuando el carácter es uno de ellos), una línea, un párrafo o elemento de lista, el recuadro que lo rodea</td>
+      <td><code>start</code>, <code>end</code> (desplazamientos en el archivo del capítulo, incluyendo el frontmatter), <code>file</code></td>
+      <td>un carácter (o un chip, referencia o fórmula completos si el punto cae en ellos), una línea, un párrafo o elemento de lista, y el recuadro que lo rodea</td>
     </tr>
     <tr>
       <td><code>config</code></td>
       <td><code>path</code>, un puntero JSON</td>
-      <td>un marco (<code>/pageTemplates/0/frames/2</code>), un grupo, la plantilla, un elemento de diseño de la decoración o de las cabeceras y pies (<code>/footer/elements/0</code>) y su ranura</td>
+      <td>un marco (<code>/pageTemplates/0/frames/2</code>), un grupo, la plantilla, un elemento de diseño de la decoración o de cabeceras y pies (<code>/footer/elements/0</code>) y su ranura</td>
     </tr>
     <tr>
       <td><code>attr</code></td>
       <td><code>name</code>, <code>start</code>, <code>end</code>, <code>file</code></td>
-      <td>el texto que un elemento muestra con <code>&#123;attr.x&#125;</code> (el valor escrito en la línea de apertura de la página), la pestaña y el título de un marco (el <code>label</code> y el <code>title</code> de su línea de apertura <code>:::frame</code>), una imagen elegida con <code>&#123;attr.x&#125;</code></td>
+      <td>el texto inyectado mediante <code>&#123;attr.x&#125;</code> desde la apertura de la página, la pestaña y el título de un marco (<code>label</code> y <code>title</code> de <code>:::frame</code>), y una imagen elegida mediante <code>&#123;attr.x&#125;</code></td>
     </tr>
     <tr>
       <td><code>resource</code></td>
       <td><code>resourceId</code>, <code>anchor</code></td>
-      <td>una imagen en un marco o en la decoración; un rótulo indica su ancla como <code>resourceId#anchorId</code></td>
+      <td>una imagen dentro de un marco o en la decoración; los rótulos indican su ancla con el formato <code>resourceId#anchorId</code></td>
     </tr>
   </tbody>
 </table>
 
-Los niveles, de dentro afuera: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Un marco y la plantilla tienen además `content`, el tramo de Markdown que contienen: el contenido de la ranura del marco y el bloque de página entero, respectivamente. `file` es el nombre que la aplicación anfitriona pasa en las opciones (`{ file: 'tema-1.md' }`, o una función del índice de página para un documento formado por varios capítulos).
+De dentro hacia fuera, los niveles posibles son: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot` y `template`. Tanto los marcos como la plantilla incorporan además `content`, con el tramo de Markdown que contienen (el contenido de la ranura o el bloque de página completo). El campo `file` refleja el nombre que pase la aplicación anfitriona en las opciones (`{ file: 'tema-1.md' }`, o una función por `pageIndex` en documentos multicapítulo).
 
 ```ts
 import { buildDocument, sourceAt, elementsForSource, findElement } from 'postext';
@@ -818,15 +872,25 @@ elementsForSource(doc, 677, 690); // líneas, bloques, marcos, páginas y textos
 findElement(doc, 'cp0:dinero');   // el mismo marco tras recomponer, con su rect
 ```
 
-`elementsForSource(doc, start, end)` hace el camino inverso y devuelve `{ pageIndex, element }` por cada línea, bloque, marco, página compuesta y texto de diseño que toca el tramo. Una línea que queda por debajo del pie de su marco llega con `clipped: true`: en la página se recorta, pero se conserva en el mapa de origen. En una doble página, la mitad de un marco que cruza el lomo y se lee en la página de enfrente responde con los ids de los bloques que muestra y `facing: true`, en `sourceAt` y en `elementsForSource`. En ese caso, `elementsForSource` da a cada página el marco con la parte de su caja que pinta esa página como `rect`, así que una banda que empieza cerca del lomo tiene un punto donde hacer clic en las dos páginas. Un rótulo de figura responde en el nivel `label`, con su id y su ancla, allí donde se dibuje sobre la imagen.
+En sentido contrario, `elementsForSource(doc, start, end)` devuelve `{ pageIndex, element }` para cada línea, bloque, marco, página compuesta o texto de diseño que intersecta ese rango de Markdown. Las líneas que quedaron ocultas bajo el pie de un marco desbordado llegan marcadas con `clipped: true`: aunque no se pinten, siguen presentes en el mapa de origen. En una doble página, la mitad opuesta de un marco que cruza el lomo responde con los ids de sus bloques y `facing: true` tanto en `sourceAt` como en `elementsForSource`; además, `elementsForSource` devuelve para cada mitad el `rect` parcial pintado en esa página para que puedas hacer clic en cualquier lado del pliegue. Los rótulos de figura responden en el nivel `label`, con su id y su ancla, exactamente donde aparecen sobre la imagen.
 
-**Ids estables.** Una página compuesta es `cp<n>`, donde `n` es el ordinal de su bloque de página en el capítulo; un marco es `cp<n>:<marco>` (con `~<k>` para el k-ésimo trozo de su contenido que continúa en una página posterior); sus bloques, `cp<n>:<marco>-c0`, `-c1`…; un grupo, `cp<n>:group:<nombre>`; un elemento de la decoración o de las cabeceras y pies, `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, y un rótulo de una figura, `cp<n>:<slot>:label:<ancla>`. Ninguno depende de las posiciones ni de las palabras, así que un id es el mismo después de cualquier recomposición y en todos los idiomas del capítulo: una selección sobrevive a una edición, y el mismo marco se encuentra en la traducción. `findElement(doc, id)` vuelve a encontrar el elemento.
+**Ids estables.** El esquema de identificadores no depende nunca de coordenadas ni del texto:
+- página compuesta: `cp<n>` (`n` es el ordinal del bloque en el capítulo);
+- marco: `cp<n>:<marco>` (con sufijo `~<k>` para cada página de continuación);
+- bloques internos: `cp<n>:<marco>-c0`, `-c1`…;
+- grupo: `cp<n>:group:<nombre>`;
+- decoración, cabecera o pie: `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`;
+- rótulo de figura: `cp<n>:<slot>:label:<ancla>`.
 
-**Entradas del índice.** Una fila de `:::toc` guarda en `tocEntry.headingSource` la posición del encabezado al que remite dentro del cuerpo Markdown de su capítulo (sin contar el frontmatter, igual que los esquemas); `sourceAt` la da como `heading` en el bloque de la fila.
+Como son inmunes a las recomposiciones y a los cambios de idioma, una selección sobrevive intacta a cualquier edición y `findElement(doc, id)` vuelve a localizar exactamente el mismo marco incluso en otra traducción.
 
-**Recomponer una sola página.** La maquetación de cada página compuesta se guarda en función de lo que lee: la plantilla, el Markdown de la página, los estilos y las fuentes, el idioma, el lado de la hoja y su geometría. Una compilación posterior que se encuentra con la misma página (la siguiente pasada de la maquetación, una edición en otra parte del capítulo, el capítulo paginado otra vez en el mismo worker) la reutiliza tal como estaba. Una edición dentro de una página, o un cambio en un atributo de su línea de apertura, recompone solo esa página; un cambio en la plantilla recompone todas las páginas que la usan. Una página con notas al pie, referencias, citas o un índice se compone de nuevo cada vez, porque lo que imprime depende del resto del libro. Una doble página también se maqueta de nuevo cada vez: sus dos páginas son una sola hoja. `VDTComposedPage.layoutKey` es la clave de los marcos de una página; `composedPagePaintKey(page)` le suma lo que se dispone alrededor (cabeceras y pies, decoración, número de página), para que la aplicación anfitriona pueda conservar los píxeles que pintó mientras la clave no cambie. El canvas del Sandbox lo hace: una edición en una página solo vuelve a pintar esa página.
+**Entradas del índice.** Cada fila generada por `:::toc` guarda en `tocEntry.headingSource` el desplazamiento del encabezado al que remite dentro del cuerpo Markdown del capítulo (sin contar el frontmatter, igual que los esquemas); `sourceAt` lo expone como `heading` en el bloque de la fila.
+
+**Recomponer una sola página.** La maquetación de cada página compuesta se cachea a partir de todo aquello de lo que depende: plantilla, Markdown de la página, estilos, fuentes, idioma, paridad y geometría de hoja. Si en una compilación posterior esa página no ha cambiado —por ejemplo, en una segunda pasada o al editar otro punto del capítulo—, Postext la reutiliza al instante. Editar el interior de una página o sus atributos recompone solo esa página, mientras que modificar una plantilla recompone únicamente las páginas que la usan.
+
+Las páginas con notas al pie, referencias cruzadas, citas o índices se recomponen en cada pasada porque dependen del estado global del libro, y las dobles páginas también se calculan completas al compartir una sola hoja. `VDTComposedPage.layoutKey` identifica la geometría de los marcos de la página y `composedPagePaintKey(page)` añade el resto de elementos pintados (cabeceras, pies, decoración y folio) para que el visor —como el canvas del Sandbox— solo repinte las páginas cuya clave ha cambiado.
 
 ## Páginas de cómic
 
-Una página de cómic (`:::page{split}`) es una página compuesta cuyos marcos genera su reparto: uno por viñeta, con ids estables `cm<n>:<nombre>`, un polígono para una celda inclinada, un estilo de recuadro mediante `box` y Markdown vertido en una viñeta de texto. Consulta [Cómics › Páginas de cómic y páginas compuestas](/es/docs/comics#páginas-de-cómic-y-páginas-compuestas).
+Por debajo, una página de cómic (`:::page{split}`) también es una página compuesta cuyos marcos se generan automáticamente a partir de su partición: un marco por viñeta con identificadores estables `cm<n>:<nombre>`, geometría poligonal para viñetas inclinadas, estilo de recuadro vía `box` y soporte completo para Markdown en viñetas de texto. Tienes todos los detalles en [Cómics › Páginas de cómic y páginas compuestas](/es/docs/comics#páginas-de-cómic-y-páginas-compuestas).
 

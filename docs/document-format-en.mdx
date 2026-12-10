@@ -3,26 +3,26 @@
 export const metadata = {
   title: 'Document Format',
   sidebarTitle: 'Document Format',
-  description: 'The Markdown subset Postext parses: frontmatter, headings, lists and code blocks, what it ignores, and the rules for authoring source documents',
+  description: 'The Markdown dialect Postext parses: YAML frontmatter, headings, lists, drop caps, code blocks, unsupported features, and authoring guidelines',
   lang: 'en',
   lastUpdated: '2026-10-19',
   readingTime: '14 min',
   order: 26,
-  plainSummary: "This page explains how to write a text that Postext can lay out. You write in Markdown, a simple way of writing where a few symbols mark headings, lists, bold words and links. This page covers the lines at the top of a file, headings, lists, code and the marks Postext ignores. Four more pages cover blocks such as boxes and columns, marks inside a line, notes and references, and pictures and tables. The page ends with advice on writing text that is easy to read.",
+  plainSummary: "This page explains how to write source documents that Postext can typeset. You write in a clean, focused dialect of Markdown where simple symbols mark headings, lists, emphasis, math, and links. Here you will learn how frontmatter, prose blocks, heading attributes, drop caps, and code blocks work, along with which Markdown features Postext intentionally leaves out. Four companion pages cover directives, inline marks, notes and references, and figures and tables. The page finishes with practical authoring habits and a complete worked example.",
 };
 
 # Document Format
 
-**Postext reads a deliberately small markdown dialect.**
+**Postext reads a deliberately small, predictable Markdown dialect.**
 
-The parser ships as a hand-written tokenizer — not a full CommonMark implementation — so the source format is narrow and predictable. The intent is twofold: keep the engine small and fast, and make documents trivially portable between Postext and any other CommonMark reader (Obsidian, Pandoc, VS Code…). Anything not listed on this page is either treated as plain text or removed from the inline stream.
+Rather than wrapping a heavyweight CommonMark parser, Postext uses a focused, hand-written tokenizer. That design keeps layout fast and ensures your source files stay cleanly portable across tools like Obsidian, Pandoc, and VS Code. Any syntax not documented on this page — or its companion format pages — is either printed literally as plain text or stripped from the inline stream.
 
-If you are building a document programmatically, the `parseMarkdown` function (see [Configuration › Parsing](/en/docs/configuration-programmatic-usage#parsing)) gives you the exact block structure the layout engine consumes.
+If you are generating documents programmatically, `parseMarkdown` (see [Configuration › Parsing](/en/docs/configuration-programmatic-usage#parsing)) exposes the exact sequence of content blocks fed into the layout engine.
 
 
 ## Frontmatter
 
-A document may begin with an optional YAML frontmatter block fenced by `---` markers:
+A source file may open with an optional YAML frontmatter block fenced by `---`:
 
 ```md
 ---
@@ -36,24 +36,24 @@ publishDate: 2026-04-15
 The story begins here…
 ```
 
-Call `extractFrontmatter(source)` to split the frontmatter from the body. The parsed metadata object is returned alongside the remaining markdown and the character offset where the body begins — useful if you need to map errors or cursor positions back to the original source.
+Call `extractFrontmatter(source)` to separate metadata from prose. It returns the parsed metadata object, the remaining Markdown body, and the character offset where the body begins — making it straightforward to map warnings or editor cursors back to the original file.
 
-Frontmatter is parsed with [`gray-matter`](https://github.com/jonschlinkert/gray-matter), so any shape of YAML is accepted. Postext itself only looks at `title`, `subtitle`, `author`, and `publishDate`; additional keys are preserved on `PostextContent.metadata` and are yours to use.
+Frontmatter is parsed with [`gray-matter`](https://github.com/jonschlinkert/gray-matter), so any valid YAML structure works. Postext inspects four standard fields — `title`, `subtitle`, `author`, and `publishDate` — while preserving all additional keys on `PostextContent.metadata` for your own templates or tooling.
 
-A block that is not valid YAML — an unclosed quote, text after a quoted value — does not stop the layout: `extractFrontmatter` returns no metadata, the text after the closing `---` as the body, and the parser's reason in `error`. The document is set without its metadata, and the build lists an `invalidFrontmatter` entry in `contentWarnings` (the sandbox shows it as **Invalid front matter**).
+Malformed YAML (such as an unclosed quote or stray trailing text) never aborts typesetting. Instead, `extractFrontmatter` omits metadata, returns the prose after the closing `---` as the body, records the parser message in `error`, and emits an `invalidFrontmatter` entry in `contentWarnings` (shown as **Invalid front matter** in the Sandbox).
 
-YAML gives its values types: `1984` is a number, `2026-04-15` a date, `[Ana Gil, Luis Paz]` a list. Postext prints each of those four fields as text whatever its type:
+Because YAML assigns native types to unquoted values — turning `1984` into a number, `2026-04-15` into a date, and `[Ana Gil, Luis Paz]` into a list — Postext converts each of its four standard fields into display text automatically:
 
-- a number in its plain decimal form, and a boolean as `true` or `false` (`title: 1984` prints *1984*). YAML reads a number as a value, not digit by digit: `1.50` prints *1.5*, `017` (octal) *15*, `1:30` (base 60) *90*;
-- a date as its calendar day, written out in the document's language — the `locale` setting, else the hyphenation locale: `publishDate: 2026-04-15` prints *April 15, 2026* in English, *15 de abril de 2026* in Spanish, *15. April 2026* in German. Arabic dates use the Gregorian calendar unless the tag names another (`ar-u-ca-islamic` prints the Hijri date), with the digits the tag implies (`ar-EG`: ١٥ أبريل ٢٠٢٦; `ar-u-nu-latn`: 15 أبريل 2026). A date with a time of day prints the day of its UTC time and drops the time: `2026-09-24T23:30:00-05:00` is 04:30 UTC on the 25th and prints *September 25, 2026*;
-- a list as its items joined by commas (`author: [Ana Gil, Luis Paz]` prints *Ana Gil, Luis Paz*).
+- **Numbers and booleans** print in plain decimal form (`title: 1984` prints *1984*) or as `true`/`false`. Remember that YAML parses unquoted numbers by value rather than digit by digit: `1.50` becomes *1.5*, octal `017` becomes *15*, and sexagesimal `1:30` becomes *90*.
+- **Dates** format as full calendar dates in the document's language (using `locale`, or falling back to the hyphenation locale): `publishDate: 2026-04-15` renders as *April 15, 2026* in English, *15 de abril de 2026* in Spanish, and *15. April 2026* in German. Arabic locales use the Gregorian calendar unless the tag specifies another (`ar-u-ca-islamic` formats Hijri dates), using the locale's expected digits (`ar-EG`: ١٥ أبريل ٢٠٢٦; `ar-u-nu-latn`: 15 أبريل 2026). Timestamps drop the time of day and use their UTC calendar date, so `2026-09-24T23:30:00-05:00` (04:30 UTC on the 25th) renders as *September 25, 2026*.
+- **Lists** join their entries with commas (`author: [Ana Gil, Luis Paz]` prints *Ana Gil, Luis Paz*).
 
-Quote a value to print it exactly as written — a number that must keep its digits, a date that must keep its day: `publishDate: "15/04/2026"`, `title: "1984"`. The text reaches `doc.metadata`, the placeholders (`{title}`, `{publishDate}`…) and the PDF title and author. One of the four fields with no text form — a nested map, an empty `title:` — is left out of `doc.metadata`. `extractFrontmatter` still returns the values as YAML typed them; `metadataText(value, locale)` gives the text Postext prints for one.
+Wrap any value in quotes when you want it printed verbatim — for example, `publishDate: "15/04/2026"` or `title: "1984"`. The formatted string flows into `doc.metadata`, running-head placeholders (`{title}`, `{publishDate}`, and so on), and PDF document metadata. Any of the four fields without a printable form (such as a nested map or an empty `title:`) is omitted from `doc.metadata`. While `extractFrontmatter` preserves YAML's native types, `metadataText(value, locale)` returns the exact formatted text Postext prints.
 
 
 ## Block constructs
 
-Postext recognises seven prose block types and code listings, plus the [directives](/en/docs/document-format-directives) and [resource embeds](/en/docs/document-format-resources) described on pages of their own. Blocks are always terminated by a blank line or by the start of another block.
+Postext recognizes seven prose block types plus fenced code listings, alongside the [directives](/en/docs/document-format-directives) and [resource embeds](/en/docs/document-format-resources) covered on their own pages. Every block ends at a blank line or when another block begins.
 
 <Illustration name="BlockTypesGallery" data='{"title": "Prose block types at a glance", "desc": "The seven prose block types Postext recognises: heading, paragraph, blockquote, unordered list, ordered list, task list, and display math, each with its markdown syntax. Directives and resource embeds are covered separately.", "caption": "Every prose block type and its markdown syntax.", "blocks": [{"name": "Heading", "syntax": "# Title", "color": "blue"}, {"name": "Paragraph", "syntax": "Plain text lines", "color": "orange"}, {"name": "Blockquote", "syntax": "> quoted text", "color": "green"}, {"name": "Unordered list", "syntax": "- item", "color": "purple"}, {"name": "Ordered list", "syntax": "1. item", "color": "pink"}, {"name": "Task list", "syntax": "- [x] done", "color": "teal"}, {"name": "Display math", "syntax": "$$ \\int f(x) $$", "color": "blue"}]}' />
 
@@ -69,65 +69,70 @@ Postext recognises seven prose block types and code listings, plus the [directiv
     <tr>
       <td>Heading</td>
       <td><code># Title</code> … <code>###### H6</code></td>
-      <td>One to six <code>#</code> characters followed by a space and the heading text. Levels 1–6 map directly to the <code>headings.levels</code> config.</td>
+      <td>One to six <code>#</code> marks followed by a space and heading text. Levels 1–6 map directly to <code>headings.levels</code>.</td>
     </tr>
     <tr>
       <td>Paragraph</td>
-      <td>Plain text over one or more lines</td>
-      <td>Consecutive non-blank, non-special lines are joined with a single space and emitted as one paragraph. Between two Chinese or Japanese characters (ideographs, kana, fullwidth punctuation, and curly quotes, dashes or an ellipsis beside them) the line end is dropped instead, as CSS does, so a Chinese paragraph may be wrapped anywhere in the source. Between two such marks (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>) the characters beyond them decide: the line end is dropped when one of them is Chinese or Japanese, and <code>“hello”⏎“bye”</code> keeps its space. Korean keeps its space. A line break typed in the source is not kept, unless the line ends with a backslash (a forced line break, see <a href="/en/docs/document-format-directives#line-breaks">Line breaks</a>); a blank line starts a new paragraph. A tab typed in the text is a word space too, unless the paragraph's style sets tab stops; <code>:tab</code> is always a tab (see <a href="/en/docs/document-format-inline#tabs-and-tab-stops">Tabs and tab stops</a>). A poem, whose lines must stay as written, goes in a <a href="/en/docs/document-format-directives#verse"><code>:::verse</code></a> block.</td>
+      <td>Plain text across one or more lines</td>
+      <td>Consecutive non-blank, non-special lines merge into a single paragraph separated by spaces. Between two Chinese or Japanese characters (ideographs, kana, fullwidth punctuation, or curly quotes, dashes, and ellipses adjacent to them), the line break collapses with no space — matching CSS so you can wrap CJK source lines freely. Across paired punctuation (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>), the surrounding script decides: the break drops if either side is Chinese or Japanese, whereas <code>“hello”⏎“bye”</code> keeps its space. Korean always keeps its space. Source line breaks are ignored unless a line ends with a backslash (a forced break; see <a href="/en/docs/document-format-directives#line-breaks">Line breaks</a>); blank lines start a new paragraph. Literal tabs behave as word spaces unless the paragraph style defines tab stops, while <code>:tab</code> always jumps to a tab stop (see <a href="/en/docs/document-format-inline#tabs-and-tab-stops">Tabs and tab stops</a>). For poetry whose line endings must stay intact, use a <a href="/en/docs/document-format-directives#verse"><code>:::verse</code></a> block.</td>
     </tr>
     <tr>
       <td>Blockquote</td>
       <td><code>&gt; quoted text</code></td>
-      <td>Every line of the quote must start with <code>&gt;</code> (one optional space after). Consecutive quote lines merge into a single blockquote block, joined like paragraph lines. It is set as <code>bodyText.blockquote</code> says: grey italics with the body's first-line indent unless you change them (see <a href="/en/docs/configuration-text#blockquotes">Configuration › Blockquotes</a>).</td>
+      <td>Every line of the quotation begins with <code>&gt;</code> (followed by an optional space). Consecutive quote lines merge into one blockquote block just like paragraph lines, styled according to <code>bodyText.blockquote</code> (grey italics with the body's first-line indent by default; see <a href="/en/docs/configuration-text#blockquotes">Configuration › Blockquotes</a>).</td>
     </tr>
     <tr>
       <td>Unordered list</td>
       <td><code>- item</code>, <code>* item</code>, <code>+ item</code></td>
-      <td>Any of the three bullet markers is accepted. An item nests under the item above when its marker is indented at least two columns past that item's marker: two spaces under <code>-</code>, two or three under <code>1.</code> (the column of its text, as in CommonMark), up to a maximum depth of 5.</td>
+      <td>Accepts all three standard bullet markers. An item nests beneath the preceding item when its marker is indented at least two columns past the parent's marker — two spaces under <code>-</code>, or two to three under <code>1.</code> (aligning with the parent text, as in CommonMark) — up to a maximum depth of 5.</td>
     </tr>
     <tr>
       <td>Ordered list</td>
       <td><code>1. item</code>, <code>2) item</code></td>
-      <td>Digits followed by <code>.</code> or <code>)</code>: European digits, or the Arabic-Indic (<code>١.</code>) and Persian (<code>۱.</code>) ones an Arabic or Persian keyboard types. The start number is preserved (so a list can begin at 5, or at 0). The separator rendered in the output comes from <code>orderedLists.separator</code>, not from the source.</td>
+      <td>Digits followed by <code>.</code> or <code>)</code>, supporting European digits as well as Arabic-Indic (<code>١.</code>) and Persian (<code>۱.</code>) numerals. Starting numbers are preserved (lists can begin at 5 or 0), while the rendered punctuation separator comes from <code>orderedLists.separator</code> rather than the source.</td>
     </tr>
     <tr>
       <td>Task list (GFM)</td>
       <td><code>- [ ] todo</code>, <code>- [x] done</code></td>
-      <td>An unordered item with a bracketed checkbox. Accepts lowercase <code>x</code> or uppercase <code>X</code>. The engine draws its box, with a tick when the item is done; a character named in <code>taskCheckboxChar</code> / <code>taskCheckedChar</code> is set as text in its place.</td>
+      <td>An unordered item opening with a bracketed checkbox (accepts <code>x</code> or <code>X</code>). Postext draws a crisp vector box with a checkmark when complete, or substitutes the custom glyphs configured in <code>taskCheckboxChar</code> and <code>taskCheckedChar</code>.</td>
     </tr>
     <tr>
       <td>Display math</td>
       <td><code>$$ … $$</code></td>
-      <td>A LaTeX formula set as its own block. Rendered centred on the column, snapped to the baseline grid like a heading, and kept vectorial in the PDF output. The single-line and fenced multi-line forms are described under <a href="/en/docs/document-format-inline#mathematical-formulas">Mathematical formulas</a>.</td>
+      <td>A standalone LaTeX equation centered in the column, snapped to the baseline grid like a heading, and emitted as crisp vectors in PDF. See <a href="/en/docs/document-format-inline#mathematical-formulas">Mathematical formulas</a> for single-line and multi-line forms.</td>
     </tr>
     <tr>
       <td>Code block</td>
       <td><code>```js</code> … <code>```</code>, <code>~~~</code> … <code>~~~</code></td>
-      <td>A listing, kept as written: every space, tab and line break, nothing read as Markdown. Set line by line in the code face, in a box. See <a href="#code-blocks">Code blocks</a>.</td>
+      <td>A literal code listing preserving every space, tab, and line break with zero Markdown parsing, set line by line in your code face inside a styled frame. See <a href="#code-blocks">Code blocks</a>.</td>
     </tr>
   </tbody>
 </table>
 
-A single blank line between two list items is tolerated — the list stays together. Two or more blank lines terminate the list.
+A single blank line between list items keeps the list intact; two or more consecutive blank lines end it.
 
-Lists of mixed kinds at the same depth are accepted (you can switch from unordered to ordered mid-run), but the engine treats the runs as separate for numbering purposes. In practice, keep one kind per depth unless you have a reason to mix them.
+You can mix unordered and ordered items at the same nesting level, though the engine tracks numbering separately for each run. In practice, sticking to one list kind per level keeps manuscripts clearer.
 
 <Illustration name="ListNesting" data='{"title": "List nesting depth", "desc": "A list item nests under the item above when it is indented past that item’s marker: two spaces under a bullet, up to a maximum depth of five. Each level indents further and may use a different bullet style.", "caption": "Two spaces per level under a bullet. Maximum depth: five.", "level1": "Level 1", "level2": "Level 2 — two spaces in", "level3": "Level 3 — four spaces in", "indentNote": "Two spaces in under a bullet, three under 1. Max depth: 5."}' />
 
 ### Heading attributes
 
-A heading line may end with an attribute block in braces — the same `key="value"` syntax directives use:
+Any heading line may end with an attribute block in braces, using the same `key="value"` syntax as directives:
 
 ```markdown
 # The Long Road {author="I. Zango Martín" year=1998}
 ```
 
-The braces and their content are removed from the heading text (the title above renders as *The Long Road*) and stored on the heading as `attrs`. They are exposed to design slots as `{attr.<key>}` placeholders: in the heading's own advanced-design slot, and in page headers and footers, where they resolve from the current chapter's H1. Only a balanced, brace-free block at the very end of the line is recognised, after a space or, since Chinese titles are written without one, right after a Chinese or Japanese character (`# 回目{style="x"}`). The block is taken only when the attribute syntax below reads all of it: `{x, y}`, `{紅樓|hóng lóu}` and a lone `{}` stay in the title, and so do flags alone glued to the title (`# 第一回{draft}`). Attributes are separated by spaces, so a block with commas (`{a="1", b="2"}`) and Pandoc's `{.class}` stay in the title as well. Pandoc's identifier `{#id}` is read: it is the same as `id="…"` and names the heading for [cross-references](/en/docs/document-format-notes-references#cross-references-and-anchors). A key written in another script is read and dropped with a warning (see below), so `# 回目{style="x" 作者=曹雪芹}` still takes `style`. See **Configuration → Headers & footers**.
+Postext strips the attribute block from the displayed heading (so the line above renders as *The Long Road*) and attaches the parsed entries to the heading as `attrs`. Those values become available as `{attr.<key>}` placeholders inside the heading's own advanced design slot, as well as in page headers and footers (where they resolve from the active chapter's H1 — see **Configuration → Headers & footers**).
 
-A value printed by a design text may span several lines: the two characters `\n` start a new line there, whatever the element's `overflow` (`to="Firma X\nStrasse 1\n10115 Berlin"` prints a three-line address). With `inlineMarks` on the element, inline marks in the value apply too: `authors="Ana Ruiz^1^, Luis Gil^2^"` sets the affiliation numbers as superscripts. The escape belongs to attribute values (and to the design's own templates): the characters `\n` in a heading's text, say in a code span, print as written.
+To avoid misreading prose braces inside titles, Postext only parses a balanced, brace-free block at the very end of the line, preceded by a space — or directly after a Chinese or Japanese character (`# 回目{style="x"}`). Every token inside must match the attribute syntax: expressions like `{x, y}`, `{紅樓|hóng lóu}`, empty `{}`, comma-separated `{a="1", b="2"}`, Pandoc classes `{.class}`, and bare flags glued to CJK text (`# 第一回{draft}`) remain literal title text. Pandoc-style IDs (`{#id}`) *are* recognized as shorthand for `id="…"` so headings can act as [cross-reference targets](/en/docs/document-format-notes-references#cross-references-and-anchors). Non-ASCII keys are ignored with a warning while valid sibling attributes still apply (`# 回目{style="x" 作者=曹雪芹}` keeps `style`).
 
-Two attributes have a meaning of their own. `style="<id>"` applies a named [heading style](/en/docs/configuration-styles#heading-styles) to the heading — a preface or an authors list with its own opener design, running heads, page geometry and body typography, and no chapter number when the style says `numbered: false`. `toc="false"` (or `"true"`) overrides whether the heading is listed by `:::toc`:
+Inside design-slot text, `\n` within an attribute value inserts a forced line break regardless of the element's `overflow` setting (for example, `to="Firma X\nStrasse 1\n10115 Berlin"` produces a three-line address). When the design element enables `inlineMarks`, inline formatting works inside attribute values too (`authors="Ana Ruiz^1^, Luis Gil^2^"` renders superscript affiliations). Note that `\n` escapes apply only to attribute values and design templates; literal `\n` characters inside heading text (such as a code span) print verbatim.
+
+Several built-in heading attributes control styling, numbering, spacing, and visibility directly:
+
+- **`style="<id>"`** applies a named [heading style](/en/docs/configuration-styles#heading-styles) — ideal for prefaces, author bios, or appendices that need their own opener design, running heads, page geometry, body typography, or unnumbered status (`numbered: false`).
+- **`toc="false"`** (or `"true"`) excludes or includes the heading in `:::toc` tables of contents:
 
 ```markdown
 # Preface {style="front-matter"}
@@ -135,7 +140,11 @@ Two attributes have a meaning of their own. `style="<id>"` applies a named [head
 # Contents {style="front-matter" toc="false"}
 ```
 
-Two more change what a heading prints and how it counts. `hidden="true"` (or `"false"`) overrides the `hidden` of the heading's level or style: a hidden heading prints nothing and takes no room — in the flow and inside a `:::callout` box alike — but still opens its page, counts, and is listed in the contents, the `{chapterTitle}` running heads and the PDF bookmarks. `jidori=N` spaces a one-line heading evenly to `N` of its own characters (字取り: `# 序章 {jidori=3}` prints 序　章), and `jidori=0` turns off the even spacing its level or style sets (see [Configuration › Per-level overrides](/en/docs/configuration-headings#per-level-overrides)). `indent=N` lowers one heading `N` characters of the body text from the line start (字下げ: `## 一 {indent=5}`), over the `indent` of its level or style; a bare number counts body ems, `0` sets the heading at the line start, and it works the same in vertical and horizontal text. `firstLineIndent=N` indents the first line of one heading alone, over the `firstLineIndent` of its level or style, its other lines starting where `indent` puts them (the heads of GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`); it reads lengths as `indent` does, and `0` turns off the level's. `startAt=N`, a positive integer, sets the heading's level counter to `N` instead of advancing it; the headings after it count on from there, in later chapters too, and the levels below restart under it as usual. With a heading style that letters appendices (`numberingTemplate: 'Appendix {1:A}'`), the first appendix restarts the count so that it reads *Appendix A* rather than continuing from the chapters:
+- **`hidden="true"`** (or `"false"`) overrides the level or style's `hidden` setting. A hidden heading prints nothing and occupies zero vertical space — both in normal flow and inside `:::callout` boxes — yet still triggers its page break, advances numbering, populates `{chapterTitle}` running heads, and appears in the table of contents and PDF bookmarks.
+- **`jidori=N`** evenly justifies a single-line heading across `N` character widths (字取り: `# 序章 {jidori=3}` sets `序　章`); `jidori=0` disables the level or style's default `jidori` (see [Configuration › Per-level overrides](/en/docs/configuration-headings#per-level-overrides)).
+- **`indent=N`** offsets a single heading by `N` body-text ems from the start edge (字下げ: `## 一 {indent=5}`), overriding the level or style's `indent`. Bare numbers count body ems, `0` resets the heading flush, and it works identically in horizontal and vertical text.
+- **`firstLineIndent=N`** indents only the heading's first line (leaving wrapped lines aligned to `indent`, as in GB/T 9704 official documents: `## 关于加强管理的通知 {firstLineIndent=2}`). Accepts the same units as `indent`; `0` disables the level's indent.
+- **`startAt=N`** (a positive integer) resets the heading's level counter to `N` instead of incrementing it; subsequent headings — including later chapters — count onward from `N`, and lower heading levels reset underneath as usual. Pairing `startAt=1` with an alphabetic appendix style (`numberingTemplate: 'Appendix {1:A}'`) starts your first appendix cleanly at *Appendix A*:
 
 ```markdown
 # To my mother {hidden="true" toc="false"}
@@ -147,7 +156,7 @@ Two more change what a heading prints and how it counts. `hidden="true"` (or `"f
 
 ### Drop caps
 
-A paragraph opens with a drop cap when its heading level or style, or the paragraph style of its `:::paragraphs` group, sets one (see [Configuration › Drop caps](/en/docs/configuration-text#drop-caps)): the first letter is set large beside the first lines, which are shortened around it. There is no markup in the paragraph itself; the text is written as usual, and the letter stays part of its word for copying, search and the source map. A `dropcap` attribute switches it for one chapter or one group:
+When a heading level, heading style, or `:::paragraphs` style enables a drop cap (see [Configuration › Drop caps](/en/docs/configuration-text#drop-caps)), the opening letter of the target paragraph is enlarged beside its first few shortened lines. Authors write normal prose with no special inline markup, so the enlarged letter remains part of its word for copy/paste, search, and source maps. You can override drop caps per heading or per `:::paragraphs` group using the `dropcap` attribute:
 
 ```markdown
 # Lost {dropcap=false}
@@ -159,13 +168,13 @@ The lamp of the first entry opens with an initial.
 :::
 ```
 
-On a heading line, `dropcap=false` leaves the paragraph after that heading without the drop cap its level or style sets, `dropcap=N` sets it over `N` lines, and a bare `dropcap` gives that paragraph one (three lines, the paragraph's face) where the level sets none. On a `:::paragraphs` fence the attribute does the same for the group's first paragraph, or for every paragraph when the style says `each: true`. The paragraph after a heading is found past fences, directives, boxes that left the flow and floated figures; a paragraph inside a box, a list item, a quotation or a poem never takes a drop cap. Since postext 1.23.
+On a heading line, `dropcap=false` suppresses the drop cap configured on its level or style, `dropcap=N` sets the drop cap to span `N` lines, and a bare `dropcap` enables a default three-line drop cap in the paragraph's own face. On a `:::paragraphs` fence, the attribute acts identically on the group's first paragraph (or on every paragraph when the style sets `each: true`). When locating the paragraph after a heading, Postext looks past container fences, directives, out-of-flow boxes, and floated figures; paragraphs inside callout boxes, lists, blockquotes, and poems never receive drop caps. Since postext 1.23.
 
-In a composed page the frames are running text: `:::paragraphs{style="opening" dropcap}` in a frame opens its first paragraph with the initial. Inside a `:::callout` box the paragraphs take none, and asking for one there raises a `dropCap` warning.
+Frames on a composed page act as running text, so `:::paragraphs{style="opening" dropcap}` inside a frame opens with an initial as expected. Requesting a drop cap inside a `:::callout` box omits it and emits a `dropCap` warning.
 
 ### Code blocks
 
-A listing goes between two fences of three or more backticks (or three or more tildes), each on a line of its own, up to three spaces in. Everything between them is kept as written: leading spaces and runs of spaces, tabs, blank lines, and lines that start with `#`, `-`, `1.`, `>`, `$` or `:::`. Nothing inside is read as Markdown: no emphasis, no `:ref`, no maths, no chips, no directives, no headings. The closing fence uses the opening one's character and is at least as long, so a listing that shows a fence goes in a longer one or in tildes:
+Wrap code listings in matching fences of three or more backticks (`` ``` ``) or three or more tildes (`~~~`), each on its own line with up to three leading spaces. Everything inside is preserved verbatim — leading indentation, consecutive spaces, tabs, blank lines, and lines beginning with `#`, `-`, `1.`, `>`, `$`, or `:::`. No Markdown syntax (emphasis, `:ref`, math, chips, directives, or headings) is interpreted inside a code block. The closing fence must use the same character and be at least as long as the opening fence, so you can show fenced snippets inside a longer fence or a tilde fence:
 
 ~~~markdown
 ```bash {title="backup.sh" lineNumbers start=12 highlight="3,5-7"}
@@ -176,7 +185,7 @@ echo "done: $(date)"
 ```
 ~~~
 
-The info string after the opening fence names the language (its first word: `js`, `ts`, `python`, `bash`, `console`, `json`…), and the rest is read as attributes in the [attribute syntax](/en/docs/document-format-directives#attribute-values), in braces or bare (`title="app.js" lineNumbers`). Anything else after the language is the title: ```` ```console Terminal ```` and ```` ```python normalize.py ```` print *Terminal* and *normalize.py* over the listing.
+The first word after the opening fence declares the language (`js`, `ts`, `python`, `bash`, `console`, `json`, and so on). Anything following it is parsed using standard [attribute syntax](/en/docs/document-format-directives#attribute-values), either inside braces or bare (`title="app.js" lineNumbers`). Remaining plain text after the language becomes the listing title, so ```` ```console Terminal ```` and ```` ```python normalize.py ```` display *Terminal* and *normalize.py* above the block.
 
 <table>
   <thead>
@@ -188,79 +197,79 @@ The info string after the opening fence names the language (its first word: `js`
   <tbody>
     <tr>
       <td><code>title="…"</code></td>
-      <td>A title over the listing, in a title row (or in a label tab on the box's edge when <code>codeStyle.label</code> is set).</td>
+      <td>Displays a title above the listing in a header bar (or inside an edge tab when <code>codeStyle.label</code> is configured).</td>
     </tr>
     <tr>
       <td><code>label="…"</code></td>
-      <td>The text of the box's label tab, as a <code>:::callout</code>'s (with <code>codeStyle.label</code>).</td>
+      <td>Sets the text of the box's label tab, matching <code>:::callout</code> tabs when <code>codeStyle.label</code> is enabled.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code>, <code>lineNumbers=false</code></td>
-      <td>Numbers the lines of this listing (or not), whatever <code>codeStyle.lineNumbers</code> says. The numbers stand in a gutter before the code and are not copied with it.</td>
+      <td>Enables or disables line numbers for this listing regardless of <code>codeStyle.lineNumbers</code>. Numbers render in a separate gutter and are excluded when copying code.</td>
     </tr>
     <tr>
       <td><code>start=N</code></td>
-      <td>The first line's number (numbers the listing when nothing else does).</td>
+      <td>Sets the starting line number (and automatically enables numbering if it was not already on).</td>
     </tr>
     <tr>
       <td><code>highlight="3,5-7"</code></td>
-      <td>Tints the lines named (counted from the listing's first line, 1-based): single lines and ranges, separated by commas.</td>
+      <td>Highlights the specified 1-based lines (counted from the start of the listing), accepting comma-separated line numbers and ranges.</td>
     </tr>
     <tr>
       <td><code>span=page</code></td>
-      <td>On a page of several columns, the listing spans them all.</td>
+      <td>Spans the listing across all columns on a multi-column page.</td>
     </tr>
     <tr>
       <td><code>placement=top</code>, <code>placement=bottom</code></td>
-      <td>Floats the listing to the first free band at the head or foot of a column, as a floated <code>:::callout</code> does.</td>
+      <td>Floats the listing to the nearest available top or bottom band of a column, matching floated <code>:::callout</code> boxes.</td>
     </tr>
   </tbody>
 </table>
 
-A fence ends the paragraph above it, blank line or not, and the text after the closing fence starts a new paragraph. A fence left open runs to the end of the text and is reported (`unclosedCodeBlock`). A fence inside a `:::callout` is a box nested in it; inside `:::paragraphs` the listing keeps the code style, not the paragraph style. Postext has no list-item continuation, so a fence after a list item closes the list. Index marks and anchors written inside a listing stay as written.
+An opening fence ends any preceding paragraph immediately (with or without a blank line), and text after the closing fence opens a new paragraph. An unclosed fence runs to the end of the document and triggers an `unclosedCodeBlock` warning. Fences inside a `:::callout` render as nested boxes; fences inside `:::paragraphs` keep `codeStyle` rather than inheriting the paragraph style. Because Postext has no multi-block list-item continuation, a fence after a list item closes the list. Index markers and anchors inside a code block remain literal text.
 
-Indented code (four spaces or a tab, after a blank line) is read as a listing only when `codeStyle.indentedCode` is on: Postext text often indents with spaces, and leading spaces are what nest list items.
+Four-space or tab-indented blocks are treated as code listings only when `codeStyle.indentedCode` is explicitly enabled, because leading spaces in Postext manuscripts are commonly used for verse and list nesting.
 
-How a listing looks (its face, box, tab width, what happens to a line wider than the box, line numbers, the colours of its tokens) is set by `codeStyle`; see [Configuration › Code listings](/en/docs/configuration-styles#code-listings). Inline code (`` `x` ``) stays in the text's face unless `codeStyle.inline` gives it one. A book stored before postext 1.23 with fences in its text reads them as it did then, as Markdown (`codeStyle.blocks: false`). Since postext 1.23.
+Configure code typography, frames, tab width, line wrapping, line numbers, and syntax-highlighting colors via `codeStyle` (see [Configuration › Code listings](/en/docs/configuration-styles#code-listings)). Inline code (`` `x` ``) inherits the surrounding typeface unless `codeStyle.inline` assigns a dedicated font. For backward compatibility, books saved before postext 1.23 that contain fence syntax read those lines as normal Markdown (`codeStyle.blocks: false`). Since postext 1.23.
 
 ## What is NOT supported
 
-Postext does not recognise the following CommonMark features. They are either treated as plain text (and therefore will appear literally in the output) or silently dropped:
+Postext intentionally omits the following CommonMark features, either rendering them literally or silently stripping them:
 
-- **Setext-style headings** — the `===` / `---` underline form. Use ATX (`#`) headings.
-- **HTML passthrough** — raw `<tags>` are not interpreted. MDX-style tags are not supported either; Postext source is pure markdown.
-- **Horizontal rules** — `---`, `***`, `___`.
-- **Tables** — pipe tables are not parsed. Tables are modeled as structured resources on `PostextContent.resources`.
-- **Reference-style links** — `[text][id]` plus a definition block.
+- **Setext headings** — `===` and `---` underlines. Use ATX (`#`) headings instead.
+- **Raw HTML and MDX** — `<tags>` are never interpreted; Postext input is pure Markdown.
+- **Horizontal rules** — `---`, `***`, and `___`.
+- **Markdown pipe tables** — tables are modeled as structured entries in `PostextContent.resources` so column widths, spans, and headers can be typeset accurately.
+- **Reference-style links** — `[text][id]` with separate definition blocks.
 - **Autolinks** — `<https://example.com>`.
-- **Hard line breaks made with two trailing spaces** — the spaces are trimmed. End the line with a backslash instead (see [Line breaks](/en/docs/document-format-directives#line-breaks)).
-- **Margin notes** — not implemented, and `PostextContent.notes`, which the types accept, is ignored by the engine. Footnotes and chapter-end notes are written with `[^id]` (see [Footnotes](/en/docs/document-format-notes-references#footnotes)); up to postext 1.5 they had to be set as text.
+- **Two-trailing-space hard breaks** — trailing spaces are trimmed. End a line with a backslash instead (see [Line breaks](/en/docs/document-format-directives#line-breaks)).
+- **Margin notes** — not implemented, and the legacy `PostextContent.notes` array is ignored. Write footnotes and chapter-end notes in Markdown using `[^id]` (see [Footnotes](/en/docs/document-format-notes-references#footnotes); up to postext 1.5, notes had to be authored as plain text).
 
-This list will shrink over time. Until then, anything not explicitly listed in the supported section above should be assumed to be literal text.
+This list shrinks as the engine matures. Until a feature appears in the supported reference, assume it passes through as literal text.
 
-Beyond the syntax, Arabic and the other right-to-left scripts are set right to left, with the bidirectional algorithm and right binding (see [Arabic layout](/en/docs/arabic-layout)). Chinese is set across the page and down it, with the line breaking, punctuation widths, justification between characters, marks, ruby and warichu its region expects (see [Chinese layout](/en/docs/chinese-layout)). Japanese is set with its own rules, kinsoku, yakumono spacing, furigana, emphasis marks, kanbun marks and notes (see [Japanese layout](/en/docs/japanese-layout)); Korean goes through the same composer with the mainland Chinese rules. Russian and the other languages written in Cyrillic take the customs of their own printing (see [Cyrillic layout](/en/docs/cyrillic-layout)). Hyphenation patterns ship for twenty-one languages, Greek and twelve written in Cyrillic among them, and built-in labels for those, Chinese, Japanese and Arabic. See [Languages and scripts](/en/docs/configuration-language#languages-and-scripts).
+Beyond core Markdown syntax, Postext ships dedicated layout engines for global scripts: right-to-left Arabic and Hebrew with full bidirectional shaping and right binding (see [Arabic layout](/en/docs/arabic-layout)); horizontal and vertical Chinese with regional line-breaking, punctuation squeezing, character justification, ruby, and warichu (see [Chinese layout](/en/docs/chinese-layout)); Japanese with kinsoku, yakumono spacing, furigana, emphasis marks, and kanbun annotations (see [Japanese layout](/en/docs/japanese-layout), with Korean routed through the same composer using mainland Chinese rules); and Cyrillic editorial conventions for Russian and related languages (see [Cyrillic layout](/en/docs/cyrillic-layout)). Built-in hyphenation patterns cover twenty-one languages — including Greek and twelve Cyrillic languages — alongside localized built-in labels for those languages plus Chinese, Japanese, and Arabic. See [Languages and scripts](/en/docs/configuration-language#languages-and-scripts).
 
 
 ## Authoring conventions
 
-A few conventions make the difference between a document that parses cleanly and one that surprises you:
+A handful of clean habits will keep your manuscripts predictable and warning-free:
 
-- **Leave a blank line between blocks.** Two paragraphs separated by a blank line are two paragraphs. Two paragraphs on consecutive lines become one — every line collapses into the preceding paragraph.
-- **Extra blank lines add no space.** Three blank lines separate two blocks exactly like one. When you want more room between them, write a [`:::space`](/en/docs/document-format-directives#space) line.
-- **Indent a nested item to the text of the item above.** Two spaces under a bullet (`- `), three under `1. `, four under `10. `, as CommonMark nests lists; two spaces under `1.` nest too. An item nests under the nearest open item whose marker sits at least two columns to its left, so one space nests nothing and a level is never skipped, whatever the step (up to postext 1.15 the depth was `floor(spaces / 2) + 1`, and a `      1.` under `   1.` came out at level 4). A tab reaches the next multiple of four columns. Depth is capped at 5.
-- **Do not indent the first list item.** Level-1 items start at column 0. A list's first item opens level 1 however far it is indented (up to postext 1.15 its leading spaces raised the depth), so nesting needs an item above to nest under.
-- **Task markers must be in square brackets with a single space.** `[ ]`, `[x]`, `[X]` — no variations. `[*]` or `[-]` are not task markers; they render as literal text.
-- **Blockquotes inside lists are not supported.** Start the blockquote at column 0, outside the list.
-- **Images and tables live in `resources`.** Inline `![alt](src)` is stripped precisely because inline images break column-aware placement. Declare each image as a resource and reference it by id — the engine then decides whether it floats, breaks the column, or moves to the top of the next page.
-- **Escape dollar signs with `\$` when you do not mean math.** Postext interprets `$…$` as inline LaTeX, so a raw `$` in prose will start a formula. Prices, shell prompts, and anything else with a bare dollar sign should be written as `\$`.
-- **Put a backslash before a marker you mean as text.** A line that begins with `- `, `# `, `> ` or `1. ` is a list item, a heading or a quotation. Written `\- `, `\# `, `\> ` or `1\. ` (also `1\)`), it is a paragraph that begins with those characters, as in CommonMark. `\*` and `\+` do the same for the other two list markers, `\:::` for the colons of a fence, `` \``` `` and `\~~~` for the fence of a code block. The escape is read at the start of every line of a paragraph and where the text of a list item, a quotation line or a heading begins (`- \- x`, `# \# x`). Anywhere else the backslash is printed, and so is one before a character that opens no block (`\|`). (Up to postext 1.104 the backslash before `-`, `#`, `>`, the colons and the full stop or parenthesis of a number was printed.)
-- **Put a backslash before a bracket, a directive's colon or a backslash you mean as text.** `\[` and `\]` are the brackets themselves: `\[a\](b)` prints `[a](b)` and links nothing, and `x\[^1\]` calls no note. `\!` before a bracket is an exclamation mark that makes no image of the link after it, and `\:` before a letter is a colon that opens no inline directive (`\:index[x]` prints `:index[x]`). Where one backslash would escape the next character, two are one backslash: `\\*word*` is a backslash and the word in italics, `\\\*` a backslash and an asterisk. Before a space or at a line's end two backslashes stay the [line break](/en/docs/document-format-directives#line-breaks), and a longer run reads in pairs up to them: `a\\\\ b` is a backslash and a break, and a paragraph that ends with a backslash can be written `end\\\`. In a title, a caption or a cell `\\` is the break wherever it stands. A backslash before any other character is printed, and inline code, formulas, link destinations and directive attributes keep theirs as written. (Up to postext 1.105 the backslash before a bracket or a directive's colon was printed, and `\\*word*` set a backslash and the asterisks.)
-- **Type the markup in ASCII, also in Chinese and Japanese text.** A Chinese or Japanese input method gives full-width forms: `：：：` for a fence, `＃` for a heading, `［＾1］` for a footnote marker, `｛…｝` for attributes, `＊＊` for bold. They print as text, and the build reports the line as a `fullwidthMarkup` warning that names the ASCII form to type. Attribute values may be in any script and quoted with `“…”` or `「…」`; keys stay ASCII.
+- **Separate blocks with a blank line.** Two paragraphs separated by a blank line stay two paragraphs; consecutive lines without a blank line merge into one.
+- **Extra blank lines add no vertical space.** Three blank lines work exactly like one. Whenever you want intentional vertical space between blocks, insert a [`:::space`](/en/docs/document-format-directives#space) directive.
+- **Align nested list items with their parent's text.** Indent two spaces under a bullet (`- `), three under `1. `, and four under `10. ` — matching CommonMark (two spaces under `1.` also nests). An item nests under the nearest open item whose marker sits at least two columns to its left, so a single space never nests and depth levels are never skipped (up to postext 1.15, depth used `floor(spaces / 2) + 1`, which jumped `      1.` under `   1.` straight to level 4). Tabs advance to the next 4-column boundary, and nesting caps at depth 5.
+- **Start the first list item at column 0.** A list's opening item always starts at level 1 regardless of leading spaces (up to postext 1.15, leading spaces inflated its depth), so nesting always requires an earlier parent item.
+- **Use exact GFM task checkboxes.** Write `[ ]`, `[x]`, or `[X]` with a single interior character. Variants like `[*]` or `[-]` print literally.
+- **Keep blockquotes outside lists.** Blockquotes nested inside list items are not supported; start every blockquote at column 0.
+- **Store images and tables in `resources`.** Inline `![alt](src)` syntax is stripped because fixed inline images clash with column-aware pagination. Declare each figure or table in `resources` and cite it with `:ref` so the engine can float, span, or defer it cleanly.
+- **Escape literal dollar signs as `\$`.** Because Postext parses `$…$` as inline LaTeX math, write `\$` for prices, shell prompts, or any bare dollar sign in prose.
+- **Escape block-opening markers with a backslash.** Lines starting with `- `, `# `, `> `, or `1. ` start list items, headings, or blockquotes. Prefix them — `\- `, `\# `, `\> `, `1\. ` (or `1\)`), as well as `\*`, `\+`, `\:::`, `` \``` ``, and `\~~~` — to keep them as literal paragraph text, just like CommonMark. Block escapes work at the start of any paragraph line and right after a list, blockquote, or heading marker (`- \- x`, `# \# x`). Anywhere else — or before a character that does not open a block (`\|`) — the backslash prints literally. (Up to postext 1.104, backslashes before `-`, `#`, `>`, colons, and list periods/parentheses printed literally.)
+- **Escape inline brackets, directive colons, and backslashes when meant literally.** Write `\[` and `\]` for literal brackets (`\[a\](b)` prints `[a](b)` without creating a link; `x\[^1\]` prints literally without citing a footnote), `\!` before a bracket to prevent image syntax, and `\:` before a letter to prevent an inline directive (`\:index[x]` prints `:index[x]`). Whenever a single backslash would escape the next character, double it to print a literal backslash (`\\*word*` prints a backslash followed by italic *word*; `\\\*` prints a backslash and an asterisk). Before a space or at the end of a line, `\\` remains a [line break](/en/docs/document-format-directives#line-breaks), and longer runs pair off up to it (`a\\\\ b` prints a backslash followed by a break; write `end\\\` to end a paragraph with a literal backslash). Inside titles, captions, and table cells, `\\` always forces a line break. Backslashes before other characters print literally, and inline code, formulas, link URLs, and directive attributes keep backslashes verbatim. (Up to postext 1.105, backslashes before brackets and directive colons printed literally, and `\\*word*` printed a backslash followed by literal asterisks.)
+- **Type markup in ASCII, even in Chinese and Japanese prose.** Full-width IME punctuation — `：：：` for fences, `＃` for headings, `［＾1］` for footnotes, `｛…｝` for attributes, `＊＊` for bold — prints as literal text and triggers a `fullwidthMarkup` warning showing the ASCII equivalent. Attribute values can use any script and may be quoted with `“…”` or `「…」`, while attribute keys must stay ASCII.
 
 
 ## Worked example
 
-A short document that exercises every supported construct:
+Here is a short manuscript exercising every core block construct:
 
 ```md
 ---
@@ -310,5 +319,5 @@ $$
 $$
 ```
 
-The same document, rendered through the layout engine, produces a structured `VDTDocument` whose pages carry each of these blocks as typed entries — see the [Architecture](/en/docs/architecture) page for how blocks become geometry.
+Passed through the layout engine, this manuscript compiles into a structured `VDTDocument` where each block becomes precisely placed geometry — see [Architecture](/en/docs/architecture) to trace how blocks turn into pages.
 

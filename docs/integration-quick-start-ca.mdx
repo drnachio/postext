@@ -3,32 +3,26 @@
 export const metadata = {
   title: 'Integració: inici ràpid',
   sidebarTitle: 'Inici ràpid',
-  description: "D'un projecte buit a pàgines maquetades a postext-viewer: instal·lar des d'npm, JSR o esm.sh, carregar les fonts i les imatges abans de pintar, convertir una selecció en un ressaltat, desar-lo com a àncora amb textAnchor i tornar-lo a trobar amb resolveAnchor, en JavaScript pla, React i altres frameworks, amb els estils i una política de seguretat de contingut",
+  description: "Passa d'un projecte buit a pàgines maquetades amb postext-viewer: instal·la des d'npm, JSR o esm.sh, carrega fonts i imatges abans de pintar, converteix una selecció en un ressaltat i conserva'l amb textAnchor i resolveAnchor en JavaScript pla, React i altres frameworks, incloent-hi estils i política de seguretat de contingut",
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '13 min',
   order: 57,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Construeix un exemple petit des del principi. Es maqueta un capítol en pàgines i es mostra dins d'una pàgina web. Una persona selecciona unes paraules i prem un botó, i les paraules reben una marca de color. L'exemple desa la marca perquè continuï trobant les seves paraules després que el text es corregeixi. Acaba amb el mateix exemple en React i en altres frameworks web.",
+  plainSummary: "Aquesta guia pas a pas t'ensenya a integrar Postext en una aplicació web des de zero. Aprendràs a maquetar un capítol en pàgines reals i mostrar-lo al navegador amb el visor incrustable. També veuràs com transformar la selecció d'un lector en un ressaltat de color i desar-lo com a àncora perquè no es perdi quan s'editi el text. Al final trobaràs el mateix exemple adaptat a React i a altres frameworks web.",
 };
 
 # Inici ràpid
 
-**Un capítol de Markdown, maquetat i mostrat com a pàgines, amb un ressaltat que una persona fa a la pàgina i que el sistema desa a la seva pròpia base de dades.**
+**Porta un capítol en Markdown a la pantalla maquetat en pàgines reals, deixa que el lector hi ressalti un fragment i desa aquesta marca a la teva base de dades.**
 
-L'exemple d'aquesta pàgina fa quatre coses, per ordre: maqueta un capítol,
-en mostra les pàgines a `postext-viewer`, converteix una selecció en un
-ressaltat i desa el ressaltat perquè torni a trobar les seves paraules en
-una versió posterior del text. Tots els noms que fa servir són a `postext`
-1.112.0 i `postext-viewer` 0.10.0.
+L'exemple d'aquesta pàgina recorre quatre passos, per ordre: maqueta un capítol, en mostra les pàgines amb `postext-viewer`, converteix una selecció de text en un ressaltat i el desa perquè continuï apuntant a les mateixes paraules encara que el text s'editi més endavant. Totes les API que hi apareixen corresponen a `postext` 1.112.0 i `postext-viewer` 0.10.0.
+
+<Illustration name="IntegrationOverview" data='{"title":"Peces principals en integrar Postext en codi","desc":"Comença cridant buildDocument() per calcular pàgines i tria després el visor, l’editor o l’exportador PDF que necessitis.","caption":"Comença amb el nucli i suma només els paquets que necessiti el teu producte.","appTitle":"El teu projecte","appSub":"Web o servidor","coreTitle":"Motor de càlcul","coreSub":"postext","surfaces":[{"title":"Pintar a pantalla","pkg":"canvas / HTML","desc":"Renderització immediata pàgina a pàgina"},{"title":"Visor complet","pkg":"postext-viewer","desc":"Controls de llibre, zoom i índexs"},{"title":"Exportació final","pkg":"postext-pdf","desc":"PDF d’impremta i PDF/UA accessible"}]}' />
 
 ## Instal·lació
 
-Els dos paquets són a npm i a JSR, amb el mateix codi i els mateixos números
-de versió. `postext` maqueta el text i respon preguntes sobre les pàgines;
-`postext-viewer` mostra les pàgines i comunica el que hi fa una persona. El
-visor declara `postext` com a dependència paritària (peer dependency), així
-que cal instal·lar tots dos.
+Trobaràs els dos paquets tant a npm com a JSR, amb exactament el mateix codi i números de versió. `postext` s'encarrega de la composició tipogràfica i et permet consultar la geometria de cada pàgina; `postext-viewer` pinta aquestes pàgines al navegador i t'avisa de tot el que hi fa el lector. Com que el visor declara `postext` com a dependència *peer*, cal instal·lar-los tots dos.
 
 ```sh
 npm install postext postext-viewer
@@ -61,24 +55,11 @@ deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
 pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 o posterior
 ```
 
-Des de JSR, els noms d'importació són els de JSR: `postext/annotate` passa a
-ser `@postext/postext/annotate`, i `postext-viewer/react`,
-`@postext/viewer/react`. Els exemples d'aquestes pàgines fan servir els noms
-d'npm. El fitxer del full d'estils `postext-viewer/styles.css` només és a
-npm; el visor afegeix ell mateix els mateixos estils (vegeu [Estils i una
-política de seguretat de contingut](#estils-i-una-política-de-seguretat-de-contingut)).
+Si instal·les des de JSR, els noms d'importació canvien als de JSR: `postext/annotate` passa a ser `@postext/postext/annotate`, i `postext-viewer/react` es converteix en `@postext/viewer/react`. En aquesta guia fem servir els noms d'npm. El full d'estils independent `postext-viewer/styles.css` només es distribueix a npm, però no cal importar-lo manualment perquè el visor injecta els mateixos estils automàticament (vegeu [Estils i una política de seguretat de contingut](#estils-i-una-política-de-seguretat-de-contingut)).
 
-El motor guarda una part del seu estat per còpia del mòdul: les imatges
-registrades per pintar, les fonts que ha vist, les seves memòries cau de
-mesures. El sistema i el visor han de fer servir la mateixa còpia. `npx jsr
-add` i `bunx jsr add` instal·len `@postext/postext` amb un segon nom
-(`@jsr/postext__postext`), que és el que importa el visor, i això dona dues
-còpies. Amb npm i Bun, instal·la els paquets d'npm; Deno i pnpm instal·len
-una sola còpia des de JSR.
+És molt important que la teva aplicació i el visor comparteixin **una única còpia** de `postext`. El motor manté estat intern per mòdul —les imatges registrades per pintar, les fonts carregades i les memòries cau de mesura— i dues còpies separades no es veurien entre si. Vés amb compte amb `npx jsr add` i `bunx jsr add`: instal·len `@postext/postext` sota un àlies secundari (`@jsr/postext__postext`), que és el que acaba important el visor, i això duplica el mòdul. Amb npm i Bun, instal·la directament els paquets d'npm; amb Deno i pnpm, JSR ja garanteix una sola còpia.
 
-Sense empaquetador, importa els mòduls des d'esm.sh. Fixa totes dues versions,
-i fixa a la mateixa versió la còpia del motor que fa servir el visor amb
-`?deps=`, perquè la pàgina carregui una sola còpia:
+Si prefereixes treballar sense empaquetador, importa els mòduls des d'esm.sh. Fixa totes dues versions i afegeix `?deps=` al visor perquè carregui la mateixa còpia del motor:
 
 ```js
 import { buildDocument } from 'https://esm.sh/postext@1.112.0';
@@ -88,10 +69,7 @@ import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@
 
 ## Mostrar les pàgines
 
-La pàgina web necessita un contenidor amb una alçada i les fonts que anomena
-el disseny. Aquest exemple compon el cos en EB Garamond i deixa els
-encapçalaments en la família per defecte del motor per als encapçalaments,
-Open Sans; totes dues vénen de Google Fonts.
+Per renderitzar el llibre només et cal un contenidor amb una alçada definida i les tipografies que demani la maquetació. Aquest exemple compon el text de cos en EB Garamond i manté la família per defecte del motor per als encapçalaments (Open Sans), totes dues carregades des de Google Fonts.
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
@@ -122,31 +100,15 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 ```
 
-`buildDocument` maqueta el text i retorna el document: les seves pàgines,
-cada línia que hi ha i, per a cada línia, les posicions del Markdown d'on ve.
-`createViewer` mostra les pàgines en una columna amb desplaçament, ajustades
-a l'amplada del contenidor (`zoom: 'fit-width'`). Només pinta les pàgines
-visibles i dues a cada costat, de manera que un llibre llarg costa unes
-poques pàgines de canvas.
+`buildDocument` executa la composició tipogràfica i et retorna el document complet: totes les pàgines, cada línia i les posicions exactes del Markdown d'on prové cada fragment. Tot seguit, `createViewer` disposa les pàgines en una columna desplaçable i les ajusta a l'amplada del contenidor (`zoom: 'fit-width'`). Per mantenir el rendiment àgil fins i tot en llibres extensos, el visor només pinta en canvas les pàgines visibles i dues pàgines de marge a cada banda.
 
-Passa `markdown` al visor a més del document. El visor hi llegeix el text
-seleccionat, hi troba la paraula sota un doble clic i el posa al
-porta-retalls quan la persona copia.
+Recorda passar també `markdown` al visor, no només el document maquetat: el visor el necessita per llegir el text que selecciona el lector, detectar paraules senceres en fer doble clic i copiar el text correcte al porta-retalls.
 
 ### Fonts i imatges abans de pintar
 
-La maquetació mesura cada paraula amb les variants que el navegador té
-carregades en el moment d'executar-se. Una variant que encara s'està
-carregant es mesura com una font de substitució, i les pàgines parteixen les
-línies per a aquesta font. Carrega primer les variants.
+Quan Postext maqueta un capítol, mesura cada paraula amb les fonts que el navegador ja té disponibles en aquell instant. Si una variant tipogràfica encara s'està baixant, el motor mesurarà la font de substitució del sistema i calcularà talls de línia que no coincidiran amb la tipografia final. Carrega sempre les fonts abans de maquetar.
 
-L'exemple de dalt anomena cada variant amb `document.fonts.load`, com fan els
-pens d'aquestes pàgines. `prepareFonts({ markdown }, config)` de `postext` fa
-el mateix per a totes les variants que demanen la configuració i el text
-(cos, encapçalaments, llistes, capçaleres, en cada pes i inclinació), i
-`buildDocumentWithFonts(content, config, options)` prepara les variants,
-maqueta el text i el torna a maquetar si les pàgines han acabat fent servir
-una variant que no hi era:
+A l'exemple anterior hem carregat cada variant manualment amb `document.fonts.load`, tal com fan els exemples interactius d'aquestes pàgines. En una aplicació real és molt més còmode deixar que ho faci el motor: `prepareFonts({ markdown }, config)` detecta i carrega automàticament totes les variants que requereixen el text i la configuració (cos, encapçalaments, llistes i capçaleres, en cada pes i inclinació). Encara més directe, `buildDocumentWithFonts(content, config, options)` prepara les fonts, maqueta el document i el torna a compondre automàticament si descobreix que calia alguna variant addicional:
 
 ```js
 import { buildDocumentWithFonts } from 'postext';
@@ -154,11 +116,7 @@ import { buildDocumentWithFonts } from 'postext';
 const doc = await buildDocumentWithFonts({ markdown }, config);
 ```
 
-Les imatges es pinten a partir de les que el sistema registra amb el
-`fileId` que anomenen els seus recursos. La maquetació llegeix la mida d'una
-imatge al seu recurs i no necessita la imatge; la pintura sí que la
-necessita, i sense ella pinta al seu lloc una caixa grisa marcada «Image».
-Registra cada imatge abans que el visor pinti:
+Pel que fa a les imatges, el motor només necessita les dimensions declarades al recurs per reservar-ne la caixa durant la maquetació, però per pintar-les a pantalla cal registrar-les prèviament amb el seu `fileId`. Si una imatge encara no s'ha registrat, el visor dibuixarà una caixa grisa provisional amb el rètol «Image». Registra cada imatge abans que el visor pinti:
 
 ```js
 import { registerResourceImage } from 'postext';
@@ -167,21 +125,13 @@ const bytes = await (await fetch('/media/hive.jpg')).blob();
 registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // el bitmap.fileId del recurs
 ```
 
-Una imatge o una variant que arriba després que s'hagin pintat les pàgines
-necessita `viewer.repaint()`. Una variant que arriba després de la
-maquetació necessita una maquetació nova i `viewer.setDocument(doc, { markdown })`.
-[Carregar llibres](/ca/docs/integration-books#fonts-i-imatges) ho explica
-tot: fitxers de font que la pàgina web no declara, paquets que porten les
-seves pròpies fonts i imatges, i fonts en un worker de maquetació.
+Si una imatge o una font arriba quan les pàgines ja s'han dibuixat, crida `viewer.repaint()` perquè es tornin a pintar. Si la font ha arribat després de la maquetació, caldrà recompondre el document i passar-lo al visor amb `viewer.setDocument(doc, { markdown })`. A [Carregar llibres](/ca/docs/integration-books#fonts-i-imatges) trobaràs tots els escenaris avançats: fitxers de font que la pàgina no declara en CSS, paquets autocontinguts amb fonts i imatges pròpies, i gestió de fonts dins d'un worker de maquetació.
 
 <CodePenExample name="viewer-basics" title="Postext · un visor de pàgines incrustable" description="Selecciona text a les pàgines, afegeix-hi un ressaltat o una nota i fes-ne una llista, amb postext-viewer." height={640} />
 
 ## D'una selecció a una marca
 
-El visor comunica la selecció com un rang del Markdown, `{ start, end }`. Les
-posicions compten unitats de codi UTF-16 a la cadena a partir de la qual es
-va maquetar el document, comptant el front matter. Un rang llegit del visor
-es pot retallar del Markdown amb `markdown.slice(start, end)`.
+Quan el lector selecciona text a la pàgina, el visor t'informa amb un rang del Markdown original: `{ start, end }`. Aquestes posicions compten unitats de codi UTF-16 sobre la cadena exacta amb què has maquetat el document, inclòs el front matter, de manera que `markdown.slice(start, end)` et retorna directament el fragment seleccionat.
 
 ```js
 let selected = null;
@@ -202,35 +152,21 @@ button.addEventListener('click', () => {
 });
 ```
 
-`selectionchange` es dispara mentre la persona arrossega, i una vegada més
-quan s'esborra la selecció. `select` es dispara una sola vegada, quan es fa
-una selecció: es deixa anar el punter, es fa doble clic en una paraula, Maj i
-una fletxa en mouen el final. Un sistema que obre un formulari per a cada
-selecció escolta `select`.
+Tingues en compte la diferència entre els dos esdeveniments de selecció: `selectionchange` s'emet contínuament mentre el lector arrossega el punter (i una última vegada quan la selecció s'esborra), mentre que `select` s'emet un sol cop en completar la selecció (quan es deixa anar el ratolí, es fa doble clic sobre una paraula o s'ajusta amb Maj i les fletxes). Si vols obrir un menú contextual o un formulari en acabar de seleccionar, escolta `select`.
 
-Una marca és `{ id, kind, range }`, amb un `color`, una `label` (el text de
-la bandera d'una nota) o un `text` (les paraules noves d'un `replace` o d'un
-`insert`) opcionals. Els tipus són `highlight`, `underline`, `strike`,
-`replace`, `insert`, `note` i `box`. `setAnnotations` substitueix la llista
-sencera. L'`id` és del sistema: el visor el retorna quan la persona prem la
-marca.
+Cada marca té la forma `{ id, kind, range }` i admet camps opcionals com `color`, `label` (el text visible a la pestanya d'una nota) o `text` (el contingut proposat en una marca `replace` o `insert`). Els tipus disponibles són `highlight`, `underline`, `strike`, `replace`, `insert`, `note` i `box`. `setAnnotations` substitueix la llista completa de marques actives, i l'`id` el defineix la teva aplicació: el visor te'l retorna tal qual quan el lector fa clic sobre la marca.
 
 ```js
 viewer.on('annotationclick', ({ id }) => {
-  openRecord(id); // codi del sistema
+  openRecord(id); // lògica pròpia de la teva aplicació
 });
 ```
 
-Cada marca és també un botó en l'ordre de tabulació del teclat, amb el nom
-del seu tipus i de les seves paraules, i Retorn o Espai sobre la marca també
-disparen `annotationclick`.
+A més, cada marca és accessible des del teclat: entra dins l'ordre de tabulació anunciant el seu tipus i les paraules que cobreix, i prémer Retorn o Espai també dispara `annotationclick`.
 
 ## Conservar la marca
 
-Un rang només és correcte per al text d'on es va llegir. Quan l'autor canvia
-una frase anterior, les seves posicions apunten a altres paraules. Desa en
-canvi una àncora: el rang, les paraules que cobria i fins a 32 caràcters a
-cada costat.
+Guardar només `{ start, end }` té un límit evident: aquestes posicions només són vàlides per a aquella versió exacta del capítol. Tan bon punt algú corregeix una frase anterior, els índexs es desplacen i apunten a altres paraules. Per evitar-ho, desa una **àncora**: un objecte petit que guarda el rang, el text marcat i fins a 32 caràcters de context a cada banda.
 
 ```js
 import { textAnchor } from 'postext/annotate';
@@ -239,20 +175,19 @@ button.addEventListener('click', async () => {
   if (!selected) return;
   const anchor = textAnchor(markdown, selected);
   // { start, end, text: 'hives at dawn', before: '…', after: '…' }
-  const saved = await api.saveHighlight({ chapterId, anchor }); // l'API pròpia del sistema
+  const saved = await api.saveHighlight({ chapterId, anchor }); // l'API de la teva aplicació
   marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
   viewer.setAnnotations(marks);
   viewer.setSelection(null);
 });
 ```
 
-Quan es torna a obrir el capítol, potser en una versió posterior, cada àncora
-es busca al Markdown tal com és ara:
+Quan tornis a obrir el capítol —encara que n'hagi canviat el text—, resol cada àncora sobre el Markdown actual:
 
 ```js
 import { resolveAnchor } from 'postext/annotate';
 
-const records = await api.listHighlights(chapterId); // l'API pròpia del sistema
+const records = await api.listHighlights(chapterId); // l'API de la teva aplicació
 const lost = [];
 marks = [];
 for (const record of records) {
@@ -270,48 +205,39 @@ viewer.setAnnotations(marks);
   <thead>
     <tr>
       <th>Estat</th>
-      <th>Vol dir</th>
-      <th>El sistema</th>
+      <th>Significat</th>
+      <th>Què convé fer</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>Les paraules són on eren.</td>
-      <td>Mostra la marca.</td>
+      <td>Les paraules continuen exactament al mateix lloc.</td>
+      <td>Mostra la marca directament.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Les paraules són en un altre lloc, l'únic on encaixen amb el seu context.</td>
-      <td>Mostra la marca, i pot desar les posicions noves.</td>
+      <td>El fragment s'ha desplaçat, però coincideix de manera inequívoca gràcies al context.</td>
+      <td>Mostra la marca i, si vols, actualitza les posicions desades.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>Les paraules encaixen en diversos llocs i el context no els distingeix. <code>candidates</code> els llista.</td>
-      <td>Ho pregunta a la persona, o mostra el registre sense marca.</td>
+      <td>El fragment apareix en diversos llocs i el context no els distingeix. <code>candidates</code> els enumera tots.</td>
+      <td>Demana a l'usuari quin tria o mostra el registre sense marca a la pàgina.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>Les paraules ja no són al text.</td>
-      <td>Mostra el registre sense marca.</td>
+      <td>Les paraules marcades ja no existeixen al text.</td>
+      <td>Mostra el registre a la llista sense pintar-lo a la pàgina.</td>
     </tr>
   </tbody>
 </table>
 
-Un llibre té un fitxer Markdown per capítol, i les posicions compten dins
-d'un d'aquests fitxers, de manera que el sistema desa el capítol al costat de
-cada àncora. Quan és el mateix sistema qui canvia el text, `applyEdits`
-escriu el canvi i mou amb ell totes les altres àncores. [Àncores i
-edicions](/ca/docs/integration-anchors) explica totes dues coses, amb un
-esquema d'emmagatzematge.
+Com que un llibre té un fitxer Markdown per capítol i les posicions es compten dins de cadascun, desa sempre l'identificador del capítol al costat de l'àncora. I si és la teva aplicació qui aplica les edicions sobre el text, `applyEdits` modifica el Markdown i actualitza alhora la posició de totes les àncores actives. A [Àncores i edicions](/ca/docs/integration-anchors) trobaràs tots els detalls i un esquema d'emmagatzematge complet.
 
 ## React
 
-`postext-viewer/react` ofereix el visor com a component. Les seves props són
-les opcions del visor, i els seus esdeveniments són props que es diuen
-`onSelect`, `onSelectionChange`, `onAnnotationClick`, etc. `document`,
-`markdown`, `annotations` i `selection` s'apliquen al visor en marxa quan
-canvien; els gestors poden ser funcions noves a cada renderització.
+`postext-viewer/react` exposa el visor com un component de React. Les opcions passen com a *props* habituals i els esdeveniments segueixen la convenció `onSelect`, `onSelectionChange`, `onAnnotationClick`, etc. Quan canvien `document`, `markdown`, `annotations` o `selection`, el component actualitza la instància activa sense recrear-la; els gestors d'esdeveniments es poden crear de nou a cada renderització sense cap problema.
 
 ```jsx
 import { useEffect, useState } from 'react';
@@ -347,7 +273,7 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
   useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
 
   async function highlight() {
-    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // l'API pròpia del sistema
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // l'API de la teva aplicació
     setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
     setRange(null);
   }
@@ -369,26 +295,13 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
 }
 ```
 
-El component crea el visor una vegada, quan es munta, i el destrueix quan es
-desmunta. Mantén `config` com el mateix objecte entre renderitzacions (una
-constant, un estat, un `useMemo`): un objecte nou a cada renderització torna
-a maquetar el capítol. Una `ref` al component és el mateix visor, amb tots els
-mètodes del resultat de `createViewer` (`goToPage`, `revealAnnotation`,
-`pageToClient`…).
+El component crea el visor un sol cop quan es munta i el destrueix en desmuntar-se. Procura mantenir `config` estable entre renderitzacions (en una constant, en un estat o amb `useMemo`): si passes un objecte nou a cada renderització, el capítol es tornarà a maquetar innecessàriament. Si li passes una `ref`, obtindràs directament la instància del visor amb tots els mètodes de `createViewer` (`goToPage`, `revealAnnotation`, `pageToClient`…).
 
-`buildDocumentWithFonts` s'executa al fil principal de la pàgina web. Per a
-un capítol llarg, o per a un que canvia mentre una persona tecleja, maqueta'l
-en un worker (vegeu [Maquetació en un
-worker](/ca/docs/integration-books#maquetació-en-un-worker)).
+Tingues en compte que `buildDocumentWithFonts` s'executa al fil principal del navegador. Per a capítols extensos o textos que s'actualitzen mentre algú escriu, mou la composició a un worker (vegeu [Maquetació en un worker](/ca/docs/integration-books#maquetació-en-un-worker)).
 
 ## Altres frameworks
 
-El visor és JavaScript pla i només necessita un element. A Vue, Svelte,
-Angular o qualsevol altre framework, crea'l al hook que s'executa quan
-l'element ja és al document, passa-li els canvis pels seus mètodes i
-destrueix-lo al hook que s'executa quan el component desapareix.
-`viewer.destroy()` treu els seus elements, els seus listeners i els seus
-canvas.
+Com que el visor és JavaScript pla i només necessita un element DOM, s'integra fàcilment amb Vue, Svelte, Angular o Web Components. El patró és sempre el mateix: crea'l al *hook* on l'element ja és muntat, actualitza'l pels seus mètodes quan canviïn les dades i destrueix-lo en desmuntar el component. `viewer.destroy()` neteja els elements del DOM, els *listeners* i els canvas creats.
 
 ```vue
 <script setup>
@@ -460,83 +373,73 @@ Els mateixos tres passos, per framework:
   </tbody>
 </table>
 
-Deixa el visor fora de l'estat reactiu del framework. El visor comunica els
-seus canvis amb els seus esdeveniments, no amb les seves propietats, de
-manera que un proxy al seu voltant no hi guanya res.
+Mantén sempre la instància del visor fora de l'estat reactiu del framework: el visor comunica els canvis mitjançant esdeveniments, no pas propietats, de manera que embolcallar-lo en un proxy no aporta cap benefici i pot interferir amb el seu estat intern.
 
 ## Estils i una política de seguretat de contingut
 
-El visor afegeix un full d'estils petit al document, en un element `<style>`,
-la primera vegada que es crea un visor. L'aspecte es defineix amb propietats
-personalitzades al contenidor o a qualsevol dels seus avantpassats:
+La primera vegada que crees un visor, afegeix automàticament un petit element `<style>` al document. Pots personalitzar-ne l'aspecte definint propietats personalitzades CSS al contenidor o a qualsevol dels seus avantpassats:
 
 ```css
 #pages {
-  --pv-background: #ecebe6;      /* darrere de les pàgines */
+  --pv-background: #ecebe6;      /* fons darrere de les pàgines */
   --pv-selection: rgb(47 111 214 / .3);
-  --pv-focus: #2f6fd6;           /* l'anell de focus del visor i de cada marca */
+  --pv-focus: #2f6fd6;           /* anell de focus del visor i de cada marca */
 }
 ```
 
-La llista completa de propietats i classes és a la [Referència del
-visor](/ca/docs/integration-viewer-reference#estils).
+Tens el llistat complet de variables i classes a la [Referència del visor](/ca/docs/integration-viewer-reference#estils).
 
-Una pàgina web la política de seguretat de contingut de la qual rebutja els
-estils en línia té dues opcions:
+Si la política de seguretat de contingut (CSP) de la teva pàgina bloqueja els estils en línia, tens dues alternatives:
 
-- donar al visor el nonce de la política: `createViewer(el, { document: doc, markdown, nonce })`, i l'element `<style>` el porta;
-- o carregar el full d'estils com a fitxer i dir al visor que no l'afegeixi: `import 'postext-viewer/styles.css'` (o un `<link>` que hi apunti), amb `injectStyles: false`. El mateix text és l'exportació `viewerStyles`, per a un sistema que escriu el seu propi full d'estils.
+- **Passar un `nonce`**: dona'l al visor amb `createViewer(el, { document: doc, markdown, nonce })` perquè l'element `<style>` l'incorpori automàticament.
+- **Carregar el CSS com a fitxer**: importa `postext-viewer/styles.css` (o enllaça'l amb `<link>`) i desactiva la injecció amb `injectStyles: false`. Si la teva aplicació munta el seu propi full d'estils, el mateix contingut també s'exporta com a cadena a `viewerStyles`.
 
-La resta de la política depèn del que carregui la pàgina:
+La resta de directives CSP depenen dels recursos que carregui la teva aplicació:
 
 <table>
   <thead>
     <tr>
-      <th>Què</th>
+      <th>Recurs</th>
       <th>Directiva</th>
-      <th>Per què</th>
+      <th>Motiu</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Mòduls des d'esm.sh</td>
       <td><code>script-src https://esm.sh</code></td>
-      <td>El motor i el visor s'importen d'allà.</td>
+      <td>El motor i el visor s'importen des d'aquest origen.</td>
     </tr>
     <tr>
-      <td>Un worker de maquetació iniciat des d'esm.sh o des d'un altre origen</td>
+      <td>Worker de maquetació des d'esm.sh o un altre origen</td>
       <td><code>worker-src blob:</code></td>
-      <td><code>createLayoutWorker</code> inicia un worker d'un altre origen amb un mòdul d'una línia en una URL <code>blob:</code> que l'importa.</td>
+      <td><code>createLayoutWorker</code> arrenca workers d'altres orígens mitjançant un mòdul d'una sola línia dins d'una URL <code>blob:</code>.</td>
     </tr>
     <tr>
-      <td>El partidor de línies</td>
+      <td>Partidor de línies</td>
       <td><code>script-src 'wasm-unsafe-eval'</code></td>
-      <td>Els paràgrafs els parteix un mòdul WebAssembly. Sense aquesta directiva respon el partidor de TypeScript, amb els mateixos salts.</td>
+      <td>La partició de paràgrafs fa servir un mòdul WebAssembly. Sense aquesta directiva, entra en acció el partidor de TypeScript amb els mateixos talls de línia.</td>
     </tr>
     <tr>
       <td>Fonts web</td>
       <td><code>font-src</code>, <code>style-src</code></td>
-      <td>Els fitxers de font, i el full d'estils que els declara, des d'on els serveixi el sistema.</td>
+      <td>Cal permetre els orígens des d'on serveixes els fitxers de font i el full d'estils que els declara.</td>
     </tr>
   </tbody>
 </table>
 
-Les pàgines es pinten en elements canvas; cap text del Markdown no s'escriu
-mai a la pàgina web com a HTML.
+Per seguretat, les pàgines es dibuixen íntegrament sobre canvas: cap text del Markdown no s'injecta mai a la pàgina com a HTML.
 
 ## Passos següents
 
-- Per maquetar un llibre sencer, mantenir-lo maquetat mentre la gent escriu i treure la maquetació del fil principal de la pàgina web: [Carregar llibres](/ca/docs/integration-books).
-- Per saber on cau un rang en una pàgina, o què hi ha sota un punt, sense el visor: [El text a la pàgina](/ca/docs/integration-geometry).
-- Per dissenyar les taules que conserven els comentaris i escriure al text els canvis acceptats: [Àncores i edicions](/ca/docs/integration-anchors).
-- Per a cada tipus de marca, en canvas o en SVG: [Marques d'anotació](/ca/docs/integration-marks).
-- Per al zoom del visor, les pàgines encarades, les capes del sistema, el teclat i les etiquetes: [El visor de pàgines](/ca/docs/integration-viewer), i cada opció i esdeveniment a la [Referència del visor](/ca/docs/integration-viewer-reference).
-- Per al subratllador i el quadern d'una aplicació de lectura: [Aplicacions de lectura i altres visors](/ca/docs/integration-readers).
-- Per deixar que la gent escrigui a les pàgines: [Editar a la pàgina](/ca/docs/integration-editing) i [L'editor de pàgines](/ca/docs/integration-page-editor).
-- Per a imatges de pàgina, PDF i comprovacions en un servidor: [Servidor i cadenes de processament](/ca/docs/integration-server).
-- Abans de publicar: [Producció](/ca/docs/integration-production).
+- Maquetar un llibre sencer, recompondre'l en temps real i treure la càrrega del fil principal: [Carregar llibres](/ca/docs/integration-books).
+- Consultar on cau un rang en una pàgina o què hi ha sota un punt sense fer servir el visor: [El text a la pàgina](/ca/docs/integration-geometry).
+- Dissenyar les taules de base de dades per a comentaris i aplicar edicions acceptades al text: [Àncores i edicions](/ca/docs/integration-anchors).
+- Explorar tots els tipus de marca, en canvas o en SVG: [Marques d'anotació](/ca/docs/integration-marks).
+- Configurar el zoom, les pàgines encarades, capes pròpies, dreceres de teclat i etiquetes: [El visor de pàgines](/ca/docs/integration-viewer) i la [Referència del visor](/ca/docs/integration-viewer-reference).
+- Construir un subratllador i un quadern de notes per a una aplicació de lectura: [Aplicacions de lectura i altres visors](/ca/docs/integration-readers).
+- Permetre l'edició directa sobre les pàgines maquetades: [Editar a la pàgina](/ca/docs/integration-editing) i [L'editor de pàgines](/ca/docs/integration-page-editor).
+- Generar imatges de pàgina, exportar PDF i executar comprovacions al servidor: [Servidor i cadenes de processament](/ca/docs/integration-server).
+- Preparar el desplegament final: [Producció](/ca/docs/integration-production).
 
-El Receptari té una versió executable de cada pas, cadascuna amb el seu propi
-CodePen: [un llibre en un visor de pàgines](/ca/cookbook/book-in-a-page-viewer),
-[una selecció llegida com a rang del Markdown](/ca/cookbook/selection-as-markdown-range)
-i [ressaltats a partir d'una llista de rangs](/ca/cookbook/highlights-from-ranges).
+Si vols provar cada pas en directe, el Receptari inclou exemples executables en CodePen: [un llibre en un visor de pàgines](/ca/cookbook/book-in-a-page-viewer), [una selecció llegida com a rang del Markdown](/ca/cookbook/selection-as-markdown-range) i [ressaltats a partir d'una llista de rangs](/ca/cookbook/highlights-from-ranges).

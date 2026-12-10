@@ -80,16 +80,16 @@ export default async function GlossaryPage({
           <span aria-hidden="true" className="mt-5 block h-[3px] w-12 bg-brand" />
           <p className="mt-6 max-w-[38rem] font-body text-lg leading-[1.7] text-foreground">{t("lead")}</p>
 
-          <nav aria-label={t("contents")} className="mt-10 border-y border-rule py-4">
-            <ul className="flex flex-wrap gap-x-2 gap-y-2">
+          <nav aria-label={t("contents")} className="mt-10 rounded-lg border border-rule bg-surface/60 p-3">
+            <ul className="flex flex-wrap gap-2">
               {sections.map((s) => (
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-sans text-sm font-medium text-foreground underline decoration-rule-strong underline-offset-4 transition-colors hover:text-brand hover:decoration-brand 2xl:text-base"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border border-rule bg-background px-3.5 font-sans text-sm font-semibold text-foreground transition-colors hover:border-brand hover:text-brand 2xl:text-base"
                   >
                     {s.title}
-                    <span className="text-slate no-underline">{t("termCount").replace("__count__", String(s.count))}</span>
+                    <span className="rounded-full bg-surface px-2 py-0.5 font-mono text-xs text-slate">{t("termCount").replace("__count__", String(s.count))}</span>
                   </a>
                 </li>
               ))}

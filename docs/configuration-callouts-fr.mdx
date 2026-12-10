@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Configuration : encadrés',
   sidebarTitle: 'Encadrés',
-  description: 'Les styles nommés des encadrés :::callout (cadre, fond, bande, titre, icône, marqueur et onglet d’étiquette) ; les formes d’encadré, avec un rayon par coin, une bordure par côté et des onglets joints ; les énoncés numérotés ; la typographie à l’intérieur de l’encadré ; les encadrés coupés d’une page à l’autre ; et les maquettes dessinées dans un encadré',
+  description: 'Configurer les styles nommés d’encadrés :::callout (fond, bordures par côté, rayons par coin, bande latérale, icône, marqueur et onglet joint), composer des énoncés numérotés, maîtriser la typographie interne, gérer les coupures entre pages et intégrer des maquettes sur mesure.',
   lang: 'fr',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 16,
   parent: 'configuration',
-  plainSummary: "Cette page traite des encadrés qui mettent à part du texte une remarque, un conseil, un avertissement ou une liste d’objectifs. Vous donnez à chaque type d’encadré un nom et un aspect : son fond, sa bordure, une bande de couleur, un titre et une icône. Un encadré peut avoir un numéro, comme un théorème ou un exemple dans un manuel. Vous choisissez les polices à l’intérieur de l’encadré. Quand un long encadré continue sur la page suivante, vous choisissez ce qui marque la coupure.",
+  plainSummary: "Cette page détaille la configuration des encadrés qui mettent en valeur une remarque, un conseil, un avertissement ou des objectifs pédagogiques dans vos ouvrages. Vous apprenez à définir chaque famille d’encadrés : fond teinté, bordures par côté, coins arrondis, bande de couleur, titre, icône ou onglet sur mesure. Vous découvrez également comment numéroter des énoncés comme des théorèmes ou des exemples, régler la typographie interne et soigner les coupures lorsqu’un encadré s’étend sur deux pages. Enfin, vous voyez comment intégrer une maquette complète directement à l’intérieur d’un encadré.",
 };
 
 # Configuration : encadrés
 
+<Illustration name="CalloutAnatomy" data='{"title":"Structure d’un encadré et styles en ligne réutilisables","desc":"Un encadré associe bande latérale, onglet de titre et corps ; des styles nommés existent aussi pour les pastilles, caractères et blocs de paragraphes.","caption":"Anatomie visuelle d’un encadré et des styles réutilisables de pastille, de caractère et de paragraphe.","calloutTitle":"Anatomie d’un encadré (:::callout)","accentBar":"Bande et couleur du type","headerTab":"Onglet / Titre","bodyCopy":"Contenu en Markdown complet","inlineTitle":"Autres styles réutilisables","chipLabel":"Étiquettes, touches et notions","spanLabel":"Couleur, capitales ou surlignage","paraStyleLabel":"Bibliographies, glossaires ou notes"}' />
 
 ## Styles d’encadré
 
-La propriété `calloutStyles` déclare les styles d’encadré nommés qu’un document applique avec un conteneur `:::callout{type="…"}` : notes, conseils, avertissements, objectifs d’apprentissage, tout contenu mis à part du texte courant dans un cadre teinté ou bordé. Un style neutre, `note`, est fourni par défaut (fond gris clair, sans bordure, sans bande, sans icône, sans titre) : `:::callout` fonctionne donc sans aucune configuration ; déclarer `calloutStyles` remplace cette liste par défaut.
+La propriété `calloutStyles` déclare les styles d’encadré nommés que vous appelez dans vos chapitres avec `:::callout{type="…"}` — remarques, conseils, mises en garde, objectifs pédagogiques ou tout bloc détaché du fil courant par un fond ou un filet. Par défaut, Postext fournit un style sobre baptisé `note` (fond gris clair, sans bordure, bande, icône ni titre), si bien que `:::callout` fonctionne sans configuration préalable. Dès que vous définissez `calloutStyles`, votre liste remplace ce style par défaut.
 
 ```ts
 const config: PostextConfig = {
@@ -69,136 +70,136 @@ The glass stays hot for an hour after the flame is out.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identifiant choisi par <code>:::callout&#123;type="…"&#125;</code>. Un délimiteur dont le <code>type</code> est inconnu ou absent utilise le premier style configuré (le Sandbox signale les types inconnus).</td>
+      <td>Identifiant appelé par <code>:::callout&#123;type="…"&#125;</code>. Si <code>type</code> est omis ou inconnu, le moteur applique le premier style de la liste (et le Sandbox signale les types inconnus).</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nom lisible (interface de l’éditeur uniquement).</td>
+      <td>Libellé lisible affiché uniquement dans l’interface de l’éditeur.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>L’identifiant d’un autre style sur lequel celui-ci est basé : tout champ qu’il laisse vide vient de ce style. Voir <a href="#styles-basés-sur-un-autre">Styles basés sur un autre</a>.</td>
+      <td>Identifiant d’un style parent dont celui-ci hérite : toute propriété laissée vide en provient. Voir <a href="#styles-basés-sur-un-autre">Styles basés sur un autre</a>.</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Texte du titre par défaut ; vide signifie sans titre. L’attribut <code>title</code> du délimiteur le remplace pour chaque encadré.</td>
+      <td>Intitulé par défaut ; une chaîne vide n’affiche aucun titre. L’attribut <code>title</code> du bloc <code>:::callout</code> le surcharge localement.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>Étendue horizontale : la colonne, toute la largeur de contenu, ou la colonne latérale réservée aux flottants d’une mise en page à une colonne et demie (<code>layout.sideColumnRole: 'floats'</code>) ; l’encadré quitte alors le flux et s’empile dans cette colonne à côté du texte qu’il interrompt. Modifiable encadré par encadré avec l’attribut <code>span</code>. Dans les mises en page à plusieurs colonnes, un encadré <code>'page'</code> devient un <em>bloc pleine largeur</em> : il découpe la page en bandes de colonnes et occupe sa propre colonne sur toute la largeur (voir la section sur le conteneur plus bas). Un encadré latéral que la colonne latérale de sa page ne peut pas contenir prend la colonne latérale de la page suivante ; là où le chapitre (ou le document) se termine d’abord, chaque encadré encore en attente est composé dans la colonne latérale d’une page après le texte, dans l’ordre de leurs délimiteurs, et la composition le signale (<code>afterText</code> ; jusqu’à postext 1.24, les encadrés situés après la première de ces pages étaient abandonnés).</td>
+      <td>Emprise horizontale : colonne courante, pleine largeur d’empagement ou colonne latérale réservée aux flottants dans une mise en page à une colonne et demie (<code>layout.sideColumnRole: 'floats'</code>). Dans ce dernier cas, l’encadré quitte le flux principal et s’empile en marge en regard du texte. Surchargeable au cas par cas avec l’attribut <code>span</code>. En multicolonnage, un encadré <code>'page'</code> agit comme un <em>bloc pleine largeur</em> : il scinde la page en bandes horizontales et occupe toute la justification (voir la section sur le conteneur plus bas). Lorsqu’un encadré latéral ne tient plus dans la colonne latérale de sa page, il passe à celle de la page suivante ; si le chapitre ou l’ouvrage s’achève auparavant, chaque encadré en attente est composé dans la colonne latérale de pages supplémentaires à la suite du texte, dans l’ordre d’apparition, et la mise en page émet un avertissement (<code>afterText</code> ; jusqu’à postext 1.24, les encadrés situés au-delà de la première de ces pages étaient perdus).</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Nombre de colonnes adjacentes qu’occupe un encadré flottant (<code>placement</code> <code>'auto'</code>, <code>'top'</code> ou <code>'bottom'</code>, avec <code>span: 'column'</code>), comme <code>placement.columns</code> le fait pour une figure : l’encadré d’un article sur trois des cinq colonnes d’un journal. Autant de colonnes que la page en compte, ou plus, en font un encadré sur toute la largeur de la page. Un encadré composé dans le flux (<code>'here'</code>) reste dans sa colonne. Modifiable encadré par encadré avec l’attribut <code>columns</code>. Depuis postext 1.18.</td>
+      <td>Nombre de colonnes contiguës occupées par un encadré flottant (<code>placement</code> à <code>'auto'</code>, <code>'top'</code> ou <code>'bottom'</code> avec <code>span: 'column'</code>), à l’image de <code>placement.columns</code> pour une figure — par exemple un encadré sur trois des cinq colonnes d’un journal. Une valeur égale ou supérieure au nombre de colonnes de la page équivaut à une pleine largeur. Un encadré composé dans le flux (<code>'here'</code>) reste cantonné à sa colonne. Surchargeable via l’attribut <code>columns</code>. Depuis postext 1.18.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>Où va l’encadré. <code>'here'</code> le compose dans le flux ; <code>'top'</code> / <code>'bottom'</code> le <strong>font flotter</strong> comme une ressource (<code>'auto'</code> prend la première bande libre, en tête ou en pied) : il quitte le flux là où il apparaît et prend la première bande libre à ce point ou après (le pied de la page en cours, ou la tête / le pied de la page suivante qu’ouvre le flux), et le texte qui le suit remplit la page autour de lui ; <code>'fixed'</code> l’ancre à des coordonnées de page au moyen de <code>fixed</code> ci-dessous, hors du flux des colonnes. Voir la section sur le conteneur pour les détails. Modifiable encadré par encadré avec l’attribut <code>placement</code>.</td>
+      <td>Mode de placement de l’encadré. <code>'here'</code> le maintient dans le fil du texte. <code>'top'</code> et <code>'bottom'</code> le <strong>font flotter</strong> comme une ressource (<code>'auto'</code> retient la première bande disponible, en tête ou en pied) : il quitte le flux à son point d’appel pour gagner le prochain emplacement libre (pied de la page courante, ou tête/pied de la suivante), tandis que le texte courant continue de remplir la page. <code>'fixed'</code> le fige à des coordonnées de page via l’objet <code>fixed</code> ci-dessous, hors du flux des colonnes. Détails dans la section sur le conteneur. Surchargeable via l’attribut <code>placement</code>.</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>Où se place un encadré latéral (<code>span: 'side'</code>) quand le texte qui suit son délimiteur ne continue pas dans la même colonne : la colonne n’a plus de place pour lui, ou les règles de coupure le renvoient plus loin (un paragraphe que les règles de veuves et d’orphelines déplacent en entier, un titre gardé avec son texte). <code>'before'</code> le garde à l’endroit de son délimiteur, sur cette page, à côté du texte qui le précède, en remontant depuis le pied de la colonne quand il ne tient pas sous le délimiteur : la place d’une glose écrite après le passage qu’elle explique. <code>'after'</code> l’aligne sur la première ligne du texte qui suit le délimiteur, dans la colonne latérale de la page où ce texte continue : la place d’un numéro de ligne ou d’un titre marginal écrit avant sa ligne. Quand le texte continue dans la même colonne, les deux placent l’encadré à son délimiteur. Un encadré que rien ne suit dans son chapitre reste avec le texte qui le précède dans les deux cas, et des encadrés latéraux dont les délimiteurs se suivent gardent leur ordre. Jusqu’à postext 1.4, tout encadré latéral se comportait comme <code>'before'</code>, qui reste la valeur par défaut : un style de gloses garde ses encadrés sur la page du passage qu’ils expliquent.</td>
+      <td>Comportement d’un encadré latéral (<code>span: 'side'</code>) lorsque le texte qui suit son délimiteur bascule dans la colonne suivante — faute de place ou par jeu de maintien (paragraphe entier déplacé contre les veuves et orphelines, ou titre solidaire de son texte). <code>'before'</code> retient l’encadré sur la page d’origine, en regard du texte qui le précède, en remontant depuis le bas de colonne s’il ne tient plus sous son point d’appel (idéal pour une glose placée après le passage commenté). <code>'after'</code> l’aligne sur la première ligne du texte suivant dans sa nouvelle colonne latérale (adapté à un numéro de ligne ou un titre marginal posé avant son paragraphe). Tant que le texte reste dans la même colonne, les deux modes placent l’encadré exactement au niveau de son délimiteur. Un encadré en fin de chapitre reste toujours avec le texte précédent, et des encadrés latéraux successifs préservent leur ordre. Jusqu’à postext 1.4, seul le comportement <code>'before'</code> existait ; il demeure la valeur par défaut afin de maintenir les gloses en regard du passage commenté.</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td>Position d’un encadré <code>'fixed'</code> : un <code>ElementAnchor</code> (<code>to</code> : <code>'container'</code> = la zone de contenu de la page, en miroir sur les pages paires ; <code>'page'</code> = la zone de rognage ; <code>'bleed'</code> = la zone de fond perdu ; <code>edge</code> : l’un des neuf bords du conteneur) plus un <code>offset</code> facultatif (dimensions <code>x</code> / <code>y</code>).</td>
+      <td>Ancrage d’un encadré <code>'fixed'</code> : un <code>ElementAnchor</code> (<code>to</code> : <code>'container'</code> pour la zone d’empagement en miroir sur les pages paires, <code>'page'</code> pour le format rogné ou <code>'bleed'</code> pour le fond perdu ; <code>edge</code> parmi les neuf points d’ancrage du conteneur), complété par un <code>offset</code> facultatif (dimensions <code>x</code> / <code>y</code>).</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Fait de l’encadré une barrière pour les flottants : toute figure ou tout tableau référencé avant lui est placé avant lui (dans les emplacements libres de la page, sinon sur des pages ouvertes avant l’encadré) : aucun flottant ne peut ainsi dépasser l’encadré qui clôt un chapitre (un résumé des « points clés », en général). Les ouvertures de chapitre, <code>:::part</code> et la fin du document sont toujours des barrières.</td>
+      <td>Fait de l’encadré une barrière pour les flottants : toute figure ou tout tableau appelé plus haut doit être placé avant lui (dans les emplacements libres restants, sinon sur des pages intercalaires). Aucun flottant ne peut ainsi dépasser un encadré de conclusion tel qu’une synthèse « Points clés ». Les ouvertures de chapitre, <code>:::part</code> et la fin du livre jouent toujours le rôle de barrière.</td>
     </tr>
     <tr>
-      <td colSpan="4">Un encadré <code>span: 'page'</code> sur une page à plusieurs colonnes coupe la bande sous le texte qu’il suit ; une figure pleine largeur référencée avant lui prend d’abord place à cette coupure : le texte est mis à niveau, la figure se place exactement là où il s’arrête, et l’encadré continue en dessous (ou passe à la page suivante quand il ne tient plus). Une figure trop haute pour suivre le texte mis à niveau ouvre plutôt la page suivante, l’encadré après elle, et la bande qu’elle a quittée se termine quand même à niveau. Un encadré sécable (<code>keepTogether: false</code>) s’ouvre sous le texte et la figure avec autant d’éléments qu’il en tient, le reste continuant sur la page suivante.</td>
+      <td colSpan="4">En multicolonnage, un encadré <code>span: 'page'</code> scinde le bloc de colonnes sous le texte qui le précède. Toute figure pleine largeur appelée plus haut passe en priorité à cette coupure : le texte au-dessus est mis à niveau, la figure s’insère exactement sous cette ligne, puis l’encadré prend place en dessous (ou bascule en haut de la page suivante faute de place). Si la figure est trop haute pour suivre le texte mis à niveau, elle ouvre la page suivante, suivie de l’encadré, tandis que les colonnes quittées restent alignées en pied. Un encadré sécable (<code>keepTogether: false</code>) ouvre sous le texte et la figure autant de contenu qu’il en tient, puis poursuit sur la page suivante.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code> occupe la largeur disponible ; <code>'auto'</code> s’ajuste au titre (usage en badge) et ignore les enfants.</td>
+      <td><code>'fill'</code> occupe toute la justification disponible ; <code>'auto'</code> s’ajuste à la seule largeur du titre (pratique pour un badge) et ignore le corps de l’encadré.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Fond de l’encadré.</td>
+      <td>Active le fond teinté de l’encadré et en fixe la couleur.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Contour de l’encadré, tracé à l’intérieur du bord comme l’est la bordure d’un élément boîte (voir <a href="/fr/docs/configuration-headers-footers#éléments-boîte">Éléments boîte</a>). Depuis postext 1.48, <code>sides</code> donne à chaque côté (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) ses propres <code>&#123; enabled?, color?, width? &#125;</code>, qui l’emportent sur les valeurs de la bordure entière : un filet au-dessus de l’encadré seulement, un pied plus épais (voir <a href="#coins-côtés-et-onglets-joints">Coins, côtés et onglets joints</a>).</td>
+      <td>Filet de bordure tracé vers l’intérieur, à la façon des éléments boîte (voir <a href="/fr/docs/configuration-headers-footers#éléments-boîte">Éléments boîte</a>). Depuis postext 1.48, <code>sides</code> permet de configurer chaque côté séparément (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) via <code>&#123; enabled?, color?, width? &#125;</code> en surcharge du réglage global : idéal pour un simple filet en tête ou un trait plus appuyé en pied (voir <a href="#coins-côtés-et-onglets-joints">Coins, côtés et onglets joints</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>Rayon des coins du fond / de la bordure (limité à la moitié de la largeur et de la hauteur de l’encadré). La bande le suit : sur un encadré arrondi, la bande est découpée selon le cadre arrondi, comme CSS découpe un <code>border-left</code> selon <code>border-radius</code>. L’onglet <code>label</code> garde des coins carrés, sauf s’il est joint à l’encadré. Depuis postext 1.48, il accepte un rayon par coin, un coin absent de l’objet restant carré : un encadré arrondi sur ses deux coins supérieurs seulement.</td>
+      <td>Rayon d’arrondi du fond et de la bordure (plafonné à la moitié de la largeur et de la hauteur du cadre). La bande latérale épouse l’arrondi du cadre, comme un <code>border-left</code> découpé par <code>border-radius</code> en CSS. L’onglet <code>label</code> conserve des coins droits tant qu’il n’est pas joint à l’encadré. Depuis postext 1.48, vous pouvez préciser un rayon par coin, tout coin omis restant carré (pratique pour n’arrondir que les deux coins supérieurs).</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.75em</code> chacun</td>
-      <td>Retrait entre le bord de l’encadré et son contenu. Les valeurs en <code>em</code> se rapportent à la taille du texte de l’encadré.</td>
+      <td>Marges intérieures entre le cadre et son contenu. Les valeurs en <code>em</code> se rapportent au corps du texte de l’encadré.</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
       <td><code>false</code>, <code>'left'</code>, <code>1.5em</code>, couleur principale</td>
-      <td>Bande pleine le long d’un bord. Une bande <code>'left'</code> / <code>'right'</code> rétrécit le contenu ; une bande <code>'top'</code> le repousse vers le bas. <code>'left'</code> et <code>'right'</code> sont des côtés du flux du texte (dans un livre de droite à gauche, <code>'left'</code> est la droite de la feuille) ; <code>'start'</code> et <code>'end'</code> suivent la direction propre de l’encadré : dans un livre arabe, un <code>:::callout&#123;dir=ltr&#125;</code> place donc une bande <code>'start'</code> à sa gauche. Sur un encadré doté d’un <code>borderRadius</code>, ses coins extérieurs sont arrondis comme ceux du cadre (jusqu’à postext 1.4, ils restaient carrés et dépassaient de l’arrondi).</td>
+      <td>Bande pleine le long d’un bord. Une bande <code>'left'</code> ou <code>'right'</code> réduit d’autant la justification interne ; une bande <code>'top'</code> repousse le contenu vers le bas. Les valeurs <code>'left'</code> et <code>'right'</code> suivent la direction du livre (dans un ouvrage de droite à gauche, <code>'left'</code> désigne le bord droit de la feuille), tandis que <code>'start'</code> et <code>'end'</code> suivent la direction propre de l’encadré : dans un livre arabe, un bloc <code>:::callout&#123;dir=ltr&#125;</code> place ainsi sa bande <code>'start'</code> à gauche. Sur un cadre doté d’un <code>borderRadius</code>, les coins extérieurs de la bande épousent l’arrondi (jusqu’à postext 1.4, ils restaient carrés et débordaient du cadre).</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, police des titres, <code>400</code>, <code>1.5em</code>, couleur principale, <code>'top'</code>, <code>'inline'</code>, <code>'right'</code></td>
-      <td>Un glyphe de texte (<code>kind: 'glyph'</code>) ou une ressource bitmap / SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) à côté du contenu. Avec une bande latérale, l’icône est centrée sur la bande ; sinon elle réserve sa propre colonne (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> la centre verticalement sur le contenu. Une image de ressource est ajustée dans le carré en gardant ses proportions, ou dans une boîte <code>width</code> × <code>size</code> quand <code>width</code> est défini (une large bande d’icônes) ; une icône plus haute que le contenu agrandit l’encadré pour la contenir (et, avec <code>align: 'center'</code>, centre le contenu sur elle). <code>position: 'corner'</code> accroche l’icône à un coin supérieur comme un badge, à moitié au-delà de la bordure, sans prendre de place au contenu ; une icône large (<code>width</code>) est centrée sur le coin selon la largeur à laquelle elle est dessinée, et sur le coin gauche le titre commence après sa moitié intérieure (jusqu’à postext 1.4, elle était placée selon sa hauteur : une large bande dépassait alors de l’encadré et recouvrait le titre) ; <code>cornerSide</code> choisit le coin : <code>'right'</code> / <code>'left'</code> ; <code>'outer'</code> / <code>'inner'</code>, qui suivent la parité de page des marges en miroir (extérieur = droite sur un recto, gauche sur un verso) ; ou <code>'start'</code> / <code>'end'</code>, qui suivent la direction propre de l’encadré, comme ceux de la bande. Depuis postext 1.52, <code>kind: 'shape'</code> dessine l’icône : un <code>shape: 'ring'</code> (anneau, par défaut) ou <code>'dot'</code> (point) de <code>size</code> de diamètre en <code>color</code>, le trait de l’anneau de <code>strokeWidth</code> (un huitième de <code>size</code> par défaut), sans police ni image, identique dans chaque sortie. <code>tint</code> peint une image de ressource d’une seule couleur : <code>true</code> en <code>color</code>, ou une couleur à part (une couleur de la palette suit la palette), si bien qu’une image d’anneau sert à toutes les couleurs d’un livre. Une icône n’a besoin ni d’étiquette ni de titre : un encadré avec un <code>icon</code> et sans <code>label</code> l’affiche dans sa colonne ou, avec <code>position: 'corner'</code>, en pastille sur son coin.</td>
+      <td>Glyphe typographique (<code>kind: 'glyph'</code>) ou ressource bitmap/SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) placé en regard du contenu. En présence d’une bande latérale, l’icône est centrée sur celle-ci ; sinon, elle réserve sa propre colonne (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> la centre verticalement sur le bloc. Une ressource s’inscrit homothétiquement dans le carré, ou dans une boîte <code>width</code> × <code>size</code> lorsque <code>width</code> est fixé (utile pour un large pictogramme). Si l’icône dépasse la hauteur du texte, l’encadré s’agrandit et, avec <code>align: 'center'</code>, centre le texte sur elle. Avec <code>position: 'corner'</code>, l’icône chevauche un coin supérieur à la façon d’un badge, à moitié hors bordure, sans entamer la justification interne ; une icône large (<code>width</code>) se centre sur le coin d’après sa largeur réelle, et sur le coin gauche le titre démarre après sa moitié intérieure (jusqu’à postext 1.4, le placement d’après la hauteur faisait déborder les bannières sur le titre). <code>cornerSide</code> choisit le côté : <code>'right'</code> / <code>'left'</code>, <code>'outer'</code> / <code>'inner'</code> (en miroir selon le recto/verso), ou <code>'start'</code> / <code>'end'</code> (selon la direction propre de l’encadré). Depuis postext 1.52, <code>kind: 'shape'</code> trace directement une forme vectorielle — <code>shape: 'ring'</code> (anneau, par défaut) ou <code>'dot'</code> (disque) de diamètre <code>size</code> en <code>color</code>, avec une épaisseur de trait <code>strokeWidth</code> (1/8 de <code>size</code> par défaut) — sans dépendre d’une police ni d’une image, pour un rendu identique dans tous les exports. <code>tint</code> teinte une ressource en monochrome : <code>true</code> applique <code>color</code>, ou accepte une couleur dédiée (reliée à la palette si elle en provient), permettant de réutiliser un même SVG dans toutes les teintes d’un ouvrage. Enfin, une icône ne requiert ni onglet ni titre : un encadré muni d’un <code>icon</code> sans <code>label</code> l’affiche dans sa colonne ou en badge de coin.</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, police des titres, <code>400</code>, <code>1.5em</code>, couleur principale, <code>'center'</code>, <code>0.5em</code>, filet désactivé (<code>0.5pt</code>, couleur principale, longueur <code>0</code>)</td>
-      <td>Une seconde icône dessinée <em>à l’extérieur</em> de l’encadré, dans une colonne à sa gauche, avec un <code>rule</code> vertical facultatif entre elle et l’encadré : la main « touchez ici » à côté d’un badge d’autoévaluation. Le cadre devient <code>[marker][rule][gap][box]</code>, aussi haut que le plus haut des trois ; <code>align</code> les centre les uns sur les autres ou les aligne en haut. <code>rule.length</code> est un minimum : le filet couvre toujours au moins la hauteur de l’encadré. Le marqueur prend <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> et <code>tint</code> comme l’icône.</td>
+      <td>Second pictogramme tracé <em>à l’extérieur</em> du cadre, dans une colonne à gauche séparée par un <code>rule</code> vertical optionnel — par exemple une main « touchez ici » devant un badge d’autoévaluation. L’ensemble forme la séquence <code>[marker][rule][gap][box]</code>, calée sur le plus haut des trois éléments ; <code>align</code> les aligne en haut ou les centre verticalement. <code>rule.length</code> agit comme un plancher : le filet couvre toujours au moins toute la hauteur du cadre. Le marqueur accepte <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> et <code>tint</code> à l’identique d’<code>icon</code>.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
-      <td>police des titres, taille du texte, <code>700</code>, <code>false</code>, couleur principale, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
-      <td>Typographie du titre. <code>gap</code> est l’espace entre le titre et le premier enfant (et l’écart de la colonne d’icône). <code>lineHeight</code> est l’interlignage des lignes du titre, en <code>em</code> rapportés à la taille propre du titre ; la ligne de base se place aux 0,8 de cette valeur sur chaque ligne, comme dans le texte courant. Un titre composé sur l’interlignage du texte (<code>lineHeight: 12pt</code> sur une grille de 12 pt) donne donc à l’encadré un nombre entier de lignes et garde son titre sur la grille, alors que le 1,2 em par défaut ajoute une fraction de ligne à chaque encadré. <code>textTransform: 'uppercase'</code> préserve la longueur. <code>letterSpacing</code> règle l’approche du titre (<code>letterSpacing</code> du canvas / <code>Tc</code> du PDF) ; <code>indent</code> le décale vers la droite depuis le bord intérieur de l’encadré. Un badge de coin accroché du côté du titre (le coin gauche) réserve d’abord sa propre place (la moitié intérieure du badge plus <code>gap</code>), pour que le titre l’évite quelle que soit la page où il tombe ; <code>indent</code> ne fait qu’ajouter au-delà. Un <code>letterSpacing</code> négatif resserre le titre, et l’encadré le mesure ainsi ; un titre dans une écriture liée (l’arabe) reste sans approche.</td>
+      <td>police des titres, corps du texte, <code>700</code>, <code>false</code>, couleur principale, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
+      <td>Mise en forme typographique du titre. <code>gap</code> fixe l’espace entre le titre et le premier bloc enfant (ainsi que la gouttière de la colonne d’icône). <code>lineHeight</code> règle l’interlignage en <code>em</code> rapportés au corps du titre ; chaque ligne place sa ligne de base aux 0,8 de cette hauteur, comme dans le texte courant. Aligner <code>lineHeight</code> sur le pas de grille (par exemple <code>12pt</code> sur une grille de 12 pt) garantit un nombre entier de lignes et cale le titre sur la grille, là où le <code>1.2em</code> par défaut introduit un décalage fractionnaire. <code>textTransform: 'uppercase'</code> préserve la casse des données sources. <code>letterSpacing</code> règle l’approche (<code>letterSpacing</code> sur canvas / opérateur <code>Tc</code> en PDF) ; <code>indent</code> décale le titre depuis le bord intérieur gauche. Lorsqu’un badge de coin occupe ce côté gauche, il réserve d’abord son propre dégagement (sa moitié intérieure plus <code>gap</code>) afin que le titre l’évite quelle que soit la page, <code>indent</code> s’ajoutant ensuite. Un <code>letterSpacing</code> négatif resserre effectivement les calculs de justification, mais reste sans effet sur les écritures cursives liées comme l’arabe.</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
-      <td>hérite de <code>bodyText</code> ; <code>italic</code> / <code>smallCaps</code> <code>false</code></td>
-      <td>Typographie des paragraphes et des éléments de liste dans l’encadré. Chaque champ non défini hérite du texte courant ; <code>italicColor</code> fixe la couleur des passages en italique (une citation en exergue en italique dans la couleur de l’encadré). <code>fontWeight</code> / <code>boldFontWeight</code> fixent les graisses des passages en romain et en gras ; <code>italic</code> compose l’encadré en italique, les passages <code>*…*</code> passant en romain ; <code>smallCaps</code> le compose en petites capitales ; <code>tabStops</code> et <code>tabInterval</code> remplacent ceux du texte dans l’encadré (voir <a href="/fr/docs/configuration-text#taquets-de-tabulation">Taquets de tabulation</a>). Voir <a href="#typographie-dans-un-encadré">Typographie dans un encadré</a> pour ce que le texte de l’encadré prend d’autre. Depuis postext 1.42, <code>letterSpacing</code> approche les paragraphes et les éléments de liste de l’encadré. En <code>em</code> il compte le corps du texte, et une valeur négative resserre. Il est pris en compte dans la mesure des lignes : un encadré resserré de quelques pour cent coupe ses lignes là où l’original les coupe ; un paragraphe placé dans un <code>:::paragraphs</code> garde l’approche de son propre style. Un bloc de page composée doté de ce style l’applique aussi. Depuis postext 1.71, <code>hangingIndent</code> donne un retrait suspendu aux paragraphes de l’encadré (voir <a href="#typographie-dans-un-encadré">Typographie dans un encadré</a>) : une longueur place les lignes suivantes à cette distance, comme le <code>hangingIndent</code> d’un style de paragraphe, et <code>true</code> lit <code>firstLineIndent</code> comme le retrait de toutes les lignes sauf la première, comme le fait <code>bodyText.hangingIndent</code>.</td>
+      <td>hérite de <code>bodyText</code> ; <code>italic</code> / <code>smallCaps</code> à <code>false</code></td>
+      <td>Typographie des paragraphes et des listes dans l’encadré. Tout champ omis hérite de <code>bodyText</code>. <code>italicColor</code> teinte les passages en italique (pratique pour une citation mise en avant dans la couleur du cadre). <code>fontWeight</code> et <code>boldFontWeight</code> fixent les graisses du romain et du gras ; <code>italic</code> compose tout le corps en italique (les segments <code>*…*</code> basculant en romain) ; <code>smallCaps</code> compose en petites capitales ; <code>tabStops</code> et <code>tabInterval</code> surchargent ceux du document (voir <a href="/fr/docs/configuration-text#taquets-de-tabulation">Taquets de tabulation</a>). Voir <a href="#typographie-dans-un-encadré">Typographie dans un encadré</a> pour le détail des héritages. Depuis postext 1.42, <code>letterSpacing</code> ajuste l’approche des paragraphes et listes (en <code>em</code> du corps courant, une valeur négative resserrant la chasse) et entre dans le calcul des coupures de ligne, sauf dans les blocs <code>:::paragraphs</code> qui gardent leur propre approche ; les blocs de page composée liés à ce style l’appliquent également. Depuis postext 1.71, <code>hangingIndent</code> applique un retrait suspendu aux paragraphes de l’encadré (voir <a href="#typographie-dans-un-encadré">Typographie dans un encadré</a>) : une longueur cale les lignes suivantes à cette distance comme sur un style de paragraphe, tandis que <code>true</code> interprète <code>firstLineIndent</code> comme le retrait des lignes suivantes, à la manière de <code>bodyText.hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td>hérite de <code>unorderedLists</code></td>
-      <td>Typographie des listes dans l’encadré (<code>color</code>, <code>indent</code>, <code>gap</code> et <code>itemSpacing</code> s’appliquent aussi aux listes numérotées). <code>bulletFontSize</code> / <code>bulletFontWeight</code> composent le glyphe de la puce dans le caractère du texte de l’encadré, à cette taille et à cette graisse (une puce grasse et colorée). <code>bulletFontFamily</code> compose les puces dans une police à part, par exemple une police de symboles. Sans valeur, une liste qui a sa propre police (<code>unorderedLists.fontFamily</code> ou le <code>fontFamily</code> d’un niveau) la garde aussi pour ses puces dans l’encadré. <code>marginTop</code> / <code>marginBottom</code> fixent l’espace avant et après les listes de l’encadré, numérotées comprises ; sans valeur, les marges de liste du document s’appliquent.</td>
+      <td>Typographie des listes dans l’encadré (<code>color</code>, <code>indent</code>, <code>gap</code> et <code>itemSpacing</code> s’appliquent aussi aux listes numérotées). <code>bulletFontSize</code> et <code>bulletFontWeight</code> règlent le corps et la graisse du glyphe de puce dans la police de l’encadré (par exemple une puce grasse colorée). <code>bulletFontFamily</code> permet d’employer une fonte dédiée aux symboles ; si ce champ reste vide, toute liste déjà dotée d’une police propre (<code>unorderedLists.fontFamily</code> ou d’un niveau) la conserve. <code>marginTop</code> et <code>marginBottom</code> fixent l’espace avant et après toute liste de l’encadré, numérotée ou non, par surcharge des marges globales.</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>non défini (sans onglet)</td>
-      <td>Un onglet sur le bord supérieur de l’encadré qui imprime l’attribut <code>label</code> du délimiteur : le numéro d’un encadré numéroté (« BOX 1-1 »). Il se colle au coin <code>position</code> (<code>'top-right'</code> / <code>'top-left'</code>, ou <code>'top-start'</code> / <code>'top-end'</code> dans la direction propre de l’encadré, comme <code>'start'</code> / <code>'end'</code> pour la bande), en retrait de <code>inset</code>, s’élève de <code>offset</code> au-dessus du haut de l’encadré (cet espace fait partie du bloc, en plus de <code>marginTop</code> : l’onglet le garde donc aussi en tête de colonne), mesure <code>height</code> de haut avec <code>paddingX</code> de chaque côté du texte, et peut comporter une ressource <code>icon</code> à côté (<code>&#123; resourceId, width, gap &#125;</code>, du côté opposé au coin) et un <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) le long du bord supérieur, du coin opposé jusqu’à lui. Valeurs par défaut : police des titres, taille du texte, <code>700</code>, blanc sur la couleur principale, <code>1.4em</code> de haut, <code>0.6em</code> de marge intérieure, ni décalage ni retrait, une image de <code>1em</code> de large à <code>0.3em</code> du texte. L’onglet est une forme à part posée sur le cadre : il garde des coins carrés quel que soit le <code>borderRadius</code> de l’encadré ; avec <code>joined: true</code> (depuis postext 1.48), l’onglet et l’encadré forment au contraire un seul contour, et <code>fillet</code> arrondit les coins intérieurs à leur jonction. Les positions <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> et <code>bottom-end</code> (depuis postext 1.48) suspendent l’onglet au pied de l’encadré, son <code>rule</code> le long du pied. Depuis postext 1.48, l’icône peut aussi être un caractère d’une police, <code>icon.kind: 'glyph'</code> (voir <a href="#un-glyphe-sur-longlet">Un glyphe sur l’onglet</a>). Depuis postext 1.42, <code>icon.placement: 'inside'</code> place l’image dans l’onglet, au début et avant les mots (à l’extrémité droite dans un encadré composé de droite à gauche), à <code>gap</code> d’eux : l’onglet a la largeur de l’image, de l’espace, des mots et du remplissage, et l’image, ajustée à <code>icon.width</code> et à la hauteur de l’onglet, y est centrée. L’image garde ses couleurs : un anneau blanc sur un onglet coloré et un anneau coloré sur un onglet blanc font deux ressources, une par style. <code>'beside'</code>, la valeur par défaut, place l’image au-delà du bord de l’onglet. Depuis postext 1.43, <code>icon.tint: true</code> peint l’image dans la <code>color</code> de l’onglet au lieu de la sienne : seule sa silhouette est peinte, dans la couleur des mots : un seul anneau sert ainsi à toutes les teintes d’un livre. Une image sans transparence devient un simple rectangle. Dans le PDF, un SVG garde ses bords et un bitmap est découpé là où il est à moitié transparent ; le fichier d’impression (<code>svg.pdfFileId</code>) n’est pas utilisé, car une page PDF ne se recolore pas. Depuis postext 1.52 l’icône de l’onglet peut aussi être dessinée, <code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> (ou <code>'dot'</code>), aussi grande qu’un glyphe à <code>scale</code> de la taille des mots, dans sa <code>color</code> (celle des mots par défaut), à côté de l’onglet ou dedans ; et <code>icon.tint</code> prend une couleur à part en plus de <code>true</code>, si bien qu’un anneau coloré précède des mots en noir.</td>
+      <td>Onglet posé sur le bord de l’encadré pour afficher l’attribut <code>label</code> du délimiteur, par exemple le numéro d’un encadré (« BOX 1-1 »). Il se place au coin <code>position</code> (<code>'top-right'</code> / <code>'top-left'</code>, ou <code>'top-start'</code> / <code>'top-end'</code> selon la direction propre du cadre), en retrait de <code>inset</code>, s’élève de <code>offset</code> au-dessus du bord (cet espace reste solidaire du bloc en plus de <code>marginTop</code>, y compris en tête de colonne), mesure <code>height</code> de hauteur avec un dégagement horizontal <code>paddingX</code> de part et d’autre du texte, et peut embarquer une ressource <code>icon</code> (<code>&#123; resourceId, width, gap &#125;</code>) ainsi qu’un filet <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) courant du coin opposé jusqu’à l’onglet. Valeurs par défaut : police des titres, corps du texte, graisse <code>700</code>, texte blanc sur la couleur principale, <code>1.4em</code> de hauteur, <code>0.6em</code> de marge intérieure, sans décalage ni retrait, et une icône de <code>1em</code> à <code>0.3em</code> du texte. Par défaut, l’onglet forme une pièce indépendante à coins droits quel que soit le <code>borderRadius</code> du cadre ; avec <code>joined: true</code> (depuis postext 1.48), onglet et encadré fusionnent en un tracé unique dont les raccords intérieurs s’arrondissent selon <code>fillet</code>. Les positions <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> et <code>bottom-end</code> (depuis postext 1.48) accrochent l’onglet et son <code>rule</code> au pied du cadre. Depuis postext 1.48, l’icône peut être un glyphe typographique (<code>icon.kind: 'glyph'</code> ; voir <a href="#un-glyphe-sur-longlet">Un glyphe sur l’onglet</a>). Depuis postext 1.42, <code>icon.placement: 'inside'</code> insère l’image à l’intérieur même de l’onglet, devant le libellé (à droite en composition RTL) à distance <code>gap</code>, en élargissant l’onglet en conséquence ; <code>'beside'</code> (par défaut) la laisse à l’extérieur. Depuis postext 1.43, <code>icon.tint: true</code> peint la silhouette d’une ressource dans la <code>color</code> de l’onglet (les images opaques deviennent des rectangles pleins ; le PDF conserve les vecteurs SVG et découpe les bitmaps semi-transparents, sans recourir à <code>svg.pdfFileId</code> puisqu’une page PDF ne se recolore pas). Depuis postext 1.52, l’icône d’onglet accepte aussi une forme tracée <code>kind: 'shape'</code> (<code>'ring'</code> ou <code>'dot'</code>), dimensionnée selon <code>scale</code> par rapport au texte de l’onglet, et <code>icon.tint</code> admet une couleur propre en plus de <code>true</code> afin de dissocier la teinte de l’anneau de celle des mots.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
@@ -240,62 +241,62 @@ The glass stays hot for an hour after the flame is out.
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Répète le titre en tête de chaque suite d’un encadré coupé, suivi de <code>continuedSuffix</code> (« Key points (cont.) »). La répétition prend le style du titre. Un encadré sans titre ne répète rien. Voir <a href="#marques-sur-un-encadré-coupé">Marques sur un encadré coupé</a>.</td>
+      <td>Répète le titre en tête de chaque suite d’un encadré coupé, suivi de <code>continuedSuffix</code> (« Key points (cont.) »), dans le même <code>titleStyle</code>. Sans effet sur un encadré sans titre. Voir <a href="#marques-sur-un-encadré-coupé">Marques sur un encadré coupé</a>.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>Texte qui suit le titre répété, dans la langue du document (<code>locale</code>, sinon la langue de césure), comme celui d’un tableau coupé, et joint au titre comme pour un tableau.</td>
+      <td>Mention ajoutée après le titre répété, traduite selon la langue du document (<code>locale</code>, sinon langue de césure) et rattachée au titre à la manière des suites de tableaux.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Place <code>continuesMarker</code> sous la dernière ligne de chaque partie d’un encadré coupé qui se poursuit, à l’intérieur de l’encadré.</td>
+      <td>Ajoute la mention <code>continuesMarker</code> sous la dernière ligne de chaque fragment suivi d’une suite, à l’intérieur du cadre.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>Texte de cette marque (le « (MORE) » d’un scénario), dans le caractère et la taille du texte de l’encadré. La valeur par défaut est dans la langue du document, comme celle d’un tableau coupé : <code>'À suivre'</code> en français, <code>'Continúa'</code> en espagnol.</td>
+      <td>Libellé de cette mention (tel le « (MORE) » d’un scénario), composé dans la police et le corps du texte de l’encadré, et localisé par défaut selon la langue du livre (<code>'À suivre'</code> en français, <code>'Continúa'</code> en espagnol).</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>Position de la marque dans la largeur intérieure de l’encadré.</td>
+      <td>Alignement horizontal de la mention dans la largeur utile de l’encadré.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compose la marque en italique.</td>
+      <td>Compose la mention en italique.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>non défini</td>
-      <td>Compte les encadrés de ce style comme des énoncés numérotés : théorèmes, lemmes, définitions. Voir <a href="#énoncés-numérotés-et-démonstrations">Énoncés numérotés et démonstrations</a>.</td>
+      <td>Numérote les encadrés de ce style comme des énoncés scientifiques ou didactiques (théorèmes, lemmes, définitions). Voir <a href="#énoncés-numérotés-et-démonstrations">Énoncés numérotés et démonstrations</a>.</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Une marque placée au fer à droite à la fin de la dernière ligne de l’encadré, comme une démonstration se termine par <code>'∎'</code> ou <code>'□'</code> : sur la dernière ligne quand elle tient après une espace, sinon sur une ligne à part. Un encadré qui se termine par une formule hors texte sans numéro la prend comme étiquette de la formule. Avec les mathématiques activées, les carrés (∎ □ ■ ▪ ◻ ▫) sont dessinés à partir des glyphes de TeX : un caractère qui ne les contient pas (les fichiers latin de Fontsource) les imprime donc quand même ; avec les mathématiques désactivées, ils sont composés dans le caractère du texte de l’encadré.</td>
+      <td>Signe posé au fer à droite sur la dernière ligne de l’encadré — tel le <code>'∎'</code> ou <code>'□'</code> clôturant une démonstration — ou sur une ligne ajoutée si la place manque. Si l’encadré s’achève sur une formule hors texte non numérotée, la marque vient en étiquette de l’équation. Lorsque les mathématiques sont actives, les carrés (∎ □ ■ ▪ ◻ ▫) sont empruntés aux glyphes TeX pour rester imprimables même avec des polices latines allégées ; sinon, ils utilisent la police de l’encadré.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>non défini</td>
-      <td>Une maquette dans un bandeau sous le titre de l’encadré, sur toute la largeur intérieure : les éléments d’une maquette de titre (textes, images, filets, cadres), qui peuvent imprimer le contenu de l’encadré lui-même. Voir <a href="#maquettes-dencadré">Maquettes d’encadré</a>.</td>
+      <td>Bandeau de composition libre placé sous le titre sur toute la largeur intérieure, acceptant textes, images, filets et cadres comme une maquette de titre — et capable de mettre lui-même en forme le contenu du bloc. Voir <a href="#maquettes-dencadré">Maquettes d’encadré</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Coins, côtés et onglets joints
 
-Un encadré n’est pas forcément un rectangle à quatre coins égaux et à une seule bordure. Depuis postext 1.48, un style peut arrondir certains coins et pas les autres, tracer sa bordure sur certains côtés seulement, et faire sortir son onglet de l’encadré d’un seul tenant : la fiche d’un manuel dont l’onglet de titre et le corps forment un seul contour, dessiné par le style plutôt que peint dans une image derrière la page.
+Un encadré n’est pas condamné au rectangle uniforme. Depuis postext 1.48, vous pouvez arrondir certains coins seulement, ne tracer la bordure que sur les côtés choisis et fondre l’onglet dans le contour même du cadre — à la manière des fiches techniques ou encarts pédagogiques dont la découpe supérieure fait corps avec la boîte.
 
 ```ts
 calloutStyles: [
@@ -312,17 +313,17 @@ calloutStyles: [
 ]
 ```
 
-- **Coins.** `borderRadius` est une longueur pour les quatre coins, ou `{ topLeft, topRight, bottomRight, bottomLeft }`. Un coin absent de l’objet est carré. Les coins sont ceux de la feuille. Deux coins ne prennent jamais plus que le côté qui les sépare ; chacun cède en proportion.
-- **Côtés.** `border.sides.top`, `right`, `bottom` et `left` acceptent `enabled`, `color` et `width`, et chaque champ absent reprend celui de la bordure entière. Un encadré bordé seulement en haut s’écrit `border: { enabled: false, sides: { top: { enabled: true } } }`, ou `enabled: true` avec les trois autres côtés désactivés. Le bord intérieur d’un côté suit son épaisseur : un coin arrondi entre un côté fin et un côté épais s’incurve comme le dessine CSS.
-- **Onglet joint.** Avec `label.joined: true`, l’onglet et l’encadré ont un seul contour, un seul fond (le `background` de l’encadré ; le `background` propre de l’onglet n’est pas peint) et une seule bordure qui fait le tour de l’onglet. L’onglet se tient sur le bord, à l’extérieur de l’encadré sur toute sa hauteur : son `offset` doit valoir `0` (une autre valeur est signalée comme `unknownConfigValue` et lue comme `0`). Ses coins extérieurs prennent le rayon du coin de l’encadré auquel il se colle, et les coins intérieurs, à sa jonction avec l’encadré, sont arrondis par `fillet` (par défaut : ce rayon). Un onglet aligné sur le côté de l’encadré (un `inset` inférieur à un demi-pixel) monte droit depuis ce côté. Donnez aux mots une couleur qui se lit sur le fond de l’encadré (`label.color`), puisque l’onglet n’a plus de fond propre. Avec `label.ownBackground: true`, un onglet joint est peint dans le `background` propre de l’étiquette, sur le fond de l’encadré et sous la bordure : un onglet blanc peut tenir sur un encadré teinté, ou un onglet coloré sur un encadré sans fond.
-- **Coins de l’onglet.** `label.borderRadius` donne à l’onglet ses propres coins : une longueur, ou `{ topLeft, topRight, bottomRight, bottomLeft }` sur les coins de la feuille, comme le `borderRadius` de l’encadré. Un onglet séparé de l’encadré a des coins droits s’il ne les fixe pas. Un onglet joint arrondit ainsi ses deux coins extérieurs (`topLeft` et `topRight` pour un onglet en haut, `bottomLeft` et `bottomRight` en bas) ; sans valeur, ils prennent le rayon du coin de l’encadré. Les raccords gardent `fillet` dans les deux cas.
-- **Onglets en bas.** `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` ou `'bottom-end'` suspend l’onglet au pied de l’encadré, simple ou joint : c’est l’onglet du haut retourné, `offset` sous le pied, le `rule` le long du pied. Il n’y a pas d’onglets latéraux : les mots d’un onglet courent à l’horizontale.
+- **Coins** : `borderRadius` accepte soit une dimension unique, soit l’objet `{ topLeft, topRight, bottomRight, bottomLeft }`. Tout coin omis reste droit. Les noms se rapportent aux coins de la feuille physique. Si la somme de deux rayons dépasse le côté qui les sépare, ils sont réduits proportionnellement.
+- **Côtés** : `border.sides.top`, `right`, `bottom` et `left` acceptent `enabled`, `color` et `width` ; chaque champ omis reprend le réglage global de `border`. Un filet uniquement en tête s’écrit ainsi `border: { enabled: false, sides: { top: { enabled: true } } }`, ou `enabled: true` en désactivant les trois autres côtés. La courbure intérieure suit la graisse de chaque côté, reproduisant fidèlement les jonctions CSS entre un trait fin et un trait fort.
+- **Onglet joint** : avec `label.joined: true`, l’onglet et le cadre ne forment plus qu’un seul tracé fermé, partageant le même fond (`background` du cadre, celui de l’onglet étant ignoré) et une bordure continue tout autour de l’ensemble. L’onglet repose au ras du bord supérieur (`offset` doit valoir `0` ; toute autre valeur émet `unknownConfigValue` et est ramenée à `0`). Ses coins extérieurs reprennent le rayon du coin correspondant de l’encadré, tandis que les raccords intérieurs s’arrondissent selon `fillet` (par défaut égal à ce même rayon). Un onglet collé au bord (`inset` inférieur à un demi-pixel) prolonge verticalement le côté du cadre. Veillez à donner au libellé (`label.color`) une teinte lisible sur le fond du cadre, à moins d’activer `label.ownBackground: true`, qui peint l’intérieur de l’onglet avec son `background` propre par-dessus le fond du cadre et sous la bordure — idéal pour poser un onglet blanc sur un encadré teinté ou l’inverse.
+- **Coins de l’onglet** : `label.borderRadius` attribue ses propres rayons à l’onglet (une longueur unique ou `{ topLeft, topRight, bottomRight, bottomLeft }` sur la feuille). Sur un onglet séparé, les coins restent droits par défaut ; sur un onglet joint, `label.borderRadius` arrondit les deux coins extérieurs (`topLeft` / `topRight` en tête, `bottomLeft` / `bottomRight` en pied) ou reprend à défaut le rayon du cadre. Dans tous les cas, les congés de raccordement conservent `fillet`.
+- **Onglets en pied** : `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` ou `'bottom-end'` accroche l’onglet — simple ou joint — sous le bord inférieur, avec `offset` vers le bas et `rule` le long du pied. Il n’existe pas d’onglets latéraux, le libellé courant toujours à l’horizontale.
 
-Toutes les sorties dessinent ces formes : le canvas et le PDF en contours vectoriels, la visionneuse HTML et l’EPUB à mise en page fixe avec du CSS par coin et par côté. L’EPUB recomposable écrit les coins et les côtés dans son CSS et compose un onglet joint comme un onglet simple. Le `look.border.color` d’un bloc recolore tous les côtés, et la palette d’une partie recolore chacun d’eux. Un style dont les coins et les côtés sont tous pareils se met en page comme avant.
+Ces tracés sont restitués à l’identique dans toutes les cibles : contours vectoriels sur le canvas et en PDF, CSS par coin et par côté dans la visionneuse HTML et l’EPUB à mise en page fixe. L’EPUB recomposable conserve les coins et les côtés en CSS et rabat les onglets joints en onglets simples. Le `look.border.color` d’un bloc recolore uniformément tous les côtés, tandis que la palette de partie recolore chacun d’eux. Lorsqu’aucun côté ni coin ne diffère, le moteur emprunte le tracé classique sans surcoût.
 
 ### Un glyphe sur l’onglet
 
-`label.icon` peut placer un caractère d’une police au lieu d’une image : `kind: 'glyph'` avec `glyph: '◉'`. L’onglet n’a besoin d’aucune ressource image, et le glyphe prend la couleur des mots sauf s’il fixe la sienne : un seul style sert ainsi à toutes les teintes d’un livre. Depuis postext 1.48.
+Depuis postext 1.48, `label.icon` peut afficher un simple caractère de police (`kind: 'glyph'`, `glyph: '◉'`) au lieu d’une ressource image. Aucun fichier graphique n’est nécessaire, et le glyphe adopte automatiquement la couleur du libellé sauf mention contraire : un même style s’adapte ainsi sans effort à toutes les palettes du livre.
 
 ```ts
 label: {
@@ -344,47 +345,47 @@ label: {
     <tr>
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
-      <td>voir la description</td>
-      <td><code>'resource'</code> quand <code>resourceId</code> est défini, <code>'glyph'</code> quand seul <code>glyph</code> l’est. Quand il est écrit, <code>kind</code> l’emporte : <code>kind: 'glyph'</code> place le glyphe quoi que dise <code>resourceId</code>.</td>
+      <td>voir description</td>
+      <td><code>'resource'</code> dès qu’un <code>resourceId</code> est fourni, <code>'glyph'</code> si seul <code>glyph</code> est présent. Lorsque <code>kind</code> est explicite, il prime sur le reste : <code>kind: 'glyph'</code> trace le glyphe même en présence d’un <code>resourceId</code>.</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>aucun</td>
-      <td>Le caractère placé comme icône (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
+      <td>Caractère affiché en guise d’icône (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>number</code></td>
       <td>ceux de l’étiquette</td>
-      <td>La police et la graisse du glyphe : celles de l’étiquette, sinon la police des titres et <code>700</code>. Une police à laquelle manque le caractère se replie comme le fait le navigateur ; le PDF signale <code>missingGlyph</code>.</td>
+      <td>Police et graisse du glyphe : celles de l’étiquette, ou à défaut la police des titres en graisse <code>700</code>. Si le glyphe manque dans la police, le navigateur applique son repli habituel et le PDF émet <code>missingGlyph</code>.</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>La taille du glyphe, en facteur de la taille du texte de l’onglet. À <code>1</code>, il partage la ligne de base des mots ; à d’autres tailles, il reste centré sur l’onglet.</td>
+      <td>Échelle du glyphe par rapport au corps du texte de l’onglet. À <code>1</code>, il partage la ligne de base du libellé ; à toute autre échelle, il se centre verticalement sur l’onglet.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>la <code>color</code> de l’étiquette</td>
-      <td>La couleur du glyphe. Non définie, elle suit celle des mots, et le <code>look.label.color</code> d’un bloc recolore les deux.</td>
+      <td><code>color</code> de l’étiquette</td>
+      <td>Couleur du glyphe. S’il est omis, il suit la couleur du texte et le <code>look.label.color</code> d’un bloc recolore les deux simultanément.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>gap</code></td>
       <td><code>'beside' | 'inside'</code>, <code>Dimension</code></td>
       <td><code>'beside'</code>, <code>0.3em</code></td>
-      <td>Comme pour une image : <code>'inside'</code> place le glyphe dans l’onglet avant les mots, l’onglet s’élargissant de sa largeur et de l’espace ; <code>'beside'</code> le place au-delà du bord de l’onglet. La <code>width</code> et le <code>tint</code> d’une image ne s’appliquent pas.</td>
+      <td>Même logique que pour une image : <code>'inside'</code> insère le glyphe dans l’onglet devant le texte en élargissant d’autant le fond ; <code>'beside'</code> le place juste à l’extérieur du bord. Les options <code>width</code> et <code>tint</code> propres aux images ne s’appliquent pas.</td>
     </tr>
   </tbody>
 </table>
 
-Le glyphe est une décoration : un artefact de mise en page dans un PDF balisé, masqué aux technologies d’assistance dans le HTML, et omis du titre de l’encadré dans l’EPUB recomposable : l’onglet se lit donc par ses seuls mots.
+Le glyphe conserve un rôle purement ornemental : il est balisé comme artefact dans un PDF accessible, masqué aux lecteurs d’écran en HTML et omis du titre d’encadré dans l’EPUB recomposable afin que seul le libellé soit restitué.
 
 ### Styles basés sur un autre
 
-`extends` désigne un autre style de `calloutStyles`, et tout champ que le style laisse vide vient de lui. Les objets comme `padding`, `border`, `titleStyle` ou `fixed` sont fusionnés clé par clé : un style peut ainsi ne changer qu’un côté de la marge intérieure, ou que `fixed.offset` ; une couleur ou une longueur est prise entière ; `id` et `name` ne s’héritent jamais. Un style parent peut lui-même être basé sur un autre. Un livre dont les encadrés sont placés à de nombreux endroits garde un style pour leur aspect et un style minimal par place :
+La propriété `extends` désigne un autre style de `calloutStyles` dont vous héritez toutes les propriétés non redéfinies. Les objets composites (`padding`, `border`, `titleStyle`, `fixed`) fusionnent clé par clé : vous pouvez ainsi n’ajuster qu’une marge intérieure ou que `fixed.offset`, tandis qu’une couleur ou une dimension s’écrase d’un bloc. `id` et `name` ne sont jamais hérités, et l’héritage fonctionne en cascade sur plusieurs niveaux. Dans un ouvrage riche en encadrés positionnés à la main, il devient ainsi très commode de séparer un style de base pour l’habillage visuel et de minuscules styles dérivés pour chaque emplacement :
 
 ```ts
 calloutStyles: [
@@ -398,25 +399,25 @@ calloutStyles: [
 ]
 ```
 
-Changez l’aspect de `caja` et tous les encadrés suivent, chacun à sa place. Un `extends` qui ne désigne aucun style existant déclenche `calloutStyleExtendsUnknown` (l’avertissement propose l’identifiant le plus proche, et le style reste seul, avec les valeurs par défaut), et des styles basés les uns sur les autres en boucle déclenchent `calloutStyleExtendsCycle` (ils restent seuls tant que l’un d’eux n’est pas basé sur un style hors de la boucle). Dans le Sandbox, le champ **Basé sur** d’un style d’encadré le règle ; supprimer un style sur lequel d’autres sont basés reporte ses réglages dans ceux-ci : leurs encadrés ne changent donc pas. Dans la section **Styles de bloc**, fusionner avec **Comparer l’aspect seulement** garde un style dont les encadrés sont ailleurs sous la forme d’un tel style minimal quand **Laisser chaque encadré à sa place** est activé (par défaut), et aucun encadré ne bouge. Depuis postext 1.39.
+Retouchez l’habillage de `caja`, et tous les encadrés dérivés se mettent à jour tout en conservant leur position propre. Si `extends` pointe vers un style inexistant, Postext émet `calloutStyleExtendsUnknown` (en suggérant l’identifiant le plus proche) et traite le style isolément avec les valeurs par défaut ; en cas de référence circulaire, il émet `calloutStyleExtendsCycle` jusqu’à ce que la boucle soit rompue. Dans le Sandbox, ce lien correspond au champ **Basé sur** ; supprimer un style parent recopie automatiquement ses réglages dans ses enfants afin de préserver la mise en page. De même, dans **Styles de bloc**, une fusion avec **Comparer l’aspect seulement** conserve ces variantes de placement dès lors que **Laisser chaque encadré à sa place** est actif (réglage par défaut). Depuis postext 1.39.
 
 ### Le conteneur `:::callout`
 
-Une ligne `:::callout{type="<id>"}` ouvre l’encadré et une ligne `:::` seule le ferme. Le délimiteur accepte cinq attributs : `type` (l’identifiant du style), `title` (remplace le titre du style), `span`, `placement` et `columns` (remplacent les valeurs du style) ; le contenu placé entre les deux est mis en page dans l’encadré : un titre facultatif, puis les paragraphes, listes, citations, formules ou insertions de ressources, chacun composé avec la typographie `body` / `lists` du style (les titres gardent leurs styles habituels). Les marges entre enfants fusionnent comme dans le texte courant ; l’intérieur quitte la grille de ligne de base, et le flux y revient après l’encadré avec au moins `marginBottom` en dessous (la grille l’emporte ; la marge est un minimum, la même convention que suivent les ressources). Un style avec `snapToGrid: false` garde plutôt le `marginBottom` exact, et le texte qui suit l’encadré reste hors de la grille jusqu’au titre suivant ou à la fin d’une liste. Un titre placé juste avant un encadré reste avec lui.
+Un bloc `:::callout{type="<id>"}` ouvre l’encadré et une ligne `:::` seule le referme. Cinq attributs pilotent la mise en page : `type` (identifiant du style), `title` (surcharge du titre), `span`, `placement` et `columns`. Entre ces balises, votre contenu s’organise librement — titre optionnel, paragraphes, listes, citations, formules ou ressources — composé avec les réglages `body` et `lists` du style (les intertitres conservent leurs styles de titre habituels). À l’intérieur, les marges verticales fusionnent normalement et le texte s’affranchit de la grille de lignes de base ; à la sortie de l’encadré, le flux retrouve la grille avec au moins `marginBottom` de blanc (la grille prime, à la façon des ressources). Si `snapToGrid: false`, l’encadré garde son `marginBottom` exact et le texte suivant reste hors grille jusqu’au prochain intertitre ou à la fin d’une liste. Enfin, un intertitre placé juste devant un encadré lui reste solidaire.
 
-Limites de cette version :
+Règles de composition et limites actuelles :
 
-- Un encadré est gardé entier, sauf si son style fixe `keepTogether: false`. Quand il ne tient pas dans l’espace restant de la colonne, il passe en entier à la colonne ou à la page suivante, y compris hors d’une colonne vide que des bandes de flottants ou un plafond de bande ont raccourcie, pourvu qu’une colonne pleine puisse le contenir. Un encadré plus haut qu’une colonne pleine se coupe au contraire, comme un encadré sécable ; seul celui qu’aucune coupe ne peut diviser (une figure ou un tableau plus haut que la colonne, ou un `splitMinLines` qu’aucune coupe ne satisfait) est placé malgré tout et déborde ; la mise en page enregistre alors un avertissement `calloutOverflow` (`VDTDocument.warnings`), que le Sandbox liste. Un groupe `:::columns` se coupe comme l’encadré qui l’entoure, entre ses sous-colonnes (depuis postext 1.25) ; il reste entier, et peut déborder de la même façon, seulement avec `layout.flowColumns: false` ou à l’intérieur d’un encadré imbriqué. Un encadré sécable laisse derrière lui la partie qui tient (des enfants entiers, ou les lignes d’un paragraphe jusqu’à `splitMinLines` de chaque côté ; une figure, un tableau ou une formule hors texte suffisent à eux seuls pour un côté) et continue dans un encadré sans icône sur la colonne ou la page suivante, sans le titre sauf si le style le répète, et éventuellement avec une marque sous la partie qu’il laisse (voir [Marques sur un encadré coupé](#marques-sur-un-encadré-coupé)).
-- Les flottants cèdent la place à un encadré insécable. Quand le bloc qui suit immédiatement la référence d’une figure est un encadré `keepTogether`, un emplacement qui ne laisserait à l’encadré aucune colonne de la bande en cours où se poser (la colonne de la référence ou une colonne vide après elle, qui le contenait avant le flottant) n’est pas pris : la figure passe à son emplacement suivant, en général la page suivante, et l’encadré reste dans le flux, comme le composerait un compositeur, plutôt que de chasser l’encadré de la page et de laisser la colonne avec la figure seule.
-- `span: 'page'` dans une mise en page à plusieurs colonnes fait de l’encadré un **bloc pleine largeur** : il est mis en page sur toute la largeur de contenu et découpe la page en bandes de colonnes ; les colonnes de texte au-dessus sont fermées à la ligne de coupe, l’encadré occupe sa propre colonne pleine largeur, et une nouvelle bande de colonnes de texte s’ouvre en dessous : le flux continue ainsi sous l’encadré dans chaque colonne. Là où les colonnes sont *à niveau* (en haut d’une page, juste sous un titre d’ouverture `span: 'page'`, juste sous un autre bloc pleine largeur, ou juste sous une bande de flottants de tête), l’encadré coupe simplement à cet endroit. S’il arrive en milieu de page, avec des colonnes inégales, il est composé comme le ferait un compositeur : le texte au-dessus est coupé à niveau sur toutes les colonnes (le moteur relance le placement avec les colonnes de la bande raccourcies au même nombre de lignes de grille, pour que le texte passe naturellement d’une colonne à l’autre et que chaque règle d’orpheline, de veuve et de maintien avec le suivant s’applique toujours), l’encadré couvre la page et les colonnes reprennent en dessous. La coupe demande quelques passes de placement supplémentaires ; quand la ligne de coupe ne laisserait pas de place pour l’encadré plus le minimum de lignes de texte contre les veuves en dessous, ou qu’aucune disposition ne convient après quelques essais, l’encadré passe en haut de la page suivante. Le texte au-dessus respecte la coupe : un paragraphe qui ne peut pas commencer dans les quelques lignes qu’une colonne garde sous une figure au-dessus de la coupe passe à la colonne suivante (la figure reste alors seule dans sa colonne), et quand un bloc dépasserait encore la coupe, la coupe est prise une ligne plus bas plutôt qu’à la fin de ce bloc. Un encadré coupé qui ouvre la bande est coupé là aussi : son reste ne dépasse donc jamais la coupe. Avec `headings.balancing.beforeSpan` (la valeur par défaut), la bande qu’il quitte est coupée à niveau derrière lui (comme la bande qui clôt un chapitre) et, quand le style permet la coupe (`keepTogether: false`), la partie de l’encadré qui tient sous les colonnes mises à niveau ferme la page et le reste ouvre la suivante ; avec `beforeSpan: false`, la page qu’il quitte est simplement équilibrée comme d’habitude, sans forcer de saut de page. Un titre placé juste avant un bloc pleine largeur ne voyage pas avec lui. Dans les mises en page à une colonne, `span: 'page'` est simplement en ligne.
-- `placement: 'fixed'` retire l’encadré du flux : il est mis en page (`width: 'auto'` s’ajuste au titre ; `'fill'` prend la largeur de la colonne de texte sous le point d’ancrage) et épinglé sur la page où il apparaît dans le flux, à la position que décrivent `fixed.anchor` / `fixed.offset` (par défaut, le coin inférieur gauche de la zone de contenu). Les colonnes de texte qu’il recouvre lui cèdent cette zone (coupée par le bas, ou par le haut quand la colonne est encore vide), exactement comme une bande de flottants ; quand la zone contient déjà du texte, un flottant ou un bloc pleine largeur, l’encadré passe à la page suivante. Un encadré fixe qui clôt le chapitre (le bloc suivant est une ouverture de chapitre, un `:::part`, un encadré barrière pour les flottants ou la fin du document) met d’abord à niveau les colonnes au-dessus de lui (`headings.balancing.trailing`) : une dernière page courte se termine ainsi à niveau, avec le badge en dessous. Le cadre et les enfants vivent dans `page.floats` et sont rendus hors du découpage des colonnes dans tous les moteurs de rendu.
-- `placement: 'top' | 'bottom'` **fait flotter** l’encadré comme une ressource : il quitte le flux là où il apparaît et prend la première bande libre après ce point (le pied de la page en cours (`'bottom'`), ou la tête / le pied de la page suivante qu’ouvre le flux), à la largeur de la colonne (`span: 'column'`) ou sur toute la largeur de contenu (`span: 'page'`) ; le texte qui le suit remplit la page qu’il a quittée. Son cadre et ses enfants vont dans `page.floats`, comme pour un encadré fixe. Un encadré flottant en tête d’une nouvelle page est placé avant les figures qui attendent cette page, et une figure citée sur une page précédente qui tient ensuite sous lui prend le reste de cette page même quand il resterait moins de trois lignes de texte (une page de galerie : encadré plus figure, sans texte entre eux). Un encadré `span: 'side'` ne flotte jamais : il s’empile à côté du texte quel que soit son placement. Avec `columns` supérieur à 1 (dans le style ou comme attribut du délimiteur, depuis postext 1.18), un encadré `span: 'column'` occupe autant de colonnes adjacentes : la tête d’une suite de colonnes vides qui commencent à niveau, ou le pied de la colonne en cours et des colonnes vides qui la suivent, comme dans `:::callout{placement="top" columns="2"}`.
-- `width: 'auto'` s’ajuste au titre seulement ; les enfants sont ignorés.
-- Un `:::callout` imbriqué dans un autre encadré est un encadré à part entière : il est mis en page avec son propre style (fond, bordure, rayon, marge intérieure, bande, titre, icône, marque, onglet, typographie) sur toute la largeur intérieure de son parent et s’empile comme un enfant de celui-ci, ses `marginTop` / `marginBottom` fusionnant avec ses voisins. Son `span` et son `placement` (du délimiteur ou du style) sont ignorés (un encadré imbriqué suit toujours le flux de son parent), tout comme `floatBarrier` et `snapToGrid`. Les encadrés s’imbriquent à toute profondeur et peuvent se trouver dans un groupe `:::columns` (chacun entier, dans une colonne). Quand le parent se coupe, la coupe tombe avant ou après un encadré imbriqué, ou à l’intérieur quand le style imbriqué permet la coupe ; chaque fragment redessine les cadres qu’il traverse, et un encadré imbriqué qui continue depuis le fragment précédent perd son titre et son icône, comme une suite de premier niveau.
-- Un groupe `:::columns{count=N}` … `:::` parmi les enfants dispose ces enfants en `N` colonnes de même largeur, séparées de `columnGap`, dans l’encadré : la suite est coupée aux limites de bloc ou de ligne qui mettent le mieux les colonnes à niveau (un paragraphe ou un élément de liste coupé au milieu continue en tête de la colonne suivante sans sa puce), chaque colonne commence en haut du groupe et le groupe est aussi haut que sa colonne la plus haute ; les enfants qui le suivent reviennent à toute la largeur. Un encadré qui se coupe (`keepTogether: false`, ou plus haut qu’une colonne) coupe aussi à l’intérieur d’un groupe, entre ses colonnes : un groupe en serpentin remplit ses colonnes tour à tour et continue dans le fragment suivant, un groupe parallèle (`breaks`) continue flux par flux (depuis postext 1.25 ; voir [Format du document › `:::columns`](/fr/docs/document-format-directives#columns)). Un `gap` sur le délimiteur remplace `columnGap` pour ce groupe, et `rule` trace un filet dans chaque gouttière. Utilisez-le pour un résumé des points clés sur deux colonnes, ou pour les tableaux d’un large encadré placés côte à côte.
-- Le sixième attribut du délimiteur, `label`, s’imprime sur l’onglet du style (voir `label` plus haut) : `:::callout{type="box" label="BOX 1-1" title="The octet rule"}` ; sans style `label`, l’attribut est ignoré.
+- **Coupure et débordement** : par défaut, un encadré est insécable (`keepTogether: true`). Faute de place dans la colonne courante, il bascule entier vers la suivante (même s’il ouvre une colonne déjà raccourcie par des flottants, dès lors qu’une colonne pleine peut l’accueillir). Lorsqu’un encadré dépasse la hauteur d’une colonne entière, il se coupe malgré tout comme un encadré sécable ; ce n’est que si aucune coupe n’est admissible (figure/tableau trop haut ou `splitMinLines` impossible à satisfaire) qu’il déborde en émettant `calloutOverflow` dans `VDTDocument.warnings` (visible dans le Sandbox). Depuis postext 1.25, un groupe `:::columns` interne se scinde également entre ses sous-colonnes avec l’encadré, sauf sous `layout.flowColumns: false` ou dans un encadré imbriqué. Lorsqu’un encadré se coupe, la partie conservée accueille autant de blocs entiers ou de lignes de paragraphe que `splitMinLines` l’autorise (une figure, un tableau ou une formule hors texte valide à lui seul un fragment), et la suite s’ouvre dans un second cadre dépourvu d’icône et de titre (sauf `repeatTitle`) avec, le cas échéant, une mention de suite ([Marques sur un encadré coupé](#marques-sur-un-encadré-coupé)).
+- **Priorité face aux flottants** : lorsqu’une figure est appelée juste avant un encadré `keepTogether`, le moteur refuse tout emplacement de flottant qui priverait l’encadré de sa place dans la bande courante. La figure est alors différée à la page suivante pour que l’encadré reste à sa juste place dans le flux, conformément au travail d’un maquettiste.
+- **Blocs pleine largeur (`span: 'page'`)** : en multicolonnage, l’encadré s’étend sur toute la justification utile et découpe la page en bandes de colonnes, en interrompant les colonnes supérieures sur une même horizontale avant de rouvrir de nouvelles colonnes en dessous. Aux points déjà nivelés (haut de page, sous un titre pleine largeur, un autre bloc pleine largeur ou un flottant de tête), la coupure est immédiate. En milieu de page, le moteur rééquilibre les colonnes supérieures au même nombre de lignes de grille par passes successives afin de respecter veuves, orphelines et solidarités de titres. Si le reste de page ne permet plus de loger l’encadré ni les lignes minimales en dessous, l’encadré passe en tête de la page suivante. Le texte supérieur respecte rigoureusement la ligne de coupe (quitte à laisser une figure seule dans sa colonne plutôt qu’un début de paragraphe orphelin), et tout encadré coupé ouvrant la bande est également tranché proprement avant la coupe. Avec `headings.balancing.beforeSpan` (activé par défaut), la bande quittée est équilibrée à niveau et un encadré sécable peut s’amorcer en pied de page ; avec `false`, le changement de page n’est pas forcé et la page précédente s’équilibre normalement. Notez qu’un intertitre précédant un bloc pleine largeur ne voyage pas avec lui, et qu’en monocolonne `span: 'page'` reste équivalent à un encadré normal.
+- **Encadrés fixes (`placement: 'fixed'`)** : l’encadré quitte le flux pour être épinglé sur sa page d’appel aux coordonnées `fixed.anchor` / `fixed.offset` (par défaut le coin inférieur gauche de l’empagement), avec une largeur ajustée au titre (`'auto'`) ou à la colonne sous l’ancre (`'fill'`). Les colonnes chevauchées réservent cette zone comme face à un flottant ; si la zone est déjà occupée par du texte, un flottant ou un bloc pleine largeur, l’encadré est reporté à la page suivante. En fin de chapitre (avant une ouverture, un `:::part`, une barrière de flottants ou la fin du livre), les colonnes supérieures sont d’abord mises à niveau (`headings.balancing.trailing`) afin qu’une page courte s’achève proprement au-dessus du badge. Cadre et enfants sont stockés dans `page.floats` et tracés hors découpage de colonne.
+- **Encadrés flottants (`placement: 'top' | 'bottom'`)** : l’encadré quitte son point d’appel comme une figure pour gagner la première bande libre (`'bottom'` sur la page en cours, `'top'` ou `'bottom'` sur la suivante), sur la largeur d’une colonne (`span: 'column'`) ou de la page (`span: 'page'`), tandis que le texte comble la page quittée. Ses blocs vont dans `page.floats`. Un encadré flottant en tête d’une nouvelle page passe avant les figures en attente, et une figure antérieure pouvant se glisser sous lui occupe le reste de la page même s’il reste moins de trois lignes de texte (formant une page de galerie). Un encadré `span: 'side'` ne flotte jamais ; il s’empile toujours en colonne latérale. Depuis postext 1.18, un `columns` supérieur à 1 sur un flottant `span: 'column'` (par exemple `:::callout{placement="top" columns="2"}`) embrasse autant de colonnes contiguës en tête ou en pied.
+- **Badges (`width: 'auto'`)** : la boîte épouse uniquement la largeur du titre et ignore tout contenu enfant.
+- **Encadrés imbriqués** : tout `:::callout` placé dans un autre compose son propre habillage complet sur la largeur intérieure disponible, ses marges verticales fusionnant avec ses voisins. Ses attributs `span`, `placement`, `floatBarrier` et `snapToGrid` sont ignorés, car il suit toujours le flux de son parent. L’imbrication est possible à toute profondeur et au sein d’un bloc `:::columns` (où chaque encadré reste entier dans sa colonne). En cas de coupure du parent, la césure intervient avant ou après le bloc imbriqué, ou en son sein si son style autorise la coupe ; tout fragment repris perd son titre et son icône, comme au premier niveau.
+- **Colonnes internes (`:::columns{count=N}`)** : répartit les blocs inclus en `N` colonnes égales séparées par `columnGap`, en équilibrant au mieux les coupures de blocs ou de lignes (un paragraphe ou un item coupé reprend en haut de la colonne suivante sans répéter sa puce). Le groupe adopte la hauteur de sa colonne la plus haute, puis rend toute la justification aux blocs suivants. Si l’encadré se scinde, un groupe en serpentin remplit ses colonnes dans l’ordre et se poursuit dans le fragment suivant, tandis qu’un groupe parallèle (`breaks`) continue flux par flux (depuis postext 1.25 ; voir [Format du document › `:::columns`](/fr/docs/document-format-directives#columns)). Les attributs `gap` et `rule` sur le délimiteur surchargent la gouttière et ajoutent un filet vertical. Idéal pour un récapitulatif sur deux colonnes ou deux tableaux comparatifs.
+- **Onglet (`label`)** : le sixième attribut, `label`, alimente le texte de l’onglet du style (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`) ; il est ignoré si le style ne définit pas d’objet `label`.
 
-Dans le VDT, l’encadré est un bloc cadre `type: 'callout'` dont le décor (fond, bande, icône, titre) se trouve dans `designOverlay`, suivi de ses blocs enfants dans la même colonne ; le cadre et chaque enfant ont le `containerId` du délimiteur. Un encadré imbriqué est un cadre `type: 'callout'` à part parmi les enfants, suivi de ses blocs ; ceux-ci gardent le `containerId` du délimiteur de premier niveau (le placement et l’équilibrage voient toujours une seule unité) et ajoutent `calloutPath`, les identifiants de conteneur des délimiteurs imbriqués qui les entourent, du plus extérieur au plus intérieur (l’identifiant propre d’un cadre imbriqué est la dernière entrée). Le PDF balisé donne à chaque encadré imbriqué un `Div` à l’intérieur de celui de son parent. Les images d’icône se résolvent comme les images de ressource : le registre d’images du canvas, l’option HTML `resourceImageUrl` et le fournisseur PDF `resourceBytes`. L’EPUB recomposable écrit l’icône en tête de son encadré, masquée aux technologies d’assistance, et la fait flotter là où la page la dessine : sur un filet latéral, dans une colonne à elle ou sur un coin supérieur ; un livre vertical la place le long de ses lignes. Une image peinte d’une seule couleur (`tint`, une couleur `#rrggbb`) entre dans le livre comme une copie du SVG dans cette couleur ; une image bitmap y garde ses propres couleurs.
+Dans le modèle VDT, un encadré correspond à un bloc cadre `type: 'callout'` portant son habillage (fond, bande, icône, titre) dans `designOverlay`, suivi de ses blocs enfants portant le même `containerId`. Un encadré imbriqué forme son propre cadre `type: 'callout'`, mais ses enfants conservent le `containerId` racine afin que placement et équilibrage voient un bloc unique, complété par `calloutPath` listant les identifiants imbriqués de l’extérieur vers l’intérieur. En PDF balisé, chaque encadré imbriqué reçoit un nœud `Div` à l’intérieur de son parent. Les images d’icônes se résolvent via le registre du canvas, `resourceImageUrl` en HTML et `resourceBytes` en PDF. En EPUB recomposable, l’icône est insérée en tête d’encadré, masquée aux lecteurs d’écran et placée en flottant à l’endroit exact du rendu (sur bande latérale, en colonne dédiée ou en badge de coin — le long des lignes en écriture verticale). Une ressource teinte (`tint` en `#rrggbb`) est dupliquée en SVG dans cette couleur, tandis que les images bitmap gardent leurs teintes d’origine.
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
@@ -429,7 +430,7 @@ const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
 
 ### Énoncés numérotés et démonstrations
 
-Un style doté de `numbering` compte ses encadrés, comme `amsthm` de LaTeX compte les environnements de théorème (depuis postext 1.19). Chaque encadré imprime son étiquette et son numéro (« **Theorem 2.** » en ouverture de son premier paragraphe), et le `title` du délimiteur suit le numéro entre parenthèses : `:::callout{type="theorem" title="Bradley–Terry"}` s’ouvre sur « **Theorem 2** (Bradley–Terry)**.** ». Un encadré ouvert avec un identifiant (`{#thm:main}`) est une cible de renvois, qui impriment « Theorem 2 » (`:ref{id="thm:main"}`), et `\ref{thm:main}` ou `style=number` imprime 2.
+Depuis postext 1.19, la propriété `numbering` transforme un style d’encadré en compteur d’énoncés, à la manière de `amsthm` en LaTeX. Chaque appel ouvre le premier paragraphe sur l’étiquette numérotée (« **Theorem 2.** »), et un attribut `title` s’insère entre parenthèses : `:::callout{type="theorem" title="Bradley–Terry"}` produit ainsi « **Theorem 2** (Bradley–Terry)**.** ». Si vous ajoutez un identifiant (`{#thm:main}`), `:ref{id="thm:main"}` renvoie « Theorem 2 », tandis que `\ref{thm:main}` ou `style=number` imprime simplement `2`.
 
 <table>
   <thead>
@@ -445,42 +446,42 @@ Un style doté de `numbering` compte ses encadrés, comme `amsthm` de LaTeX comp
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Le mot avant le numéro : <code>'Theorem'</code>, <code>'Lemma'</code>, <code>'Definición'</code>.</td>
+      <td>Intitulé placé avant le numéro : <code>'Theorem'</code>, <code>'Lemma'</code>, <code>'Definición'</code>.</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
-      <td>l’<code>id</code> du style</td>
-      <td>Le compteur que les encadrés font avancer. Les styles qui indiquent un même compteur le partagent, comme le fait <code>\newtheorem&#123;lemma&#125;[theorem]</code> : Theorem 1, Lemma 2, Theorem 3. <code>'equation'</code> compte avec les équations étiquetées. <code>false</code> imprime l’étiquette sans numéro (le « <em>Proof.</em> » d’une démonstration).</td>
+      <td><code>id</code> du style</td>
+      <td>Nom du compteur partagé. Deux styles citant le même nom avancent ensemble comme avec <code>\newtheorem&#123;lemma&#125;[theorem]</code> (Theorem 1, Lemma 2, Theorem 3). <code>'equation'</code> partage le compteur des équations numérotées, et <code>false</code> imprime l’étiquette sans numéro (le « <em>Proof.</em> » d’une démonstration).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>Comme pour un type de ressource : <code>'&#123;h1&#125;.&#123;n&#125;'</code> avec <code>resetOn: 'h1'</code> numérote Theorem 2.1, 2.2… par chapitre ; <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> avec <code>'h2'</code>, par section. Un compteur partagé par plusieurs styles compte d’après ce qu’impriment leurs modèles de numérotation. Un jeton prend un style après deux-points, comme pour un type de ressource : <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> imprime <em>Theorem A.1</em> dans une annexe désignée par une lettre.</td>
+      <td>Mêmes gabarits que pour un type de ressource : <code>'&#123;h1&#125;.&#123;n&#125;'</code> avec <code>resetOn: 'h1'</code> donne Theorem 2.1, 2.2… par chapitre ; <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> avec <code>'h2'</code> numérote par section. Un compteur partagé progresse selon les modèles propres à chaque style, et les jetons acceptent un format après deux-points (par exemple <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> pour <em>Theorem A.1</em> en annexe).</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code> ouvre le premier paragraphe de l’encadré avec l’étiquette (un encadré qui s’ouvre sur une liste, une formule ou un autre encadré reçoit un paragraphe pour elle) ; <code>'title'</code> fait de l’étiquette le titre de l’encadré, dans son <code>titleStyle</code> : « Theorem 2 (Bradley–Terry) ».</td>
+      <td><code>'runIn'</code> insère l’étiquette au fil du premier paragraphe (ou crée un paragraphe d’ouverture devant une liste, une formule ou un encadré imbriqué) ; <code>'title'</code> en fait le titre de l’encadré dans son <code>titleStyle</code> (« Theorem 2 (Bradley–Terry) »).</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>Le style de l’étiquette en ligne et de son suffixe, quel que soit le texte de l’encadré : un texte en italique (<code>body.italic</code>) garde en romain une étiquette en romain. Le titre entre parenthèses est composé en romain, dans la graisse normale.</td>
+      <td>Graisse et pente de l’étiquette en ligne et de son suffixe, indépendamment du corps (une étiquette romain reste droite même avec <code>body.italic</code>). Le titre entre parenthèses reste composé en romain de graisse normale.</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Placé après l’étiquette en ligne et son titre.</td>
+      <td>Ponctuation ou signe suivant l’étiquette en ligne et son titre éventuel.</td>
     </tr>
   </tbody>
 </table>
 
-Une démonstration est un style avec une étiquette non numérotée et une marque de fin :
+Une démonstration se configure simplement comme un énoncé sans compteur doté d’une marque de fin :
 
 ```ts
 calloutStyles: [
@@ -492,29 +493,29 @@ calloutStyles: [
 ]
 ```
 
-Dans un livre mis en page chapitre par chapitre, les compteurs reprennent depuis le chapitre précédent (`LayoutContinuation.statementCounters`, que remplit `continuationAfter`), et le plan du livre donne à l’ancre de chaque encadré numéroté son étiquette (`OutlineEntry.numberLabel`) : un renvoi depuis un autre chapitre peut donc l’imprimer.
+Lors d’une composition chapitre par chapitre, les compteurs se poursuivent d’un volume à l’autre via `LayoutContinuation.statementCounters` (renseigné par `continuationAfter`), et chaque ancre porte son étiquette complète dans `OutlineEntry.numberLabel` afin de rester citable depuis tout autre chapitre.
 
 ### Typographie dans un encadré
 
-Un encadré compose son contenu avec sa propre typographie `body` et `lists` ; tout le reste garde les styles du document :
+À l’intérieur d’un encadré, seuls les réglages `body` et `lists` s’appliquent ; tout le reste hérite des styles du document :
 
-- Les **paragraphes** prennent le `body` de l’encadré : caractère, taille, interlignage, couleur, couleurs d’emphase, graisses, `italic`, `smallCaps`, alignement, césure, retrait et espacement des paragraphes. Un champ non défini hérite de `bodyText`. Une couleur d’emphase héritée garde son lien avec la palette : le gras, l’italique et les étiquettes `:ref` d’un encadré changent donc avec `colorPalette`, comme à l’extérieur. (Jusqu’à postext 1.4, le gras d’un encadré restait `#295AA3` quelle que soit la Main Color.)
-- Les **listes à puces** prennent les `lists` de l’encadré (caractère de puce, couleur, taille, graisse et police du glyphe, retrait, écart, espacement des éléments, marges) par-dessus `unorderedLists`, et leur texte est le texte de l’encadré. Un `lists.bulletChar` ou un `lists.color` différent de celui du document (`unorderedLists`) remplace la puce ou la couleur de tous les niveaux ; s’il le répète, ou s’il n’est pas défini, chaque niveau garde la sienne (`unorderedLists.levels`) : les tirets imbriqués sont donc conservés dans l’encadré.
-- Les **listes numérotées** prennent `lists.indent`, `gap` et `itemSpacing`, et `lists.color` dès que le style le fixe, y compris quand c’est la couleur de puce du document ; un style qui ne le fixe pas garde les numéros dans `orderedLists.color`. (Jusqu’à postext 1.4, la couleur n’atteignait les numéros que si elle différait de `unorderedLists.color`, et lui donner justement cette couleur n’avait donc aucun effet.) Le numéro lui-même (son caractère, sa taille et son séparateur) vient du `orderedLists` global, puisque `lists` n’a que des champs de puce : c’est là qu’il faut régler le style des numéros d’un encadré.
-- Les **`:::paragraphs` dans un encadré** utilisent leur style de paragraphe, dans les encadrés imbriqués aussi. Les champs que le style laisse non définis héritent du `bodyText` du document, non du `body` de l’encadré (ni de son italique ou de ses petites capitales).
-- Les **groupes `:::columns`** n’ont pas de style propre : toutes les colonnes partagent la typographie du texte et des listes de l’encadré, et `columnGap` fixe l’écart entre elles.
-- Les **citations** prennent le caractère, la taille et les graisses du texte de l’encadré (en italique et en gris, comme dans le texte courant), ainsi que ses petites capitales. Les **titres** gardent les styles de titre ; les **formules hors texte**, les réglages mathématiques.
-- Les **figures et tableaux** gardent les styles de légende et de tableau du document, à la largeur intérieure de l’encadré ; leurs graisses normale et grasse suivent les graisses du `body` de l’encadré.
-- Les **pastilles** gardent leur style de pastille ; une taille en `em` se lit par rapport à la taille du texte de l’encadré.
-- **`:::space`** se mesure en lignes du texte de l’encadré (voir [`:::space`](/fr/docs/document-format-directives#space) pour les cas où il est supprimé).
-- **Un encadré imbriqué** prend entièrement son propre style ; ses `span`, `placement`, `floatBarrier` et `snapToGrid` sont ignorés.
+- **Paragraphes** : reçoivent le `body` de l’encadré (police, corps, interlignage, couleur, couleurs d’emphase, graisses, `italic`, `smallCaps`, alignement, césure, retrait et espacement), chaque champ omis héritant de `bodyText`. Les couleurs d’emphase héritées conservent leur liaison avec `colorPalette`, de sorte que le gras, l’italique et les liens `:ref` suivent la palette de partie (jusqu’à postext 1.4, le gras restait figé à `#295AA3`).
+- **Listes à puces** : surchargent `unorderedLists` avec `lists` (caractère de puce, couleur, corps/graisse/police du glyphe, retrait, écart, espacement et marges), tout en adoptant le texte de l’encadré. Définir un `lists.bulletChar` ou un `lists.color` distinct du réglage global remplace tous les niveaux ; le répéter ou l’omettre préserve les puces propres à chaque niveau (`unorderedLists.levels`), par exemple les tirets imbriqués.
+- **Listes numérotées** : adoptent `lists.indent`, `gap` et `itemSpacing`, ainsi que `lists.color` dès qu’il est défini — même s’il coïncide avec `unorderedLists.color` — et conservent sinon `orderedLists.color` (jusqu’à postext 1.4, égaler `unorderedLists.color` restait sans effet). Le format des numéros (police, corps et séparateur) provient toujours du `orderedLists` global.
+- **Blocs `:::paragraphs`** : utilisent leur propre style de paragraphe (y compris dans les encadrés imbriqués) et héritent leurs champs manquants du `bodyText` global plutôt que du `body` de l’encadré.
+- **Groupes `:::columns`** : partagent la typographie interne du cadre, avec `columnGap` pour régler les gouttières.
+- **Citations, titres et formules** : les citations empruntent la police, le corps, les graisses et les petites capitales de l’encadré (en conservant l’italique et le gris courants). Les intertitres gardent leurs styles de titre et les formules hors texte les réglages mathématiques.
+- **Figures et tableaux** : conservent les styles globaux de légende et de tableau à la justification intérieure du cadre, avec les graisses normale et grasse de son `body`.
+- **Pastilles** : gardent leur style propre, leurs dimensions en `em` se rapportant au corps de l’encadré.
+- **`:::space`** : compte ses lignes dans l’interlignage de l’encadré (voir [`:::space`](/fr/docs/document-format-directives#space) pour les cas d’effacement).
+- **Encadrés imbriqués** : appliquent intégralement leur propre style en ignorant `span`, `placement`, `floatBarrier` et `snapToGrid`.
 
-**Notes en retrait suspendu.** Les notes sous un tableau, une légende numérotée ou une liste de sources placent leur marque en saillie devant le texte : la marque au bord intérieur de l’encadré, le texte et toutes ses lignes suivantes un peu plus loin. `body.hangingIndent` (depuis postext 1.71) le fait pour tous les paragraphes d’un encadré ou d’un bloc de page composée doté de ce style :
+**Notes en retrait suspendu.** Les notes de bas de tableau, légendes numérotées ou listes de sources détachent souvent leur appel en saillie au bord gauche du cadre tandis que le corps du texte s’aligne un peu plus loin. Depuis postext 1.71, `body.hangingIndent` offre ce retrait sur tous les paragraphes de l’encadré (ou d’un bloc de page composée associé) :
 
-- **Une longueur** place toutes les lignes sauf la première à cette distance du bord intérieur de l’encadré, comme le `hangingIndent` d’un style de paragraphe (voir [Styles de paragraphe](/fr/docs/configuration-styles#styles-de-paragraphe)). La première ligne commence au bord, ou à `body.firstLineIndent` quand le style le fixe lui-même ; un retrait de première ligne hérité de `bodyText` s’efface.
-- **`true`** lit `body.firstLineIndent` comme le retrait de toutes les lignes sauf la première, comme `bodyText.hangingIndent` dans le texte courant ; `false` compose l’encadré sans retrait suspendu dans un livre dont le texte courant en a un. Non défini, l’encadré suit `bodyText.hangingIndent`.
+- **Une dimension** aligne toutes les lignes suivantes à cette distance du bord intérieur gauche, exactement comme sur un style de paragraphe (voir [Styles de paragraphe](/fr/docs/configuration-styles#styles-de-paragraphe)). La première ligne démarre au bord, ou à `body.firstLineIndent` s’il est explicitement fixé (tout retrait hérité de `bodyText` est ignoré).
+- **`true`** lit `body.firstLineIndent` comme le retrait des lignes suivantes, à l’instar de `bodyText.hangingIndent` ; `false` supprime tout retrait suspendu même si le texte courant en utilise un. Omis, le réglage suit `bodyText.hangingIndent`.
 
-Un taquet de tabulation à la même position mène le texte qui suit la marque jusqu’au bord des lignes suivantes, quelle que soit la largeur de la marque :
+En ajoutant un taquet de tabulation à la même cote, le texte suivant l’appel se cale exactement à l’aplomb des lignes suivantes quelle que soit la largeur de l’appel :
 
 ```ts
 calloutStyles: [{
@@ -536,14 +537,14 @@ calloutStyles: [{
 :::
 ```
 
-Chaque note est un paragraphe à part ; entre la marque et le texte se place un caractère de tabulation ou `:tab`. L’astérisque est échappé, car `*` suivi d’une tabulation en début de ligne ouvre un élément de liste. Les lignes sont mesurées ainsi, si bien que le canvas, le PDF, la liste d’affichage et l’EPUB (avec `padding-inline-start` et un `text-indent` négatif) les composent de la même façon, et l’export Word écrit le même retrait. Les éléments de liste gardent leur propre retrait (`lists.indent`, `lists.gap`), et un paragraphe placé dans un `:::paragraphs`, celui de son style. Un `firstLineIndent` négatif compte toujours pour `0` : la première ligne ne peut pas commencer dans la marge intérieure de l’encadré. Une citation placée dans un encadré suit son retrait suspendu quand `hangingIndent` vaut `true` ; avec une longueur, seuls les paragraphes propres à l’encadré sont suspendus.
+Composez chaque note dans un paragraphe distinct en séparant le signe d’appel du texte par une tabulation ou `:tab` (pensez à échapper l’astérisque en début de ligne pour éviter d’ouvrir une liste). Ce retrait intervient dès la mesure des lignes : canvas, PDF, liste d’affichage, EPUB (via `padding-inline-start` et un `text-indent` négatif) et export Word s’accordent au millimètre. Les listes conservent leur retrait propre (`lists.indent` et `lists.gap`), de même que les blocs `:::paragraphs`. Un `firstLineIndent` négatif est ramené à `0` pour ne jamais déborder dans la marge intérieure, et les citations contenues dans l’encadré ne suivent le retrait suspendu que lorsque `hangingIndent` vaut `true`.
 
 ### Marques sur un encadré coupé
 
-Quand un encadré se coupe entre colonnes ou pages (`keepTogether: false`, ou un encadré plus haut qu’une colonne), chaque partie après la première s’ouvre sans le titre ni l’icône, et par défaut rien n’indique au lecteur que l’encadré continue. Deux options ajoutent les marques qu’emploie un livre ou un scénario :
+Lorsqu’un encadré se coupe entre deux colonnes ou deux pages (`keepTogether: false`, ou plus haut qu’une colonne), les fragments suivants omettent par défaut titre et icône sans signaler la reprise. Deux options permettent d’ajouter les mentions éditoriales classiques des manuels ou scénarios :
 
-- **`repeatTitle: true`** répète le titre en tête de chaque suite, suivi de `continuedSuffix` (« Key points (cont.) » par défaut). La répétition prend le style du titre : avec `textTransform: 'uppercase'`, elle donne le « HAMLET (CONT’D) » d’un scénario. L’icône et l’onglet restent sur la première partie.
-- **`continuesMarkerEnabled: true`** place `continuesMarker` (« Continued », ou « Continúa » dans un document espagnol) sous la dernière ligne de chaque partie qui se poursuit, à l’intérieur de l’encadré, dans le caractère et la taille du texte de l’encadré : en italique sauf si `continuesMarkerItalic` vaut `false`, au fer à droite sauf si `continuesMarkerAlign` indique `'left'` ou `'center'`. La marque prend de la place dans la partie qu’elle clôt, et la coupe est choisie pour qu’elle tienne.
+- **`repeatTitle: true`** réimprime le titre en tête de chaque suite, complété par `continuedSuffix` (« Key points (cont.) » par défaut), dans le `titleStyle` du style — par exemple « HAMLET (CONT’D) » avec `textTransform: 'uppercase'`. L’icône et l’onglet demeurent sur le premier fragment.
+- **`continuesMarkerEnabled: true`** inscrit `continuesMarker` (« Continued », ou « À suivre » en français) sous la dernière ligne de chaque fragment inachevé, à l’intérieur du cadre, dans la police et le corps de l’encadré (en italique sauf `continuesMarkerItalic: false`, au fer à droite sauf `continuesMarkerAlign` à `'left'` ou `'center'`). L’algorithme de coupure réserve l’espace nécessaire à cette ligne afin qu’elle tienne toujours dans le cadre.
 
 ```ts
 calloutStyles: [{
@@ -565,11 +566,11 @@ A speech long enough to run over the foot of the page…
 :::
 ```
 
-La partie qui clôt la page se termine par « (MORE) », et la page suivante s’ouvre sur « HAMLET (CONT’D) ». Les deux relèvent de l’appareil de pagination : dans un PDF accessible, ce sont des artefacts, et dans le HTML elles sont masquées aux technologies d’assistance ; le titre n’est donc lu qu’une fois. Dans le VDT, ce sont des blocs de texte `designOverlay` marqués `artifact: true`.
+Le bas de page affiche alors « (MORE) » et le fragment suivant s’ouvre sur « HAMLET (CONT’D) ». Ces deux mentions relèvent du seul apparat de pagination : traitées comme artefacts en PDF balisé et masquées aux lecteurs d’écran en HTML (blocs `designOverlay` marqués `artifact: true` dans le VDT), elles évitent toute lecture redondante du titre.
 
 ### Maquettes d’encadré
 
-`design` dispose les éléments d’une maquette de titre (textes, images, filets, cadres ; voir [Étendue et maquette avancée](/fr/docs/configuration-headings#étendue-et-maquette-avancée)) dans un bandeau sous le titre de l’encadré, sur toute sa largeur intérieure. Le contenu de l’encadré suit le bandeau, séparé de lui par l’écart du titre. Un encadré coupé entre colonnes ou pages ne dessine le bandeau que sur sa première partie. Depuis postext 1.45.
+Depuis postext 1.45, la propriété `design` place une véritable maquette de titre — textes, images, filets et cadres (voir [Étendue et maquette avancée](/fr/docs/configuration-headings#étendue-et-maquette-avancée)) — dans un bandeau sous le titre de l’encadré, sur toute la largeur utile, avant le corps du bloc. Sur un encadré coupé entre colonnes ou pages, ce bandeau n’apparaît que sur le premier fragment.
 
 <table>
   <thead>
@@ -585,40 +586,40 @@ La partie qui clôt la page se termine par « (MORE) », et la page suivante s
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Une maquette est active dès qu’elle est définie ; <code>false</code> la garde dans le style sans dessiner le bandeau.</td>
+      <td>Active la maquette dès qu’elle est définie ; <code>false</code> la conserve en configuration sans tracer le bandeau.</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>Les éléments, disposés par rapport au bandeau : <code>anchor.to: 'container'</code> est le bandeau, depuis le dessous du titre et sur toute la largeur intérieure. Les ancrages <code>'page'</code> et <code>'bleed'</code> ne sont pas lus dans un encadré.</td>
+      <td>Éléments de maquette positionnés relativement au bandeau : <code>anchor.to: 'container'</code> désigne ce bandeau sous le titre, sur toute la justification interne. Les ancrages <code>'page'</code> et <code>'bleed'</code> sont ignorés dans un encadré.</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>non défini</td>
-      <td>La hauteur minimale du bandeau. Sans elle, le bandeau est aussi haut que ses éléments le demandent ; les éléments en <code>reserve: false</code> et ceux ancrés au milieu ou au pied du bandeau ne comptent pas.</td>
+      <td>Hauteur plancher du bandeau. En son absence, le bandeau s’ajuste à la hauteur de ses éléments (à l’exclusion des éléments avec <code>reserve: false</code> ou ancrés au centre/en pied).</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>La maquette imprime le contenu de l’encadré (<code>&#123;boxText&#125;</code>) et l’encadré ne le compose pas une seconde fois sous le bandeau. Un encadré dont la maquette imprime le contenu ne se coupe jamais : il passe entier à la colonne ou à la page suivante.</td>
+      <td>Confie directement à la maquette le rendu du contenu de l’encadré (<code>&#123;boxText&#125;</code>), évitant ainsi une seconde composition en dessous. Un encadré muni de <code>setsContent: true</code> devient toujours insécable.</td>
     </tr>
   </tbody>
 </table>
 
-Les textes de la maquette lisent ces espaces réservés :
+Les éléments texte de la maquette reconnaissent les variables suivantes :
 
-- `{titleText}` : le titre que l’encadré imprime, le `title` de la clôture ou, à défaut, celui du style.
-- `{boxText}` : le contenu de l’encadré en texte brut, un paragraphe ou un élément de liste par ligne. Les vides sont omis.
-- `{boxText.<n>}` : le paragraphe ou l’élément de liste de rang `n`, compté à partir de 1 ; vide si l’encadré en a moins.
-- `{attr.<key>}` : un attribut écrit sur la clôture. N’importe quel nom convient, en plus de ceux que la clôture lit elle-même : `:::callout{type="card" kicker="Note"}` donne à `{attr.kicker}` la valeur `Note`. Un attribut absent n’imprime rien.
-- les espaces réservés du document `{title}`, `{subtitle}`, `{author}` et `{publishDate}`.
+- `{titleText}` : titre affiché par l’encadré (attribut `title` du bloc ou, à défaut, titre du style).
+- `{boxText}` : contenu brut de l’encadré, à raison d’un paragraphe ou d’un item de liste par ligne, lignes vides omises.
+- `{boxText.<n>}` : paragraphe ou item de liste numéro `n` (compté à partir de 1 ; vide au-delà).
+- `{attr.<key>}` : n’importe quel attribut personnalisé écrit sur la balise d’ouverture — par exemple `:::callout{type="card" kicker="Note"}` alimente `{attr.kicker}` avec `Note`, et reste vide en cas d’absence.
+- Les variables globales du livre `{title}`, `{subtitle}`, `{author}` et `{publishDate}`.
 
-Le `resourceId` d’une image accepte les mêmes espaces réservés, si bien que chaque encadré peut dessiner sa propre ressource. Seule une maquette d’encadré lit `{boxText}` ; une maquette de titre n’imprime rien à sa place.
+Le champ `resourceId` d’une image accepte ces mêmes variables, permettant à chaque encadré d’appeler sa propre illustration. Notez que `{boxText}` n’est résolu que dans une maquette d’encadré, jamais dans une maquette de titre.
 
-Avec `setsContent: true`, un seul style sert à tous les encadrés de même forme, chacun avec ses propres mots. Dans un cahier d’écriture, chaque ligne d’exercice est un encadré dont le contenu est le mot à recopier : la maquette imprime le mot dans une écriture scolaire, puis le reprend en points à repasser (`dotted`), autant de fois que la ligne en contient (`repeat` ; voir [Marques en ligne et contours](/fr/docs/configuration-headers-footers#marques-en-ligne-et-contours)).
+Avec `setsContent: true`, un unique style permet d’industrialiser des mises en page répétitives pilotées par un simple mot en Markdown. Dans un cahier d’écriture, par exemple, la maquette compose le modèle dans une police cursive scolaire puis le répète en pointillés (`dotted` avec `repeat` ; voir [Marques en ligne et contours](/fr/docs/configuration-headers-footers#marques-en-ligne-et-contours)) sur toute la largeur de la ligne :
 
 ```ts
 calloutStyles: [{
@@ -649,6 +650,6 @@ lune
 :::
 ```
 
-La première ligne imprime *chat* suivi d’une rangée de copies de *chat* en pointillés, la seconde fait de même avec *lune*, et aucun des deux mots n’est composé une seconde fois sous son bandeau. Changer le mot dans le Markdown change le modèle et toutes les copies. Avec `setsContent` laissé à `false`, la maquette lit `{boxText}` de la même façon, et le contenu est composé sous le bandeau.
+La première rangée affiche ainsi *chat* suivi de copies à repasser en pointillés, la seconde fait de même avec *lune*, sans double composition sous le bandeau ; il suffit de changer le mot dans le chapitre pour mettre à jour modèle et exercices. Si `setsContent` reste à `false`, la maquette peut tout de même lire `{boxText}`, tout en laissant le contenu normal s’afficher en dessous.
 
-Dans le VDT, les éléments du bandeau sont des blocs de maquette sur le `designOverlay` du cadre, à côté du titre.
+Dans le VDT, les éléments du bandeau deviennent des blocs de maquette rattachés au `designOverlay` du cadre, aux côtés du titre.

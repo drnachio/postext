@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'الإعدادات: الاستخدام البرمجي',
   sidebarTitle: 'الاستخدام البرمجي',
-  description: 'استعمال Postext من الشيفرة: buildDocument وتحذيراته، والقيم الافتراضية، والخطوط، والذاكرات المؤقتة، وWeb Worker',
+  description: 'تضمين Postext في الشيفرة البرمجية: التثبيت، وبناء المستند عبر buildDocument وقراءة تحذيراته، واستكمال القيم الافتراضية وحذفها، وتحميل الخطوط، وذاكرات القياس المؤقتة، والتشغيل في Web Worker',
   lang: 'ar',
   lastUpdated: '2026-12-07',
   readingTime: '31 دقيقة',
   order: 21,
   parent: 'configuration',
-  plainSummary: "هذه الصفحة لمن يكتبون الشيفرة. تبيّن كيف تُخرج كتابًا باستدعاء دالة واحدة، وكيف تقرأ التحذيرات التي تعيدها. وتبيّن كيف تستكمل الإعدادات الافتراضية، وتحمّل الخطوط قبل بدء العمل، وتحفظ القياسات لوقت لاحق. وتشرح كيف تشغّل العمل في الخلفية، لتبقى الصفحة سريعة. ولملف PDF وعرض الويب والكتاب ثلاثي الأبعاد والكتاب الإلكتروني بصيغة EPUB وملفات الكتب صفحات خاصة بها.",
+  plainSummary: "يقدّم هذا الدليل المرجع الكامل لاستدعاء Postext مباشرةً من الشيفرة البرمجية. يشرح كيف تنضّد كتابًا باستدعاء دالة واحدة، وكيف تتعامل مع التحذيرات التي يكشفها المحرّك أثناء التنضيد والعرض. ويستعرض أدوات استكمال القيم الافتراضية وحذفها، وتحميل الخطوط مسبقًا، وتوظيف ذاكرات القياس المؤقتة ومستندات Word وInDesign. كما يوضّح كيفية تشغيل خطّ المعالجة داخل عامل ويب (Web Worker) لتبقى واجهة المتصفح سريعة الاستجابة. أما تفاصيل تصدير PDF وعرض الويب والكتاب ثلاثي الأبعاد وEPUB وحزم الكتب فتفرد لها التوثيقات صفحات مستقلة.",
 };
 
 # الإعدادات: الاستخدام البرمجي
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## الاستخدام البرمجي
 
-> **المسار الموصى به: استخدم عامل الويب (Web Worker).** في المتصفح، شغّل الإخراج عبر `createLayoutWorker()` من `postext/worker` بدل استدعاء `buildDocument` في الخيط الرئيسي. يُبقي العامل الصفحة مستجيبة أثناء الإخراج، ويحتفظ بقياسات النص بين إعادة إخراج وأخرى، وينفّذ عمليات الإخراج بالترتيب، ويوقف ما تلغي `signal` الخاصة به، فلا تضطر ضغطة مفتاح إلى انتظار إخراج نص أقدم. الطريقة في [تشغيل الإخراج في Web Worker](#تشغيل-الإخراج-في-web-worker). وبقية هذا القسم (`buildDocument` مباشرةً، والمحلِّلات، ودوال التجريد، والذاكرات المؤقتة) تبقى صالحة: يأخذ العامل المدخلات نفسها ويعيد المخرجات نفسها. لا تستدعِ `buildDocument` في الخيط الرئيسي إلا للتصدير لمرة واحدة، أو للعرض على الخادم (Node)، أو للاختبارات.
+> **المسار الموصى به في المتصفح: استخدم عامل الويب (Web Worker).** بدل استدعاء `buildDocument` على الخيط الرئيسي، شغّل عملية التنضيد عبر `createLayoutWorker()` من `postext/worker`. يُبقي العامل واجهة التطبيق سريعة الاستجابة، ويحتفظ بقياسات النص بين عمليات الإخراج المتتالية، وينفّذ الطلبات بالترتيب مع إلغاء أي عملية قديمة عبر `signal` فور وصول تعديل أحدث. راجع قسم [تشغيل الإخراج في Web Worker](#تشغيل-الإخراج-في-web-worker) للتفاصيل. تظل بقية أدوات هذا القسم—استدعاء `buildDocument` المباشر والمحلِّلات ودوال الاستكمال والذاكرات المؤقتة—صالحةً بالكامل، إذ يقبل العامل المدخلات نفسها ويعيد المخرجات نفسها. احتفظ باستدعاء `buildDocument` على الخيط الرئيسي فقط لعمليات التصدير المفردة أو العرض على الخادم (Node) أو الاختبارات.
 
 ### التثبيت
 
-المكتبات منشورة على npm وعلى [JSR](https://jsr.io/@postext)، بالشيفرة نفسها وأرقام الإصدارات نفسها في الاثنين.
+تُنشر حزم Postext على كلٍّ من npm و[JSR](https://jsr.io/@postext) بالشيفرة المصدرية نفسها وبأرقام الإصدارات ذاتها:
 
 <table>
   <thead>
@@ -52,10 +52,10 @@ npx jsr add @postext/postext    # npm
 bunx jsr add @postext/postext   # Bun
 ```
 
-عند التثبيت من JSR تكون أسماء الاستيراد هي أسماء JSR: `import { buildDocument } from '@postext/postext'`، ويصير `postext/worker` هو `@postext/postext/worker`. تستخدم الأمثلة في هذا التوثيق أسماء npm. ملفات تعريف ICC (`postext/icc/*`) موجودة على npm وحده.
+عند التثبيت من JSR، تتبع أسماء الاستيراد تسمية JSR: فيصبح `import { buildDocument } from '@postext/postext'`، ويتحوّل المسار `postext/worker` إلى `@postext/postext/worker`. تعتمد الأمثلة في هذا التوثيق تسميات npm، مع ملاحظة أنّ ملفات تعريف الألوان ICC (`postext/icc/*`) تتوفر على npm وحده.
 
-- **الاستشهادات مع npm وBun.** يثبّت `npx jsr add` و`bunx jsr add` الحزمة `@postext/postext` اسمًا بديلًا لـ`@jsr/postext__postext`، التي تعتمد عليها `@postext/citeproc` أيضًا، فيصير الاسمان نسختين من المحرّك. يسجّل `@postext/citeproc/register` محرّك الاستشهادات في النسخة التي تستخدمها citeproc، فيبقى المستند المبني بالنسخة الأخرى باستشهادات غير منسّقة. استورد المحرّك عندئذٍ باسم `@jsr/postext__postext`. أما Deno وpnpm فيثبّتان نسخة واحدة ولا يحتاجان إلى شيء.
-- **خارج المتصفح.** يقيس المحرّك النص على `OffscreenCanvas`. ولا يملكه Node وBun وDeno، فأعطها واحدًا قبل أول بناء، من `@napi-rs/canvas` مثلًا، وسجّل الخطوط التي يُصفّ بها نص الكتاب:
+- **استخدام الاستشهادات مع npm وBun**: يُثبّت كلٌّ من `npx jsr add` و`bunx jsr add` الحزمة `@postext/postext` بوصفها اسمًا مستعارًا لـ`@jsr/postext__postext`، وهي التبعية نفسها التي تعتمد عليها `@postext/citeproc`، مما يؤدي إلى وجود نسختين منفصلتين من المحرّك في وقت التشغيل. يسجّل `@postext/citeproc/register` محرّك الاستشهادات في النسخة التي تستخدمها `citeproc`، فتبقى الاستشهادات غير منسّقة إذا بُني المستند بالنسخة الأخرى. لتفادي ذلك، استورد المحرّك عبر `@jsr/postext__postext`. أما في Deno وpnpm فتُثبَّت نسخة واحدة فقط ولا حاجة إلى أي إجراء إضافي.
+- **التشغيل خارج المتصفح**: يعتمد المحرّك على `OffscreenCanvas` لقياس النصوص. وبما أنّ بيئات Node وBun وDeno لا توفّر هذه الواجهة افتراضيًا، ينبغي تزويدها ببديل قبل أول عملية بناء—مثل حزمة `@napi-rs/canvas`—مع تسجيل الخطوط التي سيُنضَّد بها الكتاب:
 
 ```js
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
@@ -71,11 +71,11 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-يمكن استيراد `postext-folio` في Node، لكن عارض الكتاب ثلاثي الأبعاد نفسه يحتاج إلى متصفح.
+يمكن استيراد `postext-folio` في بيئة Node، غير أنّ عارض الكتاب ثلاثي الأبعاد نفسه يتطلّب متصفحًا ليعمل.
 
 ### بناء مستند
 
-تُشغّل الدالة `buildDocument` خطّ معالجة الإخراج كاملًا وتُعيد شجرة المستند الافتراضية (Virtual Document Tree، VDT) بإحداثيات دقيقة لكل عنصر. هذه هي نقطة الدخول الأدنى مستوى؛ وعلى شيفرة واجهة المستخدم أن تُفضّل [غلاف Web Worker](#تشغيل-الإخراج-في-web-worker)، الذي يستدعي `buildDocument` داخل خيط عامل مخصّص بالمعاملات نفسها.
+تشغّل الدالة `buildDocument` خطّ معالجة التنضيد كاملًا وتعيد شجرة المستند الافتراضية (Virtual Document Tree، VDT) محمَّلةً بالإحداثيات الدقيقة لكل عنصر على كل صفحة. تمثّل هذه الدالة نقطة الدخول الأساسية الأعمق مستوى؛ أما في واجهات المستخدم التفاعلية فيُفضَّل الاعتماد على [غلاف Web Worker](#تشغيل-الإخراج-في-web-worker) الذي يستدعي `buildDocument` داخل خيط عامل مستقل بالوسائط نفسها:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -97,353 +97,355 @@ console.log(`Document has ${vdt.pages.length} pages`);
 
 ### التحذيرات في المستند
 
-لا تتوقف `buildDocument` عند مرجع خاطئ أو نمط مجهول: بل تضع قيمة بديلة وتسجّل ما فعلته في `doc.contentWarnings`. أما الإطارات التي اضطر الإخراج إلى وضعها رغم أنها لا تتسع فتجدها في `doc.warnings`، التي تحتفظ بالشكل الذي كان لها في postext 1.4: كل مدخل فيها من نوع `calloutOverflow` ومعه `pageIndex` و`columnIndex` و`overflowPx`. يغيب كل حقل حين لا يكون هناك ما يُسجَّل فيه. لكل مدخل `kind`. وتتضمّن تحذيرات المحتوى نطاق المصدر للبنية المعنية، أي `sourceStart` / `sourceEnd`، وهما إزاحتان داخل نص Markdown الذي مرّرته، بما في ذلك البيانات التمهيدية (frontmatter)، ومعهما `pageIndex` إن وقعت البنية في صفحة.
+لا تتعثر `buildDocument` ولا تتوقّف عند مصادفة مرجع مفقود أو نمط غير معرَّف؛ بل تعتمد بديلًا آمنًا وتوثّق ما حدث في `doc.contentWarnings`. أما الإطارات التي اضطر المحرّك إلى وضعها رغم تجاوزها حدود العمود فتُدرَج في `doc.warnings`، محافظةً على هيكلها منذ postext 1.4: كل مدخل فيها يحمل النوع `calloutOverflow` ومعه `pageIndex` و`columnIndex` و`overflowPx`.
+
+يغيب أي حقل تحذيرات حين لا يكون فيه ما يُبلَّغ عنه. ويحمل كل تحذير حقل `kind` يحدّد نوعه، كما تتضمّن تحذيرات المحتوى نطاق الموضع في المصدر عبر `sourceStart` و`sourceEnd` (إزاحتان داخل نص Markdown المُمرَّر شاملةً البيانات التمهيدية frontmatter)، إضافةً إلى `pageIndex` متى استقرّت البنية في صفحة معيّنة.
 
 <table>
   <thead>
     <tr>
       <th>النوع</th>
-      <th>متى يُطلَق</th>
-      <th>ما الذي يفعله الإخراج</th>
+      <th>متى يصدر</th>
+      <th>سلوك المحرّك وما يفعله</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>calloutOverflow</code></td>
-      <td>إطار <code>:::callout</code> لا يتسع له أي عمود ولا يمكن لأي قطع أن يقسمه. وكذلك إطار <code>span: 'side'</code> أطول من عمود جانبي فارغ (منذ postext 1.25).</td>
-      <td>يُوضع على أي حال، فيتجاوز عموده بمقدار <code>overflowPx</code> (في <code>pageIndex</code> / <code>columnIndex</code>). وهو النوع الوحيد المُدرج في <code>doc.warnings</code>؛ أما الأنواع التالية فتقع في <code>doc.contentWarnings</code>.</td>
+      <td>إطار <code>:::callout</code> لا يتسع له أي عمود ولا يمكن لأي فاصل أن يقسمه، وكذلك إطار <code>span: 'side'</code> أطول من عمود جانبي فارغ (منذ postext 1.25).</td>
+      <td>يُوضع الإطار رغم ذلك فيتجاوز عموده بمقدار <code>overflowPx</code> (عند <code>pageIndex</code> / <code>columnIndex</code>). وهو النوع الوحيد المُدرج في <code>doc.warnings</code>؛ أما بقية الأنواع فتُدرج في <code>doc.contentWarnings</code>.</td>
     </tr>
     <tr>
       <td><code>invalidFrontmatter</code></td>
-      <td>البيانات التمهيدية ليست YAML صالحة (علامة اقتباس لم تُغلق، نص بعد قيمة بين علامتي اقتباس). <code>message</code> هو سبب المحلّل مع السطر والعمود.</td>
-      <td>يُنضَّد المستند دون بياناته الوصفية؛ ويُنضَّد المتن الذي يلي سطر <code>---</code> الختامي كالمعتاد.</td>
+      <td>البيانات التمهيدية ليست YAML صالحة (مثل علامة تنصيص غير مُغلقة، أو نص يلي قيمةً محصورة بين علامتي تنصيص). يحمل <code>message</code> سبب المحلّل مع رقم السطر والعمود.</td>
+      <td>يُنضَّد المستند من دون بياناته الوصفية، بينما يُنضَّد المتن الذي يلي سطر <code>---</code> الختامي كالمعتاد.</td>
     </tr>
     <tr>
       <td><code>unknownResourceId</code></td>
-      <td>تضمين <code>::resource</code> (<code>usage: 'embed'</code>) أو <code>:ref</code> داخل السطر (<code>'ref'</code>) أو صورة في خلية جدول (<code>'cellImage'</code>) يذكر معرّفًا ليس لأي مورد.</td>
-      <td>يُحذف التضمين، ويطبع المرجع <code>?</code> (أو تسميته في <code>text=</code>) بلا رقم ولا رابط، وتبقى الخلية نصًا فقط. يذكر <code>inResource</code> المورد الذي يحوي تعليقُه أو ملاحظته أو خليته ذلك المرجع.</td>
+      <td>تضمين <code>::resource</code> (<code>usage: 'embed'</code>)، أو إحالة <code>:ref</code> داخل السطر (<code>'ref'</code>)، أو صورة في خلية جدول (<code>'cellImage'</code>) تشير إلى معرّف لا يطابق أي مورد.</td>
+      <td>يُحذف التضمين، وتطبع الإحالة <code>?</code> (أو تسميتها في <code>text=</code>) بلا رقم ولا رابط، وتبقى الخلية نصًا فحسب. يحدّد <code>inResource</code> المورد الذي يحوي تعليقُه أو ملاحظته أو خليته ذلك المرجع.</td>
     </tr>
     <tr>
       <td><code>unknownDirective</code></td>
-      <td>سطر <code>:::name</code> ليس اسمه توجيهًا ولا حاوية.</td>
-      <td>يُنضَّد السطر نصًا.</td>
+      <td>سطر <code>:::name</code> لا يطابق اسمه توجيهًا أو حاويةً معروفة.</td>
+      <td>يُنضَّد السطر كنصٍّ عادي.</td>
     </tr>
     <tr>
       <td><code>malformedEmbed</code></td>
-      <td>سطر <code>::name</code> ليس تضمينًا سليم البنية قائمًا وحده: <code>::resource</code> بمعرّف غير محاط بعلامات تنصيص أو محاط بعلامات تنصيص مفردة أو بسمة أخرى، أو سطر ملتصق تحت فقرة دون سطر فارغ.</td>
-      <td>يُنضَّد السطر نصًا.</td>
+      <td>سطر <code>::name</code> لا يشكّل تضمينًا سليم البنية وقائمًا بذاته: مثل <code>::resource</code> بمعرّف غير محاط بعلامتي تنصيص مزدوجتين، أو محاط بعلامتي تنصيص مفردتين، أو بسمة مختلفة، أو سطر ملتصق بأسفل فقرة دون سطر فارغ يفصل بينهما.</td>
+      <td>يُنضَّد السطر كنصٍّ عادي.</td>
     </tr>
     <tr>
       <td><code>fullwidthMarkup</code></td>
-      <td>سطر يحوي ترميزًا كُتب بطريقة إدخال صينية أو يابانية: سطر حاوية <code>：：：</code>، أو عنوان <code>＃</code>، أو علامة حاشية <code>［＾…］</code>، أو سمات <code>｛…｝</code> بعد سطر حاوية أو عنوان، أو نص عريض <code>＊＊…＊＊</code>. في <code>typed</code> الترميز كما كُتب، وفي <code>ascii</code> الشكل الذي ينبغي كتابته. تحذير واحد لكل سطر.</td>
-      <td>يُنضَّد السطر نصًا؛ ولا يُحوَّل شيء.</td>
+      <td>سطر يحوي ترميزًا كُتب بعلامات العرض الكامل (طريقة إدخال صينية أو يابانية): سطر حاوية <code>：：：</code>، أو عنوان <code>＃</code>، أو علامة حاشية <code>［＾…］</code>، أو سمات <code>｛…｝</code> بعد سطر حاوية أو عنوان، أو نص عريض <code>＊＊…＊＊</code>. يعرض <code>typed</code> الترميز كما كُتب، ويعرض <code>ascii</code> الصيغة الصحيحة المطلوبة. تحذير واحد لكل سطر.</td>
+      <td>يُنضَّد السطر نصًا ولا يُجري المحرّك أي تحويل تلقائي.</td>
     </tr>
     <tr>
       <td><code>attributeKeyInvalid</code></td>
-      <td>مفتاح سمة يحوي حروفًا من خارج ASCII (<code>作者=曹雪芹</code>)؛ ويشير التحذير إلى المفتاح.</td>
-      <td>تُتجاهَل السمة.</td>
+      <td>مفتاح سمة يحوي محارف من خارج ASCII (مثل <code>作者=曹雪芹</code>)؛ ويشير التحذير إلى ذلك المفتاح.</td>
+      <td>تُتجاهَل السمة بالكامل.</td>
     </tr>
     <tr>
       <td><code>unknownParagraphStyle</code></td>
-      <td><code>:::paragraphs{'{'}style{'}'}</code> يذكر نمط فقرة غير موجود.</td>
-      <td>تُنضَّد الفقرات بنمط نص المتن.</td>
+      <td>توجيه <code>:::paragraphs{'{'}style{'}'}</code> يستدعي نمط فقرة غير معرَّف.</td>
+      <td>تُنضَّد الفقرات بنمط نص المتن الافتراضي.</td>
     </tr>
     <tr>
       <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
-      <td><a href="/ar/docs/configuration-styles#أنماط-الفصول">أنماط الفصول</a></td>
+      <td>راجع <a href="/ar/docs/configuration-styles#أنماط-الفصول">أنماط الفصول</a></td>
       <td>—</td>
     </tr>
     <tr>
       <td><code>unknownCalloutType</code></td>
-      <td><code>:::callout{'{'}type{'}'}</code> لا يذكر أيًا من <code>calloutStyles</code>، ولا يُطلَق إلا بعد ضبط بعضها.</td>
-      <td>يأخذ الإطار أول نمط إطار.</td>
+      <td>إطار <code>:::callout{'{'}type{'}'}</code> لا يطابق أي نمط في <code>calloutStyles</code> (لا يصدر إلا بعد تعريف بعض أنماط الإطارات).</td>
+      <td>يرث الإطار أول نمط معرَّف في قائمة الإطارات.</td>
     </tr>
     <tr>
       <td><code>columnsFlowUnknown</code></td>
-      <td><code>:::columns{'{'}flow{'}'}</code> ليست <code>snake</code> ولا <code>parallel</code>؛ و<code>value</code> هي القيمة المكتوبة.</td>
-      <td>تأخذ المجموعة القيمة الافتراضية: <code>parallel</code> مع <code>breaks</code>، و<code>snake</code> من دونها.</td>
+      <td>قيمة <code>:::columns{'{'}flow{'}'}</code> ليست <code>snake</code> ولا <code>parallel</code>؛ ويحمل الحقل <code>value</code> القيمة المكتوبة.</td>
+      <td>تعتمد المجموعة السلوك الافتراضي: <code>parallel</code> عند وجود فواصل <code>breaks</code>، و<code>snake</code> من دونها.</td>
     </tr>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>صفحة مركّبة (<code>::::page&#123;template&#125;</code>) لا تذكر أي مدخل من <code>pageTemplates</code>، أو لا تذكر قالبًا أصلًا؛ و<code>template</code> هو المعرّف كما كُتب، و<code>fenceIndex</code> موضع الصفحة بين الصفحات المركّبة في الفصل.</td>
-      <td>لا تُفحص خاناتها. وإلى أن تُضبط القوالب، يُنضَّد محتواها في النص الجاري على صفحات خاصة به.</td>
+      <td>صفحة مركّبة (<code>::::page&#123;template&#125;</code>) لا تشير إلى أي مدخل في <code>pageTemplates</code> أو تخلو من اسم القالب أصلًا. يحمل <code>template</code> المعرّف المكتوب، ويحدّد <code>fenceIndex</code> ترتيب الصفحة بين الصفحات المركّبة في الفصل.</td>
+      <td>لا تُفحص خاناتها؛ وإلى حين تعريف القوالب، يُنضَّد محتواها ضمن النص الجاري على صفحات خاصة به.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>محتوى في صفحة مركّبة يذكر خانة <code>slot</code> ليست إطارًا من قالب الصفحة (<code>slot</code> و<code>template</code> و<code>fenceIndex</code>؛ و<code>frame</code> إطار التدفق الذي يأخذه).</td>
-      <td>يذهب المحتوى إلى إطار التدفق في القالب.</td>
+      <td>محتوى داخل صفحة مركّبة يستهدف خانة <code>slot</code> لا تقابل أي إطار في قالب الصفحة (<code>slot</code> و<code>template</code> و<code>fenceIndex</code>، إضافةً إلى <code>frame</code> وهو إطار التدفق الذي يستوعب المحتوى).</td>
+      <td>يُوجَّه المحتوى إلى إطار التدفق في القالب.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>إطار من القالب لا يتلقى شيئًا في الصفحة (<code>frame</code> و<code>template</code> و<code>fenceIndex</code>). ولا يُطلَق لإطار <code>optional</code>، ولا لإطار لا يتلقى إلا ما يُكمله فيه إطار آخر.</td>
-      <td>يبقى الإطار فارغًا. ويسرده <code>postext check</code> ملاحظةً.</td>
+      <td>إطار في القالب لم يتلقَّ أي محتوى في الصفحة (<code>frame</code> و<code>template</code> و<code>fenceIndex</code>). لا يصدر للأطر المعلَّمة بـ<code>optional</code>، ولا للإطار الذي يستقبل امتداد نصٍّ قادم من إطار آخر فقط.</td>
+      <td>يبقى الإطار فارغًا، ويسرده الأمر <code>postext check</code> بوصفه ملاحظةً إعلامية.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td><code>:::page</code> بثلاث علامات <code>:</code> وفيها <code>template=</code>.</td>
-      <td>تُقرأ صفحة قصة مصوّرة؛ والصفحة المركّبة تحتاج إلى أربع علامات <code>:</code>.</td>
+      <td>كتلة <code>:::page</code> مكتوبة بثلاث نقطتين رأسيتين <code>:</code> مع السمة <code>template=</code>.</td>
+      <td>تُفسَّر بوصفها صفحة قصة مصوّرة، إذ تتطلّب الصفحة المركّبة أربع نقطتين <code>:</code>.</td>
     </tr>
     <tr>
       <td><code>frameOverflow</code></td>
-      <td>محتوى إطار في صفحة مركّبة لا يتّسع له الإطار بعد خطوات الملاءمة، ولم يبقَ للإطار <code>next</code> يُكمل فيه (<code>template</code> و<code>frame</code> و<code>fenceIndex</code> و<code>locale</code>؛ و<code>overflowMm</code> الارتفاع المقصوص؛ و<code>configPath</code> مؤشر JSON إلى إطار القالب، مثل <code>/pageTemplates/0/frames/2</code>؛ و<code>stepsTried</code>؛ و<code>scale</code> و<code>imageScale</code>، المقياس الذي انتهى إليه نصه وصوره؛ و<code>proposals</code>، وكل منها <code>{'{'} kind, path, value {'}'}</code>). يصدر عن التنضيد، ومعه <code>pageIndex</code> الصفحة.</td>
-      <td>تقصّ المخرجات المقسّمة إلى صفحات ما لا يتّسع عند أسفل الإطار، لكنه يبقى في المستند وفي خريطة المصدر وفي EPUB القابل لإعادة التدفق.</td>
+      <td>محتوى إطار في صفحة مركّبة يفوق حيّز الإطار حتى بعد تنفيذ خطوات الملاءمة، دون أن يكون للإطار رابط <code>next</code> يواصل التدفق إليه (<code>template</code> و<code>frame</code> و<code>fenceIndex</code> و<code>locale</code>؛ و<code>overflowMm</code> للارتفاع المقصوص؛ و<code>configPath</code> كمؤشر JSON لإطار القالب مثل <code>/pageTemplates/0/frames/2</code>؛ و<code>stepsTried</code>؛ و<code>scale</code> و<code>imageScale</code> للمقياس الذي استقرّ عليه النص والصور؛ و<code>proposals</code>، وكل مقترح بصيغة <code>{'{'} kind, path, value {'}'}</code>). يصدر أثناء التنضيد مرفقًا بـ<code>pageIndex</code>.</td>
+      <td>تقصّ المخرجات المُصفّحة الزيادة عند الحافة السفلية للإطار، لكن المحتوى يبقى محفوظًا في المستند وفي خريطة المصدر وفي EPUB القابل لإعادة التدفق.</td>
     </tr>
     <tr>
       <td><code>frameContinuationLimit</code></td>
-      <td>استمر محتوى إطار في صفحات تُضاف بعد صفحته المركّبة (<code>overflow.continueIn: 'next-page'</code> أو <code>'template:&lt;id&gt;'</code>) بقدر ما يجوز للصفحة المركّبة أن تضيف من الصفحات، أي 16، ولا يزال لا يتّسع (<code>template</code> و<code>frame</code> لآخر صفحة مضافة، و<code>fenceIndex</code> و<code>pages</code> و<code>overflowMm</code> و<code>configPath</code>). يصدر عن التنضيد، ومعه <code>pageIndex</code> آخر صفحة مضافة.</td>
-      <td>تقصّ المخرجات المقسّمة إلى صفحات الباقي عند أسفل ذلك الإطار، لكنه يبقى في المستند وفي خريطة المصدر وفي EPUB القابل لإعادة التدفق.</td>
+      <td>امتدّ محتوى إطار عبر صفحات إضافية تلي صفحته المركّبة (عبر <code>overflow.continueIn: 'next-page'</code> أو <code>'template:&lt;id&gt;'</code>) حتى بلغ الحد الأقصى المسموح به وهو 16 صفحة إضافية وما زال النص فائضًا (<code>template</code> و<code>frame</code> لآخر صفحة مضافة، و<code>fenceIndex</code> و<code>pages</code> و<code>overflowMm</code> و<code>configPath</code>). يصدر أثناء التنضيد مرفقًا بـ<code>pageIndex</code> لآخر صفحة مضافة.</td>
+      <td>تقصّ المخرجات المُصفّحة ما تبقّى عند أسفل الإطار الأخير، مع بقاء النص كاملًا في المستند وخريطة المصدر وEPUB القابل لإعادة التدفق.</td>
     </tr>
     <tr>
       <td><code>continueTargetMissing</code></td>
-      <td>قيمة <code>overflow.continueIn: 'page:&lt;id&gt;'</code> في إطار لا تشير إلى كتلة صفحة تأتي بعد الكتلة التي فيها مقاله (<code>template</code> و<code>frame</code> و<code>fenceIndex</code> و<code>target</code>، و<code>before</code> حين تأتي تلك الكتلة قبلها، و<code>configPath</code>). يصدر عن التنضيد، ومعه <code>pageIndex</code> الصفحة المُرسِلة.</td>
-      <td>يستمر الباقي في صفحة تُضاف بعد الصفحة المُرسِلة، كما في <code>'next-page'</code>.</td>
+      <td>خيار <code>overflow.continueIn: 'page:&lt;id&gt;'</code> في إطار لا يشير إلى كتلة صفحة تلي الكتلة التي تحوي مقاله (<code>template</code> و<code>frame</code> و<code>fenceIndex</code> و<code>target</code>، و<code>before</code> حين تكون الكتلة المستهدفة سابقة لها، و<code>configPath</code>). يصدر أثناء التنضيد مرفقًا بـ<code>pageIndex</code> للصفحة المُرسِلة.</td>
+      <td>يتواصل النص الفائض في صفحة جديدة تُدرج بعد الصفحة المُرسِلة، كما لو كان الخيار <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>سطر فتح صفحة مركّبة وقالبها مختلفان في أمر الصفحتين المتقابلتين (<code>template</code> و<code>fenceIndex</code>؛ و<code>fence</code> هي <code>spread</code> في سطر الفتح؛ و<code>templateSpread</code> ما في القالب).</td>
-      <td>الحكم للقالب: قالب الصفحتين يُنضَّد على صفحتين متقابلتين، وغيره على صفحة واحدة.</td>
+      <td>سطر فتح الصفحة المركّبة وقالبها يتعارضان في مسألة الصفحتين المتقابلتين (<code>template</code> و<code>fenceIndex</code>؛ و<code>fence</code> لقيمة <code>spread</code> في سطر الفتح؛ و<code>templateSpread</code> لقيمتها في القالب).</td>
+      <td>المرجع الحاسم هو القالب: قالب الصفحتين يُنضَّد على صفحتين متقابلتين، وغيره على صفحة واحدة.</td>
     </tr>
     <tr>
       <td><code>labelAnchorUnknown</code></td>
-      <td>تذكر <code>::label</code> في <code>:::figure</code> عبر <code>at</code> مرساةً لا يملكها مورد شكلها (<code>resourceId</code> و<code>anchor</code> و<code>known</code> أي مراسي المورد و<code>locale</code>).</td>
-      <td>لا تُرسم التسمية؛ ويظل EPUB القابل لإعادة التدفق يتضمّنها.</td>
+      <td>تسمية <code>::label</code> داخل <code>:::figure</code> تشير عبر <code>at</code> إلى مرساة لا يملكها مورد الشكل (<code>resourceId</code> و<code>anchor</code> و<code>known</code> لقائمة مراسي المورد و<code>locale</code>).</td>
+      <td>لا تُرسم التسمية على الشكل، لكنها تبقى حاضرةً في EPUB القابل لإعادة التدفق.</td>
     </tr>
     <tr>
       <td><code>anchorUnlabelled</code></td>
-      <td>مرساة في مورد الشكل تذكر نمط تسمية، ولا توجد عندها أي <code>::label</code> للشكل في هذه اللغة (<code>resourceId</code> و<code>anchor</code> و<code>style</code> و<code>locale</code>). وهي ملاحظة.</td>
-      <td>لا يُرسم شيء عند المرساة.</td>
+      <td>مرساة في مورد الشكل تحدّد نمط تسمية، دون وجود أي <code>::label</code> تقابلها في هذه اللغة (<code>resourceId</code> و<code>anchor</code> و<code>style</code> و<code>locale</code>). يُعامل بوصفه ملاحظة.</td>
+      <td>لا يُرسم شيء عند تلك المرساة.</td>
     </tr>
     <tr>
       <td><code>labelOverflow</code></td>
-      <td>تسمية شكل ما زالت أعرض من <code>width</code> مرساتها حتى عند أصغر مقياس يسمح به نمط تسميتها (<code>resourceId</code> و<code>text</code> و<code>anchor</code> و<code>widthPct</code> و<code>scale</code> و<code>locale</code>).</td>
-      <td>تُرسم التسمية بذلك المقياس وتتجاوز عرضها المحدّد.</td>
+      <td>تسمية شكل تظلّ أعرض من قيمة <code>width</code> الخاصة بمرساتها حتى عند أصغر مقياس يسمح به نمطها (<code>resourceId</code> و<code>text</code> و<code>anchor</code> و<code>widthPct</code> و<code>scale</code> و<code>locale</code>).</td>
+      <td>تُرسم التسمية بذلك المقياس الأدنى وتتجاوز عرضها المحدَّد.</td>
     </tr>
     <tr>
       <td><code>labelOverlap</code></td>
-      <td>يتلامس سطرا تسميتين في شكل واحد (<code>resourceId</code> و<code>text</code> و<code>anchor</code> و<code>with</code> و<code>withAnchor</code> و<code>withSymbol</code> و<code>count</code> و<code>locale</code>). ويذكر التحذير التسمية اللاحقة بترتيب الكتابة.</td>
-      <td>تُرسم التسميتان حيث هما.</td>
+      <td>تلامُس سطرَي تسميتين داخل الشكل نفسه (<code>resourceId</code> و<code>text</code> و<code>anchor</code> و<code>with</code> و<code>withAnchor</code> و<code>withSymbol</code> و<code>count</code> و<code>locale</code>). يشير التحذير إلى التسمية اللاحقة وفق ترتيب الكتابة.</td>
+      <td>تُرسم التسميتان في موضعهما كما هما.</td>
     </tr>
     <tr>
       <td><code>figureWordsShared</code></td>
-      <td>يعطي <code>:::figure</code> موردًا كلمات (<code>alt</code> أو <code>caption</code> أو <code>note</code>) سبق أن أعطاه شكلٌ سابق في الفصل كلماته، وهي مختلفة (<code>resourceId</code> و<code>words</code>).</td>
-      <td>تعرض الصفحات كلمات الشكل الأول وتُسقط كلمات الشكل اللاحق.</td>
+      <td>كتلة <code>:::figure</code> تسند إلى موردٍ نصوصًا (<code>alt</code> أو <code>caption</code> أو <code>note</code>) مختلفةً عمّا أسنده إليه شكل سابق في الفصل نفسه (<code>resourceId</code> و<code>words</code>).</td>
+      <td>تعتمد الصفحات نصوص الشكل الأول وتُهمل نصوص الشكل اللاحق.</td>
     </tr>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>حبر إطار من إطارات صفحة مركّبة يقع تحت إطار آخر مرسوم فوقه (<code>template</code> و<code>frame</code> و<code>coveredBy</code> و<code>coveredByPath</code> و<code>fenceIndex</code> و<code>configPath</code> و<code>overlapMm2</code> و<code>text</code> أو <code>picture</code> و<code>locale</code>؛ <code>proposals</code>: <code>layer</code> و<code>exclude</code> و<code>move</code>). يصدره التنضيد، مع <code>pageIndex</code> للصفحة. منذ postext 1.48.</td>
-      <td>يُرسم الإطاران كما يقول القالب، ويبقى الحبر المغطّى مختفيًا.</td>
+      <td>محتوى إطار في صفحة مركّبة يقع تحت إطار آخر مرسوم فوقه (<code>template</code> و<code>frame</code> و<code>coveredBy</code> و<code>coveredByPath</code> و<code>fenceIndex</code> و<code>configPath</code> و<code>overlapMm2</code> و<code>text</code> أو <code>picture</code> و<code>locale</code>؛ وتقترح <code>proposals</code> حلول <code>layer</code> و<code>exclude</code> و<code>move</code>). يصدر أثناء التنضيد مرفقًا بـ<code>pageIndex</code>. منذ postext 1.48.</td>
+      <td>يُرسم الإطاران تمامًا كما يحدّد القالب، فيظلّ المحتوى المغطّى محجوبًا.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>إطار من إطارات صفحة مركّبة يتجاوز خط القص (نصه)، أو النزف (خلفيته أو صوره)، أو الإطار أو المجموعة المثبَّت داخلها (<code>template</code> و<code>frame</code> و<code>fenceIndex</code> و<code>configPath</code> و<code>past</code> و<code>target</code> و<code>excessMm</code> و<code>sides</code> و<code>locale</code>؛ <code>proposals</code>: <code>maxHeight</code> و<code>minHeight</code> و<code>continueNextPage</code> و<code>move</code>). يصدره التنضيد. منذ postext 1.48.</td>
-      <td>يُرسم الإطار في موضعه، ويُقصّ ما يتجاوز خط القص.</td>
+      <td>إطار في صفحة مركّبة يمتدّ خارج خط القصّ (نصه)، أو خارج منطقة النزف (خلفيته أو صوره)، أو خارج حدود الإطار أو المجموعة المثبَّت داخلها (<code>template</code> و<code>frame</code> و<code>fenceIndex</code> و<code>configPath</code> و<code>past</code> و<code>target</code> و<code>excessMm</code> و<code>sides</code> و<code>locale</code>؛ وتقترح <code>proposals</code> حلول <code>maxHeight</code> و<code>minHeight</code> و<code>continueNextPage</code> و<code>move</code>). يصدر أثناء التنضيد. منذ postext 1.48.</td>
+      <td>يُرسم الإطار في موضعه المحدّد، ويُقصّ ما يتعدّى خط القصّ.</td>
     </tr>
     <tr>
       <td><code>folioMissing</code></td>
-      <td>صفحة مركّبة لا ترسم شيئًا من رقم صفحة أو ترويسة جارية (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> or <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) ترسمه <code>drawnOn</code> من صفحات قالبها وجهتها الأخرى البالغة <code>siblings</code>: نص في <code>header</code> أو <code>footer</code>، أو نص في الزخرفة يقرأ <code>&#123;pageNumber&#125;</code> أو اسمًا جاريًا أو <code>&#123;attr.x&#125;</code>. لا تُحسب صفحة تطفئ كتلتُها العنصر (<code>when</code> / <code>unless</code>)، ولا صفحة ليس في خانتها هذا العنصر؛ ويلزم صفحتان ترسمانه. يصدر عن التنضيد مع <code>pageIndex</code>، ويشير إلى كتلة الصفحة. منذ postext 1.53.</td>
-      <td>تُطبع الصفحة بدونه. اضبط في تلك الكتلة السمة التي يقرؤها العنصر، أو أطفئه هناك عمدًا بـ <code>when</code> أو <code>unless</code>.</td>
+      <td>صفحة مركّبة لا ترسم رقم صفحة أو ترويسة جارية (<code>template</code>، <code>elementId</code>، <code>slot</code>: <code>'header'</code> أو <code>'footer'</code> أو <code>'decoration'</code>، و<code>folio</code>، و<code>side</code>، و<code>drawnOn</code>، و<code>siblings</code>) رغم أنّ <code>drawnOn</code> من صفحات القالب نفسه والجهة نفسها (من أصل <code>siblings</code>) ترسمه: سواء كان نصًا في <code>header</code> أو <code>footer</code>، أو نصًا في الزخرفة يقرأ <code>&#123;pageNumber&#125;</code> أو اسمًا جاريًا أو <code>&#123;attr.x&#125;</code>. تُستثنى الصفحات التي تعطّل العنصر صراحةً عبر <code>when</code> / <code>unless</code> أو لا تتضمّن ذلك العنصر في خانتها، ويشترط وجود صفحتين على الأقل ترسمانه. يصدر أثناء التنضيد مرفقًا بـ<code>pageIndex</code> ويشير إلى كتلة الصفحة. منذ postext 1.53.</td>
+      <td>تُطبع الصفحة من دون ذلك العنصر. عالج الأمر بضبط السمة التي يقرؤها العنصر في تلك الكتلة، أو تعطيله عمدًا عبر <code>when</code> أو <code>unless</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>شبكة متكرّرة في صفحة مركّبة تتّسع لـ<code>max</code> من العناصر، والصفحة تعطيها أكثر (<code>template</code> و<code>group</code> و<code>frame</code> و<code>item</code> و<code>max</code> و<code>flowFrame</code> و<code>fenceIndex</code>). تحذير لكل عنصر زائد. منذ postext 1.48.</td>
-      <td>ينتقل العنصر إلى إطار التدفق، أو إلى ما بعد الصفحة.</td>
+      <td>شبكة متكرّرة في صفحة مركّبة تستوعب حدًا أقصى قدره <code>max</code> من العناصر، بينما تمنحها الصفحة أكثر من ذلك (<code>template</code> و<code>group</code> و<code>frame</code> و<code>item</code> و<code>max</code> و<code>flowFrame</code> و<code>fenceIndex</code>). يصدر تحذير لكل عنصر زائد. منذ postext 1.48.</td>
+      <td>يُرحَّل العنصر الزائد إلى إطار التدفق أو إلى ما بعد الصفحة.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>كتلة <code>:::module</code> لا تنضّدها الصفحة (<code>template</code> و<code>module</code> و<code>name</code> و<code>fenceIndex</code>؛ <code>reason</code>: <code>'unknown'</code> و<code>'notModule'</code> و<code>'noGroup'</code>). منذ postext 1.48.</td>
-      <td>ينتقل محتواها إلى إطار التدفق.</td>
+      <td>كتلة <code>:::module</code> لا تستطيع الصفحة تنضيدها (<code>template</code> و<code>module</code> و<code>name</code> و<code>fenceIndex</code>؛ وقيم <code>reason</code> هي <code>'unknown'</code> أو <code>'notModule'</code> أو <code>'noGroup'</code>). منذ postext 1.48.</td>
+      <td>يُحوَّل محتوى الكتلة إلى إطار التدفق.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>كتلة صفحة تذكر قالب وحدة (<code>template</code> و<code>fenceIndex</code>). منذ postext 1.48.</td>
-      <td>يُنضَّد محتوى الكتلة في التدفق.</td>
+      <td>كتلة صفحة تستدعي قالبًا مخصّصًا لوحدة فقط (<code>template</code> و<code>fenceIndex</code>). منذ postext 1.48.</td>
+      <td>يُنضَّد محتوى الكتلة ضمن التدفق العام.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>كتلة <code>:::module</code> داخل وحدة أخرى (<code>template</code> و<code>module</code> و<code>fenceIndex</code>). منذ postext 1.48.</td>
-      <td>تصير كتلها كتلًا للوحدة الخارجية.</td>
+      <td>كتلة <code>:::module</code> متداخلة داخل وحدة أخرى (<code>template</code> و<code>module</code> و<code>fenceIndex</code>). منذ postext 1.48.</td>
+      <td>تُدمَج كتلها بوصفها كتلًا تابعةً للوحدة الخارجية.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>اسم الوحدة <code>name</code> مأخوذ في الصفحة، أو فيه مسافة أو <code>.</code> أو <code>#</code> أو <code>[</code> أو <code>]</code> (<code>template</code> و<code>module</code> و<code>name</code> و<code>used</code> و<code>reason</code>: <code>'taken'</code> و<code>'invalid'</code>، و<code>fenceIndex</code>). منذ postext 1.48.</td>
-      <td>تأخذ الوحدة الاسم <code>used</code>، وتُخاطَب خاناتها تحت ذلك الاسم.</td>
+      <td>اسم الوحدة <code>name</code> مستخدم مسبقًا في الصفحة، أو يحتوي على مسافة أو أحد الرموز <code>.</code> أو <code>#</code> أو <code>[</code> أو <code>]</code> (<code>template</code> و<code>module</code> و<code>name</code> و<code>used</code> و<code>reason</code>: <code>'taken'</code> أو <code>'invalid'</code>، و<code>fenceIndex</code>). منذ postext 1.48.</td>
+      <td>يسند المحرّك إلى الوحدة الاسم البديل <code>used</code>، وتُخاطَب خاناتها تحت ذلك الاسم.</td>
     </tr>
     <tr>
       <td><code>unknownChipStyle</code></td>
-      <td><code>:chip[…]{'{'}style{'}'}</code> يذكر نمط شارة غير موجود.</td>
-      <td>تأخذ الشارة أول نمط شارة.</td>
+      <td>شارة <code>:chip[…]{'{'}style{'}'}</code> تستدعي نمط شارة غير معرَّف.</td>
+      <td>ترث الشارة أول نمط شارة معرَّف.</td>
     </tr>
     <tr>
       <td><code>unknownMarkStyle</code></td>
-      <td>لا يذكر <code>:mark[…]{'{'}style{'}'}</code> أي نمط تظليل.</td>
-      <td>تأخذ العلامة نمط التظليل الأول.</td>
+      <td>تظليل <code>:mark[…]{'{'}style{'}'}</code> يستدعي نمط تظليل غير معرَّف.</td>
+      <td>ترث العلامة أول نمط تظليل معرَّف.</td>
     </tr>
     <tr>
       <td><code>undefinedFootnote</code></td>
-      <td>علامة حاشية <code>[^id]</code> لا تعرّفها أي فقرة <code>[^id]:</code> (<code>id</code> هو معرّف الحاشية).</td>
-      <td>يُطبع الرقم؛ وتبقى الحاشية فارغة.</td>
+      <td>علامة حاشية <code>[^id]</code> لا يقابلها تعريف <code>[^id]:</code> في المستند (يحمل <code>id</code> معرّف الحاشية).</td>
+      <td>يُطبع رقم الحاشية في المتن وتبقى حاشيتها فارغة.</td>
     </tr>
     <tr>
       <td><code>unusedFootnote</code></td>
-      <td>تعريف حاشية <code>[^id]:</code> لا تستشهد به أي علامة.</td>
+      <td>تعريف حاشية <code>[^id]:</code> لا تحيل إليه أي علامة في المتن.</td>
       <td>لا تُنضَّد الحاشية.</td>
     </tr>
     <tr>
       <td><code>indexMarkInvalid</code></td>
-      <td>علامة فهرسة بلا مصطلح: <code>:index{'{}'}</code>، أو سمات بلا <code>term</code> على علامة ليس لها نص بين قوسين معقوفين.</td>
-      <td>لا تُفهرس العلامة شيئًا.</td>
+      <td>علامة فهرسة بلا مصطلح: مثل <code>:index{'{}'}</code>، أو سمات بلا <code>term</code> على علامة تخلو من نص محصور بين قوسين معقوفين.</td>
+      <td>لا تُدرج العلامة أي مدخل في الفهرس.</td>
     </tr>
     <tr>
       <td><code>indexSeeUnknown</code></td>
-      <td>هدف <code>see</code> أو <code>seealso</code> (<code>target</code>) ليس مدخلًا في فهرسه (<code>index</code>، و<code>''</code> للفهرس الرئيسي). يشير إلى سطر <code>:::index</code>.</td>
-      <td>تُطبع الإحالة على أي حال.</td>
+      <td>هدف إحالة <code>see</code> أو <code>seealso</code> (<code>target</code>) ليس مدخلًا موجودًا في فهرسه (<code>index</code>، وتكون <code>''</code> للفهرس الرئيسي). يشير إلى سطر <code>:::index</code>.</td>
+      <td>تُطبع الإحالة رغم ذلك كما هي.</td>
     </tr>
     <tr>
       <td><code>indexRangeUnclosed</code></td>
-      <td>علامة <code>range="start"</code> بلا <code>range="end"</code> مقابلة، أو العكس (يبيّن <code>missing</code> أي الطرفين مفقود؛ ويذكر <code>term</code> المدخل). يشير إلى سطر <code>:::index</code>.</td>
-      <td>يطبع النطاق صفحته الوحيدة.</td>
+      <td>علامة <code>range="start"</code> بلا علامة <code>range="end"</code> تقابلها، أو العكس (يحدّد <code>missing</code> الطرف المفقود، ويسمّي <code>term</code> المدخل). يشير إلى سطر <code>:::index</code>.</td>
+      <td>يُطبع النطاق بوصفه رقم صفحته الوحيدة.</td>
     </tr>
     <tr>
       <td><code>unknownHeadingStyle</code></td>
-      <td>عنوان يذكر في <code>{'{'}style="…"{'}'}</code> نمط عنوان غير موجود (<code>level</code> هو مستوى العنوان).</td>
-      <td>يحتفظ العنوان وقسمه بإعدادات المستوى نفسه.</td>
+      <td>عنوان يحدّد في <code>{'{'}style="…"{'}'}</code> نمط عنوان غير معرَّف (<code>level</code> هو مستوى العنوان).</td>
+      <td>يحتفظ العنوان وقسمه بالإعدادات القياسية لمستواه.</td>
     </tr>
     <tr>
       <td><code>unknownTableStyle</code></td>
-      <td>مورد جدول يذكر في <code>table.styleId</code> اسمًا ليس مدخلًا في <code>tableStyles</code>.</td>
-      <td>يُنضَّد الجدول بـ<code>tableStyle</code>.</td>
+      <td>مورد جدول يذكر في <code>table.styleId</code> اسمًا غير مدرج في <code>tableStyles</code>.</td>
+      <td>يُنضَّد الجدول بالنمط العام <code>tableStyle</code>.</td>
     </tr>
     <tr>
       <td><code>raggedTableGrid</code></td>
-      <td>شبكة جدول ليست مستطيلة بعد احتساب دمج خلاياها (انظر <a href="/ar/docs/configuration-resources#بناء-نماذج-الجداول">بناء نماذج الجداول</a>).</td>
-      <td>تنزاح الخلايا فوق خلية مدموجة أو تترك فراغًا. يحدّد <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>) و<code>row</code> و<code>col</code> موضع المشكلة الأولى؛ ويبيّن <code>count</code> عدد المشكلات.</td>
+      <td>شبكة جدول ليست مستطيلة بعد احتساب الخلايا المدموجة (راجع <a href="/ar/docs/configuration-resources#بناء-نماذج-الجداول">بناء نماذج الجداول</a>).</td>
+      <td>تتداخل الخلايا فوق خلية مدموجة أو تترك فراغًا. يحدّد <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>) و<code>row</code> و<code>col</code> موضع أول خلل، ويعرض <code>count</code> مجموع الأخطاء.</td>
     </tr>
     <tr>
       <td><code>lineNumberOverlap</code></td>
-      <td>مع <code>lineNumbers.position: 'side'</code>، يتراكب رقم سطر مع إطار أو تعليق أو شكل في العمود الجانبي. يشير إلى السطر المرقَّم؛ و<code>number</code> هو الرقم كما يُطبع.</td>
-      <td>يُرسم الرقم مع ذلك، ولا يتحرك أيٌّ منهما.</td>
+      <td>مع الخيار <code>lineNumbers.position: 'side'</code>، يتداخل رقم سطر مع إطار أو تعليق أو شكل في العمود الجانبي. يشير التحذير إلى السطر المرقَّم، و<code>number</code> هو الرقم المطبوع.</td>
+      <td>يُرسم رقم السطر كما هو من دون إزاحة أيٍّ من العنصرين.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
-      <td>فقرة يفتتحها <a href="/ar/docs/configuration-text#الحروف-الاستهلالية">حرف استهلالي</a> ولا تستطيع أخذه كما ضُبط. <code>reason</code>: <code>'shortParagraph'</code> (أسطرها أقل مما ينزله الحرف الاستهلالي؛ و<code>handling</code> هو ما فعله <code>shortParagraph</code>، و<code>lines</code> عدد الأسطر التي يمتد عليها الحرف المصغَّر)، أو <code>'split'</code> (تنقطع قبل آخر سطر يجاور الحرف الاستهلالي، وهي وحدها في عمود أقصر من أن يسعه)، أو <code>'joiningScript'</code> (حرفها الأول يتصل بما بعده)، أو <code>'verticalText'</code>، أو <code>'noLetter'</code> (تُفتتح بإحالة أو صيغة أو علامة حاشية). و<code>text</code> هو سطرها الأول. <code>'inBox'</code>: تطلب مجموعة <code>:::paragraphs</code> أو نمط فقرة حرفًا استهلاليًا داخل إطار <code>:::callout</code>، ولا يُنضَّد فيه أي حرف استهلالي.</td>
-      <td>يُحفظ المكان، أو يُصغَّر الحرف الاستهلالي، أو يُترك، كما يقول التحذير.</td>
+      <td>فقرة تفتتح بـ<a href="/ar/docs/configuration-text#الحروف-الاستهلالية">حرف استهلالي</a> يتعذّر تنضيده وفق الإعداد المطلوب. قيم <code>reason</code>: <code>'shortParagraph'</code> (عدد أسطر الفقرة أقل من ارتفاع الحرف الاستهلالي؛ و<code>handling</code> هو إجراء <code>shortParagraph</code>، و<code>lines</code> عدد الأسطر التي شملها الحرف المصغَّر)، أو <code>'split'</code> (انقسمت الفقرة قبل آخر سطر يجاور الحرف الاستهلالي وهي وحدها في عمود أقصر من أن يستوعبه)، أو <code>'joiningScript'</code> (حرفها الأول متصل بما بعده كما في الكتابة العربية)، أو <code>'verticalText'</code>، أو <code>'noLetter'</code> (تبدأ بإحالة أو صيغة أو علامة حاشية)، مع <code>text</code> لسطرها الأول؛ أو <code>'inBox'</code> (مجموعة <code>:::paragraphs</code> أو نمط فقرة يطلب حرفًا استهلاليًا داخل إطار <code>:::callout</code> حيث لا تُنضَّد الحروف الاستهلالية).</td>
+      <td>يُحجز الحيّز، أو يُصغَّر الحرف الاستهلالي، أو يُستبعد تمامًا، بحسب ما يبيّنه التحذير.</td>
     </tr>
     <tr>
       <td><code>codeOverflow</code></td>
-      <td>في <a href="/ar/docs/configuration-styles#قوائم-الشيفرة">قائمة شيفرة</a> أسطر أعرض من إطارها. <code>mode</code> هو ما فعله <code>codeStyle.overflow</code> (<code>'wrap'</code> أو <code>'shrink'</code> أو <code>'clip'</code>)، و<code>lines</code> عدد أسطر المصدر التي زاد عرضها، و<code>scale</code> الحجم الذي نُضّدت به القائمة المصغَّرة (نسبةً من <code>fontSize</code>)، و<code>lang</code> لغة كتلة الشيفرة. يشير إلى القائمة.</td>
-      <td>تُقسَّم الأسطر، أو تُنضَّد أصغر، أو تُقطع، كما يقول <code>mode</code>.</td>
+      <td><a href="/ar/docs/configuration-styles#قوائم-الشيفرة">قائمة شيفرة</a> تحتوي على أسطر أعرض من إطارها. يحدّد <code>mode</code> الإجراء الذي نفّذه <code>codeStyle.overflow</code> (<code>'wrap'</code> أو <code>'shrink'</code> أو <code>'clip'</code>)، و<code>lines</code> عدد أسطر المصدر الفائضة، و<code>scale</code> المقياس النهائي للقائمة المصغَّرة (كنسبة من <code>fontSize</code>)، و<code>lang</code> لغة الكتلة. يشير التحذير إلى القائمة.</td>
+      <td>تُلفّ الأسطر أو تُصغَّر القائمة أو تُقصّ الزيادة، تبعًا لقيمة <code>mode</code>.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>
-      <td>نُضِّدت صورة عائمة أصغر من حجمها لتتسع في حيّز موضعها (<code>placement.shrink</code>). <code>resourceId</code> يحدّدها، و<code>scale</code> نسبة عرضها التي تحتفظ بها، و<code>overflowPx</code>، إن وُجد، مقدار ما لا تزال تتجاوز به أسفل مساحة النص بأصغر مقياس لها (<code>placement.minScale</code>)، في صفحة جديدة لم يكن لها مكان آخر تذهب إليه. يشير إلى الفقرة التي تحيل إليها أولًا.</td>
-      <td>تُطبع الصورة بذلك المقياس؛ وتتجاوز مساحة النص فقط حين يقول ذلك <code>overflowPx</code>.</td>
+      <td>صورة عائمة صُغِّرت عن مقاسها الأصلي لتتسع في حيّز موضعها (عبر <code>placement.shrink</code>). يسمّيها <code>resourceId</code>، وتحدّد <code>scale</code> نسبة العرض المحتفظ بها، ويشير <code>overflowPx</code> (إن وُجد) إلى مقدار ما ظلّ يتجاوز أسفل مساحة النص حتى عند أصغر مقياس مسموح به (<code>placement.minScale</code>) في صفحة جديدة لم يجد فيها موضعًا آخر. يشير التحذير إلى أول فقرة تحيل إليها.</td>
+      <td>تُطبع الصورة بذلك المقياس؛ ولا تتجاوز مساحة النص إلا متى وُجد <code>overflowPx</code>.</td>
     </tr>
     <tr>
       <td><code>floatCropped</code></td>
-      <td>قُصّت صورة عائمة داخل منطقتها الآمنة (<code>Resource.safeArea</code>) لتبقى في الصفحة التي تحيل إليها، بفعل <code>layout.pullFloatsToCitation</code>. <code>resourceId</code> يحدّدها، و<code>share</code> نسبة ما قُصّ من ارتفاعها، و<code>pageIndex</code> الصفحة. يشير إلى الفقرة التي تحيل إليها أولًا.</td>
-      <td>تُطبع الصورة مقصوصة، ولا يتجاوز القصّ منطقتها الآمنة أبدًا. الخيار <code>pullFloatsToCitation</code> غير مستحسن: <code>placement.citingPage</code> و<code>placement.shrink: 'slot'</code> يُبقيان الصورة قرب إحالتها دون قصّها.</td>
+      <td>صورة عائمة قُصّت ضمن منطقتها الآمنة (<code>Resource.safeArea</code>) لإبقائها في الصفحة التي تحيل إليها بفعل <code>layout.pullFloatsToCitation</code>. يحدّدها <code>resourceId</code>، وتبيّن <code>share</code> نسبة الارتفاع المقصوص، مع <code>pageIndex</code> للصفحة. يشير التحذير إلى أول فقرة تحيل إليها.</td>
+      <td>تُطبع الصورة مقصوصةً من دون المساس بمنطقتها الآمنة أبدًا. خيار <code>pullFloatsToCitation</code> غير مستحسن: اعتمد <code>placement.citingPage</code> و<code>placement.shrink: 'slot'</code> لإبقاء الصورة قريبة من إحالتها دون قصّ.</td>
     </tr>
     <tr>
       <td><code>floatPinMissed</code></td>
-      <td>عنصر عائم وُضع يدويًا (<code>placement.pin</code>) ليس حيث يطلب تثبيته. <code>resourceId</code> يحدّده، و<code>pageIndex</code> الصفحة التي ذهب إليها، و<code>requestedPage</code> الصفحة التي يسمّيها التثبيت. <code>reason</code>: <code>notTaken</code> (لم يتسع له الموضع: أطول من المساحة الباقية، أو مشغول، أو فوق الإحالة إليه، أو انتهى الفصل قبله)، أو <code>tooFar</code> (أكثر من <code>MAX_PIN_PAGE_OFFSET</code>، أي 3، صفحات بعد الصفحة المحيلة)، أو <code>column</code> (لا عمود كهذا في تلك الصفحة)، أو <code>unsupported</code> (مورد موضوع في النص، أو عنصر عائم في العمود الجانبي أو مُدار، أو لوحة كاملة). يشير إلى الفقرة التي تحيل إليه أولًا.</td>
-      <td>يُوضع العنصر كما لو لم يكن مثبّتًا، في الصفحة التي يسمّيها التثبيت إن اتسع له موضع فيها. التثبيت غير مستحسن: <code>placement.citingPage</code> و<code>position</code> و<code>shrink</code> تُبقي الشكل قرب نصه في كل طبعة.</td>
+      <td>عنصر عائم مثبَّت يدويًا (<code>placement.pin</code>) لم يستقرّ في الموضع المطلوب. يسمّيه <code>resourceId</code>، و<code>pageIndex</code> صفحته الفعلية، و<code>requestedPage</code> الصفحة المطلوبة. قيم <code>reason</code>: <code>notTaken</code> (لم يتسع له الموضع أو كان مشغولًا أو يسبق الإحالة أو انتهى الفصل قبله)، أو <code>tooFar</code> (يتجاوز <code>MAX_PIN_PAGE_OFFSET</code> أي 3 صفحات بعد الصفحة المحيلة)، أو <code>column</code> (لا يوجد عمود بهذا الرقم في تلك الصفحة)، أو <code>unsupported</code> (مورد مضمَّن في النص أو عنصر عائم في العمود الجانبي أو مُدار أو لوحة كاملة). يشير إلى أول فقرة تحيل إليه.</td>
+      <td>يُوضع العنصر كعائم عادي، وفي الصفحة المطلوبة إن اتسع له موضع فيها. التثبيت اليدوي غير مستحسن؛ إذ يضمن كلٌّ من <code>placement.citingPage</code> و<code>position</code> و<code>shrink</code> بقاء الشكل قرب نصه في كل طبعة.</td>
     </tr>
     <tr>
       <td><code>pictureBelowPrintSize</code></td>
-      <td>صورة نقطية لها مقاس طباعة (دقّتها <code>bitmap.resolution</code>، أو رقم في <code>layout.bitmapResolution</code>؛ لا دقّة مقروءة من الملف) منضّدة في عمود يُبقيها دون نصف ذلك المقاس، في صفحة كتلة نصها أعرض من العمود. يحدّدها <code>resourceId</code>، و<code>scale</code> هي النسبة التي تبقى من عرض طباعتها، و<code>printWidthPx</code> و<code>widthPx</code> و<code>pageWidthPx</code> عروض الطباعة والعمود وكتلة النص. لا يصدر هذا التحذير عن صورة ضيّقها <code>placement.width</code> أو صُغّرت لتسع موضعها أو أُديرت أو وُضعت في خانة صفحة مركّبة. يشير إلى الفقرة التي تذكرها أولًا. منذ postext 1.37.</td>
-      <td>تُطبع الصورة بعرض عمودها. الصورة في المتن لا تكون أعرض من عمودها أبدًا، وللصفحة الافتراضية عمودان (<code>layout.layoutType: 'double'</code>): نضّد الصفحة في عمود واحد، أو اجعل الصورة تطفو على عرض الصفحة (<code>placement.span: 'page'</code>)، أو ارفع دقّتها إن كان هذا المقاس هو المراد.</td>
+      <td>صورة نقطية لها مقاس طباعة محدّد (عبر دقّتها <code>bitmap.resolution</code> أو رقم في <code>layout.bitmapResolution</code>، لا الدقّة المقروءة من الملف) نُضِّدت في عمود يُبقيها أصغر من نصف مقاس طباعتها، في صفحةٍ كتلة نصها أعرض من العمود. يحدّدها <code>resourceId</code>، وتبيّن <code>scale</code> النسبة الباقية من عرض الطباعة، مع <code>printWidthPx</code> و<code>widthPx</code> و<code>pageWidthPx</code> لعروض الطباعة والعمود وكتلة النص. لا يصدر لصورة ضيّقها <code>placement.width</code> أو صُغّرت لتتسع في موضعها أو أُديرت أو وُضعت في خانة صفحة مركّبة. يشير إلى أول فقرة تذكرها. منذ postext 1.37.</td>
+      <td>تُطبع الصورة بعرض عمودها. لا تتجاوز الصورة داخل المتن عرض عمودها أبدًا، وتعتمد الصفحة الافتراضية عمودين (<code>layout.layoutType: 'double'</code>): انضّد الصفحة بعمود واحد، أو اجعل الصورة تطفو بعرض الصفحة (<code>placement.span: 'page'</code>)، أو ارفع دقّتها إن كان هذا المقاس المصغَّر هو المقصود.</td>
     </tr>
     <tr>
       <td><code>emptyCaption</code></td>
-      <td>لمورد من نوع له بادئة تعليق لا تعليق خاص به، فيطبع سطر تعليقه الوسم والرقم وحدهما. يسمّيه <code>resourceId</code>، و<code>label</code> هو السطر المطبوع. للعلم: يُبلَّغ عنه مرة لكل مورد، عند الفقرة التي تحيل إليه أو عند تضمينه. منذ postext 1.52.</td>
-      <td>يُطبع الوسم. اكتب التعليق، أو أبقِ الوسم وحده إن كان المقصود لوحة مرقَّمة.</td>
+      <td>مورد ينتمي إلى نوع يحمل بادئة تعليق، لكنه يفتقر إلى نص تعليق خاص به، فيطبع سطر التعليق الوسم والرقم وحدهما. يسمّيه <code>resourceId</code>، و<code>label</code> هو السطر المطبوع. تحذير إعلامي يصدر مرة واحدة لكل مورد عند الفقرة المحيلة إليه أو عند تضمينه. منذ postext 1.52.</td>
+      <td>يُطبع الوسم وحده. أضف نص التعليق، أو اتركه كما هو إن كان المقصود لوحةً مرقَّمة بلا تعليق.</td>
     </tr>
     <tr>
       <td><code>resourceMoved</code></td>
-      <td>مورد موضوع في النص (<code>position: 'here'</code>) كان أطول من المساحة الباقية في عموده فانتقل كاملًا إلى العمود التالي. يسمّيه <code>resourceId</code>، ويذكر <code>emptyPx</code> و<code>emptyMm</code> المساحة التي تركها فارغة، و<code>pageIndex</code> الصفحة. يُبلَّغ عنه حين تبلغ تلك المساحة سطرين من شبكة النص أو أكثر؛ أما الصورة التي يلتف حولها النص فتقول ذلك بـ<code>textWrap</code> <code>'moved'</code>. يشير إلى التضمين. منذ postext 1.52.</td>
-      <td>يقف المورد في أعلى العمود التالي. صغِّره، أو انقل سطر <code>::resource</code> الخاص به، أو اجعله عائمًا (<code>placement.position: 'auto'</code>).</td>
+      <td>مورد مضمَّن في موضع النص (<code>position: 'here'</code>) كان أطول من الفراغ المتبقي في عموده فانتقل كاملًا إلى العمود التالي. يسمّيه <code>resourceId</code>، ويحدّد <code>emptyPx</code> و<code>emptyMm</code> الفراغ الذي تركه خلفه، مع <code>pageIndex</code> للصفحة. يصدر عندما يعادل هذا الفراغ سطرين من شبكة النص أو أكثر؛ أما الصور التي يلتف حولها النص فتُبلّغ عن ذلك عبر <code>textWrap</code> بالسبب <code>'moved'</code>. يشير إلى سطر التضمين. منذ postext 1.52.</td>
+      <td>يُوضع المورد في أعلى العمود التالي. يمكنك تصغيره، أو نقل سطر <code>::resource</code>، أو تحويله إلى عنصر عائم عبر <code>placement.position: 'auto'</code>.</td>
     </tr>
     <tr>
       <td><code>textWrap</code></td>
-      <td>مورد أو إطار ضُبط ليلتف النص حوله (<code>placement.wrap</code>، و<code>wrap</code> في الإطار) لم يُنضَّد كما طُلب. <code>reason</code>: <code>'tooNarrow'</code> (سيكون النص المجاور أضيق من <code>layout.wrap.minTextWidth</code>)، أو <code>'fewLines'</code> (أقصر من <code>layout.wrap.minLinesBeside</code> سطرًا)، أو <code>'moved'</code> (عنصر داخل النص أطول من المساحة المتبقية في عموده انتقل إلى العمود التالي مع مرساته)، أو <code>'verticalText'</code>، أو <code>'noContour'</code> (التفاف حول محيط صورة لا يُعرف شكلها: SVG بلا <code>contour.points</code>، أو صورة نقطية بلا شفافية، أو قناة ألفا لم يتتبّعها المضيف). <code>resourceId</code> يحدّد المورد، و<code>box</code> نمط الصندوق. يشير إلى موضع المورد أو الإطار.</td>
-      <td>يأخذ العنصر الشريط كله، أو يوضع في العمود التالي، كما يقول السبب؛ ومع <code>'noContour'</code> يلتف النص حول إطار الصورة. أعطِ الصورة مضلّعًا، أو استعمل PNG فيه شفافية، أو اقرأها عبر <code>readBundle</code> أو Sandbox، فكلاهما يتتبّع شكلها.</td>
+      <td>مورد أو إطار ضُبط ليلتف النص حوله (<code>placement.wrap</code> أو <code>wrap</code> في الإطار) وتعذّر تنضيده على ذلك النحو. قيم <code>reason</code>: <code>'tooNarrow'</code> (النص المجاور أضيق من <code>layout.wrap.minTextWidth</code>)، أو <code>'fewLines'</code> (أقصر من <code>layout.wrap.minLinesBeside</code> سطرًا)، أو <code>'moved'</code> (عنصر مضمَّن أطول من بقية العمود انتقل إلى العمود التالي مع مرساته)، أو <code>'verticalText'</code>، أو <code>'noContour'</code> (التفاف حول محيط صورة مجهولة الشكل: SVG بلا <code>contour.points</code>، أو صورة نقطية بلا شفافية، أو قناة ألفا لم يتتبّعها التطبيق المضيف). يسمّي <code>resourceId</code> المورد، و<code>box</code> نمط الصندوق. يشير إلى موضع المورد أو الإطار.</td>
+      <td>يشغل العنصر كامل عرض العمود أو يُنقل إلى العمود التالي بحسب السبب؛ ومع <code>'noContour'</code> يلتف النص حول المستطيل المغلّف للصورة. زوّد الصورة بمضلّع محيط، أو استخدم PNG بخلفية شفافة، أو اقرأها عبر <code>readBundle</code> أو Sandbox حيث يُتتبّع شكلها تلقائيًا.</td>
     </tr>
     <tr>
       <td><code>columnsTooNarrow</code></td>
-      <td>الأعمدة الفرعية لمجموعة <code>:::columns</code> أضيق من ست وحدات em من نصها: عددها <code>columns</code>، وعرض كل منها <code>widthPx</code>. يشير إلى سطر فتح المجموعة.</td>
-      <td>تُنضَّد المجموعة كما طُلب، بكلمات قليلة في السطر.</td>
+      <td>الأعمدة الفرعية في مجموعة <code>:::columns</code> أضيق من ست وحدات em من حجم نصها: يحدّد <code>columns</code> عددها، و<code>widthPx</code> عرض كل عمود. يشير إلى سطر فتح المجموعة.</td>
+      <td>تُنضَّد المجموعة كما طُلب رغم قلة الكلمات في كل سطر.</td>
     </tr>
     <tr>
       <td><code>afterText</code></td>
-      <td>إطار <code>span: 'side'</code>، أو شكل أو جدول في العمود الجانبي (<code>resourceId</code>)، وُضع في صفحة لا نص فيها: انتهى نص فصله، أو نص المستند، وهو ما زال ينتظر مكانًا في العمود الجانبي. تحذير لكل إطار أو عنصر عائم؛ يشير إلى الإطار (أو إلى الكتلة التي تحيل إلى العنصر العائم)، مع صفحته. منذ postext 1.25.</td>
-      <td>يقف في العمود الجانبي لصفحة فُتحت بعد النص، والإطارات بترتيب ورودها في النص.</td>
+      <td>إطار <code>span: 'side'</code>، أو شكل أو جدول مخصّص للعمود الجانبي (<code>resourceId</code>)، وُضع في صفحة خالية من المتن لأن نص الفصل أو المستند انتهى وهو ما زال ينتظر حيّزًا في العمود الجانبي. تحذير لكل عنصر، يشير إلى الإطار أو إلى الكتلة المحيلة مع صفحته. منذ postext 1.25.</td>
+      <td>يُوضع في العمود الجانبي لصفحة تُفتح بعد انتهاء المتن، مع الحفاظ على ترتيب ورود الإطارات في النص.</td>
     </tr>
     <tr>
       <td><code>unplaced</code></td>
-      <td>إطار أو مورد عائم (<code>resourceId</code>) كان ما زال ينتظر موضعًا حين انتهى التنضيد: الصفحات التي فُتحت له لم تتسع له (إطار جانبي وتلك الصفحات بلا عمود جانبي مثلًا). يشير إلى الإطار أو إلى الكتلة التي تحيل إلى المورد؛ بلا صفحة. منذ postext 1.25.</td>
-      <td>ليس في أي صفحة. حتى postext 1.24 كان يسقط بلا تحذير.</td>
+      <td>إطار أو مورد عائم (<code>resourceId</code>) ظلّ بانتظار موضع حتى انتهى التنضيد، لأن الصفحات المفتوحة لم توفّر له حيّزًا مناسبًا (كإطار جانبي في صفحات بلا عمود جانبي). يشير إلى الإطار أو الكتلة المحيلة دون رقم صفحة. منذ postext 1.25.</td>
+      <td>لا يظهر في أي صفحة (حتى postext 1.24 كان يسقط بصمت من دون تحذير).</td>
     </tr>
     <tr>
       <td><code>paragraphCitedInNote</code></td>
-      <td>مورد موضوع بعد الفقرة التي تحيل إليه (<code>position: 'paragraph'</code>) لا تحيل إليه إلا الحواشي، ومنها تعليقات نهاية الفصل: لا <code>:ref</code> له في المتن، ولا سطر <code>::resource</code>، ولم يضعه فصل سابق. والحاشية تُصفّ بمعزل عن التدفق، فلا فقرة يأتي بعدها. <code>resourceId</code> يحدّده. يشير إلى أول <code>:ref</code> له في حاشية؛ بلا صفحة.</td>
-      <td>ليس في أي صفحة. أحِل إليه في المتن أيضًا، أو ضمِّنه بـ <code>::resource</code>، أو أعطه موضعًا عائمًا.</td>
+      <td>مورد ضُبط ليوضع عقب الفقرة المحيلة إليه (<code>position: 'paragraph'</code>) لكنه لم يُذكر إلا داخل حاشية أو تعليق نهاية فصل: بلا <code>:ref</code> في المتن، وبلا سطر <code>::resource</code>، ولم يضعه فصل سابق. ولأنّ الحواشي تُصفّ بمعزل عن تدفق المتن، فلا توجد فقرة ليأتي بعدها. يحدّده <code>resourceId</code>، ويشير إلى أول <code>:ref</code> له في حاشية دون رقم صفحة.</td>
+      <td>لا يظهر في أي صفحة. أحِل إليه من المتن أيضًا، أو ضمِّنه بـ<code>::resource</code>، أو اجعله عائمًا.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
-      <td>قائمة عدد بنودها <code>items</code>، قصيرة بحسب <code>bodyText.shortListMaxItems</code>، مقسومة بين عمودين أو صفحتين. مع <code>bodyText.shortListSplit: 'warn'</code> يصدر تحذير عن كل قائمة كهذه؛ ومع <code>'avoid'</code>، عن القائمة التي لم يتسع لها أي عمود كاملةً فقط. تحذير لكل قائمة؛ يشير إلى القائمة، مع صفحة بندها الأول. منذ postext 1.28.</td>
-      <td>تُقسم القائمة حيث ينتهي العمود.</td>
+      <td>قائمة قصيرة عدد بنودها <code>items</code> (وفق <code>bodyText.shortListMaxItems</code>) انقسمت بين عمودين أو صفحتين. مع <code>bodyText.shortListSplit: 'warn'</code> يصدر التحذير لكل قائمة منقسمة، ومع <code>'avoid'</code> يصدر فقط للقائمة التي لم يستوعبها أي عمود كاملةً. تحذير لكل قائمة يشير إليها مع صفحة بندها الأول. منذ postext 1.28.</td>
+      <td>تُقسم القائمة عند نهاية العمود.</td>
     </tr>
     <tr>
       <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
-      <td>سطران متتاليان من فقرة، في عمود واحد، ينتهيان (<code>edge: 'end'</code>) أو يبدآن (<code>'start'</code>) بالكلمة نفسها أو بـ<code>bodyText.stackMinCharacters</code> من الأحرف نفسها (<code>stack</code>، منذ postext 1.73)؛ سطر يبدأ بإحالة مرقّمة بعد كلمة أو بجزء منها (<code>citationBreak</code>، 1.79)؛ سطر ينتهي أو يبدأ بعلامة منفردة بين مسافتين مثل <code>=</code> أو <code>±</code> (<code>operatorBreak</code>، 1.79)؛ كلمتان تُبقيهما لغة سيريلية معًا نُضّدتا في سطرين (<code>wordTie</code>، 1.100). <code>text</code> هو المكرَّر أو الإحالة أو العلامة، و<code>lines</code> السطران. مع <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) يُبلَّغ عن كل حالة، ومع <code>'avoid'</code> عمّا أبقاه كسر الأسطر. واحد لكل كسر؛ يشير إلى السطرين مع صفحتهما.</td>
-      <td>تُنضّد الأسطر كما هي.</td>
+      <td>مشكلات طباعية دقيقة في نهاية الأسطر وبدايتها: سطران متتاليان في العمود نفسه ينتهيان (<code>edge: 'end'</code>) أو يبدآن (<code>'start'</code>) بالكلمة نفسها أو بعدد <code>bodyText.stackMinCharacters</code> من المحارف المتطابقة (<code>stack</code>، منذ postext 1.73)؛ أو سطر يبدأ بإحالة مرقّمة بعد كلمة أو جزء منها (<code>citationBreak</code>، منذ 1.79)؛ أو سطر يبدأ أو ينتهي برمز رياضي منفرد بين مسافتين مثل <code>=</code> أو <code>±</code> (<code>operatorBreak</code>، منذ 1.79)؛ أو كلمتان يجب إبقاؤهما معًا في لغة سيريلية وفُصلتا بين سطرين (<code>wordTie</code>، منذ 1.100). يحمل <code>text</code> النص المتكرّر أو الإحالة أو الرمز، و<code>lines</code> السطرين. مع <code>'warn'</code> (في <code>bodyText.stacks</code> و<code>citationBreaks</code> و<code>operatorBreaks</code> و<code>wordTies</code>) يُبلَّغ عن كل حالة، ومع <code>'avoid'</code> عمّا لم ينجح تقسيم الأسطر في تفاديه. تحذير واحد لكل فاصل مع صفحة السطرين.</td>
+      <td>تُنضَّد الأسطر كما هي.</td>
     </tr>
     <tr>
       <td><code>hyphenLadder</code></td>
-      <td>أكثر من <code>max</code> أسطر متتالية من فقرة تنتهي بشرطة (<code>bodyText.hyphenation.maxConsecutive</code>): <code>lines</code> عددها و<code>text</code> الأسطر نفسها. مع <code>bodyText.hyphenation.ladders: 'warn'</code> يُبلَغ عن كل سلّم؛ ومع <code>'avoid'</code> عن السلالم التي أبقاها كسر الأسطر. واحد لكل سلّم؛ يشير إلى أسطره، مع صفحة أولها. منذ postext 1.74.</td>
-      <td>تُنضّد الأسطر كما هي.</td>
+      <td>أكثر من <code>max</code> أسطر متتالية في فقرة تنتهي بواصلة (وفق <code>bodyText.hyphenation.maxConsecutive</code>): يحدّد <code>lines</code> عددها و<code>text</code> نصوصها. مع <code>bodyText.hyphenation.ladders: 'warn'</code> يُبلَّغ عن كل سلّم واصلات، ومع <code>'avoid'</code> عن السلالم التي لم يتمكّن تقسيم الأسطر من إزالتها. تحذير لكل سلّم يشير إلى أسطره مع صفحة أولها. منذ postext 1.74.</td>
+      <td>تُنضَّد الأسطر كما هي.</td>
     </tr>
     <tr>
       <td><code>lastWordDivided</code></td>
-      <td>السطر الأخير من فقرة لا يحمل إلا بقية كلمة قُسمت في السطر الذي قبله: <code>word</code> الكلمة كما يطبعها السطران، بالشرطة. مع <code>bodyText.hyphenation.lastWord: 'warn'</code> يُبلَغ عن كل حالة؛ ومع <code>'avoid'</code> عمّا أبقاه كسر الأسطر. يشير إلى السطرين الأخيرين، مع صفحتهما. منذ postext 1.74.</td>
-      <td>تُنضّد الأسطر كما هي.</td>
+      <td>السطر الأخير من فقرة لا يحمل سوى بقية كلمة قُسمت بواصلة في السطر السابق: يحمل <code>word</code> الكلمة كاملةً مع الواصلة. مع <code>bodyText.hyphenation.lastWord: 'warn'</code> يُبلَّغ عن كل حالة، ومع <code>'avoid'</code> عمّا لم يتفاده تقسيم الأسطر. يشير إلى السطرين الأخيرين مع صفحتهما. منذ postext 1.74.</td>
+      <td>تُنضَّد الأسطر كما هي.</td>
     </tr>
     <tr>
       <td><code>tocGroupSplit</code></td>
-      <td>مجموعة من المحتويات يُطلب إبقاؤها معًا (<code>toc.groups.keepTogether</code>، <code>:::toc{'{keep="…"}'}</code>)، يتصدّرها <code>title</code>، ومنضّدة في <code>columns</code> من الأعمدة: إما أنها أطول من عمود كامل، وإما أن العمود الذي تبدأ فيه قصير (تحت إطار يمتد بعرض الصفحة، أو بجوار عنصر عائم). تحذير لكل مجموعة؛ يشير إلى التوجيه <code>:::toc</code>، مع الصفحة التي تبدأ فيها المجموعة. منذ postext 1.34.</td>
-      <td>تُقسم المجموعة؛ ومع <code>toc.groups.continuation</code> يُفتتح كل عمود تستمر فيه بصف رأسها وعلامة الاستمرار.</td>
+      <td>مجموعة في جدول المحتويات طُلب إبقاؤها متماسكة (عبر <code>toc.groups.keepTogether</code> أو <code>:::toc{'{keep="…"}'}</code>)، يتصدّرها العنوان <code>title</code>، ونُضِّدت عبر <code>columns</code> من الأعمدة لأنها أطول من عمود كامل أو لأن العمود الذي تبدأ فيه مقصوص الارتفاع (تحت إطار بعرض الصفحة أو بجوار عنصر عائم). تحذير لكل مجموعة يشير إلى توجيه <code>:::toc</code> مع صفحة بداية المجموعة. منذ postext 1.34.</td>
+      <td>تُقسم المجموعة؛ ومع تفعيل <code>toc.groups.continuation</code> يُفتتح كل عمود تستمر فيه بصفّ عنوانها وعلامة الاستمرار.</td>
     </tr>
     <tr>
       <td><code>openerFloat</code></td>
-      <td>عنصر عائم وُضع في صفحة افتتاح مع <code>layout.openerFloats: 'warn'</code>: شكل أو جدول أو شريط قصص مصورة (<code>resourceId</code>)، أو إطار عائم. تحذير لكل عنصر عائم؛ يشير إلى الكتلة التي تحيل إليه (أو إلى الإطار)، مع صفحته. منذ postext 1.28.</td>
-      <td>يقف العنصر العائم في صفحة الافتتاح؛ و<code>'avoid'</code> تنقله إلى أول موضع بعدها.</td>
+      <td>عنصر عائم وُضع في صفحة افتتاحية مع تفعيل <code>layout.openerFloats: 'warn'</code>: شكل أو جدول أو شريط قصص مصوّرة (<code>resourceId</code>) أو إطار عائم. تحذير لكل عنصر يشير إلى الكتلة المحيلة أو الإطار مع صفحته. منذ postext 1.28.</td>
+      <td>يبقى العنصر العائم في صفحة الافتتاح؛ بينما ينقله الخيار <code>'avoid'</code> إلى أول موضع يليها.</td>
     </tr>
     <tr>
       <td><code>headingClaimsColumn</code></td>
-      <td>عنوان داخل العمود (<code>span: 'column'</code>) يحجز تصميمه العمود كله، فيبدأ النص الذي يليه في العمود التالي أو الصفحة التالية (<code>level</code> و<code>element</code>: عنصر التصميم الأبعد نزولًا، ويغيب حين يحدد <code>minHeight</code> الارتفاع). تحذير واحد لكل عنوان، يشير إلى العنوان مع صفحته. لا يصدر عن افتتاحية الصفحة الكاملة ولا عن عنوان في صفحة ذات عمود واحد ولا عن عنوان يتبعه فاصل صريح. منذ postext 1.43.</td>
-      <td>يبدأ النص بعد العنوان في العمود التالي أو الصفحة التالية. يزيله ضبط <code>reserve: false</code> على العنصر أو خفض <code>minHeight</code> أو <code>span: 'page'</code>.</td>
+      <td>عنوان داخل العمود (<code>span: 'column'</code>) يستحوذ تصميمه على كامل ارتفاع العمود، فيبدأ المتن الذي يليه في العمود التالي أو الصفحة التالية (<code>level</code> لمستوى العنوان، و<code>element</code> لأخفض عنصر في التصميم، ويغيب حين يفرض <code>minHeight</code> الارتفاع). تحذير واحد لكل عنوان مع صفحته، ولا يصدر لافتتاحيات الصفحة الكاملة ولا في الصفحات ذات العمود الواحد ولا للعناوين المتبوعة بفاصل صريح. منذ postext 1.43.</td>
+      <td>يبدأ المتن في العمود التالي أو الصفحة التالية. لتفادي ذلك، اضبط <code>reserve: false</code> على العنصر، أو خفّض <code>minHeight</code>، أو بدّل إلى <code>span: 'page'</code>.</td>
     </tr>
     <tr>
       <td><code>fontFallback</code></td>
-      <td>شكل خط نُضّد به النص (<code>family</code>، <code>weight</code>، <code>style</code>) ولم تستطع مجموعة الخطوط توفيره حين جرى البناء: <code>reason: 'missing'</code>، لم يكن أي شكل من العائلة محمَّلًا ولا مثبّتًا، أو لم يكن الشكل الموافق لهذا الوزن والميل قد اكتمل تحميله؛ و<code>'synthesized'</code>، ليس في العائلة شكل بهذا الوزن أو الميل فيأخذه المتصفح من شكل آخر فيها، كما هو أو مغلَّظًا أو مُمالًا (وزن 600 يُنضَّد بشكل 700، أو وزن 700 مائل يُطلب من عائلة ليس فيها إلا 400 عادي). يُفحص حيث توجد مجموعة خطوط (<code>document.fonts</code>، أو <code>self.fonts</code> في عامل، أو <code>BuildDocumentOptions.fontSet</code>)، ويخضع لـ<code>debug.warnings.missingFont</code>. بلا صفحة ولا نطاق في المصدر.</td>
-      <td>يُقاس النص ويُرسم بالخط البديل، أو بشكل آخر من العائلة، كما هو أو مغلَّظًا أو مُمالًا؛ وتتغيّر مواضع تقسيم أسطره حين يصل الشكل. انظر <a href="#تحميل-الخطوط-قبل-الإخراج">تحميل الخطوط قبل الإخراج</a>.</td>
+      <td>وجه خط نُضِّد به النص (<code>family</code>، <code>weight</code>، <code>style</code>) ولم يتوفّر في مجموعة الخطوط لحظة البناء: <code>reason: 'missing'</code> (لم يكن أي وجه من العائلة محمَّلًا ولا مثبّتًا، أو لم يكتمل تحميل هذا الوزن والميل بعد)، أو <code>'synthesized'</code> (لا تملك العائلة هذا الوزن أو الميل فيستعيض عنه المتصفح بوجه آخر منها كما هو أو بتغليظه أو إمالته اصطناعيًا، كأن يُنضَّد وزن 600 بوجه 700 أو يُطلب وزن 700 مائل من عائلة لا تملك إلا 400 عادي). يُفحص هذا الشرط متى توفّرت مجموعة خطوط (<code>document.fonts</code> أو <code>self.fonts</code> في العامل أو <code>BuildDocumentOptions.fontSet</code>)، ويخضع لخيار <code>debug.warnings.missingFont</code>. يصدر دون رقم صفحة أو نطاق مصدر.</td>
+      <td>يُقاس النص ويُرسم بالخط البديل أو بوجه آخر من العائلة، وقد تتبدّل مواضع تقسيم الأسطر فور وصول الوجه الأصلي. راجع <a href="#تحميل-الخطوط-قبل-الإخراج">تحميل الخطوط قبل الإخراج</a>.</td>
     </tr>
     <tr>
       <td><code>glyphFallback</code></td>
-      <td>محارف يجعلها النص في خط (<code>family</code> و<code>weight</code> و<code>style</code>) ليس فيه شكل لها: يذكر <code>characters</code> أول 24 منها، كلًّا مرة واحدة، ويذكر <code>count</code> عددها كله، ويسمّي <code>supplier</code> العائلة التي رسمتها (عائلة عامة مثل <code>serif</code>)، ويغيب حين يرسمها خط يختاره النظام. تحذير واحد لكل خط. في المتصفح أو في worker يسأل المحرك خطًّا مسبارًا يعلنه في مجموعة الخطوط (<code>installGlyphProbe</code>، وتستدعيه <code>prepareFonts</code> وworker التخطيط)؛ وفي غيرهما يقرأ جدول <code>cmap</code> من الملفات المسجلة بـ<code>registerFontCoverage</code>، كما يفعل سطر الأوامر. يخضع لـ<code>debug.warnings.missingFont</code>. بلا صفحة ولا نطاق في المصدر. منذ postext 1.52.</td>
-      <td>تُرسم المحارف بخط آخر قد لا يوافق تصميمه وعروضه خط النص. اختر عائلة تغطيها.</td>
+      <td>محارف يرد بها النص بينما يفتقر الخط المستعمل (<code>family</code> و<code>weight</code> و<code>style</code>) إلى رسومها (glyphs): يسرد <code>characters</code> أول 24 محرفًا منها دون تكرار، ويحصي <code>count</code> عددها الكلي، ويسمّي <code>supplier</code> العائلة التي رسمتها (كعائلة عامة مثل <code>serif</code>) أو يغيب حين يرسمها خط يختاره النظام. تحذير واحد لكل خط. في المتصفح والعامل يتحقّق المحرّك عبر خطّ فحصٍ يسجّله في مجموعة الخطوط (<code>installGlyphProbe</code>، وتستدعيه <code>prepareFonts</code> وعامل الإخراج)، وفي غيرهما يقرأ جدول <code>cmap</code> من الملفات المسجَّلة عبر <code>registerFontCoverage</code> كما يفعل سطر الأوامر. يخضع لخيار <code>debug.warnings.missingFont</code>، ويصدر دون صفحة أو نطاق مصدر. منذ postext 1.52.</td>
+      <td>تُرسم المحارف بخط آخر قد يختلف تصميمه وعروض محارفه عن خط المتن. اختر عائلة خطوط تغطي هذه المحارف.</td>
     </tr>
     <tr>
       <td><code>glyphFallbackAt</code></td>
-      <td>كتلة فيها محارف لا يملكها خطها: الموضع الذي لا يذكره <code>glyphFallback</code>. واحد لكل كتلة وخط وصفحة وعائلة ترسمها (200 على الأكثر في المستند): <code>characters</code> يعدّها، و<code>supplier</code> عائلة القائمة التي ترسمها (<code>symbolFont</code>)، ويغيب لما لا تملكه أي عائلة. يشير إلى الكتلة التي يسمّيها <code>blockId</code>. ولا تُبلَّغ المحارف التي ترسمها <code>symbolFont</code> بوصفها <code>glyphFallback</code>.</td>
-      <td>تُرسم بـ <code>supplier</code>؛ وبدونها يطبعها PDF مربعات فارغة. حدّد <code>symbolFont</code> تحويها.</td>
+      <td>كتلة تحتوي على محارف لا يملكها خطّها، وهي المعلومة الموضعية التي يغفلها <code>glyphFallback</code>. يصدر تحذير واحد لكل كتلة وخط وصفحة وعائلة راسمة (بحد أقصى 200 تحذير في المستند): يحصي <code>characters</code> المحارف، ويسمّي <code>supplier</code> العائلة من القائمة التي رسمتها (<code>symbolFont</code>) أو يغيب حين لا تملكها أي عائلة. يشير إلى الكتلة المسمّاة في <code>blockId</code>. ولا تُبلَّغ المحارف التي تغطيها <code>symbolFont</code> بوصفها <code>glyphFallback</code>.</td>
+      <td>تُرسم المحارف بعائلة <code>supplier</code>؛ ومن دونها قد تظهر مربعات فارغة في PDF. عيّن <code>symbolFont</code> تحوي هذه المحارف.</td>
     </tr>
   </tbody>
 </table>
 
-يسرد الجدول الأنواع التي يمكن أن يُصدرها أي مستند. أما أنواع الميزة الواحدة فتُوصف معها: القصص المصورة (`comicPanelCount`، `comicBalloonOverflow`…) في صفحة [القصص المصورة](/ar/docs/comics)، ومقاطع الفيديو (`videoWithoutUrl`، `videoUrlInvalid`، `videoWithoutPoster`) في [الصور والجداول ومقاطع الفيديو](/ar/docs/document-format-resources)، والاستشهادات والفهرس (`unknownCitationKey`، `referencesUnreadable`، `indexMark`…) في [الحواشي والإحالات](/ar/docs/document-format-notes-references)، والنص الصيني والياباني والعربي (`cjkLooseLine`، `rubyExceedsLeading`، `arabicMarksExceedLeading`…) في صفحات هذه الكتابات، وأنواع مقسِّم الأسطر (`raggedLine`، `unbreakableWordOverflow`، `numberOverflow`، `wordDividedByCharacter`، `wordDividedBySyllable`) في [تقسيم الكلمات وضبط الأسطر](/ar/docs/justification).
+يجمع الجدول السابق التحذيرات العامة التي قد يصدرها أي مستند. أما التحذيرات الخاصة بميزات بعينها فستجدها مشروحةً في صفحاتها: القصص المصوّرة (`comicPanelCount` و`comicBalloonOverflow` وغيرها) في [القصص المصورة](/ar/docs/comics)، ومقاطع الفيديو (`videoWithoutUrl` و`videoUrlInvalid` و`videoWithoutPoster`) في [الصور والجداول ومقاطع الفيديو](/ar/docs/document-format-resources)، والاستشهادات والفهارس (`unknownCitationKey` و`referencesUnreadable` و`indexMark` وغيرها) في [الحواشي والإحالات](/ar/docs/document-format-notes-references)، وخطوط الصينية واليابانية والعربية (`cjkLooseLine` و`rubyExceedsLeading` و`arabicMarksExceedLeading` وغيرها) في صفحات تلك الكتابات، وتحذيرات تقسيم الأسطر (`raggedLine` و`unbreakableWordOverflow` و`numberOverflow` و`wordDividedByCharacter` و`wordDividedBySyllable`) في [تقسيم الكلمات وضبط الأسطر](/ar/docs/justification).
 
-التحذيرات المتعلقة بمورد ما، سواء نمط جدوله أو شبكته أو مرجع داخل تعليقه أو ملاحظته أو خلاياه، تشير إلى أول تضمين لذلك المورد أو أول مرجع إليه في النص، ويُسجَّل كل منها مرة واحدة لكل مورد. ولا تُفحص إلا الموارد التي يستخدمها المستند: ففصل من كتاب يُصدر تحذيرات عن الجداول التي يستشهد بها، لا عن كل جدول في الكتاب.
+تشير التحذيرات المرتبطة بمورد معيّن—سواء تعلّقت بنمط جدوله أو شبكته أو بمرجع داخل تعليقه أو ملاحظته أو خلاياه—إلى موضع أول تضمين أو أول إحالة لذلك المورد في النص، وتُسجَّل مرة واحدة فقط لكل مورد. ولا يفحص المحرّك سوى الموارد المستخدمة فعلًا في المستند؛ ففصل واحد من كتاب لا يُصدر تحذيرات إلا عن الجداول التي يستشهد بها، لا عن سائر جداول الكتاب.
 
 ```ts
 import { buildDocument, formatWarning } from 'postext';
@@ -457,9 +459,16 @@ for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(do
 const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
 ```
 
-تُعيد `formatWarning(w)` وصفًا بالإنجليزية في سطر واحد. أما المضيف الذي يترجم رسائله فيتفرّع بحسب `kind` بدلًا من ذلك، ويحتفظ بفرع افتراضي، لأن الإصدارات الفرعية قد تضيف أنواعًا. وتُعيد `collectContentWarnings(markdown, config, resources)` تحذيرات المحتوى دون إخراج أي شيء (القائمة التي يضيفها البناء، دون `pageIndex`)، لمحرّر يفحص النص أثناء الكتابة. وتفحص `collectHeadingDesignCuts(doc)` إخراجًا مكتملًا بحثًا عن تصاميم عناوين يتجاوز نصها أسفل صفحتها أو عمودها (`kind: 'headingDesignCut'`؛ انظر [الارتفاع المحجوز](/ar/docs/configuration-headings#الارتفاع-المحجوز))، وهو ما لا يُصدر عنه الإخراج نفسه تحذيرًا، وتصف `formatWarning` نتائجها كذلك. وتعرضها لوحة **الفحوص** في Sandbox جميعًا.
+تُعيد `formatWarning(w)` وصفًا إنجليزيًا مختصرًا في سطر واحد. أما التطبيقات المضيفة التي تترجم رسائلها فتتفرّع بحسب حقل `kind` مع الإبقاء على فرع افتراضي، لأنّ الإصدارات الفرعية قد تُضيف أنواع تحذيرات جديدة.
 
-تُصدر المُخرِجات (renderers) تحذيرات عمّا لا تستطيع رسمه كما طُلب منها عبر خيار `onWarning`: `renderPageToCanvas` و`renderPage` و`renderToCanvas` (`RenderPageOptions`)، و`renderToHtml` و`renderToHtmlIndexed` (`RenderHtmlOptions`)، و`renderToPdf` (`RenderToPdfOptions`، وعبر عامل PDF أيضًا). النوع الرئيسي من تحذيرات العرض هو `missingImage`: الصورة التي لا يوجد ما يُرسم لها، سواء أكانت شكلًا أم صورة في خلية جدول أم أيقونة إطار أم صورة تصميم، تُرسم عنصرًا نائبًا محايدًا ويصدر عنها تحذير مرة واحدة لكل `fileId` ولكل استدعاء عرض، ومعها `pageIndex`، و`resourceId` حين يعرفه المُخرِج (للأشكال وصور الخلايا)، و`documentIndex` في PDF عند عرض عدة مستندات. ويعني «لا يوجد ما يُرسم» غياب `registerResourceImage` للمعرّف `fileId` في Canvas، وغياب عنوان URL من `resourceImageUrl` في HTML، وغياب البايتات من `resourceBytes` في PDF، أو وجود بايتات يتعذّر فكّ ترميزها. أما المورد النقطي أو SVG الذي لا يذكر أي `fileId` فليس لديه ما يطلبه: فيُرسم عنصرًا نائبًا دون تحذير. ويأتي نوعان آخران من المضيفات التي تضمّن الخطوط في صور SVG (`registerSvgImage` و`registerBundleImages` و`bundleImageUrl` و`renderToHtml` مع `inlineSvgFonts` وpostext-epub؛ انظر [الخطوط في نصوص SVG](/ar/docs/configuration-resources#الخطوط-في-نصوص-svg))، ومعهما `fileId` الصورة و`resourceId`: النوع `svgFontUnavailable` (`family` و`weight` و`style`)، عائلة يذكرها نصها ولا شكل لها يمكن تضمينه، فتنضّد الصورة ذلك النص بخط بديل؛ والنوع `svgFontsTooLarge` (`bytes` و`maxBytes`)، أشكال خطوط تتجاوز حد الحجم، فلا يُضمَّن منها شيء. ولا تُخزَّن تحذيرات العرض في VDT، لأن ما يستطيع المضيف توفيره يتغيّر بعد الإخراج.
+وللمحرّرات التي تفحص النص أثناء الكتابة دون تنضيد كامل، تُعيد `collectContentWarnings(markdown, config, resources)` قائمة تحذيرات المحتوى نفسها من دون `pageIndex`. كما تفحص `collectHeadingDesignCuts(doc)` مستندًا مُنضَّدًا لاكتشاف تصاميم العناوين التي يتجاوز نصّها أسفل صفحتها أو عمودها (`kind: 'headingDesignCut'`؛ راجع [الارتفاع المحجوز](/ar/docs/configuration-headings#الارتفاع-المحجوز))، وهو ما لا يبلّغ عنه التنضيد تلقائيًا، وتدعم `formatWarning` تنسيق نتائجها أيضًا. وتعرض لوحة **الفحوص** في Sandbox هذه التحذيرات كلها.
+
+أما **تحذيرات العرض** (render warnings) فتطلقها المُخرِجات عبر ردّ النداء `onWarning` عند تعذّر رسم عنصر كما طُلب، وذلك في: `renderPageToCanvas` و`renderPage` و`renderToCanvas` (`RenderPageOptions`)، و`renderToHtml` و`renderToHtmlIndexed` (`RenderHtmlOptions`)، و`renderToPdf` (`RenderToPdfOptions`، وعبر عامل PDF كذلك):
+
+- **`missingImage`**: النوع الرئيسي من تحذيرات العرض. متى تعذّر العثور على صورة لشكل أو لخلية جدول أو لأيقونة إطار أو لعنصر تصميم، يُرسم مكانها عنصر نائب محايد ويصدر تحذير واحد لكل `fileId` في كل استدعاء عرض، مرفقًا بـ`pageIndex`، و`resourceId` متى عرفه المُخرِج (للأشكال وصور الخلايا)، و`documentIndex` عند إنتاج PDF من عدة مستندات. ويشمل غياب الصورة عدم تسجيل `fileId` عبر `registerResourceImage` في Canvas، أو غياب عنوان URL من `resourceImageUrl` في HTML، أو غياب البايتات من `resourceBytes` في PDF أو تعذّر فكّ ترميزها. أما المورد النقطي أو SVG الذي لا يحدّد أي `fileId` فيُرسم عنصرًا نائبًا بلا تحذير.
+- **`svgFontUnavailable` و`svgFontsTooLarge`**: يصدران عن المضيفات التي تضمّن الخطوط داخل صور SVG (`registerSvgImage` و`registerBundleImages` و`bundleImageUrl` و`renderToHtml` مع `inlineSvgFonts` وحزمة `postext-epub`؛ راجع [الخطوط في نصوص SVG](/ar/docs/configuration-resources#الخطوط-في-نصوص-svg)) مرفقين بـ`fileId` و`resourceId`. يبلّغ `svgFontUnavailable` (`family` و`weight` و`style`) عن عائلة يذكرها نص SVG دون وجه خط قابل للتضمين فيُنضَّد النص بخط بديل، بينما يبلّغ `svgFontsTooLarge` (`bytes` و`maxBytes`) عن تجاوز الخطوط حدّ الحجم المسموح به فيُتجاهل تضمينها.
+
+لا تُخزَّن تحذيرات العرض داخل شجرة VDT، لأنّ الموارد التي يستطيع التطبيق المضيف توفيرها قد تتغيّر بعد انتهاء مرحلة التنضيد.
 
 ```ts
 import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';
@@ -478,7 +487,7 @@ const canvas = renderPage(doc.pages[0], doc, { onWarning: (w) => warnings.push(w
 
 ### رسم صفحة في صورة نقطية
 
-يمكن تحويل كل صفحة إلى صورة نقطية (bitmap) على حدة. استخدم `renderPage(page, doc)` للحصول على `HTMLCanvasElement` لرقم صفحة معيّن، وCanvas صورة نقطية مقاسها يطابق تمامًا أبعاد الصفحة بالبكسل (بدقة DPI المضبوطة)، فيمكنك عرضها أو تصديرها أو تمريرها إلى أي سلسلة لمعالجة الصور:
+يمكن تحويل أي صفحة مُنضَّدة إلى صورة نقطية (bitmap) على حدة. تستقبل الدالة `renderPage(page, doc)` الصفحة والمستند وتعيد عنصر `HTMLCanvasElement` تطابق أبعاده بالبكسل مقاس الصفحة بدقة DPI المضبوطة، مما يتيح لك عرضه مباشرةً، أو تصديره، أو تمريره إلى أي خط معالجة للصور:
 
 ```ts
 import { buildDocument, renderPage } from 'postext';
@@ -509,9 +518,9 @@ const ctx = canvas.getContext('2d')!;
 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 ```
 
-إذا كنت تفضّل الرسم في Canvas تملكه مسبقًا (مثلًا عنصر Canvas مُلحق بـDOM ضمن تخطيط معيّن)، فاستخدم `renderPageToCanvas(page, doc, canvas)`، فهي تغيّر مقاس Canvas الذي تمرّره وترسم فيه، بدلًا من إنشاء Canvas جديد.
+أما إذا كنت تفضّل الرسم داخل عنصر Canvas جاهز لديك—كعنصر مثبَّت مسبقًا في DOM ضمن تخطيط صفحتك—فاستخدم `renderPageToCanvas(page, doc, canvas)` التي تضبط أبعاد العنصر وترسم فيه مباشرةً بدل إنشاء عنصر جديد.
 
-لرسم كل الصفحات، كرّر على `vdt.pages`:
+ولتحويل جميع الصفحات دفعةً واحدة، مرّر `renderPage` على المصفوفة `vdt.pages`:
 
 ```ts
 const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
@@ -519,13 +528,13 @@ const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
 
 #### مثال حيّ: صفحة في صورة
 
-كل ما سبق يعمل في المتصفح. يستورد المثال على CodePen أحدث إصدار من `postext` من شبكة توصيل المحتوى (CDN)، وينتظر خطوط الويب، ويُخرج مستندًا قصيرًا من عمودين، ويرسم صفحته الأولى في Canvas، ويتيح تلك الصورة النقطية بصيغة PNG. اضغط *شغّل على CodePen* لتحميل المحرّر وتغيير نص Markdown أو الإعدادات؛ وتُعاد الصفحة رسمها مع كل تعديل.
+تعمل هذه الأدوات كلها مباشرةً في المتصفح. يستورد المثال التفاعلي التالي أحدث إصدار من `postext` عبر شبكة توصيل المحتوى (CDN)، وينتظر اكتمال خطوط الويب، ثم ينضّد مستندًا قصيرًا من عمودين ويرسم صفحته الأولى على عنصر Canvas مع إتاحة تنزيلها بصيغة PNG. انقر *شغّل على CodePen* لفتح المحرّر وتجربة تعديل Markdown أو الإعدادات، فسترى الصفحة تُعاد رسمها فوريًا مع كل تغيير.
 
 <CodePenExample name="render-page" title="Postext · تحويل صفحة إلى صورة" description="أخرِج مستند Markdown باستخدام postext وحوّل صفحته الأولى إلى صورة نقطية على عنصر canvas أو في ملف PNG." height={600} />
 
 ### React
 
-يصدّر `postext/react` الدالة `createLayout(content, config?)`: وهي مكوّن يُخرج المستند مرة واحدة عند تركيبه، ويعرض كل صفحة على هيئة `<canvas>` داخل `<div>`.
+يصدّر المسار الفرعي `postext/react` الدالة `createLayout(content, config?)` لإنشاء مكوّن React ينضّد المستند مرةً واحدة عند تركيبه ويعرض كل صفحة في عنصر `<canvas>` داخل حاوية `<div>`:
 
 ```tsx
 import { createLayout } from 'postext/react';
@@ -540,14 +549,14 @@ export function ArticlePage() {
 }
 ```
 
-- **على الخيط الرئيسي، مرة واحدة.** تُرسم الصفحات بدقة المستند وتُحجَّم إلى عرض الحاوية. يُثبَّت `content` و`config` عند استدعاء `createLayout`؛ فأنشئ مكوّنًا آخر لعرض شيء مختلف. وللمعاينة الحيّة، ابنِ في [Web Worker](#تشغيل-الإخراج-في-web-worker) وارسم باستخدام `renderPageToCanvas`، كما في مثال React هناك.
-- **الخطوط والصور أولًا.** حمّل خطوط الويب الخاصة بالمستند قبل تركيب المكوّن، وسجّل صوره باستخدام `registerResourceImage`. وحين يحوي نص Markdown الرمز `$`، يشغّل المكوّن [محرّك الرياضيات](/ar/docs/configuration-lists-math#تشغيل-محرّك-الرياضيات) بنفسه.
-- **يبقى React خارج نقطة الدخول الرئيسية.** لا يستورد `postext` مكتبة React أبدًا؛ وحده `postext/react` يفعل. ولا تزال `createLayout` مُصدَّرة من `postext` كي تستمر الشيفرة الحالية في العمل، لكنها مُهمَلة (deprecated): فهي تحمّل `postext/react` عند استدعائها، ويُعلَّق المكوّن (suspend) حتى يصل (ثم يعيد React عرضه من تلقاء نفسه). استوردها من `postext/react`.
-- **المكوّن المُهمَل يُعلَّق.** إلى أن يصل `postext/react`، تحتاج `createLayout` المستوردة من `postext` إلى جذر متزامن (`createRoot`) أو حدّ `<Suspense>` فوقها. وفي جذر `ReactDOM.render` القديم، أو في `renderToString`، دون حدّ، يُبلّغ React عن خطأ بدلًا من ذلك. ويبقى `react` تبعية نظيرة (peer dependency) إلزامية، كي تستطيع أدوات التجميع حلّ ذلك الاستيراد الكسول.
+- **تنضيد لمرة واحدة على الخيط الرئيسي**: تُرسم الصفحات بدقّة المستند ثم تُحجَّم لتلائم عرض الحاوية. يُثبَّت كلٌّ من `content` و`config` لحظة استدعاء `createLayout`؛ ولعرض محتوى مختلف أنشئ مكوّنًا جديدًا. أما للمعاينات الحيّة والتفاعلية، فالأفضل بناء المستند داخل [Web Worker](#تشغيل-الإخراج-في-web-worker) والرسم عبر `renderPageToCanvas` كما يوضح مثال React في ذلك القسم.
+- **تهيئة الخطوط والصور مسبقًا**: حمّل خطوط الويب وسجّل صور المستند عبر `registerResourceImage` قبل تركيب المكوّن. وحين يتضمّن نص Markdown الرمز `$`، يشغّل المكوّن [محرّك الرياضيات](/ar/docs/configuration-lists-math#تشغيل-محرّك-الرياضيات) من تلقاء نفسه.
+- **بقاء React خارج نقطة الدخول الرئيسية**: لا تستورد الحزمة الرئيسية `postext` مكتبة React أبدًا، بل يقتصر ذلك على `postext/react`. لا تزال `createLayout` مُصدَّرة من `postext` مؤقتًا للحفاظ على التوافق مع الشيفرات القديمة، لكنها **مُهمَلة** (deprecated): فهي تحمّل `postext/react` كسولًا عند الاستدعاء ويُعلَّق المكوّن (suspend) ريثما يصل (ثم يعيد React تصييره تلقائيًا). احرص على استيرادها من `postext/react`.
+- **تعليق المكوّن المُهمَل**: ريثما يُحمَّل `postext/react`، يتطلّب استدعاء `createLayout` من `postext` وجود جذر متزامن (`createRoot`) أو حدّ `<Suspense>` فوقه؛ وفي جذور `ReactDOM.render` القديمة أو داخل `renderToString` دون حدّ سيعرض React خطأً. وتظل مكتبة `react` تبعية نظيرة (peer dependency) لتمكين أدوات التجميع من حلّ ذلك الاستيراد الكسول.
 
 ### استكمال القيم الافتراضية
 
-تملأ دوال الاستكمال (resolvers) القيم الافتراضية في كائنات الإعدادات الجزئية. ويفيد ذلك حين تحتاج إلى إعدادات كاملة لفحصها أو مقارنتها:
+تملأ دوال الاستكمال (resolvers) القيم الافتراضية الناقصة في كائنات الإعدادات الجزئية. يفيدك هذا عندما تريد فحص الإعدادات الفعلية الكاملة أو مقارنتها أو عرضها في واجهة مستخدم:
 
 ```ts
 import { resolvePageConfig, resolveBodyTextConfig } from 'postext';
@@ -560,9 +569,9 @@ const fullBody = resolveBodyTextConfig({ fontFamily: 'Inter' });
 // => { fontFamily: 'Inter', fontSize: { value: 8, unit: 'pt' }, lineHeight: { value: 1.5, unit: 'em' }, ... }
 ```
 
-دوال الاستكمال المتاحة، واحدة لكل قسم من المستوى الأعلى: `resolvePageConfig`، `resolveLayoutConfig`، `resolveBodyTextConfig`، `resolveHeadingsConfig`، `resolveHeadingStylesConfig`، `resolveTocConfig`، `resolvePartsConfig`، `resolveUnorderedListsConfig`، `resolveOrderedListsConfig`، `resolveMathConfig`، `resolveTableStyleConfig`، `resolveCaptionStyleConfig`، `resolveDiagramStyleConfig`، `resolveParagraphStylesConfig`، `resolveCalloutStylesConfig`، `resolveHeaderFooterConfig`، `resolveDebugConfig`، `resolveHtmlViewerConfig`، `resolvePdfGenerationConfig`، إضافة إلى `resolveDesignSlot` لخانة تصميم واحدة. أما لوحات الألوان فتُطبَّق على حدة عبر `applyPaletteToConfig(config)` و`applyPaletteToResolvedConfig(resolved, palette)` و`resolveColorValue(value, palette, fallback)`؛ انظر [لوحة الألوان](/ar/docs/configuration-fonts-colors-viewers#لوحة-الألوان).
+توفّر الحزمة دالة استكمال لكل قسم من المستوى الأعلى: `resolvePageConfig`، و`resolveLayoutConfig`، و`resolveBodyTextConfig`، و`resolveHeadingsConfig`، و`resolveHeadingStylesConfig`، و`resolveTocConfig`، و`resolvePartsConfig`، و`resolveUnorderedListsConfig`، و`resolveOrderedListsConfig`، و`resolveMathConfig`، و`resolveTableStyleConfig`، و`resolveCaptionStyleConfig`، و`resolveDiagramStyleConfig`، و`resolveParagraphStylesConfig`، و`resolveCalloutStylesConfig`، و`resolveHeaderFooterConfig`، و`resolveDebugConfig`، و`resolveHtmlViewerConfig`، و`resolvePdfGenerationConfig`، فضلًا عن `resolveDesignSlot` لخانة تصميم مفردة. وتُطبَّق لوحات الألوان على حدة عبر `applyPaletteToConfig(config)` و`applyPaletteToResolvedConfig(resolved, palette)` و`resolveColorValue(value, palette, fallback)` (راجع [لوحة الألوان](/ar/docs/configuration-fonts-colors-viewers#لوحة-الألوان)).
 
-دوال الاستكمال التي تتسلسل قيمها الافتراضية من قسم آخر تأخذ ذلك القسم، مستكمَلًا، معاملًا إضافيًا. فتأخذ `resolveUnorderedListsConfig` و`resolveOrderedListsConfig` نص المتن المستكمَل، لأن القيم الافتراضية للقوائم في `fontFamily` و`color` تتسلسل منه؛ وتأخذ `resolveCalloutStylesConfig` نص المتن والعناوين والقوائم غير المرقّمة مستكمَلة (انظر المثال في [أنماط الإطارات](/ar/docs/configuration-callouts#أنماط-الإطارات))، وتأخذ `resolveHeadingStylesConfig` الصفحة ونص المتن وقسمَي القوائم مستكمَلة. راجع تصريحات الأنواع في الحزمة لمعرفة التوقيع الدقيق لكل منها:
+عندما ترث إعداداتُ قسمٍ ما قيمها الافتراضية من قسم آخر، تأخذ دالة الاستكمال ذلك القسم المستكمَل وسيطًا إضافيًا. فالدالتان `resolveUnorderedListsConfig` و`resolveOrderedListsConfig` تأخذان إعدادات نص المتن المستكمَلة لأنّ `fontFamily` و`color` في القوائم ينحدران منه؛ وتأخذ `resolveCalloutStylesConfig` نص المتن والعناوين والقوائم غير المرقّمة مستكمَلة (انظر المثال في [أنماط الإطارات](/ar/docs/configuration-callouts#أنماط-الإطارات))؛ كما تأخذ `resolveHeadingStylesConfig` إعدادات الصفحة ونص المتن وقسمَي القوائم مستكمَلة. راجع تعريفات الأنواع في الحزمة لمعرفة التوقيع الدقيق لكل دالة:
 
 ```ts
 import { resolveBodyTextConfig, resolveUnorderedListsConfig } from 'postext';
@@ -572,11 +581,11 @@ const lists = resolveUnorderedListsConfig({ bulletChar: '—' }, body);
 // => lists.fontFamily === 'Inter' (inherited)
 ```
 
-وتُصدَّر أيضًا مجموعات القيم الافتراضية الثابتة، أي القيم المستخدمة حين لا يدخل أي تسلسل في الحساب: `DEFAULT_PAGE_CONFIG`، `DEFAULT_CUT_LINES`، `DEFAULT_PAGE_NUMBERING`، `PAGE_SIZE_PRESETS`، `DEFAULT_LAYOUT_CONFIG`، `DEFAULT_COLUMN_RULE`، `DEFAULT_COLUMN_BALANCING`، `DEFAULT_BODY_TEXT_CONFIG`، `DEFAULT_HYPHENATION_CONFIG`، `DEFAULT_HEADINGS_CONFIG`، `DEFAULT_UNORDERED_LISTS_STATIC`، `DEFAULT_ORDERED_LISTS_STATIC`، `DEFAULT_PARAGRAPH_STYLES`، `DEFAULT_CALLOUT_STYLES`، `DEFAULT_CALLOUT_STYLE_STATIC`، `DEFAULT_PARTS_CONFIG`، `DEFAULT_HEADING_STYLES`، `DEFAULT_TOC_CONFIG`، `DEFAULT_MATH_CONFIG`، `DEFAULT_DIAGRAM_STYLE_CONFIG`، `DEFAULT_DEBUG_CONFIG`، `DEFAULT_HTML_VIEWER_CONFIG`، `DEFAULT_PDF_GENERATION_CONFIG`، `DEFAULT_COLOR_PALETTE`، `DEFAULT_MAIN_COLOR`، `DEFAULT_MAIN_COLOR_ID`، `DEFAULT_MAIN_COLOR_NAME`، `DEFAULT_MAIN_COLOR_HEX`، إضافة إلى القيم الافتراضية لعناصر الترويسة والتذييل (`DEFAULT_HEADER_FOOTER_SLOT`، `DEFAULT_HEADER_SLOT`، `DEFAULT_FOOTER_SLOT`، `DEFAULT_TEXT_ELEMENT`، `DEFAULT_RULE_ELEMENT`، `DEFAULT_BOX_ELEMENT`) والدالة `defaultResourceTypes(locale)` التي تراعي اللغة (انظر [أنواع الموارد](/ar/docs/configuration-resources#أنواع-الموارد)).
+كذلك تصدّر الحزمة ثوابت القيم الافتراضية الساكنة (المستعملة عند غياب التوريث): `DEFAULT_PAGE_CONFIG`، و`DEFAULT_CUT_LINES`، و`DEFAULT_PAGE_NUMBERING`، و`PAGE_SIZE_PRESETS`، و`DEFAULT_LAYOUT_CONFIG`، و`DEFAULT_COLUMN_RULE`، و`DEFAULT_COLUMN_BALANCING`، و`DEFAULT_BODY_TEXT_CONFIG`، و`DEFAULT_HYPHENATION_CONFIG`، و`DEFAULT_HEADINGS_CONFIG`، و`DEFAULT_UNORDERED_LISTS_STATIC`، و`DEFAULT_ORDERED_LISTS_STATIC`، و`DEFAULT_PARAGRAPH_STYLES`، و`DEFAULT_CALLOUT_STYLES`، و`DEFAULT_CALLOUT_STYLE_STATIC`، و`DEFAULT_PARTS_CONFIG`، و`DEFAULT_HEADING_STYLES`، و`DEFAULT_TOC_CONFIG`، و`DEFAULT_MATH_CONFIG`، و`DEFAULT_DIAGRAM_STYLE_CONFIG`، و`DEFAULT_DEBUG_CONFIG`، و`DEFAULT_HTML_VIEWER_CONFIG`، و`DEFAULT_PDF_GENERATION_CONFIG`، و`DEFAULT_COLOR_PALETTE`، و`DEFAULT_MAIN_COLOR`، و`DEFAULT_MAIN_COLOR_ID`، و`DEFAULT_MAIN_COLOR_NAME`، و`DEFAULT_MAIN_COLOR_HEX`، إضافةً إلى ثوابت الترويسة والتذييل (`DEFAULT_HEADER_FOOTER_SLOT`، و`DEFAULT_HEADER_SLOT`، و`DEFAULT_FOOTER_SLOT`، و`DEFAULT_TEXT_ELEMENT`، و`DEFAULT_RULE_ELEMENT`، و`DEFAULT_BOX_ELEMENT`) والدالة `defaultResourceTypes(locale)` التي تراعي لغة الكتاب (انظر [أنواع الموارد](/ar/docs/configuration-resources#أنواع-الموارد)).
 
 ### حذف القيم الافتراضية
 
-عند حفظ الإعدادات (في localStorage أو في ملف مثلًا)، استخدم `stripConfigDefaults` لإزالة القيم المطابقة للقيم الافتراضية. فتبقى الإعدادات المخزَّنة في حدّها الأدنى، ولا يُحفظ إلا ما غيّرته عن قصد:
+قبل حفظ الإعدادات في ملف أو في `localStorage`، مرّرها عبر `stripConfigDefaults` لإسقاط كل حقل يطابق قيمته الافتراضية. هكذا تبقى ملفات الإعدادات خفيفةً ومقروءة، ولا تحتفظ إلا بما عدّلته عن قصد:
 
 ```ts
 import { stripConfigDefaults } from 'postext';
@@ -585,15 +594,21 @@ const minimal = stripConfigDefaults(fullConfig);
 // Only properties that differ from defaults remain
 ```
 
-تتوفر أيضًا دوال حذف (strippers) منفردة، واحدة لكل دالة استكمال: `stripPageDefaults`، `stripLayoutDefaults`، `stripBodyTextDefaults`، `stripHeadingsDefaults`، `stripHeadingStylesDefaults`، `stripTocDefaults`، `stripPartsDefaults`، `stripUnorderedListsDefaults`، `stripOrderedListsDefaults`، `stripMathDefaults`، `stripTableStyleDefaults`، `stripCaptionStyleDefaults`، `stripDiagramStyleDefaults`، `stripParagraphStylesDefaults`، `stripCalloutStylesDefaults`، `stripHeaderFooterDefaults`، `stripDesignSlotDefaults`، `stripDebugDefaults`، `stripHtmlViewerDefaults`، `stripPdfGenerationDefaults`.
+تتوفر كذلك دوال حذف مستقلة تقابل كل دالة استكمال: `stripPageDefaults`، و`stripLayoutDefaults`، و`stripBodyTextDefaults`، و`stripHeadingsDefaults`، و`stripHeadingStylesDefaults`، و`stripTocDefaults`، و`stripPartsDefaults`، و`stripUnorderedListsDefaults`، و`stripOrderedListsDefaults`، و`stripMathDefaults`، و`stripTableStyleDefaults`، و`stripCaptionStyleDefaults`، و`stripDiagramStyleDefaults`، و`stripParagraphStylesDefaults`، و`stripCalloutStylesDefaults`، و`stripHeaderFooterDefaults`، و`stripDesignSlotDefaults`، و`stripDebugDefaults`، و`stripHtmlViewerDefaults`، و`stripPdfGenerationDefaults`.
 
-بعض القيم الافتراضية تتوقف على بقية الإعدادات: موازنة الأعمدة معطّلة في شبكة المحارف وفي النص العمودي، و`bodyText.avoidWidows` معطّلة في شبكة المحارف (وكذلك `bodyText.avoidOrphans` في المنطقة `japan`)، والحواشي السفلية والتعليقات والفهرس الأبجدي تتبع لغة المستند. تقارن `stripConfigDefaults` كل قيمة بالقيمة الافتراضية للإعدادات التي تتلقاها، فتبقى `headings.balancing.enabled: true` حين تكون الموازنة معطّلة افتراضيًا، وتُحذف `false` هناك. وتبقى `bodyText.avoidWidows: true` على النحو نفسه في شبكة المحارف. ودالة الحذف المنفردة تأخذ هذا السياق في وسائطها: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`، `stripIndexDefaults(index, locale)`، `stripCaptionStyleDefaults(captionStyle, locale)`، `stripFootnotesDefaults(footnotes, locale, writingMode)`، `stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
+ولأنّ بعض القيم الافتراضية تعتمد على سياق الإعدادات—فموازنة الأعمدة معطّلة افتراضيًا في شبكة المحارف وفي النص العمودي، و`bodyText.avoidWidows` معطّلة في شبكة المحارف (وكذلك `bodyText.avoidOrphans` في المنطقة `japan`)، وتتبع الحواشي السفلية والتعليقات والفهرس الأبجدي لغة المستند—تتحقّق `stripConfigDefaults` من كل قيمة مقابل الافتراضي السياقي الصحيح: فتحتفظ مثلًا بـ`headings.balancing.enabled: true` حين تكون الموازنة معطّلة افتراضيًا وتحذف `false`، وتُبقي `bodyText.avoidWidows: true` على النحو نفسه في شبكة المحارف. أما دوال الحذف المنفردة فتستقبل هذا السياق في وسائطها: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`، و`stripIndexDefaults(index, locale)`، و`stripCaptionStyleDefaults(captionStyle, locale)`، و`stripFootnotesDefaults(footnotes, locale, writingMode)`، و`stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
 
-القيمة التي تعني «لا شيء» تبقى حيثما لا يكون «لا شيء» هو القيمة الافتراضية. نمط العنوان يأخذ ترويسة المستند وتذييله حين لا يحدّد ما يخصّه، فالنمط الذي يفرغهما (`footer: { elements: [] }` في غلاف) يحتفظ بالموضع الفارغ، وتبقى `margins` و`layout` و`bodyStyle` فيه ولو كانت فارغة. ومستوى العنوان المُعاد إلى قيمته الافتراضية تحت قيم عامة للعناوين تخالفها يحتفظ بقيمته. وتبقى `calloutStyles: []` و`chipStyles: []` قائمتين فارغتين: لو حُذفتا لعاد النمط المدمج. وفي كل الأحوال تُستكمل `resolveAllConfig(stripConfigDefaults(config))` كما تُستكمل `resolveAllConfig(config)`.
+وتحتفظ الدالة بالقيم الفارغة متى كان «الفراغ» اختيارًا مقصودًا يخالف الافتراضي:
+
+- نمط العنوان يرث ترويسة المستند وتذييله تلقائيًا، لذا فإن النمط الذي يفرغهما عمدًا (`footer: { elements: [] }` في صفحة غلاف مثلًا) يحتفظ بالخانة الفارغة، كما تبقى `margins` و`layout` و`bodyStyle` فيه ولو كانت فارغة.
+- مستوى العنوان الذي أُعيد إلى قيمته الافتراضية خلافًا لإعداد عام مختلف على مستوى العناوين يحتفظ بقيمته الصريحة.
+- تبقى `calloutStyles: []` و`chipStyles: []` قائمتين فارغتين صراحةً، إذ لو حُذفتا لعاد النمط المدمج الافتراضي.
+
+وفي كل الحالات، يضمن المحرّك تطابقًا تامًا: نتيجة `resolveAllConfig(stripConfigDefaults(config))` مطابقة دائمًا لنتيجة `resolveAllConfig(config)`.
 
 ### التحليل
 
-يتيح المحرّك مُقطِّع Markdown الخاص به وقارئ البيانات التمهيدية. استخدمهما لفحص مستند قبل بنائه، أو لتغذية أدوات أخرى ببنية الكتل نفسها التي يراها Postext:
+يكشف المحرّك عن محلِّل Markdown وقارئ البيانات التمهيدية الخاصَّين به، مما يمكّنك من فحص المستند قبل التنضيد أو تزويد أدواتك الخاصة ببنية الكتل نفسها التي يتعامل معها Postext:
 
 ```ts
 import { parseMarkdown, extractFrontmatter } from 'postext';
@@ -608,15 +623,22 @@ const blocks = parseMarkdown(content);
 //      { type: 'paragraph', text: 'The story begins here.', … } ]
 ```
 
-راجع صفحة [صيغة المستند](/ar/docs/document-format) للاطلاع على القائمة الكاملة لبنى Markdown التي يتعرّف عليها Postext.
+راجع صفحة [صيغة المستند](/ar/docs/document-format) للتعرّف على القائمة الكاملة لبنى Markdown التي يدعمها المحرّك.
 
 ### خريطة المصدر لمستند منضد
 
-تُرجع `sourceAt(doc, pageIndex, x, y, options?)` ما تعرضه نقطة من صفحة، من الداخل إلى الخارج، وكل عنصر معه `id` الثابت و`source` (مقطع من Markdown، أو مؤشر JSON في الإعدادات، أو سمة من سطر فتح كتلة الصفحة، أو مورد) و`rect`. وتُرجع `elementsForSource(doc, start, end, options?)` ما صار إليه مقطع من Markdown، لكل صفحة على حدة، وتعيد `findElement(doc, id)` العثور على عنصر بعد إعادة التنضيد. وهي تقرأ ما وسمه التنضيد على VDT ولا تنضّد شيئًا. وتخبر `composedPagePaintKey(page)` هل ترسم الصفحة المركّبة ما رسمته من قبل. وأنواع المصادر والمعرّفات وكيف يُعاد تنضيد الصفحة المركّبة حيث تغيّرت فقط مشروحة في [الصفحات المركّبة › خريطة المصدر](/ar/docs/composed-pages#خريطة-المصدر).
+للربط المباشر بين ما تراه العين على الصفحة وبين مصدره الأصلي، توفّر الحزمة مجموعة دوال تقرأ الوسوم التي يضيفها التنضيد على شجرة VDT دون إعادة تنضيد أي شيء:
+
+- **`sourceAt(doc, pageIndex, x, y, options?)`**: تعيد العناصر المرسومة عند نقطة محدّدة على الصفحة من الداخل إلى الخارج، مرفقةً بمعرّفها الثابت `id` ومصدرها `source` (نطاق في Markdown، أو مؤشر JSON في الإعدادات، أو سمة في سطر فتح كتلة الصفحة، أو مورد) ومستطيلها `rect`.
+- **`elementsForSource(doc, start, end, options?)`**: تحدّد العناصر التي تحوّل إليها مقطع معيّن من Markdown، موزّعةً صفحةً بعد صفحة.
+- **`findElement(doc, id)`**: تعيد العثور على عنصر بعينه بعد إعادة التنضيد.
+- **`composedPagePaintKey(page)`**: تكشف عمّا إذا كانت الصفحة المركّبة سترسم المحتوى نفسه الذي رسمته سابقًا.
+
+تجد تفصيل أنواع المصادر والمعرّفات وآلية إعادة تنضيد الأجزاء المتغيّرة فقط في [الصفحات المركّبة › خريطة المصدر](/ar/docs/composed-pages#خريطة-المصدر).
 
 ### تحميل الخطوط قبل الإخراج
 
-يقيس الإخراج النص بأشكال الخطوط الموجودة في مجموعة الخطوط لحظة تشغيله. وتحمّل `prepareFonts` قبل البناء الأول كل شكل خط تطلبه الإعدادات ونصها: نص المتن، والعناوين، والقوائم، وعناوين الإطارات ونصوصها، والجداول، ونصوص التصميم، والترويسات الجارية، والفهرس، والشيفرة، وحروف القصص المصوّرة، بكل وزن وميل تضبطه الإعدادات (والأربعة كلها لعائلة نص المتن، لأن `**` و`*` ينضّدان العريض والمائل بها). ويُحمَّل كل شكل للمحارف التي ينضّدها المستند، فالعائلة المقدَّمة شرائحَ `unicode-range` (اللاتينية الموسّعة، واليونانية، والعربية، وشرائح الصينية واليابانية والكورية في Google Fonts وFontsource) تجلب الملفات التي يحتاج إليها النص.
+يقيس محرّك التنضيد عروض الكلمات وارتفاعات الأسطر استنادًا إلى أوزان الخطوط المتاحة في مجموعة الخطوط لحظة التشغيل. لضمان قياسات دقيقة منذ المحاولة الأولى، تحمّل الدالة `prepareFonts` قبل أول بناء كل وجه خط تطلبه الإعدادات والنص: نص المتن، والعناوين، والقوائم، وعناوين الإطارات ومتونها، والجداول، وعناصر التصميم، والترويسات الجارية، والفهارس، وكتل الشيفرة، وحروف القصص المصوّرة، بجميع الأوزان والأنماط المضبوطة (بما في ذلك الوجوه الأربعة لعائلة المتن لأن `**` و`*` يتطلّبان العريض والمائل). ويُحمَّل كل وجه بما يغطي محارف المستند الفعلية فقط، بحيث لا تجلب العائلات المقسّمة بشرائح `unicode-range` (مثل اللاتينية الموسّعة واليونانية والعربية وشرائح الصينية واليابانية والكورية في Google Fonts وFontsource) إلا الملفات التي يحتاج إليها النص:
 
 ```ts
 import { prepareFonts, buildDocument, buildDocumentWithFonts } from 'postext';
@@ -635,14 +657,20 @@ const doc = buildDocument(content, config);
 const same = await buildDocumentWithFonts(content, config, { resolve });
 ```
 
-- **أشكال الخطوط التي تصرّح بها الصفحة** (قاعدة `@font-face`، أو `FontFace` أُضيف من قبل) تُحمَّل عبر مجموعة الخطوط (`document.fonts.load`، أو `self.fonts` داخل عامل). **أما أشكال الخطوط التي لا تصرّح بها** فتُطلب من `resolve(family, weight, style, { text, codePoints })`، التي تجيب بملف (بايتات أو عنوان URL)، أو بعدة ملفات (شرائح شكل واحد)، أو بـ`{ source, unicodeRange, weight, style }` لشريحة أو لمدى متغيّر، أو بـ`null`. ويضيفها المحرّك كائناتِ `FontFace` بعد أن يكتمل تحميلها جميعًا، بترتيب الإعدادات وترتيب كل إجابة (latin، ثم latin-ext، ثم greek إن أجاب المحلِّل بذلك)، فتبقى مجموعة الخطوط هي نفسها أيًّا كان الترتيب الذي تصل به الملفات. ويسجّلها أيضًا في سجل الخطوط الذي تقرؤه [صور SVG](/ar/docs/configuration-resources#الخطوط-في-نصوص-svg) وعمّال الإخراج. ويجوز للمحلِّل أن يصرّح بالشكل بنفسه (بإضافة ورقة أنماط) ثم يجيب بـ`null`.
-- **التقرير** يسرد في `loaded` أشكال الخطوط التي يغطيها شكل محمَّل (أو عائلة مثبّتة)، وفي `missing` الأشكال التي لا تزال مفقودة، وفي `synthesized` الأشكال التي سيرسمها المتصفح من وزن أو ميل آخر؛ ويعدّ `added` كائنات `FontFace` التي أُضيفت من ملفات المحلِّل. ويحدّ `timeoutMs` (10 000 افتراضيًا) من مدة الانتظار؛ فالشكل الذي لم يكتمل تحميله عندئذ يُعدّ مفقودًا. وحيث لا توجد مجموعة خطوط (Node) لا تفعل `prepareFonts` شيئًا، وتعدّ كل أشكال الخطوط محمَّلة.
-- **`buildDocumentWithFonts(content, config, options)`** تحضّر، ثم تبني بـ`buildDocumentAsync`، ثم تقرأ أشكال الخطوط التي نُضّد بها النص فعلًا في الصفحات، فتحمّل ما لم تستطع مجموعة الخطوط توفيره منها (الوزن الذي لا تكشفه إلا الصفحات يُطلب من `resolve` ولو كان في العائلة وزن آخر ينوب عنه)، وتبني من جديد (بنائين إضافيين على الأكثر). وتفعل `withLoadedFonts(build, options)` الشيء نفسه حول أي دالة بناء، لكتاب يُبنى فصلًا فصلًا أو لحزمة (`buildBundle`) تُعيد عدة مستندات. ويتلقى `options.onFonts` التقرير النهائي.
-- **بعد البناء**، يُضاف إلى `doc.contentWarnings` كل شكل خط نُضّد به النص ولم تستطع مجموعة الخطوط توفيره، بوصفه `fontFallback` (انظر [التحذيرات في المستند](#التحذيرات-في-المستند)).
+- **الخطوط المصرَّح بها وغير المصرَّح بها**: تُحمَّل وجوه الخطوط المصرَّح بها في الصفحة (عبر `@font-face` أو كائن `FontFace` مُضاف مسبقًا) مباشرةً من خلال مجموعة الخطوط (`document.fonts.load` أو `self.fonts` في العامل). أما الوجوه غير المصرَّح بها فتُطلب عبر `resolve(family, weight, style, { text, codePoints })`، ويمكن للدالة أن تعيد ملفًا واحدًا (بايتات أو عنوان URL)، أو مصفوفة ملفات (شرائح لوجه واحد)، أو كائن `{ source, unicodeRange, weight, style }` لشريحة أو لمدى متغيّر، أو `null`. يضيفها المحرّك ككائنات `FontFace` بعد اكتمال تحميلها جميعًا، بالترتيب الثابت للإعدادات وترتيب كل إجابة (`latin` ثم `latin-ext` ثم `greek` إن أعادها المحلِّل بهذا الترتيب)، فتظل مجموعة الخطوط حتمية مهما اختلف ترتيب وصول الملفات عبر الشبكة. كما تُسجَّل في سجل الخطوط الذي تعتمد عليه [صور SVG](/ar/docs/configuration-resources#الخطوط-في-نصوص-svg) وعمّال الإخراج. ويمكن للمحلِّل أيضًا التصريح بالوجه بنفسه (كإدراج ورقة أنماط) ثم إعادة `null`.
+- **تقرير التحميل**: يسرد التقرير في `loaded` الوجوه التي غطّاها خط محمَّل أو مثبّت، وفي `missing` الوجوه التي تعذّر توفيرها، وفي `synthesized` الوجوه التي سيولّدها المتصفح اصطناعيًا من وزن أو ميل آخر؛ ويحصي `added` عدد كائنات `FontFace` المضافة من ملفات المحلِّل. يحدّد `timeoutMs` (10 000 مللي ثانية افتراضيًا) مهلة الانتظار القصوى التي يُعدّ بعدها الوجه مفقودًا. وفي البيئات الخالية من مجموعة خطوط مثل Node، لا تنفّذ `prepareFonts` شيئًا وتعدّ جميع الوجوه محمَّلة.
+- **`buildDocumentWithFonts(content, config, options)`**: تجمع الدورة الكاملة في خطوة واحدة—تحضّر الخطوط، وتبني عبر `buildDocumentAsync`، ثم تتفحّص الوجوه التي استُعملت فعليًا في الصفحات لتحمّل أي وجه مفقود (فالوزن الذي لا يظهر إلا بعد التنضيد يُطلب من `resolve` حتى لو كان في العائلة وزن آخر ينوب عنه)، ثم تعيد البناء بحد أقصى عمليتَي بناء إضافيتين. وتؤدّي `withLoadedFonts(build, options)` المهمة نفسها حول أي دالة بناء مخصّصة، ككتاب يُبنى فصلًا فصلًا أو حزمة (`buildBundle`) تُنتج عدة مستندات، ويتلقّى ردّ النداء `options.onFonts` التقرير النهائي.
+- **تحذيرات ما بعد البناء**: أي وجه خط استُعمل في التنضيد ولم تتوفّر نسخته في مجموعة الخطوط يُسجَّل في `doc.contentWarnings` بوصفه `fontFallback` (انظر [التحذيرات في المستند](#التحذيرات-في-المستند)).
 
-**أنماط الأرقام.** النمط الذي له [`figureStyle`](/ar/docs/configuration-fonts-colors-viewers#أنماط-الأرقام) يصفّ نصه في عائلة بميزات: اسم العائلة الأساسية تتبعه ميزات OpenType بعد `@` (`EB Garamond@onum`). ويُطلب من `prepareFonts` و`resolve` العائلةُ الأساسية، ويصرّح المحرّك بأشكال العائلة ذات الميزات من الملفات نفسها مع الواصف `featureSettings`. ويقبل `FontPayload` في عامل الإخراج `featureSettings` اختياريًا لمثل هذا الشكل، وتكون `family` فيه العائلة ذات الميزات والمخزن ملف العائلة الأساسية. وتسرد `configFeatureFamilies(config)` العائلات ذات الميزات التي يصفّ بها إعدادٌ ما نصًا. والمضيف الذي يصفّ نصًا بخطوط ليست لديه ملفاتها يسمّي بـ`setFigureStyleFamilies((family) => boolean)` العائلات التي تقبل الميزات؛ وتحتفظ العائلات الأخرى بأرقامها. وتفكّك `baseFontFamily` و`featureFamilyParts` هذا الاسم، وتبنيه `withFigureStyle(fontFamily, figureStyle)`، وتعيد `freezeFontFeatures(bytes, features)` نسخة من ملف TrueType أو OpenType يوجّه جدول `cmap` فيها المحارف إلى الأشكال التي تعطيها الاستبدالات البسيطة للميزات، من أجل canvas لا يطبّق ميزات (Skia في Node).
+**أنماط الأرقام (Figure styles)**: عندما يعتمد نمط ما خيار [`figureStyle`](/ar/docs/configuration-fonts-colors-viewers#أنماط-الأرقام) (كالأرقام العتيقة أو الجدولية)، يصفّ نصّه عبر اسم عائلة مقترن بميزات OpenType بعد العلامة `@` (مثل `EB Garamond@onum`). تتولّى `prepareFonts` و`resolve` جلب العائلة الأساسية، بينما يصرّح المحرّك بوجوه العائلة ذات الميزات من الملفات نفسها مع الواصف `featureSettings`.
 
-وأشكال الخطوط التي تصل لاحقًا يلتقطها المحرّك من تلقاء نفسه. فهو يحتفظ، لكل مجموعة خطوط، بأشكال كل عائلة التي كانت محمَّلة آخر مرة نظر فيها؛ ويعيد البناء النظر عند بدايته (فقط إن كبرت المجموعة أو صغرت، أو كانت تحمّل، أو اكتمل فيها تحميل شكل) ويطرح ما قيس بالعائلات التي تغيّرت أشكالها. وتفعل `watchFonts(fontSet)` الشيء نفسه أثناء تحميل أشكال الخطوط، مرة واحدة على الأكثر في كل إطار رسوم متحركة مهما كثرت الشرائح التي تأتي بها دفعة واحدة، وتُعلم `onFontsChanged(listener)` المضيفَ بالعائلات التي تغيّرت، ليعيد إخراج الصفحات:
+ويقبل `FontPayload` في عامل الإخراج حقل `featureSettings` اختياريًا، حيث تحمل `family` اسم العائلة ذات الميزات ويحمل المخزن ملف العائلة الأساسية. وتوفّر الحزمة أدوات مساعدة لهذه الحالات:
+- تسرد `configFeatureFamilies(config)` جميع العائلات ذات الميزات المستخدمة في إعداد معيّن.
+- يتيح `setFigureStyleFamilies((family) => boolean)` للمضيف الذي لا يملك ملفات الخطوط تحديد العائلات الداعمة للميزات، بينما تحتفظ العائلات الأخرى بأرقامها القياسية.
+- تفكّك الدالتان `baseFontFamily` و`featureFamilyParts` هذا الاسم المركّب، وتبنيه `withFigureStyle(fontFamily, figureStyle)`.
+- تعيد `freezeFontFeatures(bytes, features)` نسخةً من ملف TrueType أو OpenType يعيد جدول `cmap` فيها توجيه المحارف إلى الرسوم الناتجة عن الاستبدالات البسيطة للميزات، وذلك لدعم بيئات Canvas التي لا تطبّق ميزات OpenType (مثل Skia في Node).
+
+ولا يفوّت المحرّك أشكال الخطوط التي تصل متأخرةً؛ إذ يراقب لكل مجموعة خطوط قائمةَ الوجوه المحمَّلة آخر مرة فحصها، ويعيد التحقق مطلع كل بناء (فقط عند تغيّر حجم المجموعة أو أثناء التحميل أو عند اكتمال تحميل وجه جديد) ليمسح القياسات القديمة للعائلات المتغيّرة وحدها. وتقوم `watchFonts(fontSet)` بالمراقبة المستمرة في الخلفية بحد أقصى مرة واحدة لكل إطار رسوم متحركة مهما تعددت الشرائح الواصلة دفعةً واحدة، ثم تُخطر `onFontsChanged(listener)` تطبيقك بالعائلات التي تغيّرت ليعيد تنضيد الصفحات:
 
 ```ts
 import { watchFonts, onFontsChanged } from 'postext';
@@ -651,14 +679,14 @@ const stop = watchFonts();                         // document.fonts افترا�
 const off = onFontsChanged((families) => relayout());
 ```
 
-وتبدأ `prepareFonts` المراقبة على المجموعة التي تحمّل فيها (`watch: false` يتركها متوقفة).
+وتشغّل `prepareFonts` هذه المراقبة تلقائيًا على المجموعة التي تحمّل فيها، ويمكن تعطيلها بتمرير `watch: false`.
 
 ### ذاكرة القياس المؤقتة
 
-قياس النص هو الخطوة المكلفة في الإخراج. يحافظ نوعان من الذاكرة المؤقتة على انخفاض كلفتها:
+يمثّل قياس النصوص الجزء الأكثر كلفةً في عملية التنضيد، ولذلك يعتمد المحرّك على طبقتين من التخزين المؤقت لإبقاء الأداء فائق السرعة:
 
-- **ذاكرة كتل تملكها أنت.** تُعيد `createMeasurementCache()` كائن `MeasurementCache` يتذكّر كل فقرة قيست، مفهرسةً بنصها وخطوطها وعرضها وخيارات تقسيم الأسطر وقاموس تقسيم الكلمات بالواصلة النشط. مرّره معاملًا ثالثًا إلى `buildDocument` (أو `buildDocumentAsync`) لإعادة استخدام القياسات عبر تمريرات التوزيع في عملية البناء الواحدة وعبر عمليات البناء: فالمحرّر الذي يُخرج المستند مع كل ضغطة مفتاح لا يقيس حينئذ إلا الفقرات التي تغيّرت. ومن دونها، تقيس كل تمريرة كل كتلة من جديد. والفقرة المقروءة من الذاكرة المؤقتة مطابقة لفقرة قيست من جديد، فالبناء الذي يستخدم ذاكرة مؤقتة ينضّد كل سطر كما ينضّده بناء من دونها؛ وفي postext 1.4.1 كانت الفقرة المخزّنة تفقد علامة السطر الأخير ذي الكلمة المعزولة، فكان تضييق الكلمة المعزولة وموازنة الأعمدة قد يقسمانها تقسيمًا مختلفًا. وتسجّل الذاكرة جيل القياس الذي مُلئت فيه: فحين تصل أشكال عائلة أو تزول، يطرح أول بحث تالٍ فيها الكتل المنضّدة بتلك العائلة، فلا تقدّم ذاكرةٌ محفوظة عبر تحميل الخطوط أسطرًا مقيسة بالخط البديل أبدًا.
-- **ذاكرات العرض العامة.** تُخزَّن عروض الكلمات لكل سلسلة خط في حالة على مستوى الوحدة (module) تشترك فيها كل عمليات البناء في الصفحة، وللمكتبة pretext ذاكرتها المؤقتة الخاصة. ويطرح المحرّك عروض عائلة حين تتغيّر أشكالها (في بداية البناء، ومن `watchFonts`، ومن `prepareFonts` و`loadBundleFonts`)؛ أما ذاكرة pretext فلا فهرس فيها للعائلات، فتُمسح كلها.
+- **ذاكرة كتل تديرها أنت**: تنشئ `createMeasurementCache()` كائن `MeasurementCache` يحتفظ بقياسات كل فقرة مفهرسةً بنصها وخطوطها وعرضها وخيارات تقسيم الأسطر وقاموس الواصلات النشط. مرّر هذا الكائن وسيطًا ثالثًا إلى `buildDocument` (أو `buildDocumentAsync`) لإعادة استثمار القياسات عبر تمريرات التنضيد داخل البناء الواحد وبين عمليات البناء المتعاقبة؛ ففي محرّر حيّ يعيد التنضيد مع كل ضغطة مفتاح، لن تُقاس إلا الفقرات التي طرأ عليها تعديل. والنتيجة المقروءة من الذاكرة مطابقة تمامًا للقياس الجديد سطرًا بسطر (بعد إصلاح خلل في postext 1.4.1 كان يُفقد الفقرة المخزّنة وسم الكلمة المعزولة في السطر الأخير مما قد يغيّر مواضع القطع عند تضييق الكلمات المعزولة أو موازنة الأعمدة). كما تتعقّب الذاكرة جيل الخطوط الذي مُلئت فيه: ففور وصول وجه جديد لعائلة أو إزالته، تُستبعد الكتل المقيسة بتلك العائلة عند أول استعلام، فلا تعيد الذاكرة أبدًا أسطرًا قيسَت بخط بديل.
+- **ذاكرات العرض العامة**: تُحفَظ عروض الكلمات لكل سلسلة خط في حالة مشتركة على مستوى الوحدة تستفيد منها جميع عمليات البناء في الصفحة، كما تحتفظ مكتبة `pretext` بذاكرتها المؤقتة الخاصة. وعندما تتغيّر وجوه عائلة ما (مطلع البناء أو عبر `watchFonts` أو `prepareFonts` أو `loadBundleFonts`) يطرح المحرّك عروض تلك العائلة، وتُمسح ذاكرة `pretext` كاملةً لعدم فهرستها بحسب العائلات.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -670,46 +698,46 @@ let doc = buildDocument(content, config, cache);
 // بالذاكرة نفسها، ويقيس تلك العائلة من جديد.
 doc = buildDocument(content, config, cache);
 
-// المضيف الذي يغيّر أوجهًا لا يراها المحرّك (مجموعة خطوط خاصة به) يُعلمه بذلك:
-evictFontFamilies(['EB Garamond']);   // عروض تلك العائلة وكتلها المخزّنة
-clearMeasurementCache();              // كل العائلات
+// المضيف الذي يغيّر وجوهًا لا يراها المحرّك (في مجموعة خطوط خاصة به) يُخطره بذلك:
+evictFontFamilies(['EB Garamond']);   // إخلاء عروض هذه العائلة وكتلها المخزّنة
+clearMeasurementCache();              // إخلاء جميع العائلات
 ```
 
-وللتطبيقات التي تقيس النص قطعة قطعة، تأخذ `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` و`cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` معاملات `measureBlock` و`measureRichBlock` إضافة إلى الذاكرة المؤقتة في آخرها.
+وللتطبيقات التي تقيس النص كتلةً بكتلة، تقبل الدالتان `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` و`cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` الوسائط نفسها لـ`measureBlock` و`measureRichBlock` مضافًا إليها كائن الذاكرة المؤقتة في النهاية.
 
 ### مقسِّم الأسطر (WebAssembly)
 
-تُقسَّم الفقرات إلى أسطر بخوارزمية Knuth–Plass. منذ postext 1.33 ينفّذها المحرّك في قاطع أسطر مكتوب بلغة Rust ومترجَم إلى WebAssembly (30 كيلوبايت، داخل الحزمة). يختار مواضع القطع نفسها التي يختارها القاطع المكتوب بـTypeScript، بالحساب نفسه وبالترتيب نفسه، ويُنضَّد الكتاب كاملًا أسرع بنحو 15 %. لا يلزم أي إعداد:
+يقسّم Postext الفقرات إلى أسطر متوازنة بخوارزمية Knuth–Plass. ومنذ الإصدار 1.33 ينفّذ المحرّك هذه الخوارزمية عبر مقسِّم أسطر مكتوب بلغة Rust ومُترجَم إلى WebAssembly (بحجم 30 كيلوبايت مدمج داخل الحزمة). يُخرج هذا المقسِّم مواضع القطع نفسها التي ينتجها مقسِّم TypeScript بالحساب والترتيب ذاتيهما، لكنه يسرّع تنضيد الكتاب كاملًا بنحو 15% من دون الحاجة إلى أي تهيئة إضافية:
 
-- في worker وفي Node وفي Bun، تُترجَم الوحدة عند أول فقرة.
-- في الخيط الرئيسي للصفحة، حيث لا يترجم المتصفح وحدة بهذا الحجم إلا بشكل غير متزامن، تُترجَم في الخلفية ويجيب القاطع المكتوب بـTypeScript حتى ذلك الحين. استدعاء `await initLineBreaker()` قبل أول تنضيد يجعله يعمل من أول فقرة، ويُرجع `false` حيث لا يتوفر WebAssembly.
-- حيث لا يتوفر WebAssembly، أو ترفضه سياسة أمان المحتوى (`script-src` من دون `'wasm-unsafe-eval'`)، يجيب القاطع المكتوب بـTypeScript عن كل الفقرات.
+- في Web Worker وNode وBun، تُترجَم وحدة WebAssembly تلقائيًا عند تنضيد أول فقرة.
+- على الخيط الرئيسي في المتصفح—حيث تقتصر ترجمة الوحدات بهذا الحجم على الوضع غير المتزامن—تُترجَم الوحدة في الخلفية بينما يتولّى مقسِّم TypeScript الإجابة ريثما تجهز. وإذا استدعيت `await initLineBreaker()` قبل أول تنضيد، فسيعمل مقسِّم WebAssembly بدءًا من الفقرة الأولى، وتُعيد الدالة `false` حين لا تتوفّر بيئة WebAssembly.
+- عند غياب WebAssembly أو حظره بسياسة أمان المحتوى (`script-src` من دون `'wasm-unsafe-eval'`)، ينوب مقسِّم TypeScript عن جميع الفقرات بسلاسة.
 
-يختار الاثنان مواضع القطع نفسها، فلا يتغيّر التنضيد أبدًا أيًّا كان الذي أجاب. ‏`useWasmLineBreaker(false)` يُبقي القاطع المكتوب بـTypeScript، للمقارنة بينهما.
+ولأنّ كلا المقسِّمَين يختار فواصل الأسطر نفسها تمامًا، فلن يتغيّر شكل الصفحة أيًّا كان المقسِّم النشط. ويمكنك استدعاء `useWasmLineBreaker(false)` للإبقاء على مقسِّم TypeScript لأغراض المقارنة أو القياس:
 
 ```ts
 import { initLineBreaker, buildDocument } from 'postext';
 
-await initLineBreaker(); // اختياري: أول صفّ يستخدمه أصلًا
+await initLineBreaker(); // اختياري: أول تنضيد يستفيد منه تلقائيًا
 const doc = buildDocument({ markdown }, config);
 ```
 
 ### الحالة العامة المشتركة في صفحة واحدة
 
-يعيش جزء من حالة Postext في متغيّرات على مستوى الوحدة. ويشترك فيها كل ما يستورد `postext` ضمن نطاق JavaScript نفسه (realm): فالصفحة ونصوصها البرمجية تتشارك نسخة واحدة، بينما لكل إطار iframe ولكل عامل نسخته الخاصة. ولا يلاحظ ذلك من يضع مستندًا واحدًا في الصفحة. أما من يضع عدة مستندات في صفحة واحدة، كمعاينتين حيّتين أو معرض أمثلة، فيلاحظه:
+يحتفظ Postext ببعض الحالات في متغيّرات على مستوى الوحدة (module-level)، فتتشاركها جميع الشيفرات التي تستورد `postext` داخل نطاق JavaScript واحد (realm). يعني ذلك أنّ الصفحة وسكربتاتها تشترك في نسخة واحدة، بينما ينفرد كل `iframe` وكل Web Worker بنسخته المستقلة. لن تلاحظ هذا الأمر في صفحة تعرض مستندًا واحدًا، لكنه يهمّك إذا عرضت عدة مستندات في الصفحة نفسها (كمعاينتين متجاورتين أو معرض أمثلة):
 
-- **صور الموارد.** تملأ `registerResourceImage(fileId, image)` سجلًا واحدًا مفهرسًا بـ`fileId`، تقرؤه `renderPage` و`renderPageToCanvas`. فإذا سجّل مستندان كلاهما `figure.svg` تشاركا ذلك المدخل: ويسري آخر تسجيل على كليهما. أعطِ معرّفات الملفات بادئة خاصة بكل مستند، واستدعِ `unregisterResourceImage(fileId)` أو `clearResourceImages()` حين يزول مستند. والصور النقطية التي يخزّنها مُخرِج Canvas مفهرسة بالطريقة نفسها وتُحذف مع الصورة.
-- **قياسات النص.** تُخزَّن العروض المقيسة لكل سلسلة خط ونص على مستوى النطاق كله. وحين تصل أشكال عائلة أو تزول، يطرح المحرّك عروض تلك العائلة في كل المستندات (انظر [تحميل الخطوط قبل الإخراج](#تحميل-الخطوط-قبل-الإخراج))؛ وتطرحها `clearMeasurementCache()` كلها.
-- **الإعدادات المستكمَلة.** يُستكمل كل كائن إعدادات مرة واحدة وتُخزَّن النتيجة مقرونة بذلك الكائن. ويقارن كل بناء أولًا الكائنَ بالنص الذي كان عليه حين استُكمل (استدعاء `JSON.stringify` واحد، نحو 0.1 ms لإعدادات كتاب حجمها 55 KB و1.5 ms لإعدادات حجمها 240 KB)، فالإعدادات التي تُعدَّل في مكانها، على أي عمق (`config.bodyText.fontSize = …`، أو لون في لوحة الألوان)، تُستكمل من جديد. وتطرح `invalidateConfig(config)` الاستكمال يدويًا. وتعطي `stableStringify` و`hashString` مفتاح محتوى لا يتوقف على ترتيب المفاتيح، للمضيفين الذين يخزّنون الإخراجات مؤقتًا بحسب الإعدادات.
-- **لغة تقسيم الكلمات.** يضبط كل بناء لغة تقسيم الكلمات بالواصلة على مستوى العملية كلها لتكون `bodyText.hyphenation.locale` الخاصة بمستنده. وتستخدم `hyphenateText(text)` المُصدَّرة و`layoutDesignSlot` لغة آخر بناء ما لم تمرّر لغة: استدعِ `hyphenateText(text, 'es')`.
-- **محرّك الرياضيات.** هناك محرّك MathJax واحد وذاكرة مؤقتة واحدة للصيغ المرسومة في النطاق كله؛ وتشغّله `initMathEngine()` للجميع.
-- **قاطع الأسطر.** هناك قاطع أسطر WebAssembly واحد في النطاق، يُترجَم مرة واحدة؛ ‏`useWasmLineBreaker(false)` يعطّله للجميع.
+- **صور الموارد**: تسجّل `registerResourceImage(fileId, image)` الصور في سجل واحد مفهرس بـ`fileId` تقرؤه `renderPage` و`renderPageToCanvas`. إذا استخدم مستندان المعرّف `figure.svg` نفسه فسيغلب آخر تسجيل عليهما معًا؛ لذا أضف بادئة فريدة لمعرّفات ملفات كل مستند، ونظّفها باستدعاء `unregisterResourceImage(fileId)` أو `clearResourceImages()` عند إزالة المستند (وتُحذف معها الصور النقطية المخزّنة مؤقتًا في مُخرِج Canvas).
+- **قياسات النص**: تُخزَّن العروض المقيسة لكل سلسلة خط ونص على مستوى النطاق كاملًا. عند وصول أو إزالة وجوه عائلة ما، يُخلي المحرّك عروضها في جميع المستندات (راجع [تحميل الخطوط قبل الإخراج](#تحميل-الخطوط-قبل-الإخراج))، ويمكنك إخلاؤها كلها عبر `clearMeasurementCache()`.
+- **الإعدادات المستكمَلة**: يُستكمل كل كائن إعدادات مرة واحدة ويُربَط ناتجه بذلك الكائن. قبل كل بناء، يقارن المحرّك الكائنَ بتمثيله النصي وقت الاستكمال (عبر استدعاء `JSON.stringify` واحد يستغرق نحو 0.1 ms لإعدادات بحجم 55 KB و1.5 ms لإعدادات بحجم 240 KB)، فيُعيد الاستكمال تلقائيًا إذا عُدِّل الكائن في موضعه على أي عمق (مثل تعديل `config.bodyText.fontSize` أو لون في اللوحة). وتتيح `invalidateConfig(config)` إبطال الكائن يدويًا، كما تمنحك `stableStringify` و`hashString` مفتاح محتوى لا يتأثر بترتيب المفاتيح لتخزين نتائج التنضيد مؤقتًا بحسب الإعدادات.
+- **لغة تقسيم الكلمات بالواصلة**: يضبط كل بناء لغة الواصلات على مستوى العملية لتوافق `bodyText.hyphenation.locale` في مستنده. لذا تعتمد الدالتان `hyphenateText(text)` و`layoutDesignSlot` لغة آخر بناء ما لم تمرّر اللغة صراحةً، مثل `hyphenateText(text, 'es')`.
+- **محرّك الرياضيات**: يوجد محرّك MathJax واحد وذاكرة مؤقتة واحدة للصيغ المرسومة على مستوى النطاق كله، وتُفعِّلهما `initMathEngine()` للجميع.
+- **مقسِّم الأسطر**: تُترجَم وحدة WebAssembly مرة واحدة على مستوى النطاق، ويعطّلها `useWasmLineBreaker(false)` للجميع.
 
-أبسط طريقة للعزل نطاقٌ لكل مستند: إطار iframe لكل مثال حيّ (وتضمين CodePen واحد منها)، أو [عامل إخراج](#تشغيل-الإخراج-في-web-worker) لكل مستند للقياسات وتقسيم الكلمات (أما الصور فلا تزال تُسجَّل في الصفحة).
+أبسط وسيلة للعزل الكامل هي منح كل مستند نطاقًا مستقلًا: باستخدام `iframe` لكل مثال حيّ (وهو ما تفعله تضمينات CodePen)، أو تخصيص [عامل إخراج](#تشغيل-الإخراج-في-web-worker) لكل مستند لعزل القياسات ولغة الواصلات (مع بقاء تسجيل الصور في الصفحة الرئيسية).
 
 ### مستندات Word (`postext/word`)
 
-يكتب المسار الفرعي `postext/word` مستندات Word ‏(`.docx`) ويقرؤها دون DOM، في المتصفح أو في Worker أو في Node. وعليه تقوم نوافذ Word في Sandbox، والأمران `docx` و`import-docx` في سطر الأوامر (انظر [سطر الأوامر › docx وimport-docx](/ar/docs/command-line#docx-وimport-docx) و[Sandbox › مستندات Word](/ar/docs/sandbox-books-saving#مستندات-word)). منذ postext 1.68.
+منذ postext 1.68، يتيح المسار الفرعي `postext/word` كتابة مستندات Word ‏(`.docx`) وقراءتها بالكامل من دون الحاجة إلى DOM—سواء في المتصفح أو في Worker أو في Node. وعليه تعتمد نوافذ Word في Sandbox، والأمران `docx` و`import-docx` في سطر الأوامر (راجع [سطر الأوامر › docx وimport-docx](/ar/docs/command-line#docx-وimport-docx) و[Sandbox › مستندات Word](/ar/docs/sandbox-books-saving#مستندات-word)):
 
 ```ts
 import { buildDocument } from 'postext';
@@ -737,13 +765,13 @@ if (isExportedDocx(edited)) {
 }
 ```
 
-- **`semanticDocx(options)`** تُرجع بايتات ملف `.docx` ‏(`Uint8Array`). وتأخذ `chapters` ‏(`{ id, title?, markdown }`) و`config` و`resources` مع `resourceBytes(fileId)` لبايتات صورها، و`rasterizeSvg(svg, width, height)` لصورة PNG التي يحتاجها Word بجانب SVG (ومن دونها يُستبعد SVG)، و`fonts` (خطة من `planWordFonts`)، و`title` و`author` و`date` (تاريخ ISO ثابت يجعل البايتات قابلة للتكرار)، و`onWarning` لما يصفّه Word على طريقته (`{ code, message, chapter? }`). وتحتاج الصيغ إلى محوّل من TeX إلى Word يُحمَّل عند أول استعمال؛ فإن تعذّر تحميله بقيت TeX مع تحذير `mathUnavailable`. ويختار `design` المظهر: `'book'` (الافتراضي) يصفّ النص بتصميم الكتاب بقدر ما يسمح Word، و`'plain'` يكتب المحتوى وحده، على صفحة A4 بعمود واحد وبخط Arial، بأنماط Word تسمّي كل جزء.
-- **`facsimileDocx(options)`** تأخذ `docs`، أي `VDTDocument` لكل فصل بترتيب `chapters` (سلسلة الطباعة التي يُرسم منها PDF)، و`resources` و`resourceBytes` و`rasterizeSvg` و`fonts` و`title` و`author` و`date` و`onWarning` نفسها. ويعدّ `onProgress(done, total)` الصفحات المكتوبة. وهي تكتب النسخة طبق الأصل من الصفحات: كل سطر في مربع نص ثابت كما يطبعه PDF، لمعاينة الإخراج في Word على سطح المكتب. و`formattedDocx` اسمها القديم، وهو باقٍ.
-- **`planWordFonts(faces, options)`** تحوّل خطوط الكتاب (`{ family, weight, style, files }`: ‏WOFF2 أو sfnt، بأي عدد من شرائح unicode-range) إلى خطوط TrueType الثابتة التي يضمّنها Word. وتقرأ `decompressWoff2` (التي يصدّرها `postext-pdf`) صيغة WOFF2؛ ويستبعد `usedText` و`fontStrings` الشرائح والخطوط التي لا يستعملها التصدير؛ ويُضاف `familySuffix` (افتراضيًا `' PTX'`) إلى كل عائلة مضمَّنة. وتسمّي `warnings` الخطوط المستبعدة (`restricted` و`cff` و`variable` و`missing` و`merge-failed`) والمضمَّنة للمعاينة والطباعة فقط (`preview-print`).
-- **`isExportedDocx(bytes)`** تقول هل يحمل الملف خريطة التصدير، ولا ترمي خطأ أبدًا. وتقرأ `readExportMap(files)` الخريطة نفسها من الأجزاء المفكوكة (`unzipSync` من fflate): ‏`exportId` و`variant` و`engine` والفصول مع بصماتها ونسخة النص المصدَّر.
-- **`applyDocxEdits(bytes, { chapters, resources })`** متزامنة. تُرجع كل الفصول بعد تطبيق التصحيحات (`chapters`)، ونسخًا عميقة من الموارد التي تغيّر تعليقها التوضيحي أو حاشيتها أو نصها البديل أو خلايا جدولها (`resources`)، و`edits` و`comments` و`variant` ‏(`formatted` أو `semantic` أو `facsimile`) و`writer` و`design` و`exportId` و`changed`. ولكل تعديل `chapter`، أو `resourceId` و`field` ‏(`caption` و`note` و`alt` و`cell:<الصف>:<العمود>`)، و`start` و`end` في النص الحالي، و`before` و`after`، و`kind` ‏(`text` و`format` و`paragraph` و`tracked`)، و`status` مع `reason`: ‏`applied`، أو `conflict` ‏(`changed-since-export` و`target-missing` و`no-snapshot` و`overlap`)، أو `rejected` ‏(`generated` و`citation` و`citation-part` و`format-crosses-markup` و`format-partial` و`bookmarks-lost` و`resource-removed`). وللتعديل الواقع داخل استشهاد أيضًا `citation` و`citationPart`. ولكل تعليق `author` و`text` وموضعه (`start` قيمته -1 لتعليق لا يقع على نص مصدَّر). والملف الذي ليس `.docx` مصدَّرًا يرمي `DocxReadError`. ويجب أن تكون معرّفات الفصول هي معرّفات التصدير: فالتعديل في فصل مجهول يُبلَّغ عنه ولا يُطبَّق.
+- **`semanticDocx(options)`**: تعيد بايتات ملف `.docx` ‏(`Uint8Array`). تستقبل `chapters` ‏(`{ id, title?, markdown }`)، و`config`، و`resources` مع `resourceBytes(fileId)` لبايتات الصور، و`rasterizeSvg(svg, width, height)` لتوليد صورة PNG البديلة التي يطلبها Word بجانب SVG (ومن دونها يُستبعد SVG)، و`fonts` (خطة من `planWordFonts`)، و`title` و`author` و`date` (تاريخ ISO ثابت لضمان تطابق البايتات عند التكرار)، و`onWarning` لتسجيل ما يضطر Word لتنضيده بطريقته (`{ code, message, chapter? }`). وتعتمد الصيغ الرياضية على محوّل من TeX إلى Word يُحمَّل عند أول استخدام؛ وإذا تعذّر تحميله تبقى الصيغ بصيغة TeX مع تحذير `mathUnavailable`. يحدّد `design` النمط العام: القيمة الافتراضية `'book'` تصفّ النص بتصميم الكتاب بقدر ما يسمح به Word، بينما تكتب `'plain'` المحتوى وحده على صفحة A4 بعمود واحد وخط Arial وبأنماط Word دلالية لكل عنصر.
+- **`facsimileDocx(options)`**: تستقبل `docs`—أي `VDTDocument` لكل فصل بترتيب `chapters`، وهي السلسلة الطباعية نفسها التي يُنتج منها PDF—مع خيارات `resources` و`resourceBytes` و`rasterizeSvg` و`fonts` و`title` و`author` و`date` و`onWarning` نفسها، بالإضافة إلى `onProgress(done, total)` لمتابعة الصفحات المكتوبة. تُنتج هذه الدالة نسخةً طبق الأصل من الصفحات حيث يوضع كل سطر في مربع نص ثابت كما في PDF، لمعاينة الإخراج في Word على سطح المكتب. وما زال اسمها القديم `formattedDocx` مدعومًا.
+- **`planWordFonts(faces, options)`**: تحوّل خطوط الكتاب (`{ family, weight, style, files }` بصيغة WOFF2 أو sfnt وبأي عدد من شرائح `unicode-range`) إلى ملفات TrueType ثابتة يقبل Word تضمينها. تتولّى `decompressWoff2` (المُصدَّرة من `postext-pdf`) فكّ ضغط WOFF2، وتصفّي `usedText` و`fontStrings` الشرائح والخطوط غير المستعملة، وتُلحق `familySuffix` (افتراضيًا `' PTX'`) بكل عائلة مضمَّنة. وتفصّل `warnings` الخطوط المستبعدة (`restricted` و`cff` و`variable` و`missing` و`merge-failed`) وكذلك المضمَّنة بترخيص المعاينة والطباعة فقط (`preview-print`).
+- **`isExportedDocx(bytes)`**: تتحقّق مما إذا كان الملف يحمل خريطة التصدير من دون رمي أي استثناء. وتقرأ `readExportMap(files)` الخريطة نفسها من أجزاء الأرشيف المفكوكة (`unzipSync` من `fflate`) لتعيد `exportId` و`variant` و`engine` والفصول مع بصماتها ونسخة النص المصدَّر.
+- **`applyDocxEdits(bytes, { chapters, resources })`**: دالة متزامنة تدمج تعديلات المحرّر من ملف `.docx` المصحَّح في الكتاب الحالي. تعيد الفصول المحدَّثة (`chapters`)، ونسخًا عميقة من الموارد التي تغيّر تعليقها أو حاشيتها أو نصها البديل أو خلايا جدولها (`resources`)، إلى جانب `edits` و`comments` و`variant` ‏(`formatted` أو `semantic` أو `facsimile`) و`writer` و`design` و`exportId` و`changed`. يحمل كل تعديل حقل `chapter`—أو `resourceId` مع `field` ‏(`caption` و`note` و`alt` و`cell:<الصف>:<العمود>`)—و`start` و`end` في النص الحالي، و`before` و`after`، و`kind` ‏(`text` و`format` و`paragraph` و`tracked`)، وحالة `status` مع `reason`: إما `applied`، أو `conflict` ‏(`changed-since-export` و`target-missing` و`no-snapshot` و`overlap`)، أو `rejected` ‏(`generated` و`citation` و`citation-part` و`format-crosses-markup` و`format-partial` و`bookmarks-lost` و`resource-removed`)؛ كما يتضمّن التعديل داخل الاستشهاد حقلَي `citation` و`citationPart`. ويحمل كل تعليق `author` و`text` وموضعه (`start` بقيمة `-1` للتعليق غير المرتبط بنص مصدَّر). ترمي الدالة `DocxReadError` إذا لم يكن الملف `.docx` مُصدَّرًا من Postext، ويجب أن تطابق معرّفات الفصول معرّفات التصدير وإلا أُبلغ عن التعديل في الفصل المجهول دون تطبيقه.
 
-وأي ملف Word آخر يُقرأ Markdown بقالب أنماط:
+أما أي ملف Word عادي (غير مُصدَّر من Postext) فيُستورد إلى Markdown باستخدام قالب لربط الأنماط:
 
 ```ts
 import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
@@ -756,18 +784,18 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 });
 ```
 
-- **`readDocx(bytes)`** يقرأ الملف إلى نموذج Word: أنماطه وفقراته وحواشيه وصوره، و`title` المستند، وقالب الاستيراد الذي يحمله الملف (`embeddedTemplate`، الذي كانت تكتبه صادرات Word في postext 1.67 وما قبله). والملف الذي ليس مستند Word يرمي `DocxReadError`.
-- **`wordToPostext(word, settings)`** يحوّل النموذج إلى فصول (`{ title, markdown }`) وصور وجداول. ويربط القالب كل نمط من أنماط Word بعنوان أو نمط فقرة أو إطار أو اقتباس أو تعليق في الإعدادات. ويفتح `chapters: 'split'` فصلًا عند كل عنوان من المستوى 1، ويُبقي `'single'` فصلًا واحدًا. وعلى المضيف أن يخزّن الصور (`id`، `media.bytes`، `caption`، `alt`) والجداول (`id`، `model`، `caption`) بوصفها موارد؛ ويذكر `skippedPictures` صور EMF وWMF وTIFF التي تُركت.
-- **`analyzeDocx(word, template, config)`** هو تقرير الجودة الذي يعرضه Sandbox قبل الاستيراد: الأنماط المستعملة، وعدد الفقرات التي لها نمط، وملاحظات مثل `directFormatting` و`manualHeadings` و`typedNumbering`، لكل منها عدد وأمثلة.
-- **`wordStyleTracking(word, template, config)`** و<strong>`applyStyleTracking(config, tracking)`</strong> ينقلان تباعد الحروف في أنماط Word إلى أنماط الإعدادات التي لا تحدّده.
+- **`readDocx(bytes)`**: يقرأ الملف في نموذج Word منظم يضمّ الأنماط والفقرات والحواشي والصور و`title` المستند، وقالب الاستيراد المضمَّن (`embeddedTemplate`، الذي كانت تكتبه صادرات postext 1.67 وما قبلها). يرمي `DocxReadError` إذا لم يكن الملف مستند Word صالحًا.
+- **`wordToPostext(word, settings)`**: يحوّل النموذج إلى فصول (`{ title, markdown }`) وصور وجداول، مستخدمًا القالب لربط كل نمط من Word بعنوان أو نمط فقرة أو إطار أو اقتباس أو تعليق في الإعدادات. يقسّم الخيار `chapters: 'split'` المستند إلى فصول عند كل عنوان من المستوى 1، بينما يُبقيه `'single'` فصلًا واحدًا. ويتعيّن على التطبيق المضيف حفظ الصور (`id` و`media.bytes` و`caption` و`alt`) والجداول (`id` و`model` و`caption`) كموارد، فيما تسرد `skippedPictures` صور EMF وWMF وTIFF التي تُركت.
+- **`analyzeDocx(word, template, config)`**: يولّد تقرير الجودة الذي يعرضه Sandbox قبل الاستيراد، بما في ذلك الأنماط المستخدمة وعدد الفقرات المنمّطة وملاحظات مثل `directFormatting` و`manualHeadings` و`typedNumbering` مع أعدادها وأمثلتها.
+- تنقل الدالتان `wordStyleTracking(word, template, config)` و`applyStyleTracking(config, tracking)` قيَم تباعد الحروف (tracking) من أنماط Word إلى أنماط الإعدادات التي لا تحدّدها.
 
 ### اقتراحات يقبلها إنسان (`postext/review`)
 
-يقدّم المسار الفرعي `postext/review` الإعدادات الافتراضية للغات ودمج أنماط الإطارات التي يقترحها Sandbox في صورة دوال خالصة لإعداد، ليعرضها مضيف آخر ويقبلها إنسان: انظر [WebMCP › اقتراحات يقبلها إنسان (`postext/review`)](/ar/docs/webmcp#اقتراحات-يقبلها-إنسان-postextreview). منذ postext 1.102.
+منذ postext 1.102، يقدّم المسار الفرعي `postext/review` اقتراحات الإعدادات الافتراضية للغات ودمج أنماط الإطارات—وهي الاقتراحات نفسها التي يعرضها Sandbox—في صورة دوال خالصة على الإعدادات، ليتاح لأي تطبيق مضيف عرضها على مستخدم بشري لقبولها أو رفضها. راجع [WebMCP › اقتراحات يقبلها إنسان (`postext/review`)](/ar/docs/webmcp#اقتراحات-يقبلها-إنسان-postextreview).
 
 ### حزم InDesign (`postext-idml`)
 
-تكتب الحزمة `postext-idml` الصفحاتِ بعد إخراجها حزمةَ InDesign Markup ‏(`.idml`)، ليُتمّ مصمّمٌ الكتابَ في InDesign، وتقرأ ملف `.idml` كتابًا في Postext. ويقوم التصدير، مثل النسخة طبق الأصل من الصفحات لـWord، على قائمة العرض الخاصة بالصفحة، دون DOM. وعليه يقوم الأمر `idml` في سطر الأوامر (انظر [سطر الأوامر › idml](/ar/docs/command-line#idml)). وهي حزمة مستقلة منذ postext 1.76 ‏(`npm install postext-idml`؛ وعلى JSR ‏`@postext/idml`) وتحتاج إلى postext 1.76 أو أحدث؛ ومن postext 1.71 إلى 1.75 كان التصدير هو المسار الفرعي `postext/idml`، الذي لم يعد موجودًا في 1.76.
+تكتب الحزمة `postext-idml` الصفحاتِ المُنضَّدة في صيغة InDesign Markup ‏(`.idml`) ليكمل المصمّم العمل عليها في Adobe InDesign، كما تقرأ ملفات `.idml` لتحويلها إلى كتب Postext. يعتمد التصدير—مثل النسخة طبق الأصل لـWord—على قائمة العرض الخاصة بالصفحة بالكامل دون DOM، وعليه يقوم الأمر `idml` في سطر الأوامر (راجع [سطر الأوامر › idml](/ar/docs/command-line#idml)). أصبحت هذه الحزمة مستقلة منذ postext 1.76 (`npm install postext-idml`، وعلى JSR ‏`@postext/idml`) وتتطلب postext 1.76 أو أحدث؛ بينما كان التصدير بين الإصدارين 1.71 و1.75 يقع في المسار الفرعي `postext/idml` الذي أُزيل في 1.76:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -777,14 +805,14 @@ const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources
 const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: 'ملاحظات ميدانية' });
 ```
 
-- **`idmlDocument(options)`** تُرجع بايتات الحزمة (`bytes`، وهي `Uint8Array`)، ومع `images: 'link'` الصورَ التي تُكتب بجانبها (`links`: ‏`{ path, bytes }`، بمسارات مثل `Links/photo.jpg` نسبيةً إلى ملف `.idml`). وتأخذ `docs` ‏(`VDTDocument` لكل فصل، بترتيب الكتاب)، و`resourceBytes(fileId)` لبايتات الصور، و`images` ‏(`'embed'` وهي القيمة الافتراضية، أو `'link'`)، و`title`، و`fontStyleName(family, weight, italic)` لاسم الوجه في InDesign (يُشتقّ افتراضيًا `Regular` و`Bold Italic`… من الوزن والميل؛ أعِد أسماء الأنماط الخاصة بالخطوط حين تختلف، مثل `Roman`)، و`styleNames` لأنماط فقرات النص الواقع خارج إطارات الصفحات المركّبة (بحسب الدور: `body` و`heading` و`list`…)، و`forms` (افتراضيًا `true`: الشارات التي تحمل حقل نموذج تصير حقول نماذج في InDesign)، و`onWarning` ‏(`{ code, message }`).
-- `lineBreaks` قيمته `'keep'` (الافتراضية) أو `'reflow'`. مع `'keep'` ينتهي كل سطر حيث أنهاه Postext، بفاصل سطر إجباري، ونصُّه موسوم بعدم الانقسام وله تباعد أسطره الخاص، فيعرض InDesign الأسطر نفسها التي في PDF. ومع `'reflow'` يعيد منضِّد InDesign قطع الفقرات: الإطارات والأنماط والكلمات وخطوط الأساس الأولى من Postext، وقد تختلف فواصل الأسطر. و`spreads` قيمته `'facing'` (الصفحات اثنتين اثنتين في كل صفحتين متقابلتين على جانبي الكعب، والأولى وحدها) أو `'single'` (صفحة واحدة في كل spread)؛ والقيمة الافتراضية `'facing'` في كتاب له هوامش صفحات متقابلة (`page.margins.mirror`) و`'single'` في غيره. وتعيد `fontFile(family, weight, italic)` ملف الخط لأحد الأوجه (بايتات TrueType أو OpenType؛ وملف WOFF2 بعد فكّ ترميزه): فتسمّي الحزمة حينئذ كل وجه كما يسمّيه جدول الأسماء في الملف، وبهذا الاسم يجده InDesign، ويحمل الناتج `fonts` ‏(`{ path, bytes }`، لتُكتب في `Document fonts/<الملف>` بجانب ملف `.idml`). ويكتب `inlineObjects` (الافتراضي `true`) الصيغ الرياضية والنوتة الموسيقية وعيّنات اللون داخل السطر كائناتٍ مثبّتة داخل السطر؛ ومع `false` تُترك، مع تحذير `text.inline`.
-- تقف الصفحات بمقاسها النهائي في صفحات متقابلة (spread) أو في spread من صفحة واحدة (`spreads`)، في أقسام تحمل نمط أرقام الصفحات (عربية أو رومانية) والرقم الذي تبدأ به كل سلسلة، ونزف (bleed) الصفحة الأولى هو نزف المستند. وتصير الخطوط والمربعات والمسارات والصور خطوطًا ومستطيلات ومضلّعات وإطاراتِ رسوم؛ وتصير ألوان CMYK التي حدّدها المؤلف عيّناتِ ألوان رباعية (process)، بأسمائها في اللوحة حين يسمّيها `colorPalette`.
-- نص كل إطار من إطارات الصفحة المركّبة إطارُ نص واحد بقصة واحدة، بنمط فقرة يحمل اسم نمط الإطار؛ والإطارات المتسلسلة بـ`next` تشترك في قصة واحدة عبر إطارات نص مترابطة، والفقرة التي قسمها فاصل إطار تبقى فقرة واحدة. والنص خارج الإطارات المركّبة إطارُ نص لكل كتلة، في الموضع الذي وضعه فيه Postext. والإطار الذي صغّرت الملاءمةُ نصَّه (`fit.shrinkText`) يحتفظ بالأحجام والتباعد بين الأسطر بعد التصغير، وتصغر معها إزاحاته ومواضع الجدولة والمسافات بين الفقرات (أما الحشوة الداخلية للإطار فلا). وعلامة عنصر القائمة تفتتح فقرته، يليها حرف جدولة، مع إزاحة معلّقة. وتحتفظ الفقرة بإزاحاتها (اليسرى وإزاحة السطر الأول واليمنى، مقروءةً من حيث وضع Postext أسطرها)، وبمواضع الجدولة مع محاذاتها وأحرف التعبئة (leaders)، وبالمسافة التي تليها؛ ويأخذ نمط الفقرة قيم فقرتها الأولى، وتصير الحشوة الداخلية للإطار هامشًا داخليًا لإطار النص. ويبقى فاصل السطر الإجباري كما هو. وتبقى كلمات الشارة في النص، ويصير مربعها (التعبئة والحدّ) مستطيلًا خلفها، والشارة الفارغة فسحةٌ من مسافات رفيعة.
-- الشارة التي تحمل حقل نموذج (`field="…"`، انظر [مخرجات PDF › حقول النماذج](/ar/docs/configuration-pdf-output#حقول-النماذج)) تصير حقلَ نموذج في InDesign فوق مربعها، مرسومًا بتعبئة الشارة وحدّها: مربع نص للنص والأرقام (باسم الحقل، وبحجم نص الشارة، مع `multiline` و`readonly` و`required` و`tooltip`)، ومربع تحرير وسرد للاختيار (مع خياراته)، وخانة اختيار بمظهريها (مؤشَّر عليها افتراضيًا حين تقول قيمتها ذلك). وتُستبعد كلمات الحقل من النص، ويبقى مكانها فارغًا. ولا تحمل حقول النماذج في InDesign قيمة افتراضية ولا تنسيق أرقام ولا حسابًا ولا محاذاة، فتنتقل هذه في تسميات البرامج النصية (script labels) للحقل (`postext:value` و`postext:format`، و`postext:calc` مكتوبًا كما تُكتب السمة `calc`، بما في ذلك الأرقام والحسابات المتداخلة)، مع تحذير `field.value` أو `field.script`. ومع `forms: false` تُكتب هذه الشارات كأي شارة أخرى، والقيمة نصًّا.
-- الجدول جدولٌ في InDesign؛ والإطار المستدير الزوايا لجدول يُكتب قائم الزوايا (`table.radius`). والصيغ الرياضية والنوتة الموسيقية وعيّنات اللون داخل السطر كائنات مثبّتة في سطرها. والروابط ارتباطات تشعبية في InDesign، إلى عنوان URL أو إلى صفحة. ومع الأسطر المحفوظة يُكتب النص المكتوب من اليمين إلى اليسار في قصص من اليمين إلى اليسار؛ ومع `lineBreaks: 'reflow'` يُكتب من اليسار إلى اليمين، مع تحذير `text.rtl`. ويُكتب النص العمودي في قصص عمودية، كل عمود من الحروف سطرًا؛ وما لا يصل إلى InDesign (نقاط التوكيد) يصدر عنه تحذير `text.vertical.*`. وتوضع صورة SVG بصيغة SVG، التي يقرؤها InDesign 2020 وما بعده (`image.svg`).
+- **`idmlDocument(options)`**: تعيد بايتات الحزمة (`bytes` من نوع `Uint8Array`)، وعند ضبط `images: 'link'` تعيد أيضًا الصور المرافقة في `links` ‏(`{ path, bytes }` بمسارات نسبية مثل `Links/photo.jpg`). تقبل الدالة الخيارات التالية: `docs` ‏(`VDTDocument` لكل فصل بترتيب الكتاب)، و`resourceBytes(fileId)` لبايتات الصور، و`images` ‏(`'embed'` افتراضيًا، أو `'link'`)، و`title`، و`fontStyleName(family, weight, italic)` لتخصيص اسم الوجه في InDesign (تشتق افتراضيًا `Regular` و`Bold Italic` وغيرها من الوزن والميل، ويمكنك تجاوزها للخطوط التي تستخدم تسميات مثل `Roman`)، و`styleNames` لتسمية أنماط فقرات النص خارج إطارات الصفحات المركّبة (وفق الدور: `body` و`heading` و`list` وغيرها)، و`forms` (افتراضيًا `true` لتحويل الشارات ذات حقول النماذج إلى حقول نماذج في InDesign)، و`onWarning` ‏(`{ code, message }`).
+- **فواصل الأسطر والصفحات المتقابلة والخطوط**: يقبل `lineBreaks` إما `'keep'` (الافتراضية) فينتهي كل سطر تمامًا حيث أنهاه Postext بفاصل سطر إجباري دون انقسام كلمات وبتباعد أسطره الخاص ليطابق PDF، أو `'reflow'` فيتولّى منضِّد InDesign إعادة تقسيم الفقرات مع الاحتفاظ بالإطارات والأنماط والكلمات وخطوط الأساس الأولى. ويقبل `spreads` إما `'facing'` (صفحتان متقابلتان حول الكعب، والأولى مفردة) أو `'single'` (صفحة واحدة في كل spread)؛ وتُعتمد `'facing'` افتراضيًا عند تفعيل هوامش الصفحات المتقابلة (`page.margins.mirror`) و`'single'` في غير ذلك. ومع `fontFile(family, weight, italic)` (التي تعيد بايتات TrueType أو OpenType، أو WOFF2 بعد فكّ ترميزه)، تسمّي الحزمة كل وجه بالاسم الوارد في جدول أسماء الملف ليعثر عليه InDesign تلقائيًا، وتعيد في `fonts` مصفوفة `{ path, bytes }` لكتابتها في مجلد `Document fonts/<الملف>` بجانب ملف `.idml`. ويحوّل `inlineObjects` (افتراضيًا `true`) الصيغ الرياضية والنوتة الموسيقية وعيّنات الألوان داخل السطر إلى كائنات مثبّتة، بينما يتجاوزها `false` مع تحذير `text.inline`.
+- **بنية الصفحات والرسوم والألوان**: تُوضع الصفحات بمقاسها النهائي في صفحات متقابلة أو مفردة (`spreads`) ضمن أقسام تحمل نمط الترقيم (عربيًا أو رومانيًا) ورقم البداية لكل سلسلة، ويمثّل نزف (bleed) الصفحة الأولى نزف المستند كله. تتحوّل الخطوط والمربعات والمسارات والصور إلى عناصر أصلية في InDesign، كما تتحوّل ألوان CMYK التي حدّدها المؤلف إلى عيّنات ألوان رباعية (process swatches) تحمل أسماءها في `colorPalette`.
+- **النصوص والإطارات والشارات**: يصبح نصّ كل إطار في صفحة مركّبة إطارَ نص واحدًا بقصة واحدة ونمط فقرة يحمل اسم نمط الإطار، وتترابط الإطارات المتسلسلة عبر `next` في قصة واحدة بحيث تبقى الفقرة المنقسمة بين إطارين فقرةً متصلة. أما النصوص خارج الصفحات المركّبة فينال كل كتلة منها إطار نص في موضعه الدقيق. وتحتفظ الإطارات التي صغّرت الملاءمةُ نصّها (`fit.shrinkText`) بالأحجام وتباعد الأسطر المصغَّرين مع تصغير الإزاحات ومواضع الجدولة والمسافات بين الفقرات (دون الحشوة الداخلية للإطار). تبدأ فقرة القائمة بعلامتها متبوعةً بحرف جدولة وإزاحة معلّقة، وتحتفظ الفقرات بإزاحاتها ومواضع جدولتها ومحاذاتها وأحرف التعبئة (leaders) ومسافاتها اللاحقة، وتتحوّل حشوة الإطار إلى هامش داخلي لإطار النص، كما تبقى فواصل الأسطر الإجبارية. وتبقى كلمات الشارات ضمن النص مع مستطيل خلفها للتعبئة والحدّ، فيما تتحوّل الشارة الفارغة إلى فسحة من مسافات رفيعة.
+- **حقول النماذج**: تتحوّل الشارات الحاملة لحقل نموذج (`field="…"`؛ راجع [مخرجات PDF › حقول النماذج](/ar/docs/configuration-pdf-output#حقول-النماذج)) إلى حقول نماذج في InDesign فوق مربعاتها بتعبئة الشارة وحدّها: مربع نص للنصوص والأرقام (باسم الحقل وحجم نص الشارة، مع `multiline` و`readonly` و`required` و`tooltip`)، ومربع تحرير وسرد للاختيارات، وخانة اختيار بمظهريها (مفعَّلة افتراضيًا متى أشارت قيمتها إلى ذلك)، مع استبعاد كلمات الحقل من المتن. ولأنّ حقول InDesign لا تخزّن قيمةً افتراضية أو تنسيق أرقام أو حسابات أو محاذاة، تُنقل هذه البيانات في تسميات البرامج النصية (script labels) للحقل (`postext:value` و`postext:format` و`postext:calc` بصيغة السمة `calc` شاملةً الأرقام والحسابات المتداخلة) مع إصدار تحذير `field.value` أو `field.script`. وعند تمرير `forms: false` تُكتب هذه الشارات كشارات عادية بقيمتها نصًا.
+- **الجداول والروابط واللغات**: يُصدَّر الجدول كجدول InDesign أصلي (وتتحوّل الزوايا المستديرة للجدول إلى قائمة مع تحذير `table.radius`). وتثبَّت الصيغ الرياضية والنوتة وعيّنات الألوان داخل السطر، وتتحوّل الروابط إلى ارتباطات تشعبية نحو عناوين URL أو صفحات. ومع حفظ فواصل الأسطر، يُكتب النص العربي واللغات من اليمين إلى اليسار في قصص RTL، أما مع `lineBreaks: 'reflow'` فيُكتب من اليسار إلى اليمين مع تحذير `text.rtl`. ويُكتب النص العمودي في قصص عمودية مع تحذير `text.vertical.*` لما لا يدعمه InDesign كنقاط التوكيد، بينما تُدرج صور SVG بصيغتها الأصلية التي يدعمها InDesign 2020 وما بعده (مع تحذير `image.svg`).
 
-وفي الاتجاه الآخر، تقرأ `idmlToPostext` ملف `.idml` وتعيد فصول كتاب Postext ‏(Markdown) وإعداداته وموارده، مع تقرير بما قُرئ وبما ليس له مقابل في Postext:
+وفي الاتجاه المعاكس، تستورد `idmlToPostext` ملف `.idml` وتُعيد فصول الكتاب بصيغة Markdown مع الإعدادات والموارد، مصحوبةً بتقرير مفصّل عمّا قُرئ وما ليس له مقابل مباشر في Postext:
 
 ```ts
 import { createBundle } from 'postext/bundle';
@@ -795,50 +823,55 @@ console.log(result.report.verdict, result.report.findings);
 const { bytes: book } = await createBundle(importBundleInput(result));
 ```
 
-- <strong>`idmlToPostext(bytes, options)`</strong> دالة متزامنة. `layout` قيمته `'pages'` (صفحات مركّبة تتبع الأصل صفحةً صفحة) أو `'flow'` (كتاب بنص متدفق) أو `'auto'` (الافتراضية: يختار المستورد ويذكر سببه في `reason`). وتقدّم `linkBytes(link)` بايتات صورة مرتبطة (`link.name`، `link.uri`)؛ والصور المضمّنة تُقرأ من الحزمة، والروابط التي بقيت بلا بايتات تُسرد في `missingLinks`. ويحمل الناتج `chapters` ‏(`{ title, markdown }`) و`config` (ما يحدّده المستند فقط) و`resources` مع `files` الخاصة بها و`fonts` التي يحتاج إليها الكتاب (الأسماء فقط: ملف `.idml` لا يحمل ملفات خطوط) و`report`: فيه `verdict` ‏(`faithful` أو `approximate` أو `lossy`) و`findings`، لكل منها `severity` ‏(`info`، `warning`، `loss`) و`message` و`count` و`examples`. و<strong>`importBundleInput(result)`</strong> هو مُدخَل `createBundle` من `postext/bundle`.
-- الأسطر التي ينهيها الأصل بفواصل أسطر إجبارية تبقى أسطر الكتاب: يفعّل المستورد `bodyText.justifyHardBreaks`. والكتاب المصدَّر من Postext يعود بالأسطر نفسها. والمستند المصنوع في InDesign يُقرأ مع فقد، يسرده التقرير. وسطر الأوامر يستورد بالأمر [`postext import-idml`](/ar/docs/command-line#import-idml)، وSandbox من [قائمة «جديد»](/ar/docs/sandbox-books-saving#استيراد-مستند-indesign) في لوحة الكتب؛ وتبقى [مهارة الوكيل](/ar/docs/skill) الطريقة الموصى بها لاستنساخ تخطيط الأصل، وتقارن صفحة [InDesign: الاستيراد والتصدير والنقل](/ar/docs/indesign) بين الطريقين. و`spreads` خيار في سطر الأوامر أيضًا (`--spreads`) منذ postext 1.78.
-- <strong>`readIdml(bytes)`</strong> و<strong>`inspectIdml(doc)`</strong> هما القارئ المنمَّط وحده: الحزمة في صورة `IdmlDocument`، وملخّص لها (الصفحات والقصص والخطوط والأنماط المستعملة والصور). <strong>`openIdmlArchive(zip)`</strong> تقرأ حزمة مضغوطة.
+- **`idmlToPostext(bytes, options)`**: دالة متزامنة تقبل `layout` بالقيم `'pages'` (صفحات مركّبة تحاكي الأصل صفحةً بصفحة)، أو `'flow'` (كتاب بنص متدفق)، أو `'auto'` (الافتراضية، حيث يختار المستورد الأنسب ويوضّح سببه في `reason`). تزوّد الدالة `linkBytes(link)` المستوردَ ببايتات الصور المرتبطة (`link.name` و`link.uri`) بينما تُقرأ الصور المضمَّنة مباشرةً من الحزمة وتُدرج الروابط المفقودة في `missingLinks`. يعيد الناتج `chapters` ‏(`{ title, markdown }`) و`config` (بما يحدّده المستند فقط) و`resources` مع `files` الخاصة بها، وقائمة أسماء `fonts` المطلوبة (إذ لا يحوي ملف `.idml` ملفات خطوط)، وتقرير `report` يشمل `verdict` ‏(`faithful` أو `approximate` أو `lossy`) و`findings` ‏(`severity`: `info` أو `warning` أو `loss`، مع `message` و`count` و`examples`). وتجهّز `importBundleInput(result)` هذا الناتج ليكون مُدخلًا جاهزًا للدالة `createBundle` من `postext/bundle`.
+- **الحفاظ على فواصل الأسطر وطرق الاستيراد**: يُفعِّل المستورد `bodyText.justifyHardBreaks` للإبقاء على فواصل الأسطر الإجبارية في الأصل؛ لذا يعود أي كتاب مُصدَّر أصلًا من Postext بأسطره نفسها تمامًا، بينما قد يظهر فقدٌ يسرده التقرير عند استيراد مستندات صُمِّمت يدويًا في InDesign. يمكنك الاستيراد عبر سطر الأوامر بالأمر [`postext import-idml`](/ar/docs/command-line#import-idml) أو من Sandbox عبر [قائمة «جديد»](/ar/docs/sandbox-books-saving#استيراد-مستند-indesign) في لوحة الكتب، وتبقى [مهارة الوكيل](/ar/docs/skill) الخيار الموصى به لإعادة بناء التخطيط بدقة؛ كما تقارن صفحة [InDesign: الاستيراد والتصدير والنقل](/ar/docs/indesign) بين المسارين. ومنذ postext 1.78 يدعم سطر الأوامر خيار `spreads` كذلك عبر `--spreads`.
+- **القراءة المنمَّطة منخفضة المستوى**: توفّر الدالتان `readIdml(bytes)` و`inspectIdml(doc)` قراءة الحزمة في صورة `IdmlDocument` وتلخيص محتوياتها (الصفحات والقصص والخطوط والأنماط والصور)، بينما تفتح `openIdmlArchive(zip)` الأرشيف المضغوط مباشرةً.
 
 ## تشغيل الإخراج في Web Worker
 
-**هذه هي الطريقة الموصى بها لاستخدام Postext في المتصفح.** إذا كنت تبني أي شيء تفاعلي، كمعاينة حيّة أو محرّر أو عارض يستجيب لتغيّر المقاس أو ساحة تجريب على غرار Sandbox، فشغّل خطّ المعالجة عبر `createLayoutWorker()` من `postext/worker`. لا تستدعِ `buildDocument` مباشرة على الخيط الرئيسي في شيفرة واجهة المستخدم.
+**هذه هي الطريقة الموصى بها لاستخدام Postext في المتصفح**. إذا كنت تطوّر واجهة تفاعلية—معاينة حيّة، أو محرّرًا، أو عارضًا يستجيب لتغيّر المقاس، أو ساحة تجريب شبيهة بـSandbox—فشغّل خطّ معالجة التنضيد عبر `createLayoutWorker()` من المسار الفرعي `postext/worker`، وتجنّب استدعاء `buildDocument` مباشرةً على الخيط الرئيسي في شيفرة الواجهة.
 
-يأتي Postext بنقطة دخول مخصّصة لعامل الويب هي `postext/worker`، تُخرج خطّ المعالجة من الخيط الرئيسي. وهي المسار الذي نتوقع أن تستخدمه غالبية عمليات التكامل: فمساحات عرض Canvas وHTML وPDF في Sandbox تتشارك جميعها مقبض `createLayoutWorker()` نفسه عبر خطّاف `useLayoutWorker` واحد (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) وتشغّله بإلغاء «الأحدث يفوز»، فتُلغي ضغطة المفتاح الجديدة البناء الجاري قبل أن ينتهي.
+ينقل المسار `postext/worker` عمل التنضيد بالكامل خارج الخيط الرئيسي، وهو النمط الذي نوصي به لمعظم عمليات التكامل. ففي Sandbox مثلًا، تشترك مساحات عرض Canvas وHTML وPDF في مقبض `createLayoutWorker()` واحد عبر خطّاف `useLayoutWorker` ‏(`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) وفق سياسة «الأحدث يفوز»، بحيث تلغي كل ضغطة مفتاح جديدة أي بناء قديم قيد التنفيذ قبل اكتماله.
 
-باختصار، التكامل المعتمد هو:
+يتلخّص سير العمل المعتمد في خمس خطوات بسيطة:
 
-1. **أنشئ** عاملًا مرة واحدة لكل مساحة عرض باستخدام `createLayoutWorker()`.
-2. **سجّل الخطوط** مرة واحدة لكل عائلة بإرسال كائنات `ArrayBuffer` قابلة للنقل عبر `registerFonts(payloads)`.
-3. **ابنِ** باستخدام `build(content, config, { signal })`، ممرّرًا `AbortSignal` جديدًا في كل استدعاء كي يمكن إلغاء عمليات البناء القديمة.
-4. **استبدل** أي بناء سابق بإلغاء إشارته *قبل* بدء البناء التالي؛ وهذا هو نمط «الأحدث يفوز».
-5. **تخلّص** من العامل حين يُفكّ تركيب المكوّن الذي يملكه.
+1. **أنشئ** عاملًا واحدًا لكل مساحة عرض باستدعاء `createLayoutWorker()`.
+2. **سجّل الخطوط** مرة واحدة لكل عائلة عبر إرسال مخازن `ArrayBuffer` قابلة للنقل إلى `registerFonts(payloads)`.
+3. **ابنِ المستند** باستخدام `build(content, config, { signal })`، مع تمرير `AbortSignal` جديدة في كل استدعاء لإلغاء العمليات الأقدم.
+4. **استبدل** أي بناء جارٍ بإلغاء إشارته *قبل* إطلاق البناء التالي (نمط «الأحدث يفوز»).
+5. **تخلّص** من العامل عبر `dispose()` فور فكّ تركيب المكوّن الذي يملكه.
 
-ويغذّي كائن `VDTDocument` نفسه العائد من `build(...)` كل المُخرِجات اللاحقة: `renderPage`/`renderPageToCanvas` لـCanvas، و`renderToHtmlIndexed` لـHTML، و`renderToPdf` (من `postext-pdf`) لـPDF. فتبني مرة واحدة في العامل وتحوّل إلى صور نقطية بقدر ما تحتاج الواجهة على الخيط الرئيسي.
+يغذّي كائن `VDTDocument` العائد من `build(...)` جميع المُخرِجات اللاحقة: `renderPage` و`renderPageToCanvas` لـCanvas، و`renderToHtmlIndexed` لـHTML، و`renderToPdf` (من `postext-pdf`) لـPDF. هكذا تنضّد المستند مرةً واحدة داخل العامل ثم ترسم منه بالقدر الذي تتطلّبه الواجهة على الخيط الرئيسي.
 
 ### ما يقدّمه لك العامل
 
-- **يبقى الخيط الرئيسي حرًّا.** يجري التحليل والقياس وكل تمريرات التوزيع داخل العامل. ولا يُمسّ الخيط الرئيسي إلا حين يُرسَل `VDTDocument` المكتمل إليه.
-- **إلغاء «الأحدث يفوز».** يمرّر `build(content, config, { signal })` إشارة `AbortSignal` إلى العامل. والإلغاء قبل الاكتمال يُطلق `AbortError` في الجانب الرئيسي؛ وداخل العامل يرمي خطّ المعالجة `BuildCancelledError` عند نقطة فحص الإلغاء التالية الخاصة بكل كتلة ويتوقف فورًا.
-- **ذاكرة قياس مؤقتة لكل عامل.** يحتفظ العامل بكائن `MeasurementCache` واحد طوال عمره. وعمليات البناء اللاحقة التي تتشارك الخط والنص والعرض تعيد استخدام قياسات الأسطر المخزّنة، فكتابة حرف واحد في مستند طويل لا تعيد قياس إلا الكتل التي تغيّرت مدخلاتها فعلًا.
-- **مقاييس مطابقة لمقاييس الخيط الرئيسي.** تُرسَل الخطوط إلى العامل على هيئة كائنات `ArrayBuffer` قابلة للنقل وتُسجَّل عبر `new FontFace(...)` في `FontFaceSet` الخاص بالعامل. ويقيس العامل بمقاييس خطوط Canvas نفسها التي كان الخيط الرئيسي سيستخدمها، فتتطابق مواضع تقسيم الأسطر وارتفاعات الأعمدة بايتًا ببايت.
-- **تبقى ذاكرة الصور النقطية للرياضيات قائمة عبر عمليات البناء في العامل.** يأتي راسم الصيغ الرياضية بذاكرة صور نقطية مفهرسة بالمحتوى إلى جانب الذاكرة المفهرسة بالهوية، إذ إن الاستنساخ البنيوي لكائن `MathRender` عبر حدود العامل كان سيُفوّت ذاكرة الهوية في كل إعادة بناء.
-- **الأسطر نفسها التي في الصفحة.** عنصر Canvas المُنشأ في عامل ليس له صفحة يأخذ منها لغة، والخط يُجيب برسوم أخرى بحسب اللغة. يضبط المحرّك لغة المستند (`locale`) على كل سياق يقيس به، في العامل كما في الصفحة، فيعيد `build()` الأسطر التي يعطيها `buildDocument` في صفحة بأي لغة ([`bodyText.shapingLanguage: 'document'`](/ar/docs/configuration-text#نص-المتن)، وهي القيمة الافتراضية منذ postext 1.30). ومع `'host'`، وهي القيمة التي يحتفظ بها الإعداد المحفوظ قبل 1.30، يقيس العامل بلا لغة والصفحة بلغتها، كما كان حتى postext 1.28.
+- **خيط رئيسي حرّ وسريع الاستجابة**: تجري مراحل التحليل وقياس النصوص وتمريرات التوزيع كلها داخل العامل، ولا ينشغل الخيط الرئيسي إلا لحظة استلام `VDTDocument` الجاهز.
+- **إلغاء فوري بنمط «الأحدث يفوز»**: يمرّر استدعاء `build(content, config, { signal })` إشارة `AbortSignal` إلى العامل. فإذا أُلغيت العملية قبل انتهائها، يستقبل الخيط الرئيسي `AbortError`، بينما يرمي خطّ المعالجة داخل العامل `BuildCancelledError` عند أول نقطة فحص تالية بين الكتل ويتوقّف فورًا.
+- **ذاكرة قياس مؤقتة طويلة العمر**: يحتفظ العامل بكائن `MeasurementCache` واحد طوال دورة حياته. ومع تشابه الخط والنص والعرض في عمليات البناء المتتالية، يُعاد استثمار قياسات الأسطر المخزّنة، فلا يعيد تعديل حرف واحد في كتاب طويل قياس سوى الكتل التي تغيّرت مدخلاتها فعلًا.
+- **تطابق تام مع مقاييس الخيط الرئيسي**: تُنقل بايتات الخطوط إلى العامل بصورة `ArrayBuffer` وتُسجَّل عبر `new FontFace(...)` في `FontFaceSet` الخاص به، فيقيس العامل بمقاييس خطوط Canvas نفسها التي يستعملها الخيط الرئيسي وتأتي فواصل الأسطر وارتفاعات الأعمدة متطابقةً بايتًا ببايت.
+- **ذاكرة صور نقطية للرياضيات صامدة عبر الحدود**: يعتمد راسم الصيغ الرياضية ذاكرةً مفهرسة بالمحتوى إلى جانب ذاكرة الهوية، حتى لا يُهدر الاستنساخ البنيوي لكائن `MathRender` عبر حدود العامل نتائجَ الرسم عند كل إعادة بناء.
+- **الأسطر نفسها في جميع اللغات**: لأنّ Canvas داخل العامل لا يرتبط بصفحة HTML يرث منها سمة اللغة، ولأنّ بعض الخطوط تبدّل رسومها تبعًا للغة، يضبط المحرّك لغة المستند (`locale`) صراحةً على كل سياق قياس في العامل كما في الصفحة. وبذلك تطابق أسطر `build()` ما تنتجه `buildDocument` في أي لغة (عبر [`bodyText.shapingLanguage: 'document'`](/ar/docs/configuration-text#نص-المتن)، وهي القيمة الافتراضية منذ postext 1.30؛ أما القيمة `'host'` التي تحتفظ بها الإعدادات المحفوظة قبل 1.30 فتترك العامل يقيس بلا لغة والصفحة بلغتها كما كان حتى postext 1.28).
 
 ### الواجهة البرمجية العامة
 
-يقع عميل العامل في المسار الفرعي `postext/worker`، وهو مجموعة قليلة من الأسماء:
+تضمّ نقطة الدخول `postext/worker` مجموعةً مركّزةً من الدوال والأنواع:
 
-- **`createLayoutWorker(opts?): LayoutWorkerHandle`**: ينشئ عاملًا مخصّصًا (أو يغلّف عاملًا تمرّره عبر `opts.worker`، أو يشغّل مدخل العامل الموجود في `opts.url`) ويُعيد مقبضًا محدّد الأنواع. انظر [تحميل العامل من CDN](#تحميل-العامل-من-cdn).
-- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: يرسل بايتات الخطوط إلى العامل. تُنقل المخازن (buffers)، فاحتفظ بنسخة جديدة على الخيط الرئيسي إن احتجت إلى إعادة إرسالها لاحقًا.
-- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: يحذف من العامل أشكال خطوط تلك العائلات، فيسري `registerFonts` التالي لعائلة منها بدل أن يُطابَق بالشكل الذي يحمله العامل من قبل.
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: يشغّل خطّ المعالجة. و`options` هو `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. وتجري عمليات البناء واحدةً تلو الأخرى بالترتيب؛ وإلغاء `signal` يوقف البناء أو يُخرجه من الطابور. ويُستدعى `onProgress({ pass, blocks, totalBlocks, pages })` كلما تقدّم وضع الكتل؛ ويتلقى `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` توقيتات مراحل البناء المكتمل، ومعها ما احتفظ به بناءٌ بـ`tapesKey` (`tapes`) والصفحات التي حملتها رقعة (`pagesSent`). و`resourcesKey` بصمة لـ`content.resources`: فعمليات البناء بالمفتاح نفسه ترسل القائمة مرة واحدة. و`cacheKey` بصمة للبناء كله: فالبناء الذي يحمل مفتاحًا عند العامل يُجاب من آخر بضعة مستندات لديه. و`tapesKey` يسمّي الفصل الجاري تحريره، ويُخرَج انطلاقًا من بنائه السابق ([الإخراج من جديد](/ar/docs/architecture#الإخراج-من-جديد)).
-- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**: يبني في ذاكرة المستندات المؤقتة في العامل دون أن يعيد المستند، لفصل قد يفتحه القارئ بعد ذلك؛ ويُجاب `build` التالي بذلك `cacheKey` من الذاكرة المؤقتة.
-- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**: يشغّل `prepareFonts` في الصفحة، ثم يرسل إلى العامل أشكال الخطوط التي وجدها؛ انظر [تحميل العامل من CDN](#تحميل-العامل-من-cdn).
-- **`LayoutWorkerHandle.dispose(): void`**: يُنهي العامل ويرفض أي عمليات بناء معلّقة بـ`AbortError`.
-- **`FontPayload`**: `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. `weight` سلسلة وزن CSS (`'700'`، `'bold'`)؛ وتقبله `registerFonts` أيضًا رقمًا (`700`). ويُنقل `buffer` إلى العامل حين تستدعي `registerFonts`. ويميّز `featureSettings` شكلَ خطٍّ من عائلة بميزات (انظر أنماط الأرقام)؛ وتضبطه `prepareFonts`.
-- **`BuildCancelledError`** (يُعاد تصديره من `postext`): ما ترميه `buildDocument` داخليًا حين تُعيد `options.shouldCancel` القيمة `true`. لا تراه عادة على الخيط الرئيسي: فبروتوكول العامل يحوّله إلى `AbortError` قبل أن يصل إلى شيفرتك.
+- **`createLayoutWorker(opts?): LayoutWorkerHandle`**: ينشئ عاملًا مخصّصًا (أو يغلّف عاملًا جاهزًا عبر `opts.worker`، أو يشغّل سكربت العامل من `opts.url`) ويعيد مقبضًا محدّد الأنواع. راجع [تحميل العامل من CDN](#تحميل-العامل-من-cdn).
+- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: ينقل بايتات الخطوط إلى العامل. وبما أنّ المخازن (buffers) تُنقل ولا تُنسخ، احتفظ بنسخة جديدة على الخيط الرئيسي إن كنت ستعيد إرسالها لاحقًا.
+- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: يزيل وجوه خطوط تلك العائلات من العامل حتى يسري أي استدعاء تالٍ لـ`registerFonts` بدل مطابقته بالوجه السابق.
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: يشغّل خطّ المعالجة بالتتابع (عملية تلو الأخرى)، مع إمكانية إيقاف البناء الجاري أو إزالته من الطابور عبر `signal`. يقبل `options` الحقول `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`:
+  - يستدعي `onProgress({ pass, blocks, totalBlocks, pages })` مع تقدّم تنضيد الكتل.
+  - يمرّر `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` توقيتات المراحل بعد الاكتمال، وما احتفظ به بناء `tapesKey` (`tapes`)، والصفحات المُرسلة ضمن رقعة (`pagesSent`).
+  - تحدّد `resourcesKey` بصمةً لقائمة `content.resources` بحيث لا تُرسل القائمة إلا مرة واحدة للعمليات ذات المفتاح نفسه.
+  - تحدّد `cacheKey` بصمةً للبناء كاملًا لإعادة النتيجة فورًا من ذاكرة آخر المستندات المحفوظة في العامل.
+  - يسمّي `tapesKey` الفصل قيد التحرير ليُعاد تنضيده تدريجيًا انطلاقًا من بنائه السابق (راجع [الإخراج من جديد](/ar/docs/architecture#الإخراج-من-جديد)).
+- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**: يبني المستند مسبقًا داخل ذاكرة العامل المؤقتة من دون إرجاعه، لتهيئة فصلٍ قد يفتحه القارئ تاليًا بحيث يستجيب استدعاء `build` اللاحق بذلك `cacheKey` مباشرةً من الذاكرة.
+- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**: ينفّذ `prepareFonts` على الصفحة ثم يرسل إلى العامل وجوه الخطوط التي جمعها (انظر [تحميل العامل من CDN](#تحميل-العامل-من-cdn)).
+- **`LayoutWorkerHandle.dispose(): void`**: يُنهي العامل فورًا ويرفض أي عمليات بناء معلّقة بالخطأ `AbortError`.
+- **`FontPayload`**: كائن بالصيغة `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. تقبل `weight` سلسلة وزن CSS مثل `'700'` أو `'bold'` (وتقبلها `registerFonts` رقمًا مثل `700` أيضًا). يُنقل `buffer` عند استدعاء `registerFonts`، بينما يميّز `featureSettings` وجه الخط في العائلات ذات الميزات (انظر أنماط الأرقام) وتضبطه `prepareFonts` تلقائيًا.
+- **`BuildCancelledError`** (مُعاد تصديره من `postext`): الاستثناء الداخلي الذي ترميه `buildDocument` عندما تعيد `options.shouldCancel` القيمة `true`. لا يصلك عادةً على الخيط الرئيسي لأنّ بروتوكول العامل يحوّله إلى `AbortError` قبل وصوله إلى شيفرتك.
 
-وتنشر الحزمة أيضًا مسار `postext/worker/entry` الذي يشير إلى سكربت العامل المُصرَّف. وتحلّ `createLayoutWorker()` عنوان URL هذا تلقائيًا؛ ولا تحتاج إلى الإشارة إليه صراحة إلا حين تتطلب أداة التجميع لديك استدعاء `new Worker(new URL(...), { type: 'module' })` مكتوبًا يدويًا، أو حين تقدّم المدخل بنفسك (`opts.url`).
+كذلك تنشر الحزمة المسار `postext/worker/entry` الذي يشير إلى سكربت العامل المُصرَّف. تحلّ `createLayoutWorker()` هذا العنوان تلقائيًا، ولا تحتاج إلى استدعائه صراحةً إلا إذا فرضت أداة التجميع لديك كتابة `new Worker(new URL(...), { type: 'module' })` يدويًا أو عند تقديم المدخل بنفسك عبر `opts.url`.
 
 ### التكامل الأدنى
 
@@ -881,7 +914,7 @@ async function rebuild(
 layout.dispose();
 ```
 
-وحين يُغلَّف في مكوّن React يكون شكله:
+وهكذا يبدو النمط نفسه مغلَّفًا داخل مكوّن React:
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -940,15 +973,15 @@ export function CanvasPreview({
 }
 ```
 
-النمط واحد دائمًا: **أنشئ مرة واحدة، وسجّل الخطوط مرة واحدة، وابنِ مع AbortSignal مرات كثيرة، وتخلّص من العامل عند فكّ التركيب.**
+القاعدة الذهبية ثابتة في كل إطار عمل: **أنشئ العامل مرة واحدة، وسجّل الخطوط مرة واحدة، وابنِ مع AbortSignal مرارًا، وتخلّص من العامل عند فكّ التركيب**.
 
 ### تحميل العامل من CDN
 
-يجب أن يأتي سكربت العامل من أصل الصفحة نفسه، لذا لا تستطيع نسخة من `postext/worker` تقدّمها شبكة توصيل محتوى (CDN) أن تشغّل الملف `layout.worker.js` المجاور لها. وتعالج `createLayoutWorker()` ذلك:
+تشترط المتصفحات أن يأتي سكربت عامل الويب من أصل الصفحة نفسه (same-origin)، ولذلك تعجز نسخة `postext/worker` المحمَّلة من شبكة توصيل محتوى (CDN) عن تشغيل ملف `layout.worker.js` المجاور لها مباشرةً. وتتكفّل `createLayoutWorker()` بتجاوز هذه العقبة تلقائيًا:
 
-- **esm.sh، دون خيارات.** حين يكون `postext/worker` نفسه قد حُمّل من esm.sh (ويكون عنوان URL لوحدته مثل `https://esm.sh/postext@1.5.0/es2022/worker.mjs`)، يشغّل العميل `https://esm.sh/postext@1.5.0/worker/entry` المقابل عبر وحدة blob من سطر واحد ومن الأصل نفسه تستورده. ويصحّ الأمر نفسه على الاستيرادات التي تضيف `?deps=` أو `?external=` أو `?alias=`، وعلى الصيغة `https://esm.sh/*postext@1.5.0/worker`. ويحصل العامل دائمًا على البناء العادي لذلك الإصدار، لأن العامل لا يملك خريطة استيراد (import map) يحلّ بها التبعيات الخارجية.
-- **أي خادم آخر، مع `url`.** لا تُكتشف شبكات CDN الأخرى، مثل jsDelivr (`/+esm`) أو unpkg. وتشغّل `createLayoutWorker({ url })` وحدة مدخل العامل الموجودة في `url`: مباشرة إن كان العنوان من الأصل نفسه، وعبر غلاف blob نفسه إن كان من أصل آخر. ويجب أن يسمح ذلك الخادم بالطلبات عبر الأصول (CORS).
-- **أدوات التجميع لا تغيّر شيئًا.** مع Vite أو webpack أو Next.js، واصل استدعاء `createLayoutWorker()` دون خيارات: فهي تُخرج العامل جزءًا (chunk) من تطبيقك.
+- **مع esm.sh دون خيارات إضافية**: متى حُمِّلت `postext/worker` من `esm.sh` (بعنوان وحدة مثل `https://esm.sh/postext@1.5.0/es2022/worker.mjs`)، يشغّل العميل مدخل `https://esm.sh/postext@1.5.0/worker/entry` المقابل عبر وحدة `blob` من سطر واحد تنتمي إلى أصل الصفحة وتستورده. ينطبق هذا أيضًا على الاستيرادات التي تحوي `?deps=` أو `?external=` أو `?alias=`، وعلى الصيغة `https://esm.sh/*postext@1.5.0/worker`. ويحصل العامل دائمًا على البناء القياسي لذلك الإصدار لعدم امتلاك العمال خريطة استيراد (import map) لحلّ التبعيات الخارجية.
+- **مع أي خادم آخر عبر الخيار `url`**: لا يُكتشف غير `esm.sh` تلقائيًا (مثل jsDelivr `(/+esm)` أو unpkg). مرّر `createLayoutWorker({ url })` لتشغيل مدخل العامل من ذلك العنوان مباشرةً إن كان من الأصل نفسه، أو عبر غلاف `blob` إن كان من أصل خارجي (مع اشتراط سماح ذلك الخادم بطلبات CORS).
+- **أدوات التجميع لا تتأثر**: عند العمل مع Vite أو webpack أو Next.js، واصل استدعاء `createLayoutWorker()` بلا خيارات، إذ تتولّى أداة التجميع إخراج العامل جزءًا (chunk) ضمن حزمة تطبيقك.
 
 ```js
 import { createLayoutWorker } from 'https://esm.sh/postext/worker';
@@ -964,30 +997,30 @@ await layout.registerFonts(await Promise.all([face(400, 'normal'), face(700, 'no
 const doc = await layout.build({ markdown }, { bodyText: { fontFamily: 'EB Garamond' } });
 ```
 
-**لا يرى العامل خطوط الصفحة.** فله مجموعة خطوط خاصة به لا تحوي إلا أشكال الخطوط المرسلة عبر `registerFonts` والخطوط المثبّتة على النظام. وحين يُنضّد بناءٌ نصًا بعائلة لا يجدها العامل، يُقاس ذلك النص بخط بديل، فلا تتطابق مواضع تقسيم أسطره مع الصفحة. ويطبع العميل حينئذ تحذيرًا واحدًا في وحدة التحكم لكل عائلة (`"EB Garamond" is not available inside the layout worker…`)، ويسرد العائلات في `BuildStats.missingFonts`، التي يتلقاها رد النداء `onStats` الخاص بـ`build`. ويذكر المستند نفسه أشكال الخطوط ذاتها في تحذيرات محتوى من نوع `fontFallback`.
+**لا يرى العامل خطوط الصفحة الرئيسية**؛ بل يملك مجموعة خطوط مستقلة لا تضمّ سوى الوجوه المُرسلة عبر `registerFonts` وخطوط النظام المثبّتة. وإذا نُضِّد نصٌّ بعائلة غائبة عن العامل، قيس بالخط البديل واختلفت مواضع تقسيم أسطره عن الصفحة. عندها يطبع العميل تحذيرًا واحدًا في وحدة التحكم لكل عائلة مفقودة (`"EB Garamond" is not available inside the layout worker…`)، ويسردها في `BuildStats.missingFonts` الواردة إلى ردّ النداء `onStats` في `build`، كما يوثّقها المستند في تحذيرات المحتوى من نوع `fontFallback`.
 
-تشغّل `handle.prepareFonts(content, config, options)` الدالة [`prepareFonts`](#تحميل-الخطوط-قبل-الإخراج) في الصفحة، ثم ترسل إلى العامل ملفات كل شكل خط يحفظه سجل الخطوط (ملفات المحلِّل، وأشكال الحزمة، وقواعد `@font-face` المقروءة في الصفحة)، ولا ترسل من الشرائح إلا ما يحوي محارف المستند. وحين تصل أشكال الخطوط إلى العامل، يطرح قياسات تلك العائلات وحدها وذاكرته المؤقتة للمستندات المنجزة.
+لتبسيط هذه الخطوة، تشغّل `handle.prepareFonts(content, config, options)` الدالة [`prepareFonts`](#تحميل-الخطوط-قبل-الإخراج) على الصفحة ثم تنقل إلى العامل ملفات وجوه الخطوط المحفوظة في سجل الخطوط (ملفات المحلِّل، ووجوه الحزمة، وقواعد `@font-face` المقروءة من الصفحة) مقتصرةً على الشرائح التي تغطي محارف المستند. وفور وصول هذه الوجوه، يطرح العامل قياسات تلك العائلات وذاكرته المؤقتة للمستندات المنجزة.
 
-وقد تصل أشكال الخطوط إلى العامل بعد إخراج أيضًا: وزن تبيّن أن الصفحات تحتاج إليه، أو شريحة `unicode-range` أخرى من الوزن نفسه، أو ملف رُفع من جديد باسم العائلة نفسه. والإخراج التالي يقيس بها. ولا يفعل canvas العامل ذلك من تلقاء نفسه: ففي Chrome يحلّ الخط أول مرة تُسند إليه صيغة الخط المختصرة، ولا يعود إلى مجموعة الخطوط من أجل تلك الصيغة، فيبقى النص بعروض شكل الخط الذي أجاب أولًا. لذلك يكتب العامل اسم العائلة مرة أخرى في الصيغ التي يسندها بعد أن يصل شكل من تلك العائلة متأخرًا (`Geist, Geist`): قائمة عائلات أخرى في نظر canvas، والخط نفسه والعروض نفسها. والمستندات التي يعيدها تحتفظ بسلاسل الخطوط كما يكتبها المحرّك، والعامل الذي تصله أشكال خطوطه قبل أول إخراج يسند كل صيغة كما هي.
+وقد تصل وجوه خطوط إضافية إلى العامل *بعد* بناء سابق—مثل وزن لم يُكتشف احتياجه إلا بعد التنضيد، أو شريحة `unicode-range` جديدة للوزن نفسه، أو ملف أُعيد رفعه بالاسم نفسه—فيقيس البناء التالي بها مباشرةً. ولأنّ Canvas في Chrome يحلّ الخط عند أول إسناد لصيغته المختصرة ولا يعاود فحص مجموعة الخطوط لتلك الصيغة، يحتال العامل على ذلك بكتابة اسم العائلة مكرّرًا في الصيغ اللاحقة بعد وصول وجه متأخر (مثل `Geist, Geist`)، فيعاملها Canvas كقائمة عائلات جديدة بالخط والعروض نفسيهما، بينما تحتفظ المستندات العائدة بسلاسل الخطوط القياسية، ولا يتغيّر شيء حين تصل الخطوط كلها قبل أول إخراج.
 
 ### جمع بيانات الخطوط (Fontsource / Google Fonts)
 
-تأخذ `registerFonts` بايتات الخطوط الخام. والخيط الرئيسي هو المكان المناسب لجلبها، لأن ذاكرة مؤقتة مركزية تتيح لعدة نُسخ من العامل أن تتشارك البايتات نفسها.
+تتطلّب `registerFonts` بايتات الخطوط الخام، ويُعدّ الخيط الرئيسي المكان الأمثل لجلبها بحيث تتشارك عدة نُسخ من العامل ذاكرةً مؤقتةً مركزيةً للبايتات نفسها.
 
-ودالة `collectFontPayloadsForFamilies` في Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`) تطبيق مرجعي. وهي:
+تمثّل الدالة `collectFontPayloadsForFamilies` في Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`) تطبيقًا مرجعيًا لهذا المسار؛ إذ تعمل وفق الخطوات التالية:
 
-1. تستعلم `https://api.fontsource.org/v1/fonts/{family-id}` لمعرفة الأوزان والأنماط التي تملكها العائلة.
-2. تقرأ المجموعات الفرعية للعائلة ونطاق `unicode-range` لكل منها من حزمتها على jsDelivr (`@fontsource/{family-id}@5/400.css`)، مرة لكل عائلة. ثم تُطلب الملفات من الإصدار المحدد الذي أُجيب منه عن ورقة الأنماط تلك (`x-jsd-version` من jsDelivr)، فلا تصل العائلة أبدًا من إصدارين من حزمتها.
-3. تنزّل كل ملفات الشكل العادي والعريض ومائليهما لكل عائلة (`files/{family-id}-{subset}-{weight}-{style}.woff2`)؛ أما `collectFontPayloadsForConfig(config, markdown)` فتأخذ الأوزان والأنماط التي تطلبها الإعدادات. وهي ملفات ثابتة، هي التي يضمّنها ملف PDF، فيقيس العامل بما يرسم به PDF. والملف المتغيّر يعطي عروض تقدّم أخرى بين اثنين من أصوله (masters)، فينقسم في موضع آخر السطرُ الذي لا يفصله عن طول السطر إلا جزء من البكسل.
-4. تُعيد `FontPayload[]` يكون فيها `buffer` كائن `ArrayBuffer` جديدًا في كل استدعاء، وهذا مهم لأن `registerFonts` تنقل المخزن وتترك النسخة في جانب المُرسِل منفصلة (detached).
+1. تستعلم من `https://api.fontsource.org/v1/fonts/{family-id}` عن الأوزان والأنماط المتوفرة في العائلة.
+2. تقرأ المجموعات الفرعية ونطاقات `unicode-range` من حزمة العائلة على jsDelivr ‏(`@fontsource/{family-id}@5/400.css`) مرةً واحدة لكل عائلة، ثم تطلب جميع الملفات من رقم الإصدار الدقيق نفسه المذكور في ترويسة `x-jsd-version` لضمان عدم اختلاط ملفات من إصدارين مختلفين.
+3. تنزّل ملفات الشكل العادي والعريض ومائليهما لكل عائلة (`files/{family-id}-{subset}-{weight}-{style}.woff2`)، بينما تقتصر `collectFontPayloadsForConfig(config, markdown)` على الأوزان والأنماط التي تطلبها الإعدادات. هذه الملفات هي ملفات ثابتة تطابق تمامًا ما يضمّنه PDF، مما يضمن توافق قياسات العامل مع رسم PDF (إذ قد تعطي الخطوط المتغيّرة عروضَ تقدّم تختلف بكسور البكسل بين أصولها فتغيّر فواصل الأسطر الحرجة).
+4. تعيد مصفوفة `FontPayload[]` يحمل كل عنصر فيها كائن `ArrayBuffer` جديدًا في كل استدعاء، لأنّ `registerFonts` تنقل المخزن وتترك النسخة لدى المُرسِل منفصلةً (detached).
 
-تُرتَّب ملفات الوزن والنمط الواحد كما يعلنها مثال CodePen من دليل الوصفات: `latin` أولًا وملفات الكتابة نفسها آخرًا (`arabic`، والشرائح المرقّمة لعائلة صينية أو يابانية)، لأن الملف المضاف أخيرًا هو الذي يجيب عن محرف موجود في ملفين. والعائلة التي لا ملفات لها في Fontsource تُقرأ من ورقة أنماط Google CSS2، وهي لا تُعيد WOFF2 إلا لسلاسل User-Agent الشبيهة بالمتصفحات.
+تُرتَّب ملفات الوزن والنمط الواحد وفق الترتيب المعتمد في مثال CodePen: `latin` أولًا ثم ملفات الكتابة الأساسية أخيرًا (مثل `arabic` أو الشرائح المرقّمة للخطوط الصينية واليابانية)، لأنّ آخر ملف مُضاف هو الذي يغلب عند اشتراك محرف بين ملفين. أما العائلات الغائبة عن Fontsource فتُجلب من ورقة أنماط Google CSS2 (التي لا تقدّم ملفات WOFF2 إلا مع ترويسة `User-Agent` مماثلة للمتصفحات).
 
-واقرنها بـ`getConfigFontFamilies(config)` للحصول على قائمة العائلات التي سيرسمها إعداد `PostextConfig` معيّن فعلًا (نص المتن، والعناوين، ورموز القوائم النقطية، وأرقام القوائم المرقّمة).
+اقرن هذه الخطوة بالدالة `getConfigFontFamilies(config)` لحصر العائلات التي سيحتاجها إعداد `PostextConfig` معيّن فعلًا (نص المتن، والعناوين، ورموز القوائم النقطية، وأرقام القوائم المرقّمة).
 
 ### الإلغاء التعاوني داخل المحرّك
 
-إذا كنت تشغّل `buildDocument` بنفسك، داخل عامل مخصّص مثلًا، فإن خطّ المعالجة يتيح خطّاف `shouldCancel` يمكنك استخدامه مباشرة:
+إذا كنت تشغّل `buildDocument` بنفسك داخل عامل ويب مخصّص، يوفّر المحرّك خطّاف `shouldCancel` للإلغاء المباشر:
 
 ```ts
 import { buildDocument, BuildCancelledError } from 'postext';
@@ -1003,11 +1036,11 @@ try {
 }
 ```
 
-تُستدعى `shouldCancel` مرة واحدة لكل كتلة من المستوى الأعلى أثناء التوزيع. والخطّاف تعاوني عن قصد: فهو لا يستطيع إيقاف استدعاء الإخراج الخاص بمكتبة pretext في منتصف سطر، لكنه يُبقي دقة الإلغاء صغيرة بما يكفي (أجزاء من الثانية) كي لا ينتظر مستخدمٌ سريع الكتابة بناءً قديمًا أبدًا.
+يُفحص `shouldCancel` مرة واحدة عند كل كتلة من المستوى الأعلى أثناء التوزيع. وقد صُمِّم الخطّاف ليكون تعاونيًا عن قصد: فهو لا يقطع استدعاء مكتبة `pretext` في منتصف سطر، لكنه يحافظ على استجابة الإلغاء في حدود أجزاء من الثانية بحيث لا ينتظر الكاتب السريع بناءً قديمًا أبدًا.
 
 ### تصدير PDF انطلاقًا من العامل
 
-يأخذ مُخرِج PDF كائن `VDTDocument` جاهزًا ويحوّله إلى بايتات PDF. وهو **لا** يعيد تشغيل الإخراج. ويعني ذلك أن مسار PDF المعتمد في المتصفح يقترن بالعامل اقترانًا طبيعيًا: ابنِ VDT في العامل (بعيدًا عن الخيط الرئيسي، وقابلًا للإلغاء، ومعيدًا استخدام الذاكرة المؤقتة)، ثم استدعِ `renderToPdf` على الخيط الرئيسي على VDT نفسه.
+لا يعيد مُخرِج PDF تشغيل عملية التنضيد؛ بل يكتفي بقراءة كائن `VDTDocument` الجاهز وتحويله إلى بايتات PDF. لذلك ينسجم تصدير PDF في المتصفح بسلاسة تامة مع عامل التنضيد: ابنِ شجرة VDT داخل العامل (بعيدًا عن الخيط الرئيسي، مع دعم الإلغاء والذاكرة المؤقتة)، ثم مرّرها إلى `renderToPdf`:
 
 ```ts
 import type { LayoutWorkerHandle } from 'postext/worker';
@@ -1034,22 +1067,20 @@ export async function exportPdf(
 }
 ```
 
-إذا كنت تحتفظ أصلًا بمقبض عامل للمعاينة الحيّة، فأعد استخدامه للتصدير بدلًا من تشغيل عامل ثانٍ، فذاكرة القياس المؤقتة داخل العامل تجعل تصدير PDF الذي يلي معاينة على الشاشة شبه مجاني.
-
-وفي الكتاب الطويل، تستغرق كتابة ملف PDF نفسه ثواني أيضًا؛ ويشغّل `postext-pdf/worker` تلك الخطوة على عامل خاص بها (انظر [رسم PDF على عامل](/ar/docs/configuration-pdf-output#إنتاج-ملف-pdf-في-عامل)).
+وإذا كان تطبيقك يحتفظ أصلًا بمقبض عامل للمعاينة الحيّة، فأعد استخدامه للتصدير بدل إنشاء عامل ثانٍ؛ فذاكرة القياس المؤقتة في العامل تجعل بناء VDT للتصدير عقب المعاينة شبه فوري. وفي الكتب الطويلة قد تستغرق كتابة بايتات PDF نفسها بضع ثوانٍ، وعندها يمكنك نقل تلك الخطوة أيضًا إلى عامل مستقل عبر `postext-pdf/worker` (راجع [رسم PDF على عامل](/ar/docs/configuration-pdf-output#إنتاج-ملف-pdf-في-عامل)).
 
 ### متى تستخدم العامل ومتى لا تستخدمه
 
-استخدم العامل في:
+استخدم عامل الويب في الحالات التالية:
 
-- **المعاينات الحيّة والمحرّرات وساحات التجريب.** أي حالة يُعاد فيها بناء المستند استجابةً لإدخال المستخدم.
-- **عارضات HTML التي تستجيب لتغيّر المقاس** وتعيد تشغيل الإخراج مع كل نبضة من `ResizeObserver`.
-- **تصدير PDF داخل المتصفح** حين يُطلق من واجهة فيها معاينة حيّة أصلًا؛ أعد استخدام مقبض العامل الموجود كي يستفيد التصدير من ذاكرة القياس المؤقتة.
-- **تبويبات إخراج متعددة** تحتاج جميعها إلى VDT نفسه (مساحات عرض Canvas / HTML / PDF في Sandbox تتشارك مقبض عامل واحدًا لكل تركيب لمساحة العرض).
+- **المعاينات الحيّة والمحرّرات وساحات التجريب**: كل سيناريو يُعاد فيه تنضيد المستند استجابةً لتحرير المستخدم.
+- **عارضات HTML المتجاوبة مع المقاس**: عندما يُعاد التنضيد مع كل تحديث من `ResizeObserver`.
+- **تصدير PDF داخل المتصفح**: متى انطلق من واجهة فيها معاينة حيّة أصلًا، إذ تستفيد مباشرةً من ذاكرة القياس المؤقتة في مقبض العامل القائم.
+- **تبويبات العرض المتعددة**: عندما تحتاج عدة عارضات إلى شجرة VDT نفسها (مثل مساحات عرض Canvas وHTML وPDF في Sandbox التي تتشارك مقبض عامل واحدًا لكل مساحة عرض).
 
-واستغنِ عن العامل في:
+واستغنِ عن العامل في الحالات التالية:
 
-- **التوليد على جانب الخادم**: لا يملك Node كائن `FontFaceSet` الخاص بالمتصفح، وأنت تتحكم في الخيط على أي حال.
-- **عمليات التصدير المعزولة التي تجري مرة واحدة** (أداة سطر أوامر، أو سكربت تصدير بلا واجهة، أو Cloud Function) حيث لا توجد واجهة تفاعلية يمكن حجبها. فاستدعاء `buildDocument` مباشرة أبسط ويتجنّب كلفة النقل الأولي للخطوط.
+- **التوليد على الخادم**: لا توفّر بيئة Node كائن `FontFaceSet` الخاص بالمتصفح، وأنت تدير الخيط بالكامل على أي حال.
+- **عمليات التصدير المفردة المعزولة**: أدوات سطر الأوامر، وسكربتات التصدير بلا واجهة، والدوال السحابية حيث لا توجد واجهة تفاعلية قد تتجمّد؛ فاستدعاء `buildDocument` مباشرةً أبسط ويتفادى كلفة النقل الأولي للخطوط.
 
 

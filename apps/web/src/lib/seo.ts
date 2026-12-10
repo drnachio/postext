@@ -10,8 +10,11 @@ export function ogLocale(locale: string): string {
   return isSiteLocale(locale) ? LOCALE_INFO[locale].ogLocale : "en_US";
 }
 
-export function alternateOgLocales(locale: string): string[] {
-  return routing.locales
+export function alternateOgLocales(
+  locale: string,
+  availableLocales: readonly string[] = routing.locales
+): string[] {
+  return availableLocales
     .filter((l) => l !== locale)
     .map((l) => ogLocale(l));
 }
@@ -102,7 +105,7 @@ export function buildMetadata(input: SeoInput): Metadata {
       title: ogTitle ?? title,
       description: ogDescription ?? description,
       locale: ogLocale(locale),
-      alternateLocale: alternateOgLocales(locale),
+      alternateLocale: alternateOgLocales(locale, locales),
       // Without an explicit image, leave the key out: Next only falls back
       // to the route's `opengraph-image` when `images` is not an own
       // property, even an undefined one.

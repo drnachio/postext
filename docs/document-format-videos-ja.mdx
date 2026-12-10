@@ -3,24 +3,26 @@
 export const metadata = {
   title: '文書形式：動画',
   sidebarTitle: '動画',
-  description: '動画リソース：YouTube、Vimeo、自前のファイルとHLSストリーム、出力ごとの表示、動画のフィールド、ポスター画像とアドレス、プレイヤー、VDTとバンドル、Folioのページで再生する動画',
+  description: '書籍に動画を取り込むためのリソース仕様。YouTube・Vimeo・自前ファイル・HLSストリームの扱い、紙面・PDF・HTML・EPUB・Folioでの出力表現、ポスター画像とQRコード、プレーヤー設定やVDT・バンドル構造まで解説します。',
   lang: 'ja',
   lastUpdated: '2026-11-11',
   readingTime: '10分',
   order: 31,
   parent: 'document-format',
-  plainSummary: "このページでは、本の動画を説明します。動画はYouTubeやVimeoのものでも、自前のファイルでもかまいません。本文では画像と同じように参照し、図や表と同じく独自の番号が付きます。紙とPDFでは、再生マークと、動画を開くQRコードの付いた1枚の静止画になります。Web表示と電子書籍では再生できます。3Dの本では、静止画をクリックするとそのページの上で動画が再生され、ページをめくる間も止まりません。",
+  plainSummary: "このページでは、Postextの書籍に動画を取り込む方法を解説します。動画はYouTubeやVimeoの埋め込みだけでなく、自前の動画ファイルや配信ストリームにも対応しています。本文では図や表と同じように参照でき、専用の系列で番号が振られます。紙面やPDFでは再生マークとQRコード付きの静止画として印刷され、HTMLやEPUBでは実際に再生でき、さらに3DのFolio表示ではページをめくる動きに合わせて紙面の上でそのまま映像が流れます。",
 };
 
 # 文書形式：動画
 
-動画は画像と同じリソースです。一度宣言し、本文で参照すると、参照のあとの最初の空いた場所にフロートします。参照、番号付け、配置、回り込みについては[文書形式：画像と表](/ja/docs/document-format-resources)で説明しています。ここからは動画に固有の内容です。
+動画も図版や表と同じ「リソース」の1つです。あらかじめリソースとして定義しておき、本文から参照すると、参照箇所に続く最初の空きスペースへフロートとして配置されます。参照や番号付け、配置・回り込みといった共通の仕組みは[文書形式：画像と表](/ja/docs/document-format-resources)で説明しています。このページでは、動画ならではの仕様と各出力形式での振る舞いを見ていきましょう。
 
 <YouTubeVideo film="videos" />
 
 ## 動画
 
-**動画**リソース（`kind: 'video'`）は、YouTubeまたはVimeoの動画、あるいは自前の動画です。自前の動画は、本に含めたファイル（MP4、WebM）でも、Webのアドレスにあるもの、つまりサーバー上のファイルや**HLSストリーム**（`.m3u8`のプレイリスト）でもかまいません。画像と同じように配置、キャプション付け、フロート、参照ができ、独自の系列で番号が付きます。組み込みの`video`の種類は、*Figure 1.1*や*Table 1.1*と並んで*Video 1.1*、*Video 1.2*…と表示します（[設定 › リソースの種類](/ja/docs/configuration-resources#リソースの種類)を参照）。各出力は、それぞれ可能な形で動画を表示します。
+1つのソースから紙の本とデジタル書籍の両方を作るとき、動画は媒体ごとに最適な姿へ切り替わります。**動画**リソース（`kind: 'video'`）では、YouTubeやVimeoの動画に加えて、自前の動画も扱えます。自前の動画は本に同梱したファイル（MP4、WebMなど）でも、サーバー上の動画ファイルや**HLSストリーム**（`.m3u8`プレイリスト）を指すURLでも構いません。
+
+配置・キャプション・フロート・相互参照の扱いは画像とまったく同じで、図（*Figure 1.1*）や表（*Table 1.1*）と並ぶ独立した番号系列として*Video 1.1*、*Video 1.2*…のように採番されます（[設定 › リソースの種類](/ja/docs/configuration-resources#リソースの種類)を参照）。出力先に応じた表示は次のとおりです。
 
 <table>
   <thead>
@@ -32,19 +34,19 @@ export const metadata = {
   <tbody>
     <tr>
       <td>Canvas、PDF</td>
-      <td>動画の1フレームである<strong>ポスター画像</strong>に、再生マークと動画を開くQRコードを重ねて表示します（<a href="/ja/docs/configuration-resources#動画スタイル">設定 › 動画スタイル</a>）。PDFでは、ポスター画像は動画へのリンクにもなります。</td>
+      <td>動画の1フレームを切り出した<strong>ポスター画像</strong>に、再生マークと動画URLを開くQRコードを重ねて印刷します（<a href="/ja/docs/configuration-resources#動画スタイル">設定 › 動画スタイル</a>）。PDFでは、ポスター画像自体が動画へのクリック可能なリンクにもなります。</td>
     </tr>
     <tr>
       <td>Folio</td>
-      <td>印刷物と同じポスター画像を表示します。クリックすると動画は<strong>そのページの上で</strong>再生され、丁をめくっている間も再生が続きます（後述の<a href="#folioのページで再生する動画">Folioのページで再生する動画</a>を参照）。YouTubeやVimeoの動画はポスター画像のままです。</td>
+      <td>印刷物と同じポスター画像を表示します。画像をクリックすると動画が<strong>そのページの上で</strong>そのまま再生され、丁をめくっている間も映像が止まりません（詳しくは<a href="#folioのページで再生する動画">Folioのページで再生する動画</a>を参照）。ただし、YouTubeやVimeoの動画はポスター画像のままです。</td>
     </tr>
     <tr>
       <td>HTMLビューアー</td>
-      <td>動画の<strong>プレーヤー</strong>を表示します。YouTubeやVimeoのプレーヤー、ファイルやアドレスの場合はブラウザーのHTML5プレーヤーです。HLSストリームはSafariと最近のChromeではそのまま再生され、それ以外のブラウザーでは、Sandboxがしているように、ホストがhls.jsなどのプレーヤーを付けます。<code>videoStyle.html: 'poster'</code>を指定すると、代わりに印刷用のポスター画像を表示します。</td>
+      <td>動画<strong>プレーヤー</strong>を表示します。YouTube・Vimeoはそれぞれの埋め込みプレーヤー、自前ファイルやURL指定の動画はブラウザーのHTML5プレーヤーが使われます。HLSストリームはSafariと最近のChromeではそのまま再生でき、未対応のブラウザーではSandboxと同様にホスト側がhls.jsなどの再生エンジンを組み込みます。<code>videoStyle.html: 'poster'</code>を指定すれば、プレーヤーの代わりに印刷用のポスター画像を表示できます。</td>
     </tr>
     <tr>
       <td>EPUB</td>
-      <td>ファイルは本に同梱されるか公開先のアドレスから読み込まれ、リーディングシステム自身のプレーヤーで再生されます。YouTubeやVimeoの動画は、動画にリンクしたポスター画像になります。EPUBにはWebページのプレーヤーを埋め込めないためです。HLSストリームも、動画にリンクしたポスター画像になります。HLSのプレイリストは、EPUBが再生してよいメディアタイプではないためです。リーディングシステムがスクリプトを実行する場合、同じページや章のファイルは<code>player.exclusive</code>に従います。1本を再生すると、同時に再生しないほかの動画が一時停止します。</td>
+      <td>同梱されたファイルまたは公開先URLの動画を、リーディングシステム側のプレーヤーで再生します。YouTubeやVimeoの動画は、EPUBにWebプレーヤーを埋め込めないため動画URLへリンクされたポスター画像になります。HLSストリームも同様に、EPUBの標準メディアタイプに含まれないためリンク付きポスター画像として出力されます。なお、リーディングシステムがスクリプト実行に対応している場合、同一ページ・同一章内の動画は<code>player.exclusive</code>の設定に従い、1本を再生すると他の排他的な動画が一時停止します。</td>
     </tr>
   </tbody>
 </table>
@@ -64,7 +66,7 @@ const talk: Resource = {
 };
 ```
 
-本文は図と同じように動画を参照します。`:ref{id="keeper-talk"}`は*Video 1.1*と表示し、参照の後にある最初の空き位置へポスター画像をフロートとして配置します。`placement.position: 'here'`を指定して`::resource{id="keeper-talk"}`を書くと、本文中に組まれます。`Resource.video`（`ResourceVideo`）の項目は次のとおりです。
+本文からは図と同じ記法で呼び出せます。`:ref{id="keeper-talk"}`と書けば*Video 1.1*と展開され、参照の後ろの最初の空き位置へポスター画像がフロート配置されます。フロートにせずその場に組み込みたい場合は、`placement.position: 'here'`を指定して`::resource{id="keeper-talk"}`と記述してください。`Resource.video`（`ResourceVideo`型）の各フィールドは以下のとおりです。
 
 <table>
   <thead>
@@ -78,67 +80,69 @@ const talk: Resource = {
     <tr>
       <td><code>source</code></td>
       <td><code>'youtube'</code> · <code>'vimeo'</code> · <code>'file'</code></td>
-      <td>動画の再生元。YouTubeやVimeoのページ、または自前の動画（<code>'file'</code>）で、自前の動画はアップロードしたものでもアドレスにあるものでもかまいません。</td>
+      <td>動画の供給元。YouTube、Vimeo、または自前の動画（<code>'file'</code>）を指定します。自前動画はアップロードしたファイルでも外部URLでも構いません。</td>
     </tr>
     <tr>
       <td><code>url</code></td>
       <td><code>string</code></td>
-      <td>YouTubeまたはVimeo：動画のアドレス。形式は問いません（視聴ページ、<code>youtu.be</code>、ショート、埋め込みリンク、<code>youtube-nocookie.com</code>。Vimeoのページ、チャンネルのページ、ハッシュ付きの限定公開リンク）。ファイル：その<strong>公開先のアドレス</strong>、つまり公開された本がファイルを見つける場所。ファイルのない自前の動画は、このアドレスから再生されます。サーバー上のMP4やWebM、あるいはHLSストリーム（<code>…/master.m3u8</code>）です。</td>
+      <td>YouTubeまたはVimeoの場合：動画ページのURL。視聴ページ、<code>youtu.be</code>、ショート動画、埋め込み用URL、<code>youtube-nocookie.com</code>、Vimeoの動画ページやチャンネルページ、ハッシュ付き限定公開リンクなど主要形式をそのまま受け付けます。<br />自前ファイルの場合：<strong>公開先のアドレス</strong>（公開された本が動画を取得するURL）。本にファイルを同梱しない場合は、サーバー上のMP4・WebMやHLSストリーム（<code>…/master.m3u8</code>）など、このURLから直接再生されます。</td>
     </tr>
     <tr>
       <td><code>fileId</code>, <code>format</code></td>
       <td><code>string</code></td>
-      <td>ファイル：アップロードした動画（ビットマップと同じく本体とは別に保存されます）とその形式。形式は<code>'mp4'</code>、<code>'webm'</code>、<code>'ogv'</code>、<code>'mov'</code>、HLSストリームなら<code>'hls'</code>です。形式を指定しなければアドレスの拡張子で決まり（<code>.m3u8</code>は<code>'hls'</code>）、それもなければ<code>'mp4'</code>になります。</td>
+      <td>自前ファイルの場合：アップロードされた動画の識別子（画像リソースと同じく本体とは別に保存されます）と動画形式。形式には<code>'mp4'</code>、<code>'webm'</code>、<code>'ogv'</code>、<code>'mov'</code>、HLSストリームなら<code>'hls'</code>を指定します。省略時はURLの拡張子から自動判別され（<code>.m3u8</code>なら<code>'hls'</code>）、拡張子もなければ<code>'mp4'</code>とみなされます。</td>
     </tr>
     <tr>
       <td><code>poster</code></td>
       <td><code>{'{ fileId, format, width, height }'}</code></td>
-      <td>ポスター画像のフレーム（ビットマップ）。</td>
+      <td>ポスター画像として使う静止画フレーム（ビットマップ）。</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>height</code>, <code>duration</code></td>
       <td><code>number</code></td>
-      <td>動画のフレームサイズ（px。ポスター画像がない場合は縦横比として使います）と長さ（秒）。</td>
+      <td>動画のフレーム寸法（px単位。ポスター画像が未指定のときのアスペクト比計算にも使います）と再生時間（秒）。</td>
     </tr>
     <tr>
       <td><code>posterTime</code></td>
       <td><code>number</code></td>
-      <td>ファイルのどの秒のフレームをポスター画像にしたか。選び直せるように保存されます。</td>
+      <td>動画ファイルの何秒目のフレームからポスター画像を切り出したかを保持します（後から選び直す際に使います）。</td>
     </tr>
     <tr>
       <td><code>start</code>, <code>end</code></td>
       <td><code>number</code></td>
-      <td><code>start</code>秒から<code>end</code>秒まで再生します。QRコードとPDFのリンクも<code>start</code>から始まります。</td>
+      <td><code>start</code>秒から<code>end</code>秒までの区間を再生します。QRコードとPDFリンクの遷移先も<code>start</code>秒から始まります。</td>
     </tr>
     <tr>
       <td><code>player</code></td>
       <td><code>VideoPlayerOptions</code></td>
-      <td>この動画のプレーヤーオプション。<code>videoStyle.player</code>の上に重ねて適用されます。</td>
+      <td>この動画に固有のプレーヤー設定。本全体の<code>videoStyle.player</code>を上書きする形で適用されます。</td>
     </tr>
   </tbody>
 </table>
 
-**ポスター画像**。その位置の行長（またはその`placement.width`の割合）で、ピクセルサイズにかかわらず自身の縦横比で組まれます。画面サイズのフレームは、小さく印刷されるのではなく拡大されます。ビットマップと同じく[セーフエリア](/ja/docs/document-format-resources#セーフエリア)を指定でき、`placement.align`に従います。ポスター画像のない動画は、動画の縦横比（指定がなければ16:9）の暗い枠をオーバーレイ付きで印刷し、`videoWithoutPoster`の内容の警告を出します。Sandboxでは、YouTubeやVimeoの動画のポスター画像はアドレスを入力したときにプラットフォームから取得され、ファイルの場合は動画の中から選んだフレームになります。
+**ポスター画像**：ポスター画像は、その配置場所の行長（または`placement.width`の割合）に合わせて、ピクセル解像度にかかわらず自身のアスペクト比を保ったまま組まれます。画面解像度のフレームであっても小さく印字されることはなく、指定幅に合わせて拡大されます。ビットマップ画像と同様に[セーフエリア](/ja/docs/document-format-resources#セーフエリア)の指定や`placement.align`による位置合わせが可能です。ポスター画像が登録されていない場合は、動画のアスペクト比（未指定なら16:9）の暗い枠にオーバーレイを重ねて印刷し、`videoWithoutPoster`の内容警告を出します。なおSandboxでは、YouTubeやVimeoのURLを入力するとプラットフォームからポスター画像を自動取得し、自前ファイルの場合は動画内から選んだフレームが設定されます。
 
-**アドレス**。QRコードとPDFのリンクは、動画のページ`https://youtu.be/<id>`または`https://vimeo.com/<id>`を`start`の位置から開きます。ファイルにはページがないので、公開先のアドレスを開きます。ファイルのない動画（サーバー上のMP4、HLSストリーム）も、このアドレスから再生されます。それがない場合、印刷物にはQRコードもリンクも付かず（`videoWithoutUrl`）、ファイルを含まないHTMLやEPUBの出力はポスター画像を表示します。YouTubeやVimeoのアドレスがそのプラットフォームの動画を指していない場合は`videoUrlInvalid`が出て、プレーヤーの代わりにポスター画像が表示されます。
+**アドレス**：QRコードおよびPDFリンクは、YouTubeなら`https://youtu.be/<id>`、Vimeoなら`https://vimeo.com/<id>`の動画ページを`start`の再生位置付きで開きます。自前ファイルには固有のWebページがないため、設定された公開先アドレスを開きます（ファイルを同梱せずURLのみを指定したMP4やHLSストリームも、このアドレスから再生されます）。アドレスが未設定の場合、印刷物にはQRコードもリンクも付かず（`videoWithoutUrl`警告）、ファイルを同梱しないHTML・EPUB出力ではポスター画像のみが表示されます。YouTubeやVimeoのURLが正規の動画ページを指していない場合は`videoUrlInvalid`が報告され、プレーヤーの代わりにポスター画像が出力されます。
 
-**プレーヤー**。プレーヤーのオプション（コントロール、ダウンロードボタン、全画面表示、速度メニュー、ピクチャーインピクチャー、キャスト、自動再生、ミュートでの開始、ループ、プリロード、プライバシー強化モードの埋め込み）は、本全体には`videoStyle.player`で、1つの動画には`video.player`で設定します。各プレーヤーは対応できる範囲でこれに従います（[設定 › 動画スタイル](/ja/docs/configuration-resources#動画スタイル)を参照）。HTMLバックエンドは、画像を`resourceImageUrl`で受け取るのと同じように、ファイルの再生可能なURLを`resourceVideoUrl(fileId)`オプションで受け取り、なければ公開先のアドレスを使います。その`videos: { files, streams, hls }`オプションは、`videoStyle.html`に優先して、再生元ごとにプレーヤーかポスター画像かを選びます（`hls`はHLSのアドレスから再生する動画のためのもので、指定しなければ`files`に従います）。EPUBライターもこれを使います。HLSのアドレスを再生する`<video>`には`data-pt-hls`が付くので、HLSにネイティブ対応していないブラウザーでは、ホストがプレーヤーを付けられます（Safariと最近のChromeはそのまま再生します）。右から左の本では、QRコードが読めるように、プレーヤーとポスター画像のオーバーレイは画像と同じく向きが元に戻されます。
+**プレーヤー**：コントロールバー、ダウンロードボタン、全画面表示、再生速度メニュー、ピクチャーインピクチャー、キャスト、自動再生、ミュート開始、ループ、プリロード、プライバシー強化モードの埋め込みといった再生設定は、本全体では`videoStyle.player`、個別動画では`video.player`で指定します。各プレーヤーは自身が対応している範囲でこれらの設定を反映します（[設定 › 動画スタイル](/ja/docs/configuration-resources#動画スタイル)を参照）。HTMLバックエンドが画像URLを`resourceImageUrl`で受け取るのと同じく、動画ファイルの再生URLは`resourceVideoUrl(fileId)`オプションから取得し、指定がなければ公開先アドレスにフォールバックします。また`videos: { files, streams, hls }`オプションを使うと、`videoStyle.html`よりも優先して供給元ごとにプレーヤー表示かポスター表示かを切り替えられます（`hls`はHLS URL再生用で、未指定時は`files`の設定に従います）。EPUBライターもこのオプションを参照します。HLSのURLを再生する`<video>`要素には`data-pt-hls`属性が付与されるため、HLSにネイティブ対応していないブラウザーではホスト側が適切なプレーヤーを接続できます（Safariと最近のChromeはそのまま再生可能です）。なお、右から左へ進む本（RTL）でも、QRコードが正しく読み取れるよう、プレーヤーやポスター画像のオーバーレイは画像と同じく反転しない向きで描画されます。
 
-**VDTでの表現**。動画のリソースのブロックは`kind: 'video'`、ポスター画像としての`fileId` / `format`（ビットマップと同じように描画されます）、そして`video`（`VDTResourceVideo`）が含まれます。その中身は、読者を送る`link`、プレーヤーオプションを適用したYouTubeまたはVimeoの`embedUrl`、ファイルの`fileId`、自前の動画の`mimeType`（ファイルのもの、またはアドレスだけの場合はアドレスのもの。HLSなら`application/vnd.apple.mpegurl`）、`start` / `end`の範囲、最終的な`player`、`linkPoster`、`html`、そしてオーバーレイの`playMark`と`qr`（QRのモジュールを`'0'` / `'1'`の行として表したもの）で、矩形は本体の左上の角からの相対位置です。動画を自前で描くホストは、`postext`がエクスポートするヘルパー`parseVideoUrl`、`videoWatchUrl`、`resourceVideoLink`、`videoEmbedUrl`、`videoEmbedAllow`、`videoElementAttributes`、`mediaFragment`、`videoMimeType`、`videoFormatOfUrl`、`resourceVideoFormat`、`isHlsMimeType`、`HLS_MIME_TYPE`、`youtubePosterUrls`、`encodeQr`、`layoutVideo`、`playMarkTriangle`、`qrModuleRuns`を使えます。
+**VDTでの表現**：レイアウト結果であるVDTのブロックには、`kind: 'video'`、ポスター画像を示す`fileId`と`format`（ビットマップ画像と同様に描画可能）、そして動画詳細をまとめた`video`（`VDTResourceVideo`）が含まれます。`video`の内部には、遷移先となる`link`、プレーヤー設定反映済みのYouTube・Vimeo用`embedUrl`、ファイル用の`fileId`、自前動画の`mimeType`（ファイル形式、またはURLのみならURLから判定した型。HLSは`application/vnd.apple.mpegurl`）、`start`・`end`の範囲、解決済みの`player`設定、`linkPoster`・`html`フラグ、そしてオーバーレイ描画用の`playMark`と`qr`（`'0'`と`'1'`の文字列行で表したQRコードモジュール）が収められ、各矩形は本体ブロックの左上角からの相対座標になっています。動画を自前でレンダリングするホストアプリケーション向けに、`postext`パッケージからは`parseVideoUrl`、`videoWatchUrl`、`resourceVideoLink`、`videoEmbedUrl`、`videoEmbedAllow`、`videoElementAttributes`、`mediaFragment`、`videoMimeType`、`videoFormatOfUrl`、`resourceVideoFormat`、`isHlsMimeType`、`HLS_MIME_TYPE`、`youtubePosterUrls`、`encodeQr`、`layoutVideo`、`playMarkTriangle`、`qrModuleRuns`といったヘルパー関数もエクスポートされています。
 
-**バンドルでの表現**。`.postext`は動画ファイル（`resources/<id>.mp4`）とポスター画像（`resources/<id>.poster.jpg`）を含みます。マニフェストの項目は`file`と`poster`でそれらを指定し、`width` / `height`でポスター画像のサイズを示し、残りはファイルIDを除いて`video`に保持します。`bundleVideoUrl(bundle)`は、バンドルのファイルを対象とする`resourceVideoUrl`リゾルバーです。アドレスだけから再生する動画にはファイルがないので、その項目にはポスター画像しかありません。多言語のバンドルでは、言語ごとに`localized[…].resources`で動画に独自の`poster`と`video`（別の編集版を、それ自身のアドレスで）を与えられます。
+**バンドルでの表現**：`.postext`バンドルには動画ファイル（`resources/<id>.mp4`）とポスター画像（`resources/<id>.poster.jpg`）の両方が格納されます。マニフェスト側の項目では`file`と`poster`でそれぞれのパスを紐づけ、`width`と`height`にポスター画像のサイズを記録し、その他のメタ情報はファイルIDを除いた形で`video`オブジェクトに保持します。`bundleVideoUrl(bundle)`は、このバンドル内ファイルを解決するための`resourceVideoUrl`リゾルバーです。URLのみから再生する動画は実体ファイルを持たないため、マニフェスト項目にはポスター画像のみが含まれます。多言語バンドルでは、言語ごとの`localized[…].resources`を使って、その言語専用の`poster`や別編集版の`video`（異なるURLを含む）を割り当てられます。
 
 ### Folioのページで再生する動画
 
-[3Dの本](/ja/docs/configuration-html-folio-epub#3dの本postext-folio)では、自前の動画は、それが印刷されているページの上で再生されます。ポスター画像をクリックすると、ポインターが本に対して何をするモード（ページをめくる、視点を回す、テキストを選択する）であっても、その場で再生が始まります。ページのシェーダーがポスター画像の上に動画のフレームを描くので、丁をめくると映像も紙と一緒にしなって丸まり、めくっている間も再生は続きます。再生中の動画をクリックすると一時停止し、一時停止中の動画をクリックすると再開します。SpaceキーかEnterキーは、開いている見開きの最初の動画に同じことをします。別の動画を再生すると、再生中の動画は止まってポスター画像に戻ります。動画は、本がその動画の見えない見開きで静止したとき、または`end`に達したときにも止まります。再生できる動画の上ではポインターが手の形になります。動画の上から始めたドラッグでも、ページはめくれ、視点は回ります。ひとりでに再生するよう設定した動画（`video.player.autoplay`）は、本が初めてその見開きで静止したときに、本の状態が落ち着くのを待って（レイアウトを段階的に進めるホストの場合も含めて）ひとりでに再生を始めます。そのビューアーで2度目に自動再生されることはありません。
+[3Dの本](/ja/docs/configuration-html-folio-epub#3dの本postext-folio)（Folio）では、自前の動画が「紙面の上」で直接再生されます。読者がページめくり・視点回転・テキスト選択のどの操作モードを使っていても、ポスター画像をクリックすればその場で再生が始まります。ページのシェーダーがポスター画像の上に直接動画フレームを合成するため、丁をめくると映像も紙面と一緒にしなって湾曲し、めくっている最中も途切れずに流れ続けます。
 
-ほかの動画と同時に再生する動画（`video.player.exclusive: false`、postext 1.18以降）では、この2つの決まりが変わります。再生を始めても止まるのは排他的な動画だけなので、こうした動画は何本でも同時に再生されます。排他的な動画を再生すると、こちらも止まります。`autoplay`を付けると、本がその見開きで止まるたびに無音で始まり、見開きがめくられると止まります。ページ上の無音のループ（`loop`）は、読者がそのページを開くたびにいっしょに流れます。
+基本の操作も直感的です。再生中の動画をクリックすると一時停止し、一時停止中にもう一度クリックすると再開します（SpaceキーやEnterキーでは、見開き内の最初の動画に対して同じトグル動作を行います）。別の動画を再生すると、それまで流れていた動画は停止してポスター画像に戻ります。また、その動画が画面に見えない見開きで本が静止したときや、`end`秒に達したときにも自動停止します。再生可能な動画にカーソルを合わせるとポインターは指型に変わりますが、動画の上からドラッグを始めれば通常どおりページめくりや視点回転を行えます。さらに`video.player.autoplay`を有効にした動画は、本が初めてその見開きで静止した際、本のアニメーションや段階的レイアウトが落ち着くのを待ってから自動的に再生を始めます（同じビューアーセッション内で2度目に自動再生されることはありません）。
 
-- **再生されるもの**。ファイル（ホストが`videoUrl`オプションでその`fileId`をURLに変えます。SandboxではオブジェクトURLです）、ファイルがなければそのアドレスで、MP4、WebM、HLSストリームのいずれかです。HLSストリームは、ブラウザーにMedia Source Extensionsがあればどこでも[hls.js](https://github.com/video-dev/hls.js)を通して再生されます（最初の再生時に読み込まれます。`postext-folio`の省略可能なピア依存関係です）。画面上の映像の大きさに最も近いバリアントまでに抑えるので、高さ数百ピクセルの映像のために4Kのバリアントを読み込むことはありません。ブラウザー自身のHLSは、その代わりの手段として使われます。そのリクエストには専用の`pt-cors`クエリーが付くので、ほかのプレーヤーがCORSなしで取得したコピーをブラウザーのキャッシュが返すことはありません。YouTubeとVimeoはiframeの中で再生され、iframeはWebGLでは描けないので、そのポスター画像をクリックしても、ほかの場所と同じくページがめくれるだけです。
-- **クロスオリジンの読み込み**。WebGLが動画を描けるのは、動画のサーバーが読み込みを許可している場合（CORS、`Access-Control-Allow-Origin`）だけです。読み込めない動画はポスター画像のままで、`onVideo`は`error`を受け取ります。
-- **音声**。クリックによって、動画は音声付きで再生できるようになります。それでもブラウザーが拒んだ場合は、ミュートで再生されます。ひとりでに再生を始める動画は、読者がページ上でクリックかキー入力をした後なら（そのページまでめくったことも数えます）音声付きで再生されます。それより前はミュートで始まり、動画をクリックすると、まずミュートが解除され、次のクリックで一時停止します。`video.player.muted`はミュートで再生を始め、`loop`は繰り返し再生し、`start` / `end`は再生する部分を決めます。
-- **どのページでも**。映像はレイアウトが置いた場所に、ポスター画像と同じように描かれます。回転したリソースでは回転し、縦組みのページでは正立し、右から左の本では左右反転されません。[セーフエリア](/ja/docs/document-format-resources#セーフエリア)の範囲内で切り抜かれたポスター画像は、動画も同じように切り抜きます。
-- **WebGL2がない場合**、または動きを減らす設定の場合は、ページの上に重ねたHTMLの`<video>`で再生されます。
+複数の動画を同時に流したい場合は、`video.player.exclusive: false`（postext 1.18以降）を指定します。このモードでは2つのルールが変わります。まず、再生を始めても停止されるのは排他的な（`exclusive`な）動画だけなので、`exclusive: false`の動画は何本でも同時に再生できます（逆に、排他的な動画を再生するとこちらも止まります）。次に、`autoplay`を併用すると、その見開きで静止するたびに無音で自動再生が始まり、見開きがめくられると停止します。紙面上に無音の`loop`動画を配置しておけば、読者がそのページを開くたびにアニメーションのように繰り返し流れます。
+
+- **再生できる形式**：アップロードされたファイル（ホストが`videoUrl`オプションで`fileId`をURLへ解決します。SandboxではオブジェクトURLが使われます）またはURL指定のMP4・WebM・HLSストリームです。HLSストリームはMedia Source Extensionsに対応するあらゆるブラウザーで[hls.js](https://github.com/video-dev/hls.js)経由で再生され（初回再生時に遅延ロードされます。`postext-folio`の省略可能なピア依存関係です）、画面上の映像サイズに最も近い解像度バリアントを上限として選ぶため、小さな枠のために不要な4Kストリームを読み込むことがありません。ブラウザーネイティブのHLS再生はフォールバックとして機能し、リクエストに専用の`pt-cors`クエリーが付与されるため、他のプレーヤーがCORSなしでキャッシュした応答と衝突しません。なお、YouTubeとVimeoはiframe内で再生される仕組み上WebGL面に描けないため、ポスター画像をクリックしても通常の紙面と同じくページめくりとして扱われます。
+- **クロスオリジン（CORS）の制約**：WebGLシェーダーが動画フレームを読み取るには、動画配信サーバーがCORS（`Access-Control-Allow-Origin`）を許可している必要があります。許可されていない動画はポスター画像のまま変化せず、`onVideo`コールバックに`error`状態が通知されます。
+- **音声の扱い**：クリック操作を起点とする再生は音声付きで始まります（ブラウザー側のポリシーで拒否された場合のみミュート再生へ切り替わります）。一方、自動再生動画は、読者がページ上でクリックまたはキー入力を行った後であれば（そのページへのめくり操作も含みます）音声付きで再生されますが、操作前であればミュート状態で開始します。ミュートで自動再生された動画をクリックすると、1回目のクリックでミュートが解除され、次のクリックで一時停止します。ほかに`video.player.muted`で初期ミュートを、`loop`で繰り返し再生を、`start` / `end`で再生区間を指定できます。
+- **あらゆるページ配置への追従**：映像はレイアウトエンジンが配置した位置と向きのまま、ポスター画像と完全に一致させて描画されます。回転したリソースは映像も回転し、縦組みページでは正立し、右から左の本でも左右反転しません。[セーフエリア](/ja/docs/document-format-resources#セーフエリア)に合わせてトリミングされたポスター画像であれば、動画も同様に切り抜かれて表示されます。
+- **フォールバック**：環境がWebGL2に対応していない場合や、OSで「視覚効果を減らす（reduced motion）」が有効な場合は、ページの上に重ねた通常のHTML`<video>`要素で再生されます。
 
 ```ts
 const book = createFolioFromDocument(container, doc, {
@@ -149,6 +153,6 @@ const book = createFolioFromDocument(container, doc, {
 book.stopVideo();
 ```
 
-`videos: false`でこの機能をオフにします。`toggleVideoAt({ page, x, y })`はその位置をクリックしたときと同じ動作をし、`pageVideoSpots(page, doc)`はページ上の各動画の位置を一覧にします。独自のコントロールを描くホストのためのものです。
+紙面上での動画再生を無効にしたい場合は`videos: false`を渡します。またホスト側で独自の再生UIを描きたいときのために、指定座標をクリックしたのと同じ動作をさせる`toggleVideoAt({ page, x, y })`と、ページ上の動画配置を一覧取得する`pageVideoSpots(page, doc)`も用意されています。
 
-レシピ集の2つのレシピが動画を組んでいます。No. 131「[ポスター画像にQRコードを刷った映画クラブのプログラム](/ja/cookbook/film-club-video-qr)」は、映画ごとに再生マークとQRコードの付いたタイトルカードを刷ります。No. 132「[画面とEPUBで動画が再生される実験シート](/ja/cookbook/pendulum-lab-video-players)」は、HTML版のプレーヤーオプションを設定し、自前の動画を固定レイアウトのEPUBに同梱します。
+レシピ集には動画を実際に組むサンプルを2つ収録しています。No. 131「[ポスター画像にQRコードを刷った映画クラブのプログラム](/ja/cookbook/film-club-video-qr)」は、上映作品ごとに再生マークとQRコードを重ねたタイトルカードを印刷向けに組みます。No. 132「[画面とEPUBで動画が再生される実験シート](/ja/cookbook/pendulum-lab-video-players)」は、HTML向けのプレーヤーオプションを構成し、自前の動画ファイルを固定レイアウトEPUBへ同梱する構成例です。

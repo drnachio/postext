@@ -3,21 +3,24 @@
 export const metadata = {
   title: '配置：练习',
   sidebarTitle: '练习设置',
-  description: '练习样式（exerciseStyles）和全书的练习设置（exercises）：题号的样子、题目要求的字体、选项的序号和勾选记号、填空处、判断题的答案、连线、词库、书写区、方格、竖式除法、难度记号、图标、答案的颜色、答案印在哪里、教师用书和屏幕版本',
+  description: '配置练习样式（exerciseStyles）与全书练习规则（exercises）：涵盖题号徽章、题目要求字体、选项序号与勾选标记、填空留白、判断题格式、连线栏、词库、书写格线、方格与竖式排版、难度与活动图标，以及教师版套印、参考答案位置和屏幕测评限制',
   lang: 'zh',
   lastUpdated: '2026-10-25',
   readingTime: '12分钟',
   order: 17,
   parent: 'configuration',
-  plainSummary: "本页列出控制练习外观的所有设置。练习样式决定题号怎样印、选项怎样标序号、待填的空是什么样子、书写区画什么格线，以及方格和竖式怎样画。全书设置决定答案印在哪里，以及这本书是学生用书还是教师用书。全书设置还决定读者怎样在屏幕上作答。练习本身怎样写，见“练习”一页。",
+  plainSummary: "本页详细说明控制练习外观与交互行为的所有配置项。通过练习样式，你可以统一设计题号徽章、选项序号、填空横线、书写格线、谜题方格以及符合地区习惯的除法竖式。全书层面的练习设置则用于切换学生版与教师版、决定参考答案的排印位置，并固定打乱选项所用的随机种子。针对 HTML、EPUB 与 SCORM 等数字版本，还可以进一步配置即时判题、检查次数限制和及格线。关于如何在 Markdown 中编写各类练习内容，请参阅「练习」章节。",
 };
 
 # 配置：练习
 
+<Illustration name="ExercisesVariants" data='{"title":"配置中的版本开关如何改变练习输出","desc":"只需切换一项配置，即可让同一份练习生成留空的学生版或带答案的教师版。","caption":"改动一项版本配置，即可在学生用书与教师用书之间即时切换。","sourceTitle":"同一份书稿","sourceSub":"exercises.md","studentTitle":"学生模式","studentLines":["• 显示作答留白与空白选项框","• 词搜索与填字题保持未解状态","• 画面清爽，适合复印、印刷或屏幕作答"],"teacherTitle":"教师模式","teacherLines":["• 在各空位醒目标出参考答案","• 批改要点与解析一目了然","• 杜绝两个版本内容不同步"]}' />
 
 ## 练习样式
 
-`exerciseStyles`属性声明一组具名样式，练习用`:::exercise{style="…"}`选用。一种样式是一类练习的形式；题目和答案仍然写在Markdown里（见[练习](/zh/docs/exercises)）。默认自带一种样式`exercise`，所以不做任何配置也能使用这个块；一旦声明`exerciseStyles`，就会替换它，声明的第一种样式就是没写`style`的练习所用的样式。所有字段都是可选的；在各国学校习惯不同的地方，默认值随文档语言而定：选项的序号、判断题的两个符号、除法竖式的排法、印出的文字。
+`exerciseStyles` 用于定义一组具名样式，在 Markdown 中通过 `:::exercise{style="…"}` 即可按名称选用。将视觉规范集中到配置里，既能让书稿中的题目与答案保持简洁纯粹（写法见[练习](/zh/docs/exercises)），也方便你随时统筹调整整套教材或练习册的版面风格。
+
+Postext 内置了一套名为 `exercise` 的默认样式，因此不做任何配置也能直接使用 `:::exercise` 块。一旦在配置中声明了 `exerciseStyles`，就会替换这套内置样式；数组中的第一项会自动成为未指定 `style` 时的默认样式。样式中的所有字段均为可选，而各地区教学习惯不同的排印细节——例如选项序号、判断题符号、除法竖式布局以及默认提示文字——都会随文档语言自动适配。
 
 ```ts
 const config: PostextConfig = {
@@ -48,34 +51,34 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>由<code>:::exercise&#123;style="…"&#125;</code>选用的标识符。未知的id改用第一种样式，并会被报告（<code>exerciseUnknownStyle</code>）。</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>便于阅读的名称（仅用于编辑器界面）。</td></tr>
-    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>作为基础的另一种样式的id。各组设置（<code>number</code>、<code>options</code>、<code>blank</code>……）逐个字段合并，<code>icons</code>按id合并。</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>练习外框所用的<a href="/zh/docs/configuration-callouts#标注框样式"><code>calloutStyles</code></a>中的id：底色、边框、色条、内边距、放置、拆分。未设置时，练习排在正文里，不加框，并保持在同一页上。</td></tr>
-    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>题号怎样印。见<a href="#编号">编号</a>。</td></tr>
-    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>题目要求的字体。见<a href="#题目要求">题目要求</a>。</td></tr>
-    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>选择题的选项。见<a href="#选项">选项</a>。</td></tr>
-    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td><code>[[…]]</code>怎样印。见<a href="#填空处">填空处</a>。</td></tr>
-    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>判断题的答案。见<a href="#判断">判断</a>。</td></tr>
-    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>要连线的两栏。见<a href="#连线">连线</a>。</td></tr>
-    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>词库。见<a href="#词库">词库</a>。</td></tr>
-    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>书写区。见<a href="#书写区">书写区</a>。</td></tr>
-    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>找词游戏、填字游戏和竖式的格子。见<a href="#方格">方格</a>。</td></tr>
-    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>竖式计算。见<a href="#竖式">竖式</a>。</td></tr>
-    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>难度记号。见<a href="#难度">难度</a>。</td></tr>
-    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>按id列出的活动图标，由起始行的<code>icon</code>指定。见<a href="#图标">图标</a>。</td></tr>
-    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>答案在教师用书、示范题和解答中怎样印。见<a href="#答案">答案</a>。</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>用于本样式练习的全书<a href="#参考答案"><code>exercises.solutions</code></a>：只改这里设了的字段。</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>屏幕版本的颜色。见<a href="#屏幕上的颜色">屏幕上的颜色</a>。</td></tr>
-    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>没有<code>box</code>的练习上方的空白。</td></tr>
-    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>没有<code>box</code>的练习下方的空白。</td></tr>
-    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>两个项之间的空白：选项、小题、判断句、配对。</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>供 <code>:::exercise&#123;style="…"&#125;</code> 引用的样式标识符。若传入未知的 ID，将回退到第一项样式并触发 <code>exerciseUnknownStyle</code> 警告。</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>便于阅读的显示名称（仅用于编辑器界面）。</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>继承基础样式的 ID。各子配置组（<code>number</code>、<code>options</code>、<code>blank</code> 等）逐字段合并，<code>icons</code> 则按图标 ID 合并。</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>引用 <a href="/zh/docs/configuration-callouts#标注框样式"><code>calloutStyles</code></a> 中的外框样式 ID，控制练习块的底色、边框、色条、内边距、定位与跨页拆分规则。未设置时，练习直接随正文排印，不加外框且整题尽量保持在同一页内。</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>题号与徽章样式。见<a href="#编号">编号</a>。</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>练习开头题目要求的字体与字样。见<a href="#题目要求">题目要求</a>。</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>选择题选项的序号、勾选框与排布方式。见<a href="#选项">选项</a>。</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td><code>[[…]]</code> 填空处的外观。见<a href="#填空处">填空处</a>。</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>判断题的符号与放置位置。见<a href="#判断">判断</a>。</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>两栏配对连线题样式。见<a href="#连线">连线</a>。</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>词库框与词条排序。见<a href="#词库">词库</a>。</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>带格线的书写区。见<a href="#书写区">书写区</a>。</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>找词游戏、填字游戏及竖式的方格。见<a href="#方格">方格</a>。</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>加减乘除竖式排版。见<a href="#竖式">竖式</a>。</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>难度星级或圆点记号。见<a href="#难度">难度</a>。</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>按 ID 定义的活动图标字典，在块起始行通过 <code>icon</code> 属性调用。见<a href="#图标">图标</a>。</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>教师版、示范题（<code>example</code>）与解答中答案的排印样式。见<a href="#答案">答案</a>。</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>覆盖全书 <a href="#参考答案"><code>exercises.solutions</code></a> 的样式级设置：仅覆盖此处显式填写的字段。</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>屏幕交互版本的反馈色与作答限制。见<a href="#屏幕上的颜色">屏幕上的颜色</a>。</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>未设置 <code>box</code> 时，练习块上方的垂直留白。</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>未设置 <code>box</code> 时，练习块下方的垂直留白。</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>各个小项之间的垂直间距（如选项、小题、判断句或配对项）。</td></tr>
   </tbody>
 </table>
 
 ### 编号
 
-`number`设定练习的题号。不带形状的题号用粗体、主色，后面跟一个句点；带形状的题号是主色的圆形、方形或圆角方形里的白色数字，后面不加符号。
+`number` 控制练习题号的排印风格。默认情况下，裸题号以主题色粗体显示并附带句点（如 `1.`）；一旦指定了 `shape`，题号就会变为置于主题色圆形、方形或圆角矩形徽章中的白色数字，且不再附加后缀符号。
 
 <table>
   <thead>
@@ -87,25 +90,25 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否印出题号。不印时照样计数。</td></tr>
-    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>题号前的词：<code>true</code>取文档语言的词（中文为“练习”，英文为Exercise，西班牙文为Ejercicio，德文为Übung，日文为“練習”，阿拉伯文为تمرين……），字符串就是这个词本身（<code>'活动'</code>）。</td></tr>
-    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>题号所在的形状。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>有形状时为白色，否则为主色</td><td>题号的颜色。</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>主色</td><td>形状的填色。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>周围文字的字体</td><td>题号的字体族。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>题号的字号，em以题目要求的字号为准。</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>600及以上排成粗体。</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>，有形状时不加</td><td>印在不带形状的题号及其前面的词之后：<code>'.'</code>、<code>')'</code>、<code>'、'</code>。</td></tr>
-    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>题号的内容：<code>&#123;n&#125;</code>是练习的计数，<code>&#123;h1&#125;</code>和<code>&#123;h2&#125;</code>是章和节的编号（<code>'&#123;h1&#125;.&#123;n&#125;'</code>印出3.4）。</td></tr>
-    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>在哪一级标题处重新计数；<code>'never'</code>表示全书连续计数。</td></tr>
-    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>本样式推进的计数器。指定同一个计数器的样式共用它；有自己计数器的样式（<code>'review'</code>）单独给它的练习编号。</td></tr>
-    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td><code>&#123;n&#125;</code>的数字写法，与资源计数器相同：<code>'roman-upper'</code>、<code>'alpha-lower'</code>、<code>'simp-chinese-informal'</code>（一、二）、<code>'circled-decimal'</code>（①、②）、<code>'arabic-indic'</code>……中文试卷的大题号“一、二、”用<code>'simp-chinese-informal'</code>加上<code>suffix: '、'</code>。</td></tr>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示题号。设为 <code>false</code> 隐藏时，内部计数器仍会正常递增。</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>题号前的引导词：设为 <code>true</code> 时取文档语言的默认词（中文为“练习”，英文为 Exercise，西文为 Ejercicio，德文为 Übung，日文为“練習”，阿文为 تمرين……）；也可直接传入自定义文本（如 <code>'活动'</code>）。</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>题号底部的徽章形状。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>有形状时为白色，否则为主色</td><td>题号数字与标签文字的颜色。</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>主色</td><td>徽章形状的填充底色。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>继承周围文字字体</td><td>题号的字体。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>题号字号，<code>1em</code> 等于题目要求的字号。</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>字重；600 及以上排为粗体。</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>（有形状时为空）</td><td>跟在无形状题号（及其引导词）后的标点，例如 <code>'.'</code>、<code>')'</code> 或 <code>'、'</code>。</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>题号格式模板：<code>&#123;n&#125;</code> 为练习计数，<code>&#123;h1&#125;</code> 与 <code>&#123;h2&#125;</code> 分别为章和节的编号（例如 <code>'&#123;h1&#125;.&#123;n&#125;'</code> 会排成 3.4）。</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>遇到哪一级标题时将计数器重置为 1；设为 <code>'never'</code> 则全书连续编号。</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>本样式推动的计数器名称。共用同一名称的样式共享序号序列；指定独立名称（如 <code>'review'</code>）即可单独编号。</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td><code>&#123;n&#125;</code> 的数字格式，与资源计数器通用：支持 <code>'roman-upper'</code>、<code>'alpha-lower'</code>、<code>'simp-chinese-informal'</code>（一、二）、<code>'circled-decimal'</code>（①、②）、<code>'arabic-indic'</code> 等。排印中文试卷常见的“一、二、”大题号时，可使用 <code>'simp-chinese-informal'</code> 搭配 <code>suffix: '、'</code>。</td></tr>
   </tbody>
 </table>
 
 ### 题目要求
 
-`instruction`设定练习开头的段落。未设置的字段取正文的设置。
+`instruction` 控制练习开头提示语段落的字体与字样；未指定的字段会自动继承正文设置。
 
 <table>
   <thead>
@@ -117,17 +120,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>把题目要求排成粗体。</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>排成斜体。习题编号仍为正体。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>正文的颜色</td><td>它的颜色，包括其中的粗体文字。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>正文的字体</td><td>它的字体族：正文用宋体、题目要求用黑体，是课本里常见的搭配。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>正文的字号</td><td>它的字号。</td></tr>
+    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否将题目要求排成粗体。</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否排成斜体（前面的题号本身仍保持正体）。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>继承正文颜色</td><td>题目要求文字的颜色，同样作用于其中的加粗片段。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>继承正文字体</td><td>题目要求的字体——中文教材中常采用“黑体题干配宋体正文”的经典搭配。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>继承正文字号</td><td>题目要求的字号。</td></tr>
   </tbody>
 </table>
 
 ### 选项
 
-`options`设定选择题（<code>- [ ] …</code>）的选项。
+`options` 用于设定选择题（<code>- [ ] …</code>）的序号格式、勾选标记以及排布方式。
 
 <table>
   <thead>
@@ -139,21 +142,21 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>随语言而定</td><td>选项怎样编序号：中文用<code>'alpha-upper'</code>（A、B、C），英文等语言用<code>'alpha-lower'</code>（a、b、c），日文用<code>'katakana'</code>（ア、イ、ウ），阿拉伯文用<code>'abjad'</code>（أ、ب、ج）。也可以用<code>'decimal'</code>、<code>'katakana-iroha'</code>、<code>'circled-decimal'</code>……<code>'none'</code>不印序号。</td></tr>
-    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>印在序号前：<code>'('</code>得到(a)。</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td>中文为<code>'.'</code>；其他语言为<code>')'</code>，日文不加</td><td>印在序号后。</td></tr>
-    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>每个选项前供勾选的方框或圆圈。设为<code>'none'</code>时，读者圈出序号。</td></tr>
-    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>：每行一个选项，转行的文字悬挂在选项文字下面。<code>'row'</code>：选项并排。起始行的<code>columns=n</code>也会让选项按行排。</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td>全部</td><td><code>'row'</code>版式中每行的选项数（最多6个）。</td></tr>
-    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>打乱选项的顺序，各种输出和答案表中的顺序都一样。</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>没有题干的题目中，选项距文字边缘的缩进。</td></tr>
-    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>在每个小题题干的末尾加一对括号<code>（　）</code>，让学生填写字母，中文和日文试卷就是这样印的。教师用书把字母写在括号里。</td></tr>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>随语言而定</td><td>选项的编号序列：中文默认为 <code>'alpha-upper'</code>（A、B、C），拉丁字母语言为 <code>'alpha-lower'</code>（a、b、c），日文为 <code>'katakana'</code>（ア、イ、ウ），阿拉伯文为 <code>'abjad'</code>（أ、ب、ج）。也可设为 <code>'decimal'</code>、<code>'katakana-iroha'</code>、<code>'circled-decimal'</code> 等；设为 <code>'none'</code> 则不印序号。</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>印在序号前的字符，例如 <code>'('</code> 会得到 (a)。</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td>中文为 <code>'.'</code>；其他语言为 <code>')'</code>，日文为空</td><td>印在序号后的字符。</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>在每个选项前绘制供勾选的方框或圆圈。设为 <code>'none'</code> 时，读者直接圈选选项字母。</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code> 表示每行一项，折行后的文字悬挂对齐在选项正文下方；<code>'row'</code> 表示横向并排。在练习起始行设置 <code>columns=n</code> 同样会触发并排布局。</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>所有选项排成一行</td><td><code>'row'</code> 布局下每行容纳的选项数（最多 6 个）。</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>根据 <code>exercises.seed</code> 确定性地打乱选项顺序，使纸质版、数字预览和参考答案始终保持一致。</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>无题干的独立选项列表距离版心边缘的缩进量。</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>按照东亚试卷习惯，在每道小题题干末尾自动加上一对答疑括号 <code>（　）</code> 供学生填写字母；教师版中会把正确选项直接印在括号内。</td></tr>
   </tbody>
 </table>
 
 ### 填空处
 
-`blank`设定学生用书中`[[…]]`怎样印：留出与答案一样大的位置，画一条横线、一行点或一个方框，答案本身不印。
+`blank` 控制学生版中 `[[…]]` 填空处的视觉样式——根据隐藏答案的长度留出书写空间，并用横线、点线、方框或纯留白来提示作答位置。
 
 <table>
   <thead>
@@ -165,18 +168,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>供书写的横线、点线、方框，或者只留空白。</td></tr>
-    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>：本练习的每个空都和最长的答案一样宽，任何一个空都不会泄露答案。<code>'answer'</code>：每个空和自己的答案一样宽。一个长度：所有空都用这个宽度。空自身的<code>&#123;width=N&#125;</code>优先于它。</td></tr>
-    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>在答案宽度上增加的空白，以整em计。</td></tr>
-    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>最窄的空的宽度。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>黑色</td><td>横线、点或方框的颜色。设置后，它也用于供勾选的方框和圆圈，以及词库中各词的框，这些在未设置时用主色。</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>横线的粗细。</td></tr>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>填空的视觉形式：底部横线、点状线、封闭方框，或只留出空白。</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code> 会将本题所有空位统一设为最长答案的宽度，避免因横线长短泄露答案；<code>'answer'</code> 按各自答案的实际长度留空；传入具体长度则全部采用固定宽度。单个空位上写的 <code>&#123;width=N&#125;</code> 始终具有最高优先级。</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>在测得的答案宽度之外额外增加的手写余量，以整 em 计。</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>最短空位的下限宽度，确保短答案也能清晰容纳手写字迹。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>黑色</td><td>横线、点线或方框的颜色。一旦显式设置，也会同步应用于选项勾选框/圆圈以及词库词条边框（未设置时后者默认取主题色）。</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>横线或方框的线条粗细。</td></tr>
   </tbody>
 </table>
 
 ### 判断
 
-`trueFalse`设定判断句的答案，放在句末或句前。
+`trueFalse` 设定判断题在每条陈述句旁展示的作答区样式与位置。
 
 <table>
   <thead>
@@ -188,15 +191,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>随语言而定</td><td>两个答案：中文为√ ×；英文为<code>['T', 'F']</code>；西班牙文、加泰罗尼亚文、法文、意大利文和葡萄牙文为V F；德文为R F；日文为○ ×；阿拉伯文为صح خطأ；希腊文为Σ Λ；俄文为В Н；其他用西里尔字母书写的斯拉夫语言也各有自己的。</td></tr>
-    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>：每个符号带一个供勾选的方框，排在行末。<code>'bracket'</code>：只留一个空，让学生写答案。</td></tr>
-    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>方框或括号的位置：<code>'end'</code>在行末；<code>'start'</code>在判断句前面，如巴西课本的 <code>( ) frase</code>。</td></tr>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>随语言而定</td><td>本地化的正误符号：中文为 √ / ×；英文为 <code>['T', 'F']</code>；西班牙文、加泰罗尼亚文、法文、意大利文与葡萄牙文为 V / F；德文为 R / F；日文为 ○ / ×；阿拉伯文为 صح / خطأ；希腊文为 Σ / Λ；俄文为 В / Н；其他西里尔字母斯拉夫语言也各有对应符号。</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code> 在行尾排出一对带勾选框的符号；<code>'bracket'</code> 则只留出一个括号或空位供学生书写判断符号。</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>作答区的位置：<code>'end'</code> 齐行尾对齐；<code>'start'</code> 放在陈述句之前（常见于巴西课本的 <code>( ) frase</code> 格式）。</td></tr>
   </tbody>
 </table>
 
 ### 连线
 
-`match`设定配对练习。
+`match` 控制两栏配对练习的视觉排版。
 
 <table>
   <thead>
@@ -208,16 +211,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>：两栏，每一项旁边有一个圆点，供连线。<code>'letters'</code>：右栏标上字母，左栏每一项旁边留一个填字母的空。</td></tr>
-    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>两栏之间的距离。</td></tr>
-    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>圆点的直径。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>主色</td><td>圆点的颜色，也是词库框的颜色。</td></tr>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code> 在两栏每一项旁绘制圆点供手绘连线；<code>'letters'</code> 为右栏标上字母序号，并在左栏每项旁留出填写字母的空位。</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>左右两栏之间的水平栏距。</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>连线圆点的直径大小。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>主色</td><td>连线圆点的颜色，同时也是词库外框的默认边框色。</td></tr>
   </tbody>
 </table>
 
 ### 词库
 
-`bank`设定词库框，用于带`bank`或<code>::bank[…]</code>的填空题和所有分类题。写了`::bank`这一行时，框印在该行的位置；没写时印在题目要求下面。
+`bank` 设定带 `bank` 属性或 `::bank[…]` 的填空题以及所有分类题所使用的词库框。若书稿中显式写了 `::bank` 行，词库框会出现在该行位置；否则默认紧排在题目要求下方。
 
 <table>
   <thead>
@@ -229,15 +232,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>连线颜色的边框</td><td>词库框所用的<code>calloutStyles</code>中的id。</td></tr>
-    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>词语打乱顺序（用固定的随机种子）、按文档语言的字母顺序排列，或按书写顺序。</td></tr>
-    <tr><td><code>separator</code></td><td><code>string</code></td><td>一个全角空格</td><td>两个词之间的分隔。每个词排在一个带细边框的行内标签里。</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>带连线颜色细边框的方框</td><td>词库外框使用的 <code>calloutStyles</code> 样式 ID。</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>词条排列顺序：基于种子的随机打乱、按文档语言字母序排列，或保持书稿原始书写顺序。</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>一个全角空格</td><td>词条之间的分隔符（每个词条都会渲染为带浅边框的行内小标签）。</td></tr>
   </tbody>
 </table>
 
 ### 书写区
 
-`area`设定问答题下面、连词成句的句子下面和分类题各栏里的书写空间。
+`area` 控制问答题下方、连词成句下方以及分类题各栏内部留出的手写答题区。
 
 <table>
   <thead>
@@ -249,17 +252,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>横线、一行行的点、方格纸、法国的Seyès格线、田字格、空框，或者空白。起始行的<code>area</code>优先于它。</td></tr>
-    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>有几行高。起始行的<code>lines</code>优先于它。</td></tr>
-    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>正文行高的1.35倍（方格为1.2倍）</td><td>两行之间的距离。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>浅灰色</td><td>格线的颜色。</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>格线的粗细。</td></tr>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>格线样式：横线、点阵行、方格纸、法国 Seyès 习字格、中文田字格、空白方框或纯留白。起始行上的 <code>area</code> 属性优先于此设置。</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>书写区的行数高度。起始行上的 <code>lines</code> 属性优先于此设置。</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>正文行高的 1.35 倍（方格为 1.2 倍）</td><td>相邻两行格线之间的距离。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>浅灰色</td><td>格线的线条颜色。</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>格线的线条粗细。</td></tr>
   </tbody>
 </table>
 
 ### 方格
 
-`grid`设定找词游戏、填字游戏和竖式的格子。
+`grid` 统一控制找词游戏、填字游戏与竖式计算中的格子尺寸与字样。
 
 <table>
   <thead>
@@ -271,20 +274,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>格子的边长。竖式的格子是它的0.8倍。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>正文的字体</td><td>字母、汉字和数字的字体族。 也用于圆点连线题的各项。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>格子边长的0.58</td><td>格中文字和数字的大小，em以正文为准。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>正文的颜色</td><td>字母、汉字和数字的颜色。</td></tr>
-    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>中灰色</td><td>格子线的颜色。</td></tr>
-    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>格子线的粗细。</td></tr>
-    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>填字游戏中没有词占用的格子的填充色。不设时，只印出各个词的格子。</td></tr>
-    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>按文档语言的大小写规则，把找词游戏和填字游戏中的字母排成大写。汉字不受影响。</td></tr>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>单个正方形格子的边长；竖式计算会自动缩放为该值的 0.8 倍。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>继承正文字体</td><td>方格内字母、汉字与数字的字体，同时也用于圆点连线题的条目文字。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>格子边长的 0.58 倍</td><td>格内文字与数字的字号，<code>1em</code> 以正文字号为准。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>继承正文颜色</td><td>格内字母、汉字与数字的颜色。</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>中灰色</td><td>单元格边框线颜色。</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>单元格边框线粗细。</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>填字游戏中空白停用格的底色。不设置时，仅绘制填有单词的有效方格。</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>按文档语言的大小写规则，将找词与填字方格中的字母自动转为大写（汉字不受影响）。</td></tr>
   </tbody>
 </table>
 
 ### 竖式
 
-`arithmetic`设定竖式计算。
+`arithmetic` 让加减乘除竖式与长除法自动贴合不同国家与地区的课堂排版规范。
 
 <table>
   <thead>
@@ -296,16 +299,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>随语言而定</td><td>除法竖式。<code>'bracket'</code>：除数在被除数左边，被除数上面是“厂”字形的除号，商写在最上方（中文、英文、日文、阿拉伯文，以及没有自己排法的语言）。<code>'potence'</code>：除数在被除数右边的L形线下，商写在除数下面（西班牙文、加泰罗尼亚文、法文、意大利文、葡萄牙文）。<code>'inline'</code>：<code>864 : 4 =</code>，商写在同一行，计算步骤写在下面（德文）。</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>每行的算式数，栏太窄时减少。</td></tr>
-    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>乘数是两位及以上时，乘数每个不为零的数位各写一行部分积，每行向左错一位，第二条横线下写积。<code>false</code>只留积。</td></tr>
-    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>随语言而定</td><td>除法竖式下面留给计算过程的行。<code>'products'</code>：每一步的积和余下的数，每步两行。<code>'remainders'</code>：只写余下的数，减法心算，每步一行（西班牙语、加泰罗尼亚语、意大利语）。商的某一位是0的那一步不占行。</td></tr>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>随语言而定</td><td>除法竖式排法。<code>'bracket'</code> 将除数放在左侧，“厂”字形除号上方写商（中文、英文、日文、阿拉伯文及默认兜底）；<code>'potence'</code> 将除数放在右侧 L 形线内、商写在除数下方（西文、加文、法文、意文、葡文）；<code>'inline'</code> 排作 <code>864 : 4 =</code> 并把计算步骤放在下方（德文）。</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>每行并排放置的算式题数；当版心栏宽较窄时会自动缩减。</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>多位数乘法中，为乘数每一个非零数位分别保留错位相加的部分积行，再画第二条横线写最终结果；设为 <code>false</code> 则仅留最终积的位置。</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>随语言而定</td><td>长除法下方预留的计算过程行数。<code>'products'</code> 每步保留两行（乘积与余数）；<code>'remainders'</code> 每步只留一行直接写余数，减法心算完成（西语、加泰罗尼亚语、意大利语）。商的某一位为 0 的步骤不占行。</td></tr>
   </tbody>
 </table>
 
 ### 难度
 
-`level`设定起始行的`level`在题号后印出的记号，字号较小。
+当练习起始行带有 `level` 属性时，`level` 控制紧跟在题号后的小号难度指示符号。
 
 <table>
   <thead>
@@ -317,16 +320,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>达到的级别：<code>'★'</code>、<code>'■'</code>。</td></tr>
-    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>未达到的级别；<code>''</code>表示不印。</td></tr>
-    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>最高级别：<code>level=2</code>配合<code>max: 3</code>印出●●○。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>主色</td><td>记号的颜色。</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>表示已达到难度的实心符号（如 <code>'★'</code> 或 <code>'■'</code>）。</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>表示剩余空缺难度的空心符号；设为空字符串 <code>''</code> 则只显示实心符号。</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>最大难度等级数（例如 <code>level=2</code> 配合 <code>max: 3</code> 会排成 ●●○）。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>主色</td><td>难度符号的颜色。</td></tr>
   </tbody>
 </table>
 
 ### 图标
 
-`icons`把id对应到一个活动图标（口头、书面、同桌合作、听力、计算器），起始行写了它时印在题号后面：`icon="pair"`。
+`icons` 建立了一张教学活动图标映射表（如口头表达、书写、双人合作、听力、使用计算器等），在练习起始行通过 `icon="pair"` 即可在题号后调用。
 
 <table>
   <thead>
@@ -338,20 +341,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>要印的字符：<code>'✎'</code>、<code>'🎧'</code>，或图标字体中的一个字形。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>图标字体的字体族。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>图标的颜色。</td></tr>
-    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>用作图标的位图或SVG资源。</td></tr>
-    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>图标的含义，供读屏软件和带标签的PDF使用。</td></tr>
-    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>图标高度，以题干的 em 计；默认为一个大写字母的高度。题号套在图形里时（<code>number.shape</code>），图标与图形同高、位于同一高度带；自定尺寸的图标与图形居中对齐。</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>要显示的字符或 Emoji（如 <code>'✎'</code>、<code>'🎧'</code> 或图标字体中的字形）。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>图标字体的字体族名称。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>图标颜色。</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>若想使用位图或 SVG 图片而非字形，在此指定资源 ID。</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>供读屏软件朗读及写入带标签 PDF 的无障碍替代文本。</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>图标高度，以题目要求的 em 计（默认约等于一个大写字母的高度）。紧邻带形状的题号徽章（<code>number.shape</code>）时，未指定尺寸的图标会自动与徽章等高并齐平；自定义尺寸的图标则与徽章垂直居中对齐。</td></tr>
   </tbody>
 </table>
 
-图标作为行内符号印在题号之后：若`resourceId`指定了资源，就印该图片，否则用`fontFamily`和`color`（未设时用正文颜色）印`glyph`。图标立在题干的基线上，高`size`个 em，屏幕阅读器在原处读出它的`alt`。
+图标会作为行内符号紧随题号之后，稳立于题目要求的基线上，高度为 `size` 个 em：若指定了 `resourceId`，Postext 会绘制该图片资源；否则按 `fontFamily` 与 `color`（未设时继承正文颜色）排印 `glyph`，同时由辅助技术原位朗读 `alt` 文本。
 
 ### 答案
 
-`answers`设定答案出现时的样子：教师用书、`example`练习中的示范题、圈和涂满的方框、配对之间画的线、格子里的字母和数字。
+`answers` 控制各种呈现解答的场景下的答案视觉风格，包括教师用书、`example` 示范题、勾选或圈出的选项、配对连线以及填满字母或数字的方格与竖式。
 
 <table>
   <thead>
@@ -363,15 +366,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>，品红</td><td>答案的颜色，就像教师用书套印的那样。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>正文的字体</td><td>答案的字体：常用手写体。</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>把空里的答案排成斜体。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>（品红）</td><td>答案的套印颜色，呼应传统教师用书的套红批注印刷效果。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>继承正文字体</td><td>答案文字的字体——搭配清秀的手写体效果尤佳。</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否将填入空位中的答案排成斜体。</td></tr>
   </tbody>
 </table>
 
 ### 屏幕上的颜色
 
-`digital`设定HTML阅读器、EPUB电子书和SCORM包怎样显示核对过的答案，以及本样式练习的作答限制，优先于全书的设置（见[测评](#测评)）。
+`digital` 用于定制交互式 HTML、EPUB 与 SCORM 版本中核对答案时的反馈配色，并允许特定练习样式覆盖全书的作答次数限制（见[测评](#测评)）。
 
 <table>
   <thead>
@@ -383,15 +386,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>绿色（<code>#1e8e3e</code>）</td><td>答对的答案。</td></tr>
-    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>红色（<code>#c5221f</code>）</td><td>答错的答案。</td></tr>
-    <tr><td><code>maxChecks</code>、<code>reset</code>、<code>maxResets</code>、<code>showSolution</code></td><td></td><td>全书的设置</td><td>本样式练习的作答限制：在全书的练习之外另设一种测验用的样式。见<a href="#测评">测评</a>。</td></tr>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>绿色（<code>#1e8e3e</code>）</td><td>回答正确时的高亮颜色。</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>红色（<code>#c5221f</code>）</td><td>回答错误时的高亮颜色。</td></tr>
+    <tr><td><code>maxChecks</code>、<code>reset</code>、<code>maxResets</code>、<code>showSolution</code></td><td></td><td>继承全书设置</td><td>针对本样式的作答限制，方便在同一本书中为正式测验样式设定比日常练习更严格的规则。见<a href="#测评">测评</a>。</td></tr>
   </tbody>
 </table>
 
 ## 全书设置
 
-`exercises`属性保存整本书的设置：版本、答案印在哪里、所有打乱顺序所用的随机种子，以及屏幕版本。既没有设`exercises`也没有设`exerciseStyles`的书，排版结果和哈希值都与以前相同。
+顶层的 `exercises` 字段掌管整本书的练习行为：决定输出学生版还是教师版、统一安排参考答案的位置、设定打乱顺序的随机种子，以及配置屏幕交互体验。如果书稿中既未配置 `exercises` 也未配置 `exerciseStyles`，原有文档的排版结果与内容哈希将保持完全不变。
 
 ```ts
 const config: PostextConfig = {
@@ -414,16 +417,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code>用<code>answers</code>的颜色把每个答案印在它的位置上：由学生用书的文字得到教师用书。</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>答案印在哪里、怎样印。见<a href="#参考答案">参考答案</a>。</td></tr>
-    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>所有打乱顺序的依据：选项、右栏、排序项、连词成句的词块、词库、找词方阵中的填充字。修改它可以得到同一份试卷的另一个版本；印刷版、屏幕版和答案表始终一致。</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>HTML阅读器和EPUB电子书。见<a href="#屏幕版本">屏幕版本</a>。</td></tr>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td>切换为 <code>'teacher'</code> 后，系统会使用 <code>answers</code> 配色将所有参考答案直接套印在对应作答位置上——用完全同一份书稿即可同时出版学生用书与教师用书。</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>控制纸质版参考答案印在何处以及如何排印。见<a href="#参考答案">参考答案</a>。</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>全书所有随机打乱操作的固定种子，作用于选择题选项、连线题右栏、排序题、连词成句、词库以及找词方阵中的干扰字母。只需修改种子值即可生成同卷不同序的 A/B 卷，同时保证印刷版、屏幕版与答案表严格对应。</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>HTML 阅读器、EPUB 电子书与 SCORM 包的交互和测评规则。见<a href="#屏幕版本">屏幕版本</a>。</td></tr>
   </tbody>
 </table>
 
 ### 参考答案
 
-`exercises.solutions`，以及样式中对本样式练习生效的`solutions`。
+既可通过 `exercises.solutions` 全局设置纸质版的答案呈现方式，也可在某个练习样式下用 `solutions` 对该类练习单独覆写。
 
 <table>
   <thead>
@@ -435,16 +438,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>：印刷版不印答案。<code>'after'</code>：印在每道练习后面，字号较小。<code>'inverted'</code>：印在每道练习后面，倒过来印。<code>'chapterEnd'</code>：印在章末，放在<code>heading</code>下面。<code>'directive'</code>：印在<code>:::solutions</code>那一行所在的位置。</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>小字号的无框框</td><td>答案框所用的<code>calloutStyles</code>中的id，也用于一章答案的列表。</td></tr>
-    <tr><td><code>heading</code></td><td><code>string</code></td><td>文档语言的词</td><td>章末答案的标题：中文为“参考答案”，其他语言为Solutions、Soluciones、Solucions、Corrigés、Lösungen、Soluzioni、Gabarito、解答、الحلول。<code>:::solutions&#123;title="…"&#125;</code>一行可以另设标题。</td></tr>
-    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>：只印答案（1 B · 2 水分）。<code>'full'</code>：先印答案，再印这道练习的<code>:::solution</code>。</td></tr>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>：不在纸质版中印出答案；<code>'after'</code>：以较小字号紧接在每道练习之后排印；<code>'inverted'</code>：紧接每道练习之后倒置排印（防学生直接瞄到）；<code>'chapterEnd'</code>：集中汇总在每章末尾的 <code>heading</code> 标题之下；<code>'directive'</code>：输出到书稿中 <code>:::solutions</code> 块所在的位置。</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>小字号无边框块</td><td>答案区使用的 <code>calloutStyles</code> 外框样式 ID，同时适用于随题答案与章末汇总列表。</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>随文档语言而定</td><td>章末参考答案的标题：中文默认为“参考答案”，其他语言为 Solutions、Soluciones、Solucions、Corrigés、Lösungen、Soluzioni、Gabarito、解答、الحلول。使用 <code>:::solutions&#123;title="…"&#125;</code> 可为单处位置另设标题。</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>：仅印出简洁答案（如 1 B · 2 水分）；<code>'full'</code>：先印简明答案，再附上该练习完整的 <code>:::solution</code> 解析。</td></tr>
   </tbody>
 </table>
 
 ### 屏幕版本
 
-`exercises.digital`设定练习在HTML阅读器、EPUB电子书和SCORM包中的行为。
+`exercises.digital` 决定了练习在 HTML 阅读器、EPUB 电子书以及 SCORM 学习包中的交互方式。
 
 <table>
   <thead>
@@ -456,18 +459,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>读者可以作答的练习。<code>false</code>按印刷版的样子显示。</td></tr>
-    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>把读者的答案按书保存在浏览器中。</td></tr>
-    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>：读者要求时才核对答案。<code>'instant'</code>：每填一个答案就立即核对。</td></tr>
-    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>每次作答可以按“检查”的次数。<code>0</code>：不限。见<a href="#测评">测评</a>。</td></tr>
-    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>提供“重做”，清除答案，开始新的一次作答。</td></tr>
-    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>可以使用“重做”的次数。<code>0</code>：不限。</td></tr>
-    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>按钮栏何时提供答案。</td></tr>
-    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>及格所需的正确率：答对的计分答案占全部计分答案的百分比；SCORM包据此报告通过或未通过。<code>0</code>：不设。</td></tr>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否开启交互作答控件；设为 <code>false</code> 则仅以静态印刷风格展示练习。</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>按书将读者的作答进度保存在本地浏览器中。</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>：由读者点击“检查”按钮后再核对；<code>'instant'</code>：每填入一项立即判题反馈。</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>每次作答允许点击“检查”的上限次数（<code>0</code> 表示不限）。见<a href="#测评">测评</a>。</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否提供“重做”按钮，用于清空当前作答并开启新一轮尝试。</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>允许使用“重做”的次数上限（<code>0</code> 表示不限）。</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>工具栏何时显示查看答案按钮。</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>及格所需的正确率百分比（答对计分项占总计分项的比例），供 SCORM 包向学习平台报告通过或未通过（<code>0</code> 表示不设门槛）。</td></tr>
   </tbody>
 </table>
 
-屏幕版本可以有自己的练习设置：`htmlViewer.overrides`也接受`exercises`和`exerciseStyles`，在HTML阅读器排版之前合并到书的设置上。这样，印刷版可以把答案放在章末，屏幕上则隐藏答案；屏幕版也可以去掉读者用不上的书写区。
+你可以借助 `htmlViewer.overrides` 为屏幕阅读单独微调练习外观，它支持传入 `exercises` 和 `exerciseStyles` 并在网页排版前与全书配置合并。例如，让纸质书在章末保留参考答案，而在交互式网页阅读器中隐藏答案，同时撤掉屏幕上用不到的手写横线：
 
 ```ts
 const config: PostextConfig = {
@@ -482,7 +485,7 @@ const config: PostextConfig = {
 
 ### 测评
 
-默认情况下，练习只用于练习：读者想检查几次就检查几次，可以重做，也可以查看答案。有四项设置可以把练习变成测验：全书的设在`exercises.digital`中，样式的设在样式的`digital`中，对本样式的练习优先于全书的设置：
+默认情况下，练习处于轻松的自我巩固模式：读者可以不限次数地核对、重置并随时查看解析。通过以下四项设置，你可以把练习转变为严谨的正式测评——既可在 `exercises.digital` 中全书生效，也可在特定样式的 `digital` 字段中局部启用（样式级设置优先）：
 
 ```ts
 const config: PostextConfig = {
@@ -494,9 +497,9 @@ const config: PostextConfig = {
 };
 ```
 
-- **`maxChecks`**：统计一次作答中按“检查”的次数。按钮上显示还剩几次（“检查（还剩 2 次）”）；用完后按钮显示“检查次数已用完”，答案被锁定，得分留在按钮栏上。
-- <strong>`reset`</strong>和<strong>`maxResets`</strong>：“重做”清除答案，开始新的一次作答，检查次数也随之恢复。`maxResets: 1`允许重新开始一次，即总共两次作答，按钮上显示还剩几次；`reset: false`去掉这个按钮。
-- **`showSolution`**：`'always'`；`'afterCheck'`，本次作答检查过之后；`'noChecksLeft'`，检查次数用完或答案全部答对之后；`'never'`。检查次数有限时，查看答案即结束本次作答。
-- **`passingScore`**：SCORM包据此报告通过或未通过（见[SCORM包](/zh/docs/configuration-html-folio-epub#scorm包postext-scorm)）。
+- **`maxChecks`**：限制单次作答中可点击**检查**的次数。按钮会实时提示剩余机会（如“检查（还剩 2 次）”）；次数耗尽后，按钮变为“检查次数已用完”，输入区随之锁定，得分则保留在工具栏上。
+- **`reset`** 与 **`maxResets`**：点击**重做**会清空当前作答并开启新一次尝试，同时恢复检查次数。设为 `maxResets: 1` 表示允许重置一次（共两次作答机会），按钮上也会标明剩余次数；设为 `reset: false` 则直接隐藏该按钮。
+- **`showSolution`**：控制何时开放参考答案——`'always'`（随时可看）、`'afterCheck'`（至少检查过一次后）、`'noChecksLeft'`（检查次数用完或全部答对后）或 `'never'`（永不显示）。在限制了检查次数的情况下，一旦点击查看答案，本次作答即告结束。
+- **`passingScore`**：指定 SCORM 包判定成绩合格与否的百分比分数线（见[SCORM包](/zh/docs/configuration-html-folio-epub#scorm包postext-scorm)）。
 
-按钮上的文字随文档语言而定。设`check: 'instant'`时没有“检查”按钮，所以`maxChecks`不起作用，其他设置仍然有效。已用的检查次数和重做次数与答案一起保存：在LMS中，SCORM包把它们保存在LMS里，所以在任何设备上都有效；在HTML页面或EPUB电子书中，它们保存在读者的浏览器里，清除了浏览器存储的读者要从头开始。
+所有按钮标签均会根据文档语言自动本地化。启用 `check: 'instant'` 时由于没有“检查”按钮，`maxChecks` 不会生效，但其余测评规则依然有效。已使用的检查与重做次数会随作答记录一同保存：在学习管理系统（LMS）中由 SCORM 存储在平台服务端，跨设备依然有效；在独立 HTML 页面或 EPUB 电子书中则保存在浏览器的本地存储中（清除站点数据后会重置）。

@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：字体、颜色与输出',
   sidebarTitle: '字体、颜色与输出',
-  description: '单位、颜色和调色板，自定义字体，HTML阅读器，PDF与印刷输出，Folio书页查看器，以及调试用的叠加层',
+  description: '全书共用的度量单位、颜色模型与调色板，自定义字体与符号字体管理，数字样式，HTML 阅读器与 Canvas 查看器配置，PDF 与印刷级分色输出，Folio 3D 书页视图，以及对比度检查、正文检查与调试叠加层',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '29分钟',
   order: 20,
   parent: 'configuration',
-  plainSummary: "本页讲整本书共用的设置，以及每种输出各自的设置。先说明尺寸和颜色怎样写，调色板里的颜色怎样命名。再介绍怎样加入你自己的字体。接着讲网页视图、PDF文件、印刷厂要的文件和3D书。最后一节讲怎样打开参考线和警告，它们在你工作时很有用。",
+  plainSummary: "本页系统介绍整本出版物共用的基础视觉配置，以及面向不同输出介质的专属参数。前几节带你理清尺寸单位与色彩模型的写法、可复用调色板的命名与联动，以及如何引入授权或私有自定义字体。中间部分逐一说明网页阅读器、画布预览、PDF 导出、商业印刷分色与 3D 立体书页视图的控制项。最后介绍排版调试用的辅助参考线与各类检查警告，帮你在交付前提前发现版面与无障碍隐患。",
 };
 
 # 配置：字体、颜色与输出
@@ -19,7 +19,7 @@ export const metadata = {
 
 ### 尺寸
 
-Postext中所有物理量都用`Dimension`类型表示，即一个数值加一个单位：
+在 Postext 中，所有长度与尺寸均通过 `Dimension` 类型表示，即“数值 + 单位”的组合：
 
 ```ts
 interface Dimension {
@@ -28,33 +28,32 @@ interface Dimension {
 }
 ```
 
-**绝对单位**：`cm`、`mm`、`in`、`pt`、`px`，按配置的DPI换算成像素。在300 DPI下，`1 cm`约等于118 px。
-
-**相对单位**：`em`、`rem`，随当前字号缩放。`em`相对于元素自身的字号，`rem`相对于正文字号。
+- **绝对单位**（`cm`、`mm`、`in`、`pt`、`px`）：按配置中设定的 DPI 换算为物理像素。例如在 300 DPI 印刷精度下，`1 cm` 约等于 118 px。
+- **相对单位**（`em`、`rem`）：随字号等比缩放。其中 `em` 相对于当前元素自身的字号，`rem` 相对于全书正文字号。
 
 ### 颜色
 
-颜色同时保存一个十六进制表示和一个目标颜色模型：
+Postext 为印刷与屏幕双端而设计，因此每个颜色对象不仅保存用于屏幕显示的十六进制值，还同时记录目标色彩空间及专色或色板信息：
 
 ```ts
 interface ColorValue {
   hex: string;         // '#ff0000'、'transparent' 等
   model: ColorModel;   // 'hex' | 'rgb' | 'cmyk' | 'hsl' | 'spot'
-  cmyk?: CmykPercent;  // 以CMYK定义的颜色的准确印刷色数值。
-  spot?: SpotColor;    // 专色的油墨。
+  cmyk?: CmykPercent;  // 以 CMYK 定义的颜色的准确印刷色数值。
+  spot?: SpotColor;    // 专色的油墨定义。
   overprint?: boolean; // 在印刷渲染中叠印（见“叠印的颜色”）。
-  paletteId?: string;  // 它所跟随的colorPalette条目。
-  tint?: number;       // 条目在页面颜色上的浓度，百分比（与paletteId一起使用）。
+  paletteId?: string;  // 所跟随的 colorPalette 条目 id。
+  tint?: number;       // 该条目在页面底色上的浓度百分比（与 paletteId 配合使用）。
 }
 ```
 
-`model`字段指明预期的色彩空间。网页渲染通常用`'hex'`或`'rgb'`。印刷流程中，`'cmyk'`表明这个颜色是以CMYK定义的，`cmyk`保存它的数值：CMYK印刷渲染原样使用这些数值，`hex`是它们在屏幕上的呈现（见[以CMYK定义的颜色](/zh/docs/configuration-pdf-output#以cmyk定义的颜色)）。`'spot'`是专色，其油墨在`spot`中（见[专色](/zh/docs/configuration-pdf-output#专色)）。
+`model` 字段用于声明颜色的目标色彩空间。纯屏幕与网页场景通常使用 `'hex'` 或 `'rgb'`。在印刷流程中，`'cmyk'` 表示该颜色直接以印刷四色值定义，具体数值存放在 `cmyk` 中：CMYK 印刷渲染会原样采用这组数值，而 `hex` 仅负责它在屏幕上的预览呈现（详见[以CMYK定义的颜色](/zh/docs/configuration-pdf-output#以cmyk定义的颜色)）。`'spot'` 则表示专色，具体的油墨配置写在 `spot` 中（详见[专色](/zh/docs/configuration-pdf-output#专色)）。
 
-Postext面向出版级输出，所以正文的默认颜色带有`model: 'cmyk'`（`#000000`）。标题、粗体、斜体和列表的颜色默认链接到调色板中的**主色**（`#295AA3`，`model: 'hex'`）。页面背景和界面叠加层（基线网格、裁切线、调试标记）默认为`model: 'hex'`。如果需要不同的导出语义，可以在任意字段上覆盖`color.model`。
+由于 Postext 面向出版级成品，正文的默认颜色带有 `model: 'cmyk'`（`#000000`），确保纯黑文字走单黑通道。标题、粗体、斜体与列表标记则默认通过 `paletteId` 链接到调色板中的**主色**（`#295AA3`，`model: 'hex'`）。页面底色与各类辅助叠加层（基线网格、裁切线、调试标记）默认使用 `model: 'hex'`。若需更改导出时的色彩语义，可以在任意颜色字段上单独覆盖 `color.model`。
 
 ### 透明度
 
-颜色可以是半透明的。`hex`接受带alpha通道的写法：`#rgba`或`#rrggbbaa`。它也接受`rgb()` / `rgba()`颜色，逗号语法和空格语法都可以，alpha可以写成数字或百分比。`transparent`表示完全透明：
+颜色值支持半透明效果。`hex` 字段既可接受带 Alpha 通道的十六进制写法（`#rgba` 或 `#rrggbbaa`），也支持 CSS 的 `rgb()` / `rgba()` 语法（逗号分隔或空格分隔均可，Alpha 可写小数或百分比），`transparent` 则代表完全透明：
 
 ```ts
 const config: PostextConfig = {
@@ -66,25 +65,29 @@ const config: PostextConfig = {
         anchor: { to: 'bleed', edge: 'top-left' },
         size: { width: 'fill', height: { value: 40, unit: 'mm' } },
       },
-      style: { backgroundColor: { hex: '#ffffffb3', model: 'hex' } }, // 白色，不透明度70%
+      style: { backgroundColor: { hex: '#ffffffb3', model: 'hex' } }, // 白色，70% 不透明度
     }],
   },
   bodyText: { color: { hex: 'rgba(0, 0, 0, 0.85)', model: 'rgb' } },
 };
 ```
 
-三个后端的绘制结果相同。Canvas和HTML阅读器把这个值当作CSS颜色。PDF后端把颜色的不透明度设为常量alpha，即一个`ExtGState`，填充用`ca`，描边用`CA`。文字、线条、框、表格的填充和边框、行内标签、色块和公式都是如此。半透明颜色叠加在它之前绘制的内容之上。页眉或页脚中的框最后绘制，因此会遮在其下的文字上；章首页色带中的框最先绘制，因此会给文字下方的页面着色。强制把PDF转换到另一色彩空间时（`pdfGeneration.forceColorSpace`配合`colorSpace: 'cmyk'`或`'grayscale'`），颜色随之转换，alpha保持不变。在沙盒中，取色器的不透明度滑块以`#rrggbbaa`写入这些值，取色器也能读取其他写法。
+三个渲染后端对透明度的处理完全一致：Canvas 与 HTML 阅读器直接按 CSS 颜色绘制；PDF 后端则通过 `ExtGState` 将不透明度写入常量 Alpha（填充用 `ca`，描边用 `CA`），涵盖文字、线条、方框、表格填充与边框、行内标签、色块以及公式等所有图形元素。
+
+半透明颜色会叠加在它之前已绘制的内容之上。例如，页眉或页脚中的框最后绘制，因此会轻柔遮罩下方的页面内容；章首页色带中的框最先绘制，因此会作为衬底着色在标题文字下方。若开启强制色彩空间转换（即设置 `pdfGeneration.forceColorSpace` 配合 `colorSpace: 'cmyk'` 或 `'grayscale'`），颜色本身会随之转换，但 Alpha 透明度保持不变。在沙盒的取色器中，拖动不透明度滑块会以 `#rrggbbaa` 格式写回配置，同时也兼容读取其他透明度写法。
 
 
 ## 自定义字体
 
-Postext把每个`fontFamily`字符串**同时**与Google Fonts字体目录和文档的`customFonts`列表匹配。名称冲突时自定义字体优先：如果你声明了`customFonts: [{ name: 'Roboto', … }]`，Postext会使用你上传的文件，而不是Google Fonts的“Roboto”。Google Fonts没有的字体族，沙盒从Fontsource获取。通用名称（`serif`、`system-ui`）和操作系统自带的字体（Arial、Segoe UI、PingFang SC……）从不向Fontsource查询：这样的字体族用读者电脑上已有的字体排版，**字体**面板显示为*未找到*，PDF和SVG图片也没有它的文件可嵌入。书若用它排版，请把它作为自定义字体上传。
+当版式引用某个 `fontFamily` 名称时，Postext 会**同时**检索 Google Fonts 字体库与当前文档的 `customFonts` 列表，且同名时以自定义字体优先。也就是说，只要你在 `customFonts` 中声明了 `[{ name: 'Roboto', ... }]`，引擎就会优先采用你提供的字体文件，而不会去拉取 Google Fonts 上的同名字体。对于 Google Fonts 未收录的字体族，沙盒会自动尝试从 Fontsource 获取。
 
-以下情况适合使用自定义字体：
+不过，通用字体族（如 `serif`、`system-ui`）以及操作系统自带字体（如 Arial、Segoe UI、PingFang SC 等）**不会**向 Fontsource 发起查询：浏览器会直接借用读者本机已安装的字体来排版，**字体**面板中会将其标记为*未找到*，导出的 PDF 和 SVG 插图也没有字体文件可以嵌入。如果整本书依赖这类字体成稿，建议将其字体文件作为自定义字体显式上传。
 
-- 文档需要品牌字体或授权字体，而Google Fonts上没有。
-- 运行环境（离线、内网或注重隐私的环境）无法访问字体CDN，即jsDelivr（沙盒从这里获取Fontsource的文件）或Google Fonts。
-- 字体文件必须保密，不能上传给第三方。
+以下场景尤其适合使用自定义字体：
+
+- 出版物需要使用企业品牌字体或已购买商业授权、但未上线 Google Fonts 的字体。
+- 运行环境处于离线状态、内网环境或有严格隐私要求，无法访问 jsDelivr（沙盒拉取 Fontsource 的 CDN）或 Google Fonts。
+- 字体文件受保密协议约束，不能上传至任何第三方托管服务。
 
 ### 配置结构
 
@@ -95,16 +98,16 @@ type CustomFontStyle = 'normal' | 'italic';
 interface CustomFontVariant {
   weight: number;           // CSS font-weight，100..900
   style: CustomFontStyle;
-  fileId: string;           // 二进制文件在外部存储中的不透明id
+  fileId: string;           // 二进制字体文件在外部存储中的不透明 id
   format: CustomFontFormat;
-  fileName?: string;        // 上传时的原始文件名（可选，显示在界面中）
+  fileName?: string;        // 上传时的原始文件名（可选，仅用于在界面中展示）
 }
 
 interface CustomFontFamily {
-  name: string;             // 可用在任何能填Google Fonts字体族名的地方
+  name: string;             // 可用在任何支持填写 Google Fonts 字体族名的字段中
   variants: CustomFontVariant[];
-  redistributable?: boolean; // false：只在书里使用，不会被复制出去
-  fallback?: string;        // 宽度相近的开放字体，用于没有文件的字形（自postext 1.42起）
+  redistributable?: boolean; // 设为 false 时仅在本书内部使用，导出工程包时不会被复制出去
+  fallback?: string;        // 字形宽度相近的开放字体族，用于在缺少文件时替代排字（自 postext 1.42 起）
 }
 
 interface PostextConfig {
@@ -113,55 +116,59 @@ interface PostextConfig {
 }
 ```
 
-各个变体的二进制文件**不**嵌入配置本身。配置只保存`fileId`指针，字节数据存放在配置之外。在沙盒里，这指的是IndexedDB（浏览器里的键值存储，只供该文档使用）。把Postext嵌入其他宿主的集成方可以用任何方式解析`fileId`，例如服务器接口、service worker缓存等，只要字节数据在`buildDocument`运行前到达主线程即可。
+各个字体变体的二进制字节**不会**内联进配置文件本身——配置中只保留 `fileId` 指针，实际字节数据存放在外部存储中。在沙盒环境里，这些文件储存在浏览器专属的 IndexedDB 中（仅当前文档可访问）。而在将 Postext 嵌入自有产品的集成场景中，宿主应用可以用任意方式根据 `fileId` 解析字体字节（例如后端 API、Service Worker 缓存等），只要保证在 `buildDocument` 执行前将字节数据送达主线程即可。
 
 ### 在沙盒中管理自定义字体
 
-从左侧活动栏打开**字体**面板（位于资源和版面设计之间）。其中的**本书使用的字体**列表列出版面设计用到的每个字体族，以及它的用途和来源：Google Fonts、Fontsource（Google Fonts没有的字体族）、你的文件，或者哪里都没有（*未找到*）。在**你的字体文件**下，对每个字体族：
+打开左侧活动栏中的**字体**面板（位于“资源”与“版面设计”之间）。其中的**本书使用的字体**区域会列出当前版面引用到的每个字体族，以及它们的用途与来源：Google Fonts、Fontsource（Google Fonts 未收录时）、你上传的文件，或尚未就绪（*未找到*）。在**你的字体文件**区域中，你可以对每个字体族进行以下操作：
 
-1. **添加字体族**：新建一个空的字体族，可直接在原处重命名。
-2. **上传变体**：选择字重（100–900）和样式（normal / italic），然后选择一个*或多个*`.woff2`、`.woff`、`.ttf`或`.otf`文件。每个文件成为一个独立变体，绑定到当前选中的（字重，样式）；上传的文件名会被记住并显示在该行，便于区分各个变体。之后随时可以用下拉菜单重新调整变体的字重或样式。
-3. **允许变体重复**。如果两个文件落在同一个（字重，样式）位置，两者都会保留，并出现**字体变体重复**警告，提醒你为多出来的文件调整设置加以区分。
-4. **删除变体**或**删除字体族**：从配置中移除该条目，*同时*删除IndexedDB中保存的字节数据。
+1. **添加字体族**：新建一个空白字体族条目，支持就地点击重命名。
+2. **上传变体**：选定目标字重（100–900）与样式（normal / italic），随后选择一个或*多个* `.woff2`、`.woff`、`.ttf` 或 `.otf` 文件。每个文件都会作为一个独立变体绑定到当前选定的（字重，样式）槽位；系统会保留原始文件名并显示在条目行内，方便核对，日后也可随时通过下拉菜单重新调整字重或样式。
+3. **允许变体重复**：若两个文件恰好落在同一个（字重，样式）槽位中，两者都会被保留，面板同时会给出**字体变体重复**警告，提醒你调整其中一份的字重或样式加以区分。
+4. **删除变体**或**删除字体族**：从配置中移除相应条目，并*同步*清理 IndexedDB 中对应的字节数据。
 
-字体族一经声明，所有字体选择器都会把它归入**自定义**组，排在Google Fonts列表上方。选中它，这个字体族就会写入你用它的每个字体族字段。
+自定义字体族一经声明，所有字体选择器都会将其归入**自定义**分组，置于 Google Fonts 列表顶端。选中后，该字体族名称即会写入对应的配置字段。
 
 ### 授权字体的替代字体
 
-一本书可能用了所有者无权转给他人的字体。把这个字体族标为`redistributable: false`，`.postext`文件就不带它的文件。在`fallback`里写一个宽度相近的开放字体族，那么没有这些文件时打开这个文件，断行位置仍接近真实字体，不会因为备用字体更宽而在框里放不下。家族中没有文件的字重和样式，会改用`fallback`中字重和倾斜相同的字体排版，名称仍是授权字体的名称；预览、排版工作线程、PDF和命令行都是如此。有文件的家族照用自己的文件，只从`fallback`借自己没有文件的倾斜（例如斜体）；介于它自己各个文件之间的字重，照常像任何字体族那样选取。在字体面板里，名称填在**替代字体**一栏（在字体族内、文件上方）；留空则家族保持原样。这样排版的书，PDF嵌入的是开放字体，所以最终的PDF要用授权字体的文件来生成。自postext 1.42起。自postext 1.43起，授权字体不能去的地方，开放字体也能去：从沙盒或`postext`导出的EPUB或HTML，会以授权字体的名称带上替代字体，文字用这个家族排的SVG图片也一样；这样阅读系统排这本书时所用字体的宽度，与断行时依据的宽度一致。家族自己的文件始终不会离开这本书。没有`fallback`的家族，或替代字体没有文件的家族，仍像以前一样只写名称、不带文件；沙盒的EPUB标签页会列出改用替代字体排版的家族。
+一本书有时会使用作者或出版方无权随工程文件再分发的商业授权字体。只要将该字体族标为 `redistributable: false`，导出的 `.postext` 工程包就不会打包它的二进制文件。此时可以在 `fallback` 字段中指定一个字宽相近的开放字体族——这样一来，他人在没有原始授权字体的环境下打开该工程时，断行位置依然能贴近原版效果，不至于因为备用字体过宽而导致文本框溢出。
+
+具体解析规则如下：当家族中某个字重或倾斜样式没有可用的字体文件时，系统会改用 `fallback` 中字重与倾斜完全一致的变体进行排字，同时在配置和界面上仍保留授权字体的名称；这一机制在沙盒预览、排版 Worker、PDF 与命令行工具中完全通用。若该家族自身已上传了部分文件，则会优先使用自有文件，仅从 `fallback` 借用缺失的倾斜样式（例如斜体）；介于现有文件之间的中间字重，则按常规字体匹配规则就近选取。在字体面板中，你可以将该名称填写在字体族内、文件列表上方的**替代字体**输入框中；留空则保持原行为。
+
+需要注意的是，借用 `fallback` 排出的 PDF 内部嵌入的仍是开放字体，因此最终送印的成品 PDF 仍需在拥有正版授权字体文件的机器上导出。自 postext 1.42 起支持该特性；自 postext 1.43 起，这项能力进一步延伸至成品阅读格式：从沙盒或 `postext` 命令行导出的 EPUB、HTML，以及使用该字体排字的 SVG 插图，都会以授权字体的名称嵌入对应的替代字体。这保证了电子书阅读器在渲染时所用的字宽与排版断行依据完全一致，同时原始授权字体文件始终不会离开本地。若未设置 `fallback`（或替代字体本身也没有文件），导出物仍与以往一样仅保留字体名称而不嵌入文件；沙盒的 EPUB 标签页也会清楚列出当前借助替代字体排版的字体族。
 
 ### 渲染行为
 
-内部机制如下：
+底层运行时的具体机制如下：
 
-- `customFonts`变化时，每个已声明的字体族都会自动以`FontFace`条目注册到`document.fonts`上。这样HTML阅读器、Canvas视口（它通过`document.fonts`测量）以及任何直接引用它的CSS都能用上自定义字体，用户无需先打开字体选择器。
-- 排版工作线程通过现有的字体数据传输通道接收同样的ArrayBuffer，因此测量（`buildFontString`、pretext）的方式与字体目录中的字体族相同。
-- 修改或删除某个变体时，工作线程会丢弃该字体族的缓存字体，并在下次构建时重新注册，使预览与当前的变体集合保持同步。
-- **PDF导出**：上传的二进制文件走同一条`PdfFontProvider`流程。`.woff2`文件会被解压；`.ttf`和`.otf`直接传入。`.woff`会被拒绝并给出明确的错误（pdf-lib无法嵌入原始WOFF，请改为上传`.woff2`/`.ttf`/`.otf`）。CFF风格的OpenType（带`OTTO`标识的`.otf`）**不做子集化**直接嵌入，因为pdf-lib的CFF子集化程序在`save()`时会遍历每个字形，对实际字体可能卡住好几分钟；跳过子集化，PDF会稍大一些，换来稳定的渲染时间。这种字体按CFF声明（`CIDFontType0`、`FontFile3` / `CIDFontType0C`），印前检查能看出它的格式；以CID为键的CFF字体（Source Han、Noto CJK的`.otf`）保留TrueType声明。
+- **自动注册**：每当 `customFonts` 发生变化，引擎会自动将所有已声明的字体族作为 `FontFace` 实例注册进 `document.fonts`。这样 HTML 阅读器、Canvas 视口（通过 `document.fonts` 测量宽度）以及任意自定义 CSS 都能即刻识别并使用这些字体，无需手动触发字体选择器。
+- **Worker 同步**：排版 Worker 通过既有的字体传输通道接收同一份 ArrayBuffer，因此基于 `buildFontString` 和 pretext 的测量逻辑与公共字体目录中的字体完全一致。
+- **缓存失效**：修改或删除某个字体变体后，Worker 会清除该字体族的缓存，并在下次构建时重新注册，确保预览画面与当前变体集合严格同步。
+- **PDF 导出**：上传的二进制字体统一走 `PdfFontProvider` 管道。其中 `.woff2` 会自动解压；`.ttf` 与 `.otf` 直接送入嵌入器；`.woff` 则会被明确拒绝并报错（`pdf-lib` 不支持嵌入原始 WOFF，请改用 `.woff2`、`.ttf` 或 `.otf`）。对于带 `OTTO` 头的 CFF 风格 OpenType（`.otf`），引擎会跳过子集化直接完整嵌入——因为 `pdf-lib` 的 CFF 子集化器在 `save()` 阶段会逐字形遍历，遇到大型字体时可能卡顿数分钟；跳过子集化虽会让 PDF 体积略大，却能换来稳定可控的导出耗时。这类字体在 PDF 中会声明为标准 CFF（`CIDFontType0`、`FontFile3` / `CIDFontType0C`），方便印前检查识别；而以 CID 为键的 CFF 字体（如思源黑体、Noto CJK 的 `.otf`）则保留 TrueType 声明。
 
 ### 缺失字体警告
 
-沙盒的**检查**面板在其*字体*组中列出三种自定义字体特有的问题（都由同一个`debug.warnings.missingFont`开关控制，这个开关原本就管着通用的“未加载”警告）：
+沙盒的**检查**面板会在*字体*分组中汇报三类自定义字体专属问题，它们均受 `debug.warnings.missingFont` 开关控制（该开关同时也负责常规的“字体未加载”警告）：
 
-- **未知字体族**：某个`fontFamily`引用的名称在Google Fonts和Fontsource中都没有，也不是当前已声明的自定义字体族。当你删除一个仍被某个`fontFamily`字段引用的自定义字体族时，这条警告也会立刻出现，不必等DOM察觉。
-- **缺少字体变体**：字体族存在，但书中用到的某种字重和样式没有上传文件，例如只有常规体的字体族却用于粗体标题。警告会列出缺少的组合。由该字体族的`fallback`提供的斜体不算缺少。
-- **字体变体重复**：同一字体族中，两个或更多上传文件占用同一个（字重，样式）位置。渲染时只会用到其中一个文件；警告提醒你重新调整其余条目。
+- **未知字体族**：某处 `fontFamily` 引用的名称既不在 Google Fonts 和 Fontsource 目录中，也不是已声明的自定义字体族。当你删除一个仍在被某个配置字段引用的自定义字体族时，这条警告会立即出现，无需等到 DOM 渲染失败。
+- **缺少字体变体**：字体族存在，但文稿实际用到的某组（字重，样式）缺少上传文件——例如只上传了常规体却用于粗体标题。警告会明确列出缺少的组合；由该字体族的 `fallback` 补足的斜体不计为缺失。
+- **字体变体重复**：同一字体族下有多个文件占用了完全相同的（字重，样式）槽位。实际渲染时只会选用其中之一，警告会提示你调整另外几个文件的属性加以区分。
 
-点击其中任何一条警告都会打开字体面板，方便你上传缺少的变体、重新添加字体族或区分重复的变体。
+点击上述任意一条警告，面板都会直接跳转至对应的字体设置处，方便你补传变体、恢复字体族或修正重复项。
 
-有了排版结果之后，面板还会列出引擎报告的**排版时使用了后备字体**（`fontFallback`）：页面测量时没有用上的字体，要么根本没有，要么是浏览器借同一字体族的另一个字重或倾斜画出来的。已经作为未知字体族或缺少变体列出的字体族不会重复列出。在第一次排版之前，由针对`document.fonts`的检查代替它。
+完成一次排版后，检查面板还会列出引擎汇报的**排版时使用了后备字体**（`fontFallback`）：即页面测量时未能命中目标字体，要么根本未加载，要么由浏览器借用了同家族的其他字重或倾斜来凑数。已作为“未知字体族”或“缺少变体”列出的字体不会重复报警。在首次排版执行前，该项由针对 `document.fonts` 的静态检测代替。
 
-面板还会列出**字符取自其他字体**（`glyphFallback`）：文本用某字体排、而该字体没有字形的字符，每个字体一条；检查能判断时，还会给出绘制它们的通用字体族（`serif`、`sans-serif`、`monospace`）。
+此外，面板还会汇报**字符取自其他字体**（`glyphFallback`）：按字体族逐一列出文本中存在、但当前字体本身缺少字形的字符；若检测器能够判定实际绘出这些字符的通用字体族（`serif`、`sans-serif`、`monospace`），也会一并标明。
 
 ### 符号字体
 
-正文字体很少包含作者在段落中输入的数学字母和运算符（∪、ℵ、∀）、希腊字母或箭头。`symbolFont`指定排这些字符的字体族：文档的每个字体都会把它列在自己的字体族之后，因此画布、PDF、HTML 和 EPUB 都用它绘制这些字符，而不是空框。`'Noto Sans Math'` 覆盖大部分数学符号。在 Sandbox 中位于 **正文 → 符号字体**。排版后的 Word 文件也用它排这些字符。它的常规字形用于正文的所有字重和倾斜。
+普通正文字体往往不包含作者在行文中输入的数学符号、算子（如 ∪、ℵ、∀）、希腊字母或特殊箭头。`symbolFont` 用于指定专门排印这类生僻符号的后备字体族：文档用到的每一种字体都会在自己的字体族列表末尾追加它，从而让 Canvas、PDF、HTML 和 EPUB 都能正确绘出这些符号，而不是印成空白方框（“豆腐块”）。例如 `'Noto Sans Math'` 就覆盖了绝大部分数学符号。在沙盒中，该选项位于 **正文 › 符号字体**；排版导出的 Word 文档同样会用它处理此类字符。该字体的常规字形会通用于正文的所有字重与倾斜样式。
 
-排版会对每个含有此类字符的段落报告 `glyphFallbackAt`，并给出绘制它们的字体族，或没有：此时 PDF 会将其印成空框。Sandbox 在页面上标出这些字符：由符号字体绘制的为紫色，无字体绘制的为红色。
+排版引擎会针对每个包含此类借用字符的段落上报 `glyphFallbackAt`，并指明实际绘出它们的字体族——若完全找不到可用字体族，PDF 就会将其印成空框。沙盒还会在页面画布上直接标出这些字符：由符号字体绘出的显示为紫色，没有任何字体能绘制的则高亮为红色。
 
 ## 数字样式
 
-`figureStyle`通过字体的OpenType特性，让文本样式的字体使用某一种数字：正文用旧式数字，表格用等宽的等高数字。这个字段出现在`bodyText`、`paragraphStyles[]`、`headings`和`headings.levels[]`、`headingStyles[]`、`tableStyle`和`tableStyles[]`（表头单元格和表体单元格都适用）、`captionStyle`（标签和说明文字，也包括资源类型的`captionStyle`），以及设计中的文本元素（页眉、页码、章首页或篇页上的文字）。在沙盒中，它是版面设计面板里各个样式字体旁边的**数字样式**字段（正文为**正文 › 字体**）。
+`figureStyle` 借助 OpenType 字体特性，为不同文本样式指定最合宜的数字字形与宽度——例如正文行文配以高低错落的旧式数字，而数据表格则换用等宽对齐的等高数字。该字段可配置在 `bodyText`、`paragraphStyles[]`、`headings`、`headings.levels[]`、`headingStyles[]`、`tableStyle`、`tableStyles[]`（同时作用于表头与表体单元格）、`captionStyle`（含标签与说明文字，以及资源类型的 `captionStyle`），以及版面设计中的文本元素（页眉、页码、章首页与篇名页文字）。在沙盒中，你可以在版面设计面板里每个样式字体旁的**数字样式**字段找到它（正文位于**正文 › 字体**）。
 
 <table>
   <thead>
@@ -172,19 +179,21 @@ interface PostextConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>'default'</code></td><td>无</td><td>字体自身的数字。去掉样式继承来的数字。</td></tr>
-    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>旧式数字，像小写字母一样有上伸部和下伸部，用于正文。</td></tr>
-    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>等高数字，与大写字母同高，用于标题和全大写文字。</td></tr>
-    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>等宽数字：所有数字宽度相同，一栏中的各位上下对齐。字形保持字体原样。</td></tr>
-    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>比例数字：每个数字有自己的宽度。字形保持字体原样。</td></tr>
+    <tr><td><code>'default'</code></td><td>无</td><td>使用字体自身的默认数字，并清除从上级样式继承来的数字风格。</td></tr>
+    <tr><td><code>'oldstyle'</code></td><td><code>onum</code></td><td>旧式数字：如小写字母般带有上伸部与下伸部，融入正文行文不显突兀。</td></tr>
+    <tr><td><code>'lining'</code></td><td><code>lnum</code></td><td>等高数字：与大写字母等高，适合标题、全大写文字与醒目标注。</td></tr>
+    <tr><td><code>'tabular'</code></td><td><code>tnum</code></td><td>等宽数字：所有数字占据相同字宽，便于纵向列对齐；数字高度保持字体原样。</td></tr>
+    <tr><td><code>'proportional'</code></td><td><code>pnum</code></td><td>比例数字：每位数字各具自然字宽（如 1 较窄、0 较宽）；高度保持字体原样。</td></tr>
     <tr><td><code>'oldstyle-tabular'</code></td><td><code>onum</code> + <code>tnum</code></td><td>等宽的旧式数字。</td></tr>
     <tr><td><code>'oldstyle-proportional'</code></td><td><code>onum</code> + <code>pnum</code></td><td>比例宽度的旧式数字。</td></tr>
-    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>等宽的等高数字：表格、时刻表、价目表。</td></tr>
+    <tr><td><code>'lining-tabular'</code></td><td><code>lnum</code> + <code>tnum</code></td><td>等宽的等高数字，适合数据表格、时刻表与价目表。</td></tr>
     <tr><td><code>'lining-proportional'</code></td><td><code>lnum</code> + <code>pnum</code></td><td>比例宽度的等高数字。</td></tr>
   </tbody>
 </table>
 
-组合值同时决定字形和宽度。没有该特性的字体保留自身的数字，所以依赖它之前先确认字体有`onum`或`lnum`。宿主程序没有文件的字体族，例如只安装在读者系统上的字体（沙盒不会下载这类字体），不接受数字样式：其文字在该字体本身中保留字体自身的数字。用这个名称上传了文件的书则能得到这些数字。Google Fonts和Fontsource提供的切分文件常常去掉`onum`和`lnum`（Source Serif 4的latin文件只保留`pnum`和`tnum`）；用这样的文件时，要求这些特性的样式保留字体自身的数字。字体厂商发布的完整文件带有这些特性，上传它们即可得到旧式数字或等高数字。通用字体族（`serif`、`sans-serif`）不接受特性。列表之外的值会作为未知设置值报告（`unknownConfigValue`，见[配置警告](#配置警告)），并按未设置处理。
+组合值会同时决定数字的字形与步进宽度。如果所选字体本身不含对应的 OpenType 特性，文字会保留默认数字，因此启用前请先确认字体支持 `onum` 或 `lnum`。
+
+以下几种情况也不会应用 `figureStyle`：通用字体族（`serif`、`sans-serif`）以及宿主手头没有字体文件的系统本地字体，均会保留字体默认数字（若为系统字体单独上传了文件，则可正常生效）。另外，Google Fonts 和 Fontsource 提供的分片字体文件往往会裁掉 `onum` 与 `lnum`（例如 Source Serif 4 的 latin 子集仅保留了 `pnum` 和 `tnum`）；如果项目必须用到旧式或等高数字，建议上传字体厂商发布的完整版文件。超出上表范围的取值会触发 `unknownConfigValue` 配置警告（详见[配置警告](#配置警告)），并按未设置处理。
 
 ```ts
 const config: PostextConfig = {
@@ -195,32 +204,32 @@ const config: PostextConfig = {
 };
 ```
 
-正文的年份和页码用旧式数字排出，沿用正文字体族的题注和列表也是如此。所有表格的单元格和`timetable`样式的段落用等宽的等高数字对齐各位。各级标题都在标题的字体族中使用等高数字。
+在这段配置下，正文中的年份、数据以及沿用正文字体族的题注和列表都会排出优美的旧式数字；所有表格单元格和 `timetable` 样式的段落采用纵向对齐的等宽等高数字；各级标题则在其标题字体下使用等高数字。
 
 ### 样式取用哪种数字
 
-- 从另一个样式取用字体族的样式，也取用它的数字。段落样式、表格、题注、列表和标注框的正文在没有指定其他字体族时使用正文字体族，所以`bodyText.figureStyle`会作用到它们全部。
-- 指定了自己的`fontFamily`的样式，使用该字体的默认数字，除非它也设置了`figureStyle`。
-- 没有自己`figureStyle`的标题级别取用`headings.figureStyle`；级别指定了自己的`fontFamily`时也一样。标题样式的`figureStyle`作用于使用该样式的级别的字体族。
-- 设计中的文本元素指定自己的字体族（默认为`'EB Garamond'`），所以正文的数字不会作用到页码：要与旧式数字的正文相配，就在元素上设置`figureStyle: 'oldstyle'`。
-- `'default'`使用字体自身的数字，取消继承来的数字：`paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]`为该样式去掉正文的旧式数字。
+- **继承跟随**：若某样式未单独指定 `fontFamily`，它会沿用上级样式的数字风格。段落样式、表格、题注、列表和标注框正文默认均使用正文字体族，因此 `bodyText.figureStyle` 会自动透传到上述所有元素。
+- **独立字体重置**：一旦某个样式显式指定了自己的 `fontFamily`，就会改用该字体的默认数字，除非它同时也设置了 `figureStyle`。
+- **标题层级**：未单独设置 `figureStyle` 的标题级别会继承 `headings.figureStyle`（即使该级别指定了自己的 `fontFamily` 亦然）；若应用了自定义标题样式，则由该标题样式的 `figureStyle` 作用于对应级别的字体族。
+- **版面设计元素**：页眉、页码等版面设计元素默认指定了自己的字体族（`'EB Garamond'`），不会自动继承正文的数字风格。若希望页码与旧式数字的正文相呼应，需在该元素上显式设置 `figureStyle: 'oldstyle'`。
+- **显式还原**：设置 `'default'` 可清除继承而来的数字风格，恢复字体原本的数字——例如 `paragraphStyles: [{ id: 'plain', figureStyle: 'default' }]` 即可为 `plain` 段落取消正文的旧式数字。
 
 ### 各种输出中的数字
 
-文本按启用特性后的宽度测量，所以在Canvas预览、HTML、PDF和EPUB（固定版式与流式版式）中，各行在相同的宽度处断行。
+文本测量是在启用目标 OpenType 特性后的实际字宽基础上进行的，因此同一段文字在 Canvas 预览、HTML、PDF 以及固定/流式版式 EPUB 中的断行位置完全一致：
 
-- **Canvas预览和布局worker**：浏览器以带特性的字体族名称再次声明基础字体族的文件，并加上`FontFace`的`featureSettings`描述符。名称是字体族加上`@`和特性（`EB Garamond@onum`、`EB Garamond@lnum+tnum`），会出现在字体字符串和部分警告中。
-- **HTML和EPUB**（固定版式与流式版式）：使用基础字体族，并加上`font-variant-numeric`（`oldstyle-nums`、`lining-nums tabular-nums`）。
-- **PDF**：嵌入基础字体族的文件，并启用特性排版文本。
-- **命令行**：`postext`绘制所用的Canvas，即Skia，不应用特性。因此命令行注册一份字体副本，其`cmap`把特性替换的每个字符（数字）映射到特性选择的字形。只采用单一替换；通过上下文替换得到数字的字体，在那里保留自身的数字。
+- **Canvas 预览与排版 Worker**：在浏览器中以带特性后缀的名称重新注册基础字体族，并附带 `FontFace` 的 `featureSettings` 描述符（名称格式为字体族加 `@` 与特性，如 `EB Garamond@onum`、`EB Garamond@lnum+tnum`——你可能会在字体字符串或部分警告中看到这些名字）。
+- **HTML 与 EPUB**（固定版式与流式版式）：使用原始字体族名，并附带相应的 CSS 属性 `font-variant-numeric`（如 `oldstyle-nums`、`lining-nums tabular-nums`）。
+- **PDF**：嵌入基础字体文件，并在排字阶段激活对应的 OpenType 特性。
+- **命令行**：`postext` CLI 底层使用的 Skia Canvas 暂不直接应用 OpenType 特性，因此命令行会在内部注册一份调整了 `cmap` 的字体副本，将数字码位直接映射到特性选中的字形。该机制仅覆盖单字形替换；若字体依赖上下文替换来生成数字，在 CLI 中仍会保留其默认数字。
 
 ## 调色板
 
-`PostextConfig`上的`colorPalette`属性让你定义一组可复用的命名颜色，并在配置中任何`ColorValue`里引用它们。它相当于Postext中的CSS自定义属性，或InDesign的色板面板：改一次调色板条目，所有指向它的颜色都会在整个文档中随之更新。
+`PostextConfig` 顶层的 `colorPalette` 属性用于定义一组全书共用的命名颜色，供配置中的任何 `ColorValue` 按 ID 引用。它的角色好比 CSS 自定义属性或 InDesign 的“色板”面板：只需修改调色板中的一处定义，全书所有关联了该色板的文字、线条与装饰元素都会同步换色。
 
 ```ts
 interface ColorPaletteEntry {
-  id: string;       // 稳定的标识符，由ColorValue.paletteId引用
+  id: string;       // 稳定的标识符，由 ColorValue.paletteId 引用
   name: string;     // 在沙盒界面中显示的名称
   value: ColorValue;
 }
@@ -228,9 +237,9 @@ interface ColorPaletteEntry {
 
 ### 默认调色板
 
-Postext自带一个只有一个条目的默认调色板，名为**主色**（`id: 'main-color'`，十六进制值`#295AA3`）。多项默认值，包括标题颜色、正文粗体/斜体颜色、`:ref`颜色、项目符号和编号的颜色，都通过`paletteId: 'main-color'`引用这个条目，所以改动这一个色板，文档中所有用到它的地方都会重新着色。
+Postext 内置了一个仅含单一条目的默认调色板，名为**主色**（`id: 'main-color'`，色值为 `#295AA3`）。多处默认样式——包括标题颜色、正文粗体与斜体颜色、`:ref` 引用颜色，以及列表的项目符号与编号颜色——均通过 `paletteId: 'main-color'` 指向这一条目。因此只要改动这一处主色，全书的视觉基调就会随之更新。
 
-可以通过三个导出项查看、复制默认调色板，或与之比较：
+包内导出了三个辅助函数，方便你在代码中查看、克隆或校验默认调色板：
 
 ```ts
 import {
@@ -243,14 +252,14 @@ import {
 DEFAULT_COLOR_PALETTE;
 // => [{ id: 'main-color', name: 'Main Color', value: { hex: '#295AA3', model: 'hex' } }]
 
-// 独立副本：修改这个，不要修改DEFAULT_COLOR_PALETTE。
+// 获取独立副本：修改时请操作副本，切勿直接改动 DEFAULT_COLOR_PALETTE。
 const palette = cloneDefaultColorPalette();
 
-// 检测用户是否改动过调色板。
+// 检测用户是否自定义过调色板。
 isDefaultColorPalette(palette); // true
 ```
 
-调色板位于配置的顶层：
+调色板位于配置对象的顶层：
 
 ```ts
 const config: PostextConfig = {
@@ -265,22 +274,26 @@ const config: PostextConfig = {
 
 ### 引用调色板条目
 
-配置中的任何`ColorValue`都可以带一个可选的`paletteId`字段，指向`colorPalette`中的某个条目：页面背景、正文颜色（包括`:ref`颜色）、标题颜色、栏间线、列表颜色，表、题注、行内标签和标注框的颜色（框、色条、图标、标记、页签、标题、正文），裁切线和基线网格的颜色，调试标记，以及版面设计中的所有颜色：书眉、标题的章首页设计和栏内设计、标题样式的版面设计和书眉、篇名页以及目录中的篇条目（文字、线条、框的填充和边框、轮廓、首字下沉）。存在`paletteId`时，调色板条目的`hex` / `model`优先于一起保存的备用`hex` / `model`。只有在调色板缺失、为空或不含该id时才会使用内联的备用值；如果配置要交给不理解调色板的工具读取，这一点很有用。
+配置中的任何 `ColorValue` 都可以附带可选的 `paletteId` 字段，用以绑定 `colorPalette` 中的某个条目。这一机制覆盖全书几乎所有视觉要素：页面底色、正文与 `:ref` 颜色、标题、栏间线、列表、表格、题注、行内标签、标注框（边框、色条、图标、标记、页签、标题、正文）、裁切线、基线网格、调试标记，以及版面设计的所有部分（书眉、章首页与栏内设计、标题样式设计、篇名页和目录篇条目中的文字、线条、填充、描边、轮廓与首字下沉）。
 
-**postext 1.5中的变更**。在postext 1.4及以前，调色板只作用于一份固定的设置清单。其余设置，即版面设计的颜色（书眉、章首页、标题样式、篇、目录条目）、`bodyText.referenceColor`、标注框页签的颜色以及标注框正文的粗体/斜体颜色，都沿用与`paletteId`一起保存的`hex`。保存的值与调色板条目不同的文档（凡是在条目改动后又在沙盒中编辑过的文档，以及主色不是`#295AA3`时的所有`:ref`），现在会照链接所指，印出调色板中的颜色。要让某个颜色保持原样，删除它的`paletteId`。
+当 `paletteId` 存在且在调色板中找到匹配条目时，调色板条目的 `hex` / `model` 会覆盖该字段旁保存的内联备用值；只有当调色板缺失、为空或找不到对应 ID 时，引擎才会退而读取内联的 `hex` / `model`——这一设计也兼顾了那些不解析调色板的外部工具。
 
-**调色板条目的色调。** 与`paletteId`一起使用时，`tint`（0–100）以该浓度绘制条目：`{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }`是8 %的主色，一个在调色板改变时跟随主色的标注框底色。篇或章节的调色板在它重新着色的所有地方都保留这个浓度：正文、页面颜色、行号、表格单元格、版面设计槽位和Word导出。色调保留条目的颜色模型：CMYK条目按比例缩放其油墨（`100 60 0 10`的10 %印为`10 6 0 1`），专色条目在自己的印版上给出同一油墨的浅网，屏幕颜色则与页面颜色混合（`page.backgroundColor`，未设置时为白色；在CMYK色调之下，以CMYK定义的页面颜色会加上自己的油墨）。`hex`保存已着色的值，即没有该条目时的后备值。专色的色调只有一种油墨：在有颜色的页面上，除非叠印，它会把页面颜色镂空。在Sandbox中，链接颜色的选择器有一个**色调**字段。
+**postext 1.5 中的变更**。在 postext 1.4 及更早版本中，调色板仅作用于一份固定范围的样式列表；其余部分（版面设计中的各类颜色、`bodyText.referenceColor`、标注框页签以及标注框正文的粗斜体颜色）仍会优先沿用各自保存的 `hex` 值。自 postext 1.5 起，这些颜色同样会严格跟随调色板条目实时输出。如果希望某处颜色保持固定而不再随调色板变动，只需移除它的 `paletteId` 即可。
+
+**调色板条目的色调**。与 `paletteId` 配合使用时，`tint`（0–100）表示以该百分比浓度印制目标色板：例如 `{ hex: '#eef2f8', model: 'hex', paletteId: 'main-color', tint: 8 }` 即代表 8% 浓度的主色，非常适合作为跟随主题色自动切换的标注框浅底。当“篇”或“章”应用局部调色板重新着色时，这一浓度比例在正文、页面底色、行号、表格单元格、版面设计槽位乃至 Word 导出中都会完整保留。
+
+色调运算会忠实尊重条目原本的色彩模型：CMYK 条目按比例缩放各通道油墨（如 `100 60 0 10` 的 10% 色调印为 `10 6 0 1`）；专色条目在同一块专色印版上输出对应浓度的浅网；屏幕颜色则与页面底色混合（即 `page.backgroundColor`，未设置时按白色计；若底色以 CMYK 定义，印刷时还会叠加底色自身的油墨）。内联 `hex` 中始终存有已计算好的色调色值，以便条目缺失时作为后备。注意，非叠印的专色浅网在有色底纸上印刷时会将底色镂空。在沙盒中，已链接调色板的颜色选择器里都配有专门的**色调**滑块或输入框。
 
 ### 调色板如何生效
 
-`buildDocument`在两处应用调色板，这样无论是你明确写出的覆盖值，还是之后才填入的默认值，引用的颜色都能生效：
+`buildDocument` 会在两个阶段解析调色板，确保无论是用户显式覆盖的颜色，还是由引擎补全的默认值，都能正确映射：
 
-1. `applyPaletteToConfig(config)`：解析原始用户配置中每个带`paletteId`的`ColorValue`。想查看引擎实际看到的配置时可以用它。
-2. `applyPaletteToResolvedConfig(resolved, palette)`：在默认值解析*之后*运行，把链接到调色板的默认值（标题颜色、正文粗体/斜体颜色、`:ref`颜色、列表颜色、默认版面设计的颜色）改写为当前调色板的值。
+1. `applyPaletteToConfig(config)`：解析原始配置中所有带 `paletteId` 的 `ColorValue`。若想检查引擎实际读到的预处理配置，可以调用它。
+2. `applyPaletteToResolvedConfig(resolved, palette)`：在默认值填充完成*之后*执行，将默认绑定了调色板的字段（标题颜色、正文粗斜体、`:ref` 颜色、列表颜色以及默认版面设计颜色）统一替换成当前调色板的值。
 
-两者都会遍历整个配置，不会遗漏任何链接到调色板的颜色。文本流中的大多数颜色（正文、标题、列表、表、题注、行内标签，以及标注框的框、标题和正文）输出为普通值。其余颜色，即版面设计的颜色、`:ref`颜色和标注框页签，取调色板的`hex` / `model`，并**保留各自的`paletteId`**。篇的`palette`属性和标题样式的`palette`正是通过这个链接在各自的页面上覆盖颜色（见[篇](/zh/docs/configuration-styles#篇)），所以必须保留它。`htmlViewer.overrides`保持原样：HTML阅读器先合并它，它带的调色板随后会作用于所有内容，版面设计也包括在内。
+上述两个步骤会递归遍历整份配置，确保不遗漏任何引用。解析完成后，文本流中的大部分颜色（正文、标题、列表、表格、题注、行内标签以及标注框的框体、标题和正文）会展开为静态色值；而版面设计中的颜色、`:ref` 颜色以及标注框页签在更新 `hex` / `model` 的同时，会**保留各自的 `paletteId`**——因为“篇”的 `palette` 和标题样式的 `palette` 正是依赖这个绑定关系在局部页面上完成换色（详见[篇](/zh/docs/configuration-styles#篇)）。至于 `htmlViewer.overrides` 则会原封不动地保留到最后：HTML 阅读器在排版前先合入覆盖项，随后才统一将调色板应用到包含版面设计在内的全部配置中。
 
-你很少需要自己调用这两个函数，但它们都已导出，便于查看或复用：
+虽然日常开发中很少需要手动调用它们，但这些工具函数均已导出，便于你调试或按需构建配置：
 
 ```ts
 import {
@@ -290,29 +303,29 @@ import {
 } from 'postext';
 
 const flat = applyPaletteToConfig(config);
-// 原始配置中每个带paletteId的ColorValue现在都带有
-// 调色板条目的hex/model（版面设计的颜色保留其paletteId）。
+// 原始配置中每个带 paletteId 的 ColorValue 现在都已写入
+// 对应调色板条目的 hex/model（版面设计中的颜色仍保留其 paletteId）。
 
-// `applyPaletteToResolvedConfig`通常由buildDocument处理；如果你自己构建
-// ResolvedConfig并希望应用调色板，可以直接调用它。
+// `applyPaletteToResolvedConfig` 通常由 buildDocument 自动调用；
+// 若你自行组装 ResolvedConfig 并希望应用调色板，可手动调用它。
 ```
 
-`resolveColorValue(value, palette, fallback)`是处理单个值的版本，适合以命令式方式组装配置、需要逐个解析颜色的场合。
+`resolveColorValue(value, palette, fallback)` 则用于解析单个颜色对象，适合以命令式风格逐项拼装配置的场景。
 
 ### 编辑调色板
 
-如果某个颜色的`paletteId`找不到对应条目，就会印出它保存的`hex` / `model`，而这个值可能比条目后来赋予它的颜色更旧。因此，删除条目之前，应先把链接到它的每个`ColorValue`改写为普通颜色，填入该条目的当前值。沙盒的*调色板*部分（**版面设计 › 颜色**）在你删除条目时会自动这样做，无论该颜色位于何处（包括版面设计和标注框页签），并在确认对话框中列出所有用到该条目的设置：按名称，或按它在配置中的路径（`header.elements[2].color`）。
+当某处颜色引用的 `paletteId` 在调色板中找不到时，引擎会退回使用它自带的 `hex` / `model`——而这个备用值往往是旧数据。因此，在删除一个调色板条目之前，最稳妥的做法是先将该条目当前的色值“固化”写回到所有引用它的 `ColorValue` 字段中，并清除链接。在沙盒的*调色板*面板（**版面设计 › 颜色**）中删除条目时，系统会自动为你完成这一固化步骤（涵盖版面设计与标注框页签等所有位置），并在确认弹窗中按可读名称或配置路径（如 `header.elements[2].color`）列出全部受影响的设置项。
 
 
 ## HTML阅读器
 
-`htmlViewer`属性控制HTML后端如何在屏幕上排列页面。它只在使用`renderToHtml` / `renderToHtmlIndexed`渲染时生效；Canvas和PDF路径完全忽略它，直接使用配置的`page.width`、`page.height`和`page.dpi`。
+`htmlViewer` 属性用于控制 HTML 后端如何在屏幕上编排与展示页面。该配置仅在使用 `renderToHtml` 或 `renderToHtmlIndexed` 渲染网页阅读器时生效；Canvas 与 PDF 路径会完全忽略它，直接采用 `page.width`、`page.height` 与 `page.dpi` 进行固定版式输出。
 
 ```ts
 interface HtmlViewerConfig {
   maxCharsPerLine?: number;     // 目标栏宽，以正文字体的字符数计。
   columnGap?: number;            // 多栏模式下的栏间距（px）。
-  optimalLineBreaking?: boolean; // 在HTML阅读器中使用Knuth–Plass，而不是贪心算法。
+  optimalLineBreaking?: boolean; // 在 HTML 阅读器中使用 Knuth–Plass，而不是贪心算法。
   overrides?: HtmlViewerOverrides; // 仅用于屏幕的部分配置，合并到文档配置之上。
 }
 
@@ -333,25 +346,25 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
       <td><code>maxCharsPerLine</code></td>
       <td><code>number</code></td>
       <td><code>70</code></td>
-      <td>每个渲染栏的目标行长，以正文字体的字符数表示。视口按这个长度取样一段有代表性的正文字符串，由此算出实际的像素宽度，因此结果能适应任何比例字体与字号的组合。</td>
+      <td>每个渲染栏的目标行长，按正文字体的字符数计算。视口会按该长度取样一段典型正文来换算实际像素宽度，从而自适应各种比例字体与字号组合。</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>number</code></td>
       <td><code>50</code></td>
-      <td>查看器处于多栏模式时的栏间距，单位为CSS像素。单栏模式下忽略。</td>
+      <td>阅读器处于多栏模式时的栏间距，单位为 CSS 像素；单栏模式下忽略此项。</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>用Knuth–Plass为HTML阅读器断行，与Canvas和PDF的最优断行相同：屏幕版在质量上不输印刷版。设为<code>true</code>时阅读器沿用<code>bodyText.optimalLineBreaking</code>，逐行排版的文档在屏幕上也保持逐行排版。设为<code>false</code>则逐行填满再换下一行，篇幅很长的书会更快。以<code>configVersion</code> 21或更早版本保存、没有设置它的配置按<code>false</code>读取，与当时的排版一致。</td>
+      <td>在 HTML 阅读器中启用与 Canvas、PDF 相同的 Knuth–Plass 最优断行，使屏幕阅读体验同样具备出版级字距均匀度。设为 <code>true</code> 时会沿用 <code>bodyText.optimalLineBreaking</code>，确保逐行排版的文档在屏幕上行为一致；设为 <code>false</code> 则采用逐行填满的贪心换行，超长篇幅加载更快。以 <code>configVersion</code> 21 或更早版本保存且未显式设置该项的配置，将按 <code>false</code> 读取以保持历史兼容。</td>
     </tr>
     <tr>
       <td><code>overrides</code></td>
       <td><code>HtmlViewerOverrides</code></td>
       <td>—</td>
-      <td>只在屏幕上生效的部分文档配置。HTML阅读器在排版前把它合并到文档配置之上（<code>applyHtmlViewerOverrides</code>）；Canvas和PDF忽略它。对象递归合并；<code>levels</code>数组（标题、列表、目录）按<code>level</code>逐条合并；其他所有数组，如版面设计位置的<code>elements</code>、<code>calloutStyles</code>、<code>colorPalette</code>……整体替换基础数组。典型用法：章首页不用印刷版的色带，或者篇名页的标题贴着编号换行，而不是按固定的成品框宽度换行。沙盒以JSON形式编辑它。</td>
+      <td>仅在屏幕端生效的局部文档配置。HTML 阅读器会在排版前通过 <code>applyHtmlViewerOverrides</code> 将其合并到主配置之上，而 Canvas 与 PDF 则完全忽略。合入规则为：普通对象递归合并；<code>levels</code> 数组（标题、列表、目录）按 <code>level</code> 逐项合并；其余数组（如版面设计中的 <code>elements</code>、<code>calloutStyles</code>、<code>colorPalette</code> 等）整体替换基础数组。典型场景包括在屏幕阅读时去掉印刷版章首页的色带，或让篇名页标题紧贴编号自然换行而非受限于成品框宽度。沙盒中以 JSON 形式编辑该项。</td>
     </tr>
   </tbody>
 </table>
@@ -360,13 +373,13 @@ type HtmlViewerOverrides = Omit<PostextConfig, 'htmlViewer'>;
 const config: PostextConfig = {
   headings: { levels: [{ level: 1, span: 'page', breakBefore: { enabled: true } }] },
   htmlViewer: {
-    // 在屏幕上，各章连续排下去，不用通栏章首页。
+    // 在屏幕上连续排布各章，无需强制通栏章首页。
     overrides: { headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] } },
   },
 };
 ```
 
-解析函数和精简函数与其他部分的模式相同：
+与其他配置节一样，Postext 导出了对应的默认值解析与精简辅助函数：
 
 ```ts
 import {
@@ -379,21 +392,21 @@ const resolved = resolveHtmlViewerConfig(config.htmlViewer);
 // => { maxCharsPerLine: 70, columnGap: 50, optimalLineBreaking: true }
 
 const minimal = stripHtmlViewerDefaults(config.htmlViewer);
-// => 所有值都与默认值相同时为undefined
+// => 所有值均与默认值相同时返回 undefined
 ```
 
-完整示例见下文的[集成HTML阅读器](/zh/docs/configuration-html-folio-epub#集成html阅读器)。
+完整集成示例见下文的[集成HTML阅读器](/zh/docs/configuration-html-folio-epub#集成html阅读器)。
 
 
 
 ## Canvas查看器
 
-`canvasViewer`属性设置沙盒Canvas标签页中各页之间的间距（自postext 1.43起）。它属于查看器，而不属于书：数值是屏幕像素，与缩放无关；修改它只会移动屏幕上的页面，不会重新排版，所以分页、已保存的版面和PDF都保持原样。PDF、HTML阅读器和其他输出都会忽略它。图片横跨左右两页的书应设置`pageGap: 0`。
+`canvasViewer` 属性用于调节沙盒 Canvas 标签页中各个页面画布之间的显示间距（自 postext 1.43 起）。它只属于查看器视图，而不影响书籍本身的排版——数值单位为屏幕像素，与缩放比例无关；调整它只会重新排布屏幕上的页面位置，不会触发重排，分页、已保存的版面与 PDF 输出均保持不变。PDF、HTML 阅读器等其他导出路径也会完全忽略此配置。当书中有横跨左右对页的跨页插图时，建议将 `pageGap` 设为 `0`。
 
 ```ts
 interface CanvasViewerConfig {
-  pageGap?: number; // Space between the two pages of a pair (px).
-  rowGap?: number;  // Space between one row of pages and the next (px).
+  pageGap?: number; // 双页视图中左右对页之间的间距（px）。
+  rowGap?: number;  // 页面行与行之间的垂直间距（px）。
 }
 ```
 
@@ -411,20 +424,20 @@ interface CanvasViewerConfig {
       <td><code>pageGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>双页视图中，一对页面的左页与右页之间的间距，单位为屏幕像素。取0到200的整数。设为<code>0</code>时两页相接，Canvas在接缝处不画阴影和圆角，横跨跨页的图片或设计看起来是一个整体。单页视图中没有成对的页面。</td>
+      <td>双页视图下左页与右页之间的缝隙宽度（屏幕像素），取值范围为 0 到 200 的整数。设为 <code>0</code> 时两页严密拼合，Canvas 会省略中缝处的阴影与圆角，让跨页大图或版式设计呈现完整的跨页效果。单页视图下无对页间距。</td>
     </tr>
     <tr>
       <td><code>rowGap</code></td>
       <td><code>number</code></td>
       <td><code>24</code></td>
-      <td>两种视图中，一行页面与下一行页面之间的间距，单位为屏幕像素。取0到200的整数。</td>
+      <td>单页与双页视图下，上一行页面与下一行页面之间的垂直间距（屏幕像素），取值范围为 0 到 200 的整数。</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 const config: PostextConfig = {
-  // 一张图片横跨两页：把两页并在一起显示。
+  // 跨页插图横跨左右两页时，将对页无缝拼合显示。
   canvasViewer: { pageGap: 0 },
 };
 ```
@@ -440,34 +453,34 @@ resolveCanvasViewerConfig(config.canvasViewer);
 // => { pageGap: 0, rowGap: 24 }
 
 stripCanvasViewerDefaults({ pageGap: 24, rowGap: 24 });
-// => undefined when everything matches the defaults
+// => 所有字段均与默认值相同时返回 undefined
 ```
 
-不是0到200之间整数的值，会按该范围内最接近的整数读取，根本不是数字的则按`24`读取，并作为未知设置值给出警告（`canvasViewer.pageGap`）。沙盒在<strong>版面设计 › 导出 › Canvas（页面间距）</strong>中提供这两个字段。
+若传入 0 到 200 之外的数值，引擎会截取为该范围内最接近的整数；若传入非数字，则退回 `24` 并针对 `canvasViewer.pageGap` 发出未知设置值警告。在沙盒中，这两个选项位于<strong>版面设计 › 导出 › Canvas（页面间距）</strong>。
 
 
 ## PDF生成（配置）
 
-`pdfGeneration`属性控制PDF后端如何输出最终文档。这些设置由`postext-pdf`包在导出时使用；Canvas和HTML阅读器会忽略它们。`forms`是例外：canvas也读取它，因此其中的表单域与PDF一致。
+`pdfGeneration` 属性用于定义 `postext-pdf` 导出 PDF 成品时的各项参数；Canvas 与 HTML 阅读器会忽略这些设置（唯一的例外是 `forms`，Canvas 同样会读取它以确保表单域外观与导出的 PDF 一致）。
 
-`buildDocument`把它们以`doc.config.pdfGeneration`的形式放进VDT；`renderToPdf`对每项设置，从下列来源中第一个给出该设置的地方取值：
+`buildDocument` 会将解析后的配置以 `doc.config.pdfGeneration` 存入 VDT；而 `renderToPdf` 在确定每一项设置时，按以下优先级依次取值：
 
-1. 它自己的选项（`outlines`、`accessible`、`colorSpace`、`baselineGrid`、`forms`）；
-2. 它渲染的第一个文档的`pdfGeneration`（对于一本书，第一章的设置作用于整个文件）；
-3. 默认值：开启书签和标签，RGB颜色。
+1. 直接传入 `renderToPdf` 的调用选项（`outlines`、`accessible`、`colorSpace`、`baselineGrid`、`forms`）；
+2. 待渲染首个文档中的 `pdfGeneration` 配置（对于多章合集，第一章的设置将统领整份 PDF）；
+3. 默认值（默认开启书签与无障碍标签，采用 RGB 色彩空间）。
 
-所以`renderToPdf(doc, { fontProvider })`遵循配置，而传给`renderToPdf`的选项只在该项设置上优先。`forceColorSpace`和`colorSpace`合起来对应`colorSpace`选项：`forceColorSpace`开启时采用配置中的`colorSpace`，关闭时PDF为RGB。早期版本的`postext-pdf`只读取选项；现在，设置了`pdfGeneration`的配置会改变不传选项的调用方所生成的PDF。
+也就是说，即使调用 `renderToPdf(doc, { fontProvider })` 时不传任何额外选项，它依然会遵循文档配置；只有显式传入某项调用选项时，才会覆盖配置中的对应字段。其中，`forceColorSpace` 与 `colorSpace` 共同对应调用选项里的 `colorSpace`：`forceColorSpace` 为 `true` 时采用配置指定的 `colorSpace`，为 `false` 时默认输出 RGB。早期版本的 `postext-pdf` 仅读取函数选项，如今在配置中写好 `pdfGeneration`，即可让所有未覆写选项的导出调用方自动获得一致的成品规格。
 
 ```ts
 type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
 
 interface PdfGenerationConfig {
-  outlines?: boolean;          // 根据标题树生成PDF书签。
-  forceColorSpace?: boolean;   // 把所有颜色转换为`colorSpace`。
-  colorSpace?: PdfColorSpace;  // `forceColorSpace`为true时使用的目标色彩空间。
-  accessible?: boolean;        // 带标签、面向PDF/UA的输出（结构树、替代文字、语言）。
-  baselineGrid?: boolean;      // 在PDF中也画出`page.baselineGrid`的网格。
-  forms?: PdfFormsConfig;      // 表单域：货币、分隔符、字体。
+  outlines?: boolean;          // 根据标题树生成 PDF 书签目录。
+  forceColorSpace?: boolean;   // 将所有颜色统一转换到 `colorSpace`。
+  colorSpace?: PdfColorSpace;  // `forceColorSpace` 为 true 时使用的目标色彩空间。
+  accessible?: boolean;        // 导出带结构标签、符合 PDF/UA 规范的无障碍 PDF（结构树、替代文本、语言声明）。
+  baselineGrid?: boolean;      // 在 PDF 中一并绘制 `page.baselineGrid` 参考线。
+  forms?: PdfFormsConfig;      // 交互表单域的货币符号、数字分隔符与字体。
 }
 ```
 
@@ -485,37 +498,37 @@ interface PdfGenerationConfig {
       <td><code>outlines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>根据标题层级生成PDF大纲（书签），读者可以从PDF阅读器的侧栏直接跳到任一标题。标题树没有意义的文档（例如单页海报）可以关闭它。</td>
+      <td>依据文档标题树自动生成 PDF 书签大纲，便于读者在 PDF 阅读器侧栏快速跳转。对于单页海报等无需目录结构的文档，可将其关闭。</td>
     </tr>
     <tr>
       <td><code>forceColorSpace</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>为true时，渲染出的PDF中所有颜色都在导出时转换为`colorSpace`。以屏幕为主、输入颜色已经处于目标色彩空间的PDF可以不开；要确保来源混杂的颜色统一到一个色彩空间，就打开它。</td>
+      <td>开启后，导出时将 PDF 中的全部颜色强制转换至 <code>colorSpace</code>。对于纯屏幕阅读且源颜色已统一在目标空间的文档，可保持关闭；当文稿颜色来源混杂、需要确保整份 PDF 色彩空间完全一致时，请开启此项。</td>
     </tr>
     <tr>
       <td><code>colorSpace</code></td>
       <td><code>'rgb' | 'cmyk' | 'grayscale'</code></td>
       <td><code>'cmyk'</code></td>
-      <td>`forceColorSpace`开启时使用的目标色彩空间。胶印用`'cmyk'`，仅供屏幕阅读的PDF用`'rgb'`，黑白打样用`'grayscale'`。`forceColorSpace`为false时不起作用。CMYK经[`print`](#印刷输出配置)的输出特性文件（默认FOGRA39）分色，并按其黑色设置处理，RGB图片也会转换；`print`中设了PDF/X标准时，无论这里怎么设，都写出CMYK。</td>
+      <td>当 <code>forceColorSpace</code> 开启时生效的目标色彩空间：胶印送印用 <code>'cmyk'</code>，纯屏幕阅读用 <code>'rgb'</code>，黑白打样用 <code>'grayscale'</code>。分色时将通过 [`print`](#印刷输出配置) 指定的输出特性文件（默认 FOGRA39）转换并遵循其黑版规则，RGB 图片也会一并分色。注意，只要 <code>print</code> 中指定了 PDF/X 标准，无论此处如何设置，均会强制写出 CMYK。</td>
     </tr>
     <tr>
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>生成面向PDF/UA-1的无障碍、带标签的PDF：按阅读顺序排列的逻辑结构树（不跳级的标题、段落、列表、块引用、标注框、带表头单元格的表、带替代文字和题注的图、公式、作为链接的可点击引用；`:::toc`的内容作为一个`TOC`，每行一个`TOCI`，其中行的编号为`Lbl`，标题和页码为包含链接的`Reference`），文档标题和语言（顶层的`locale`），XMP元数据中的PDF/UA标识；所有装饰性标记（页面背景、线条、基线网格、页眉页脚、裁切线、重复的表头、拆开的标注框中重复出现的标题和接续标记）都标为artifact，屏幕阅读器会跳过它们。没有`altText`的图先改用题注，再改用标签。浮动的图或表紧接在首次引用它的文字之后阅读，或紧接在其`::resource`行之前的文字之后；浮动的框紧接在其开始行之前的文字之后阅读，即使浮动体排在后面的页面上也是如此；越过浮动体继续排下去的列表或目录仍是一个元素；浮动的框或锚定在页面上的框（`placement: 'fixed'`）里的列表也是一个列表。只有在不需要额外结构的印刷母版中才关闭它。</td>
+      <td>生成符合 PDF/UA-1 标准的带标签无障碍 PDF：构建严格按阅读顺序排列的逻辑结构树（涵盖不跳级的标题、段落、列表、块引用、标注框、带表头的表格、附替代文本与题注的插图、数学公式以及可点击的交叉引用链接；<code>:::toc</code> 会生成 <code>TOC</code> 容器，每条目录为 <code>TOCI</code>，其中编号标为 <code>Lbl</code>，标题与页码标为包含链接的 <code>Reference</code>）；写入文档标题、顶层 <code>locale</code> 语言及 XMP 中的 PDF/UA 标识；同时将页面背景、装饰线、基线网格、页眉页脚、裁切线、跨页重复的表头以及跨框拆分的标注框重复标题与续页标记全部标为 artifact，使读屏软件准确跳过装饰元素。若插图未填 <code>altText</code>，将依次回退使用题注与标签文本。浮动图表的朗读顺序紧随首次引用它的文字或 <code>::resource</code> 所在行之后；浮动框紧随其起始行之后，即便该浮动体实际排在后续页面上亦如此；被浮动体打断并续排的列表或目录仍保持为单一完整结构节点，而浮动框或固定定位框（<code>placement: 'fixed'</code>）内部的列表也会被正确识别为列表。通常仅在无需额外结构信息的纯印刷母版中关闭此项。</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在<code>page.baselineGrid</code>开启时，把基线网格也画进PDF。默认开启，与以往相同；设为<code>false</code>时网格只作为在屏幕上检查页面的参照，不进入PDF，Canvas和HTML查看器仍会显示它。在Sandbox中是PDF部分的<strong>在PDF中显示基线网格</strong>。</td>
+      <td>当 <code>page.baselineGrid</code> 开启时，是否在导出的 PDF 中一并绘出基线网格。默认开启；若只想在屏幕上用网格核对行距对齐而不希望它出现在成品 PDF 中，可将其设为 <code>false</code>（Canvas 与 HTML 查看器仍会正常显示）。在沙盒中对应 PDF 分区的<strong>在PDF中显示基线网格</strong>开关。</td>
     </tr>
     <tr>
       <td><code>forms</code></td>
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
-      <td>表单域如何书写数字，以及显示数值所用的字体：`currency`（默认`€`）、`currencyBefore`（默认`true`）、`separatorStyle`（`0`到`3`；未设置时随文档语言）和`font`（默认的`'chip'`、`'helvetica'`或`{ family, weight?, style? }`）。`renderToPdf`和canvas的`forms`选项逐个字段优先。只影响输出，不改变排版。见[表单域](/zh/docs/configuration-pdf-output#表单域)。</td>
+      <td>定制交互表单域的数字格式与显示字体：<code>currency</code>（默认 <code>€</code>）、<code>currencyBefore</code>（默认 <code>true</code>）、<code>separatorStyle</code>（<code>0</code> 到 <code>3</code>；未指定时随文档语言）以及 <code>font</code>（默认为 <code>'chip'</code>、<code>'helvetica'</code> 或 <code>{`{ family, weight?, style? }`}</code>）。传给 <code>renderToPdf</code> 或 Canvas 的 <code>forms</code> 选项会按字段优先覆盖此处设置。只影响导出与渲染外观，不改变排版布局。详见[表单域](/zh/docs/configuration-pdf-output#表单域)。</td>
     </tr>
   </tbody>
 </table>
@@ -529,7 +542,7 @@ pdfGeneration: {
 }
 ```
 
-解析函数和精简函数与其他部分一致：
+辅助函数遵循与其余模块一致的命名规范：
 
 ```ts
 import {
@@ -542,39 +555,39 @@ const resolved = resolvePdfGenerationConfig(config.pdfGeneration);
 // => { outlines: true, forceColorSpace: false, colorSpace: 'cmyk', accessible: true }
 
 const minimal  = stripPdfGenerationDefaults(config.pdfGeneration);
-// => 所有值都与默认值相同时为undefined
+// => 所有字段均与默认值相同时返回 undefined
 ```
 
-完整的导出流程见下文的[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)。
+完整导出流程请参见[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)。
 
 
 ## 印刷输出（配置）
 
-`print`属性规定一本书怎样付印：文件的PDF/X标准、CMYK分色所用的输出特性文件、黑色怎样印刷，以及印前检查的阈值。排版不读取它，所以改动它不会让任何一行移动。读取它的有三处：写出文件时的`postext-pdf`，检查排好的文档时的`preflightDocument`，以及Canvas和书页视图的印刷预览。
+`print` 属性规定了一本书如何走向印前与印刷机：包括输出的 PDF/X 规范、CMYK 分色所用的 ICC 输出特性文件、黑色油墨控制策略以及印前检查阈值。排版阶段不会读取 `print`，因此调整此处任何字段都不会引起断行或分页变动。该配置仅在三个环节发挥作用：`postext-pdf` 导出文件时、`preflightDocument` 执行印前检查时，以及 Canvas 和 Folio 书页视图开启印刷软打样预览时。
 
 ```ts
 type PdfXStandard = 'none' | 'pdfx1a' | 'pdfx4';
 
 interface PrintConfig {
-  standard?: PdfXStandard;                 // 'none'：普通PDF。
-  outputProfile?: string;                  // 特性文件目录中的id（'fogra39'、'fogra51'…）或'custom'。
-  customProfile?: CustomOutputProfile;     // 上传的.icc文件。
+  standard?: PdfXStandard;                 // 'none'：输出普通 PDF。
+  outputProfile?: string;                  // 特性文件目录中的 id（'fogra39'、'fogra51'…）或 'custom'。
+  customProfile?: CustomOutputProfile;     // 自定义上传的 .icc 文件。
   renderingIntent?: 'relative' | 'perceptual';
   blackPointCompensation?: boolean;
-  convertImages?: boolean;                 // 对RGB图片分色（PDF/X-1a总是分色）。
-  inkLimit?: number;                       // 总墨量，百分比。
+  convertImages?: boolean;                 // 是否对 RGB 图片执行分色（PDF/X-1a 强制分色）。
+  inkLimit?: number;                       // 总墨量上限，百分比。
   black?: PrintBlackConfig;
   preflight?: PrintPreflightConfig;
-  inks?: PrintInk[];                       // 油墨表：重命名、别名、四色印刷、工艺。
-  plates?: PrintPlatesConfig;              // 作业印刷所用的印版：双色印刷。
-  imageColor?: PrintImageColorConfig;      // 如何读取图片：特性文件、灰度。
-  dieLine?: PrintDieLineConfig;            // 书中模切的模切线。
+  inks?: PrintInk[];                       // 油墨表：重命名、别名、四色分色、后道工艺。
+  plates?: PrintPlatesConfig;              // 作业使用的印版组合：如双色专印。
+  imageColor?: PrintImageColorConfig;      // 图片色彩读取策略：嵌入特性文件或灰度处理。
+  dieLine?: PrintDieLineConfig;            // 含模切版面中的模切刀线设置。
 }
 
 interface CustomOutputProfile {
-  name: string;           // 特性文件的描述，或文件名。
-  fileId: string;         // 存储的.icc文件。
-  registryName?: string;  // 印刷条件的ICC注册名称（FOGRA51…），否则为'Custom'。
+  name: string;           // 特性文件描述或文件名。
+  fileId: string;         // 外部存储中 .icc 文件的引用 id。
+  registryName?: string;  // 印刷条件的 ICC 注册名称（如 FOGRA51…），未指定时默认为 'Custom'。
   inkLimit?: number;
 }
 ```
@@ -593,61 +606,61 @@ interface CustomOutputProfile {
       <td><code>standard</code></td>
       <td><code>'none' | 'pdfx1a' | 'pdfx4'</code></td>
       <td><code>'none'</code></td>
-      <td>文件采用的PDF/X标准。`'pdfx1a'`写出PDF/X-1a:2003：只有CMYK和灰度，没有透明，所有印厂都接受。`'pdfx4'`写出PDF/X-4：保留透明和色彩管理，适合现行流程。两者都把所有颜色经输出特性文件分色，无论`pdfGeneration.colorSpace`怎么设。</td>
+      <td>目标 PDF/X 印刷标准。<code>'pdfx1a'</code> 输出 PDF/X-1a:2003：仅保留 CMYK 与灰度，彻底拼合透明度，几乎所有传统印厂都能直接接单；<code>'pdfx4'</code> 输出 PDF/X-4：保留透明通道与 ICC 色彩管理，适合现代数字化印前流程。两者都会经输出特性文件对所有颜色执行分色，不受 <code>pdfGeneration.colorSpace</code> 影响。</td>
     </tr>
     <tr>
       <td><code>outputProfile</code></td>
       <td><code>string</code></td>
       <td><code>'fogra39'</code></td>
-      <td>CMYK分色所针对的印刷条件：[特性文件目录](#输出特性文件)中的一个id，或者`'custom'`，表示采用`customProfile`。目录中没有的id，或者没有文件的`'custom'`，会退回默认值，并给出一条配置警告。</td>
+      <td>CMYK 分色所参照的印刷条件：填写[特性文件目录](#输出特性文件)中的某个 id，或填写 <code>'custom'</code> 以使用 <code>customProfile</code>。若填写了未知 id，或选了 <code>'custom'</code> 却未提供文件，系统会自动回退到默认值并给出一条配置警告。</td>
     </tr>
     <tr>
       <td><code>customProfile</code></td>
       <td><code>CustomOutputProfile</code></td>
       <td>无</td>
-      <td>你自己提供的CMYK输出特性文件，也就是印厂给你的那个（例如ECI的`PSOcoated_v3.icc`）。它的字节像字体一样另行存储；`renderToPdf`通过`outputProfile`选项接收这些字节。`registryName`写入输出意图，作为其中的条件标识符。</td>
+      <td>由你自行提供的 CMYK 输出特性文件，通常是印厂指定的那份（例如 ECI 的 <code>PSOcoated_v3.icc</code>）。它的字节数据像自定义字体一样在外部存储，由 <code>renderToPdf</code> 通过 <code>outputProfile</code> 选项读取。<code>registryName</code> 将作为印刷条件标识写入 PDF 的输出意图（Output Intent）。</td>
     </tr>
     <tr>
       <td><code>renderingIntent</code></td>
       <td><code>'relative' | 'perceptual'</code></td>
       <td><code>'relative'</code></td>
-      <td>相对比色（relative）让印刷机能印出的颜色保持准确，其余颜色裁切到最接近的可印刷颜色；可感知（perceptual）则压缩整个色域，让色域外的颜色保持彼此之间的关系。</td>
+      <td>色彩渲染意图：<code>'relative'</code>（相对比色）尽量保证印刷机色域内的颜色准确还原，仅将超出色域的颜色裁切到最接近的可印边界；<code>'perceptual'</code>（可感知）则整体压缩色域，优先维持色域外色彩彼此之间的层次过渡。</td>
     </tr>
     <tr>
       <td><code>blackPointCompensation</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>采用相对比色意图时，把屏幕上的黑映射到印刷机能印出的最深的黑，使最暗的色调保留细节，不会糊成一片。</td>
+      <td>启用相对比色意图时，将屏幕上的纯黑映射至印刷机实际能印出的最深黑，避免暗部细节在纸面上糊成一团。</td>
     </tr>
     <tr>
       <td><code>convertImages</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>用特性文件把RGB图片分色为CMYK。PDF/X-1a总是这样做。在PDF/X-4中，`false`保留RGB图片，通过页面的`/DefaultRGB`标为sRGB，交给印厂的RIP转换。CMYK和灰度JPEG总是原样嵌入。</td>
+      <td>是否按输出特性文件将 RGB 位图分色为 CMYK。PDF/X-1a 规范下始终执行分色；在 PDF/X-4 中设为 <code>false</code> 时可保留原始 RGB 图片并通过页面 <code>/DefaultRGB</code> 标记为 sRGB，留待印厂 RIP 后端统一转换。CMYK 与灰度 JPEG 则始终原样直通嵌入。</td>
     </tr>
     <tr>
       <td><code>inkLimit</code></td>
       <td><code>number</code></td>
-      <td>取特性文件的值</td>
-      <td>印前检查接受的C+M+Y+K最大总量，以百分比计。默认取特性文件分色时的上限（大多数胶印条件为300%，IFRA26新闻纸为230%）。</td>
+      <td>取特性文件自身上限</td>
+      <td>印前检查允许的 C+M+Y+K 总墨量上限（百分比）。默认沿用所选特性文件的分色上限（多数胶印条件为 300%，IFRA26 新闻纸为 230%）。</td>
     </tr>
     <tr>
       <td><code>black</code></td>
       <td><code>PrintBlackConfig</code></td>
       <td>见<a href="#黑色">黑色</a></td>
-      <td>只用K的灰色、叠印和复合黑。</td>
+      <td>控制纯 K 灰阶、黑字叠印与大面积复合黑策略。</td>
     </tr>
     <tr>
       <td><code>preflight</code></td>
       <td><code>PrintPreflightConfig</code></td>
       <td>见<a href="/zh/docs/configuration-pdf-output#印前检查">印前检查</a></td>
-      <td>印前检查查哪些内容，以及它的阈值。</td>
+      <td>配置印前检查的检查项目与报警阈值。</td>
     </tr>
     <tr>
       <td><code>dieLine</code></td>
       <td><code>PrintDieLineConfig</code></td>
       <td><code>&#123; output: 'page', ink: 'Die' &#125;</code></td>
-      <td>有模切（<code>dieCuts</code>）的页面的模切线：<code>output</code>（<code>'page'</code>或<code>'none'</code>）、印版名称<code>ink</code>、替代色<code>cmyk</code>（100 %品红）和描边宽度<code>width</code>（0.25 pt）。见<a href="/zh/docs/special-inks-die-cuts#pdf中的模切线">PDF中的模切线</a>。</td>
+      <td>含模切（<code>dieCuts</code>）页面的刀线输出设置：包括 <code>output</code>（<code>'page'</code> 或 <code>'none'</code>）、专色印版名 <code>ink</code>、屏幕/打样替代色 <code>cmyk</code>（100% 品红）与线宽 <code>width</code>（0.25 pt）。详见<a href="/zh/docs/special-inks-die-cuts#pdf中的模切线">PDF中的模切线</a>。</td>
     </tr>
   </tbody>
 </table>
@@ -663,7 +676,7 @@ print: {
 
 ### 输出特性文件
 
-`postext`在它的`icc/`文件夹中附带以下CMYK输出特性文件（在任何npm CDN上是`postext/icc/<id>.icc`，在postext.dev上是`/icc/<id>.icc`）。它们都没有已知的版权限制（CC0）：FOGRA、GRACoL、SWOP和新闻纸特性文件来自colord，由各印刷条件的特性化数据生成；FOGRA51和FOGRA52由postext用ArgyllCMS根据Fogra自己的数据制作。ECI的特性文件（ISO Coated v2、PSO Coated v3、PSO Uncoated v3）描述的是相同的印刷条件，但不允许再分发；如果印厂要求用它们，请作为自定义特性文件上传。
+`postext` 包的 `icc/` 目录下内置了以下常用的 CMYK 输出特性文件（可在任意 npm CDN 上通过 `postext/icc/<id>.icc` 获取，或直接从 postext.dev 的 `/icc/<id>.icc` 读取）。这些文件均采用 CC0 无版权限制发布：其中 FOGRA、GRACoL、SWOP 与新闻纸特性文件源自 colord（基于各标准印刷条件的测量数据生成），而 FOGRA51 与 FOGRA52 则由 Postext 团队使用 ArgyllCMS 基于 Fogra 官方数据制作。请注意，ECI 发布的同类特性文件（如 ISO Coated v2、PSO Coated v3、PSO Uncoated v3）虽然对应相同的印刷标准，但因授权条款不允许随软件再分发；若印厂明确指定使用 ECI 文件，请将其作为自定义特性文件上传。
 
 <table>
   <thead>
@@ -675,25 +688,25 @@ print: {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fogra39</code></td><td>胶印，涂布纸（ISO Coated v2条件）</td><td>FOGRA39</td><td>300%</td></tr>
-    <tr><td><code>fogra51</code></td><td>胶印，高级涂布纸（PSO Coated v3条件）</td><td>FOGRA51</td><td>300%</td></tr>
-    <tr><td><code>fogra52</code></td><td>胶印，无木浆非涂布纸（PSO Uncoated v3条件）</td><td>FOGRA52</td><td>300%</td></tr>
+    <tr><td><code>fogra39</code></td><td>胶印，涂布纸（ISO Coated v2 条件）</td><td>FOGRA39</td><td>300%</td></tr>
+    <tr><td><code>fogra51</code></td><td>胶印，高级涂布纸（PSO Coated v3 条件）</td><td>FOGRA51</td><td>300%</td></tr>
+    <tr><td><code>fogra52</code></td><td>胶印，无木浆非涂布纸（PSO Uncoated v3 条件）</td><td>FOGRA52</td><td>300%</td></tr>
     <tr><td><code>fogra47</code></td><td>胶印，白色非涂布纸（PSO Uncoated ISO 12647）</td><td>FOGRA47</td><td>300%</td></tr>
     <tr><td><code>fogra29</code></td><td>胶印，白色非涂布纸</td><td>FOGRA29</td><td>300%</td></tr>
     <tr><td><code>fogra30</code></td><td>胶印，偏黄非涂布纸</td><td>FOGRA30</td><td>340%</td></tr>
     <tr><td><code>fogra27</code></td><td>胶印，涂布纸（ISO 12647-2:1996）</td><td>FOGRA27</td><td>300%</td></tr>
-    <tr><td><code>fogra28</code></td><td>热固轮转胶印，光面LWC纸</td><td>FOGRA28</td><td>300%</td></tr>
-    <tr><td><code>fogra45</code></td><td>热固轮转胶印，改良LWC纸</td><td>FOGRA45</td><td>300%</td></tr>
-    <tr><td><code>fogra40</code></td><td>热固轮转胶印，SC纸</td><td>FOGRA40</td><td>340%</td></tr>
-    <tr><td><code>gracol2006</code></td><td>GRACoL 2006，1级涂布纸</td><td>CGATS TR 006</td><td>300%</td></tr>
-    <tr><td><code>swop3</code></td><td>SWOP 2006，3级涂布纸</td><td>CGATS TR 003</td><td>300%</td></tr>
-    <tr><td><code>swop5</code></td><td>SWOP 2006，5级涂布纸</td><td>CGATS TR 005</td><td>300%</td></tr>
+    <tr><td><code>fogra28</code></td><td>热固轮转胶印，光面 LWC 纸</td><td>FOGRA28</td><td>300%</td></tr>
+    <tr><td><code>fogra45</code></td><td>热固轮转胶印，改良 LWC 纸</td><td>FOGRA45</td><td>300%</td></tr>
+    <tr><td><code>fogra40</code></td><td>热固轮转胶印，SC 纸</td><td>FOGRA40</td><td>340%</td></tr>
+    <tr><td><code>gracol2006</code></td><td>GRACoL 2006，1 级涂布纸</td><td>CGATS TR 006</td><td>300%</td></tr>
+    <tr><td><code>swop3</code></td><td>SWOP 2006，3 级涂布纸</td><td>CGATS TR 003</td><td>300%</td></tr>
+    <tr><td><code>swop5</code></td><td>SWOP 2006，5 级涂布纸</td><td>CGATS TR 005</td><td>300%</td></tr>
     <tr><td><code>ifra26</code></td><td>冷固新闻纸（ISO 12647-3）</td><td>IFRA26</td><td>230%</td></tr>
-    <tr><td><code>snap2007</code></td><td>SNAP 2007新闻纸</td><td>CGATS TR 002</td><td>320%</td></tr>
+    <tr><td><code>snap2007</code></td><td>SNAP 2007 新闻纸</td><td>CGATS TR 002</td><td>320%</td></tr>
   </tbody>
 </table>
 
-`renderToPdf`从它的`outputProfile`选项读取特性文件的字节；没有给出时，从`profileBaseUrl`（默认`https://cdn.jsdelivr.net/npm/postext/icc/`）下载目录中的文件。PDF/X渲染无法加载特性文件时会失败；普通的CMYK渲染则退回教科书公式，并给出`outputProfileUnavailable`警告。
+调用 `renderToPdf` 时，可以通过 `outputProfile` 选项直接传入特性文件字节；若未提供，则会尝试从 `profileBaseUrl`（默认为 `https://cdn.jsdelivr.net/npm/postext/icc/`）在线拉取目录中对应的 `.icc` 文件。导出 PDF/X 时如果特性文件加载失败会直接报错中止；普通的 CMYK 导出则会退回到经典转换公式并给出 `outputProfileUnavailable` 警告。
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -708,28 +721,33 @@ const pdf = await renderToPdf(doc, {
 
 ### PDF/X-1a与PDF/X-4
 
-两种标准都会写出：
+无论选用哪种 PDF/X 标准，生成的印刷成品都会统一包含以下要素：
 
-- 输出意图（`GTS_PDFX`），写明印刷条件并嵌入目标特性文件；
-- Info字典中的标识（`GTS_PDFXVersion`、`/Trapped /False`、标题和日期）和XMP元数据中的标识（`pdfxid:GTSPDFXVersion`、文档id和版本id）；文件带标签时，与PDF/UA标识合并；
-- 每一页的TrimBox和BleedBox（没有裁切线时就是整个页面）；
-- 文件尾的`/ID`；
-- 经特性文件转换为DeviceCMYK（或灰度）的所有颜色，以及用套准色绘制的裁切线；
-- 不含链接注释：交付印刷的文件在出血框内不带任何注释，所以屏幕PDF中的链接被略去（书签保留）。
+- **输出意图**（`GTS_PDFX`）：明确登记印刷条件名称，并嵌入目标 ICC 特性文件。
+- **规范元数据**：Info 字典写入 `GTS_PDFXVersion`、`/Trapped /False`、文档标题与日期；XMP 元数据写入 `pdfxid:GTSPDFXVersion`、文档 ID 与版本 ID（若开启无障碍标签，还会与 PDF/UA 元数据自动合并）。
+- **页面盒尺寸**：逐页写入准确的 `TrimBox`（成品框）与 `BleedBox`（出血框）；若未开启裁切线，则默认等同于整个页面尺寸。
+- **文件校验标识**：在文件尾部写入 `/ID`。
+- **规范化色彩与套准线**：所有颜色均经特性文件转换至 `DeviceCMYK`（或灰度），裁切线采用四色套准黑绘制。
+- **剔除交互链接注释**：交付印刷的 PDF 在出血框以内不得包含任何交互注释，因此屏幕 PDF 中的超链接注释会被自动剥离（书签大纲保留）。
 
-PDF/X-1a:2003是不带对象流的PDF 1.4，不允许透明：半透明的颜色换算成它印在纸上的颜色，图片的alpha拼合到白色上，调试用的页面负片被略去（并给出`pageNegativeIgnored`警告）。PDF/X-4是PDF 1.6：保留透明，每页带一个在CMYK中混合的透明组，因`convertImages: false`而保留的RGB图片通过`/DefaultRGB`标为sRGB。
+两者的核心差异在于版本与透明度处理：
 
-PDF印刷母版（`svg.pdfFileId`）原样嵌入，所以它的颜色、字体和透明都是它自己的；印前检查会报告它带进来的内容。
+- **PDF/X-1a:2003** 基于不含对象流的 PDF 1.4，严禁透明元素——所有半透明颜色都会预先计算并与纸面背景混色，含 Alpha 通道的图片会拼合到白底上，调试用的页面负片则会被忽略（并触发 `pageNegativeIgnored` 警告）。
+- **PDF/X-4** 基于 PDF 1.6，完整保留透明度与图层混合：每页附带一个在 CMYK 空间内混色的透明组；当 `convertImages: false` 时保留的 RGB 图片也会通过 `/DefaultRGB` 显式标记为 sRGB。
+
+注意，直接嵌入的 PDF 印刷母版（`svg.pdfFileId`）会原样直通进成品文件，保留其原本的色彩、字体与透明属性；若它引入了潜在风险，印前检查会在报告中如实指出。
 
 ### 黑色
+
+印刷中最容易出错的环节之一就是黑色处理——小字一旦变成四色套印，稍有套准偏差就会发虚重影；而大面积底色若只用单黑，印出来往往像深灰而非沉稳的纯黑。`black` 配置组正是为此而设：
 
 ```ts
 interface PrintBlackConfig {
   kOnlyNeutrals?: boolean;      // 灰色和黑色只用黑墨。
-  overprint?: boolean;          // 100% K叠印。
+  overprint?: boolean;          // 100% K 叠印。
   richBlack?: boolean;          // 大面积黑色用复合黑。
   richBlackColor?: CmykPercent; // { c, m, y, k }，百分比。
-  richBlackMinSize?: Dimension; // 区域短边需达到的尺寸。
+  richBlackMinSize?: Dimension; // 区域短边需达到的最小尺寸。
 }
 ```
 
@@ -747,38 +765,40 @@ interface PrintBlackConfig {
       <td><code>kOnlyNeutrals</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>中性色（`#000000`、`#808080`…）只用黑墨印刷，K值按明度匹配选取，绝不印成随套准偏移的四色灰。图片保留特性文件自己的黑版生成方式。</td>
+      <td>所有中性灰与纯黑（如 <code>#000000</code>、<code>#808080</code> 等）仅使用 K 通道黑墨，按明度精确换算网点百分比，杜绝印成容易套准偏色的四色灰。位图图像则保留特性文件自身的黑版生成策略。</td>
     </tr>
     <tr>
       <td><code>overprint</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>只用100% K绘制的内容（黑色文字、线条、描边、小的黑色图形）叠印（`op`/`OP`加`OPM 1`），印版在印刷机上偏移时，周围不会露出白边。其他内容都镂空；图片和渐变从不叠印。</td>
+      <td>凡是仅由 100% K 绘制的细小元素（黑色正文、细线、描边及小型黑色图形）均开启叠印（设置 <code>op</code> / <code>OP</code> 与 <code>OPM 1</code>），防止印刷机滚筒微幅套偏时字边露出刺眼白缝。其余元素一律镂空；位图与渐变从不叠印。</td>
     </tr>
     <tr>
       <td><code>richBlack</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>短边达到`richBlackMinSize`的黑色填充（背景、色带、方框）用`richBlackColor`印刷并镂空，看起来是深黑而不是深灰。文字从不用复合黑。</td>
+      <td>当黑色色块（如页面背景、色带、实心方框）的短边达到 <code>richBlackMinSize</code> 时，改用 <code>richBlackColor</code> 指定的复合黑印刷并做镂空处理，呈现厚重饱满的深黑效果。文字排印绝不使用复合黑。</td>
     </tr>
     <tr>
       <td><code>richBlackColor</code></td>
       <td><code>CmykPercent</code></td>
       <td><code>{`{ c: 60, m: 40, y: 40, k: 100 }`}</code></td>
-      <td>复合黑配方，以百分比计。总量要低于墨量上限；印前检查会检查这一点。</td>
+      <td>复合黑的 CMYK 配方（百分比）。四色总墨量应当低于特性文件的墨量上限，印前检查会自动校验此项。</td>
     </tr>
     <tr>
       <td><code>richBlackMinSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>6mm</code></td>
-      <td>黑色区域的短边达到这个尺寸，才用复合黑印刷。</td>
+      <td>黑色色块启用复合黑所需的短边最小尺寸阈值。</td>
     </tr>
   </tbody>
 </table>
 
 ### 印刷预览
 
-Canvas页面可以按印出来的样子绘制。`createPrintPreview(transform, print, { paper, dpi, grayscale })`为一套设置构建软打样：每个像素都经特性文件分色（中性色只用K，与PDF相同），再显示回屏幕上；`paper`为true时，显示在纸张自身的白色上；大到足以用复合黑的黑色区域显示为复合黑。设置`grayscale`时，打样的是灰度印刷：强制为灰度的PDF把每种颜色的明度只用黑墨印出，不用复合黑。把它作为`printPreview`交给`renderPageToCanvas`。作为工作视图而不是打样时，`guides`加上成品线、出血线和安全区线，`marksFor`勾出页面上的区域（印前检查给出的`rect`）；沙盒两者都不用，因此它的预览只显示印出来的内容。`postext-folio`接受同一个对象作为`printPreview`；`paper: true`时，请同时给书设置中性的纸色（`folio.paper.shade`），否则纸张会着两次色。
+Postext 支持在 Canvas 页面上实时模拟真实油墨印在纸上的效果（软打样）。调用 `createPrintPreview(transform, print, { paper, dpi, grayscale })` 即可为当前印刷参数构建打样转换器：Canvas 中的每个像素都会经由特性文件完成分色（同样遵循中性灰单黑原则），再映射回屏幕显示。开启 `paper` 时，画面会模拟纸张本身的底色；达到复合黑门槛的黑色色块也会呈现出更深沉的黑度。若开启 `grayscale`，则进一步模拟纯灰度印刷效果（对应强制灰度导出的 PDF：所有明度仅由黑墨表现，不启用复合黑）。
+
+将构建好的对象作为 `printPreview` 传入 `renderPageToCanvas` 即可启用软打样。若将其用于工程检查视图而非纯成品打样，还可以附带 `guides` 绘制成品线、出血线与安全区参考线，或用 `marksFor` 圈出印前检查发现的问题区域（`rect`）；沙盒默认不叠加这些标线，以便让预览画面尽可能贴近真实印品。此外，`postext-folio` 也接受完全相同的 `printPreview` 对象——但在同时开启 `paper: true` 时，请记得把 3D 书本的纸张颜色（`folio.paper.shade`）设为中性白，以免纸色被重复染色两次。
 
 ```ts
 import { createPrintPreview, renderPageToCanvas } from 'postext';
@@ -791,19 +811,19 @@ renderPageToCanvas(page, doc, canvas, {
 
 ### 色彩引擎
 
-postext使用的色彩管理也已导出，可供你自己的工具使用。它用纯TypeScript读取ICC v2和v4特性文件（矩阵/TRC，以及`mft1`、`mft2`、`mAB`、`mBA`查找表），不用WebAssembly。
+Postext 内置的纯 TypeScript 色彩管理引擎也一并对外导出，方便你在自有工具链中直接复用。它不依赖 WebAssembly，即可完整解析 ICC v2 与 v4 特性文件（涵盖矩阵/TRC 模型，以及 `mft1`、`mft2`、`mAB`、`mBA` 查找表）：
 
-- `parseIccProfile(bytes)`读取特性文件；`deviceChannels(profile)`给出它的通道数。
-- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })`返回`fromRgb(r, g, b)`（sRGB 0..1 → CMYK 0..1）、`toLab(cmyk, paper?)`和`proof(cmyk, paper?)`（CMYK → 屏幕sRGB）。
-- `cmykToLab`、`labToCmyk`、`srgbToLab`、`labToSrgb`、`deltaE`和`totalAreaCoverage`是单项转换；`buildRgbLut` / `sampleRgbLut`生成和读取用于像素处理的密集查找表。
-- `OUTPUT_PROFILES`、`outputProfileInfo(id)`和`loadOutputProfile(id, baseUrl?)`提供特性文件目录；`srgbProfileBytes()`写出PDF/X-4标记RGB时所用的sRGB特性文件；`authoredCmykColors(config)`列出配置中以CMYK定义的颜色。
+- `parseIccProfile(bytes)` 解析特性文件二进制数据；`deviceChannels(profile)` 返回其设备通道数。
+- `outputTransform(profile, { intent, blackPointCompensation, preserveNeutrals })` 构建双向转换器，提供 `fromRgb(r, g, b)`（sRGB 0..1 → CMYK 0..1）、`toLab(cmyk, paper?)` 以及 `proof(cmyk, paper?)`（CMYK → 屏幕 sRGB 打样）。
+- `cmykToLab`、`labToCmyk`、`srgbToLab`、`labToSrgb`、`deltaE` 与 `totalAreaCoverage` 提供开箱即用的单项色度学计算；`buildRgbLut` 与 `sampleRgbLut` 则用于生成和采样高密度像素查找表。
+- `OUTPUT_PROFILES`、`outputProfileInfo(id)` 与 `loadOutputProfile(id, baseUrl?)` 用于访问内置特性文件目录；`srgbProfileBytes()` 返回写入 PDF/X-4 标记 RGB 时所用的标准 sRGB 特性文件；`authoredCmykColors(config)` 则提取配置中所有显式以 CMYK 定义的颜色。
 
-解析函数和精简函数与其他部分一致：`resolvePrintConfig`、`stripPrintDefaults`和`profileInkLimit(config)`（配置所指特性文件的上限，不计`inkLimit`覆盖），以及`DEFAULT_PRINT_CONFIG`、`DEFAULT_PRINT_BLACK_CONFIG`、`DEFAULT_PRINT_PREFLIGHT_CONFIG`和`DEFAULT_RICH_BLACK`。
+配套的配置解析与精简函数同样齐全，包括 `resolvePrintConfig`、`stripPrintDefaults`、`profileInkLimit(config)`（返回配置所指特性文件的原生墨量上限，忽略局部 `inkLimit` 覆盖），以及常量 `DEFAULT_PRINT_CONFIG`、`DEFAULT_PRINT_BLACK_CONFIG`、`DEFAULT_PRINT_PREFLIGHT_CONFIG` 和 `DEFAULT_RICH_BLACK`。
 
 
 ## 对比度检查（配置）
 
-`contrast`属性设置一项检查，判断书中的文字能否看清：每种文字颜色都与它所在的底色相比。排版不读取它，所以改动它不会让任何一行移动。`contrastDocument`检查排好的文档时读取它，沙盒把查出的问题列在**检查**面板中，并在每个颜色字段旁显示对比度，`postext check`则把它们打印出来。
+`contrast` 属性用于校验全书文字的视觉可辨度：将每处文字颜色与其正下方的底色进行对比度计算。排版阶段不会读取这项配置，因此修改它不会造成任何行距或分页变动。运行 `contrastDocument` 检查成品文档时会读取此配置；沙盒会将检测出的问题汇总在**检查**面板中，并在每个颜色输入框旁实时标注对比度数值；命令行工具 `postext check` 则会在终端打印检查结果。
 
 ```ts
 interface ContrastConfig {
@@ -830,22 +850,24 @@ interface ContrastConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>运行检查。</td></tr>
-    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>对比度须达到的WCAG 2等级。见[阈值](#阈值)。</td></tr>
-    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>检查哪种介质：`'screen'`、`'print'`、`'both'`或`'auto'`。`'auto'`始终检查屏幕，为印刷设置的书（`print.standard`中设了PDF/X标准，`pdfGeneration`中设了CMYK PDF，或`page.cutLines`中设了裁切线）也检查印刷。</td></tr>
-    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>在印刷检查中报告反白字。</td></tr>
-    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>小于此字号的反白字会被报告。</td></tr>
-    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>斜体和细体笔画更细，改用此字号。</td></tr>
-    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>不大于此值的字重视为细体。</td></tr>
-    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>检查接受的配色，每组附上<code>reason</code>：按文字颜色（<code>fg</code>）和底色（<code>bg</code>），按文字所用的<code>style</code>，或两者兼用。见[接受的配色](#接受的配色)。</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否启用对比度检查。</td></tr>
+    <tr><td><code>level</code></td><td><code>'AA' | 'AAA'</code></td><td><code>'AA'</code></td><td>对比度需满足的 WCAG 2 合规等级。详见[阈值](#阈值)。</td></tr>
+    <tr><td><code>mode</code></td><td><code>string</code></td><td><code>'auto'</code></td><td>待检查的输出介质：<code>'screen'</code>、<code>'print'</code>、<code>'both'</code> 或 <code>'auto'</code>。<code>'auto'</code> 始终检查屏幕对比度；若书籍配置了印刷参数（如在 <code>print.standard</code> 中指定了 PDF/X 标准、在 <code>pdfGeneration</code> 中启用了 CMYK PDF，或在 <code>page.cutLines</code> 中开启了裁切线），也会同步检查印刷对比度。</td></tr>
+    <tr><td><code>reversedText.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>在印刷检查中对过小或过细的反白字发出告警。</td></tr>
+    <tr><td><code>reversedText.minSize</code></td><td><code>Dimension</code></td><td><code>8pt</code></td><td>字号低于该阈值的反白字将被报告。</td></tr>
+    <tr><td><code>reversedText.minFineSize</code></td><td><code>Dimension</code></td><td><code>12pt</code></td><td>斜体或细体笔画更纤细，改用此更高的最小字号阈值。</td></tr>
+    <tr><td><code>reversedText.lightWeight</code></td><td><code>number</code></td><td><code>300</code></td><td>字重不大于该数值时视为细体。</td></tr>
+    <tr><td><code>allow</code></td><td><code>ContrastAllowEntry[]</code></td><td><code>[]</code></td><td>配置豁免的配色组合（每条均需注明 <code>reason</code>）：可按前景色（<code>fg</code>）与底色（<code>bg</code>）匹配，也可按文字所属的 <code>style</code> 匹配，或组合限定。详见[接受的配色](#接受的配色)。</td></tr>
   </tbody>
 </table>
 
-`level`或`mode`写成其他值时按默认值读取，并报告为未知设置值（见[配置警告](#配置警告)）。
+若 `level` 或 `mode` 写入了无效取值，引擎会回退到默认值并触发未知设置值警告（详见[配置警告](#配置警告)）。
 
 ### 接受的配色
 
-移植会保留原书的色板，其中有些配色低于阈值：框内文字后面的浅色底，书眉上的品牌色。`allow`可以接受它们，而不必关闭检查（自 postext 1.52 起）。每一项写出文字颜色`fg`和底色`bg`（十六进制，按配置中的写法或实际绘制的颜色），或者一个`style`：框样式（`calloutStyles`，或组版页面中版框的`style`）、段落样式、标题样式、行内标签样式或图注标签样式的 id。一项中写出的每个字段都必须吻合，所以`{ style: 'note', fg: '#7a8a99' }`只在`note`框内接受这种灰色。三者都没写的项不匹配任何文字。
+在将传统出版物迁移至 Postext 时，往往需要忠实保留原书的配色方案，而其中部分设计（例如带浅色网底的标注框文字或品牌专色书眉）的对比度可能低于通用阈值。自 postext 1.52 起，你可以通过 `allow` 显式放行这些经过审定的配色，而不必为此彻底关闭整项检查。
+
+每条豁免规则可指定文字色 `fg` 与底色 `bg`（十六进制色值，按配置原文或实际绘制色值匹配），或指定某个 `style` ID（支持 `calloutStyles`、组版页面版框的 `style`、段落样式、标题样式、行内标签样式或图注标签样式）。一条规则中写出的所有条件必须**同时**满足才算命中——例如 `{ style: 'note', fg: '#7a8a99' }` 仅放行 `note` 标注框内使用的这种灰色文字；若三个字段均为空，则不会匹配任何文字。
 
 ```ts
 contrast: {
@@ -856,11 +878,11 @@ contrast: {
 }
 ```
 
-被接受的配色仍会报告：与之匹配的每条结果都带有`accepted`（该项的`reason`，以及它的`fg`、`bg`和`style`），被接受的结果排在其他结果之后。Sandbox 在“检查”中把它们列在“已接受的对比度配色”下，附上理由，但不计数；`postext check`把它们作为提示输出，`--strict`不会因此失败。在该项所指范围之外使用相同颜色的文字仍是警告。
+被豁免的配色在检测结果中仍会被记录（每条匹配项均附带 `accepted` 字段，包含 `reason`、`fg`、`bg` 和 `style`，并排在未豁免问题之后）。沙盒会在**检查**面板的“已接受的对比度配色”分组下展示这些记录及豁免理由，但不计入错误总数；`postext check` 也仅作信息提示输出，不会导致 `--strict` 模式检查失败。而在豁免范围之外使用了相同颜色的文字，依然会正常触发警告。
 
 ### 阈值
 
-文字须达到的对比度取决于它的字号和字重，与WCAG 2相同。
+文字所需达到的最低对比度取决于字号与字重，标准与 WCAG 2 保持一致：
 
 <table>
   <thead>
@@ -876,35 +898,37 @@ contrast: {
   </tbody>
 </table>
 
-大字指18 pt及以上的文字，或者14 pt及以上、字重不低于700的文字。字号是印出来的字号，以点计。上标或下标按它所属文字的字号判定。
+其中，“大字”定义为 18 pt 及以上的常规文字，或 14 pt 及以上且字重不低于 700 的粗体文字。字号按实际印出尺寸（以 pt 计）判断；上标或下标按其所属主文字的字号归类。
 
 ### 屏幕和印刷
 
-Postext排出的同一批页面既供屏幕显示，也供印刷机印刷，而同一种颜色在两者上看起来并不一样。
+Postext 排出的同一套页面既面向屏幕浏览，也面向印刷付印，但同一种色彩在自发光显示器与反光纸面上的视觉反差截然不同：
 
-- **屏幕**是sRGB颜色的WCAG 2对比度，即对两者的相对亮度计算`(L1 + 0.05) / (L2 + 0.05)`：Canvas、HTML阅读器、EPUB和RGB PDF显示的就是这个结果。
-- **印刷**用同一个公式，但取每种颜色在纸上的亮度。颜色先经印刷所用的输出特性文件分色（以CMYK定义的颜色保留其数值），再经特性文件把分色结果读回，亮度相对于白纸计算：白纸是印刷页面上的白，正如显示器的白是屏幕上的白。油墨从来不是纯黑：白底上的实地黑，在涂布纸上约为14:1（FOGRA39、FOGRA51），在非涂布纸上约为8:1（FOGRA47、FOGRA52），在新闻纸上约为5:1（IFRA26、SNAP），而屏幕上是21:1。在屏幕上合格的灰色到了纸上可能不合格：白底上的`#767676`在屏幕上是4.54:1，在涂布纸上约为3.3:1。
+- **屏幕对比度**：采用针对 sRGB 色彩的 WCAG 2 相对亮度公式 `(L1 + 0.05) / (L2 + 0.05)`，直接对应 Canvas、HTML 阅读器、EPUB 与 RGB PDF 中的显示效果。
+- **印刷对比度**：沿用同一公式，但取的是颜色印在纸张上的真实相对亮度——颜色先经目标输出特性文件分色（以 CMYK 定义的颜色保留原值），再由特性文件推算回到纸面亮度，并以白纸本身的反射率作为“白”基准（就像显示器白点是屏幕基准一样）。由于油墨在纸面上无法达到绝对零反射，白纸上的实地黑墨在涂布纸上对比度约为 14:1（FOGRA39、FOGRA51），在非涂布纸上约为 8:1（FOGRA47、FOGRA52），在新闻纸上更是只有约 5:1（IFRA26、SNAP），远低于屏幕上的 21:1。因此，在屏幕上刚过线的灰色（如白底上的 `#767676`，屏幕对比度 4.54:1）到了涂布纸上往往会跌至约 3.3:1 而不再达标。
 
-计算印刷对比度需要输出特性文件的转换（`options.transform`，用`outputTransform`构建）。没有它时，印刷方面只检查反白字。
+计算印刷对比度需在 `options.transform` 中传入由 `outputTransform` 构建的色彩转换器；若未提供，印刷检查将仅检测反白字风险。
 
 ### 反白字
 
-反白在有墨底色上的浅色文字，字小或笔画细时印刷会糊版：底色的油墨向字内扩散，由几种油墨叠成的底色还要靠各块印版套准。对比度反映不出这一点，因为深蓝底上的白字超过10:1。印刷检查把这类文字单独报告（`reversedText`）：字号小于`minSize`的，或者为斜体或字重不大于`lightWeight`、字号又小于`minFineSize`的。每个问题都写明底色由四色油墨中的几种叠成。
+所谓“反白字”，是指印在深色油墨底色上的浅色（或镂空）文字。当字号偏小或笔画过细时，实际印刷极易发生**糊版**——四周底色的油墨向笔画内侧渗扩，多色叠印的底色还会受到各色版套准误差的挤压。单纯的亮度对比度指标发现不了这种工艺隐患（比如深蓝底上的白字对比度高达 10:1 以上，但小字依然会糊）。
+
+因此，印刷检查会将此类文字单独标记为 `reversedText` 问题：凡是字号小于 `minSize`，或本身为斜体、字重不大于 `lightWeight` 且字号小于 `minFineSize` 的反白字都会触发告警，并明确列出底色究竟由几块 CMYK 印版叠成。
 
 ### 检查哪些内容
 
-检查读取每个块的各行及其行内颜色（粗体、斜体、引用、行内标签）、列表标记、首字下沉、题注、注释和表格单元格，以及版面设计槽位中的文字：书眉、章首页、标题的版面设计、框标题。底色是文字下方最上面的一层填充：版面设计的方框、标注框、题注的底条、表格单元格、行内标签，否则就是页面颜色（`page.backgroundColor`，或篇的调色板为该篇页面指定的纸色）。半透明的颜色先与它下面的颜色混合。压在图片上的文字不检查，因为它的底色不是单一颜色；漫画嵌字、注音和公式也不检查。图中标注的文字在其底板上读取，带光晕的则在光晕内读取；直接放在图片上的标注，和其他压在图片上的文字一样跳过。
+检测范围覆盖每个文本块中的文字行及其行内样式颜色（粗体、斜体、引用、行内标签）、列表编号与项目符号、首字下沉、题注、注释、表格单元格，以及版面设计槽位中的文本（书眉、章首页、标题版面设计与框标题）。底色则取文字正下方最顶层的实色填充：依次查找版面设计方框、标注框、题注底条、表格单元格、行内标签，若均无则回退至页面底色（`page.backgroundColor` 或所属“篇”调色板指定的纸色）；遇到半透明颜色时，会先逐层向下混色再计算。直接压在位图图片上的文字，以及漫画嵌字、注音（furigana）和数学公式不纳入对比度检查，因为图片背景往往非单一纯色；图片标注（label）若带有底板或光晕描边，则分别取其底板或光晕色作为背景，直接悬于图片之上的标注同样跳过。
 
-在模板页上，检查按页面的绘制顺序进行：各个框按图层排列，模板的`decoration`位于第0层。框里的文字，如果框的样式画了底框，就以这个底框为底色；否则看它下面的装饰方框（下面是装饰中的图片时跳过，与其他图片上的文字相同）；再没有，就看页面颜色。所以装饰中彩色页签上的白字，是拿那个页签的颜色来衡量的。旋转或缩放过的框先放到纸面上再读取底色，装饰本身的文字也按同样方式检查。自postext 1.37起。
+自 postext 1.37 起，组版页面（template page）会严格按照页面的绘制图层顺序执行检查：各版框依图层叠加，模板的 `decoration` 位于第 0 层。版框内文字的底色，若框样式自带背景填充则取其填充色，否则向下穿透查找其下方的装饰方框（若下方是装饰图片则跳过），若仍无则回退至页面底色。因此，装饰层中彩色页签上的白字，正是直接对照该页签的颜色来计算对比度。经过旋转或缩放的版框会先还原至纸面空间再提取底色，装饰元素自身包含的文字也遵循完全相同的判定逻辑。
 
 ### 运行检查
 
-`contrastDocument(doc, options)`返回排好的文档中查出的问题，对比度最低的排在最前。每个问题带有全书范围的页序`pageIndex`、在纸面上的`rect`（页面px）和首次出现处的源码范围，实际绘出的两种颜色（`color`、`background`），这样排的文字所用的最小字号`sizePt`及其`weight`和`italic`，一个`role`（`'body'`、`'heading'`、`'caption'`、`'table'`、`'runningHead'`、`'design'`、`'chip'`、`'marker'`或`'label'`（图中标注的文字）），第一个文本片段的`text`，以及这样排的文本片段数`count`。同一对颜色在每个阈值下只报告一次，不论有多少行用到它。
+调用 `contrastDocument(doc, options)` 会返回文档中检出的全部问题，并按对比度从低到高排序。每条问题记录均包含全书页序 `pageIndex`、页面坐标矩形 `rect`（单位为页面 px）、首次出现处的源码范围、实际绘出的前景色与背景色（`color`、`background`）、该配色下最小文字的字号 `sizePt` 与 `weight` / `italic`、元素角色 `role`（`'body'`、`'heading'`、`'caption'`、`'table'`、`'runningHead'`、`'design'`、`'chip'`、`'marker'` 或图注 `'label'`）、首个文本片段 `text` 以及出现次数 `count`。在同一阈值标准下，相同的配色组合只会合并报告一次，不会因段落重复而刷屏。
 
-- `lowContrast`另有`level`、`large`、`required`，所检查的每种介质下的对比度（`screen`、`print`），以及`failing`，即低于`required`的那些介质。
-- `reversedText`另有`reasons`（`'small'`、`'italic'`、`'light'`）、`minimumPt`和`inks`。
+- `lowContrast` 问题额外附带 `level`、`large`、`required`、各被检介质下的实测对比度（`screen`、`print`）以及未达标介质列表 `failing`。
+- `reversedText` 问题额外附带触发原因 `reasons`（`'small'`、`'italic'`、`'light'`）、要求达到的最小字号 `minimumPt` 以及底色占用的印版列表 `inks`。
 
-选项有`contrast`（解析后的设置，不用文档自己的设置时给出）、`media`（要检查的介质，不管`mode`怎么设）和`transform`。
+支持的选项包括 `contrast`（需覆写文档自带配置时传入）、`media`（强制指定检查介质，忽略 `mode`）以及 `transform`。
 
 ```ts
 import { contrastDocument, outputTransform, parseIccProfile } from 'postext';
@@ -917,22 +941,22 @@ for (const issue of contrastDocument(doc, { transform })) {
 }
 ```
 
-`contrastPairs(doc, options)`返回文档中出现的每一对文字与底色，不论合格与否，带有`screen`对比度、给出转换时的`print`对比度、要求的对比度`required`，以及配置中所写的颜色（`textColor`、`groundColor`）：设计工具在颜色字段旁显示的就是这些。不管`enabled`怎么设，它都会运行。
+如果不仅想看报错项，还想获取文档中出现过的**每一对**文字与背景配色，可以调用 `contrastPairs(doc, options)`（不受 `enabled` 开关限制）。它会返回所有配色的 `screen` 对比度、提供 `transform` 时的 `print` 对比度、标准阈值 `required`，以及配置原文色值（`textColor`、`groundColor`）——这正是设计器在色板旁展示对比度徽标的底层接口。
 
-这些度量也已导出，可供你自己的工具使用：
+所有底层度量函数也已一并导出，方便自定义工具调用：
 
-- `contrastRatio(a, b)`和`relativeLuminance(color)`给出sRGB颜色的WCAG 2对比度和相对亮度。
-- `isLargeText(sizePt, weight)`和`contrastThreshold(level, large)`给出某一字号和字重的阈值。
-- `blendColors(top, under)`给出一种半透明颜色叠在另一种颜色上的结果，格式为`#rrggbb`。
-- `printContrastRatio(a, b, context)`、`printLuminance(color, context)`和`printSeparation(color, context)`给出纸上的相应结果。上下文中有`transform`，以及作为`authored`传入的`authoredCmykColors(config)`的结果。
-- `contrastMedia(doc.config, contrast)`给出`mode`对某个文档解析出的介质。
+- `contrastRatio(a, b)` 与 `relativeLuminance(color)`：计算 sRGB 色彩的 WCAG 2 对比度与相对亮度。
+- `isLargeText(sizePt, weight)` 与 `contrastThreshold(level, large)`：判定是否属于“大字”并返回对应的阈值。
+- `blendColors(top, under)`：计算半透明前景叠加在底色上之后的 `#rrggbb` 合成色。
+- `printContrastRatio(a, b, context)`、`printLuminance(color, context)` 与 `printSeparation(color, context)`：计算印刷纸面上的对比度、亮度与分色结果；其中 `context` 包含 `transform` 及传入 `authored` 的 `authoredCmykColors(config)` 结果。
+- `contrastMedia(doc.config, contrast)`：返回给定配置与 `mode` 实际解析出的检查介质集合。
 
-解析函数和精简函数与其他部分一致：`resolveContrastConfig`和`stripContrastDefaults`，以及`DEFAULT_CONTRAST_CONFIG`、`DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`、`CONTRAST_LEVELS`和`CONTRAST_MODES`。
+配套辅助函数与常量包括：`resolveContrastConfig`、`stripContrastDefaults`，以及 `DEFAULT_CONTRAST_CONFIG`、`DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG`、`CONTRAST_LEVELS` 和 `CONTRAST_MODES`。
 
 
 ## 正文检查（配置）
 
-`checks`属性汇集检查配置本身的各项检查。目前只有一项：`contentInConfig`，当设计里存放了书的正文时发出警告。书眉、标题设计、篇名页和目录中的篇条目都属于版式：它们放的是占位符（`{chapterTitle}`、`{titleText}`、`{number}`），自己的文字最多一两个词，例如`{chapterNumber}`两侧的“第”和“章”。属于书本身的文字应写在Markdown中，这样目录、搜索、翻译、带标签的PDF和EPUB才能看到它。排版不读取这项检查，所以修改它不会移动任何一行。
+`checks` 属性用于汇集针对配置内容本身的静态检查规则。目前包含 `contentInConfig` 一项检查，专门用于在版面设计模板中误放了图书正文时发出提示。书眉、章首页设计、篇名页和目录中的篇条目属于版式骨架——它们应当使用占位符（如 `{chapterTitle}`、`{titleText}`、`{number}`），仅允许夹带极少量的固定连接词（例如 `{chapterNumber}` 两侧的“第”和“章”）。真正属于全书内容本身的文字必须写在 Markdown 正文中，这样目录提取、全文检索、多语言翻译、无障碍标签 PDF 以及 EPUB 导出才能完整读取它们。排版阶段不依赖这项检查，修改其选项不会造成任何排版偏移。
 
 ```ts
 interface ChecksConfig {
@@ -955,26 +979,26 @@ interface ChecksConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>运行检查。</td></tr>
-    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>设计可以不限长度重复的短语：书名、出版社名称。比较时不区分大小写，忽略空格和词两侧的标点；长文字中含有的短语先被去掉，再计算剩余部分。</td></tr>
-    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>设计文字在占位符之外最多可含的词数。</td></tr>
-    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>设计文字在占位符之外最多可含的字母和数字。一个中文、日文、韩文或泰文字符按三个计，因此大约八个字可以通过。</td></tr>
+    <tr><td><code>contentInConfig.enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否运行配置正文检查。</td></tr>
+    <tr><td><code>contentInConfig.allow</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>允许在版式设计中不限长度重复出现的固定短语白名单（例如书名、丛书名或出版社名称）。匹配时不区分大小写，并自动忽略多余空格与词首尾标点；校验时会先从设计文本中剔除这些白名单短语，再衡量剩余文字的长度。</td></tr>
+    <tr><td><code>contentInConfig.maxWords</code></td><td><code>number</code></td><td><code>2</code></td><td>除去占位符后，设计文本最多允许包含的西文词数。</td></tr>
+    <tr><td><code>contentInConfig.maxChars</code></td><td><code>number</code></td><td><code>24</code></td><td>除去占位符后，设计文本最多允许包含的字母与数字字符数。每个中文、日文、韩文或泰文字符按 3 个计数单位折算，因此默认最多允许约 8 个汉字。</td></tr>
   </tbody>
 </table>
 
 ### 设计文字如何读取
 
-- 它的字面文字是去掉所有占位符（`{name}`、`{attr.key}`、`{firstMark.key}`）后的`content`，转义`{{`和`}}`读作花括号，`\n`读作换行。
-- 没有字母和数字的文字（一排引导点、装饰符、一个`·`）永远不算正文。
-- 词是空格之间含有字母或数字的部分：单独的`·`或`|`不算词，`postext.dev`这样的地址算一个词。中文、日文等不用空格分词的文字不数词，只按字数计算。
-- 先去掉`allow`中的短语，以及文档元数据（即前置元数据）中的`title`、`subtitle`、`author`和`publisher`，书眉常常重复这些内容。
-- 剩下的部分超过`maxWords`个词或`maxChars`个字母和数字时，就算正文。
+- 引擎会剥离 `content` 中的所有占位符（`{name}`、`{attr.key}`、`{firstMark.key}`），并将转义符 `{{`、`}}` 还原为花括号，`\n` 还原为换行，由此得到纯粹的字面文本。
+- 不含任何字母、数字或文字的纯符号内容（例如一排引导点、装饰线、单个 `·`）永远不会被误判为正文。
+- 词数统计以空格为界且要求片段内包含字母或数字（单独的 `·` 或 `|` 不计入词数，`postext.dev` 计作 1 词）；中文、日文等不依赖空格分词的文字跳过词数统计，直接按字数折算。
+- 计算长度前，系统会先扣除 `allow` 白名单短语，以及文档前置元数据（front matter）中的 `title`、`subtitle`、`author` 和 `publisher`——因为书眉通常会合法复用这些信息。
+- 扣除后的剩余文字若超出 `maxWords` 或 `maxChars` 任一上限，即判定为设计中混入了正文。
 
-所有版面设计槽位都会读取：`header`、`footer`、各级标题的`advancedDesign.slot`、各标题样式的`advancedDesign.slot`、`header`和`footer`、`parts.design`、`parts.versoDesign`、`toc.parts.design`，以及`htmlViewer.overrides`中的相同位置。`configDesignSlots(config)`列出它们及其路径，`designTextLiteral(content)`返回模板的字面文字。
+检查范围涵盖全部版面设计槽位：`header`、`footer`、各级标题的 `advancedDesign.slot`、各标题样式的 `advancedDesign.slot` / `header` / `footer`、`parts.design`、`parts.versoDesign`、`toc.parts.design`，以及 `htmlViewer.overrides` 下的对应位置。工具函数 `configDesignSlots(config)` 可枚举所有这些槽位及路径，`designTextLiteral(content)` 则返回模板剥离占位符后的字面文本。
 
 ### 警告
 
-`collectConfigWarnings`（以及`VDTDocument.configWarnings`）为每个存放正文的设置给出一条`contentInConfig`警告：某个标题样式（其`id`在`ownerId`中）、某一级标题、页眉、某个篇的设计。`path`指出该设置，`count`是有问题的设计文字数，`chars`是它们的字母和数字数，`elements`是每条文字的路径（前20条），`value`是第一条的开头（最多40个字符）。把文档的元数据作为第二个参数传入，即可允许其书名和作者；排版时会自动这样做。
+`collectConfigWarnings`（以及 `VDTDocument.configWarnings`）会为每个误放正文的设置单元生成一条 `contentInConfig` 警告（例如某个标题样式及其 `ownerId`、某级标题、页眉或篇设计）。告警对象中，`path` 指向配置位置，`count` 记录越界文本元素数量，`chars` 为总字符数，`elements` 列出前 20 条具体元素的路径，`value` 截取第一条文本的前 40 个字符。将文档元数据作为第二个参数传入即可自动放行书名与作者（常规排版时引擎会自动传入）：
 
 ```js
 import { collectConfigWarnings } from 'postext';
@@ -985,24 +1009,24 @@ collectConfigWarnings(config, { metadata: { title: 'A Year of Weather' } });
 //    count: 30, chars: 1017, elements: ['headingStyles[3].header.elements[2]', …] }]
 ```
 
-**解决方法**：把文字移到Markdown中，作为所属章节的标题、标注框或段落，设计中只保留占位符。每章不同的值可以写在标题行上，用`{attr.key}`读取：`# 地图 {kicker="第四课"}`，设计中写`{attr.kicker}`。属于版式的短语，例如页眉中的出版社名称，放进`allow`。
+**解决方法**：将具体内容迁回 Markdown 正文作为章节标题、标注框或段落，在版式设计中只保留占位符。若每章需要展示不同的短标签或眉题，可利用标题属性语法写入 `# 地图 {kicker="第四课"}`，并在设计中引用 `{attr.kicker}`。确属全书统一版式元素的固定短语（如出版社署名），请加入 `allow` 白名单。
 
-沙盒在**检查**面板中列出这条警告，并在**版面设计 › 高级 › 配置中的正文**中提供这项检查；`postext check`会打印它。
+在沙盒中，该警告会出现在**检查**面板，配置开关位于**版面设计 › 高级 › 配置中的正文**；命令行工具 `postext check` 也会同步输出。
 
 
 ## 书页视图（配置）
 
-`folio`属性决定书页视图（`postext-folio`）怎样以3D呈现印好的书：视角、纸张、装订、书下面的台面和光照。排版不读取它，Canvas、HTML和PDF输出也不读取。配置设置了其中任何一项时，`buildDocument`把解析后的设置以`doc.config.folio`的形式放进VDT；不设置的文档，其排版哈希保持不变。
+`folio` 属性决定了 3D 书页查看器（`postext-folio`）如何渲染整本书的立体实物感——涵盖观察视角、纸张物理特性、装订工艺、桌面材质与环境光照。排版引擎以及 Canvas、HTML、PDF 导出路径均不读取它。当配置中定义了任意 `folio` 字段时，`buildDocument` 会将解析结果存入 `doc.config.folio`；未配置时，文档的排版哈希值保持完全不变。
 
 ```ts
 interface FolioConfig {
-  tilt?: number;                  // Degrees from straight above, 0–70.
-  yaw?: number;                   // Degrees round the book, −180–180.
+  tilt?: number;                  // 视线偏离正上方的俯仰角，0–70 度。
+  yaw?: number;                   // 视角绕书本水平旋转的角度，−180–180 度。
   paper?: {
     type?: 'uncoated' | 'bookWove' | 'coatedMatte' | 'coatedSilk' | 'coatedGloss'
          | 'bible' | 'newsprint' | 'cardStock' | 'board';
-    grammage?: number;            // g/m²
-    bulk?: number;                // cm³/g; caliper µm = grammage × bulk
+    grammage?: number;            // 克重，g/m²
+    bulk?: number;                // 松厚度，cm³/g；单张纸厚（µm）= 克重 × 松厚度
     finish?: 'auto' | 'uncoated' | 'matte' | 'silk' | 'gloss';
     texture?: 'auto' | 'smooth' | 'vellum' | 'wove' | 'laid' | 'linen' | 'felt';
     textureStrength?: number;     // 0–2
@@ -1014,7 +1038,7 @@ interface FolioConfig {
     cover?: 'case' | 'pages';
     coverMaterial?: 'auto' | 'cloth' | 'paper' | 'leather';
     coverColor?: ColorValue;
-    spineImage?: string;          // resource id
+    spineImage?: string;          // 资源 id
   };
   surface?: {
     type?: 'oak' | 'walnut' | 'linen' | 'felt' | 'leather' | 'marble' | 'plain' | 'none';
@@ -1042,126 +1066,126 @@ interface FolioConfig {
       <td><code>tilt</code></td>
       <td><code>number</code></td>
       <td><code>22</code></td>
-      <td>视线偏离正上方的角度（度），限制在0–70。0度时从正上方俯视打开的书；角度越大，页面下端越靠近，书芯的厚度越明显。</td>
+      <td>视线偏离正上方垂线的俯仰角度（0–70 度）。设为 0° 时为垂直俯视；角度越大，书页下端越贴近镜头，书芯厚度与翻页弧度越立体。</td>
     </tr>
     <tr>
       <td><code>yaw</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>视角绕书转动的角度（度），换算到−180–180。0度时从页面下端看书；正角度使视线转到书的右侧，负角度转到左侧。它与<code>tilt</code>一起决定查看器打开时的视角，也是<code>resetView()</code>恢复到的视角。</td>
+      <td>视角绕书本中心的水平旋转角（−180–180 度）。0° 为从书脚正前方平视；正角度向右旋转，负角度向左旋转。它与 <code>tilt</code> 共同定义查看器打开时的初始机位，也是调用 <code>resetView()</code> 后复位的视角。</td>
     </tr>
     <tr>
       <td><code>paper.type</code></td>
       <td><code>FolioPaperType</code></td>
-      <td><code>'uncoated'</code>；报纸开本为<code>'newsprint'</code></td>
-      <td>纸种。下面五个字段的默认值由它决定（见纸种表）。<code>cardStock</code>是封面卡纸；<code>board</code>是硬纸板，如纸板书，翻页时不弯曲。</td>
+      <td><code>'uncoated'</code>；报纸开本为 <code>'newsprint'</code></td>
+      <td>纸张品类，决定下方五项物理参数的默认组合（详见纸种参数表）。其中 <code>cardStock</code> 为封面卡纸；<code>board</code> 为硬纸板（如低幼纸板书，翻页时呈整片硬板翻动而不弯曲）。</td>
     </tr>
     <tr>
       <td><code>paper.grammage</code></td>
       <td><code>number</code></td>
       <td>随纸种</td>
-      <td>克重，单位为克每平方米，20–2500。克重越大，纸越厚、越挺、越不透明：翻页的弧度更大，背面透得更少。</td>
+      <td>纸张克重（g/m²，范围 20–2500）。克重越高，纸张越厚实挺括、不透明度越高：翻动时的弯曲弧度更舒展，背面透印也越少。</td>
     </tr>
     <tr>
       <td><code>paper.bulk</code></td>
       <td><code>number</code></td>
       <td>随纸种</td>
-      <td>松厚度：单位重量的厚度，cm³/g，0.5–3。单张纸厚（微米）= 克重 × 松厚度，书芯厚度由它和页数决定。</td>
+      <td>松厚度（单位重量的体积，cm³/g，范围 0.5–3）。单张纸厚（微米）等于“克重 × 松厚度”，直接决定书芯总厚度。</td>
     </tr>
     <tr>
       <td><code>paper.finish</code></td>
       <td><code>FolioPaperFinish</code></td>
       <td><code>'auto'</code></td>
-      <td>非涂布（可见纤维，无光泽），或涂布后压光为哑光、丝光（柔和光泽）或光面。在Folio中，光面纸页会映出从上方翻过的书页。<code>'auto'</code>取纸种的设置。</td>
+      <td>表面涂布光泽度：非涂布（纸面呈自然纤维哑态），或经涂布压光呈现出哑光、丝光（柔和漫反射光泽）或光面效果。在 Folio 3D 视图中，光面纸张甚至会映出上方正在翻起的书页倒影。设为 <code>'auto'</code> 时取所选纸种的默认光泽。</td>
     </tr>
     <tr>
       <td><code>paper.texture</code></td>
       <td><code>FolioPaperTexture</code></td>
       <td><code>'auto'</code></td>
-      <td>纸面的凹凸：<code>smooth</code>（平滑，经压光）、<code>vellum</code>（细颗粒）、<code>wove</code>（大多数书纸的均匀纹理，在编织铜网上成形）、<code>laid</code>（罗纹：细密的帘纹与较疏的链线交叉，由水印辊压出）、<code>linen</code>（压出的麻布纹）、<code>felt</code>（毛毯留下的不规则痕迹）。<code>'auto'</code>取纸种的设置。</td>
+      <td>纸面肌理：<code>smooth</code>（压光平滑）、<code>vellum</code>（细腻颗粒）、<code>wove</code>（在编织铜网上成形的均匀布纹，最常见的书纸肌理）、<code>laid</code>（罗纹：密实帘纹与较疏链线交错的水印压纹）、<code>linen</code>（压制亚麻布纹）、<code>felt</code>（毛毯压痕）。设为 <code>'auto'</code> 时取所选纸种的默认肌理。</td>
     </tr>
     <tr>
       <td><code>paper.textureStrength</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>纹理在光线下的明显程度，0–2。</td>
+      <td>纸面凹凸纹理在斜射光下的明暗强弱（0–2）。</td>
     </tr>
     <tr>
       <td><code>paper.shade</code></td>
       <td><code>ColorValue</code></td>
       <td>随纸种</td>
-      <td>印刷前的纸色（白、本白、米黄）。页面印在这一底色上。</td>
+      <td>印刷前的原纸底色（如纯白、本白或米黄），页面图文将印染在这一底色之上。</td>
     </tr>
     <tr>
       <td><code>paper.showThrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>薄纸上淡淡透出背面的内容。除字典纸外，新闻纸透得最明显：油墨会渗进纸里。</td>
+      <td>模拟薄纸背面图文隐约透印的质感。除超薄字典纸外，新闻纸因油墨易渗透纤维，透印最为明显。</td>
     </tr>
     <tr>
       <td><code>binding.type</code></td>
       <td><code>FolioBindingType</code></td>
-      <td><code>'hardcover'</code>；报纸开本为<code>'folded'</code></td>
-      <td><code>hardcover</code>：精装，硬纸板封面略大于书页。<code>paperback</code>：无线胶装（铣背上胶），打开不够平。<code>sewn</code>：锁线平装。<code>layflat</code>：平摊装，书脊处不下陷。<code>saddleStitch</code>：骑马钉，折好的纸张在折缝处装订，如杂志或小册子，没有平书脊。<code>folded</code>（postext 1.18起）：报纸，纸张对折一次，一张套一张，没有任何东西固定；没有订书钉、没有书脊、没有封面板，第一页就是头版。带<code>shade</code>的<a href="/zh/docs/document-format-directives#paper"><code>:::paper</code></a>段可以把某一版（例如财经版）印在鲑鱼色新闻纸上。</td>
+      <td><code>'hardcover'</code>；报纸开本为 <code>'folded'</code></td>
+      <td>装订方式：<code>hardcover</code> 为精装（硬封壳略大于书芯三边）；<code>paperback</code> 为无线胶装（铣背上胶，翻开时书口微翘）；<code>sewn</code> 为锁线平装；<code>layflat</code> 为平摊装（可完全 180° 摊平且书脊处不下陷）；<code>saddleStitch</code> 为骑马钉（对折纸张在书脊骑马订合，无方背书脊，适合杂志与小册子）；<code>folded</code>（自 postext 1.18 起）为报纸折叠装，大张纸对折套叠而成，既无装订钉与方背书脊，也无封壳，第一页即头版。配合带 <code>shade</code> 参数的 <a href="/zh/docs/document-format-directives#paper"><code>:::paper</code></a> 指令，还可以让特定版块（如财经专版）印在鲑鱼红新闻纸上。</td>
     </tr>
     <tr>
       <td><code>binding.cover</code></td>
       <td><code>FolioCoverSource</code></td>
       <td><code>'case'</code></td>
-      <td>封面。<code>'case'</code>在书页外画出书壳。<code>'pages'</code>把全书第一页当作前封面板，最后一页是偶数页（左页）时把它当作后封面板：翻开封面之前书是合着的，封面板硬挺地翻动（骑马钉装订时，封面是一张比书页稍厚重的纸，翻动方式与书页相同），不再另画书壳。</td>
+      <td>封面来源：<code>'case'</code> 会在书芯外另行包裹独立封壳；<code>'pages'</code> 则直接以文档第一页作为前封、若末页为偶数页（左页）则作为封底——翻开封面之前书本处于合拢状态，封面板翻动时比内页更挺括（骑马钉装订下则表现为一张克重稍高的纸质封面，与内页同步翻动），不再额外绘制外书壳。</td>
     </tr>
     <tr>
       <td><code>binding.coverMaterial</code></td>
       <td><code>FolioCoverMaterial</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code>：精装用布面，其他装订用卡纸（<code>'paper'</code>）。</td>
+      <td>封面材质；<code>'auto'</code> 下精装默认采用织物布面（<code>'cloth'</code>），其余装订默认采用卡纸（<code>'paper'</code>）。</td>
     </tr>
     <tr>
       <td><code>binding.coverColor</code></td>
       <td><code>ColorValue</code></td>
       <td>深蓝（<code>#2c3e57</code>）</td>
-      <td>封面材料的颜色。</td>
+      <td>封面材质的底色。</td>
     </tr>
     <tr>
       <td><code>binding.spineImage</code></td>
       <td><code>string</code></td>
       <td>无</td>
-      <td>印在书脊上的位图或SVG资源的id：书立起来时看到的书脊，书头朝上、封面在右。图片缩放到铺满书脊并居中。骑马钉和对折装订时忽略此项。</td>
+      <td>印在书脊上的位图或 SVG 资源 id：当书本直立时面向观众（天头朝上、前封在右），图像会缩放填满整个书脊并居中对齐。骑马钉与对折报纸装订会自动忽略此项。</td>
     </tr>
     <tr>
       <td><code>surface.type</code></td>
       <td><code>FolioSurfaceType</code></td>
       <td><code>'oak'</code></td>
-      <td>书放在什么上面。<code>'none'</code>保留宿主页面的背景。</td>
+      <td>书本放置的桌面材质。设为 <code>'none'</code> 则透明显示宿主页面的背景。</td>
     </tr>
     <tr>
       <td><code>surface.color</code></td>
       <td><code>ColorValue</code></td>
       <td>无</td>
-      <td>为台面着色；<code>'plain'</code>时即台面颜色。</td>
+      <td>为桌面材质着色；当 <code>surface.type</code> 为 <code>'plain'</code> 时直接作为纯色桌面底色。</td>
     </tr>
     <tr>
       <td><code>lighting.environment</code></td>
       <td><code>FolioEnvironment</code></td>
       <td><code>'studio'</code></td>
-      <td>涂布纸和光面纸反射的周围环境，以及投下阴影的主光。</td>
+      <td>环境光场景，决定涂布纸与光面纸表面的高光反射特征及主光投影方向。</td>
     </tr>
     <tr>
       <td><code>lighting.intensity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>曝光，0.25–2。</td>
+      <td>场景曝光强度（0.25–2）。</td>
     </tr>
     <tr>
       <td><code>lighting.shadows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>主光投下的阴影。</td>
+      <td>是否开启主光投射出的立体阴影。</td>
     </tr>
   </tbody>
 </table>
 
-各纸种及其提供的值（`FOLIO_PAPER_STOCKS`），取自造纸厂技术参数表的常见数值：
+以下为内置纸种（`FOLIO_PAPER_STOCKS`）的默认物理参数，数值均参考造纸厂常见技术规格表设定：
 
 <table>
   <thead>
@@ -1177,7 +1201,7 @@ interface FolioConfig {
   </thead>
   <tbody>
     <tr><td><code>uncoated</code>（胶版纸）</td><td>90 g/m²</td><td>1.25</td><td>113 µm</td><td>非涂布</td><td>均匀</td><td><code>#fcfbf8</code></td></tr>
-    <tr><td><code>bookWove</code>（米黄书纸，高松厚）</td><td>80 g/m²</td><td>1.6</td><td>128 µm</td><td>非涂布</td><td>均匀</td><td><code>#f6efdc</code></td></tr>
+    <tr><td><code>bookWove</code>（高松厚米黄书纸）</td><td>80 g/m²</td><td>1.6</td><td>128 µm</td><td>非涂布</td><td>均匀</td><td><code>#f6efdc</code></td></tr>
     <tr><td><code>coatedMatte</code>（哑粉纸）</td><td>115 g/m²</td><td>1.0</td><td>115 µm</td><td>哑光</td><td>平滑</td><td><code>#fdfdfc</code></td></tr>
     <tr><td><code>coatedSilk</code>（丝光铜版纸）</td><td>115 g/m²</td><td>0.9</td><td>104 µm</td><td>丝光</td><td>平滑</td><td><code>#ffffff</code></td></tr>
     <tr><td><code>coatedGloss</code>（光面铜版纸）</td><td>115 g/m²</td><td>0.8</td><td>92 µm</td><td>光面</td><td>平滑</td><td><code>#ffffff</code></td></tr>
@@ -1188,7 +1212,7 @@ interface FolioConfig {
   </tbody>
 </table>
 
-一本印在米黄书纸上、无线胶装的小说，放在胡桃木桌上，台灯照明：
+例如，一册采用米黄书纸、无线胶装的小说，静置于胡桃木桌面、由暖色台灯照亮的配置如下：
 
 ```ts
 folio: {
@@ -1199,7 +1223,7 @@ folio: {
 }
 ```
 
-页面采用报纸开本（`page.sizePreset`为`'broadsheet'`、`'berliner'`、`'tabloid'`或`'compact'`）时，如果配置既没有指定纸种，也没有指定装订方式，就显示为一份报纸：纸张为`newsprint`，装订为`folded`（postext 1.18起）。配置指定的纸种或装订方式照样保留，所以`paper: { type: 'uncoated' }`会把小报印在胶版纸上。不指定纸种而设置的纸张字段（如`grammage`、`shade`）作用于新闻纸。解析函数和精简函数以开本为第二个参数，`folioForTrim(folio, sizePreset)`则把这两个默认值写进配置：
+当页面选用报纸开本（即 `page.sizePreset` 为 `'broadsheet'`、`'berliner'`、`'tabloid'` 或 `'compact'`），且配置未显式指定纸种或装订方式时，Folio 会自动切换为报纸形态：纸张设为 `newsprint`，装订设为 `folded`（自 postext 1.18 起）。若配置显式指定了纸种或装订，则优先尊重用户设定——例如 `paper: { type: 'uncoated' }` 会将小报呈现为胶版纸印刷；若仅设置了 `grammage` 或 `shade` 等局部纸张属性，则直接叠加上新闻纸基准。解析函数和精简函数支持传入开本作为第二个参数，而 `folioForTrim(folio, sizePreset)` 可将上述默认组合显式写入配置：
 
 ```ts
 resolveFolioConfig({ tilt: 30 }, 'tabloid');
@@ -1209,7 +1233,7 @@ stripFolioDefaults({ paper: { type: 'newsprint' }, binding: { type: 'folded' } }
 // => undefined
 ```
 
-这些颜色和配置中的其他颜色一样跟随调色板链接（`paletteId`）。解析函数和精简函数与其他部分相同；精简函数会去掉与所选纸种相同的纸张值：
+Folio 中的颜色字段同样支持通过 `paletteId` 绑定调色板。精简函数会自动剔除与当前所选纸种默认值完全一致的纸张属性：
 
 ```ts
 import { FOLIO_PAPER_STOCKS, DEFAULT_FOLIO_CONFIG, resolveFolioConfig, stripFolioDefaults } from 'postext';
@@ -1221,12 +1245,12 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
 // => { paper: { type: 'bible' } }
 ```
 
-在沙盒中，这些设置是版面设计面板中的**Folio**组（**版面设计 › Folio › 书页视图（3D）**）。修改时书页标签页会随即显示效果，不必重新排版。查看器本身见[3D书本](/zh/docs/configuration-html-folio-epub#3d书本postext-folio)；要让一段页面换用另一种纸，见[文档格式 › `:::paper`](/zh/docs/document-format-directives#paper)。
+在沙盒中，上述选项位于版面设计面板的 **Folio** 分组（<strong>版面设计 › Folio › 书页视图（3D）</strong>），调整时书页预览会即时更新，无需重新排版。关于 3D 查看器本身的接口用法，请参见[3D书本](/zh/docs/configuration-html-folio-epub#3d书本postext-folio)；若需让全书中的某几页临时换用另一种纸张，请参阅[文档格式 › `:::paper`](/zh/docs/document-format-directives#paper)。
 
 
 ## 调试
 
-`debug`属性包含两类写作辅助：一是让源文本与渲染版面保持同步的可视叠加层，二是一组警告，在沙盒的检查面板中指出排版或结构上的问题。两者都不影响导出结果。
+`debug` 属性收纳了两类专为编辑与校对打造的工作辅助工具：一类是在预览画布上实时映射源码、标记松散行或审视版面灰度的可视叠加层；另一类是控制沙盒检查面板显示哪些质量警告的开关。两者均仅服务于创作过程，不会进入任何成品导出。
 
 <table>
   <thead>
@@ -1240,27 +1264,27 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
     <tr>
       <td><code>cursorSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>映射到渲染版面中的光标，见<a href="#可视叠加层">可视叠加层</a>。</td>
+      <td>将编辑器光标实时映射到渲染页面中，详见<a href="#可视叠加层">可视叠加层</a>。</td>
     </tr>
     <tr>
       <td><code>selectionSync</code></td>
       <td><code>SyncIndicatorConfig</code></td>
-      <td>在页面上高亮源文本中的选区，见<a href="#可视叠加层">可视叠加层</a>。</td>
+      <td>在页面上高亮显示源码中的当前选区，详见<a href="#可视叠加层">可视叠加层</a>。</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight</code></td>
       <td><code>LooseLineHighlightConfig</code></td>
-      <td>覆盖在松散的两端对齐行上的叠加层，见<a href="#可视叠加层">可视叠加层</a>。</td>
+      <td>标出词间距过宽的两端对齐松散行，详见<a href="#可视叠加层">可视叠加层</a>。</td>
     </tr>
     <tr>
       <td><code>pageNegative</code></td>
       <td><code>{'{ enabled: boolean }'}</code></td>
-      <td>页面的高对比度负片，见<a href="#可视叠加层">可视叠加层</a>。</td>
+      <td>以高对比度负片形式审视跨页整体版面效果，详见<a href="#可视叠加层">可视叠加层</a>。</td>
     </tr>
     <tr>
       <td><code>warnings</code></td>
       <td><code>WarningsToggleConfig</code></td>
-      <td>编辑器中每类写作警告各对应一个布尔值，见<a href="#警告">警告</a>。</td>
+      <td>按类别开关编辑器与检查面板中的写作规范警告，详见<a href="#警告">警告</a>。</td>
     </tr>
   </tbody>
 </table>
@@ -1281,66 +1305,66 @@ stripFolioDefaults({ paper: { type: 'bible', grammage: 40 } });
       <td><code>cursorSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>在渲染版面中显示一个光标，对应源文本中光标的位置。</td>
+      <td>在渲染版面上同步显示与源码光标位置对应的指示光标。</td>
     </tr>
     <tr>
       <td><code>cursorSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#2563eb</code></td>
-      <td>该光标的颜色。</td>
+      <td>同步光标的颜色。</td>
     </tr>
     <tr>
       <td><code>selectionSync.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>高亮渲染结果中与源文本选区对应的范围。</td>
+      <td>在渲染版面上高亮标记出源文稿的当前选区范围。</td>
     </tr>
     <tr>
       <td><code>selectionSync.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fde04780</code></td>
-      <td>高亮的颜色，默认为半透明黄色。</td>
+      <td>选区高亮层的颜色，默认为半透明黄色。</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在词间距超过正常空格宽度<code>threshold</code>倍的两端对齐行上绘制叠加层。</td>
+      <td>当两端对齐行的词间距超过常规空格宽度的 <code>threshold</code> 倍时，在该行上方覆盖高亮提示条。</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ff000040</code></td>
-      <td>该叠加层的颜色。</td>
+      <td>松散行提示条的颜色。</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.threshold</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>正常空格宽度的倍数，两端对齐行的空格超过它就算作松散行。<code>looseLines</code>警告使用同一阈值。空格需要拉伸到3倍以上的两端对齐行会改排为齐左，所以在默认值下，叠加层和警告在连续正文中几乎找不到什么；把它调低（1.5或2），就能看到松散但仍两端对齐的行。</td>
+      <td>判定为松散行的词间距倍数阈值（<code>looseLines</code> 警告共用同一阈值）。由于引擎默认会将拉伸超过 3 倍空格的两端对齐行自动退回齐左排列，因此默认值下连续正文中很少触发该高亮；若想排查“虽然仍在两端对齐但略显稀疏”的行，可将该阈值调低至 1.5 或 2。</td>
     </tr>
     <tr>
       <td><code>pageNegative.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在页面上渲染一层高对比度负片，用来一眼检查跨页的整体形态（文字密度、各栏是否齐底、留白），不受字形细节干扰。</td>
+      <td>在页面上叠加一层高对比度负片效果，帮助你剥离字形细节干扰，一眼审视跨页的黑白灰度分布、文字密度、各栏齐底与留白节奏。</td>
     </tr>
     <tr>
       <td><code>fitMarks</code></td>
       <td><code>'all' | 'problems' | 'none'</code></td>
       <td><code>'problems'</code></td>
-      <td>读者还没在画布工具栏里选择时，Sandbox画布在模板页上画哪些适配标记：全部；只画放不下的框和未知外观；或都不画。读者的选择优先。自 postext 1.52 起。</td>
+      <td>当用户尚未在画布工具栏中手动切换时，沙盒画布在模板页上显示哪些适配标记：显示全部（<code>'all'</code>）、仅标注溢出框与未知外观（<code>'problems'</code>），或全部隐藏（<code>'none'</code>）。用户在工具栏中的手动选择优先级更高。自 postext 1.52 起。</td>
     </tr>
     <tr>
       <td><code>fitMarksMinScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>以这个比例或更大比例排出的框不显示缩放标签（设为<code>0.95</code>时只标出低于95%的框）。文字和图片分开判断。</td>
+      <td>当版框内容缩放比例达到或高于该值时隐藏缩放角标（例如设为 <code>0.95</code> 表示仅标出缩放到 95% 以下的框）。文字与图片分别独立判断。</td>
     </tr>
   </tbody>
 </table>
 
-每个`SyncIndicatorConfig`都是`{ enabled: boolean; color?: ColorValue }`。`LooseLineHighlightConfig`是`{ enabled: boolean; color?: ColorValue; threshold?: number }`。`pageNegative`是一个最简的`{ enabled: boolean }`开关。
+其中，`SyncIndicatorConfig` 的结构为 `{ enabled: boolean; color?: ColorValue }`，`LooseLineHighlightConfig` 为 `{ enabled: boolean; color?: ColorValue; threshold?: number }`，`pageNegative` 则是最简开关 `{ enabled: boolean }`。
 
 ```ts
 debug: {
@@ -1351,11 +1375,11 @@ debug: {
 }
 ```
 
-这些叠加层由沙盒绘制在它的Canvas预览之上，不属于页面：`renderPage`、HTML输出和PDF都不会绘制它们。
+这些叠加层由沙盒绘制在 Canvas 预览图层之上，不属于页面内容本身——`renderPage`、HTML 输出和 PDF 均不会包含它们。
 
 ### 在你自己的Canvas中标出松散行
 
-引擎把松散行高亮导出为两个辅助函数，供你在自己绘制的页面上使用：
+如果你想在自己的渲染器中实现同样的校对高亮，引擎导出了两个专用辅助函数：
 
 ```ts
 import { buildDocument, renderPageToCanvas, drawLooseLines, findLooseLines } from 'postext';
@@ -1365,21 +1389,21 @@ const canvas = document.querySelector('canvas')!;
 renderPageToCanvas(doc.pages[0], doc, canvas, { scale: 0.5 });
 drawLooseLines(canvas.getContext('2d')!, doc.pages[0], doc, { threshold: 2.5 });
 
-// 同样的行也可以作为数据使用：生成报告、SVG叠加层、按页计数。
+// 同样的数据也可直接用于生成质检报告、SVG 叠加层或按页统计。
 for (const { ratio, line, block } of findLooseLines(doc, { threshold: 2.5 })) {
   console.log(`page ${block.pageIndex + 1}: ${ratio.toFixed(2)}× — ${line.text}`);
 }
 ```
 
-- <strong>`findLooseLines(doc, { threshold?, pageIndex? })`</strong>按阅读顺序返回每一个词间距超过`threshold`的两端对齐行：`{ block, line, ratio, x, y, width, height }`。`ratio`就是`lineWordSpacing(line)`：`minWordSpacing`和`maxWordSpacing`所约束的词间距（行内含有其他字体的空格时取`justifiedSpaceLimitRatio`，否则取`justifiedSpaceRatio`），所以排在上限上、又含有粗体空格的行，在阈值等于`maxWordSpacing`时不会被报告。这个矩形以页面像素计，就是高亮覆盖的横条：在该行的高度上横跨整个块宽。沙盒高亮的、并在检查面板中报告为`looseLine`的正是这些行。
-- <strong>`drawLooseLines(ctx, page, doc, { threshold?, color? })`</strong>在一页上填充这些横条，并返回它绘制的行。它在上下文当前的变换下以页面像素绘制，所以要在同一个canvas上紧接着`renderPage`或`renderPageToCanvas`调用它：这两个函数都会让上下文保持按页面缩放。`color`可以是任何canvas填充样式。
-- **默认值**。两个辅助函数都使用默认阈值（3）和默认颜色（`#ff000040`），而不是文档的`debug.looseLineHighlight`：那项设置属于沙盒。要遵循某个配置，传入`resolveDebugConfig(config.debug).looseLineHighlight.threshold`和`.color.hex`。
+- **`findLooseLines(doc, { threshold?, pageIndex? })`** 按阅读顺序检索并返回所有词间距超过 `threshold` 的两端对齐行，每项包含 `{ block, line, ratio, x, y, width, height }`。其中的 `ratio` 取自 `lineWordSpacing(line)`（即受 `minWordSpacing` 与 `maxWordSpacing` 约束的词间距：行内含其他字体空格时取 `justifiedSpaceLimitRatio`，否则取 `justifiedSpaceRatio`，因此恰好卡在上限且包含粗体空格的行，在阈值等于 `maxWordSpacing` 时不会被误报）。返回的矩形以页面像素为单位，高为该行行高、宽横跨整个文本块；沙盒画出的高亮条与检查面板中的 `looseLine` 警告均源自这一结果。
+- **`drawLooseLines(ctx, page, doc, { threshold?, color? })`** 在单页画布上填充这些高亮提示条，并返回实际绘制的行集合。它直接使用上下文当前的坐标系按页面像素绘制，因此请在 `renderPage` 或 `renderPageToCanvas` 之后紧接着对同一 Canvas 调用（这两个函数都会让上下文保持正确的页面缩放变换）。`color` 支持任意有效的 Canvas 填充样式。
+- **默认值**。两个辅助函数默认采用阈值 `3` 与半透明红色 `#ff000040`，而不会自动读取文档上的 `debug.looseLineHighlight`（该字段仅供沙盒使用）。若需遵循特定文档配置，请手动传入 `resolveDebugConfig(config.debug).looseLineHighlight.threshold` 与 `.color.hex`。
 
 ### 警告
 
-`debug.warnings`控制哪些写作问题出现在沙盒的**检查**面板中（在**版面设计 › 高级 › 警告**中编辑）。每个键都是独立的布尔开关；把某个键设为`false`，就只关闭这一条警告，其他警告不受影响。
+`debug.warnings` 控制沙盒的**检查**面板展示哪些校对与结构类警告（在沙盒中位于**版面设计 › 高级 › 警告**）。每个键都是独立的布尔开关，将其设为 `false` 仅隐藏对应类别，不会干扰其他检查项。
 
-这些开关只过滤沙盒的面板。引擎自己记录的警告，即`doc.warnings`中在所在栏里放不下的框，`doc.contentWarnings`中未知的资源id、指令、嵌入和样式id以及不规则的表格网格，无论开关如何设置都会存在；渲染器也会报告它们以占位图绘制的图像。见[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)。
+需要留意的是，这些开关仅用于过滤沙盒界面上的提示。引擎内部产出的结构性警告——包括 `doc.warnings` 中超出栏宽的框、`doc.contentWarnings` 中未知的资源 ID、指令、嵌入与样式 ID 以及不规则表格网格——无论开关如何设置都会照常记录；渲染器也会继续上报缺失图像占位符。详见[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)。
 
 ```ts
 interface WarningsToggleConfig {
@@ -1406,37 +1430,37 @@ interface WarningsToggleConfig {
       <td><code>missingFont</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>配置引用的字体在浏览器中加载失败时报告。它能及早发现`fontFamily`中的拼写错误和缺失的`@fontsource/...`包，免得渲染结果中悄悄换成了后备字体。</td>
+      <td>配置引用的字体在浏览器中未能成功加载时报警。有助于及早捕获 <code>fontFamily</code> 拼写错误或遗漏的 <code>@fontsource/...</code> 依赖，避免页面悄然退回系统默认字体。</td>
     </tr>
     <tr>
       <td><code>looseLines</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>报告词间距超过`debug.looseLineHighlight.threshold`的两端对齐行。它与叠加层配合使用：警告在面板中逐条列出，叠加层在原位显示。</td>
+      <td>报告词间距超出 <code>debug.looseLineHighlight.threshold</code> 的两端对齐行。与画布叠加层相辅相成：面板给出逐条清单，画布在原位高亮标示。</td>
     </tr>
     <tr>
       <td><code>headingHierarchy</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>报告跳级的标题层级，例如H1后面直接跟H3。标题结构上的断层通常说明标题级别写错了，或者对文档大纲的理解有误。</td>
+      <td>检测标题跳级现象（例如 H1 之后直接出现 H3）。结构断层往往意味着错用了标题级别，或文档大纲本身存在疏漏。</td>
     </tr>
     <tr>
       <td><code>consecutiveHeadings</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>一个标题后面紧跟另一个标题、中间没有段落或列表时报告。默认关闭，因为在许多模板中连续的标题是正常的（标题 + 副标题，章 + 题词）；如果文稿中每个标题都应引出正文，就打开它。</td>
+      <td>当一个标题紧接着另一个标题、中间没有任何正文段落或列表时报警。默认关闭，因为许多出版模板习惯用连续标题排布“主标题 + 副标题”或“章标题 + 题词”；若体例要求每个标题后必须引出正文，可开启此项。</td>
     </tr>
     <tr>
       <td><code>listAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>列表紧跟在标题之后、没有引导段落时报告。默认关闭，因为参考资料经常这样写；在每个列表都应由正文引出的叙述性写作中打开它。</td>
+      <td>当标题下方直接紧跟列表而缺少引导段落时报警。默认关闭，因为参考手册或 API 文档常这样编排；在要求所有列表都由导语引出的叙事类书籍中可以开启。</td>
     </tr>
     <tr>
       <td><code>designIssues</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>报告版面设计槽位中的完整性问题，包括页眉、页脚、篇名页及其后空白的偶数页（左页）、目录中的篇条目、标题的高级设计槽位，以及每个标题样式的版面设计和分节书眉。涵盖循环的锚点链、悬空的锚点引用（元素锚定到已不存在的<code>#id</code>）、<code>breakBefore</code>被禁用的通栏标题，以及已启用但其元素从不渲染<code>{'{titleText}'}</code>的高级设计。</td>
+      <td>检查版面设计槽位的完整性（涵盖页眉、页脚、篇名页及其后空白偶数页、目录篇条目、标题高级设计槽位，以及各标题样式的版面设计与分节书眉），捕捉循环锚点链、悬空锚点引用（锚定到不存在的 <code>#id</code>）、<code>breakBefore</code> 被禁用的通栏标题，以及虽已启用但所有元素均未渲染 <code>{'{titleText}'}</code> 的高级设计。</td>
     </tr>
   </tbody>
 </table>
@@ -1454,40 +1478,40 @@ debug: {
 }
 ```
 
-除此之外，面板始终会列出版面本身产生的警告（`VDTDocument.warnings`），例如在所在栏里放不下的标注框（`calloutOverflow`），以及引擎替换掉的配置值（`VDTDocument.configWarnings`或`collectConfigWarnings(config)`；见下文的[配置警告](#配置警告)）。
+除此之外，检查面板始终还会显示排版过程本身产生的警告（`VDTDocument.warnings`），例如在所在栏中溢出的标注框（`calloutOverflow`），以及被引擎修正或替换的配置项警告（`VDTDocument.configWarnings` 或 `collectConfigWarnings(config)`，详见下节[配置警告](#配置警告)）。
 
 ### 配置警告
 
-配置本身的下列错误一定会报告出来，除了最后一项提到的开关，没有任何开关能隐藏它们。引擎不会因此失败：它会换用一个值，或略去该设置，并说明这样做了：
+配置本身若存在以下错误，引擎**必定**会将其报告出来——除最后一项另有独立开关外，任何开关都无法屏蔽它们。遇到这类错误时引擎不会直接崩溃中止，而是自动回退到合理值或忽略无效项，同时如实记录实际采用的结果：
 
-- **未知编号格式**：有序列表的`numberFormat`、`page.pageNumbering.format`或资源类型的`counterFormat`不属于任何一种[编号格式写法](/zh/docs/configuration-page-layout#编号格式的写法)。此时按十进制编号。
-- **字体族中写了字体栈**：`fontFamily`（或任何`…FontFamily`）中写了CSS字体栈。文字用字体栈中的第一个字体族排（见[每个`fontFamily`只写一个字体族](/zh/docs/configuration-text#每个fontfamily只写一个字体族)）。
-- **侧栏没有空间**：`'oneAndHalf'`版式的`sideColumnPercent`（文档的，或标题样式自己的`layout`中的）会使其中一栏不足内容宽度的1%，或者不是数字。各栏按两者都能接受的最接近的值截取，`used`给出该值（`sideColumnPercentClamped`；见[`'oneAndHalf'`版式](/zh/docs/configuration-page-layout#版式类型)）。
-- **栏数超出范围**：`'multiple'`版式的`columnCount`（文档的，或标题样式自己的`layout`中的）不是3到8之间的整数。页面按最接近的有效栏数分栏（不是数字时为3），`used`给出这个数（`columnCountClamped`；见[`'multiple'`版式](/zh/docs/configuration-page-layout#版式类型)）。
-- **字符网格过大**：`cjk.grid`的每行字数或每页行数超出了页边距内能容纳的数量。网格按能容纳的最大数量排，`used`给出这个数（`cjkGridClamped`；见[字格](/zh/docs/configuration-east-asian#字格)）。
-- **未知标题设置**：`headings`、`headings.balancing`、某个标题级别、标题样式或段落样式中没有的键：拼错的`letterSpacng`、从其他工具借来的`tracking`、标题样式上的`level`、段落样式上的`fontStyle: 'italic'`（段落样式要用`italic: true`）。制表位也同样检查（用`leaders`代替`leader`），首字下沉、`lineNumbers`、`canvasViewer`、`checks`、`codeStyle`和漫画设置也一样。引擎会忽略它（postext 1.4及以前是悄无声息地忽略）。`value`是这个键，`used`为空，如果某个设置与它只差一两个字母或只有大小写不同，`suggestion`会给出最接近的那个设置（`unknownConfigKey`）。
-- **未知设置值**：只能取几个固定词的设置写了别的值，例如`direction: 'right'`（可取`auto`、`ltr`或`rtl`）。引擎改用默认值，`used`给出实际结果：对`direction`而言，是文档语言的书写方向（`unknownConfigValue`）。制表位的`align`不是它的四个取值之一时，按`'start'`读取；`position`既不是长度、`'end'`也不是百分比时，略去该制表位（`used`为`'none'`）。漫画设置中的词同样会检查（[漫画 › 漫画警告](/zh/docs/comics#漫画警告)）：`used`是该设置最终解析出的值（对内置样式而言，是该对白框样式自己的默认值），值与某个词接近时，`suggestion`给出最接近的那个词。对比度检查的`level`和`mode`同样会检查：`used`为`'AA'`或`'auto'`。`canvasViewer.pageGap`和`canvasViewer.rowGap`的检查方式相同：`used`是该值最终读成的0到200之间的整数（自postext 1.43起）。`print.standard`、`print.outputProfile`和`print.renderingIntent`也同样检查（`used`是默认值得出的结果），`checks.contentInConfig`中不是0或更大整数的`maxWords`或`maxChars`也一样。
-- **竖排文字中的行号**：竖排文档（`layout.writingMode: 'vertical-rl'`）中写了`lineNumbers.enabled: true`。竖排页面不标行号，`used`为`false`（`lineNumbersUnsupported`；见[行号](/zh/docs/configuration-notes-references#行号)）。
-- **竖排中的文字绕排**：竖排文档中资源类型的`defaultPlacement.wrap`。竖排页面不在图旁排正文，`used`为`none`（`wrapUnsupported`；见[文档格式 › 文字绕排](/zh/docs/document-format-resources#文字绕排)）。不指明一侧的`wrap`是未知的设置值。
-- **基于其他样式的标注框样式**：标注框样式的`extends`指向`calloutStyles`中不存在的样式（`calloutStyleExtendsUnknown`，`suggestion`给出最接近的id），或沿`extends`追溯会回到它自己（`calloutStyleExtendsCycle`，`value`为环`a → b → a`）。该样式单独成立，未设置的项使用内置默认值（见[基于其他样式的样式](/zh/docs/configuration-callouts#基于其他样式的样式)）。
-- **章样式中的全书设置**：章样式的`config`写了全书共用的设置（`page`的成品尺寸、分辨率、裁切线或装订，语言，注册的字体，印制设置，PDF生成，查看器或检查）。该样式在这些地方沿用全书的值；`path`指向该设置（`chapterStyles[0].config.locale`），`value`是它的名称（`chapterStyleBookSetting`；见[章样式](/zh/docs/configuration-styles#章样式)）。
-- **页面模板和标注样式**：`pageTemplates`或`labelStyles`中的问题，包括id或名称重复，`extends`、锚定或框接续成环，样式、框或模板不存在，最小值大于最大值，锚点的标注样式不在`labelStyles`中（传入资源时检查：`collectConfigWarnings(config, { resources })`）。这些警告的`path`是JSON指针（`/pageTemplates/3/frames/2/style`）；每种警告的原因和解决办法见[页面模板警告](/zh/docs/configuration-composed-pages#页面模板警告)。
-- **设计中的正文**：设计文字元素在占位符之外的文字超过一个简短标签的长度，也就是把书的正文存放在了配置中。每个设置（某个标题样式、页眉、某个篇的设计）一条警告，附每条文字的路径（`contentInConfig`；见[正文检查](#正文检查配置)）。与其他警告不同，它可以关闭：`checks.contentInConfig.enabled: false`。
+- **未知编号格式**：有序列表的 `numberFormat`、`page.pageNumbering.format` 或资源类型的 `counterFormat` 未命中任何合法的[编号格式写法](/zh/docs/configuration-page-layout#编号格式的写法)。引擎会改用十进制阿拉伯数字编号。
+- **字体族中写了字体栈**：在 `fontFamily`（或任意 `…FontFamily` 字段）中传入了 CSS 字体栈（以逗号分隔多个字体）。引擎会截取并仅使用其中的第一个字体族（详见[每个`fontFamily`只写一个字体族](/zh/docs/configuration-text#每个fontfamily只写一个字体族)）。
+- **侧栏没有空间**：`'oneAndHalf'` 版式的 `sideColumnPercent`（全书配置或标题样式自带 `layout` 中）导致主栏或侧栏宽度不足版心宽度的 1%，或传入了非数字。引擎会将其裁剪至双方均可容纳的最接近数值，并在 `used` 中给出实际值（`sideColumnPercentClamped`；详见[`'oneAndHalf'`版式](/zh/docs/configuration-page-layout#版式类型)）。
+- **栏数超出范围**：`'multiple'` 版式的 `columnCount`（全书配置或标题样式自带 `layout` 中）不是 3 到 8 之间的整数。引擎会取最接近的有效整数（非数字时取 3），并在 `used` 中记录实际栏数（`columnCountClamped`；详见[`'multiple'`版式](/zh/docs/configuration-page-layout#版式类型)）。
+- **字符网格过大**：`cjk.grid` 设置的每行字数或每页行数超出了当前页边距内版心所能容纳的上限。引擎会将其缩减至最大可容纳数量，并在 `used` 中返回实际值（`cjkGridClamped`；详见[字格](/zh/docs/configuration-east-asian#字格)）。
+- **未知标题设置**：在 `headings`、`headings.balancing`、标题级别、标题样式或段落样式中出现了未定义的键——例如把 `letterSpacing` 拼成 `letterSpacng`、误用其他软件的 `tracking`、在标题样式上误写 `level`，或在段落样式中误用 `fontStyle: 'italic'`（正确写法为 `italic: true`）。同样的校验也适用于制表位（如误把 `leader` 写成 `leaders`）、首字下沉、`lineNumbers`、`canvasViewer`、`checks`、`codeStyle` 以及漫画配置。引擎会忽略该未知键（postext 1.4 及以前曾静默忽略），将原键名记入 `value`、置空 `used`；若与某个合法配置仅差一两个字母或大小写有误，`suggestion` 还会贴心地给出最接近的正确拼写（`unknownConfigKey`）。
+- **未知设置值**：枚举型配置传入了非法关键词，例如 `direction: 'right'`（仅允许 `auto`、`ltr` 或 `rtl`）。引擎会回退到默认值，并在 `used` 中返回实际解析结果（对 `direction` 而言即文档语言的默认书写方向，`unknownConfigValue`）。具体规则如下：制表位的 `align` 无效时按 `'start'` 解析，`position` 既非长度、`'end'` 也非百分比时则略去该制表位（`used` 为 `'none'`）；漫画配置中的关键词同样受检（参见[漫画 › 漫画警告](/zh/docs/comics#漫画警告)），`used` 为最终解析值（内置样式取各自默认值），拼写接近时也会提供 `suggestion`；对比度检查的 `level` 与 `mode` 无效时回退至 `'AA'` 或 `'auto'`；`canvasViewer.pageGap` 与 `canvasViewer.rowGap` 无效时（自 postext 1.43 起），`used` 返回最终规范化的 0–200 整数；`print.standard`、`print.outputProfile`、`print.renderingIntent` 以及 `checks.contentInConfig` 中小于 0 或非整数的 `maxWords` / `maxChars` 均遵循相同机制，在 `used` 中报告回退后的默认值。
+- **竖排文字中的行号**：在竖排文档（`layout.writingMode: 'vertical-rl'`）中启用了 `lineNumbers.enabled: true`。竖排页面暂不支持标行号，`used` 将置为 `false`（`lineNumbersUnsupported`；详见[行号](/zh/docs/configuration-notes-references#行号)）。
+- **竖排中的文字绕排**：在竖排文档中为资源类型设置了 `defaultPlacement.wrap`。竖排页面不支持图文绕排，`used` 置为 `none`（`wrapUnsupported`；详见[文档格式 › 文字绕排](/zh/docs/document-format-resources#文字绕排)）。未指明具体绕排侧别的 `wrap` 值则按“未知设置值”报告。
+- **基于其他样式的标注框样式**：标注框样式的 `extends` 指向 `calloutStyles` 中不存在的父样式（`calloutStyleExtendsUnknown`，`suggestion` 会给出最相近的 id），或者 `extends` 继承链形成了自循环（`calloutStyleExtendsCycle`，`value` 会展示如 `a → b → a` 的环路）。此时该样式将独立生效，未设置的字段取内置默认值（详见[基于其他样式的样式](/zh/docs/configuration-callouts#基于其他样式的样式)）。
+- **章样式中的全书设置**：在章样式的 `config` 中误写了仅对全书生效的全局设置（包括 `page` 的成品尺寸、分辨率、裁切线或装订，语言 `locale`，注册字体，印刷设置，PDF 生成，查看器配置或检查配置）。章样式会在这些项目上忽略局部设置并沿用全书配置；`path` 指向具体字段（如 `chapterStyles[0].config.locale`），`value` 记录其属性名（`chapterStyleBookSetting`；详见[章样式](/zh/docs/configuration-styles#章样式)）。
+- **页面模板和标注样式**：`pageTemplates` 或 `labelStyles` 中存在配置缺陷——包括 id 或名称重复、`extends` / 锚点 / 版框接续成环、引用的样式/框/模板不存在、最小值大于最大值，以及锚点引用的标注样式不在 `labelStyles` 中（在传入资源后校验：`collectConfigWarnings(config, { resources })`）。这类警告的 `path` 采用 JSON 指针格式（如 `/pageTemplates/3/frames/2/style`），各类警告的成因与修复方案详见[页面模板警告](/zh/docs/configuration-composed-pages#页面模板警告)。
+- **设计中的正文**：版面设计文本元素在占位符之外包含了过长文本，表明可能误将图书正文写进了版式配置。系统会按配置单元（如特定标题样式、页眉、篇设计）各报告一条 `contentInConfig` 警告，并附带问题元素的路径（详见[正文检查](#正文检查配置)）。与其他配置警告不同，这一项可以通过设置 `checks.contentInConfig.enabled: false` 关闭。
 
-沙盒在**检查**面板中列出这些警告，并附上设置的路径。在代码中，`buildDocument`把它们作为`configWarnings`放在文档上（配置没有问题时不存在该字段），`collectConfigWarnings(config)`则不做排版直接返回它们：
+在沙盒中，上述配置警告连同精确的配置路径都会汇总在**检查**面板里。在代码集成中，`buildDocument` 会在存在问题时将它们挂载到返回文档的 `doc.configWarnings` 上（无异常时不存在该字段）；若只想在不触发完整排版的前提下做快速配置体检，可以直接调用 `collectConfigWarnings(config)`：
 
 ```js
 import { buildDocument, collectConfigWarnings } from 'postext';
 
-// 纯JavaScript：在TypeScript中，'roman'根本通不过类型检查。
+// 纯 JavaScript 示例：在 TypeScript 中，'roman' 本身就无法通过类型检查。
 const config = { bodyText: { fontFamily: 'EB Garamond, serif' }, orderedLists: { numberFormat: 'roman' } };
 const doc = buildDocument({ markdown }, config);
 doc.configWarnings;
 // [{ kind: 'fontFamilyStack', path: 'bodyText.fontFamily', value: 'EB Garamond, serif', used: 'EB Garamond' },
 //  { kind: 'unknownNumberFormat', path: 'orderedLists.numberFormat', value: 'roman', used: 'arabic' }]
-collectConfigWarnings(config); // 同一个列表
+collectConfigWarnings(config); // 返回完全相同的警告列表
 ```
 
-所有嵌套的部分配置也会被检查：标题样式、篇内的列表、`htmlViewer.overrides`、设计元素。
+不仅顶层配置，所有嵌套的局部配置（包括标题样式、篇内的列表配置、`htmlViewer.overrides` 以及各类设计元素）都会一并纳入校验。
 
-`formatWarning`（见[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）同样会描述这些警告，并把设置的路径放在最前面，例如`bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`、`headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)`，这样宿主程序可以用一个循环记录一次构建返回的全部三个列表。
+`formatWarning`（详见[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）同样支持格式化这些配置警告，并将配置路径置于消息开头——例如 `bodyText.fontFamily: font stack "EB Garamond, serif" — set in "EB Garamond"`、`headingStyles[0].letterSpacng: unknown setting "letterSpacng" — ignored (did you mean "letterSpacing"?)`，让宿主应用能够用同一套循环逻辑统一记录一次构建返回的全部三类警告列表。

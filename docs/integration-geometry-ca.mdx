@@ -3,36 +3,29 @@
 export const metadata = {
   title: 'Integració: el text a la pàgina',
   sidebarTitle: 'El text a la pàgina',
-  description: "rangeRects, caretRect, caretAt, wordAt, blockAt i wordRangeAt: on es pinta un rang del Markdown a les pàgines maquetades i quina posició, paraula o bloc hi ha sota un punt, en pàgines justificades, de dreta a esquerra, verticals i compostes; els llocs del cursor en lletres, xips, índexs i bafarades de còmic; els tipus TextRange, TextRect, CaretLine, CaretHit i BlockHit; els costos; i les peces de postext/geometry amb què un sistema pinta el seu propi cursor (moveCaret, caretNear, caretLineRange)",
+  description: "API de geometria de Postext (rangeRects, caretRect, caretAt, wordAt, blockAt i wordRangeAt): correspondència exacta entre rangs del Markdown i coordenades a la pàgina en text justificat, de dreta a esquerra, vertical, marcs girats i còmics, posicions del cursor, tipus, rendiment i utilitats de postext/geometry per construir el teu propi cursor (moveCaret, caretNear, caretLineRange).",
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '20 min',
   order: 59,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Mostra com saber on es dibuixen en una pàgina unes quantes paraules del text, en forma de caixes sobre les quals es pot pintar. També mostra el camí contrari: quina lletra o quina paraula hi ha sota el punt on algú ha fet clic. Totes dues coses funcionen en pàgines de dreta a esquerra, en columnes verticals i en marcs girats. Els números són posicions al text Markdown, de manera que coincideixen amb el que desa el sistema. L'última part mostra com un programa pot dibuixar i moure el seu propi cursor de text a les pàgines.",
+  plainSummary: "Aquesta guia s'adreça a desenvolupadors que necessiten connectar el text Markdown amb les coordenades exactes on es pinta a cada pàgina. Explica com obtenir els rectangles de qualsevol fragment per dibuixar-hi ressaltats o marques, i com fer el camí invers per saber quina lletra, paraula o bloc hi ha sota un clic. Totes les funcions respecten la composició real del document, incloses pàgines de dreta a esquerra, columnes verticals, marcs girats i bafarades de còmic. Al final presenta les peces de baix nivell de postext/geometry perquè puguis dibuixar i moure el teu propi cursor sobre les pàgines.",
 };
 
 # El text a la pàgina
 
-**D'un rang del Markdown a caixes a la pàgina, i d'un punt de la pàgina de tornada al Markdown.**
+**Tradueix qualsevol rang del Markdown a caixes exactes sobre la pàgina, i qualsevol clic a la pàgina de tornada al caràcter del Markdown.**
 
-Aquestes crides llegeixen un document maquetat (un `VDTDocument` de
-`buildDocument` o del [worker de
-maquetació](/ca/docs/integration-books#maquetació-en-un-worker)) i
-col·loquen el text amb el mateix codi amb què el pinten els renderitzadors
-de canvas, HTML i PDF: espais justificats, guions afegits a final de línia,
-línies bidireccionals, pàgines de dreta a esquerra i verticals, caplletres,
-títols que pinta una banda d'obertura, marcs compostos girats o escalats,
-bafarades de còmic. No maqueten res ni canvien res del document.
+Aquestes funcions llegeixen un document ja maquetat —un `VDTDocument` procedent de `buildDocument` o del [worker de maquetació](/ca/docs/integration-books#maquetació-en-un-worker)— i calculen la posició del text amb exactament el mateix motor que utilitzen els renderitzadors de canvas, HTML i PDF. Això inclou espais justificats, guions de partició a final de línia, línies bidireccionals, composició de dreta a esquerra i vertical, caplletres, bandes d'obertura de capítol, marcs compostos girats o escalats i bafarades de còmic. Són funcions de només lectura: no remaqueten ni muten el document.
 
-Dues unitats les travessen totes:
+<Illustration name="GeometryAnchorsMarks" data='{"title":"Correspondència exacta entre el text font i les coordenades de cada pàgina","desc":"Postext enllaça cada desplaçament del Markdown amb les seves caixes exactes a la pàgina per permetre hit-testing, selecció i ressaltats persistents.","caption":"Cada paraula sap exactament en quina pàgina i píxel viu, i qualsevol clic torna al caràcter exacte del Markdown.","sourceTitle":"Font Markdown i àncores","anchorLabel":"anchor: cap1#24..68","pageTitle":"Geometria de pàgina (VDT)","hitTestLabel":"clic → desplaçament font","markLayerLabel":"àncora → rectangle"}' />
 
-- Les **posicions** són índexs UTF-16 al fitxer Markdown del capítol, comptant el front matter, tal com les compten `sourceAt` i cada `sourceStart` del VDT. Un rang és `{ start, end }`, amb el final exclòs.
-- Les **coordenades** són px de pàgina al full, des de la seva cantonada superior esquerra (el full inclou la sang quan la pàgina porta marques de tall). Multiplica-les per l'escala a què has pintat la pàgina.
+Tota l'API treballa amb dues unitats:
 
-Les sis crides d'aquesta pàgina són a l'entrada principal
-(`import { rangeRects } from 'postext'`) i a `postext/geometry`, que hi afegeix
-les [peces amb què es construeixen](#les-peces-de-sota).
+- **Posicions (offsets).** Són índexs UTF-16 dins el fitxer Markdown del capítol, incloent-hi el front matter, igual que `sourceAt` i cada `sourceStart` del VDT. Un rang s'expressa com `{ start, end }` amb el final exclòs.
+- **Coordenades.** Són píxels de pàgina sobre el full, mesurats des de la cantonada superior esquerra (el full inclou la sang si la pàgina porta marques de tall). Només has de multiplicar-les per l'escala a què renderitzis la pàgina.
+
+Les sis funcions principals estan disponibles tant a l'entrada principal (`import { rangeRects } from 'postext'`) com a `postext/geometry`, que a més exporta les [peces internes amb què es construeixen](#les-peces-de-sota).
 
 ## On cau un rang: `rangeRects`
 
@@ -48,57 +41,50 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-Un rang dona un tros per cada tram d'una línia pintat d'una tirada: un rang
-que es parteix entre dues línies en dona dos, i un que travessa un salt de
-pàgina, dos trossos en dues pàgines. En una línia que barreja direccions (un
-nom anglès en una frase àrab) el rang apareix com els trossos en què es
-pinten els seus caràcters, no com una sola barra del primer caràcter a
-l'últim. Els trossos arriben en l'ordre de les pàgines i, dins d'una pàgina,
-en l'ordre del text. Un rang invertit es posa del dret; un rang buit no dona
-cap tros.
+`rangeRects` retorna un fragment per cada tram continu pintat dins d'una línia: un rang que es parteix entre dues línies retorna dos fragments, i un que travessa un salt de pàgina retorna dos fragments en pàgines diferents. En una línia bidireccional (per exemple, un nom en anglès dins una frase àrab), el rang retorna els trams reals en què es dibuixen els caràcters, i no una única caixa continua del primer a l'últim. Els fragments arriben ordenats per pàgina i, dins de cada pàgina, en ordre de lectura. Si passes un rang invertit, la funció el normalitza automàticament; un rang buit retorna una llista buida.
 
-Cada tros té:
+Cada fragment inclou aquests camps:
 
 <table>
   <thead>
     <tr>
       <th>Camp</th>
-      <th>Què és</th>
+      <th>Descripció</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>pageIndex</code></td>
-      <td>La pàgina on és.</td>
+      <td>Índex de la pàgina on cau el fragment.</td>
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>El bloc on és: un paràgraf, un encapçalament, un element de llista, una línia de codi, l'id d'una bafarada en la retolació d'un còmic. Un títol que pinta una banda d'obertura dona l'id del bloc el disseny del qual el dibuixa, o <code>band&lt;n&gt;</code> (n és l'índex de la pàgina), que no anomena cap bloc de <code>doc.blocks</code>.</td>
+      <td>Identificador del bloc contenidor: paràgraf, encapçalament, element de llista, línia de codi o id de la bafarada en un còmic. En un títol dibuixat per una banda d'obertura, correspon a l'id del bloc propietari del disseny, o a <code>band&lt;n&gt;</code> (on <code>n</code> és l'índex de la pàgina), que no pertany a <code>doc.blocks</code>.</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
-      <td>Els seus límits alineats amb els eixos al full: n'hi ha prou per a un ressaltat en una pàgina sense girar.</td>
+      <td>Caixa envoltant alineada amb els eixos del full: suficient per dibuixar ressaltats en pàgines horitzontals sense rotació.</td>
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>Les seves quatre cantonades en l'ordre de la mateixa línia (a dalt a l'esquerra, a dalt a la dreta, a baix a la dreta, a baix a l'esquerra segons avança la línia). En una pàgina vertical, en un marc girat o en una bafarada inclinada no és un rectangle del full: dibuixa el polígon.</td>
+      <td>Les quatre cantonades exactes del fragment en el sentit de la línia (superior esquerra, superior dreta, inferior dreta i inferior esquerra). En pàgines verticals, marcs girats o bafarades inclinades no coincideix amb un rectangle recte: dibuixa el polígon.</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>La línia de base sota el tros, del principi al final, en el marc de la línia. Un subratllat la segueix.</td>
+      <td>Segment de la línia de base sota el fragment, d'inici a final, en l'orientació de la línia —ideal per traçar subratllats.</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td>Present (amb el valor <code>true</code>) quan <code>rect</code> coincideix exactament amb el tros.</td>
+      <td>Present amb valor <code>true</code> quan <code>rect</code> coincideix exactament amb la geometria del fragment.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
-      <td>El cos del text en px, per a les marques que componen text propi.</td>
+      <td>Cos del text en px, útil per a marques que han de compondre text propi a escala.</td>
     </tr>
   </tbody>
 </table>
 
-Per ressaltar una selecció en una pàgina pintada amb `renderPage`:
+Així pots pintar un ressaltat sobre una pàgina renderitzada amb `renderPage`:
 
 ```js
 const scale = 2;
@@ -115,13 +101,13 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · la paraula sota un clic" description="Fes clic en una paraula d'una pàgina pintada amb renderPageToCanvas: wordAt en dona el rang al Markdown i rangeRects la ressalta." height={560} />
 
-Què dona trossos i què no:
+Què produeix fragments i què no:
 
-- El text corregut dona trossos: paràgrafs, encapçalaments, elements de llista, citacions, notes al peu, línies de codi, el text de dins d'un requadre o d'un exercici. La caixa d'un requadre no dona cap tros propi; en donen els paràgrafs que conté.
-- Un rang sobre el front matter, sobre el text propi d'un recurs (el peu d'una figura, les cel·les d'una taula) o sobre un capítol que el document no maqueta no dona trossos. Un rang que cobreix una figura o una fórmula dona els trossos del text que l'envolta.
-- Un encapçalament que pinta una banda d'obertura conserva línies invisibles sota la banda. Aquestes queden fora, i els trossos els dona el títol de la banda, als caràcters que pinta la banda.
-- La retolació dels còmics dona trossos en el marc propi de la bafarada, girats i inclinats amb ella.
-- A la [maquetació d'edició](/ca/docs/integration-editing#el-que-sescriu-té-un-lloc-la-maquetació-dedició), els espais teclejats més enllà del final d'una línia donen un tros, i també en dona una línia buida per on passa el rang (de l'amplada d'un espai), com mostra un editor una línia buida seleccionada.
+- **Text corregut.** Paràgrafs, encapçalaments, elements de llista, cites, notes al peu, línies de codi i el text interior de requadres i exercicis retornen fragments. La caixa contenidora d'un requadre no genera cap fragment propi; el generen els paràgrafs de dins.
+- **Elements fora del flux textual.** Un rang sobre el front matter, sobre text intern d'un recurs (peu d'una figura, cel·les d'una taula) o sobre un capítol no maquetat en aquest document retorna una llista buida. Si un rang engloba una figura o una fórmula, retorna els fragments del text que l'envolta.
+- **Bandes d'obertura.** Un encapçalament substituït per una banda d'obertura conserva línies ocultes sota la banda; `rangeRects` les ignora i retorna els fragments del títol visible dibuixat a la banda.
+- **Retolació de còmics.** Retorna fragments en el sistema de coordenades de cada bafarada, girats i inclinats amb ella.
+- **Maquetació d'edició.** En [maquetació d'edició](/ca/docs/integration-editing#el-que-sescriu-té-un-lloc-la-maquetació-dedició), els espais teclejats que pengen al final d'una línia generen fragment, i també ho fa qualsevol línia buida travessada pel rang (amb l'amplada d'un espai), igual que mostra una selecció sobre línies en blanc en un editor.
 
 ## Un cursor: `caretRect`
 
@@ -136,43 +122,27 @@ ctx.lineTo(line.to.x, line.to.y);
 ctx.stroke();
 ```
 
-`caretRect(doc, offset, options)` dona la línia d'un cursor al límit entre
-dos caràcters, com una `CaretLine`: `from` és dalt de la línia de text, en el
-seu propi marc, i `to`, el seu peu. En una pàgina vertical el cursor travessa
-la columna; en un marc girat, està girat. Retorna `null` quan les pàgines no
-contenen text del fitxer on és la posició.
+`caretRect(doc, offset, options)` calcula el segment on dibuixar el cursor entre dos caràcters i el retorna com a `CaretLine`: `from` n'és l'extrem superior i `to` l'extrem inferior en l'orientació de la línia. En una pàgina vertical el segment travessa la columna horitzontalment, i en un marc girat rota amb el marc. Retorna `null` si les pàgines no contenen text del fitxer al qual pertany la posició.
 
-Una posició on no es pinta res també té cursor:
+Fins i tot una posició sense caràcter visible té una ubicació coherent per al cursor:
 
-- Una posició entre dos blocs (la línia en blanc entre dos paràgrafs) va al bloc més proper, i en cas d'empat al que té al davant.
-- Una posició dins de les marques amb què s'escriu una caixa (la línia que obre un exercici o un requadre, la fletxa d'una parella per unir, la barra d'un banc de paraules) va a l'extrem més proper del text d'abans o del text de després, dins de la caixa. No va mai a text de fora de la caixa, per molt a prop que sigui a l'original.
-- Una posició en un encapçalament que pinta una banda d'obertura va al títol de la banda, al caràcter. El número i l'etiqueta que el disseny escriu al costat del títol no tenen cursor propi.
-- Una posició al guió d'un còmic se situa a la vora inicial del caràcter que s'hi pinta en una bafarada. Una posició del guió que no pinta cap lletra (el nom d'un personatge, una línia `::panel`) va a la retolació d'aquell còmic més propera, mai a un paràgraf del costat de la tira.
+- **Entre dos blocs** (com la línia en blanc entre dos paràgrafs), el cursor s'assigna al bloc més proper i, en cas d'empat, al bloc anterior.
+- **Dins de marques d'estructura d'una caixa** (línia d'obertura d'un exercici o requadre, fletxa d'una parella per unir, barra vertical d'un banc de paraules), el cursor se situa a l'extrem més proper del text anterior o posterior dins la mateixa caixa —mai no salta a text exterior, per molt a prop que sigui al Markdown.
+- **En encapçalaments pintats per una banda d'obertura**, el cursor cau sobre el títol de la banda, caràcter a caràcter; el número o l'etiqueta generats pel disseny no tenen parada.
+- **Al guió d'un còmic**, el cursor se situa a la vora inicial del caràcter pintat dins la bafarada. Si la posició correspon a elements del guió que no es dibuixen (el nom d'un personatge, una línia `::panel`), se situa a la retolació més propera d'aquell còmic, mai en un paràgraf veí fora de la tira.
 
-`options` admet les [opcions de capítol](#capítols-i-llibres) i `affinity`.
+El paràmetre `options` accepta les [opcions de capítol](#capítols-i-llibres) i `affinity`.
 
 ### Afinitat en un salt de línia
 
-Una posició pot estar en dos llocs. On una línia es parteix a la posició, el
-final d'una línia i el principi de la següent són la mateixa posició; on gira
-la direcció del text (el final d'un tram d'esquerra a dreta, el principi del
-tram de dreta a esquerra que el segueix), els dos costats es pinten
-separats. L'`affinity` diu a quin costat es queda el cursor:
+Una mateixa posició del Markdown pot correspondre a dos punts visuals diferents: en un salt de línia automàtic, el final d'una línia i l'inici de la següent comparteixen offset; en un canvi de direcció bidireccional, el final d'un tram d'esquerra a dreta i l'inici del tram de dreta a esquerra es pinten separats. El paràmetre `affinity` desfà l'ambigüitat:
 
-- `'upstream'`: amb el caràcter d'abans de la posició (el final de la línia).
-- `'downstream'`: amb el caràcter de després (el principi de la línia següent).
+- `'upstream'`: enganxa el cursor al caràcter anterior (el final de la línia).
+- `'downstream'`: enganxa el cursor al caràcter posterior (l'inici de la línia següent).
 
-Sense `affinity`, `caretRect` respon el final de la línia on la línia es
-parteix a la posició, i el caràcter de després de la posició on gira la
-direcció. On un paràgraf continua a la columna o la pàgina següent, la
-posició de després de l'últim caràcter de la columna se situa al final de
-l'última línia d'aquella columna. Una línia que acaba en un salt forçat o en
-el salt de línia d'un vers no es parteix: la posició de després del salt se
-situa al principi de la línia següent, a la columna o la pàgina següent,
-sigui quina sigui l'`affinity`. `caretAt` respon el costat on s'ha fet clic,
-i `moveCaret`, el costat d'on venia un moviment, de manera que un sistema
-que conserva l'`affinity` de cada cursor el dibuixa on l'ha posat la
-persona:
+Si no passes `affinity`, `caretRect` opta pel final de la línia en un salt automàtic i pel caràcter posterior en un canvi de direcció. Quan un paràgraf salta a la columna o pàgina següent, la posició posterior a l'últim caràcter de la columna es queda al final de l'última línia d'aquesta columna. En canvi, un salt forçat o un salt de vers no té ambigüitat: la posició posterior al salt se situa sempre al començament de la línia següent (encara que sigui a una altra columna o pàgina), sigui quina sigui l'`affinity`.
+
+Tant `caretAt` (segons el costat clicat) com `moveCaret` (segons la direcció del moviment) retornen l'`affinity` corresponent. Conservant-la juntament amb l'`offset`, dibuixaràs sempre el cursor exactament allà on l'ha situat l'usuari:
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);
@@ -198,78 +168,59 @@ canvas.addEventListener('click', (e) => {
 });
 ```
 
-- `caretAt(doc, pageIndex, x, y, options)` dona el límit entre caràcters més proper al punt, com un clic en un editor de text, com un `CaretHit`. Busca la línia més propera del bloc que hi ha sota el punt, de manera que un clic en el blanc entre dues línies també cau en una d'elles. En un marge respon `null`; sobre una imatge o una taula respon la posició de la directiva que la va col·locar, on no es dibuixa cap cursor. `caretNear` dona un lloc de cursor per a qualsevol punt (vegeu [més avall](#un-cursor-que-pinta-el-sistema)). En una pàgina composta guanya el marc pintat a sobre. `affinity` és present en el text corregut; no hi és en la retolació dels còmics ni en un títol que pinta una banda.
-- `wordAt(doc, pageIndex, x, y, markdown, options)` amplia aquesta posició a la paraula que l'envolta, amb `Intl.Segmenter` en l'idioma del document (`config.locale`, o `options.locale`), paraules xineses i japoneses incloses. La paraula es queda dins del bloc tocat, i les marques d'èmfasi del Markdown a les seves vores (`**`, `_`) en queden fora. Rep el Markdown, o una funció `(chapter) => markdown` per al text que una història ha portat d'un altre capítol; respon `null` entre paraules o quan la funció retorna `undefined`.
-- `blockAt(doc, pageIndex, x, y, options)` dona el bloc i el seu rang sencer a l'original, com un `BlockHit`: un paràgraf per comentar-lo sencer. Un paràgraf partit entre pàgines respon amb el seu rang sencer. Un punt sobre la retolació d'un còmic dona un rang buit a la posició.
-- `wordRangeAt(markdown, offset, { locale, within })` fa el pas de la paraula només sobre el Markdown, sense pàgina. Respon la paraula que conté la posició o que hi acaba, o si no la que hi comença, i `null` entre paraules. `within` manté la paraula dins d'un rang (el d'un bloc).
+- **`caretAt(doc, pageIndex, x, y, options)`** retorna el límit entre caràcters més proper al punt clicat com a `CaretHit`. Busca la línia més propera dins el bloc tocat, de manera que fer clic a l'interlineat també resol la línia correcta. En un marge retorna `null`; sobre una imatge o una taula retorna la posició de la directiva que la col·loca (on no es pinta cursor). Si necessites una posició de cursor per a *qualsevol* punt de la pàgina, fes servir `caretNear` ([vegeu més avall](#un-cursor-que-pinta-el-sistema)). En pàgines compostes té prioritat el marc pintat a sobre. `affinity` s'inclou en text corregut, però no en retolació de còmics ni en títols de banda.
+- **`wordAt(doc, pageIndex, x, y, markdown, options)`** expandeix el clic a la paraula completa fent servir `Intl.Segmenter` amb l'idioma del document (`config.locale` o `options.locale`), incloses paraules xineses i japoneses. La paraula es manté dins el bloc tocat i deixa fora les marques d'èmfasi del Markdown (`**`, `_`). Accepta una cadena `markdown` o una funció `(chapter) => markdown` per resoldre text arribat d'altres capítols; retorna `null` en espais entre paraules o si la funció retorna `undefined`.
+- **`blockAt(doc, pageIndex, x, y, options)`** retorna el bloc sota el punt amb el seu rang complet al Markdown (`BlockHit`) —ideal per ancorar comentaris a un paràgraf sencer, fins i tot si es parteix entre pàgines. Sobre la retolació d'un còmic retorna un rang buit a la posició.
+- **`wordRangeAt(markdown, offset, { locale, within })`** fa la segmentació de paraula directament sobre el Markdown, sense necessitar el document maquetat. Retorna la paraula que conté o acaba a `offset` (o, si no, la que hi comença) i `null` entre paraules. `within` limita la cerca a un rang concret (per exemple, un bloc).
 
-Un punt sobre una caplletra cau abans d'ella, o després si és a la seva
-meitat dreta. Un punt sobre un signe penjat més enllà del final d'una línia
-(`cjk.hangingPunctuation`), que queda fora de la caixa del seu bloc, respon
-com un punt sobre la línia: el cursor de després del signe.
+Dos detalls d'interacció importants: un clic sobre una caplletra es resol abans d'ella si cau a la meitat esquerra i després si cau a la meitat dreta; i un clic sobre un signe de puntuació penjat fora del marge (`cjk.hangingPunctuation`) es tracta com un clic sobre la línia i retorna la posició posterior al signe.
 
 ## Llocs del cursor
 
-Totes les crides d'aquesta pàgina coincideixen en on pot estar un cursor. Un
-sistema que dibuixa el seu propi cursor o la seva pròpia selecció obté els
-llocs que fa servir el visor. A postext 1.112.0:
+Totes les funcions d'aquesta guia comparteixen un mateix conjunt de posicions vàlides per al cursor. Així, si dibuixes el teu propi cursor o la teva selecció, obtindràs exactament les mateixes parades que el visor integrat. A partir de postext 1.112.0:
 
-- **Lletres d'una paraula.** Dins d'una paraula el cursor se situa a la vora de cada lletra, mesurada en la variant, la mida i l'espaiat amb què es pinta la paraula, versaletes incloses. `caretAt` sobre la primera meitat d'una lletra respon la posició d'abans, i sobre la segona meitat, la de després. El crenat entre dues lletres es descompta tal com el fixa la variant. El text xinès i japonès, les etiquetes de les referències i un entorn sense canvas reparteixen l'amplada d'un segment a parts iguals entre els seus caràcters.
-- **Caràcters que no imprimeixen res.** Un guió discrecional o un espai d'amplada zero no ocupa lloc: les posicions d'abans i de després estan al mateix lloc. El guió que afegeix un salt al final d'una línia no és cap caràcter de l'original.
-- **Xips.** Un xip (`:chip[…]`) rep el cursor entre les seves lletres, cadascuna a la vora on la pinta la pàgina, en la variant del xip. `caretAt` sobre una lletra respon la posició d'aquella lletra dins dels claudàtors; les posicions d'abans i de després del xip se situen als dos costats de la seva caixa.
-- **Paraules d'un banc.** Una paraula del banc d'un exercici és un xip sense cap marca pròpia al voltant de les lletres: el lloc d'abans de la seva caixa és el de la primera lletra, i el de després, el final de l'última. Hi ha una parada a cada vora, no dues.
-- **Exercicis.** El text que compon un exercici (l'enunciat, les opcions, els dos costats d'una parella, els elements per ordenar o classificar, les paraules del banc) té una parada del cursor a cada caràcter, en l'ordre en què l'exercici els imprimeix. El que escriu la maquetació (el número, les lletres de les opcions, un buit) no en té. El que un exercici dibuixa a partir de les seves paraules (la graella d'uns mots encreuats, una operació en columnes) no és lloc per a un cursor.
-- **Índexs.** En un superíndex o un subíndex el cursor pren la caixa de l'índex, de manera que `caretRect` respon una línia tan alta com l'índex, a la seva altura. On un subíndex es compon sota un superíndex (`x~i~^2^`) tots dos comencen al mateix lloc de la línia i cadascun té les seves parades; `caretAt` els distingeix per l'altura del punt.
-- **Caplletres.** El cursor al costat d'una caplletra fa tota l'alçada de la inicial.
-- **Títols que pinta un disseny.** Un títol en una banda d'obertura, a la pàgina d'una part o en el disseny propi d'un encapçalament rep el cursor a la seva pròpia línia, al caràcter. En una escriptura que lliga les lletres (àrab, siríac) cada lletra d'aquests títols té un lloc propi, mesurat en la forma que pren la lletra dins de la seva paraula. En la maquetació d'edició, els espais escrits al final d'aquests títols pengen després de la seva última línia, com en el text corregut: el cursor se situa després de cadascun. El títol que un requadre imprimeix des de la seva línia d'obertura (`:::callout{title="…"}`) també és text de la font: té un cursor a cadascuna de les seves lletres, i les fletxes el recorren després del text d'abans del requadre i abans de la primera línia del requadre.
-- **Notes que escriu la maquetació.** La nota d'un enllaç imprès (`links.print: 'notes'`) i una cita composta com a nota prenen el rang original del paràgraf que les crida, però el seu text no és a l'original. Un cursor del text d'aquell paràgraf es queda al paràgraf; la nota només respon a una posició que no té cap altre text.
-- **Bafarades de còmic.** En una pàgina que conté una tira de còmic, `caretAt` respon una bafarada només per a un punt de la tira: la bafarada que hi ha sota el punt, o la retolació de la tira més propera. Qualsevol altre punt de la pàgina respon el text que hi ha a sota. `moveCaret` no recorre la retolació dels còmics.
-- **Taules i rubí.** Les cel·les d'una taula no són text del Markdown del capítol i no tenen lloc de cursor. Les lectures rubí tampoc no en tenen.
+- **Lletres d'una paraula.** El cursor s'atura a la vora de cada lletra, mesurada amb la font, el cos i l'interlletratge exactes amb què es pinta (versaletes incloses) i descomptant-hi el crenat de la font. `caretAt` sobre la primera meitat d'una lletra retorna la posició anterior, i sobre la segona meitat, la posterior. En text xinès i japonès, etiquetes de referències i entorns sense canvas, l'amplada del segment es reparteix equitativament entre els seus caràcters.
+- **Caràcters sense representació visual.** Un guionet discret o un espai d'amplada zero no ocupen espai: les posicions anterior i posterior coincideixen. El guionet automàtic afegit en partir una paraula a final de línia no correspon a cap caràcter del Markdown.
+- **Xips (`:chip[…]`).** El cursor recorre les lletres interiors a cada vora pintada amb la font del xip. `caretAt` retorna la posició de cada lletra dins dels claudàtors, mentre que les posicions anterior i posterior al xip queden als dos costats exteriors de la seva caixa.
+- **Paraules d'un banc.** Cada paraula d'un banc d'exercici és un xip sense delimitadors individuals al voltant: la vora inicial coincideix amb la primera lletra i la vora final amb l'última (una sola parada a cada extrem, no dues).
+- **Exercicis.** Tot el text escrit per l'autor (enunciat, opcions, costats d'una parella, elements per ordenar o classificar i paraules del banc) té parada a cada caràcter, en l'ordre d'impressió. En canvi, el que genera el motor (numeracions, lletres d'opció, espais per omplir) i les estructures dibuixades a partir de paraules (mots encreuats, operacions en columnes) no tenen cursor.
+- **Superíndexs i subíndexs.** El cursor pren la caixa pròpia de l'índex, de manera que `caretRect` retorna un segment amb l'alçada i posició vertical de l'índex. Quan un subíndex se situa sota un superíndex (`x~i~^2^`), tots dos comparteixen posició horitzontal i cadascun conserva les seves parades; `caretAt` els distingeix per l'alçada del clic.
+- **Caplletres.** El cursor adjacent a una caplletra abasta tota l'alçada de la inicial.
+- **Títols dibuixats per un disseny.** Els títols de bandes d'obertura, portadelles de part o encapçalaments amb disseny propi tenen cursor caràcter a caràcter sobre la seva línia. En escriptures lligades (àrab, siríac), cada lletra es mesura segons la seva forma contextual dins la paraula. En maquetació d'edició, els espais finals d'aquests títols pengen al final de l'última línia amb una parada per cadascun. El títol que un requadre imprimeix des de la seva línia d'obertura (`:::callout{title="…"}`) també forma part del text original: té parada del cursor a cada lletra, i les fletxes el recorren just després del text anterior al requadre i abans de la seva primera línia.
+- **Notes generades per la maquetació.** Les notes d'enllaços impresos (`links.print: 'notes'`) i les cites compostes com a nota hereten el rang del paràgraf d'origen, però el seu text no existeix al Markdown: el cursor es queda al paràgraf i la nota només respon si cap altre text no cobreix aquella posició.
+- **Bafarades de còmic.** En pàgines amb tires de còmic, `caretAt` només apunta a una bafarada si el clic cau dins la tira (la bafarada tocada o la retolació més propera); fora de la tira respon el text de la pàgina. `moveCaret` no navega per dins la retolació de còmics.
+- **Taules i rubí.** Ni les cel·les de taula (que són recursos externs al Markdown) ni les lectures rubí no tenen posicions de cursor.
 
-La [pàgina d'edició](/ca/docs/integration-editing#el-cursor-i-les-seves-tecles)
-mostra com fa servir aquests llocs el cursor del visor.
+A [la guia d'edició](/ca/docs/integration-editing#el-cursor-i-les-seves-tecles) pots veure com el visor aprofita totes aquestes parades per a la navegació amb teclat.
 
 ## Capítols i llibres
 
-Un [llibre](/ca/docs/integration-books#capítols-dun-llibre) es maqueta
-capítol a capítol, i una pàgina pot portar text que una història ha portat
-d'un altre capítol (`VDTBlock.sourceChapter`). Les opcions diuen en quin
-Markdown es compten les posicions:
+Un [llibre](/ca/docs/integration-books#capítols-dun-llibre) es maqueta capítol a capítol, però una pàgina composta pot mostrar text arribat d'un altre capítol a través d'una continuació (`VDTBlock.sourceChapter`). Les opcions et permeten indicar respecte a quin fitxer Markdown es compten les posicions:
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3, … } sobre text portat d'un altre capítol
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3, … } sobre text arribat d'un altre capítol
 ```
 
-- `ownChapter` és la posició dins del llibre del capítol que maqueta `doc`. Un `chapter` igual a aquesta, o cap, vol dir el fitxer del mateix document.
-- `chapter` és la posició del capítol on són les posicions. Dona-li valor per arribar al text portat d'un altre capítol.
-- `pages: { from, to }` limita la cerca a una sèrie de pàgines, amb `to` exclòs, per a un document cosit a partir de diversos capítols, on hi ha les posicions de tots els capítols.
+- `ownChapter`: índex dins el llibre del capítol que representa `doc`. Si `chapter` coincideix amb `ownChapter` (o s'omet), les posicions fan referència al fitxer del mateix document.
+- `chapter`: índex del capítol al qual pertanyen les posicions consultades; passa'l per localitzar text arribat d'un altre capítol.
+- `pages: { from, to }`: restringeix la cerca a un interval de pàgines (amb `to` exclòs), imprescindible quan consultes un document format per diversos capítols units.
 
-`caretAt`, `wordAt` i `blockAt` posen `chapter` a la resposta quan el text
-sota el punt pertany a un altre capítol; llavors `affinity` no hi és. Els
-títols que pinta una banda i la retolació dels còmics només es llegeixen per
-al fitxer del mateix document. `moveCaret` i `caretNear` passen per damunt
-del text portat d'un altre capítol.
+Quan el punt clicat cau sobre text procedent d'un altre capítol, `caretAt`, `wordAt` i `blockAt` afegeixen el camp `chapter` a la resposta (en aquest cas no s'inclou `affinity`). Els títols de banda i la retolació de còmics només es resolen per al capítol propi del document, i tant `moveCaret` com `caretNear` ometen el text importat d'altres capítols.
 
 ## Modes d'escriptura i marcs
 
-Les crides no canvien. En una pàgina de dreta a esquerra el quadrilàter va de
-dreta a esquerra, de manera que `quad[0]` és l'extrem dret del tros. En una
-pàgina vertical (`layout.writingMode: 'vertical-rl'`) un tros és un segment de
-columna: el quadrilàter va de dalt a baix i el seu «costat de dalt» és el
-dret, de manera que un subratllat al llarg de `quad[0]`–`quad[1]` és la ratlla
-lateral que fan servir el xinès i el japonès. En un marc compost girat 30°, el
-quadrilàter està girat 30°. Una línia de cursor travessa la columna en una
-pàgina vertical i gira amb un marc girat.
+No has de canviar res a les crides per treballar amb escriptures no llatines o composicions complexes:
 
-Les fletxes segueixen el full a `moveCaret`: en una pàgina vertical `up` i
-`down` avancen per la línia i `left` i `right` canvien de línia; en una pàgina
-de dreta a esquerra `right` va cap al principi de la línia.
+- En pàgines **de dreta a esquerra**, el quadrilàter segueix el sentit de la línia, així que `quad[0]` és l'extrem superior dret del fragment.
+- En pàgines **verticals** (`layout.writingMode: 'vertical-rl'`), cada fragment és un tram de columna: el quadrilàter baixa de dalt a baix i el seu costat «superior» és el dret, de manera que un traç al llarg de `quad[0]`–`quad[1]` dibuixa la línia lateral tradicional del xinès i del japonès.
+- En un **marc compost girat** (per exemple, 30°), tant el quadrilàter com el segment del cursor giren amb el marc. En composició vertical, el cursor travessa la columna horitzontalment.
+
+A `moveCaret`, les direccions visuals s'adapten automàticament al full: en una pàgina vertical, `up` i `down` avancen al llarg de la línia mentre `left` i `right` canvien de columna; en una pàgina de dreta a esquerra, `right` retrocedeix cap a l'inici de la línia.
 
 ## Tipus
 
-Tots s'exporten de `postext` i de `postext/geometry`, excepte `FramePoint`,
-que només exporta `postext/geometry`.
+Tots aquests tipus s'exporten tant des de `postext` com des de `postext/geometry`, tret de `FramePoint`, que només s'exporta des de `postext/geometry`.
 
 <table>
   <thead>
@@ -281,7 +232,7 @@ que només exporta `postext/geometry`.
   <tbody>
     <tr>
       <td><code>TextRange</code></td>
-      <td><code>start</code>, <code>end</code>: posicions UTF-16 del Markdown d'un capítol, amb <code>end</code> exclòs.</td>
+      <td><code>start</code>, <code>end</code>: posicions UTF-16 al Markdown d'un capítol, amb <code>end</code> exclòs.</td>
     </tr>
     <tr>
       <td><code>FramePoint</code></td>
@@ -289,7 +240,7 @@ que només exporta `postext/geometry`.
     </tr>
     <tr>
       <td><code>TextQuad</code></td>
-      <td>Quatre <code>FramePoint</code>: a dalt a l'esquerra, a dalt a la dreta, a baix a la dreta i a baix a l'esquerra d'un tros, segons avança la seva línia.</td>
+      <td>Quatre <code>FramePoint</code> en l'ordre de la línia: superior esquerra, superior dreta, inferior dreta i inferior esquerra.</td>
     </tr>
     <tr>
       <td><code>TextRect</code></td>
@@ -297,7 +248,7 @@ que només exporta `postext/geometry`.
     </tr>
     <tr>
       <td><code>CaretLine</code></td>
-      <td><code>pageIndex</code>, <code>blockId</code>, <code>from</code>, <code>to</code>: la línia del cursor al full, de dalt de la línia de text fins al seu peu.</td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>from</code>, <code>to</code>: segment del cursor sobre el full, de la part superior de la línia fins al peu.</td>
     </tr>
     <tr>
       <td><code>CaretAffinity</code></td>
@@ -305,11 +256,11 @@ que només exporta `postext/geometry`.
     </tr>
     <tr>
       <td><code>CaretPosition</code></td>
-      <td><code>offset</code>, <code>affinity?</code>: un cursor al Markdown.</td>
+      <td><code>offset</code>, <code>affinity?</code>: posició d'un cursor dins el Markdown.</td>
     </tr>
     <tr>
       <td><code>CaretHit</code></td>
-      <td><code>offset</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code> (present només per al text portat d'un altre capítol), <code>affinity?</code>.</td>
+      <td><code>offset</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code> (només per a text arribat d'un altre capítol), <code>affinity?</code>.</td>
     </tr>
     <tr>
       <td><code>BlockHit</code></td>
@@ -317,23 +268,23 @@ que només exporta `postext/geometry`.
     </tr>
     <tr>
       <td><code>CaretMoved</code></td>
-      <td><code>offset</code>, <code>affinity</code>, <code>goal?</code>: on ha deixat el cursor un moviment.</td>
+      <td><code>offset</code>, <code>affinity</code>, <code>goal?</code>: resultat d'un moviment de cursor.</td>
     </tr>
     <tr>
       <td><code>CaretMove</code></td>
-      <td>El nom d'un moviment (vegeu <a href="#moure-un-cursor-movecaret">la taula de més avall</a>).</td>
+      <td>Nom d'un moviment de cursor (vegeu <a href="#moure-un-cursor-movecaret">la taula de més avall</a>).</td>
     </tr>
   </tbody>
 </table>
 
-Els tipus d'opcions, i quina crida rep cadascun:
+Tipus d'opcions i quina funció rep cadascun:
 
 <table>
   <thead>
     <tr>
       <th>Tipus</th>
       <th>Camps</th>
-      <th>El rep</th>
+      <th>Funció que el rep</th>
     </tr>
   </thead>
   <tbody>
@@ -354,7 +305,7 @@ Els tipus d'opcions, i quina crida rep cadascun:
     </tr>
     <tr>
       <td><code>WordRangeOptions</code></td>
-      <td><code>locale?</code> (una etiqueta BCP 47), <code>within?</code> (un <code>TextRange</code>)</td>
+      <td><code>locale?</code> (etiqueta BCP 47), <code>within?</code> (<code>TextRange</code>)</td>
       <td><code>wordRangeAt</code></td>
     </tr>
     <tr>
@@ -377,38 +328,29 @@ Els tipus d'opcions, i quina crida rep cadascun:
 
 ## Costos
 
-Les crides llegeixen el document; no el tornen a maquetar mai. El que costen:
+Cap funció de geometria no torna a maquetar el document; totes operen en lectura sobre el `VDTDocument`. Aquest és el cost real de cada pas:
 
-- **La primera crida de cursor sobre un document** (`caretRect`, `caretAt`, `moveCaret`, `caretNear`, `caretLineRange`) construeix un índex del text que recorre un cursor: els blocs en ordre de lectura i els trams de cada línia. Es conserva per a aquell objecte de document i s'allibera amb ell. Totes les crides posteriors sobre el mateix document el reutilitzen. Una maquetació nova és un document nou i construeix el seu propi índex a la primera crida.
-- **La col·locació d'una línia** (on es pinta cada segment) es conserva per a la línia entre les crides que la demanen.
-- **Les lletres d'una paraula** es mesuren amb la mesura de text del canvas, en la variant amb què es pinta la paraula. Cada text mesurat es guarda per variant i per idioma, de manera que un llibre que compon les mateixes paraules en les mateixes variants mesura cadascuna una sola vegada. Carrega les fonts abans de la primera crida, com abans de pintar: una amplada mesurada en una variant de substitució es guarda com qualsevol altra.
-- **`rangeRects`** llegeix tots els blocs del document per a cada rang, sigui quina sigui la longitud del rang. Un sistema que dibuixa centenars de rangs alhora (els resultats d'una cerca) dibuixa els de les pàgines visibles, i passa `pages` per a un document cosit a partir de diversos capítols.
-- **`wordRangeAt`** segmenta 256 caràcters a cada costat de la posició, no el fitxer sencer.
+- **Índex de cursor (primera crida).** La primera invocació de `caretRect`, `caretAt`, `moveCaret`, `caretNear` o `caretLineRange` sobre un document construeix un índex amb els blocs en ordre de lectura i els trams de cada línia. L'índex queda associat a l'objecte del document, es reutilitza a totes les crides posteriors i s'allibera automàticament quan el document deixa d'estar referenciat. Cada nova maquetació genera un document nou amb el seu propi índex.
+- **Col·locació de segments per línia.** Es conserva en memòria cau per a cada línia entre crides successives.
+- **Mesura de lletres.** Les amplades de paraula es calculen amb la mesura de text del canvas i es guarden en memòria cau per font i idioma, de manera que les paraules repetides es mesuren una sola vegada. Assegura't de tenir les fonts carregades abans de la primera crida, igual que abans de pintar: si es mesura una font de substitució, aquella amplada quedarà en memòria cau.
+- **`rangeRects`.** Recorre tots els blocs del document per a cada rang, independentment de la seva longitud. Si has de pintar centenars de ressaltats alhora (per exemple, resultats d'una cerca), processa només les pàgines visibles i passa l'opció `pages` en documents formats per diversos capítols.
+- **`wordRangeAt`.** Només segmenta una finestra de 256 caràcters a cada banda de la posició, mai el fitxer sencer.
 
-A Node, Bun o Deno les crides funcionen sense navegador. Les lletres d'una
-paraula es mesuren quan hi ha un `OffscreenCanvas` (vegeu [Servidor i cadenes de
-processament](/ca/docs/integration-server#node)); sense, l'amplada d'un segment
-es reparteix a parts iguals entre els seus caràcters, de manera que un cursor
-dins d'una paraula queda a prop de la seva lletra, no a la seva vora.
+Totes aquestes funcions també s'executen a Node, Bun o Deno sense navegador. Quan l'entorn disposa d'`OffscreenCanvas` (vegeu [Servidor i cadenes de processament](/ca/docs/integration-server#node)), les lletres es mesuren amb precisió; sense canvas, l'amplada del segment es reparteix equitativament entre els seus caràcters, situant el cursor molt a prop de la lletra exacta.
 
 ## Les peces de sota
 
-`postext/geometry` exporta les peces amb què es construeixen aquestes crides,
-per a un sistema que dibuixa el seu propi cursor o detecta els clics a la
-seva manera. El visor i la previsualització en canvas del Sandbox es
-construeixen a sobre.
+Si vols implementar el teu propi cursor o una interacció de clics a mida, `postext/geometry` exporta totes les primitives internes sobre les quals es construeixen tant el visor oficial com la previsualització del Sandbox.
 
 ### Un cursor que pinta el sistema
 
-Tres crides donen un cursor que es mou i es col·loca com el del visor. També
-són a l'entrada principal.
+Aquestes tres funcions (també exportades a l'entrada principal `postext`) et donen el mateix comportament de cursor que ofereix el visor:
 
-- `moveCaret(doc, markdown, from, move, options)`: on porta una tecla el cursor que és a `from` (una `CaretPosition`). Respon una `CaretMoved`. Un cursor que no té on anar (el principi del text) es respon on és.
-- `caretNear(doc, pageIndex, x, y, options)`: el cursor per a una pulsació a qualsevol punt d'una pàgina. Sobre el text és `caretAt`; fora del text (un marge, una imatge, una taula, sota l'última línia d'una columna) és el lloc més proper de la línia més propera d'aquella pàgina. Respon `null` en una pàgina sense text del fitxer del mateix document. Amb `markdown`, un escapament o una referència de caràcter d'abans del cursor compta sencer a la posició.
-- `caretLineRange(doc, at, options)`: la línia on és el cursor, com un rang del seu primer caràcter a l'últim. Amb `markdown` hi afegeix `text`, la línia tal com es llegeix sense les seves marques: el que se li diu a un lector de pantalla quan el cursor canvia de línia. `null` quan el cursor no és en cap línia.
+- **`moveCaret(doc, markdown, from, move, options)`**: calcula on porta un moviment de teclat el cursor situat a `from` (`CaretPosition`) i retorna un `CaretMoved`. Si el cursor ja és al límit (per exemple, al principi del text), retorna la posició actual.
+- **`caretNear(doc, pageIndex, x, y, options)`**: resol el cursor per a un clic o toc a *qualsevol* punt d'una pàgina. Sobre el text es comporta com `caretAt`; fora del text (marges, imatges, taules, espai sota una columna), troba la posició més propera de la línia més propera d'aquella pàgina. Retorna `null` només si la pàgina no té cap text del capítol propi. Si passes `markdown`, els escapaments i referències de caràcter anteriors al cursor es compten sencers.
+- **`caretLineRange(doc, at, options)`**: retorna el rang del primer a l'últim caràcter de la línia on és el cursor (o `null` si no és en cap línia). Si hi passes `markdown`, afegeix el camp `text` amb la línia neta sense marcatge —pensada per alimentar lectors de pantalla quan el cursor canvia de línia.
 
-Una pàgina pintada una vegada, amb un cursor dibuixat a sobre, que es mou amb
-una pulsació i amb les fletxes:
+Aquest exemple mostra com renderitzar una pàgina una sola vegada i dibuixar-hi a sobre un cursor interactiu amb ratolí i fletxes:
 
 ```js
 import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
@@ -424,7 +366,7 @@ canvas.style.width = `${page.width}px`;
 canvas.tabIndex = 0;
 
 let caret = { offset: 0, affinity: 'downstream' };
-let goal; // la posició transversal a la línia que conserva una sèrie de tecles amunt i avall
+let goal; // posició transversal a la línia que es conserva en prémer amunt i avall
 
 function paint() {
   const ctx = canvas.getContext('2d');
@@ -458,81 +400,68 @@ canvas.addEventListener('keydown', (e) => {
   e.preventDefault();
   const moved = moveCaret(doc, markdown, caret, move, { goal });
   caret = { offset: moved.offset, affinity: moved.affinity };
-  goal = moved.goal; // present després d'up, down i lineEnd; absent després de qualsevol altre moviment
+  goal = moved.goal; // definit després d'up, down i lineEnd; absent en la resta de moviments
   paint();
 });
 
 paint();
 ```
 
-El cursor es guarda com una posició i una afinitat, mai com un punt: després
-d'una maquetació nova, la mateixa posició es dibuixa al seu lloc nou amb
-`caretRect`. Un sistema que edita el text porta la posició a través de
-l'edició amb `mapOffset` (vegeu [Àncores i
-edicions](/ca/docs/integration-anchors#escriure-canvis-applyedits)). La
-recepta [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page)
-dibuixa així el cursor d'una segona persona que escriu, en una capa del
-visor.
+Desa sempre el cursor com a `{ offset, affinity }` i mai com a coordenades en píxels: després de qualsevol remaquetació, `caretRect` el dibuixarà al nou lloc exacte. Si la teva aplicació modifica el text, actualitza l'`offset` a través de l'edició amb `mapOffset` (vegeu [Àncores i edicions](/ca/docs/integration-anchors#escriure-canvis-applyedits)). Pots veure aquesta tècnica en acció a la recepta [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page), que dibuixa el cursor d'una segona persona sobre una capa del visor.
 
 ### Moure un cursor: `moveCaret`
 
-Un cursor es mou per allò que està pintat. El caràcter següent és el
-següent tal com el mostra la línia (un tram de dreta a esquerra avança cap a
-l'esquerra). Un moviment de línia va a la línia de dalt o de baix a la
-posició objectiu, i continua a la columna, la pàgina o el marc següents en
-ordre de lectura. El Markdown que no pinta res (`**`, l'adreça d'un enllaç) no
-és mai una parada, i la posició que es respon conserva el costat d'una marca
-des d'on venia el cursor: després d'una paraula en negreta el cursor és dins
-de la negreta quan l'ha recorreguda, i fora quan torna des del text de
-després.
+`moveCaret` navega estrictament pel text visible. Avançar un caràcter segueix l'ordre visual de la línia (en un tram de dreta a esquerra, avança cap a l'esquerra). Un salt de línia busca la línia adjacent a la posició transversal objectiu (`goal`) i continua automàticament cap a la columna, el marc o la pàgina següent en ordre de lectura.
+
+Les marques Markdown que no s'imprimeixen (`**`, la URL d'un enllaç) no són mai parades intermèdies, però l'offset retornat recorda de quin costat venies: al final d'una paraula en negreta, el cursor queda *dins* la negreta si hi arribes recorrent-la, i *fora* si hi tornes enrere des del text posterior.
 
 <table>
   <thead>
     <tr>
       <th>Moviment</th>
-      <th>Va a</th>
+      <th>Destinació</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>left</code>, <code>right</code>, <code>up</code>, <code>down</code></td>
-      <td>Tal com es veu al full: un caràcter al llarg de la línia o una línia de través, segons el que el mode d'escriptura de la pàgina faci de la fletxa.</td>
+      <td>Moviment visual sobre el full: un caràcter al llarg de la línia o canvi a la línia contigua segons el mode d'escriptura.</td>
     </tr>
     <tr>
       <td><code>wordLeft</code>, <code>wordRight</code>, <code>wordUp</code>, <code>wordDown</code></td>
-      <td>Tal com es veu al full: una paraula al llarg de la línia; de través, el principi o el final del paràgraf.</td>
+      <td>Moviment visual per paraules al llarg de la línia; en sentit transversal, salt a l'inici o al final del paràgraf.</td>
     </tr>
     <tr>
       <td><code>next</code>, <code>previous</code></td>
-      <td>Un caràcter en l'ordre del text.</td>
+      <td>Un caràcter endavant o enrere en l'ordre lògic del text.</td>
     </tr>
     <tr>
       <td><code>nextWord</code>, <code>previousWord</code></td>
-      <td>Una paraula en l'ordre del text, fins al paràgraf següent quan en aquest no queda cap paraula.</td>
+      <td>Una paraula endavant o enrere en l'ordre lògic del text, passant al paràgraf següent quan s'acaba l'actual.</td>
     </tr>
     <tr>
       <td><code>lineStart</code>, <code>lineEnd</code></td>
-      <td>Les vores de la línia tal com la parteix la pàgina.</td>
+      <td>Els dos extrems de la línia tal com la parteix la pàgina.</td>
     </tr>
     <tr>
       <td><code>lineBefore</code>, <code>lineAfter</code></td>
-      <td>La línia anterior o posterior en l'ordre del text, a la posició objectiu.</td>
+      <td>La línia anterior o posterior en ordre de lectura, mantenint la posició objectiu.</td>
     </tr>
     <tr>
       <td><code>blockStart</code>, <code>blockEnd</code></td>
-      <td>El principi o el final del paràgraf; des d'allà, els del veí.</td>
+      <td>El principi o el final del paràgraf; si ja hi ets, salta al del paràgraf veí.</td>
     </tr>
     <tr>
       <td><code>textStart</code>, <code>textEnd</code></td>
-      <td>El primer o l'últim lloc del text a les pàgines.</td>
+      <td>La primera o l'última posició de tot el text maquetat.</td>
     </tr>
   </tbody>
 </table>
 
-- `goal` és una posició transversal a la línia, en px des del principi de la seva columna. Retorna el `goal` que va respondre el moviment anterior, perquè una sèrie d'`up` i `down` conservi la seva posició fins a la columna següent. Després de `lineEnd` val `Infinity`, que es manté als finals de les línies.
-- `wordStop` diu on s'atura un moviment de paraula endavant: al final (`'end'`) de la paraula (per defecte, com fa macOS) o al principi (`'start'`) de la següent (com fa Windows).
-- `locale` és l'idioma de les paraules; si no hi és, el del document.
-- Les tecles que el visor associa a aquests moviments (Opció o Ctrl per a les paraules, Ordre o Inici i Fi per a les vores) són a la [pàgina d'edició](/ca/docs/integration-editing#el-cursor-i-les-seves-tecles).
+- **`goal`**: posició transversal en px des del principi de la columna. Passa a la crida següent el `goal` retornat per l'anterior perquè les seqüències d'`up` i `down` mantinguin la columna visual fins i tot en travessar línies curtes. Després de `lineEnd`, `goal` pren el valor `Infinity` per continuar enganxat al final de cada línia.
+- **`wordStop`**: controla on s'atura el salt de paraula cap endavant: `'end'` (al final de la paraula, per defecte com a macOS) o `'start'` (a l'inici de la paraula següent, com a Windows).
+- **`locale`**: idioma usat per a la segmentació de paraules (per defecte, el del document).
+- Les dreceres de teclat que el visor assigna a aquests moviments es detallen a [la guia d'edició](/ca/docs/integration-editing#el-cursor-i-les-seves-tecles).
 
 ### Les altres peces
 
@@ -546,87 +475,86 @@ després.
   <tbody>
     <tr>
       <td><code>caretBlocks(doc)</code></td>
-      <td>Els blocs el text dels quals recorre un cursor, en ordre de lectura: els títols que pinta un disseny al lloc del seu encapçalament, els trossos d'un paràgraf que compon un exercici; no un encapçalament amagat sota una banda, ni una caixa al voltant d'altres blocs.</td>
+      <td>Retorna en ordre de lectura tots els blocs que recorre un cursor: títols de disseny col·locats al lloc del seu encapçalament i fragments textuals dels exercicis, excloent encapçalaments ocults sota bandes i caixes contenidores d'altres blocs.</td>
     </tr>
     <tr>
       <td><code>caretRuns(doc, block, line)</code></td>
-      <td>Els trams d'una línia on se situa un cursor, en l'ordre del text (<code>CaretRun</code>: <code>from</code>, <code>to</code> al text pla del bloc, <code>reversed</code>, <code>marks</code> (les posicions planes on s'atura un cursor), <code>left</code>, <code>right</code>, <code>x(plain)</code>, i <code>top</code>, <code>bottom</code> en el tram d'una caplletra o d'un índex). Mai buit.</td>
+      <td>Retorna en ordre lògic els trams d'una línia on pot aturar-se el cursor (<code>CaretRun</code>: <code>from</code>, <code>to</code> sobre el text pla del bloc, <code>reversed</code>, <code>marks</code> amb les parades vàlides, <code>left</code>, <code>right</code>, <code>x(plain)</code>, més <code>top</code> i <code>bottom</code> en caplletres o índexs). Mai no retorna una llista buida.</td>
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>El lloc (<code>CaretSpot</code>: <code>blockIndex</code> entre els <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>) on se situa una posició; <code>caretSpotNear</code> recorre a la vora més propera del bloc més proper.</td>
+      <td>Localitza la posició exacta (<code>CaretSpot</code>: <code>blockIndex</code> dins <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>). <code>caretSpotNear</code> recorre a la vora més propera del bloc més proper.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
-      <td>Un lloc com una <code>CaretLine</code> al full; un lloc com una posició del Markdown, segons el costat on es queda el cursor.</td>
+      <td>Converteix un <code>CaretSpot</code> en una <code>CaretLine</code> sobre el full o en un offset del Markdown respectant el costat on es queda el cursor.</td>
     </tr>
     <tr>
       <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
-      <td>L'índex a <code>doc.blocks</code> del bloc que conté un cursor: entre dos blocs (una línia en blanc, text encara no maquetat), el més proper, i si empaten, l'anterior, perquè el que es tecleja després d'un paràgraf es vegi al seu final. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> exclòs) limita la cerca a les pàgines d'un capítol en un llibre cosit; la segona crida troba el bloc d'una història que arriba d'un altre capítol a una pàgina (-1 quan cap no el conté).</td>
+      <td>Troba l'índex dins <code>doc.blocks</code> del bloc corresponent a un cursor (entre dos blocs tria el més proper i, en cas d'empat, l'anterior perquè escriure després d'un paràgraf es mostri al seu final). <code>pages</code> (<code>&#123; from, to &#125;</code>, amb <code>to</code> exclòs) acota la cerca a les pàgines d'un capítol en un llibre unit; la segona funció busca el bloc d'una continuació arribada d'un altre capítol (o retorna <code>-1</code>).</td>
     </tr>
     <tr>
       <td><code>chipTextAt(block, offset)</code></td>
-      <td>Les paraules del xip entre les quals és una posició, tal com estan escrites, amb la posició al Markdown de cada caràcter (<code>&#123; text, map &#125;</code>), o <code>null</code>. El que conté una superfície d'entrada mentre una persona escriu entre les lletres d'un xip, perquè un mètode d'entrada anomeni un rang d'aquestes paraules.</td>
+      <td>Retorna les paraules del xip on es troba una posició tal com estan escrites, amb el mapa d'offsets al Markdown per a cada caràcter (<code>&#123; text, map &#125;</code>), o <code>null</code>. Alimenta la superfície d'entrada quan s'escriu dins d'un xip perquè els IME puguin adreçar-s'hi.</td>
     </tr>
     <tr>
       <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
-      <td>Cada segment d'una línia allà on es pinta (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, i <code>letters</code>, <code>printed</code>, <code>box</code> quan escau); la x d'una posició dins d'un segment; el segment que hi ha sota una x d'una línia del cos, o de les línies d'un peu o d'una cel·la.</td>
+      <td>Calcula la posició pintada de cada segment d'una línia (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, i opcionalment <code>letters</code>, <code>printed</code>, <code>box</code>); obté la coordenada <code>x</code> dins d'un segment; o identifica el segment sota una <code>x</code> en línies del cos, peus o cel·les.</td>
     </tr>
     <tr>
       <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
-      <td>Quants caràcters del text pla representa un segment (<code>VDTSegment</code>): una referència o la crida d'una nota compten com un, imprimeixin el que imprimeixin, i un guionet que ha afegit el tall, el guionet que una línia repeteix del compost per on es va tallar l'anterior i els tatweels d'una caixida no en compten cap. <code>foldRefRuns</code> uneix en un sol segment els trams en què es pinta una referència (una etiqueta en versaletes).</td>
+      <td>Calcula quants caràcters del text pla representa un <code>VDTSegment</code>: referències i crides de nota compten com 1 independentment del text imprès, mentre que guions de partició, guions repetits en compostos partits i tatweels de caixida compten com 0. <code>foldRefRuns</code> fusiona en un únic segment els trams d'una referència (per exemple, una etiqueta en versaletes).</td>
     </tr>
     <tr>
       <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
-      <td>Dins d'un segment: on comencen els seus grafemes (<code>null</code> quan cada unitat UTF-16 és un grafema i el segment no porta interlletratge), la x d'una posició i la posició més propera a una x, grafema a grafema, i la posició que dona un punt a les dues files d'una nota warichu.</td>
+      <td>Navegació interna grafema a grafema dins d'un segment: llista d'inicis de grafema (<code>null</code> si cada unitat UTF-16 és un grafema i no hi ha interlletratge), coordenada <code>x</code> d'una posició, posició més propera a una <code>x</code> i càlcul de posició sobre les dues files d'una nota warichu.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
-      <td>Posicions del Markdown davant del text pintat (pla) del bloc, i les extensions en x que cobreix un rang pla en una línia.</td>
+      <td>Tradueix posicions del Markdown al text pla pintat del bloc i calcula els intervals horitzontals en <code>x</code> d'un rang dins d'una línia.</td>
     </tr>
     <tr>
       <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
-      <td>La x i la caixa d'un cursor en una línia (<code>CaretPlace</code>: <code>x</code> i la <code>CaretBox</code> <code>top</code>, <code>bottom</code>, en el marc del bloc; un superíndex o un subíndex té caixa pròpia), els espais que pengen més enllà del final d'una línia a la maquetació d'edició (<code>LineHang</code>: la <code>x</code> on comença el primer, el <code>step</code> amb signe de cadascun, <code>count</code>), l'última posició plana on pot estar un cursor en una línia, l'avanç amb signe d'un espai al final d'una línia, i l'avanç d'un espai en una font CSS.</td>
+      <td>Calcula la <code>x</code> i la caixa vertical d'un cursor (<code>CaretPlace</code>: <code>x</code> i <code>CaretBox</code> <code>top</code>/<code>bottom</code> en coordenades del bloc, amb caixa pròpia per a índexs), els espais finals que pengen en mode d'edició (<code>LineHang</code>: <code>x</code> inicial, <code>step</code> amb signe i <code>count</code>), l'última posició plana vàlida de la línia, l'avanç amb signe d'un espai final i l'amplada d'un espai en una font CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
-      <td>La posició, el bloc i el capítol que hi ha sota un punt donat en el marc de flux de la pàgina (<code>SourceHit</code>: <code>offset</code>, <code>blockId?</code>, <code>chapter?</code>).</td>
+      <td>Resol la posició, el bloc i el capítol sota un punt expressat en coordenades del marc de flux de la pàgina (<code>SourceHit</code>: <code>offset</code>, <code>blockId?</code>, <code>chapter?</code>).</td>
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>Prenen una pàgina o qualsevol cosa que en porti la composició (<code>ComposedPageLike</code>). La matriu d'un marc compost (<code>FrameAffine</code>, null per a un bloc que no és en cap marc), punts cap a dins i cap a fora del marc, i si un punt del marc es pinta (fals més enllà del peu d'un marc que desborda).</td>
+      <td>Accepten una pàgina o qualsevol objecte compatible (<code>ComposedPageLike</code>). Retornen la matriu afí d'un marc compost (<code>FrameAffine</code>, o <code>null</code> fora de marcs), transformen punts cap a dins i cap a fora del marc i comproven si un punt queda visible (<code>false</code> més enllà del peu d'un marc desbordat).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Retolació de còmics: el marc propi d'una bafarada, la posició sota un punt o la més propera, i els rectangles que cobreix un rang en les seves paraules (<code>BalloonTextRect</code>, en el marc de la bafarada). Prenen <code>BalloonTextOptions</code>: <code>measure</code> (una <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; per defecte <code>measureIn(lang)</code>, la mesura del navegador), <code>lang</code> (el <code>documentShapingLanguage</code> del document) i <code>slop</code> (el marge més enllà dels extrems d'una línia que encara compta com els seus glifs).</td>
+      <td>Geometria per a retolació de còmics: sistema de coordenades de la bafarada, hit-testing exacte o aproximat i rectangles de rang (<code>BalloonTextRect</code>). Accepten <code>BalloonTextOptions</code>: <code>measure</code> (<code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; per defecte <code>measureIn(lang)</code>), <code>lang</code> (<code>documentShapingLanguage</code>) i <code>slop</code> (marge de tolerància fora dels extrems d'una línia).</td>
     </tr>
     <tr>
       <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Títols que pinta un disseny: quins textos de banda conté una pàgina (<code>BandCaretTitle</code>), el bloc en el marc compost del qual es pinta un text, si un text reprodueix els caràcters del seu Markdown (el número d'un capítol que escriu el disseny no ho fa), les caixes de les seves línies (<code>BandLineBox</code>) i les posicions davant dels seus caràcters.</td>
+      <td>Utilitats per a títols dibuixats per un disseny: textos de banda d'una pàgina (<code>BandCaretTitle</code>), bloc propietari dins un marc compost, si el text reflecteix literalment el Markdown (a diferència d'un número de capítol generat), caixes de línia (<code>BandLineBox</code>) i conversió entre offsets i caràcters.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
-      <td>Què més pot tocar un punt: un enllaç (<code>LinkTarget</code>: un recurs, una àncora, una nota al peu, una pàgina o una URL) i on va a parar, una referència, la pàgina d'una fila de l'índex, una imatge de disseny, on es va col·locar un recurs.</td>
+      <td>Detecció d'elements interactius sota un punt: enllaços (<code>LinkTarget</code>: recurs, àncora, nota al peu, pàgina o URL) i la seva destinació, referències, números de pàgina de l'índex general, imatges de disseny i ubicació de recursos.</td>
     </tr>
     <tr>
       <td><code>documentShapingLanguage(doc)</code>, <code>measureInLanguage(lang, text, font)</code>, <code>isMirroredPage(doc, pageIndex)</code></td>
-      <td>L'idioma en què es mesura el text del document, una mesura en aquest idioma (<code>null</code> sense canvas), i si una pàgina es compon de dreta a esquerra en un marc reflectit.</td>
+      <td>Retornen l'idioma de conformació tipogràfica del document, una mesura de text en aquell idioma (<code>null</code> sense canvas) i si una pàgina es compon de dreta a esquerra en un marc reflectit.</td>
     </tr>
   </tbody>
 </table>
 
-Aquestes peces treballen en tres espais. El full és la pàgina tal com es
-pinta. El marc de flux és el full girat de manera que les línies van
-d'esquerra a dreta i se segueixen cap avall (`pageToFlow` i `flowToPage` de
-`postext` fan la conversió; en una pàgina sense girar d'esquerra a dreta tots
-dos són el mateix). Un bloc dins d'un marc compost té el seu propi espai dins
-del flux (`intoBlockSpace`). Les deteccions de clics reben punts del marc de
-flux, excepte `designImageFileIdAtPixel`, que rep un punt del full. Les sis
-crides del principi d'aquesta pàgina fan aquestes conversions per tu.
+Aquestes primitives operen en tres sistemes de coordenades:
+
+1. **El full**: la pàgina exactament tal com es pinta.
+2. **El marc de flux**: el full rotat de manera que les línies sempre corren d'esquerra a dreta i de dalt a baix (`pageToFlow` i `flowToPage` de `postext` fan la conversió; en pàgines horitzontals d'esquerra a dreta coincideix amb el full).
+3. **L'espai del bloc**: el sistema propi d'un bloc dins d'un marc compost (`intoBlockSpace`).
+
+Les funcions de detecció de clics de baix nivell esperen punts en el marc de flux (tret de `designImageFileIdAtPixel`, que treballa directament sobre el full). Les sis funcions principals de dalt s'encarreguen de totes aquestes conversions automàticament.
 
 ## Al Receptari
 
-- [Seleccionar a la pàgina i llegir el rang del Markdown](/ca/cookbook/selection-as-markdown-range) i [Fer clic a la pàgina per trobar l'original](/ca/cookbook/click-to-markdown-source): rangs i posicions des del visor.
-- [Ressaltats a partir d'una llista de rangs](/ca/cookbook/highlights-from-ranges) i [Resultats de cerca dibuixats sobre les pàgines](/ca/cookbook/search-results-on-pages): molts rangs dibuixats alhora.
-- [El teu propi canvas: renderPage, rangeRects i caretAt](/ca/cookbook/own-canvas-page-view): una vista de pàgina sense el visor.
-- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): un segon cursor dibuixat pel sistema amb `caretRect`.
+- [Seleccionar a la pàgina i llegir el rang del Markdown](/ca/cookbook/selection-as-markdown-range) i [Fer clic a la pàgina per trobar l'original](/ca/cookbook/click-to-markdown-source): com llegir rangs i posicions des del visor.
+- [Ressaltats a partir d'una llista de rangs](/ca/cookbook/highlights-from-ranges) i [Resultats de cerca dibuixats sobre les pàgines](/ca/cookbook/search-results-on-pages): com pintar múltiples ressaltats alhora.
+- [El teu propi canvas: renderPage, rangeRects i caretAt](/ca/cookbook/own-canvas-page-view): com construir una vista de pàgina personalitzada sense el visor.
+- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): com dibuixar un segon cursor des de la teva aplicació amb `caretRect`.

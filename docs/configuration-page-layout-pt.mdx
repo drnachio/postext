@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuração: página e diagramação',
   sidebarTitle: 'Página e diagramação',
-  description: 'O tamanho da página, as margens e a grade de linhas de base, a numeração das páginas, e as colunas e as medianizes entre elas',
+  description: 'Dimensões da página, margens espelhadas, lado da encadernação, grade de linhas de base, marcas de corte, numeração, colunas, medianizes e escrita vertical',
   lang: 'pt',
   lastUpdated: '2026-11-10',
   readingTime: '36 min',
   order: 5,
   parent: 'configuration',
-  plainSummary: "Esta página reúne os ajustes da folha. Você escolhe o tamanho da página, as margens, o lado da encadernação e a grade em que as linhas de texto se apoiam. Define como as páginas são contadas e como os números de página são escritos. Define quantas colunas a página tem e quanto espaço fica entre elas, e se o texto corre em linhas horizontais ou verticais. Os cabeçalhos e rodapés têm uma página própria.",
+  plainSummary: "Esta referência reúne tudo o que define a geometria física da folha e das colunas da sua publicação. Você configura o tamanho de refile, as margens espelhadas para páginas duplas, o lado da encadernação, as marcas de corte com sangria e a grade de linhas de base que mantém o ritmo vertical do texto. Também escolhe como os números de página são contados e formatados em sistemas latinos, do Leste Asiático, árabes e cirílicos. Por fim, define o número de colunas, o vão das medianizes, o comportamento de figuras flutuantes e a direção da escrita horizontal ou vertical. Cabeçalhos e rodapés têm sua própria página de configuração.",
 };
 
 # Configuração: página e diagramação
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Página
 
-A propriedade `page` controla as dimensões físicas e a aparência da página.
+A propriedade `page` define a folha física — suas dimensões de refile, margens, lado de encadernação, grade de linhas de base, marcas gráficas e numeração — antes de qualquer texto ser composto.
 
 <table>
   <thead>
@@ -33,25 +33,25 @@ A propriedade `page` controla as dimensões físicas e a aparência da página.
       <td><code>sizePreset</code></td>
       <td><code>PageSizePreset</code></td>
       <td><code>'17x24'</code></td>
-      <td>Tamanho de página predefinido. Use <code>'custom'</code> para definir largura e altura explícitas.</td>
+      <td>Formato de refile predefinido. Use <code>'custom'</code> quando quiser informar largura e altura explícitas.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension</code></td>
       <td><code>17 cm</code></td>
-      <td>Largura da página. Vem de <code>sizePreset</code> quando omitida; um valor explícito sempre prevalece (use <code>sizePreset: 'custom'</code> para tamanhos totalmente personalizados).</td>
+      <td>Largura da página. É herdada de <code>sizePreset</code> quando omitida; um valor explícito sempre prevalece (use <code>sizePreset: 'custom'</code> para formatos sob medida).</td>
     </tr>
     <tr>
       <td><code>height</code></td>
       <td><code>Dimension</code></td>
       <td><code>24 cm</code></td>
-      <td>Altura da página. Vem de <code>sizePreset</code> quando omitida; um valor explícito sempre prevalece.</td>
+      <td>Altura da página. É herdada de <code>sizePreset</code> quando omitida; um valor explícito sempre prevalece.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td><code>2 cm</code> em cima e embaixo, <code>1.5 cm</code> à esquerda e à direita</td>
-      <td>Espaço entre a borda da página e a área de conteúdo. Cada lado (superior, inferior, esquerdo, direito) é definido de forma independente. Com <code>mirror: true</code> as margens passam a ser de <em>páginas espelhadas</em>: <code>left</code> é a margem interna (do lado da lombada) e <code>right</code> a externa; as páginas ímpares (a página 1 é ímpar) as mantêm como foram escritas e as pares as trocam, de modo que a área de conteúdo (e com ela as colunas, as faixas de flutuantes, os contêineres de cabeçalho e rodapé e as faixas de abertura) muda de lado na página dupla. Padrão <code>false</code>. Veja abaixo.</td>
+      <td>Espaço entre a borda refilada da página e a mancha gráfica (área de conteúdo), ajustado de forma independente em cada lado (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>). Com <code>mirror: true</code>, ativam-se as <em>margens espelhadas</em>: <code>left</code> passa a ser a margem interna (junto à lombada) e <code>right</code> a externa (junto ao corte frontal). As páginas ímpares (começando pela página 1) aplicam os valores como definidos, enquanto as pares invertem esquerda e direita — deslocando colunas, faixas de flutuantes, cabeçalhos, rodapés e faixas de abertura ao longo da página dupla. O padrão é <code>mirror: false</code>. Veja abaixo.</td>
     </tr>
     <tr>
       <td><code>backgroundColor</code></td>
@@ -63,38 +63,38 @@ A propriedade `page` controla as dimensões físicas e a aparência da página.
       <td><code>dpi</code></td>
       <td><code>number</code></td>
       <td><code>300</code></td>
-      <td>Os pixels por polegada com que a diagramação trabalha: como as unidades físicas (cm, mm, in, pt) viram pixels da diagramação. Um bitmap sem resolução própria ocupa um pixel da diagramação por pixel da imagem e, assim, é impresso com esse número de ppi: mantenha 300 para impressão, ou dê uma resolução às imagens (<code>Resource.bitmap.resolution</code>, <code>layout.bitmapResolution</code>; veja [Formato do documento › Tamanho do bitmap](/pt/docs/document-format-resources#tamanho-do-bitmap)). O [preflight](/pt/docs/configuration-pdf-output#preflight) verifica a resolução efetiva de cada imagem.</td>
+      <td>Densidade em pixels por polegada (ppi) usada pelo motor para converter unidades físicas (cm, mm, in, pt) em pixels de diagramação. Um bitmap sem resolução própria ocupa um pixel de diagramação por pixel da imagem e é impresso nessa densidade: mantenha <code>300</code> para impressão gráfica ou defina a resolução das imagens em <code>Resource.bitmap.resolution</code> ou <code>layout.bitmapResolution</code> (veja [Formato do documento › Tamanho do bitmap](/pt/docs/document-format-resources#tamanho-do-bitmap)). O [preflight](/pt/docs/configuration-pdf-output#preflight) verifica a resolução efetiva de cada imagem.</td>
     </tr>
     <tr>
       <td><code>cutLines</code></td>
       <td><code>CutLinesConfig</code></td>
       <td>desativado</td>
-      <td>Mostra marcas de corte nos cantos da página para o refile na gráfica. Quando ativado, o canvas cresce para incluir a área de sangria e as marcas de corte. Veja abaixo.</td>
+      <td>Desenha marcas de corte nos cantos de refile e amplia a folha para incluir a área de sangria. Veja abaixo.</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
       <td><code>BaselineGridConfig</code></td>
       <td>desativado</td>
-      <td>Desenha a grade de linhas de base sobre as páginas, para conferir o ritmo vertical. A diagramação se ajusta à grade quer ela seja desenhada, quer não. <code>pdfGeneration.baselineGrid: false</code> a deixa fora do PDF. Veja abaixo.</td>
+      <td>Sobrepõe a grade de linhas de base às páginas renderizadas para conferir o ritmo vertical. O motor alinha o texto à grade estando as linhas visíveis ou não; use <code>pdfGeneration.baselineGrid: false</code> para ocultá-la no PDF final. Veja abaixo.</td>
     </tr>
     <tr>
       <td><code>pageNumbering</code></td>
       <td><code>PageNumberingConfig</code></td>
       <td><code>format: 'decimal'</code>, <code>startAt: 1</code></td>
-      <td>Como os rótulos das páginas são escritos e o número em que a contagem começa. Veja <a href="#numeração">Numeração</a>.</td>
+      <td>Formato de numeração padrão e número inicial das páginas. Veja <a href="#numeração">Numeração</a>.</td>
     </tr>
     <tr>
       <td><code>binding</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td>A borda em que o livro é encadernado. <code>'auto'</code> equivale a <code>'right'</code> quando <code>layout.writingMode</code> é <code>'vertical-rl'</code>, quando o documento corre da direita para a esquerda (<a href="/pt/docs/configuration-language#direção-do-texto"><code>direction</code></a>) ou quando a seção <a href="/pt/docs/configuration-comics#quadrinhos"><code>comics</code></a> dele é lida da direita para a esquerda (um mangá, uma edição em japonês ou em chinês tradicional), e a <code>'left'</code> nos demais casos. Um livro encadernado à direita abre numa página da esquerda e espelha as margens no sentido contrário. Vale para o livro inteiro: o <code>layout</code> próprio de um estilo de título nunca o altera. Veja <a href="#encadernação">Encadernação</a>.</td>
+      <td>Borda em que o livro é encadernado. <code>'auto'</code> resolve para <code>'right'</code> quando <code>layout.writingMode</code> é <code>'vertical-rl'</code>, quando o documento corre da direita para a esquerda (<a href="/pt/docs/configuration-language#direção-do-texto"><code>direction</code></a>) ou quando a seção <a href="/pt/docs/configuration-comics#quadrinhos"><code>comics</code></a> tem leitura da direita para a esquerda (mangás ou edições japonesas e em chinês tradicional); nos demais casos, resolve para <code>'left'</code>. Livros encadernados à direita abrem em uma página esquerda e espelham as margens no sentido inverso. Vale para a obra inteira e não é alterado pelo <code>layout</code> de um estilo de título. Veja <a href="#encadernação">Encadernação</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Margens espelhadas
 
-Livros são lidos em páginas duplas, e a margem interna costuma ser diferente da externa. `margins.mirror` transforma as quatro margens em margens de páginas espelhadas:
+Em livros encadernados, o leitor enxerga as páginas em pares abertos (página dupla), e a margem junto à lombada quase sempre pede proporções diferentes da margem externa. Ativar `margins.mirror: true` transforma as quatro medidas laterais em margens espelhadas:
 
 ```json
 {
@@ -110,22 +110,22 @@ Livros são lidos em páginas duplas, e a margem interna costuma ser diferente d
 }
 ```
 
-Com essa configuração, toda página ímpar tem uma margem de 2,2 cm à esquerda (a lombada) e de 1,4 cm à direita (o corte frontal); toda página par tem 1,4 cm à esquerda (o corte frontal) e 2,2 cm à direita (a lombada). Cada página diagramada traz a própria `contentArea` no `VDTPage`; por isso, tudo o que deriva dela (colunas, faixas de flutuantes na largura total, contêineres de cabeçalho e rodapé e faixas de abertura `span: 'page'`) segue automaticamente a geometria espelhada. Os quadros de página e de sangria usados pelos elementos de design ancorados em `'page'` / `'bleed'` não são afetados: eles descrevem a folha física, não as margens.
+Com essa configuração, toda página ímpar recebe 2,2 cm à esquerda (a lombada) e 1,4 cm à direita (o corte frontal), enquanto toda página par inverte os lados para 1,4 cm à esquerda e 2,2 cm à direita. Como cada `VDTPage` diagramada calcula sua própria `contentArea`, tudo o que deriva da mancha gráfica — colunas, faixas de flutuantes em largura total, contêineres de cabeçalho e rodapé e faixas de abertura `span: 'page'` — desloca-se automaticamente na página dupla. Já os elementos de design ancorados em `'page'` ou `'bleed'` permanecem fixos, pois têm como referência a folha física, e não as margens.
 
 ### Encadernação
 
-“Documentos em chinês compostos na vertical são encadernados do lado direito, e os compostos na horizontal, do lado esquerdo” ([clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)). `page.binding: 'right'` diagrama um livro para a borda direita:
+“Documentos em chinês compostos na vertical são encadernados do lado direito, e os compostos na horizontal, do lado esquerdo” ([clreq §7.1.1.1](https://www.w3.org/TR/clreq/#x7-1-1-1-basic-elements-of-page-formatting)). Configurar `page.binding: 'right'` adapta toda a geometria do livro para encadernação pela borda direita:
 
-- A página 1 continua ímpar e continua sendo o recto; por isso, `breakBefore.parity`, `:::pagebreak{parity}`, os elementos de design com `parity` e toda contagem de páginas mantêm o sentido. O que muda é o lado em que fica o recto: a página da esquerda da página dupla. Um capítulo que abre num novo recto abre numa página da esquerda ([clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)).
-- Com `margins.mirror`, `left` continua sendo a margem interna, mas são as páginas ímpares que trocam: a página 1 tem a margem interna à direita, a página 2 à esquerda. Uma coluna lateral `oneAndHalf` em `'outer'` / `'inner'`, um flutuante girado que encosta na lombada, as margens das páginas de parte e os ícones de canto dos boxes em `'outer'` / `'inner'` seguem a mesma regra.
-- O documento informa isso (`VDTDocument.binding: 'right'`); por isso, um aplicativo hospedeiro nunca precisa ler a configuração: o Sandbox mostra suas páginas duplas como `[3 | 2]`, com a página 1 sozinha à esquerda da lombada, e o visualizador HTML dele avança as páginas da direita para a esquerda, abrindo na ponta direita, com a seta da esquerda indo para a página seguinte. `renderToHtml` no modo múltiplo dispõe a fileira da direita para a esquerda.
-- O PDF traz `/ViewerPreferences << /Direction /R2L >>` e `/PageLayout /TwoPageRight` (a página 1 sozinha, depois em pares), marcado ou não. O Acrobat e o Foxit seguem essas indicações; o visualizador embutido do Chrome ignora as duas.
+- **Recto e verso**: a página 1 continua sendo ímpar e continua sendo o recto; por isso, `breakBefore.parity`, `:::pagebreak{parity}`, elementos de design filtrados por `parity` e toda a contagem de páginas mantêm o sentido original. O que muda é o lado da página dupla ocupado pelo recto: em um livro encadernado à direita, ele fica à esquerda, de modo que um capítulo que abre em um novo recto inicia em uma página esquerda ([clreq §7.1.3.3](https://www.w3.org/TR/clreq/#x7-1-3-3-how-to-handle-headings-with-new-recto-and-page-break)).
+- **Geometria espelhada**: com `margins.mirror`, `left` continua representando a margem interna (da lombada), mas agora são as páginas ímpares que trocam de lado em vez das pares: a página 1 coloca a margem interna à direita e a página 2 à esquerda. Colunas laterais (`oneAndHalf`) em `'outer'` ou `'inner'`, flutuantes girados voltados para a lombada, margens de páginas de parte e ícones de canto em `'outer'` / `'inner'` seguem exatamente essa mesma regra.
+- **Comportamento nos visualizadores**: o motor grava `VDTDocument.binding: 'right'` no documento diagramado para que nenhum aplicativo hospedeiro precise inspecionar a configuração bruta. O Sandbox exibe as páginas duplas como `[3 | 2]`, com a página 1 isolada à esquerda da lombada; o visualizador HTML avança da direita para a esquerda (abrindo na extremidade direita, com a seta esquerda avançando); e `renderToHtml` no modo múltiplo dispõe a fileira da direita para a esquerda.
+- **Indicações para leitores de PDF**: o PDF exportado inclui `/ViewerPreferences << /Direction /R2L >>` e `/PageLayout /TwoPageRight` (página 1 sozinha, seguida de pares), seja marcado ou não. O Acrobat e o Foxit respeitam ambas as diretivas; o visualizador embutido do Chrome ignora as duas.
 
-Fólios e cabeços não mudam de lugar sozinhos: um modelo que imprime o número da página no canto externo precisa ter seus elementos de páginas ímpares e pares ajustados para a borda direita (os elementos aceitam `parity`).
+Cabeços e fólios não mudam de lado por conta própria: um modelo que imprime o número da página nos cantos externos precisa posicionar explicitamente os elementos de páginas ímpares e pares usando `parity` para a encadernação à direita.
 
-Um livro escrito da direita para a esquerda (árabe, persa, hebraico…) também é encadernado à direita: `'auto'` dá a borda direita quando a [`direction`](/pt/docs/configuration-language#direção-do-texto) do documento resulta em `'rtl'`. Um livro assim também espelha todo o fluxo, de modo que sua primeira coluna é a da direita, e os recuos, os marcadores de lista, os flutuantes e as notas ficam à direita; os espaços de cabeçalho e rodapé continuam físicos. Veja [Composição árabe](/pt/docs/arabic-layout#ordem-das-páginas-e-encadernação-à-direita).
+Livros em escrita da direita para a esquerda (árabe, persa, hebraico e outras) também são encadernados à direita: `'auto'` seleciona `'right'` sempre que [`direction`](/pt/docs/configuration-language#direção-do-texto) resolve para `'rtl'`. Além da encadernação à direita, obras RTL espelham todo o fluxo de texto — a primeira coluna passa a ser a da direita, e recuos, marcadores de lista, flutuantes e notas alinham-se à direita — enquanto os espaços de cabeçalho e rodapé permanecem posicionados fisicamente na folha. Veja [Composição árabe](/pt/docs/arabic-layout#ordem-das-páginas-e-encadernação-à-direita).
 
-Uma HQ lida da direita para a esquerda também é encadernada à direita: `'auto'` dá a borda direita quando a configuração tem uma seção `comics` cujo sentido de leitura resulta em `'rtl'`. É o caso de um mangá (`comics.artDirection: 'rtl'`) e de uma edição em japonês ou em chinês tradicional de uma HQ ocidental. Quem decide é a seção, para o livro inteiro, e não os blocos `:::page` de um capítulo. Veja [Quadrinhos](/pt/docs/comics#sentido-de-leitura).
+Histórias em quadrinhos lidas da direita para a esquerda seguem a mesma lógica: `'auto'` resolve para `'right'` sempre que a configuração inclui uma seção `comics` cujo sentido de leitura resulta em `'rtl'`. É o caso de mangás (`comics.artDirection: 'rtl'`) e de edições em japonês ou chinês tradicional de quadrinhos ocidentais. Essa escolha vale para o livro inteiro pela seção de configuração, e não por blocos `:::page` isolados. Veja [Quadrinhos](/pt/docs/comics#sentido-de-leitura).
 
 ### Predefinições de tamanho de página
 
@@ -141,28 +141,30 @@ Uma HQ lida da direita para a esquerda também é encadernada à direita: `'auto
   <tbody>
     <tr><td><code>'11x17'</code></td><td>11 cm</td><td>17 cm</td><td>Livros de bolso</td></tr>
     <tr><td><code>'12x19'</code></td><td>12 cm</td><td>19 cm</td><td>Brochura padrão</td></tr>
-    <tr><td><code>'17x24'</code></td><td>17 cm</td><td>24 cm</td><td>Livros técnicos, didáticos</td></tr>
-    <tr><td><code>'21x28'</code></td><td>21 cm</td><td>28 cm</td><td>Revistas, relatórios (perto do A4)</td></tr>
+    <tr><td><code>'17x24'</code></td><td>17 cm</td><td>24 cm</td><td>Livros técnicos e didáticos</td></tr>
+    <tr><td><code>'21x28'</code></td><td>21 cm</td><td>28 cm</td><td>Revistas e relatórios (próximo ao A4)</td></tr>
     <tr><td><code>'broadsheet'</code></td><td>375 mm</td><td>597 mm</td><td>Jornais em formato standard (broadsheet)</td></tr>
     <tr><td><code>'berliner'</code></td><td>315 mm</td><td>470 mm</td><td>Jornais em formato berliner</td></tr>
     <tr><td><code>'tabloid'</code></td><td>280 mm</td><td>430 mm</td><td>Jornais em formato tabloide</td></tr>
-    <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>Jornais em formato compacto (um standard dobrado ao meio)</td></tr>
-    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>Livros de bolso (folha de impressão de 70 × 90 cm, 32 folhas)</td></tr>
+    <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>Jornais em formato compacto (standard dobrado ao meio)</td></tr>
+    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>Livros de bolso (folha de 70 × 90 cm, 32 folhas)</td></tr>
     <tr><td><code>'84x108/32'</code></td><td>130 mm</td><td>200 mm</td><td>Romances</td></tr>
-    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>Livros didáticos, ensaios</td></tr>
+    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>Livros didáticos e ensaios</td></tr>
     <tr><td><code>'70x108/16'</code></td><td>170 mm</td><td>260 mm</td><td>Obras de referência</td></tr>
-    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>Livros ilustrados, revistas</td></tr>
-    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>Álbuns, revistas</td></tr>
+    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>Livros ilustrados e revistas</td></tr>
+    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>Álbuns e revistas</td></tr>
   </tbody>
 </table>
 
 <Illustration name="PageSizes" data='{"title": "Predefinições de tamanho de página", "desc": "Quatro predefinições de tamanho de página embutidas, desenhadas em escala proporcional: bolso 11x17, brochura 12x19, técnico 17x24 e quase A4 21x28 cm.", "caption": "Predefinições desenhadas em escala proporcional.", "sizes": [{"name": "11×17", "dims": "Bolso", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "Brochura", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "Didático", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-Os seis formatos de folha da imprensa em russo (desde o postext 1.100) dão a página refilada da norma GOST 5773; ficaram fora do desenho, assim como os quatro formatos de jornal, novos no postext 1.18: uma página standard tem quase quatro vezes a área de uma de 21 × 28. Os jornais costumam ser compostos com o [layout `'multiple'`](#tipos-de-layout); seis colunas são comuns num standard, e cinco num tabloide.
+Os seis formatos editoriais russos (introduzidos no postext 1.100) correspondem às medidas refiladas da norma GOST 5773; eles não aparecem na ilustração proporcional, assim como os quatro formatos jornalísticos adicionados no postext 1.18 — afinal, um jornal standard tem quase quatro vezes a área de uma página de 21 × 28 cm. Jornais costumam usar o [layout `'multiple'`](#tipos-de-layout), com seis colunas no formato standard e cinco no tabloide.
 
 ### Grade de linhas de base
 
-A grade de linhas de base é o ritmo do texto corrido: linhas separadas por uma entrelinha do corpo, contadas a partir do topo da área de conteúdo. A diagramação a usa quer ela seja desenhada, quer não: títulos, fins de lista, boxes, figuras e fórmulas em destaque devolvem o texto à grade (a menos que o próprio `snapToGrid` deles esteja desligado), e assim as linhas de colunas vizinhas continuam alinhadas. `enabled` só desenha as linhas, no canvas, no PDF e nas visualizações do Sandbox, para conferir esse ritmo; ligá-lo ou desligá-lo não move nada. As linhas cobrem apenas o texto real da página (da primeira linha de texto à última); por isso, as faixas de flutuantes, páginas em branco de paridade e o espaço vazio no fim não mostram grade.
+A grade de linhas de base marca o ritmo vertical do texto corrido: são linhas invisíveis espaçadas pela entrelinha do corpo do texto, contadas a partir do topo da área de conteúdo. O motor alinha o texto a ela quer a grade seja desenhada na tela, quer não — depois de títulos, fins de lista, boxes, figuras e fórmulas em destaque, o texto volta a apoiar-se na grade (a menos que `snapToGrid` esteja desligado no elemento), garantindo que as linhas de colunas vizinhas caminhem alinhadas.
+
+A opção `enabled` serve apenas como guia visual no canvas, no PDF e nas visualizações do Sandbox para conferir esse alinhamento; ligá-la ou desligá-la não desloca nenhum elemento. As linhas só são traçadas onde há texto real na página (da primeira à última linha), mantendo limpos os espaços de flutuantes, as páginas em branco de paridade e a sobra inferior da coluna.
 
 <table>
   <thead>
@@ -178,7 +180,7 @@ A grade de linhas de base é o ritmo do texto corrido: linhas separadas por uma 
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Se as linhas da grade são desenhadas (canvas e PDF). Afeta só o desenho: a diagramação é a mesma nos dois casos.</td>
+      <td>Exibe as linhas da grade no canvas e no PDF para conferência visual; a diagramação em si não muda.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -190,12 +192,12 @@ A grade de linhas de base é o ritmo do texto corrido: linhas separadas por uma 
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Espessura das linhas da grade.</td>
+      <td>Espessura do traço da grade.</td>
     </tr>
   </tbody>
 </table>
 
-Onde um bloco começa é decisão do seu estilo. Cada estilo que pode começar numa linha da grade tem um interruptor `snapTopToGrid`, desligado por padrão: `headings` (e um nível ou um estilo de título), `bodyText`, `paragraphStyles[]`, `calloutStyles[]`, as listas, `math` e `resourceTypes[]`. Ligado, o espaço acima do bloco é arredondado até a próxima linha da grade, seja qual for o fim do bloco anterior. O topo de uma coluna está sempre na grade.
+A decisão de iniciar um bloco exatamente sobre a grade cabe ao seu estilo. Todo estilo de bloco que pode alinhar-se à grade traz a chave `snapTopToGrid` (desligada por padrão): `headings` (além de níveis ou estilos de título individuais), `bodyText`, `paragraphStyles[]`, `calloutStyles[]`, listas, `math` e `resourceTypes[]`. Quando ativada, o espaço acima do bloco é arredondado até a próxima linha da grade, independentemente de onde o bloco anterior terminou. O topo de cada coluna já nasce sempre alinhado à grade.
 
 ```ts
 page: {
@@ -205,7 +207,7 @@ page: {
 
 ### Marcas de corte
 
-Quando ativadas, o canvas cresce para incluir uma área de sangria, e o motor desenha marcas de corte em cada canto para a produção gráfica. O PDF dá a cada página uma TrimBox e uma BleedBox; um arquivo [PDF/X](/pt/docs/configuration-fonts-colors-viewers#pdfx-1a-e-pdfx-4) as tem mesmo sem marcas de corte. No Sandbox, elas são definidas em **Exportação › Preparação para impressão**.
+Quando ativadas, o canvas cresce para acomodar a sangria, e o motor desenha marcas de corte em cada canto de refile para a gráfica. No PDF, cada página recebe uma `TrimBox` e uma `BleedBox` — e um arquivo [PDF/X](/pt/docs/configuration-fonts-colors-viewers#pdfx-1a-e-pdfx-4) inclui essas caixas mesmo quando as marcas de corte estão desligadas. No Sandbox, esses ajustes ficam em **Exportação › Preparação para impressão**.
 
 <table>
   <thead>
@@ -221,56 +223,56 @@ Quando ativadas, o canvas cresce para incluir uma área de sangria, e o motor de
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Se o canvas cresce com a sangria e desenha as marcas de corte.</td>
+      <td>Expande a folha com sangria e desenha as marcas de corte nos quatro cantos.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>Área extra em volta da página, usada como sangria de impressão.</td>
+      <td>Margem de segurança extra ao redor da página para sangria de impressão.</td>
     </tr>
     <tr>
       <td><code>markLength</code></td>
       <td><code>Dimension</code></td>
       <td><code>5 mm</code></td>
-      <td>Comprimento de cada marca de corte.</td>
+      <td>Comprimento de cada traço de marca de corte.</td>
     </tr>
     <tr>
       <td><code>markOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>3 mm</code></td>
-      <td>Distância entre a borda de refile e o início de cada marca de corte. Uma marca nunca começa dentro da sangria: quando <code>bleed</code> é maior, a marca começa na borda da sangria.</td>
+      <td>Distância entre a linha de refile e o início da marca de corte. Uma marca nunca invade a sangria: se <code>bleed</code> for maior que <code>markOffset</code>, ela começa na borda externa da sangria.</td>
     </tr>
     <tr>
       <td><code>markWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25 pt</code></td>
-      <td>Espessura das marcas de corte.</td>
+      <td>Espessura dos traços das marcas de corte.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Cor das marcas de corte no canvas (a visualização na tela). O PDF sempre as pinta em cor de registro (veja abaixo).</td>
+      <td>Cor das marcas de corte no canvas (visualização em tela). O PDF sempre as imprime em cor de registro (veja abaixo).</td>
     </tr>
     <tr>
       <td><code>foldMarks</code></td>
       <td><code>Dimension[]</code></td>
       <td>nenhuma</td>
-      <td>Onde uma folha de capa dobra ou é vincada, medido a partir do bordo esquerdo do corte: uma marca curta acima e abaixo da folha em cada um, fora da sangria, desenhada como as marcas de corte. É definida por <code>coverPage</code> numa folha de capa.</td>
+      <td>Posições de dobra ou vinco em uma folha de capa, medidas a partir da borda esquerda de corte: desenha um traço curto acima e abaixo da folha em cada medida, fora da sangria e no mesmo estilo das marcas de corte. Definida por <code>coverPage</code> em folhas de capa.</td>
     </tr>
   </tbody>
 </table>
 
-A folha cresce `bleed + markOffset + markLength` em cada lado, e a página refilada fica no meio dela. Cada canto do refile recebe duas marcas de comprimento `markLength`, cada uma alinhada com uma das bordas que se encontram ali. Uma marca começa `markOffset` fora do refile, ou na borda da sangria quando `bleed` é o maior dos dois, para que nenhuma marca fique sobre arte que entra na sangria. Com os padrões (3 mm de sangria, 3 mm de afastamento), as marcas vão de 3 a 8 mm fora do refile, e uma faixa em branco de 3 mm de largura contorna a folha por fora delas. `cropMarkSegments(page, doc.config.page, doc.trimOffset)` devolve as oito marcas de uma página em pixels da página, as mesmas que os renderizadores canvas e PDF desenham. O terceiro argumento é a posição do refile dentro da folha, o valor a partir do qual o `TrimBox` do PDF é escrito; se omitido, é calculado a partir de `cutLines` da mesma forma.
+A folha final cresce `bleed + markOffset + markLength` em cada lado, mantendo a página refilada centralizada. Cada canto recebe duas marcas de comprimento `markLength`, alinhadas às bordas de corte que ali se encontram. Como a marca começa a `markOffset` do refile (ou na borda da sangria quando `bleed` for maior), nenhum traço se sobrepõe à arte sangrada. Com os padrões (3 mm de sangria e 3 mm de afastamento), as marcas estendem-se de 3 a 8 mm além do refile, cercadas por uma borda limpa de 3 mm na extremidade da folha. A função `cropMarkSegments(page, doc.config.page, doc.trimOffset)` devolve as oito marcas de uma página em pixels da folha — exatamente as mesmas desenhadas pelos renderizadores canvas e PDF. O terceiro argumento indica o deslocamento do refile dentro da folha (a origem da `TrimBox` do PDF); quando omitido, é calculado a partir de `cutLines` da mesma maneira.
 
-Nada além das marcas é impresso fora da sangria. Tudo o que a página pinta, incluindo os elementos de design ancorados em `'page'` ou `'bleed'`, é recortado na caixa de sangria no canvas, no PDF e na saída HTML, como faz uma exportação de DTP: uma faixa ou uma imagem colocada de propósito além da sangria é cortada na borda da sangria, onde o refile a perderia de qualquer forma. Até o postext 1.4, um elemento assim passava por cima das marcas até a borda da folha.
+Nada além das marcas é impresso fora da área de sangria. Todo conteúdo pintado na página — incluindo elementos de design ancorados em `'page'` ou `'bleed'` — é recortado exatamente na caixa de sangria no canvas, no PDF e no HTML, como em qualquer fechamento profissional de pré-impressão: uma faixa ou imagem que avance além da sangria é aparada na borda da sangria, onde a guilhotina a descartaria de qualquer forma (até o postext 1.4, esses elementos invadiam as marcas até a borda extrema da folha).
 
-No PDF (`postext-pdf`), a MediaBox de cada página é a folha inteira. A página também traz uma TrimBox, a página refilada, e uma BleedBox, o refile mais a sangria, que as ferramentas de imposição e de preflight leem. As marcas são pintadas em cor de registro, a separação `/All`, e por isso saem em todas as chapas. Isso vale qualquer que seja o espaço de cor em que o PDF é escrito (RGB, escala de cinza ou CMYK): um preto comum chegaria à gráfica como preto composto ou apenas na chapa do preto. `color` só se aplica ao canvas.
+No PDF (`postext-pdf`), a `MediaBox` de cada página corresponde à folha completa, acompanhada pela `TrimBox` (página refilada) e pela `BleedBox` (refile mais sangria), lidas diretamente pelos sistemas de imposição e preflight. As marcas são gravadas em cor de registro (a separação `/All`) para sair em todas as chapas de impressão, qualquer que seja o espaço de cor do PDF (RGB, escala de cinza ou CMYK) — um preto comum iria apenas para a chapa do preto ou viraria preto composto. Por isso, a propriedade `color` afeta apenas o canvas.
 
 ### Numeração
 
-O bloco `page.pageNumbering` controla como os rótulos de página são formatados e onde o contador começa. Ele define apenas o padrão do documento inteiro; para reiniciar a numeração no meio do documento (por exemplo, elementos pré-textuais em algarismos romanos passando a capítulos em decimais a partir de 1), use a diretiva `:::numbering` (veja **Formato do documento → Diretivas**).
+O bloco `page.pageNumbering` define o estilo de formatação dos fólios (rótulos de página) e o valor inicial da contagem. Ele estabelece o padrão do livro inteiro; para reiniciar ou trocar a numeração ao longo da obra — por exemplo, passar de algarismos romanos nos elementos pré-textuais para algarismos arábicos a partir do capítulo 1 — use a diretiva `:::numbering` (veja **Formato do documento → Diretivas**).
 
 <table>
   <thead>
@@ -286,22 +288,22 @@ O bloco `page.pageNumbering` controla como os rótulos de página são formatado
       <td><code>format</code></td>
       <td><code>'decimal' | 'lower-roman' | 'upper-roman' | 'lower-alpha' | 'upper-alpha'</code>, ou um estilo do Leste Asiático</td>
       <td><code>'decimal'</code></td>
-      <td>Estilo numérico usado nos rótulos de página. Os estilos do Leste Asiático (<code>'trad-chinese-informal'</code> numera as páginas 一, 二, 三) estão listados em <a href="#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>.</td>
+      <td>Sistema numeral usado nos rótulos das páginas. Os formatos do Leste Asiático (como <code>'trad-chinese-informal'</code> para 一, 二, 三) estão listados em <a href="#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>.</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Valor numérico atribuído à primeira página, qualquer que seja o formato. <code>format: 'lower-roman', startAt: 1</code> gera <code>i, ii, iii, …</code>; <code>format: 'decimal', startAt: 17</code> gera <code>17, 18, 19, …</code>.</td>
+      <td>Valor numérico atribuído à primeira página, qualquer que seja o formato escolhido. Por exemplo, <code>format: 'lower-roman', startAt: 1</code> gera <code>i, ii, iii, …</code>; já <code>format: 'decimal', startAt: 17</code> gera <code>17, 18, 19, …</code>.</td>
     </tr>
   </tbody>
 </table>
 
-O rótulo calculado fica guardado em cada `VDTPage` como `pageLabel` e é o valor em que o marcador <code>\{pageNumber\}</code> de cabeçalho e rodapé se resolve. Os PDFs emitem uma árvore numérica <code>/PageLabels</code>, para que o indicador de página e a navegação “Ir para a página” do Preview e do Acrobat correspondam exatamente aos rótulos impressos. Um estilo para o qual o PDF não tem código (numerais chineses, algarismos circulados e de largura total) é escrito página por página, e assim o leitor também mostra 一, 二, 三.
+O rótulo resultante é gravado em cada `VDTPage` na propriedade `pageLabel` e alimenta o marcador <code>\{pageNumber\}</code> usado em cabeçalhos e rodapés. Os PDFs exportados incluem uma árvore <code>/PageLabels</code>, garantindo que o indicador de página e o comando “Ir para a página” no Preview e no Acrobat coincidam exatamente com os números impressos na folha. Nos formatos sem código nativo na especificação PDF (como numerais chineses, algarismos circulados e de largura total), o rótulo é gravado página a página para que o leitor também exiba 一, 二, 三.
 
 #### Grafias dos formatos de numeração
 
-Três ajustes escolhem um formato de numeração, e cada um ganhou uma grafia própria: os rótulos de página (`page.pageNumbering.format` e `:::numbering{format=…}`) dizem `lower-roman`, as listas numeradas (`orderedLists.numberFormat`) dizem `arabic` para decimal, e os tipos de recurso (`counterFormat`) dizem `roman-lower`. Todos aceitam todas as grafias abaixo; por isso, um formato copiado de um ajuste funciona nos outros. Os nomes não diferenciam maiúsculas de minúsculas; as formas de um caractere, sim (`i` e `I` são diferentes).
+Três configurações diferentes escolhem formatos de numeração, e cada uma consagrou um vocabulário próprio: os rótulos de página (`page.pageNumbering.format` e `:::numbering{format=…}`) usam `lower-roman`, as listas ordenadas (`orderedLists.numberFormat`) usam `arabic` para decimal, e os tipos de recurso (`counterFormat`) usam `roman-lower`. Na prática, todas aceitam qualquer uma das grafias equivalentes listadas na tabela abaixo — você pode copiar um nome de formato de uma propriedade para outra sem preocupação. Os nomes ignoram maiúsculas e minúsculas, mas os símbolos de um único caractere diferenciam caixa (`i` e `I` produzem resultados distintos).
 
 <table>
   <thead>
@@ -343,29 +345,29 @@ Três ajustes escolhem um formato de numeração, e cada um ganhou uma grafia pr
   </tbody>
 </table>
 
-Os estilos do Leste Asiático mantêm seus nomes de [CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese) nos três ajustes. Os numerais chineses informais escrevem 十 de 10 a 19 sem um 一 à frente (十二, mas 一百一十), um único 零 para uma sequência de zeros dentro do número (一百零一, 一千零五十), e 万 ou 萬 para dez mil, 亿 ou 億 para cem milhões (一万零一十). Só `cjk-decimal` usa 〇, algarismo por algarismo, como se escrevem os anos (二〇二六, GB/T 15835—2011). Os troncos param em 10, os ramos em 12 e os algarismos circulados em 50; além disso, o número sai em algarismos. `一` e `壹` seguem a escrita do `locale` do documento: tradicional para `zh-Hant`, `zh-TW` ou `zh-HK`, simplificada nos outros casos. Algumas edições antigas escrevem 101 como 一百一, sem 零; o Postext não imprime essa forma.
+Os formatos do Leste Asiático preservam os nomes da especificação [CSS Counter Styles](https://www.w3.org/TR/css-counter-styles-3/#limited-chinese) nas três configurações. Os numerais chineses informais grafam 十 de 10 a 19 sem um 一 inicial (十二, mas 一百一十), usam um único 零 para qualquer sequência interna de zeros (一百零一, 一千零五十), e empregam 万 ou 萬 para dez mil e 亿 ou 億 para cem milhões (一万零一十). Apenas `cjk-decimal` usa 〇 dígito a dígito, como na grafia de anos (二〇二六, GB/T 15835—2011). Os troncos celestes vão até 10, os ramos terrestres até 12 e os algarismos circulados até 50; acima desses limites, o valor passa a ser composto em algarismos comuns. Os tokens `一` e `壹` seguem a escrita definida pelo `locale` do documento: tradicional para `zh-Hant`, `zh-TW` ou `zh-HK`, e simplificada nos demais casos. Algumas edições antigas grafam 101 como 一百一, omitindo o 零; o Postext não gera essa variante.
 
-Os estilos japoneses (desde o postext 1.16) também seguem as CSS Counter Styles. `japanese-informal` escreve 十 sem um 一 à frente e sem 零 para uma casa vazia (百一, 千十), e `japanese-formal` os 大字 壱 弐 参 拾 百 阡, com 壱 mantido antes de cada unidade (壱拾, 壱百). O CSS para os dois em 9.999; o Postext continua em grupos de quatro algarismos com 万 億 兆 (no formal, 萬 億 兆), e cada grupo mantém seu 一 antes de uma unidade: 一万一 é 10.001, 一億一万 é 100.010.000. Num documento em japonês (`ja`, `ja-JP`…), `一` significa `japanese-informal`; por isso, `第{1:一}章` imprime 第百一章 ali e 第一百零一章 num documento em chinês; `壹` continua sendo os numerais formais chineses. As séries de kana são as listas do CSS: 48 kana na ordem gojūon (incluindo ゐ e ゑ) e 47 na ordem do poema iroha; depois do último, continuam com dois kana (ああ, いい), e não têm zero; por isso, um item numerado 0 imprime `0`. Os algarismos kanji posicionais (二〇二六), a forma dos anos e dos fólios, são `cjk-decimal`.
+Os formatos japoneses (desde o postext 1.16) também seguem as CSS Counter Styles. `japanese-informal` escreve 十 sem o 一 inicial e omite 零 em casas vazias (百一, 千十), enquanto `japanese-formal` usa os caracteres formais 大字 壱 弐 参 拾 百 阡, mantendo 壱 antes de cada unidade (壱拾, 壱百). Enquanto o CSS para ambos em 9.999, o Postext prossegue em grupos de quatro ordens com 万 億 兆 (ou 萬 億 兆 no estilo formal), conservando 一 antes da unidade em cada grupo: `一万一` representa 10.001 e `一億一万` representa 100.010.000. Em um documento em japonês (`ja`, `ja-JP`…), o token `一` significa `japanese-informal`: assim, `第{1:一}章` imprime `第百一章` em japonês e `第一百零一章` em chinês, ao passo que `壹` continua reservado aos numerais formais chineses. As séries de kana seguem as listas do CSS — 48 kana na ordem gojūon (incluindo ゐ e ゑ) e 47 na ordem do poema iroha —, dobrando após o último caractere (ああ, いい) e sem representação para zero (um item numerado 0 imprime `0`). Os algarismos kanji posicionais (二〇二六), típicos de anos e fólios, correspondem a `cjk-decimal`.
 
-Os estilos árabes mantêm o nome do CSS quando o CSS tem um (`arabic-indic`, `persian`; `urdu` e `maghrebi-abjad`, das *Ready-made Counter Styles* do W3C, são lidos como `persian` e `arabic-abjad-maghrebi`). `arabic` mantém o sentido antigo, os algarismos europeus. `arabic-abjad` escreve os numerais abjad aditivos do árabe clássico e da foliação de manuscritos, do valor mais alto para o mais baixo: 11 é يا, 1.446 é غتمو, e a contagem dos milhares vem antes de غ (2.000 بغ, 1.002 غب); acima de 999.999, o número sai em algarismos. A nota do W3C usa esse nome para uma série de 28 letras em que 11 é ك; o Postext chama essa série de `abjad`, a numeração por letras dos itens de lista na ordem abjad (أ، ب، ج، د، هـ), e de `hijai` a ordem alfabética (أ، ب، ت، ث). As duas escrevem a primeira letra com sua hamza (أ), e um heh que ficaria isolado como هـ, com um tatweel, para que nenhuma seja lida como os algarismos ١ e ٥; depois de 28, elas dobram, como faz `lower-alpha` (أأ, أب). Os valores magrebinos seguem o mnemônico صعفض قرست ثخذ ظغش (ص 60, ض 90); a lista do W3C troca ص e ض. Um único أ não distingue as duas séries de letras; por isso, os tokens delas são as quatro primeiras letras de cada uma: `{1:أبجد}`, `{1:أبتث}`. Os algarismos do próprio documento são definidos com [`numerals`](/pt/docs/configuration-language#algarismos-do-documento).
+Os formatos árabes mantêm os nomes do CSS sempre que houver um (`arabic-indic`, `persian`; já `urdu` e `maghrebi-abjad`, das *Ready-made Counter Styles* do W3C, são interpretados como `persian` e `arabic-abjad-maghrebi`). O nome `arabic` preserva seu sentido original de algarismos arábicos europeus. `arabic-abjad` gera os numerais abjad aditivos do árabe clássico e da foliação de manuscritos, do maior valor para o menor: 11 é `يا`, 1.446 é `غتمو`, e o multiplicador dos milhares precede `غ` (2.000 `بغ`, 1.002 `غب`), passando a algarismos comuns acima de 999.999. Como a nota do W3C usa esse nome para uma série alfabética de 28 letras na qual 11 é `ك`, o Postext distingue as duas: `abjad` produz a numeração alfabética na ordem abjad (`أ، ب، ج، د، هـ`) e `hijai` segue a ordem alfabética moderna (`أ، ب، ت، ث`). Ambas grafam a primeira letra com hamza (`أ`) e o heh final isolado com tatweel (`هـ`), evitando confusão visual com os dígitos `١` e `٥`; depois da 28ª letra, passam a dobrar como `lower-alpha` (`أأ`, `أب`). Os valores magrebinos seguem o mnemônico صعفض قرست ثخذ ظغش (`ص` = 60, `ض` = 90; a lista do W3C inverte `ص` e `ض`). Como um único `أ` não distinguiria as duas ordens alfabéticas, seus tokens usam as quatro primeiras letras de cada série: `{1:أبجد}` e `{1:أبتث}`. Os algarismos do texto do documento são configurados em [`numerals`](/pt/docs/configuration-language#algarismos-do-documento).
 
-As séries cirílicas (desde o postext 1.100) são as da nota do W3C *Ready-made Counter Styles*, cada uma sem as letras que as suas listas não usam (em russo, ё, й, ъ, ы, ь). As letras `а` e `А` como nome de formato são cirílicas, não as latinas `a` e `A`.
+As séries cirílicas (desde o postext 1.100) acompanham a nota *Ready-made Counter Styles* do W3C, excluindo as letras ausentes em listas de cada idioma (em russo, ё, й, ъ, ы, ь). Como nomes de formato de um caractere, `а` e `А` pertencem ao alfabeto cirílico — não os confunda com as letras latinas `a` e `A`.
 
-As outras grafias servem para configurações que ninguém verifica por tipo: predefinições em JSON e JavaScript puro. Os tipos do TypeScript continuam nomeando só a grafia própria de cada ajuste (a que o Sandbox escreve e a configuração resolvida (`doc.config`) guarda, incluindo os nomes do Leste Asiático); por isso, um `PostextConfig` tipado se atém a ela, e outra grafia exige um cast.
+Os sinônimos cruzados existem para facilitar configurações sem checagem de tipos, como arquivos JSON e JavaScript puro. As definições TypeScript continuam exigindo a grafia própria de cada propriedade — que é a forma gravada pelo Sandbox e pela configuração resolvida (`doc.config`), incluindo os nomes do Leste Asiático —, portanto um `PostextConfig` tipado segue a grafia canônica daquela propriedade (ou exige coerção de tipo).
 
 ```js
-// JavaScript ou uma predefinição JSON (em TypeScript, a grafia própria de cada ajuste)
-orderedLists: { numberFormat: 'decimal' },          // igual a 'arabic'
-page: { pageNumbering: { format: 'roman-lower' } }, // igual a 'lower-roman'
-resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // igual a 'roman-upper'
+// JavaScript ou uma predefinição JSON (em TypeScript, use a grafia própria de cada ajuste)
+orderedLists: { numberFormat: 'decimal' },          // equivale a 'arabic'
+page: { pageNumbering: { format: 'roman-lower' } }, // equivale a 'lower-roman'
+resourceTypes: [{ id: 'plate', counterFormat: 'upper-roman', … }], // equivale a 'roman-upper'
 ```
 
-A resolução da configuração (`doc.config`) converte os formatos de lista e de página para a grafia do próprio ajuste (`'decimal'` vira `'arabic'` em `orderedLists`, `'roman-lower'` vira `'lower-roman'` em `page.pageNumbering`), e `stripConfigDefaults` descarta uma grafia do valor padrão. Os painéis do Sandbox mostram cada um dos três ajustes na própria grafia, qualquer que seja a usada na configuração. Qualquer outro valor (`roman`, `01`, um erro de digitação) numera em decimal em vez de imprimir `undefined`, e é informado como um [aviso de configuração](/pt/docs/configuration-fonts-colors-viewers#avisos-de-configuração). Os modelos de numeração de títulos aceitam os mesmos nomes depois dos dois-pontos (`{1:roman-upper}` é `{1:I}`), ao lado do `{1:01}` próprio deles, com zeros à esquerda.
+Durante a resolução da configuração (`doc.config`), o motor normaliza os formatos de lista e de página para a grafia própria de cada campo (`'decimal'` vira `'arabic'` em `orderedLists`, e `'roman-lower'` vira `'lower-roman'` em `page.pageNumbering`), enquanto `stripConfigDefaults` remove grafias equivalentes ao padrão. Nos painéis do Sandbox, cada um dos três ajustes aparece sempre em sua grafia nativa, independentemente de como foi escrito na entrada. Qualquer valor não reconhecido (`roman`, `01` ou um erro de digitação) recorre à numeração decimal em vez de imprimir `undefined` e gera um [aviso de configuração](/pt/docs/configuration-fonts-colors-viewers#avisos-de-configuração). Os modelos de numeração de títulos aceitam os mesmos formatos após dois-pontos (`{1:roman-upper}` equivale a `{1:I}`), além do formato próprio `{1:01}` com zeros à esquerda.
 
 
 ## Diagramação
 
-A propriedade `layout` controla como as colunas se dispõem dentro da área de conteúdo.
+A propriedade `layout` organiza a divisão da mancha gráfica em colunas, define o respiro entre elas e controla como figuras, tabelas e boxes flutuantes se posicionam em torno do texto.
 
 <Illustration name="ColumnGutter" data='{"title": "Colunas, medianiz e margem", "desc": "Uma página dividida em três colunas: cada coluna é a área de conteúdo do texto, as medianizes são os vãos verticais entre as colunas, e a margem é a borda em branco entre o limite da página e a primeira coluna.", "caption": "As colunas recebem o texto. As medianizes as separam. As margens emolduram o conteúdo.", "pageLabel": "Página", "gutterLabel": "Medianiz", "columnLabel": "Coluna", "marginLabel": "Margem"}' />
 
@@ -385,179 +387,175 @@ A propriedade `layout` controla como as colunas se dispõem dentro da área de c
       <td><code>layoutType</code></td>
       <td><code>'single' | 'double' | 'oneAndHalf' | 'multiple'</code></td>
       <td><code>'double'</code></td>
-      <td>Disposição das colunas. Veja abaixo os detalhes de cada tipo.</td>
+      <td>Disposição das colunas na página. Veja os detalhes de cada opção abaixo.</td>
     </tr>
     <tr>
       <td><code>columnCount</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Em quantas colunas iguais um layout <code>'multiple'</code> divide o corpo: um número inteiro de 3 a 8. Um valor fora desse intervalo, ou que não seja inteiro, é limitado e informado (veja <a href="#tipos-de-layout">Tipos de layout</a>). O layout <code>'multiple'</code> próprio de um estilo de título usa o número do documento, a menos que defina o seu. Desde o postext 1.18.</td>
+      <td>Quantidade de colunas iguais em um layout <code>'multiple'</code>: inteiro entre 3 e 8. Valores fora dessa faixa ou fracionários são arredondados/limitados com aviso (veja <a href="#tipos-de-layout">Tipos de layout</a>). Um estilo de título com <code>'multiple'</code> herda o valor do documento, salvo se definir o seu. Desde o postext 1.18.</td>
     </tr>
     <tr>
       <td><code>gutterWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75 cm</code></td>
-      <td>Espaço horizontal entre as colunas. Só se aplica a layouts de várias colunas.</td>
+      <td>Vão horizontal (medianiz) entre colunas adjacentes. Aplica-se apenas a layouts com duas ou mais colunas.</td>
     </tr>
     <tr>
       <td><code>sideColumnPercent</code></td>
       <td><code>number</code></td>
       <td><code>33</code></td>
-      <td>Largura da coluna lateral como porcentagem da área de conteúdo. Qualquer valor que deixe alguma largura para as duas colunas é usado como foi escrito; um que não deixe é limitado, e o build informa isso (veja <a href="#tipos-de-layout">Tipos de layout</a>). Só se aplica ao layout <code>'oneAndHalf'</code>.</td>
+      <td>Largura da coluna lateral como porcentagem da área de conteúdo. Qualquer valor que preserve espaço útil para ambas as colunas é usado exatamente como definido; valores extremos são limitados com aviso no build (veja <a href="#tipos-de-layout">Tipos de layout</a>). Exclusivo do layout <code>'oneAndHalf'</code>.</td>
     </tr>
     <tr>
       <td><code>sideColumnRole</code></td>
       <td><code>'text' | 'floats'</code></td>
       <td><code>'text'</code></td>
-      <td>O que a coluna lateral recebe: texto corrido (que flui para ela depois da coluna principal), ou apenas os recursos e boxes colocados com <code>span: 'side'</code>, uma coluna de margem só para flutuantes. Apenas <code>'oneAndHalf'</code>. Com <code>'text'</code>, um parágrafo que passa de uma coluna para a outra é quebrado de novo para a largura da coluna em que continua; até o postext 1.4, ele mantinha as linhas da coluna em que tinha começado, e uma linha composta para a coluna principal ultrapassava a lateral, que a cortava.</td>
+      <td>Papel da coluna lateral no layout <code>'oneAndHalf'</code>: receber texto corrido (que continua nela após a coluna principal) ou atuar como canal exclusivo para recursos e boxes com <code>span: 'side'</code>. Com <code>'text'</code>, um parágrafo que atravessa da coluna principal para a lateral é recomputado para a largura da nova coluna (até o postext 1.4, ele conservava a medida da coluna inicial e transbordava além da borda).</td>
     </tr>
     <tr>
       <td><code>sideColumnSide</code></td>
       <td><code>'right' | 'left' | 'outer' | 'inner'</code></td>
       <td><code>'right'</code></td>
-      <td>Borda da área de conteúdo em que fica a coluna lateral. <code>'outer'</code> / <code>'inner'</code> seguem a paridade da página quando as margens são espelhadas (a borda externa de um recto é a direita; a de um verso, a esquerda). Apenas <code>'oneAndHalf'</code>.</td>
+      <td>Lado da mancha gráfica ocupado pela coluna lateral no layout <code>'oneAndHalf'</code>. Com margens espelhadas, <code>'outer'</code> e <code>'inner'</code> acompanham a paridade da página (borda externa à direita no recto e à esquerda no verso).</td>
     </tr>
     <tr>
       <td><code>columnRule</code></td>
       <td><code>ColumnRuleConfig</code></td>
       <td>desativado</td>
-      <td>Fio opcional desenhado entre as colunas. Veja abaixo.</td>
+      <td>Fio fino opcional desenhado no centro de cada medianiz para separar colunas. Veja abaixo.</td>
     </tr>
     <tr>
       <td><code>fitFiguresToPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Reduz uma figura (bitmap ou SVG) cuja imagem, legenda e nota ficariam mais altas que a área de conteúdo até que caibam nela (uma imagem com área segura, <code>Resource.safeArea</code>, primeiro é recortada dentro dela na largura total, e só é reduzida se ainda não couber), e compõe menor uma figura em linha um pouco alta demais para o espaço que resta na coluna (até a metade da largura, com a legenda mantendo a medida da coluna), para que ela fique junto do texto. Uma imagem reduzida se posiciona no espaço dela conforme <code>placement.align</code>. O visualizador HTML liga essa opção, já que suas páginas têm só a altura da tela; as páginas impressas são dimensionadas para as figuras que contêm.</td>
+      <td>Reduz proporcionalmente figuras (bitmap ou SVG) cujo conjunto de imagem, legenda e nota ultrapasse a altura da área de conteúdo até que caibam (imagens com <code>Resource.safeArea</code> são primeiro recortadas em largura total e só são reduzidas se ainda excederem a altura). Também encolhe uma figura em linha que quase cabe no restante da coluna (até metade da largura, mantendo a legenda na medida integral da coluna) para mantê-la junto do texto. Imagens reduzidas alinham-se conforme <code>placement.align</code>. Ativado no visualizador HTML, onde as páginas acompanham a altura da tela; no impresso, costuma ficar desligado.</td>
     </tr>
     <tr>
       <td><code>bitmapResolution</code></td>
       <td><code>'document' | 'file' | number</code></td>
       <td><code>'document'</code></td>
-      <td>Como um bitmap sem <code>bitmap.resolution</code> próprio obtém o tamanho natural de impressão. <code>'document'</code> lê os pixels dele a <code>page.dpi</code>; um número é o ppi de todos esses bitmaps (<code>300</code>: uma imagem de 2400 px tem 203,2 mm de largura, qualquer que seja o dpi da página); <code>'file'</code> usa a resolução que o arquivo informa (<code>bitmap.fileResolution</code>), em que 72 e 96 contam como não informados, e, sem ela, <code>page.dpi</code>. A coluna continua limitando a imagem, e uma imagem menor nunca é ampliada. Veja <a href="/pt/docs/document-format-resources#tamanho-do-bitmap">Formato do documento › Tamanho do bitmap</a>. Desde o postext 1.24.</td>
+      <td>Define o tamanho físico natural de impressão para bitmaps sem <code>bitmap.resolution</code> própria. <code>'document'</code> lê os pixels segundo <code>page.dpi</code>; um número fixa o ppi para todos esses arquivos (a <code>300</code>, um bitmap de 2400 px mede 203,2 mm de largura qualquer que seja o dpi da página); <code>'file'</code> usa a resolução embutida no arquivo (<code>bitmap.fileResolution</code>), tratando 72 e 96 ppi como ausentes e recorrendo a <code>page.dpi</code>. A largura da coluna continua limitando a imagem, e bitmaps menores nunca são ampliados. Veja <a href="/pt/docs/document-format-resources#tamanho-do-bitmap">Formato do documento › Tamanho do bitmap</a>. Desde o postext 1.24.</td>
     </tr>
     <tr>
       <td><code>floatShrink</code></td>
       <td><code>FloatShrinkConfig</code></td>
       <td><code>mode: 'never'</code></td>
-      <td>O padrão do documento para o <code>placement.shrink</code> (<code>mode</code>: <code>'never'</code>, <code>'page'</code> ou <code>'slot'</code>) e o <code>placement.minScale</code> (<code>minScale</code>, 0.7 quando não definido) de uma imagem flutuante: reduzi-la, mantendo as proporções, ao espaço disponível na posição dela em vez de levá-la adiante (veja <a href="/pt/docs/document-format-resources#posicionamento">Formato do documento › Posicionamento</a>). O posicionamento do recurso e depois o <code>defaultPlacement</code> do tipo dele têm precedência. <code>fitFiguresToPage</code> limita toda figura à área de conteúdo; <code>floatShrink</code> olha a faixa que o flutuante ocuparia de fato: sob uma abertura, ao lado de outros flutuantes ou sobre notas de rodapé. Desde o postext 1.24.</td>
+      <td>Padrão do documento para <code>placement.shrink</code> (<code>mode</code>: <code>'never'</code>, <code>'page'</code> ou <code>'slot'</code>) e <code>placement.minScale</code> (<code>minScale</code>, padrão 0.7) em imagens flutuantes: reduz a imagem proporcionalmente para caber no espaço realmente disponível na posição, em vez de adiá-la (veja <a href="/pt/docs/document-format-resources#posicionamento">Formato do documento › Posicionamento</a>). As regras em <code>defaultPlacement</code> do tipo de recurso e no posicionamento individual do recurso têm precedência. Enquanto <code>fitFiguresToPage</code> verifica a área de conteúdo inteira, <code>floatShrink</code> mede a faixa real sob uma abertura, ao lado de outros flutuantes ou acima de notas de rodapé. Desde o postext 1.24.</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>TextWrapConfig</code></td>
       <td><code>minTextWidth: 12em</code>, <code>minLinesBeside: 2</code>, <code>defaultWidth: 0.45</code></td>
-      <td>Texto composto ao lado de uma imagem ou caixa mais estreita que a coluna (<code>placement.wrap</code>, o <code>wrap</code> de uma caixa): <code>gap</code>, o espaço entre o elemento e o texto (uma linha do corpo quando não definido); <code>minTextWidth</code>, a medida mais estreita que o texto ao lado pode ter, um comprimento ou uma parte da coluna (mais estreita: o elemento ocupa a faixa inteira, com um aviso <code>textWrap</code>); <code>minLinesBeside</code>, o mínimo de linhas que vale a pena compor ao lado; <code>defaultWidth</code>, a parte da coluna que um elemento contornado ocupa quando não define <code>width</code>. Veja <a href="/pt/docs/document-format-resources#contorno-de-texto">Formato do documento › Contorno de texto</a>. Desde o postext 1.24.</td>
+      <td>Controla o texto composto ao lado de imagens ou boxes mais estreitos que a coluna (<code>placement.wrap</code> ou <code>wrap</code> do boxe): <code>gap</code> define o afastamento entre o elemento e o texto (uma linha do corpo por padrão); <code>minTextWidth</code> fixa a largura mínima aceitável para o texto lateral, como medida ou fração da coluna (abaixo dela, o elemento toma a faixa inteira e gera aviso <code>textWrap</code>); <code>minLinesBeside</code> exige um mínimo de linhas ao lado; e <code>defaultWidth</code> define a fração de coluna ocupada quando o elemento omite <code>width</code>. Veja <a href="/pt/docs/document-format-resources#contorno-de-texto">Formato do documento › Contorno de texto</a>. Desde o postext 1.24.</td>
     </tr>
     <tr>
       <td><code>floatsAtCitingPage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>O padrão de <code>placement.citingPage</code>: um flutuante <code>'top'</code> ou <code>'auto'</code> pode ocupar o topo da página (um flutuante na largura da página) ou da coluna (um flutuante de coluna) onde cai a linha que o cita pela primeira vez, em vez do primeiro espaço livre depois dessa linha; o texto acima da referência desce para baixo dele (veja <a href="/pt/docs/document-format-resources#posicionamento">Formato do documento › Posicionamento</a>). O posicionamento do recurso e depois o <code>defaultPlacement</code> do tipo dele têm precedência. Desde o postext 1.25.</td>
+      <td>Padrão global para <code>placement.citingPage</code>. Quando ativo, um flutuante <code>'top'</code> ou <code>'auto'</code> pode ocupar o topo da página (se tiver largura de página) ou da coluna (se for de coluna) onde cai sua primeira citação, em vez de aguardar o próximo espaço livre, deslocando o texto anterior à citação para baixo dele (veja <a href="/pt/docs/document-format-resources#posicionamento">Formato do documento › Posicionamento</a>). O <code>defaultPlacement</code> do tipo e o posicionamento próprio do recurso prevalecem. Desde o postext 1.25.</td>
     </tr>
     <tr>
       <td><code>maxTopFraction</code></td>
       <td><code>number</code></td>
       <td><code>0.7</code></td>
-      <td>A maior fração da altura da coluna, de 0 a 1, que um flutuante no topo da página ou da coluna que o cita pode ocupar, junto com os flutuantes que já estão ali, para que a página guarde espaço para o texto (o <code>\topfraction</code> do LaTeX). Um flutuante que ocuparia mais vai para o espaço habitual. Desde o postext 1.25.</td>
+      <td>Fração máxima da altura da coluna (de 0 a 1) que flutuantes no topo podem ocupar na página ou coluna da citação — somados aos que já estão ali —, garantindo espaço para o texto corrido (equivalente ao <code>\topfraction</code> do LaTeX). Um flutuante que ultrapasse esse teto segue para o espaço habitual seguinte. Desde o postext 1.25.</td>
     </tr>
     <tr>
       <td><code>hugClosingFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Na página que fecha um capítulo (e o documento), as figuras e tabelas na largura da página compostas abaixo da última faixa de texto sobem até ficar a um vão de flutuante dela, empilhadas na ordem delas: nada vem depois delas ali. <code>false</code> as deixa onde o posicionamento as colocou, de modo que um flutuante <code>position: 'bottom'</code> termina no pé da página também na página de fechamento, como em todas as outras (numa ficha técnica cujo contorno termina na mesma altura em todas as páginas, por exemplo). Páginas com coluna lateral nunca os movem.</td>
+      <td>Na página final de um capítulo ou do livro, puxa figuras e tabelas em largura total compostas abaixo do último bloco de texto para cima, mantendo-as empilhadas a um vão de flutuante do texto e evitando um vazio exagerado entre o último parágrafo e os flutuantes finais. Com <code>false</code>, flutuantes <code>position: 'bottom'</code> continuam ancorados ao pé da página também no fechamento (útil em fichas técnicas com silhueta inferior uniforme). Ignorado em páginas com coluna lateral.</td>
     </tr>
     <tr>
       <td><code>footFloatRow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Coloca em fila os flutuantes no pé de uma página de várias colunas: uma figura ou tabela citada onde sua coluna já tem outra no pé ocupa o pé da próxima coluna vazia, com a primeira linha da legenda na altura da da vizinha, em vez de se empilhar por cima (a faixa de pé do compositor). Uma imagem com área segura é recortada dentro dela em direção à altura da vizinha. Cada recorte aparece em Verificações. Um flutuante em fila mantém o seu lugar: o que chega depois ao pé de uma das suas colunas fica acima dele. Com três colunas ou mais, a fila continua na coluna seguinte que não tem nada no pé. No Sandbox, <em>Figuras no rodapé em fila</em>, em Diagramação.</td>
+      <td>Dispõe flutuantes inferiores lado a lado em páginas de várias colunas (faixa de pé do paginador): se uma coluna já tem um flutuante no pé, a figura ou tabela citada em seguida ocupa o pé da próxima coluna vazia, alinhando a primeira linha da legenda à do vizinho, em vez de empilhar-se sobre ele. Imagens com área segura são recortadas dentro dela para igualar a altura vizinha (cada recorte aparece em Verificações). Flutuantes já posicionados na fila mantêm seu lugar, e novos flutuantes inferiores naquela coluna empilham-se acima deles; com três ou mais colunas, a fila avança pelas colunas livres seguintes. No Sandbox: <em>Figuras no rodapé em fila</em>, em Diagramação.</td>
     </tr>
     <tr>
       <td><code>alignFloatsAcrossColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Alinha entre colunas as figuras que compartilham uma faixa da página: no pé de colunas vizinhas, a primeira linha das legendas (a legenda mais curta deixa o branco embaixo dela); no topo, a borda inferior das imagens (a imagem mais curta deixa o branco acima dela). Uma imagem que preenche a sua coluna a partir do topo, sem texto embaixo, alinha a sua legenda com as legendas das figuras no pé das colunas ao lado. Só se alinha uma figura sozinha na sua coluna, em pé e inteira: a que ocupa várias colunas, a girada, a que tem a legenda ao lado, um trecho de tabela e a posicionada à mão (<code>placement.pin</code>) mantêm o seu lugar. O branco é lido da posição que cada figura tomou e lido de novo após a última passagem do layout, de modo que uma figura que passou para outra página não guarda branco para uma vizinha que já não tem. O layout faz até duas passagens a mais no início e duas no fim. Funciona junto com <code>footFloatRow</code>, que já alinha um flutuante que se junta ao pé da coluna seguinte. No Sandbox, <em>Alinhar as figuras entre colunas</em>, em Diagramação.</td>
+      <td>Alinha horizontalmente figuras de uma única coluna que compartilham o topo ou o pé de páginas multicoluna: no pé, alinha a primeira linha das legendas (deixando a folga abaixo da legenda mais curta); no topo, alinha a borda inferior das imagens (deixando a folga acima da imagem mais curta). Uma figura que preenche a coluna desde o topo sem texto abaixo alinha sua legenda com as legendas de pé das colunas vizinhas. Aplica-se apenas a figuras íntegras, em pé e de uma coluna — figuras multicoluna, giradas, com legenda lateral, trechos de tabela dividida e figuras fixadas manualmente (<code>placement.pin</code>) permanecem onde estão. Os deslocamentos são recalculados após a última passagem para que figuras que mudaram de página não deixem espaços fantasmas, executando no máximo duas passagens extras no início e duas no fim. Combina naturalmente com <code>footFloatRow</code>. No Sandbox: <em>Alinhar as figuras entre colunas</em>, em Diagramação.</td>
     </tr>
     <tr>
       <td><code>pullFloatsToCitation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Não recomendado. Traz de volta para a página que o cita primeiro um flutuante que ficou fora dela por quatro linhas de texto ou menos (medidas na largura dele na melhor posição daquela página). Faz isso em dois passos, e cada um só é mantido se o flutuante então cair na página da citação, sem uma página a mais, sem atrasar outro flutuante, sem desfazer um nivelamento de colunas já obtido e sem perder nenhum flutuante que abre a página da sua citação (<code>floatsAtCitingPage</code>): primeiro, os parágrafos da página da citação que ficam acima dela recebem a oferta de uma linha a menos (espaçamento entre palavras mais apertado, nunca entre letras), só tantas linhas quantas faltam ao flutuante, e a mudança fica só nas páginas cujo flutuante voltou; depois, uma imagem com <a href="/pt/docs/document-format-resources#área-segura">área segura</a> que continua fora da página é recortada dentro dela, não mais do que o espaço pede, e cada recorte é avisado com <code>floatCropped</code>. As passadas seguintes, como o balanceamento de colunas, mantêm na sua página os flutuantes trazidos. A opção vai contra o posicionamento por regras: onde as regras levam o flutuante para o espaço seguinte, ela toma a página da citação à força, compõe parágrafos mais apertados do que a quebra de linhas escolheu e recorta imagens. Para manter os flutuantes perto da citação pelas regras, use <code>floatsAtCitingPage</code> ou <a href="/pt/docs/document-format-resources#posicionamento"><code>placement.citingPage</code></a> (o flutuante abre a página onde cai a linha que o cita, e o texto acima da referência desce para baixo dele) e <code>placement.shrink: 'slot'</code> (a imagem é composta menor, mantendo as proporções, para ficar na página que a cita). No Sandbox, <em>Atrair as figuras para a página da citação</em>, em Layout.</td>
+      <td>Não recomendado. Tenta trazer de volta para a página da primeira citação um flutuante que tenha ficado de fora por até quatro linhas de texto (na largura de sua melhor posição naquela página). Opera em duas etapas protegidas, mantendo o ajuste apenas se o flutuante voltar à página sem criar páginas extras, atrasar outros flutuantes, quebrar o equilíbrio de colunas ou deslocar um flutuante de abertura por citação (<code>floatsAtCitingPage</code>): primeiro, aperta os parágrafos acima da citação apenas o suficiente em linhas reduzindo o espaço entre palavras (nunca entre letras); depois, se ainda faltar espaço e a imagem tiver <a href="/pt/docs/document-format-resources#área-segura">área segura</a>, recorta-a dentro dela pelo mínimo necessário, emitindo o aviso <code>floatCropped</code>. As passadas seguintes (incluindo o balanceamento de colunas) preservam os flutuantes puxados. Como essa opção força a quebra de linhas e recorta imagens contrariando as regras naturais de composição, prefira <code>floatsAtCitingPage</code> / <a href="/pt/docs/document-format-resources#posicionamento"><code>placement.citingPage</code></a> e <code>placement.shrink: 'slot'</code>. No Sandbox: <em>Atrair as figuras para a página da citação</em>, em Layout.</td>
     </tr>
     <tr>
       <td><code>inlineResourceGap</code></td>
       <td><code>'around' | 'above'</code></td>
       <td><code>'around'</code></td>
-      <td>Onde um recurso em linha (<code>placement.position: 'here'</code>, incorporado com <code>::resource</code>) mantém o vão de flutuante, uma linha. <code>'around'</code> o mantém acima e abaixo do recurso, e o texto seguinte volta à grade de linhas de base abaixo desse vão; um título, uma lista, um boxe ou outro recurso em linha logo depois compartilha o vão de baixo com o próprio espaço acima, valendo o maior dos dois. <code>'above'</code> o mantém só acima: o texto depois do recurso recomeça na linha seguinte da grade, por mais perto que ela esteja (de nada a uma linha), como até o postext 1.4. As configurações guardadas por versões anteriores cujos capítulos incorporam um recurso são lidas com <code>'above'</code>, para que suas páginas não se movam (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Uma configuração escrita em código para a 1.4 mantém o espaçamento antigo definindo ela mesma <code>'above'</code>, ou com <code>pinLegacyInlineGap</code> de <code>postext/bundle</code>.</td>
+      <td>Define onde um recurso em linha (<code>placement.position: 'here'</code>, inserido com <code>::resource</code>) adiciona o vão de uma linha. <code>'around'</code> aplica o vão acima e abaixo do recurso, devolvendo o texto seguinte à grade de linhas de base abaixo dele; títulos, listas, boxes ou outro recurso em linha logo em seguida compartilham o vão inferior com o próprio espaço superior (prevalece o maior). <code>'above'</code> aplica apenas acima, deixando o texto seguinte retomar na próxima linha da grade, seja qual for a distância (de zero a uma linha cheia), como até o postext 1.4. Pacotes gravados por versões anteriores cujos capítulos incorporam recursos são lidos automaticamente como <code>'above'</code> para não alterar a paginação (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>); em código, configurações da 1.4 podem definir <code>'above'</code> diretamente ou usar <code>pinLegacyInlineGap</code> de <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>inlineResourceGapInBoxes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se um recurso em linha dentro de um boxe (<code>:::callout</code>) mantém o vão definido por <code>inlineResourceGap</code>, uma linha do próprio texto do boxe: acima do recurso, e também abaixo com <code>'around'</code>, valendo o maior entre ele e o espaço próprio do bloco seguinte. No topo ou no pé do boxe, ou de um fragmento de um boxe dividido, o espaçamento interno já separa o recurso e nenhum vão é acrescentado. <code>false</code> coloca o recurso logo abaixo do texto anterior e o texto seguinte logo abaixo do recurso, como até o postext 1.4. As configurações guardadas por versões anteriores cujos capítulos incorporam um recurso dentro de um boxe são lidas com <code>false</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>); em código, <code>pinLegacyBoxResourceGap</code> de <code>postext/bundle</code> faz o mesmo.</td>
+      <td>Controla se um recurso em linha dentro de um boxe (<code>:::callout</code>) aplica o espaçamento definido por <code>inlineResourceGap</code> (medido em uma linha do texto do boxe): acima do recurso e também abaixo com <code>'around'</code>, combinando-se ao espaço superior do bloco seguinte. No início ou no fim do boxe (ou de um fragmento dividido), o preenchimento interno da moldura já separa o recurso, sem acrescentar vão extra. Com <code>false</code>, o recurso encosta diretamente no texto anterior e no seguinte, como até o postext 1.4. Pacotes antigos com recursos dentro de boxes são lidos como <code>false</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>); em código, use <code>pinLegacyBoxResourceGap</code> de <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>inlineCaptionSide</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se um recurso posto no texto (<code>position: 'here'</code>) aceita <code>placement.captionSide</code> como um flutuante de coluna. Numa diagramação de coluna e meia com a coluna lateral reservada aos flutuantes (<code>sideColumnRole: 'floats'</code>), a legenda e a nota vão para a coluna lateral, na altura do topo do corpo, onde essa coluna está livre ao lado dele; o bloco na coluna de texto tem então a altura do corpo sozinho. Onde a coluna lateral está ocupada, e numa página sem ela, a legenda fica sob o corpo. <code>false</code> deixa as legendas laterais só para os flutuantes de coluna, como até o postext 1.27. Desde o postext 1.28. As configurações salvas por versões anteriores com uma diagramação <code>'oneAndHalf'</code> cujos capítulos incorporam um recurso são lidas com <code>false</code>; em código, <code>pinLegacyInlineCaptionSide</code> de <code>postext/bundle</code> faz o mesmo.</td>
+      <td>Permite que recursos inseridos no fluxo (<code>position: 'here'</code>) aceitem <code>placement.captionSide</code> como os flutuantes de coluna. Em uma diagramação <code>'oneAndHalf'</code> com coluna lateral dedicada a flutuantes (<code>sideColumnRole: 'floats'</code>), a legenda e a nota migram para a coluna lateral alinhadas ao topo da figura sempre que o espaço ao lado estiver livre, fazendo o bloco na coluna principal ocupar apenas a altura da imagem; se o canal lateral estiver ocupado ou ausente, a legenda permanece embaixo. <code>false</code> restringe legendas laterais aos flutuantes de coluna, como até o postext 1.27. Desde o postext 1.28. Pacotes antigos com layout <code>'oneAndHalf'</code> que incorporam recursos são lidos como <code>false</code>; em código, use <code>pinLegacyInlineCaptionSide</code> de <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>boxChildSplitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mínimo de linhas de um parágrafo ou item de lista que um corte dentro dele deixa de cada lado quando um boxe se divide (<code>splitMinLines</code>, em <a href="/pt/docs/configuration-callouts#estilos-de-boxe">Estilos de boxe</a>, continua contando todas as linhas do boxe de cada lado do corte). Um número inteiro, no mínimo 1. Com o padrão, um corte nunca deixa uma linha solta de um parágrafo ou item no pé de uma coluna ou no alto da seguinte; um estilo de boxe cujo <code>splitMinLines</code> seja menor define o limite no lugar dele. <code>1</code> permite que um corte deixe uma linha do parágrafo ou item de um lado, como até o postext 1.4. As configurações guardadas por versões anteriores cujos capítulos têm um <code>:::callout</code> são lidas com <code>1</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>); em código, <code>pinLegacyBoxChildCut</code> de <code>postext/bundle</code> faz o mesmo.</td>
+      <td>Número mínimo de linhas (inteiro ≥ 1) de um parágrafo ou item de lista que deve permanecer de cada lado quando um boxe se divide entre colunas ou páginas (<code>splitMinLines</code> em <a href="/pt/docs/configuration-callouts#estilos-de-boxe">Estilos de boxe</a> continua exigindo o mínimo total de linhas do boxe em cada lado). Com o padrão <code>2</code>, nenhuma divisão abandona uma linha órfã no pé ou no topo da coluna; um estilo de boxe com <code>splitMinLines</code> menor prevalece. Definir <code>1</code> restaura o comportamento do postext 1.4. Configurações antigas contendo <code>:::callout</code> são lidas como <code>1</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>); em código, use <code>pinLegacyBoxChildCut</code> de <code>postext/bundle</code>.</td>
     </tr>
     <tr>
       <td><code>flowColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Um delimitador <code>:::columns</code> fora de um boxe compõe os blocos em subcolunas da coluna de texto (ou ao longo da página com <code>span="page"</code>), e um grupo, num boxe ou no texto, é cortado entre as subcolunas quando não cabe, continuando na coluna ou página seguinte (veja <a href="/pt/docs/document-format-directives#columns">Formato do documento › <code>:::columns</code></a>). <code>false</code> ignora o delimitador fora de um boxe e nunca corta dentro de um grupo, como até o postext 1.24; as configurações guardadas por versões anteriores cujos capítulos têm um delimitador <code>:::columns</code> são lidas com <code>false</code>; em código, <code>pinLegacyFlowColumns</code> de <code>postext/bundle</code> faz o mesmo. Uma seção com estilo mantém o valor do documento. Desde o postext 1.25.</td>
+      <td>Ativa delimitadores <code>:::columns</code> diretamente no texto corrido — compondo o conteúdo em subcolunas dentro da coluna atual (ou na largura da página com <code>span="page"</code>) — e permite que grupos de colunas em texto ou boxes dividam-se entre quebras de coluna e página (veja <a href="/pt/docs/document-format-directives#columns">Formato do documento › <code>:::columns</code></a>). <code>false</code> ignora <code>:::columns</code> fora de boxes e mantém grupos indivisíveis, como até o postext 1.24; pacotes antigos com <code>:::columns</code> são lidos como <code>false</code>; em código, use <code>pinLegacyFlowColumns</code> de <code>postext/bundle</code>. Seções estilizadas herdam o valor do documento. Desde o postext 1.25.</td>
     </tr>
     <tr>
       <td><code>floatsUnderOpener</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Sob uma abertura de largura de página (um nível ou um estilo de título com <code>span: 'page'</code>) composta sobre duas ou mais colunas de texto, o topo da coluna da própria abertura, logo abaixo da faixa dela, é um espaço para um flutuante <code>'top'</code> ou <code>'auto'</code>, na altura dos topos das outras colunas: um boxe flutuante colocado logo depois da abertura, ou um recurso incorporado ali, fica sob a abertura na primeira coluna (e em várias a partir dela com <code>columns</code>), e o texto da coluna começa abaixo dele. Um flutuante citado no texto continua indo depois da linha que o cita. <code>false</code> não oferece esse espaço, e o flutuante cai a partir da segunda coluna, como até o postext 1.24; as configurações guardadas por versões anteriores que definem um título de largura de página são lidas com <code>false</code>; em código, <code>pinLegacyOpenerHeadFloats</code> de <code>postext/bundle</code> faz o mesmo. Uma seção com estilo mantém o valor do documento. Desde o postext 1.25.</td>
+      <td>Abaixo de uma abertura em largura de página (nível ou estilo de título com <code>span: 'page'</code>) sobre duas ou mais colunas, libera o topo da primeira coluna logo abaixo da faixa de abertura como espaço válido para um flutuante <code>'top'</code> ou <code>'auto'</code>, na mesma altura dos topos das demais colunas: um boxe flutuante ou recurso inserido logo após o título acomoda-se ali (podendo abranger mais colunas via <code>columns</code>), e o texto da coluna começa abaixo dele; flutuantes citados ao longo do texto continuam seguindo sua citação. <code>false</code> bloqueia esse espaço, enviando o flutuante a partir da segunda coluna, como até o postext 1.24; pacotes antigos com títulos em largura de página são lidos como <code>false</code>; em código, use <code>pinLegacyOpenerHeadFloats</code> de <code>postext/bundle</code>. Seções estilizadas herdam o valor do documento. Desde o postext 1.25.</td>
     </tr>
     <tr>
       <td><code>openerFloats</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Flutuantes em uma página de abertura: a página que uma parte abre, a página que um título abre com uma quebra própria (<code>breakBefore</code>, ou um título <code>span: 'page'</code> que abre página) e a primeira página de um documento que começa com um título. Um flutuante é uma figura, uma tabela ou uma tira de quadrinhos com posicionamento flutuante, ou um <code>:::callout</code> que flutua para o topo ou o pé de uma página, quer ocupe uma coluna, a largura da página ou a coluna lateral; um recurso incorporado em linha (<code>'here'</code>), um boxe <code>'fixed'</code> e um boxe <code>span: 'side'</code> não são. <code>'allow'</code> compõe os flutuantes ali como em qualquer página. <code>'warn'</code> não muda a diagramação da página e sinaliza cada flutuante que está nela (um aviso <code>openerFloat</code>, veja <a href="/pt/docs/configuration-programmatic-usage#avisos-no-documento">Avisos no documento</a>). <code>'avoid'</code> mantém a página de abertura livre: um flutuante que cairia nela ocupa o primeiro espaço livre depois dela, de modo que a página fica só com a abertura e o texto. Uma seção com estilo mantém o valor do documento. Desde o postext 1.28.</td>
+      <td>Controla a presença de flutuantes em páginas de abertura — páginas iniciadas por uma parte, por um título com quebra própria (<code>breakBefore</code> ou título <code>span: 'page'</code> que abre página) ou na primeira página quando o documento começa por um título. Aplica-se a figuras, tabelas e tiras de quadrinhos flutuantes, além de boxes <code>:::callout</code> que flutuam para o topo ou pé (em coluna, largura de página ou coluna lateral); não afeta recursos em linha (<code>'here'</code>), boxes <code>'fixed'</code> nem boxes <code>span: 'side'</code>. <code>'allow'</code> compõe normalmente; <code>'warn'</code> mantém a página intacta e emite o aviso <code>openerFloat</code> para cada flutuante presente (veja <a href="/pt/docs/configuration-programmatic-usage#avisos-no-documento">Avisos no documento</a>); <code>'avoid'</code> empurra esses flutuantes para o primeiro espaço livre após a abertura, mantendo a página dedicada ao título e ao texto. Seções estilizadas herdam o valor do documento. Desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>Como correm as linhas. <code>'vertical-rl'</code> compõe texto chinês e japonês na vertical: caracteres de cima para baixo, cada linha à esquerda da anterior. O <code>layout</code> de um estilo de título o herda, a menos que defina o seu; por isso, um apêndice horizontal pode vir depois de um livro vertical. Veja <a href="#escrita-vertical">Escrita vertical</a>.</td>
+      <td>Direção de progressão das linhas. <code>'vertical-rl'</code> compõe textos em chinês e japonês na vertical: os caracteres descem de cima para baixo e cada nova linha avança à esquerda da anterior. O <code>layout</code> de um estilo de título herda o valor do livro, salvo se definir o próprio — permitindo combinar, por exemplo, um livro vertical com um apêndice horizontal. Veja <a href="#escrita-vertical">Escrita vertical</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Escrita vertical
 
-Com `writingMode: 'vertical-rl'`, uma página é diagramada como uma página horizontal girada um quarto de volta no sentido horário. O fluxo é composto num quadro tão largo quanto a folha é alta; as linhas dele são as colunas do texto vertical, lidas a partir da direita, e tudo o que o motor faz com linhas (quebra, justificação, flutuantes, notas de rodapé, regras de manter junto) funciona nesse quadro. Assim, na folha:
+Quando `writingMode: 'vertical-rl'` está ativo, o Postext diagrama a página como uma folha horizontal girada 90° no sentido horário. O fluxo é composto em um quadro cuja largura equivale à altura da folha: cada “linha” desse quadro torna-se uma coluna vertical lida da direita para a esquerda, e todo o motor de composição — quebra Knuth–Plass, justificação, flutuantes, notas de rodapé e regras de manutenção de blocos — funciona nativamente nesse sistema de coordenadas:
 
-- Uma coluna da diagramação é um **andar** (栏): `layoutType: 'double'` dá dois andares empilhados de cima para baixo, preenchidos a partir do canto superior direito; `gutterWidth` é o vão entre eles, e o fio entre colunas, um fio horizontal entre eles. Os andares não são equilibrados no fim de um capítulo ([clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)): o equilíbrio de colunas fica desligado num documento vertical, a menos que `headings.balancing.enabled` esteja definido.
-- O que o fluxo chama de “topo” é a borda **direita** da folha, onde a leitura começa: um flutuante no topo fica à direita da página, um no pé à esquerda, uma abertura na largura da página é uma faixa descendo pela borda direita, e as notas de rodapé caem na ponta esquerda de cada andar. Um elemento de design ancorado no topo da página (o design de um título, um boxe fixo) é ancorado na borda direita. `sideColumnSide` `'left'` é o andar de cima, `'right'` o de baixo; `'outer'` e `'inner'` são lidos como `'right'` e `'left'`.
-- As margens do fluxo são as margens da folha giradas: a margem direita é o topo do fluxo, e a margem superior, a esquerda do fluxo. `page.margins` mantêm seus nomes na folha.
-- Cabeços, fólios, marcas de corte e o fundo da página ficam na folha, compostos na horizontal, como o clreq descreve para livros verticais.
-- **Figuras e tabelas ficam em pé.** Uma figura ocupa a altura do seu andar até onde a legenda permite, no máximo com a largura da página; a largura que ela toma é o espaço que usa no fluxo. A legenda é composta na horizontal abaixo dela, assim como as células de uma tabela: as duas são medidas como texto horizontal. Uma tabela é composta em pé atravessando a página, com as linhas cortadas no andar quando é mais alta que ele. `placement.align` coloca uma figura no topo (`'left'`), no meio ou no pé do seu andar. Um `placement.rotate` não é aplicado onde a figura é citada pela primeira vez em texto vertical: o build informa um aviso de conteúdo `rotateIgnoredVertical`. Uma seção horizontal do livro (um estilo de título cujo `layout` define `'horizontal-tb'`) gira suas figuras como pedido.
-- A imagem de um design (a ilustração de uma abertura, a de uma página de parte) também fica em pé. A caixa dela no fluxo é dimensionada com a largura e a altura da imagem trocadas; por isso, `size.width` é quanto a imagem desce pela coluna, e sua largura na folha decorre das proporções.
-- Caracteres: Han, kana e formas de largura total ficam em pé, um em cada; palavras latinas e números são girados de lado, com suas larguras horizontais; a pontuação usa a forma vertical da fonte. Os sinais de pausa e de ponto nunca são girados: uma fonte da China continental coloca 、。，． no canto superior direito da célula e ！？：； na metade direita dela, e uma fonte de Taiwan ou de Hong Kong os centraliza (`cjk.region`). Os parênteses e colchetes usam suas formas verticais, e “ ” ‘ ’ em texto continental são lidos como 『』「」. Travessões, reticências e o til ondulado usam a forma vertical da fonte quando ela existe (a Noto CJK associa a de — a `vert` junto com `fwid`: um fio descendo pelo meio da célula); caso contrário, são girados com a tinta centrada no eixo da coluna. Um 破折号 (——) em texto chinês é um único fio descendo pela coluna: suas formas verticais deixariam um branco nas duas pontas de cada célula; por isso, cada travessão é girado com a linha e esticado como no texto horizontal (veja [Largura da pontuação](/pt/docs/configuration-east-asian#largura-da-pontuação)). Um número de no máximo dois algarismos fica em pé numa única célula, a menos que esteja numa frase latina, cujas palavras ele acompanha (veja [Números em texto vertical](/pt/docs/configuration-east-asian#números-em-texto-vertical)). O ponto mediano (·) ocupa meia célula em texto continental e uma célula inteira em texto de Taiwan e de Hong Kong. Os sinais que o Unicode define em pé (× © ± § ℃ ① e similares) ficam numa célula própria, também dentro de um número: `3×4` é 3 e 4 de lado, com × em pé entre eles. Um apóstrofo ou um ponto mediano entre duas letras de uma palavra latina (`don’t`, `l·l`) fica na palavra, de lado. Um parágrafo latino num fluxo vertical segue as mesmas regras. Fórmulas em linha, chips e amostras de cor são girados de lado com a linha.
-- Cada caractere é medido como é pintado: um caractere composto numa célula avança uma célula linha abaixo, e um trecho de lado avança a própria largura horizontal. O texto que fica na horizontal na folha (cabeços, fólios, legendas, células de tabela) é medido na horizontal.
-- As [larguras da pontuação](/pt/docs/configuration-east-asian#largura-da-pontuação), a [pontuação pendente](/pt/docs/configuration-east-asian#pontuação-pendente) e o [espaço entre han e latim](/pt/docs/configuration-east-asian#espaço-entre-han-e-latim) valem ao longo da linha vertical como valem na horizontal. O branco antes de um glifo fica acima dele, e o branco depois, abaixo: um 、 Kaiming ocupa meia célula, `」「` se comprimem em uma célula e meia, um parêntese de abertura aparado no início de uma linha começa meia célula mais acima, um 。 pendente fica abaixo do pé da linha, e o espaço Han–latino é um quarto de em da coluna acima e abaixo de uma palavra de lado. `：；？！` mantêm uma célula inteira no texto vertical em todas as regiões.
-- A [grade de caracteres](/pt/docs/configuration-east-asian#grade-de-caracteres) conta caracteres ao longo da linha e linhas através da página: `charsPerLine` define o comprimento de um andar, `linesPerPage` quantas linhas cabem numa página, e `layoutType: 'double'` dá dois andares de caracteres inteiros com uma medianiz de ems inteiros entre eles.
+- **Andares** (栏): cada coluna da diagramação transforma-se em um andar horizontal empilhado de cima para baixo e preenchido a partir do canto superior direito. `layoutType: 'double'` cria dois andares separados por `gutterWidth`, com o eventual `columnRule` traçado na horizontal entre eles. Seguindo [clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges), os andares não são equilibrados no fim de capítulos em documentos verticais, a menos que `headings.balancing.enabled` seja ativado explicitamente.
+- **Bordas do fluxo**: o “topo” do fluxo corresponde à borda **direita** da folha, onde a leitura começa. Assim, flutuantes de topo posicionam-se à direita, flutuantes de pé à esquerda, aberturas em largura de página formam uma faixa descendo pela margem direita e notas de rodapé agrupam-se na extremidade esquerda de cada andar. Elementos de design ancorados no topo da página (designs de título, boxes fixos) ancoram-se na borda direita. Em `sideColumnSide`, `'left'` refere-se ao andar superior e `'right'` ao inferior, enquanto `'outer'` e `'inner'` resolvem respectivamente para `'right'` e `'left'`.
+- **Margens e elementos da folha**: as margens do fluxo giram com o quadro (a margem direita da folha vira o topo do fluxo, e a margem superior vira a esquerda), mas `page.margins` preserva seus nomes físicos referentes à folha. Cabeços, fólios, marcas de corte e fundo de página permanecem horizontais na folha, como recomenda o clreq para livros verticais.
+- **Figuras, tabelas e artes em pé**: figuras e tabelas mantêm-se em pé na folha. Uma figura ocupa até a altura do seu andar (descontada a legenda), limitada à largura da página, consumindo ao longo do fluxo horizontal a largura resultante. Legendas e células de tabela são medidas e compostas na horizontal; tabelas mais altas que o andar dividem-se entre linhas. `placement.align` posiciona a figura no topo (`'left'`), centro ou pé do andar. `placement.rotate` é ignorado em trechos verticais e gera o aviso `rotateIgnoredVertical` (seções horizontais com `writingMode: 'horizontal-tb'` continuam girando suas figuras normalmente). Ilustrações de design (aberturas ou páginas de parte) também ficam em pé: no espaço do fluxo, sua largura e altura são trocadas, fazendo com que `size.width` defina o quanto a arte desce pela coluna e sua largura física na folha decorra das proporções.
+- **Orientação de caracteres e pontuação vertical**: ideogramas Han, kana e formas de largura total ficam em pé em células individuais; palavras latinas, números, fórmulas em linha, chips e amostras de cor giram de lado com suas larguras horizontais; a pontuação utiliza as formas verticais da fonte. Sinais de pausa e ponto final nunca giram: fontes da China continental posicionam `、。，．` no canto superior direito da célula e `！？：；` na metade direita, enquanto fontes de Taiwan ou Hong Kong os centralizam (`cjk.region`). Parênteses e colchetes assumem formas verticais, e aspas “ ” ‘ ’ em texto continental convertem-se em `『』「」`. Travessões, reticências e til ondulado usam os glifos verticais da fonte quando disponíveis (a Noto CJK mapeia `—` via `vert` + `fwid` para um fio vertical centralizado) ou giram centralizados no eixo da coluna. Um *破折号* (`——`) chinês deve formar um único fio contínuo descendo pela coluna: como os glifos verticais deixariam lacunas nas pontas de cada célula, cada travessão é girado com a linha e esticado como no texto horizontal (veja [Largura da pontuação](/pt/docs/configuration-east-asian#largura-da-pontuação)). Números de um ou dois algarismos ficam em pé em uma só célula (*tate-chū-yoko*), salvo dentro de frases latinas, cujo fluxo acompanham (veja [Números em texto vertical](/pt/docs/configuration-east-asian#números-em-texto-vertical)). O ponto mediano (`·`) ocupa meia célula no chinês continental e uma célula inteira em Taiwan e Hong Kong. Sinais definidos pelo Unicode como verticais (`×`, `©`, `±`, `§`, `℃`, `①`) mantêm-se em pé em células próprias mesmo dentro de expressões numéricas (`3×4` compõe `3` e `4` de lado com `×` em pé no meio), ao passo que um apóstrofo ou ponto mediano interno a uma palavra latina (`don’t`, `l·l`) gira junto com ela. Parágrafos latinos inseridos em fluxo vertical seguem essas mesmas regras.
+- **Métricas, espaçamento de pontuação e grade de caracteres**: cada caractere é medido exatamente como é pintado — glifos em pé avançam uma célula coluna abaixo, trechos de lado avançam sua largura horizontal, e elementos horizontais da folha (cabeços, fólios, legendas, células de tabela) medem-se na horizontal. As regras de [larguras da pontuação](/pt/docs/configuration-east-asian#largura-da-pontuação), [pontuação pendente](/pt/docs/configuration-east-asian#pontuação-pendente) e [espaço entre han e latim](/pt/docs/configuration-east-asian#espaço-entre-han-e-latim) giram para o eixo vertical: o branco anterior fica acima do glifo e o posterior abaixo — um `、` Kaiming ocupa meia célula, `」「` comprime-se para 1,5 célula, um parêntese de abertura aparado no início da linha sobe meia célula, um `。` pendente desce abaixo do pé da coluna, o espaço Han–latino acrescenta 0,25 em acima e abaixo de palavras giradas, e `：；？！` mantêm uma célula inteira em todas as regiões. A [grade de caracteres](/pt/docs/configuration-east-asian#grade-de-caracteres) conta caracteres ao longo da coluna (`charsPerLine`) e colunas através da página (`linesPerPage`), com `layoutType: 'double'` gerando dois andares de caracteres inteiros separados por uma medianiz em múltiplos inteiros de `em`.
 
-Para aplicativos hospedeiros que leem a diagramação: uma página vertical traz `VDTPage.flow`. A `contentArea`, as colunas, os blocos, as linhas, os flutuantes, as áreas de notas de rodapé, a faixa de abertura e as sobreposições de design de bloco dela estão em coordenadas do fluxo; `width`, `height`, `header` e `footer` estão na folha. `flowToPage`, `pageToFlow`, `flowRectToPage` e `pageRectToFlow` convertem entre os dois, e `verticalOrientation(char, region)` diz como um caractere fica. `flow.centralBaselines` dá, por família tipográfica, o eixo em que a diagramação centralizou os caracteres em pé: o centro da tinta de 中, cujo traço longo ocupa a altura da caixa do em (0,38 em acima da linha de base na Noto Serif e na Noto Sans, SC e TC igualmente), e que toda fonte chinesa, japonesa e coreana tem. Cada linha é centralizada nesse eixo: a linha de base de uma linha vertical fica meia entrelinha mais a linha de base central da família abaixo do topo da caixa da linha (a de uma linha horizontal fica a 0,8 da entrelinha para baixo), de modo que uma coluna de caracteres fica no meio do passo, e um fio desenhado entre duas colunas a um passo inteiro cai a meio caminho entre elas. Um texto de design vertical é composto do mesmo modo, nas próprias linhas.
+**Geometria para aplicativos hospedeiros**: uma página vertical expõe `VDTPage.flow`, trazendo `contentArea`, colunas, blocos, linhas, flutuantes, áreas de notas, faixa de abertura e sobreposições de design em coordenadas do fluxo, enquanto `width`, `height`, `header` e `footer` permanecem em coordenadas da folha. Use `flowToPage`, `pageToFlow`, `flowRectToPage` e `pageRectToFlow` para converter entre os dois espaços, e `verticalOrientation(char, region)` para consultar a orientação de um caractere. `flow.centralBaselines` informa, por família tipográfica, o eixo óptico usado para centralizar caracteres em pé — o centro da tinta de 中, cujo traço central cruza a altura da caixa do em (0,38 em acima da linha de base tanto na Noto Serif quanto na Noto Sans, SC e TC). Cada linha vertical posiciona sua linha de base a meia entrelinha mais essa linha central abaixo do topo da caixa da linha (contra 0,8× a entrelinha no texto horizontal), centralizando as colunas no passo para que qualquer fio entre colunas caia exatamente a meio caminho. Textos verticais de design seguem o mesmo alinhamento.
 
-O canvas pinta ele mesmo uma página vertical; para pintar a pontuação com as formas verticais da própria fonte, um aplicativo hospedeiro no navegador carrega, uma vez por família, uma fonte gêmea com elas ativadas: `loadVerticalAlternates(family, faces)`, em que `faces` são as fontes da família (URLs ou bytes) e seus descritores. A gêmea só é mantida quando o navegador aplica o recurso ao texto do canvas (Chrome 140 e posteriores): ele desenha 「（《 com a gêmea e com uma cópia das mesmas fontes carregada sem o recurso, no peso e no estilo das fontes dadas, e mantém a gêmea quando a tinta das duas difere. Uma chamada posterior para outras fontes de uma família cuja gêmea está em uso (o negrito depois do regular) as acrescenta a ela. O Sandbox faz isso para toda família de um documento vertical. Sem uma gêmea, os parênteses são girados em torno da caixa do em, e os sinais de pausa e de ponto continentais são movidos dentro da célula para onde as formas verticais da fonte os colocam: 、。，． para o canto superior direito (a até 0,07 em das formas verticais da Noto Serif SC), ！？：； meio em para a direita e um pouco para cima (a até 0,02 em). O PDF e o HTML compõem a mesma página: veja [Texto vertical no PDF](/pt/docs/configuration-pdf-output#texto-vertical-no-pdf) e a tabela em [Como a saída HTML difere do canvas e do PDF](/pt/docs/configuration-html-folio-epub#como-a-saída-html-difere-do-canvas-e-do-pdf).
+**Alternativas verticais no navegador**: o canvas renderiza páginas verticais diretamente; para usar as formas verticais OpenType nativas da fonte, o aplicativo hospedeiro registra uma vez por família uma fonte gêmea via `loadVerticalAlternates(family, faces)` (passando URLs ou bytes das faces e seus descritores). O motor só mantém a gêmea se o navegador aplicar de fato o recurso OpenType no canvas (Chrome 140+), comparando a tinta desenhada de `「（《` contra uma cópia de controle; se houver diferença, a gêmea permanece ativa e pesos ou estilos adicionais são mesclados a ela. O Sandbox faz isso automaticamente para todas as famílias de um livro vertical. Sem fonte gêmea, os parênteses giram em torno da caixa do em e a pontuação continental é reposicionada dentro da célula para corresponder às formas verticais (`、。，．` até 0,07 em das formas da Noto Serif SC; `！？：；` até 0,02 em). O PDF e o HTML geram a mesma página; veja [Texto vertical no PDF](/pt/docs/configuration-pdf-output#texto-vertical-no-pdf) e a tabela em [Como a saída HTML difere do canvas e do PDF](/pt/docs/configuration-html-folio-epub#como-a-saída-html-difere-do-canvas-e-do-pdf).
 
-Conferido célula por célula com o HarfBuzz (layout vertical com `vert`) na Noto Serif TC e SC, todo caractere de 「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’…… fica a até 0,02 em dele no canvas e no PDF, e a até 0,05 em no HTML (o Chrome centraliza um glifo girado no meio entre o ascendente e o descendente da fonte, que na Noto fica 0,05 em acima do centro da caixa do em). `flow.dashAdvances` dá, por família, o avanço horizontal em ems de cada travessão que a página estica para preencher a célula (— – ― ⸺ ⸻ －), para um renderizador sem métricas de fonte próprias: o HTML estica o travessão com ele, como o canvas e o PDF fazem a partir das suas. Cabeços e fólios também podem ser compostos na vertical: veja [Elementos de texto verticais](/pt/docs/configuration-headers-footers#elementos-de-texto-verticais).
+Verificado célula por célula contra o HarfBuzz (layout vertical com `vert`) na Noto Serif TC e SC, todos os glifos de `「賈雨村」云云，宜乎？故曰！；：、。“引”‘單’……` alinham-se a até 0,02 em no canvas e no PDF, e a até 0,05 em no HTML (onde o Chrome centraliza glifos girados entre o ascendente e o descendente, 0,05 em acima do centro da caixa do em na Noto). `flow.dashAdvances` fornece, por família, o avanço horizontal em ems de cada travessão esticado para preencher a célula (`— – ― ⸺ ⸻ －`), permitindo que renderizadores sem métricas próprias como o HTML acompanhem canvas e PDF. Cabeços e fólios também podem ser compostos na vertical; veja [Elementos de texto verticais](/pt/docs/configuration-headers-footers#elementos-de-texto-verticais).
 
 ### Fio entre colunas
 
-Desenha uma linha vertical fina na medianiz para separar visualmente as colunas.
+Traça uma linha vertical fina ao longo da medianiz para separar visualmente colunas adjacentes.
 
 <table>
   <thead>
@@ -573,35 +571,41 @@ Desenha uma linha vertical fina na medianiz para separar visualmente as colunas.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Se o fio entre colunas é desenhado.</td>
+      <td>Ativa o desenho do fio entre colunas.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#cccccc</code></td>
-      <td>Cor do fio.</td>
+      <td>Cor do traço do fio.</td>
     </tr>
     <tr>
       <td><code>lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Espessura do fio.</td>
+      <td>Espessura do traço do fio.</td>
     </tr>
   </tbody>
 </table>
 
-Abaixo de um título na largura da página (`span: 'page'`), o fio começa onde começa o texto das colunas, sob a faixa do título, seja a faixa pintada pela abertura padrão, seja por um design próprio. Até o postext 1.4, ele corria desde o topo do bloco de texto, atravessando a faixa.
+Abaixo de um título em largura de página (`span: 'page'`), o fio começa exatamente onde inicia o texto das colunas, logo abaixo da faixa do título — seja ela pintada pela abertura padrão ou por um design personalizado (até o postext 1.4, o fio subia atravessando a faixa).
 
-Um estilo de título pode definir um fio próprio no `layout` dele (veja [Estilos de título](/pt/docs/configuration-styles#estilos-de-título)), e as páginas da seção dele desenham esse fio. Um campo que o estilo deixa sem definir assume o valor do documento; por isso, uma seção que só muda as colunas mantém o fio do documento. Até o postext 1.4, o fio de um estilo nunca era desenhado: toda página desenhava o do documento.
+Um estilo de título também pode definir um `columnRule` próprio dentro de seu `layout` (veja [Estilos de título](/pt/docs/configuration-styles#estilos-de-título)). Qualquer propriedade omitida herda o ajuste do documento, de modo que uma seção que apenas muda o número de colunas conserva automaticamente o fio do livro (até o postext 1.4, o fio próprio de um estilo de título era ignorado em favor do global).
 
 ### Tipos de layout
 
-- **`'single'`**: uma coluna que ocupa toda a largura do conteúdo. Funciona melhor em páginas estreitas ou em textos densos, de parágrafos longos.
+- **`'single'`**: uma única coluna ocupando toda a largura da área de conteúdo. Ideal para formatos estreitos, romances ou textos corridos de parágrafos longos que pedem leitura contínua sem quebras.
 
-- **`'double'`**: duas colunas de mesma largura. É o layout editorial clássico, que mantém a medida da linha na faixa ideal de 40 a 50 caracteres para uma leitura confortável.
+- **`'double'`**: duas colunas de largura idêntica. É o desenho clássico de livros didáticos e obras técnicas, mantendo a medida da linha na faixa confortável de 40 a 50 caracteres.
 
-- **`'oneAndHalf'`**: um layout assimétrico, com uma coluna principal e uma coluna lateral mais estreita. A coluna lateral (controlada por `sideColumnPercent`) é ideal para notas de margem, figuras pequenas ou conteúdo de apoio. Valores entre 25 % e 40 % funcionam bem, e um canal estreito para números de linha ou marcas marginais fica em torno de 10 % a 15 %. A coluna lateral ocupa `sideColumnPercent` % da largura do conteúdo, e a coluna principal fica com o que sobra depois da medianiz; assim, com 50 % a coluna lateral é uma medianiz mais larga que a principal. Qualquer valor é diagramado como foi escrito enquanto as duas colunas mantiverem pelo menos 1 % da largura do conteúdo; um valor que deixaria uma delas mais estreita (0 ou menos, ou um valor tão grande que a coluna principal some atrás da medianiz) é limitado ao valor mais próximo que preserve as duas, e um valor que não é número assume o padrão, 33. Nesse caso, os `configWarnings` do documento trazem `{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }` (o caminho do `layout` próprio de um estilo de título nomeia o estilo, como em `headingStyles[2].layout.sideColumnPercent`, e é medido nas margens desse estilo), que o Sandbox lista no painel **Verificações**; `collectConfigWarnings(config)` devolve a mesma lista sem diagramar nada. Um layout que não seja `'oneAndHalf'` nunca lê o valor e nunca o sinaliza. Com `sideColumnRole: 'floats'`, o texto corrido nunca entra na coluna lateral: ela vira um canal para as figuras, tabelas e boxes posicionados com `span: 'side'`. Uma figura ou tabela lateral se empilha a partir do topo do canal na página que a cita primeiro (a figura marginal de um livro didático fica no alto da página mesmo quando o texto a cita mais abaixo); a que não cabe no restante do canal espera o canal da página seguinte. Um boxe lateral se empilha ao lado do texto que interrompe e, quando o restante do canal não o comporta ali, sobe até a posição mais baixa em que ainda cabe (com o pé no pé do canal) ou espera a página seguinte. Quando o texto depois da linha de fechamento do boxe continua na página seguinte (a coluna está cheia, ou as regras de quebra levam esse texto adiante), o boxe fica junto da linha de fechamento, ao lado do texto anterior; um estilo com `sideAtColumnEnd: 'after'` o alinha, em vez disso, com a primeira linha do texto depois da linha de fechamento, no canal da página seguinte, como pedem os números de linha e os títulos marginais escritos antes da linha a que se referem. Um elemento do design de um título que fica no canal (um numeral de capítulo ancorado na margem externa) também é mantido fora da pilha (veja [Altura reservada](/pt/docs/configuration-headings#altura-reservada)). Flutuantes e boxes com `span: 'page'` continuam atravessando as duas colunas, e um flutuante de coluna com `placement.captionSide` põe a legenda no canal, alinhada com a figura. Combinado com margens espelhadas e `sideColumnSide: 'outer'`, o canal fica na borda externa de todas as páginas: a coluna marginal de um livro didático. Desde o postext 1.28 uma figura ou tabela posta no texto (`position: 'here'`) com `captionSide` também leva a legenda para o canal (`inlineCaptionSide`).
+- **`'oneAndHalf'`**: grade assimétrica com uma coluna principal larga e uma coluna lateral mais estreita controlada por `sideColumnPercent` — ideal para notas de margem, figuras pequenas ou conteúdo complementar (25% a 40% funcionam muito bem para apoio editorial, enquanto 10% a 15% criam um canal estreito para números de linha ou marcadores marginais). A coluna lateral toma `sideColumnPercent`% da área de conteúdo e a principal fica com o restante descontada a medianiz; assim, com 50%, a coluna lateral fica uma medianiz mais larga que a principal.
 
-- **`'multiple'`**: de três a oito colunas iguais, tantas quantas indicar `columnCount` (padrão 3): a grade dos jornais e de muitas revistas (desde o postext 1.18). Cada coluna tem `(content width − (n − 1) × gutterWidth) / n` de largura. O texto passa de uma coluna para a seguinte como em um layout de duas colunas; o fio entre colunas é desenhado em todas as medianizes, o equilíbrio de colunas nivela todas as colunas na página que fecha um capítulo e antes de um boxe da largura da página, as notas de rodapé funcionam em todas as colunas, e figuras, boxes e títulos da largura da página atravessam a página inteira. Uma figura ou um boxe flutuante pode ocupar só algumas colunas: `placement.columns` (veja [Tipos de recurso](/pt/docs/configuration-resources#tipos-de-recurso)) e o `columns` de um estilo de boxe. Um `columnCount` fora de 3 a 8, ou que não seja inteiro, é arredondado e limitado à contagem válida mais próxima (um valor que não é número assume 3), e os `configWarnings` do documento trazem `{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }` (o caminho do `layout` próprio de um estilo de título nomeia o estilo, como em `headingStyles[1].layout.columnCount`). Um layout de outro tipo nunca lê o valor. Um estilo de título cujo `layout` é `'multiple'` usa o `columnCount` do documento, a menos que defina o seu, de modo que um jornal composto em cinco colunas pode rodar as páginas de opinião em quatro.
+  Qualquer porcentagem que deixe pelo menos 1% da largura do conteúdo para ambas as colunas é usada literalmente; valores extremos (0 ou menos, ou grandes a ponto de esmagar a coluna principal atrás da medianiz) são ajustados para o limite válido mais próximo, e valores não numéricos voltam ao padrão `33`. Nesses casos, `doc.configWarnings` registra `{ kind: 'sideColumnPercentClamped', path: 'layout.sideColumnPercent', value, used }` (no `layout` de um estilo de título, o caminho identifica o estilo, como `headingStyles[2].layout.sideColumnPercent`, avaliado sobre as margens daquele estilo), exibido no painel **Verificações** do Sandbox; `collectConfigWarnings(config)` devolve a mesma lista sem executar a diagramação. Outros tipos de layout ignoram `sideColumnPercent` e nunca emitem esse aviso.
+
+  Com `sideColumnRole: 'floats'`, o texto corrido nunca entra na coluna lateral: ela transforma-se em um canal dedicado exclusivamente a figuras, tabelas e boxes posicionados com `span: 'side'`. Figuras e tabelas laterais empilham-se do topo do canal para baixo na página da primeira citação (mesmo se citadas mais abaixo), passando para o canal da página seguinte se não houver espaço. Boxes laterais alinham-se ao lado do texto que interrompem — subindo o mínimo necessário até o pé do canal quando falta espaço ali, ou seguindo para a próxima página. Quando o texto após o fechamento do boxe continua na página seguinte (por fim de coluna ou regra de quebra), o boxe permanece ao lado do texto anterior; já um estilo com `sideAtColumnEnd: 'after'` o alinha à primeira linha após o fechamento na página seguinte, recurso essencial para numeração de linhas e títulos marginais. Elementos de design de título que ocupam o canal (como um numeral de capítulo ancorado na margem externa) também reservam seu espaço fora da pilha (veja [Altura reservada](/pt/docs/configuration-headings#altura-reservada)). Flutuantes e boxes com `span: 'page'` continuam cruzando as duas colunas, e flutuantes de coluna (bem como recursos em linha `position: 'here'` com `inlineCaptionSide`, desde o postext 1.28) que definam `placement.captionSide` colocam sua legenda alinhada no canal ao lado da imagem. Combinando `sideColumnRole: 'floats'` com margens espelhadas e `sideColumnSide: 'outer'`, você obtém a clássica coluna marginal externa dos livros didáticos.
+
+- **`'multiple'`**: de três a oito colunas iguais definidas por `columnCount` (padrão `3`), pensado para jornais e revistas multicoluna (desde o postext 1.18). Cada coluna mede `(content width − (n − 1) × gutterWidth) / n`. O texto flui sequencialmente por todas as colunas como em duas colunas: o fio entre colunas é traçado em todas as medianizes, o equilíbrio de colunas nivela todas elas ao fim dos capítulos e antes de boxes em largura total, notas de rodapé funcionam em cada coluna, e títulos, figuras e boxes de página inteira abrangem toda a grade. Figuras e boxes flutuantes também podem ocupar apenas um subconjunto de colunas via `placement.columns` (veja [Tipos de recurso](/pt/docs/configuration-resources#tipos-de-recurso)) ou `columns` no estilo do boxe.
+
+  Um `columnCount` fora do intervalo de 3 a 8 ou não inteiro é arredondado e limitado ao inteiro válido mais próximo (valores não numéricos assumem `3`), registrando `{ kind: 'columnCountClamped', path: 'layout.columnCount', value, used }` em `configWarnings` (ou `headingStyles[1].layout.columnCount` dentro de um estilo de título). Outros tipos de layout ignoram `columnCount`. Um estilo de título configurado como `'multiple'` herda o `columnCount` do documento, a menos que defina o próprio — permitindo, por exemplo, que um jornal de cinco colunas componha suas páginas de opinião em quatro colunas.
 
 

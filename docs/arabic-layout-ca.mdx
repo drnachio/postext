@@ -3,27 +3,29 @@
 export const metadata = {
   title: 'Composició àrab',
   sidebarTitle: 'Composició àrab',
-  description: "Com compon Postext l'àrab: direcció del text i algorisme bidireccional, llibres enquadernats per la dreta, paraules enllaçades que no es tallen ni s'espaien mai, justificació amb caixida, signes vocàlics, èmfasi, xifres i estils de numeració, ordinals en lletres, notes a peu de pàgina, vers clàssic, índex general, índex analític, cites i fonts",
+  description: "Com compon Postext l'àrab: direcció del text i algorisme bidireccional, enquadernació per la dreta, paraules enllaçades, justificació amb caixida, signes vocàlics, èmfasi, xifres i numeració, ordinals en lletres, notes, vers clàssic, índexs, cites i fonts",
   lang: 'ca',
   lastUpdated: '2026-10-19',
   readingTime: '33 min',
   order: 33,
-  plainSummary: "Aquesta pàgina explica com compon Postext el text en àrab. L'àrab es llegeix de dreta a esquerra, de manera que les línies, les columnes i les pàgines del llibre van en aquest sentit, mentre que els números i les paraules en anglès que apareixen al text es continuen llegint d'esquerra a dreta. Les lletres d'una paraula àrab van unides; per això Postext no parteix mai una paraula ni en separa les lletres, i, per allargar una línia, estira algunes de les unions entre lletres. La pàgina tracta també els signes de les vocals que van damunt i davall de les lletres, les xifres que es fan servir a cada regió, les notes i els poemes. Acaba amb dos exemples complets i amb els límits que encara té.",
+  plainSummary: "Aquesta guia explica com compon Postext els llibres en àrab, tant moderns com clàssics. Com que l'àrab es llegeix de dreta a esquerra, les línies, les columnes i les dobles pàgines flueixen en aquest sentit, mentre que els números i les paraules llatines mantenen la lectura d'esquerra a dreta. Les lletres àrabs van enllaçades dins de cada paraula; per això Postext mai no parteix ni espaia les paraules i justifica les línies allargant les unions entre lletres amb caixides. També hi trobaràs com tractar els signes vocàlics, les xifres de cada regió, les notes a peu de pàgina i el vers clàssic, amb dues configuracions completes i els límits actuals del motor.",
 };
 
 # Composició àrab
 
-**Un llibre àrab va de dreta a esquerra, des de les lletres fins a les dobles pàgines, i les seves paraules són traços enllaçats que no es poden tallar.**
+**Un llibre àrab es llegeix de dreta a esquerra —des de cada lletra fins a les dobles pàgines—, i les seves paraules formen traços enllaçats que no es poden tallar**.
 
-Postext compon l'àrab estàndard modern i l'àrab clàssic amb el mateix Markdown i la mateixa configuració que qualsevol altra llengua. Un sol paràmetre, la llengua del document, posa tot el llibre de dreta a esquerra: les línies comencen per la dreta, la primera columna és la de la dreta, el llibre s'enquaderna per la vora dreta i les dobles pàgines es llegeixen de dreta a esquerra, mentre que les paraules llatines i els números d'una línia es continuen llegint d'esquerra a dreta. Les paraules es mesuren i es pinten senceres, amb les formes que els dona la font, i una línia justificada s'estira als espais i allargant les unions entre lletres (caixida), mai separant les lletres. Aquesta pàgina explica què fa el motor i quins paràmetres ho controlen. La [referència de configuració](/ca/docs/configuration-language#direcció-del-text) recull cada clau amb el valor per defecte, i el [format del document](/ca/docs/document-format-inline#direcció-del-text-al-marcatge), el marcatge.
+Postext compon tant l'àrab estàndard modern com el clàssic a partir del mateix Markdown i la mateixa configuració que qualsevol altra llengua. Només indicant la llengua del document, tot el llibre adopta el flux de dreta a esquerra: les línies arrenquen per la dreta, la primera columna és la de la dreta, l'enquadernació passa a la vora dreta i les dobles pàgines s'obren i es llegeixen en aquest sentit, mentre que les paraules llatines i els números conserven l'ordre d'esquerra a dreta.
 
-Les regles segueixen els *Requisits per a la composició de l'àrab i el persa* del W3C ([alreq](https://www.w3.org/TR/alreq/)) i l'algorisme bidireccional d'Unicode ([UAX #9](https://www.unicode.org/reports/tr9/)) i, per a les convencions del llibre, els llibres impresos al Caire, a Beirut i a la impremta de Būlāq. Les referències són al final.
+Cada paraula àrab es mesura i es pinta sencera, respectant les formes contextuals de la font. Per justificar una línia, el motor amplia els espais entre paraules i estira les unions entre lletres (*caixida*), sense separar mai els caràcters. En aquesta guia veuràs com treballa el motor i quines opcions tens al teu abast; si busques el detall de cada clau o etiqueta, consulta la [referència de configuració](/ca/docs/configuration-language#direcció-del-text) i el [format del document](/ca/docs/document-format-inline#direcció-del-text-al-marcatge).
+
+Les regles tipogràfiques segueixen els *Requisits per a la composició de l'àrab i el persa* del W3C ([alreq](https://www.w3.org/TR/alreq/)) i l'algorisme bidireccional d'Unicode ([UAX #9](https://www.unicode.org/reports/tr9/)), i les convencions editorials s'inspiren en les edicions del Caire, de Beirut i de la impremta de Būlāq. Trobaràs totes les referències al final de la pàgina.
 
 <YouTubeVideo film="everyScript" />
 
 ## Començar un llibre en àrab
 
-N'hi ha prou de fixar la llengua del document i el tipus de lletra; tota la resta d'aquesta pàgina se'n deriva o té un valor per defecte per a l'àrab:
+Només cal definir la llengua del document i triar una família tipogràfica adient; tota la resta d'ajustos que veuràs en aquesta pàgina s'activen automàticament o prenen valors per defecte pensats per a l'àrab:
 
 ```ts
 const config: PostextConfig = {
@@ -33,30 +35,30 @@ const config: PostextConfig = {
 };
 ```
 
-`locale` admet `ar`, `ar-EG`, `ar-MA` o qualsevol altra etiqueta àrab. La llengua dona al llibre:
+Pots fer servir `ar`, `ar-EG`, `ar-MA` o qualsevol altra etiqueta regional d'àrab. A partir d'aquesta sola clau, el llibre rep automàticament:
 
-- **la direcció**, de dreta a esquerra (`direction: 'auto'` la dedueix de l'escriptura de la llengua);
-- **l'enquadernació**, per la vora dreta (`page.binding: 'auto'`);
-- **les xifres** dels números generats, ٠–٩ al Màixriq i 0–9 al Magrib (`numerals: 'auto'`, més avall);
-- **sense partició de mots**, sense espaiat entre lletres ni *tracking* a les paraules àrabs, i amb justificació per caixida;
-- **èmfasi en negreta** en lloc de cursiva, i cites en rodona;
-- **els textos incorporats**: شكل i جدول per a figures i taules, numerades per capítol (شكل ٢-٣), الفصل i ص a les referències creuades, المراجع damunt la bibliografia, انظر i انظر أيضًا a l'índex analític, (تابع) després del peu d'una taula que continua;
-- **l'ordre de l'índex analític**, alfabètic (hijāʾī), sense tenir en compte l'article ال;
-- **l'etiqueta de llengua** a l'HTML (`lang="ar" dir="rtl"`) i al PDF (`/Lang`), perquè s'apliquin les formes de la font pròpies de la llengua. També la prenen el canvas i els contextos amb què mesura la maquetació, en una pàgina en qualsevol llengua i en un worker de composició ([`bodyText.shapingLanguage: 'document'`](/ca/docs/configuration-text#text-de-cos), el valor per defecte des de postext 1.30); amb `'host'`, que conserva un llibre desat abans de la 1.30, prenen la llengua de la pàgina que allotja la maquetació.
+- **la direcció de dreta a esquerra**: `direction: 'auto'` la dedueix de l'escriptura de `locale`;
+- **l'enquadernació per la vora dreta**: a través de `page.binding: 'auto'`;
+- **les xifres pròpies de la regió** per als números generats: ٠–٩ al Màixriq i 0–9 al Magrib (`numerals: 'auto'`, com veurem més avall);
+- **composició respectuosa amb els enllaços**: sense partició de mots ni espaiat entre lletres a les paraules àrabs, i amb justificació per caixida activada;
+- **èmfasi en negreta** en comptes de cursiva, i cites en rodona;
+- **els textos integrats en àrab**: شكل i جدول per a figures i taules numerades per capítol (شكل ٢-٣), الفصل i ص a les referències creuades, المراجع a la bibliografia, انظر i انظر أيضًا a l'índex analític, i (تابع) darrere el peu d'una taula que continua;
+- **ordenació hijāʾī a l'índex analític**, ignorant l'article determinat ال;
+- **l'etiqueta de llengua** a l'HTML (`lang="ar" dir="rtl"`) i al PDF (`/Lang`), perquè s'apliquin les formes tipogràfiques pròpies de l'idioma. Tant el canvas com els contextos de mesura de la maquetació també hereten aquesta llengua, fins i tot dins d'una pàgina web en un altre idioma o en un worker ([`bodyText.shapingLanguage: 'document'`](/ca/docs/configuration-text#text-de-cos), per defecte des de postext 1.30; el valor `'host'`, conservat en llibres desats abans de la 1.30, pren la llengua de la pàgina amfitriona).
 
-El Sandbox ho fa en un sol pas: tria العربية a **Disseny › Escriptura** i prem **Configuració per a l'àrab › Revisar…** (vegeu [Al Sandbox](#al-sandbox)).
+Si treballes al Sandbox, ho tens resolt en un clic: tria العربية a **Disseny › Escriptura** i prem **Configuració per a l'àrab › Revisar…** (consulta [Al Sandbox](#al-sandbox)).
 
 ## Direcció i algorisme bidireccional
 
-Un paràgraf àrab va de dreta a esquerra, però els números, les paraules llatines i les cites que conté van d'esquerra a dreta. L'algorisme bidireccional d'Unicode determina l'ordre d'aquestes peces a cada línia a partir dels mateixos caràcters; Postext l'implementa sencer (UAX #9, Unicode 18, tots els casos de les proves de conformitat). El text es desa i es cerca en ordre lògic, l'ordre en què es tecleja; només la pintura es reordena.
+Encara que un paràgraf àrab corri de dreta a esquerra, els números, les paraules en alfabet llatí i les cites estrangeres que conté continuen llegint-se d'esquerra a dreta. L'algorisme bidireccional d'Unicode determina l'ordre visual de cada fragment a partir dels mateixos caràcters, i Postext l'implementa íntegrament (UAX #9, Unicode 18, passant tota la bateria de proves de conformitat). El text es desa i es cerca sempre en ordre lògic —l'ordre en què l'has teclejat—; només es reordena a l'hora de pintar cada línia.
 
 ### Direcció del document, del bloc i del text en línia
 
-La direcció es fixa en tres nivells:
+Pots controlar la direcció en tres nivells:
 
-- **El document**: `direction: 'auto' | 'ltr' | 'rtl'`. `'auto'`, el valor per defecte, és de dreta a esquerra quan l'escriptura de `locale` s'escriu de dreta a esquerra (àrab, persa, urdú, hebreu, siríac, thaana, n'ko, adlam…) i d'esquerra a dreta en els altres casos. Fixa-la només per forçar-ne una: un llibre en català no la necessita, i un llibre àrab compost d'esquerra a dreta és gairebé sempre un error.
-- **Un bloc**: `{dir=ltr}` o `{dir=rtl}` després d'un títol, o en qualsevol contenidor `:::`: `:::paragraphs{dir=ltr}`, `:::callout{dir=ltr}`, `:::columns`, `:::part`. Tot el que hi ha dins del contenidor pren aquesta direcció, llevat d'un bloc imbricat que en fixi una altra. Els paràgrafs solts, els elements de llista i les cites no tenen atribut propi: embolcalla'ls en `:::paragraphs{dir=…}`. Un recurs de taula pren `table.direction`.
-- **Un tram de text**: `:ltr[…]` i `:rtl[…]` aïllen el seu text, amb un `{lang=…}` opcional que etiqueta el tram a l'HTML i al PDF.
+- **Document**: `direction: 'auto' | 'ltr' | 'rtl'`. Per defecte (`'auto'`), passa a dreta a esquerra sempre que `locale` correspongui a una escriptura RTL (àrab, persa, urdú, hebreu, siríac, thaana, n'ko, adlam…) i a esquerra a dreta en la resta de casos. Només cal modificar-lo si vols forçar una direcció concreta: un llibre en català no ho necessita, i compondre un llibre àrab d'esquerra a dreta és gairebé sempre un error.
+- **Bloc**: afegeix `{dir=ltr}` o `{dir=rtl}` després d'un títol o en qualsevol contenidor `:::` (`:::paragraphs{dir=ltr}`, `:::callout{dir=ltr}`, `:::columns`, `:::part`). Tot el contingut interior hereta aquesta direcció, llevat que un bloc imbricat en fixi una altra. Com que els paràgrafs solts, les llistes i les cites no admeten atribut propi, embolcalla'ls amb `:::paragraphs{dir=…}`. Les taules es controlen amb `table.direction`.
+- **Text en línia**: `:ltr[…]` i `:rtl[…]` creen trams aïllats, amb un `{lang=…}` opcional per etiquetar la llengua a l'HTML i al PDF.
 
 ```markdown
 # Introduction {dir=ltr}
@@ -68,53 +70,59 @@ An English paragraph quoted in an Arabic book, set left to right with its indent
 نشر الكتاب في :ltr[The Arabian Nights, vol. 2]{lang=en} سنة ١٨٣٥.
 ```
 
-Un bloc compost en direcció contrària a la del document conserva el seu costat d'inici: el sagnat de la primera línia, les marques de llista i el final en bandera de l'última línia passen al costat per on comença el seu text, i les seves línies s'alineen a la columna com demana el text. En un llibre àrab, una cita en anglès ha de portar `{dir=ltr}`: sense, el punt final, que és un caràcter neutre, pertany al paràgraf de dreta a esquerra i s'imprimeix a l'extrem esquerre de la línia, com ho mostraria un navegador. Un contenidor també pot indicar la seva llengua, `:::paragraphs{dir=ltr lang=en}`: les llistes numerades que conté es numeren amb les xifres d'aquesta llengua (1. 2. en un llibre àrab, ١. ٢. amb `lang=ar` en un de català). Els números de notes, figures, taules i títols del bloc conserven les xifres del document: pertanyen a les sèries del llibre.
+Quan un bloc va en sentit contrari al del document, conserva el seu propi costat d'inici: el sagnat de primera línia, les marques de llista i l'última línia en bandera passen al marge on arrenca el text, i les línies s'alineen dins la columna com pertoca. En un llibre àrab, recorda afegir `{dir=ltr}` a qualsevol cita llarga en anglès o català: si no ho fas, el punt final —que és un caràcter neutre— adoptarà la direcció del paràgraf àrab i saltarà a l'extrem esquerre de la línia, exactament com passaria en un navegador.
+
+També pots declarar la llengua del contenidor (`:::paragraphs{dir=ltr lang=en}`): les llistes ordenades interiors faran servir les xifres d'aquesta llengua (`1. 2.` dins d'un llibre àrab, o `١. ٢.` amb `lang=ar` dins d'un llibre en català). En canvi, els números de nota, figura, taula i títol conserven les xifres del document, perquè formen part de la numeració global del llibre.
 
 ### Aïllaments
 
-`:ltr[…]` i `:rtl[…]` són aïllaments bidireccionals (els LRI…PDI i RLI…PDI d'UAX #9): el seu text s'ordena a dins i el paràgraf veu cadascun com un sol caràcter neutre. Fes-ne servir un quan un títol llatí acabi en un caràcter neutre (un punt, un parèntesi de tancament, un signe d'interrogació) que, si no, es llegiria amb l'àrab que l'envolta, o quan un tram comenci per una xifra o una lletra llatina que desviaria la conjectura d'un algorisme basat en el primer caràcter fort. Una nota a peu de pàgina, una `:ref` o una fórmula dins d'un aïllament en formen part. Els caràcters de control d'Unicode (U+2066–2069, U+202A–202E, U+200E i U+200F, la marca de lletra àrab U+061C) es respecten quan són al text font, però les directives són més fàcils de llegir i d'editar.
+Les directives `:ltr[…]` i `:rtl[…]` actuen com a aïllaments bidireccionals (els codis LRI…PDI i RLI…PDI d'UAX #9): ordenen el text intern de manera independent i el presenten al paràgraf com un únic caràcter neutre.
+
+Fes-les servir sempre que un títol llatí acabi en un signe neutre (un punt, un parèntesi de tancament o un signe d'interrogació) que altrament es barrejarà amb l'àrab del voltant, o quan un tram arrenqui amb una xifra o una lletra llatina que confondria la detecció del primer caràcter fort. Les notes a peu de pàgina, les referències `:ref` i les fórmules dins d'un aïllament hi queden integrades. Tot i que Postext respecta els caràcters de control Unicode (U+2066–2069, U+202A–202E, U+200E, U+200F i la marca de lletra àrab U+061C) si venen al manuscrit, les directives són molt més clares a l'hora de llegir i editar el text.
 
 ### Nombres
 
-Un nombre es llegeix d'esquerra a dreta en qualsevol sistema de xifres, amb la xifra més significativa a l'esquerra: ١٤٤٥ igual que 1445. Les xifres europees després de lletres àrabs es llegeixen com a nombres àrabs (regla W2), de manera que `سنة 1835م` i `سنة ١٨٣٥م` s'ordenen igual. Un nombre que obre un paràgraf, sense cap lletra al davant, es llegeix igual en un llibre de dreta a esquerra escrit en alfabet àrab: el número d'apartat `3-1` d'un títol i el peu `شكل 3-1` d'una edició magribina porten el 3 a la dreta, com `٣-١`. Dos nombres units per una barra, com un volum i una pàgina o una sura i un versicle (`١٣/٩٠`), formen un sol tram; un interval escrit amb guionet (`١٢-١٥`) es llegeix de dreta a esquerra, amb el 12 a la dreta, com esperen els lectors àrabs. El signe de percentatge ٪ (U+066A) es tecleja després del nombre i es mostra a l'esquerra. El text que escriu l'autor no es reescriu mai: només els números que genera el motor prenen les xifres del document ([Xifres](#xifres-i-estils-de-numeració)).
+En qualsevol sistema de xifres, un nombre es llegeix sempre d'esquerra a dreta, amb la xifra més significativa a l'esquerra: ١٤٤٥ igual que 1445. Les xifres europees situades després de lletres àrabs es tracten com a nombres àrabs (regla W2), de manera que `سنة 1835م` i `سنة ١٨٣٥م` s'ordenen de forma idèntica.
+
+Quan un nombre obre un paràgraf sense cap lletra al davant, es comporta igual en un llibre RTL en alfabet àrab: el número d'apartat `3-1` d'un títol o el peu `شكل 3-1` d'una edició magribina situen el 3 a la dreta, exactament com `٣-١`. Dos nombres separats per una barra —com un volum i pàgina o una sura i versicle (`١٣/٩٠`)— formen un sol tram, mentre que un interval amb guionet (`١٢-١٥`) es llegeix de dreta a esquerra, amb el 12 a la dreta, com esperen els lectors àrabs. El signe de percentatge ٪ (U+066A) es tecleja darrere del número i apareix a la seva esquerra. Postext no reescriu mai els números que tecleges al manuscrit: només els números generats pel motor prenen el sistema de xifres del document (consulta [Xifres](#xifres-i-estils-de-numeració)).
 
 ### Parèntesis i cometes
 
-Els parèntesis, els claudàtors, les claus i les cometes angulars s'emmirallen als trams de dreta a esquerra: un `(` teclejat davant d'una paraula àrab l'obre per la dreta. Tecleja'ls en ordre lògic, primer el d'obertura, com en català; el canvas, l'HTML i el PDF dibuixen el glif emmirallat (la característica `rtlm` de la font, o el punt de codi emmirallat). « » obren i tanquen una cita àrab de la mateixa manera. El text que hi ha darrere dels glifs continua sent el que has teclejat. Un signe emmirallat es dibuixa amb el glif del signe contrari, i el PDF marca cada signe amb un glif que la font ja llegeix com el contrari, de manera que `(Brill, 2017)` en una nota numerada `(١)` es copia, es cerca i es llegeix en veu alta amb els dos parèntesis tal com es van escriure.
+En els trams de dreta a esquerra, els parèntesis, els claudàtors, les claus i les cometes angulars s'emmirallen automàticament: si tecleges `(` davant d'una paraula àrab, s'obre pel costat dret. Escriu-los sempre en ordre lògic —primer el d'obertura, igual que en català— i tant el canvas com l'HTML i el PDF en dibuixaran el glif emmirallat (mitjançant la característica `rtlm` de la font o el punt de codi contrari). Les cometes « » obren i tanquen les cites àrabs amb la mateixa regla. El text subjacent continua sent exactament el que has escrit: al PDF, cada signe emmirallat s'etiqueta perquè `(Brill, 2017)` dins d'una nota numerada `(١)` es pugui copiar, cercar i llegir en veu alta amb els parèntesis intactes.
 
-Els parèntesis ornamentals de les cites de l'Alcorà, ﴿ (U+FD3F) i ﴾ (U+FD3E), no s'emmirallen: des d'Unicode 14, ﴿ és el d'obertura i ﴾ el de tancament, i els glifs estan dibuixats per a text de dreta a esquerra. Tecleja primer ﴿: `﴿بسم الله الرحمن الرحيم﴾` s'imprimeix amb ﴿ a la dreta. Tampoc no són claudàtors aparellats, de manera que en un paràgraf d'esquerra a dreta (un verset àrab citat en un llibre en català) els parèntesis al costat d'una paraula llatina prenen la direcció del paràgraf: ﴿ queda a l'esquerra del verset i el parell es llegeix invertit, com en un navegador. Compon la cita com un aïllament de dreta a esquerra, `:rtl[﴿بسم الله الرحمن الرحيم﴾]`, i els dos parèntesis van amb el verset, ﴿ a la seva dreta.
+Els parèntesis ornamentals de les cites alcoràniques, ﴿ (U+FD3F) i ﴾ (U+FD3E), són una excepció perquè no s'emmirallen: des d'Unicode 14, ﴿ és el signe d'obertura i ﴾ el de tancament, ja dissenyats per a text de dreta a esquerra. Tecleja primer ﴿: `﴿بسم الله الرحمن الرحيم﴾` s'imprimeix amb ﴿ a la dreta. Com que Unicode no els tracta com a parèntesis aparellats, si cites un verset alcorànic dins d'un paràgraf en català al costat de paraules llatines, els dos signes agafaran la direcció LTR i quedaran invertits (tal com passaria en un navegador). Per evitar-ho, embolcalla la cita en un aïllament RTL, `:rtl[﴿بسم الله الرحمن الرحيم﴾]`, i els dos signes s'alinearan correctament amb el verset.
 
 ### Paraules sense lletres
 
-Una paraula feta només de xifres, signes de puntuació o símbols (`46.`, `1367)`, `».`) no té escriptura pròpia, i una font pot dibuixar-ne els signes segons l'escriptura. Amiri compon el punt, els parèntesis i les cometes angulars llatins en text llatí i els àrabs a la resta: el punt fa 0,20 em davant de 0,32, un parèntesi 0,26 davant de 0,46. Quan rep una paraula així aïllada, cada motor de composició tria una escriptura amb una regla pròpia: una versió de Chrome agafa les formes per defecte de la font, una de posterior les llatines, el PDF les de per defecte. Per això, abans, la mateixa nota tallava les línies d'una altra manera segons el navegador, i el PDF hi posava signes d'una altra amplada en els espais mesurats.
+Una paraula formada només per xifres, puntuació o símbols (`46.`, `1367)`, `».`) no pertany a cap escriptura concreta, però moltes fonts en canvien el dibuix segons el context. Amiri, per exemple, dibuixa el punt, els parèntesis i les cometes angulars amb les formes llatines en text llatí i amb les àrabs a la resta (un punt fa 0,20 em davant de 0,32 em; un parèntesi, 0,26 davant de 0,46 em). Quan un motor rep una paraula així aïllada, cadascun improvisa: una versió de Chrome tria les formes per defecte de la font, una altra tria les llatines i el PDF aplica les de per defecte. El resultat eren talls de línia diferents segons el navegador i desajustos d'amplada al PDF.
 
-Postext ho decideix (`bodyText.scriptContext`, activat per defecte). Una paraula així agafa l'escriptura del text que l'envolta:
+Postext resol aquesta ambigüitat amb `bodyText.scriptContext` (activat per defecte), assignant a cada paraula sense lletres l'escriptura del seu entorn immediat:
 
-- pintada d'esquerra a dreta, la de la lletra més propera abans d'ella dins del seu aïllat, i si no la de la més propera després: `46.` al final d'una nota en anglès és llatina, i el `1367` de `(1367)` en una frase àrab és àrab;
-- pintada de dreta a esquerra (un parèntesi o un punt en un nivell de dreta a esquerra), la de la lletra de dreta a esquerra més propera: els parèntesis de `(1367)` en una frase àrab continuen sent àrabs;
-- sense cap lletra a prop (un paràgraf o un aïllat de nombres sols), l'escriptura de la llengua del document.
+- **En un tram d'esquerra a dreta**: pren l'escriptura de la lletra més propera anterior dins del mateix aïllament o, si no n'hi ha, de la més propera posterior. Així, `46.` al final d'una nota en anglès pren formes llatines, i `1367` dins de `(1367)` en una frase àrab pren formes àrabs.
+- **En un tram de dreta a esquerra** (un parèntesi o un punt en nivell RTL): pren l'escriptura de la lletra RTL més propera, de manera que els parèntesis de `(1367)` dins d'una frase àrab continuen sent àrabs.
+- **Sense cap lletra a prop** (un paràgraf o aïllament només de nombres): pren l'escriptura de la llengua del document.
 
-La maquetació mesura la paraula en aquesta escriptura, i el canvas, l'HTML, l'EPUB de maquetació fixa i el PDF pinten aquestes formes amb aquesta amplada, igual a tots els navegadors. Una nota en alfabet llatí, una citació o una entrada de bibliografia en un llibre àrab no necessiten un espai de no separació perquè `46.` o `(m. 1367)` conservin les formes llatines: s'escriuen amb espais normals. Una paraula composta en l'escriptura àrab no porta espaiat entre lletres, com les paraules àrabs que l'envolten.
+La maquetació mesura la paraula amb aquesta escriptura, i el canvas, l'HTML, l'EPUB de maquetació fixa i el PDF la pinten amb les mateixes formes i amplades a tots els navegadors. D'aquesta manera, una nota, citació o referència bibliogràfica en alfabet llatí dins d'un llibre àrab es pot escriure amb espais normals sense haver d'afegir espais de no separació perquè `46.` o `(m. 1367)` conservin els signes llatins. A més, qualsevol paraula composta en escriptura àrab evita l'espaiat entre lletres, igual que les paraules àrabs que l'envolten.
 
-Una paraula que té alguna lletra és un sol tram d'escriptura, i també ho són els trossos en què es pinta. Un DOI o una adreça web poden acabar la línia a qualsevol de les seves juntures, i una paraula més ampla que la línia es talla on la línia s'acaba; el tros que queda sense lletres (`10.1006/` i `.2001` de `10.1006/ijhc.2001.0458`) agafa l'escriptura que té dins de la seva paraula: la de la lletra anterior i, si no n'hi ha, la de la primera lletra de la paraula. Es mesura i es pinta en aquesta escriptura, de manera que l'adreça queda compacta en una font amb xifres que canvien segons l'escriptura (Noto Serif SC les dibuixa de 0,55 em en text llatí i de 0,47 em a la resta).
+De manera semblant, qualsevol paraula amb lletres forma un únic tram d'escriptura que també hereten els seus fragments si es parteix. Si un DOI o una URL es talla per una juntura o perquè supera la mesura, el tros que quedi sense lletres (`10.1006/` o `.2001` a `10.1006/ijhc.2001.0458`) conserva l'escriptura de la lletra anterior (o de la primera lletra de la paraula). Així les adreces es mantenen compactes en fonts amb xifres variables segons l'escriptura, com Noto Serif SC (0,55 em en llatí davant de 0,47 em a la resta).
 
-En un document xinès o japonès (`locale` `zh` o `ja`), els punts suspensius dobles i el guió llarg doble (`……`, `——`, `――`) són el signe propi del document allà on se citin. Una paraula sense lletres que en conté un, com `…….` al final d'una frase en anglès del colofó, compon el parell amb les formes del text han (sis punts centrats, un guió de dos quadratins) i el que l'acompanya, el punt final o una cometa, en l'escriptura de la frase. No cal `:ltr[…]` ni un tram amb un altre estil.
+En un document xinès o japonès (`locale` `zh` o `ja`), els punts suspensius dobles i el guió llarg doble (`……`, `——`, `――`) es tracten sempre com a signes del document allà on apareguin. Si una paraula sense lletres en conté un —per exemple `…….` al final d'una frase anglesa del colofó—, la parella adopta les formes han (sis punts centrats o guió de dos quadratins) i el punt o cometa que l'acompanya adopta l'escriptura de la frase, sense necessitat de `:ltr[…]` ni d'estils addicionals.
 
-La regla actua en contextos llatí, grec, ciríl·lic, àrab i hebreu, i només en una font en què la puntuació o les xifres canvien segons l'escriptura; qualsevol altra es maqueta com abans. Cobreix el text corregut, els encapçalaments, les llistes, els peus, les notes, les cel·les de taula i la línia de punts d'una entrada de l'índex. Una paraula de dreta a esquerra es mesura tal com es pinta, de manera que un parèntesi o un punt a la vora de la paraula ocupa el mateix a tots els navegadors. Una configuració desada amb postext 1.27 o anterior es llegeix amb `scriptContext: false` i conserva les formes que li va donar el navegador. Vegeu [`bodyText.scriptContext`](/ca/docs/configuration-text#text-de-cos).
+Aquesta regla actua sobre contextos llatí, grec, ciríl·lic, àrab i hebreu, únicament quan la font varia la puntuació o les xifres segons l'escriptura (en la resta de fonts, res no canvia). S'aplica al cos de text, encapçalaments, llistes, peus, notes, cel·les de taula i línies de punts de l'índex, i assegura que qualsevol paraula RTL es mesuri tal com es pinta en tots els navegadors. Les configuracions desades amb postext 1.27 o anterior es llegeixen amb `scriptContext: false` per preservar la composició original. Consulta [`bodyText.scriptContext`](/ca/docs/configuration-text#text-de-cos).
 
 ## Ordre de les pàgines i enquadernació per la dreta
 
-Un llibre àrab s'enquaderna per la vora dreta. La primera pàgina és una pàgina esquerra, les dobles pàgines es llegeixen de la pàgina dreta a l'esquerra i les columnes s'omplen de dreta a esquerra. Postext compon una pàgina així com una pàgina d'esquerra a dreta vista en un mirall: tot el que és al flux del text (columnes, línies, sagnats, marques de llista, flotants, notes, requadres, taules) ho col·loca el mateix codi que en un llibre en català, i després la pàgina s'emmiralla sencera, amb cada paraula, imatge i fórmula pintada del dret.
+Un llibre àrab s'enquaderna per la vora dreta: la primera pàgina és a l'esquerra, les dobles pàgines es recorren de la pàgina dreta cap a l'esquerra i les columnes s'omplen també de dreta a esquerra. Postext construeix cada pàgina àrab com el reflex en un mirall d'una pàgina d'esquerra a dreta: tot el flux de la caixa (columnes, línies, sagnats, marques de llista, flotants, notes, requadres i taules) passa pel mateix motor de composició que un llibre en català, i després la pàgina s'emmiralla sencera mantenint drets cada paraula, cada imatge i cada fórmula.
 
 <Illustration name="ArabicSpread" data='{"title": "Una doble pàgina àrab, enquadernada per la dreta", "desc": "Una doble pàgina: dues pàgines que s’uneixen al llom. La pàgina 2 és a la dreta i la 3, a l’esquerra. A cada pàgina, la primera columna és la de la dreta i les línies van de dreta a esquerra; el marge interior és al costat del llom i l’exterior, al tall. Una fletxa mostra l’ordre de lectura de la pàgina 2 a la 3.", "caption": "La pàgina 2 a la dreta, la 3 a l’esquerra; la columna 1 a la dreta de cada pàgina.", "spine": "llom", "pageOrder": "pàgina següent", "columnOrder": "la columna 1 a la dreta", "lineDirection": "les línies van de dreta a esquerra", "inner": "interior", "outer": "exterior", "sample": "كان في قديم الزمان"}' />
 
-- **Enquadernació.** `page.binding: 'auto'` és la vora dreta en un document de dreta a esquerra. La pàgina 1 continua sent senar i continua sent el recto, de manera que `breakBefore.parity`, `:::pagebreak{parity="odd"}` i els recomptes de pàgines conserven el sentit; el recto és la pàgina esquerra de la doble pàgina, i un capítol que s'obre en recto s'obre en una pàgina esquerra. Amb `margins.mirror`, el marge interior de les pàgines senars queda a la dreta. El PDF demana als visors dobles pàgines de dreta a esquerra (`/Direction /R2L`, `/PageLayout /TwoPageRight`), el Sandbox mostra les dobles pàgines com 3 | 2 i el seu visor HTML recorre les pàgines de dreta a esquerra. Vegeu [Enquadernació](/ca/docs/configuration-page-layout#enquadernació).
-- **Columnes.** En una pàgina a dues columnes, la primera columna és la de la dreta; el filet de columna, una columna lateral i l'espai entre columnes la segueixen. Un flotant superior s'estén des de la dreta, i les notes a peu de pàgina van al peu de cada columna amb el filet separador a la dreta.
-- **Capçaleres i folis** es queden al full: les posicions de capçalera i peu són físiques, i els valors `left` i `right` són els costats del full, com en qualsevol llibre. Ajusta-les a la vora dreta: el títol del capítol a la pàgina esquerra (senar), el títol del llibre a la dreta (parella) i el foli a la cantonada exterior (l'esquerra de les pàgines senars) o centrat, com fa la majoria dels llibres àrabs.
+- **Enquadernació**: `page.binding: 'auto'` selecciona automàticament la vora dreta en qualsevol document RTL. La pàgina 1 continua sent senar i el *recto*, de manera que `breakBefore.parity`, `:::pagebreak{parity="odd"}` i els recomptes de pàgines funcionen amb la mateixa lògica: el recto és ara la pàgina esquerra de la doble pàgina, i un capítol configurat en recto s'obre a la pàgina esquerra. Amb `margins.mirror`, el marge interior de les pàgines senars queda a la dreta (al llom). El PDF indica als visors que presentin les dobles pàgines de dreta a esquerra (`/Direction /R2L`, `/PageLayout /TwoPageRight`), el Sandbox les mostra com `3 | 2` i el visor HTML passa pàgina de dreta a esquerra. Consulta [Enquadernació](/ca/docs/configuration-page-layout#enquadernació).
+- **Columnes**: en una maquetació a dues columnes, la primera és la de la dreta, seguida del filet separador, una eventual columna lateral i el carreró. Els flotants superiors s'estenen des de la dreta, i les notes a peu de pàgina es col·loquen al peu de cada columna amb el filet separador ancorat a la dreta.
+- **Capçaleres i folis**: les posicions de capçalera i peu són coordenades físiques sobre el full, de manera que `left` i `right` designen sempre els costats físics del paper. Ajusta-les pensant en el llom a la dreta: el títol del capítol a la pàgina esquerra (senar), el títol del llibre a la dreta (parella) i el foli a la cantonada exterior (l'esquerra a les pàgines senars) o bé centrat, que és l'opció més habitual als llibres àrabs.
 
 ### Què volen dir esquerra, dreta, inici i final
 
-Un paràmetre que indica un costat es refereix a un costat del text, no del full, de manera que un disseny fet per a un llibre en català funciona sense canvis quan el llibre passa a l'àrab. `start` i `end` s'admeten a tot arreu com a noms explícits de l'inici i el final del text.
+En gairebé totes les opcions del flux de text, indicar un costat es refereix al costat lògic del text i no al costat físic del paper. Així, un disseny creat per a un llibre en català funciona sense retocs quan el passes a l'àrab. Si prefereixes una notació més explícita, pots fer servir `start` i `end` arreu per referir-te a l'inici i al final del flux.
 
 <table>
   <thead>
@@ -125,48 +133,50 @@ Un paràmetre que indica un costat es refereix a un costat del text, no del full
     </tr>
   </thead>
   <tbody>
-    <tr><td>Alineació del text: <code>bodyText.textAlign</code>, títols, estils de paràgraf i de part, notes a peu de pàgina, <code>align</code> dels peus, cos dels requadres</td><td>Els costats del text: <code>left</code> és el costat per on comença una línia, la dreta d'un paràgraf àrab. Allà va l'última línia d'un paràgraf justificat.</td><td>Sinònims de <code>left</code> i <code>right</code>.</td></tr>
-    <tr><td>Cel·les de taula (<code>TableCell.align</code>)</td><td>Els costats del text de la cel·la, llegits en la direcció de la taula (<code>table.direction</code>).</td><td>Sinònims, llegits en la direcció de la taula.</td></tr>
-    <tr><td><code>placement.align</code> d'un flotant o d'una figura estreta</td><td>Els costats del flux del cos: en un llibre àrab <code>left</code> és la dreta del full.</td><td>Sinònims de <code>left</code> i <code>right</code>.</td></tr>
-    <tr><td><code>placement.wrap</code> d'una imatge o una caixa amb text al costat</td><td>Els costats del flux del text, com a <code>align</code>: en un llibre àrab <code>left</code> la col·loca a la dreta del full, amb el text a l'esquerra.</td><td>Sinònims de <code>left</code> i <code>right</code>.</td></tr>
-    <tr><td><code>stripe.side</code>, <code>icon.cornerSide</code> i <code>position</code> de l'etiqueta d'un requadre</td><td>Els costats del flux del cos, els mateixos per a tots els requadres de la pàgina.</td><td>La direcció pròpia del requadre: l'inici d'un <code>:::callout&#123;dir=ltr&#125;</code> en un llibre àrab és l'esquerra del full.</td></tr>
-    <tr><td>Posicions de capçalera i peu, elements de disseny sobre el full</td><td>Els costats del full.</td><td>Només elements de text: l'inici i el final de la direcció pròpia de l'element.</td></tr>
+    <tr><td>Alineació del text: <code>bodyText.textAlign</code>, títols, estils de paràgraf i de part, notes a peu de pàgina, <code>align</code> dels peus, cos dels requadres</td><td>Costats lògics del text: <code>left</code> és el marge d'inici de línia (la dreta en un paràgraf àrab), on s'alinea l'última línia d'un paràgraf justificat.</td><td>Sinònims de <code>left</code> i <code>right</code>.</td></tr>
+    <tr><td>Cel·les de taula (<code>TableCell.align</code>)</td><td>Costats del text de la cel·la, interpretats segons la direcció de la taula (<code>table.direction</code>).</td><td>Sinònims, interpretats segons la direcció de la taula.</td></tr>
+    <tr><td><code>placement.align</code> d'un flotant o d'una figura estreta</td><td>Costats del flux del cos: en un llibre àrab, <code>left</code> correspon a la dreta del full.</td><td>Sinònims de <code>left</code> i <code>right</code>.</td></tr>
+    <tr><td><code>placement.wrap</code> d'una imatge o caixa amb text al costat</td><td>Costats del flux del text, igual que <code>align</code>: en un llibre àrab, <code>left</code> la situa a la dreta del full amb el text a l'esquerra.</td><td>Sinònims de <code>left</code> i <code>right</code>.</td></tr>
+    <tr><td><code>stripe.side</code>, <code>icon.cornerSide</code> i <code>position</code> de l'etiqueta d'un requadre</td><td>Costats del flux del cos, idèntics per a tots els requadres de la pàgina.</td><td>Direcció pròpia del requadre: l'inici d'un <code>:::callout&#123;dir=ltr&#125;</code> dins d'un llibre àrab és l'esquerra del full.</td></tr>
+    <tr><td>Posicions de capçalera i peu, elements de disseny sobre el full</td><td>Costats físics del full.</td><td>Només per a elements de text: l'inici i el final de la direcció pròpia de l'element.</td></tr>
   </tbody>
 </table>
 
-Els elements de disseny que es col·loquen al flux, com la franja d'obertura d'un capítol o el disseny d'un títol, s'emmirallen amb el flux: els valors `left` i `right` són els costats d'inici i de final, com al text del cos. Un element de text admet `direction: 'ltr' | 'rtl' | 'auto'` (per defecte, la direcció del document; `'auto'` llegeix la primera lletra forta del text), i els valors `align: 'start'` i `'end'` la segueixen. `placement.rotate` conserva el sentit físic: una figura girada en el sentit de les agulles del rellotge gira en aquest sentit sobre el full.
+Els elements de disseny integrats dins del flux —com la franja d'obertura d'un capítol o un disseny de títol— s'emmirallen amb el flux: `left` i `right` hi signifiquen inici i final, com al cos de text. Cada element de text admet `direction: 'ltr' | 'rtl' | 'auto'` (per defecte hereta la del document, i `'auto'` es basa en la primera lletra forta), i `align: 'start'` o `'end'` segueixen aquesta direcció. En canvi, `placement.rotate` manté sempre el sentit físic sobre el paper: una rotació horària gira en el sentit de les agulles del rellotge.
 
 ## Formes enllaçades i paraules senceres
 
-Les lletres d'una paraula àrab s'enllacen, i cadascuna pren la forma que li demanen les veïnes: inicial, medial, final o aïllada, amb lligadures com el lām-alif. Postext mesura i pinta una paraula com una sola cadena amb les formes que li corresponen, mai lletra a lletra. El canvas i l'HTML deixen les formes al navegador; el PDF les calcula amb HarfBuzz, que només es carrega quan un document conté àrab o una altra escriptura que el necessiti, i vincula cada glif amb els seus caràcters, de manera que el text que es copia del PDF i el que llegeix un lector de pantalla és el que es va teclejar. Si HarfBuzz no es pot carregar, el PDF s'escriu igualment, amb les marques mal col·locades, i `renderToPdf` ho notifica amb un avís `complexShapingUnavailable`; la seva opció `harfbuzzWasm` apunta al fitxer quan un amfitrió el serveix des d'un altre lloc.
+Les lletres d'una paraula àrab s'enllacen entre si i canvien de dibuix segons la posició —inicial, medial, final o aïllada—, formant lligadures obligatòries com el *lām-alif*. Per respectar-ho, Postext mesura i pinta sempre cada paraula com una unitat sencera, mai lletra a lletra. El canvas i l'HTML deleguen la conformació de glifs al navegador; el PDF la calcula amb HarfBuzz (que només es carrega quan el document conté àrab o una altra escriptura complexa) i enllaça cada glif amb els seus caràcters originals perquè copiar text o fer servir un lector de pantalla retorni exactament el que es va escriure. Si HarfBuzz no es pot carregar, el PDF es genera igualment (amb les marques fora de lloc) i `renderToPdf` emet l'avís `complexShapingUnavailable`; pots fer servir l'opció `harfbuzzWasm` si la teva aplicació serveix el fitxer des d'una altra ruta.
 
-Dels enllaços se'n segueixen tres regles, que valen per a tota paraula que contingui una lletra de l'alfabet àrab, sigui en un llibre àrab o citada en un llibre en català:
+Aquesta naturalesa enllaçada imposa tres regles estrictes per a qualsevol paraula amb lletres àrabs, tant en un llibre àrab com citada dins d'un llibre en català:
 
-- **Sense partició de mots.** L'àrab no es parteix a final de línia, i la partició de mots està desactivada en un document escrit en alfabet àrab. Activar-la amb una llengua de patrons llatina (`hyphenation: { enabled: true, locale: 'en-us' }`) parteix les paraules llatines del llibre i deixa senceres les àrabs.
-- **Sense espaiat entre lletres.** Separar lletres enllaçades trenca els enllaços. El `letterSpacing` d'un estil i el *tracking* de la justificació se salten les paraules àrabs; la composició avisa d'un estil de cos o de títol que fixi espaiat entre lletres sobre text àrab (`joiningScriptLetterSpacing`).
-- **Sense talls.** Una paraula més ampla que la línia no es talla mai entre lletres. Desborda la mesura, la línia queda marcada (`VDTLine.wordOverflow`) i la composició avisa (`unbreakableWordOverflow`). Passa en cel·les de taula estretes i en columnes laterals; eixampla-les o reescriu el text.
+- **Sense partició de mots**: les paraules àrabs no es parteixen mai a final de línia, i la partició queda desactivada per defecte en documents en alfabet àrab. Si l'actives amb patrons d'una llengua llatina (`hyphenation: { enabled: true, locale: 'en-us' }`), es partiran les paraules llatines del llibre mentre les àrabs queden senceres.
+- **Sense espaiat entre lletres**: afegir espai entre lletres trencaria els enllaços. Tant `letterSpacing` com el *tracking* de justificació se salten automàticament les paraules àrabs, i la composició t'avisa (`joiningScriptLetterSpacing`) si un estil de cos o de títol aplica espaiat entre lletres sobre text àrab.
+- **Sense talls forçats**: si una paraula àrab és més ampla que la columna, no s'escapça mai per dins. Desborda la mesura, la línia es marca amb `VDTLine.wordOverflow` i la maquetació emet l'avís `unbreakableWordOverflow`. Sol passar en cel·les estretes o columnes laterals: la solució és eixamplar-les o reformular el text.
 
-Un canvi d'estil dins d'una paraula, com una lletra en color o un signe vocàlic en negreta (`كتا**ب**`), no parteix la paraula en dues: es mesura i se'n calculen les formes sencera, i la part amb estil es pinta al damunt. El PDF i l'HTML pinten exactament aquestes lletres; el canvas calcula on queda la lletra dins de la paraula ja formada, i el color pot tocar la veïna per un pèl. Un text de disseny no talla mai una paraula àrab en ajustar línies o en truncar, i una caplletra, en un text de disseny o obrint un paràgraf, no es dibuixa quan la primera lletra s'enllaça amb la següent: aquest paràgraf genera un avís `dropCap` (vegeu [Caplletres](/ca/docs/configuration-text#caplletres)). Una lletra que no s'enllaça amb la següent (ا, د, ر, و) i una lletra hebrea es componen com a inicials a la dreta, amb les línies escurçades per aquest costat.
+Canviar l'estil a mitja paraula —per exemple, destacar una lletra en color o posar un signe vocàlic en negreta (`كتا**ب**`)— no trenca la paraula: el motor la conforma sencera i pinta el tram amb estil al damunt. Al PDF i a l'HTML el resultat és exacte; al canvas es calcula la posició de la lletra dins la paraula ja formada, i el color pot fregar lleugerament la lletra veïna. De la mateixa manera, el text de disseny no talla mai una paraula àrab en ajustar o truncar línies, i les caplletres s'ometen (amb l'avís `dropCap`; consulta [Caplletres](/ca/docs/configuration-text#caplletres)) quan la primera lletra s'enllaça amb la següent. Les lletres que no enllacen per l'esquerra (ا, د, ر, و) i les lletres hebrees sí que admeten caplletra a la dreta, escurçant les línies per aquell costat.
 
 ## Justificació i caixida
 
-Els llibres àrabs es componen justificats. Una línia no s'estira espaiant les lletres: s'estira als espais entre paraules i amb caixides, les unions allargades que traça un cal·lígraf entre dues lletres enllaçades (كتاب → كتـاب). Postext insereix les caixides com a tatweels sencers (U+0640, ـ), que la font dibuixa com un sol traç; l'Amiri converteix una sèrie de tatweels en una unió corba.
+La composició tradicional d'un llibre àrab és justificada, però com que no es poden separar les lletres, les línies s'eixamplen combinant espais entre paraules i *caixides*: els traços horitzontals allargats que la cal·ligrafia introdueix entre dues lletres enllaçades (كتاب → كتـاب). Postext les insereix mitjançant caràcters *tatweel* sencers (U+0640, ـ), que la font dibuixa com un sol traç continu; fonts com Amiri fins i tot transformen una seqüència de tatweels en una unió corba.
 
-`bodyText.kashida` és `'auto'` en un document escrit en alfabet àrab i `'none'` en qualsevol altre. Cada línia justificada, tret de l'última d'un paràgraf, eixampla primer els espais entre paraules fins a una quarta part de l'amplada que tenen i després cobreix la resta del que li falta amb caixides, un tatweel cada vegada i per les millors unions primer; el que sobra, menys d'un tatweel, torna als espais. Knuth-Plass compta l'allargament possible de cada paraula com a estirament, de manera que tria els talls sabent que una línia de paraules àrabs s'hi pot eixamplar. Les paraules llatines, les xifres, els títols, les línies en bandera i l'última línia d'un paràgraf no porten mai caixida.
+En un document en alfabet àrab, `bodyText.kashida` pren el valor `'auto'` per defecte (en qualsevol altra escriptura és `'none'`). A cada línia justificada —tret de l'última del paràgraf—, el motor amplia primer els espais entre paraules fins a un 25 % de la seva amplada i cobreix la diferència restant inserint caixides, un tatweel cada vegada, prioritzant les millors unions; qualsevol residu inferior a un tatweel torna als espais. L'algorisme Knuth-Plass té en compte aquest estirament potencial de cada paraula a l'hora d'escollir els talls de línia òptims. Les paraules llatines, les xifres, els títols, les línies en bandera i l'última línia de cada paràgraf no porten mai caixida.
 
-On pot anar una caixida ho dicten les regles de [raqim-kashida](https://github.com/aliftype/raqim-kashida): només entre dues lletres que s'enllacen, mai després d'una lletra que no s'enllaça amb la següent (ا د ذ ر ز و ة), mai al final d'una paraula i mai dins del lām-alif. `kashidaPatterns` tria el joc de regles: `'naskh'` per a les regles clàssiques del naskh, `'simple'` per a les prioritats dels tipus moderns senzills, `'nastaliq'` per al nastaʿlīq, i `'auto'` el dedueix del tipus del cos (cap caixida en un tipus ruqʿa com l'Aref Ruqaa, perquè aquest estil no l'admet). `kashidaPerWord` (1 per defecte) i `kashidaMaxLength` (0,6 em) limiten quant s'estira una paraula; una paraula que porta un tatweel escrit per l'autor s'allarga allà. Els tatweels inserits es pinten, però queden fora del text pla, del mapa de procedència i del text que es copia del PDF. [Caixida en el text àrab](/ca/docs/justification#caixida-en-el-text-àrab) detalla els jocs de regles.
+Les posicions admeses segueixen les regles de [raqim-kashida](https://github.com/aliftype/raqim-kashida): només entre dues lletres que s'enllacen, mai després d'una lletra que no enllaça per l'esquerra (ا د ذ ر ز و ة), mai al final de paraula i mai dins d'un *lām-alif*. Amb `kashidaPatterns` tries el conjunt de prioritats: `'naskh'` per al naskh clàssic, `'simple'` per a tipus moderns senzills, `'nastaliq'` per al nastaʿlīq, o `'auto'` perquè el motor el dedueixi de la família tipogràfica (desactivant-lo automàticament en tipus *ruqʿa* com Aref Ruqaa, que no admeten allargament).
+
+Els paràmetres `kashidaPerWord` (1 per defecte) i `kashidaMaxLength` (0,6 em) controlen fins a quin punt es pot estirar una paraula; si l'autor ja hi ha escrit un tatweel explícit, la paraula s'allarga precisament en aquell punt. Els tatweels inserits per la justificació només són visuals: queden fora del text pla, del mapa de procedència i del text copiat del PDF. Consulta [Caixida en el text àrab](/ca/docs/justification#caixida-en-el-text-àrab) per veure els jocs de regles en detall.
 
 ```ts
 bodyText: {
   textAlign: 'justify',
-  kashida: 'auto',          // el valor per defecte en un llibre àrab
-  kashidaPatterns: 'naskh', // 'auto' el dedueix del tipus de lletra
+  kashida: 'auto',          // valor per defecte en un llibre àrab
+  kashidaPatterns: 'naskh', // 'auto' el dedueix de la família tipogràfica
 }
 ```
 
 ## Signes vocàlics
 
-Els signes vocàlics (ḥarakāt: fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn, l'alif volat) i els signes alcorànics s'apilen damunt i davall de les lletres, a l'interlineat. La prosa moderna marca una shadda o una vocal aquí i allà; una edició clàssica vocalitza del tot el vers i gairebé gens la prosa; l'Alcorà va sempre vocalitzat del tot. L'interlineat no creix mai per si sol a causa dels signes, així que tria'l per al text més vocalitzat que contingui el llibre:
+Els signes vocàlics (*ḥarakāt*: fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn, alif volat) i els signes alcorànics s'apilen per damunt i per davall de les lletres, envaint l'espai entre línies. Mentre la prosa moderna tot just marca alguna shadda o vocal puntual, les edicions clàssiques vocalitzen del tot el vers i amb moderació la prosa, i l'Alcorà porta sempre vocalització completa. Com que Postext no augmenta mai l'interlineat pel seu compte per encabir els signes, convé escollir-lo pensant en el passatge més vocalitzat del llibre:
 
 <table>
   <thead>
@@ -182,13 +192,15 @@ Els signes vocàlics (ḥarakāt: fatḥa, ḍamma, kasra, sukūn, shadda, tanw�
   </tbody>
 </table>
 
-Cada línia amb signes anota fins on arriba la tinta per damunt i per davall de la línia de base (`VDTLine.markInk`), i el retall de columna del canvas i del PDF inclou els signes de la primera i l'última línia de cada columna. Quan un signe damunt d'una paraula toca les lletres o els signes que pengen sota la paraula de sobre, la composició avisa del paràgraf (`arabicMarksExceedLeading`, al tauler Revisió del Sandbox) amb l'interlineat que necessitaria. Només es comparen paraules que són l'una sobre l'altra, de manera que una paraula vocalitzada sota una de curta no genera cap avís. Dona als passatges vocalitzats, i en particular al vers, un estil de paràgraf amb més interlineat.
+Cada línia amb signes registra l'extensió real de la tinta damunt i davall de la línia de base (`VDTLine.markInk`), i tant el canvas com el PDF amplien l'àrea de retall de la columna perquè els signes de la primera i l'última línia no quedin mai escapçats. Si un signe superior d'una paraula frega o trepitja les lletres o signes inferiors de la paraula que té just a sobre, el motor emet l'avís `arabicMarksExceedLeading` (visible al tauler Revisió del Sandbox) indicant l'interlineat recomanat. La comprovació només compara paraules verticalment enfrontades, de manera que una paraula vocalitzada sota una línia curta no dispara cap fals avís. La millor pràctica és crear un estil de paràgraf amb un interlineat més generós per als fragments vocalitzats i, especialment, per al vers.
 
-`bodyText.tashkil` treu signes del text que es compon, per a una edició sense vocals feta a partir d'un text font vocalitzat: `'strip'` treu les vocals, el tanwīn, el sukūn, la shadda, l'alif volat (هٰذا es compon هذا) i els signes alcorànics; `'strip-vowels'` conserva la shadda, tal com la imprimeixen la majoria dels llibres moderns. La hamza i la madda es queden: أ إ آ són lletres. El text font conserva els signes; els paràgrafs, els títols i l'índex general es componen sense.
+Si vols generar una edició de lectura sense vocals a partir d'un manuscrit vocalitzat, fes servir `bodyText.tashkil`: `'strip'` elimina vocals, tanwīn, sukūn, shadda, l'alif volat (هٰذا es compon هذا) i els signes alcorànics; `'strip-vowels'` elimina les vocals però conserva la shadda, com fan la majoria d'edicions modernes. La hamza i la madda es mantenen sempre perquè أ إ آ són lletres plenes. El text font no es modifica: només la composició dels paràgrafs, els títols i l'índex general s'imprimeix neta de signes.
 
 ## Èmfasi
 
-La lletra àrab no té cursiva, i un tipus àrab inclinat és una deformació. En un document escrit en alfabet àrab, `*…*` es compon per defecte en negreta (`bodyText.emphasis: 'auto'`); `'color'` el compon en rodona amb `italicColor`, i `'overline'` traça una ratlla damunt de les paraules, el sobreratllat dels llibres àrabs antics. Es triï el que es triï, el motor no inclina mai lletres àrabs: en un tram en cursiva les paraules àrabs van en rodona i les llatines conserven la cursiva, de manera que `*Kitāb al-ʿIbar كتاب العبر*` imprimeix la transliteració en cursiva i el títol àrab en rodona. En un llibre àrab, les cites van en rodona per defecte; un estil que ja és en cursiva (`blockquote.italic: true`, un nivell de títol en cursiva) també compon en rodona les paraules àrabs, amb la mateixa font sense inclinació, i en cursiva les llatines. Els peus, les cel·les de taula, l'índex general i l'índex analític conserven els seus propis paràmetres de cursiva.
+L'escriptura àrab no té cursiva genuïna: inclinar una tipografia àrab en deforma el traç. Per això, en un document en alfabet àrab, el marcatge `*…*` es compon en negreta per defecte (`bodyText.emphasis: 'auto'`). Si prefereixes una altra solució editorial, `'color'` compon el tram en rodona amb `italicColor`, i `'overline'` dibuixa una ratlla damunt de les paraules, recuperant el sobreratllat clàssic dels llibres àrabs antics.
+
+Triïs l'opció que triïs, Postext no inclina mai les lletres àrabs: dins d'un mateix tram en cursiva, les paraules àrabs surten en rodona i les llatines conserven la cursiva —així, `*Kitāb al-ʿIbar كتاب العبر*` imprimeix la transliteració en cursiva i el títol àrab en rodona. En un llibre àrab les cites també van en rodona per defecte, i fins i tot si actives la cursiva en un estil (`blockquote.italic: true` o un nivell de títol en cursiva), les paraules àrabs mantindran la rodona sense inclinació mentre les llatines es componen en cursiva. Els peus, les cel·les de taula, l'índex general i l'índex analític conserven els seus propis paràmetres de cursiva.
 
 ```ts
 bodyText: { emphasis: 'overline', italicColor: { hex: '#8a1c1c', model: 'hex' } }
@@ -196,7 +208,7 @@ bodyText: { emphasis: 'overline', italicColor: { hex: '#8a1c1c', model: 'hex' } 
 
 ## Xifres i estils de numeració
 
-L'àrab s'escriu amb tres jocs de xifres, segons la regió:
+Segons la regió editorial, els llibres en àrab fan servir tres jocs de xifres diferents:
 
 <table>
   <thead>
@@ -207,15 +219,15 @@ L'àrab s'escriu amb tres jocs de xifres, segons la regió:
     </tr>
   </thead>
   <tbody>
-    <tr><td>El Màixriq: Egipte, el Sudan, el Llevant, l'Iraq, la península Aràbiga (<code>ar</code>, <code>ar-EG</code>, <code>ar-SA</code>…)</td><td>٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ (aràbigues orientals)</td><td><code>'arab'</code></td></tr>
-    <tr><td>El Magrib: el Marroc, Algèria, Tunísia, Líbia, Mauritània (<code>ar-MA</code>, <code>ar-DZ</code>, <code>ar-TN</code>…)</td><td>0 1 2 3 4 5 6 7 8 9 (europees)</td><td><code>'latn'</code></td></tr>
+    <tr><td>Màixriq: Egipte, el Sudan, el Llevant, l'Iraq, la península Aràbiga (<code>ar</code>, <code>ar-EG</code>, <code>ar-SA</code>…)</td><td>٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ (aràbigues orientals)</td><td><code>'arab'</code></td></tr>
+    <tr><td>Magrib: el Marroc, Algèria, Tunísia, Líbia, Mauritània (<code>ar-MA</code>, <code>ar-DZ</code>, <code>ar-TN</code>…)</td><td>0 1 2 3 4 5 6 7 8 9 (europees)</td><td><code>'latn'</code></td></tr>
     <tr><td>Persa, paixtu, urdú de l'Índia (<code>fa</code>, <code>ps</code>, <code>ur-IN</code>)</td><td>۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ (formes perses)</td><td><code>'arabext'</code></td></tr>
   </tbody>
 </table>
 
-La clau de primer nivell `numerals` fixa les xifres de tots els números que escriu el motor: els folis i els números de pàgina de l'índex general i de l'índex analític, els números de llista i de nota a peu de pàgina, els comptadors de títol i de capítol, els números de figura i les referències a aquestes figures, `{totalPages}`. `'auto'` pren les xifres de la regió a partir de `locale` (`ar` sense regió, i `ar-AE`, són del Màixriq, perquè així les imprimeixen allà els llibres); una etiqueta pot indicar-ne unes altres (`ar-MA-u-nu-arab`). Els números que escriu l'autor no es canvien mai, i es llegeixen en qualsevol sistema: un element de llista `٣.` comença a 3, i `{startAt=٥}` val 5. Vegeu [Xifres del document](/ca/docs/configuration-language#xifres-del-document).
+La propietat de primer nivell `numerals` decideix quines xifres s'utilitzen en tots els números generats pel motor: folis, números de pàgina de l'índex general i de l'índex analític, llistes ordenades, notes a peu de pàgina, comptadors de títol i capítol, números de figura, referències creuades i `{totalPages}`. Amb `'auto'`, s'escullen a partir de `locale` (`ar` genèric i `ar-AE` apliquen el sistema del Màixriq, que és el que s'utilitza als llibres impresos allà), però sempre pots especificar una extensió Unicode com `ar-MA-u-nu-arab`. Els números escrits al manuscrit no s'alteren mai, i el motor els reconeix en qualsevol sistema: una llista començada amb `٣.` arrenca al 3, i `{startAt=٥}` equival a 5. Consulta [Xifres del document](/ca/docs/configuration-language#xifres-del-document).
 
-Un format indicat a la configuració s'imprimeix tal com s'indica, de manera que un llibre pot barrejar sistemes. Els estils de numeració àrabs:
+Qualsevol format especificat directament a la configuració es respecta tal qual, cosa que et permet combinar sistemes dins del mateix llibre. Aquests són els estils de numeració àrabs disponibles:
 
 <table>
   <thead>
@@ -235,7 +247,7 @@ Un format indicat a la configuració s'imprimeix tal com s'indica, de manera que
   </tbody>
 </table>
 
-Els numerals abjad sumen els valors de les lletres, de més gran a més petit, com compten els manuscrits i els cronogrames: 11 és يا, 1446 és غتمو, 2000 és بغ i 1002 és غب. Els dos estils de lletres numeren elements de llista i pàgines dels preliminars amb una lletra per element; tots dos escriuen la primera lletra amb hamza (أ) i una he aïllada com هـ, perquè cap no es llegeixi com les xifres ١ i ٥. Una edició clàssica pagina els preliminars en ordre abjad i comença les xifres al text:
+Els numerals abjad sumen els valors numèrics de les lletres de més gran a més petit, a la manera dels manuscrits i cronogrames (11 és يا, 1446 és غتمو, 2000 és بغ, 1002 és غب). Els dos estils alfabètics, en canvi, assignen una lletra per element —ideals per a llistes i pàgines preliminars—; tots dos escriuen la primera lletra amb hamza (أ) i la *he* aïllada com هـ, perquè no es confonguin visualment amb les xifres ١ i ٥. Així és com una edició clàssica numera els preliminars en ordre abjad i reinicia la paginació decimal al cos del llibre:
 
 ```markdown
 :::numbering{format="abjad" startAt=1}
@@ -248,7 +260,7 @@ Els numerals abjad sumen els valors de les lletres, de més gran a més petit, c
 :::numbering{format="decimal" startAt=1}
 ```
 
-Les llistes ordenades fan servir els mateixos noms. Una jerarquia àrab habitual és ١- , després أ- , després (١):
+Les llistes ordenades accepten aquests mateixos noms. Una jerarquia molt estesa en llibres àrabs combina `١-`, després `أ-` i finalment `(١)`:
 
 ```ts
 orderedLists: {
@@ -260,11 +272,13 @@ orderedLists: {
 },
 ```
 
-`arabic` és el format decimal, escrit amb les xifres del document.
+Aquí, `arabic` indica el format decimal escrit amb el joc de xifres del document.
 
 ### Ordinals i cardinals en lletres
 
-`{1:ordinal}` en una plantilla de títol escriu amb lletres àrabs l'ordinal determinat, i `{1:words}` el cardinal. Els ordinals àrabs concorden amb el substantiu que numeren, de manera que la plantilla indica el gènere després d'un guionet: `-feminine` (o `-f`) per a un substantiu femení com الليلة, i el masculí per defecte per a الفصل o الباب. `-classical` escriu مائة en lloc de مئة, com les edicions de Būlāq. Una nit no té títol propi: `numberPosition: 'replace'` imprimeix el número com el títol sencer, de manera que `# Nit` (o qualsevol títol escrit al text font) imprimeix الليلة الثانية, i l'índex general, les capçaleres i els marcadors del PDF diuen el mateix.
+En una plantilla de numeració de títols, `{1:ordinal}` escriu l'ordinal determinat en lletres àrabs i `{1:words}` n'escriu el cardinal. Com que els ordinals àrabs concorden en gènere amb el substantiu, pots afegir un sufix després d'un guionet: `-feminine` (o `-f`) per a substantius femenins com الليلة, mentre que el masculí s'aplica per defecte per a الفصل o الباب. El modificador `-classical` escriu مائة en lloc de مئة, seguint l'ortografia de les edicions de Būlāq.
+
+Quan un capítol no porta títol propi —com les nits de *Les mil i una nits*—, `numberPosition: 'replace'` fa que el número substitueixi tot el títol: qualsevol `# Nit` del manuscrit s'imprimirà com الليلة الثانية, i tant l'índex general com les capçaleres i els marcadors del PDF mostraran el mateix text:
 
 ```ts
 headings: {
@@ -272,29 +286,29 @@ headings: {
 },
 ```
 
-Això imprimeix الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة i, a la 1001, الليلة الحادية بعد الألف; `'الفصل {1:ordinal}'` imprimeix الفصل الأول, الفصل الحادي عشر. Els ordinals s'escriuen fins a 9999 i els cardinals fins a 99 999; per sobre, el número s'imprimeix en xifres. Els marcadors de disseny `{numberWords}` i `{numberOrdinalWords}` donen les formes masculines. Vegeu [Nombres en lletres](/ca/docs/configuration-headings#nombres-en-lletres).
+Aquesta plantilla genera الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة i, a la 1001, الليلة الحادية بعد الألف; de la mateixa manera, `'الفصل {1:ordinal}'` genera الفصل الأول i الفصل الحادي عشر. Els ordinals arriben fins a 9999 i els cardinals fins a 99 999; per sobre d'aquest límit s'imprimeixen en xifres. Els marcadors de disseny `{numberWords}` i `{numberOrdinalWords}` retornen les formes masculines. Consulta [Nombres en lletres](/ca/docs/configuration-headings#nombres-en-lletres).
 
 ## Notes a peu de pàgina
 
-Un llibre àrab marca les notes amb el número entre parèntesis, «(١)», volat al text i sobre la línia al començament de la nota, i la majoria de les edicions clàssiques les numeren de nou a cada pàgina. El filet separador i els números de nota es col·loquen sols al costat d'inici, la dreta.
+En l'edició àrab, les crides de nota s'acostumen a presentar entre parèntesis, «(١)»: volades dins del cos de text i sobre la línia de base a l'inici de cada nota. A més, la majoria d'edicions clàssiques reinicien la numeració a cada pàgina. Tant el filet separador com els números de nota s'alineen automàticament a la dreta.
 
 ```ts
 footnotes: {
   markerTemplate: '({n})',      // «(١)» al text i a la nota
-  numbering: 'page',            // ١ de nou a cada pàgina
-  noteNumberPosition: 'inline', // el número de la nota, sobre la línia
+  numbering: 'page',            // reinicia a ١ a cada pàgina
+  noteNumberPosition: 'inline', // número de la nota sobre la línia de base
 }
 ```
 
-`markerTemplate` escriu igual la crida del text i el número que obre la nota, amb les xifres del document. El número d'una nota depèn de la pàgina on queda, de manera que un llibre numerat per pàgina es compon, es numera segons on han quedat les notes i es torna a compondre. Posa la crida abans del signe de puntuació que la segueixi, com fan els llibres àrabs: el `[^id]` va just després de la paraula, abans de la coma o el punt. Vegeu [Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina).
+`markerTemplate` aplica el mateix format a la crida i al número de la nota amb les xifres del document. Quan esculls `numbering: 'page'`, el motor compon primer el llibre, assigna la numeració definitiva segons la pàgina on cau cada nota i recompon les pàgines per ajustar les amplades. Seguint l'ús àrab, escriu la crida `[^id]` just després de la paraula i abans de la coma o el punt final. Consulta [Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina).
 
 ## Vers clàssic
 
-Un poema àrab clàssic (qaṣīda, qiṭʿa) es compon amb un vers, el *bayt*, per línia, en dues meitats: el primer hemistiqui, el *ṣadr*, a la dreta, i el segon, l'*ʿajuz*, a l'esquerra, amb un blanc entre tots dos. Tots els hemistiquis del poema es porten a una mateixa amplada, de manera que cada ṣadr comença a la mateixa vertical i cada ʿajuz acaba en una altra, i les lletres de la rima s'alineen al llarg del poema.
+La poesia àrab clàssica (*qaṣīda*, *qiṭʿa*) es compon a raó d'un vers (*bayt*) per línia, dividit en dos hemistiquis separats per un blanc central: el primer (*ṣadr*) a la dreta i el segon (*ʿajuz*) a l'esquerra. Tots els hemistiquis del poema s'ajusten a una mateixa amplada comuna, de manera que tots els ṣadr arrenquen sobre la mateixa vertical, tots els ʿajuz tanquen alineats i les lletres de la rima formen una columna neta al marge esquerre.
 
 <Illustration name="BaytLayout" data='{"title": "Un bayt en dos hemistiquis", "desc": "Tres versos d’un poema. Cada línia té una primera meitat a la dreta i una segona meitat a l’esquerra, separades per un blanc. Totes les meitats tenen la mateixa amplada w, de manera que les meitats de la dreta comencen en una vertical i les de l’esquerra acaben en una altra, on s’alineen les lletres de la rima.", "caption": "Cada hemistiqui es compon a l’amplada comuna w; les lletres de la rima s’alineen a l’esquerra.", "sadr": "ṣadr (primer)", "ajuz": "ʿajuz (segon)", "gap": "blanc", "width": "w", "rhyme": "rima", "lines": [["يا حرقة الدهر كفي", "إن لم تكفي فعفي"], ["فلا بحظي أعطي", "ولا بصنعة كفي"], ["كم جاهل في الثريا", "وعالم متخفي"]]}' />
 
-Escriu el poema en un bloc `:::verse`, un bayt per línia, amb els hemistiquis separats per `||` (també val un `\\` amb un espai a cada banda, com a les transcripcions de Wikisource). Una línia sense separador és un hemistiqui sol, centrat al poema.
+Per compondre'l, escriu el poema dins d'un bloc `:::verse`, posant un bayt per línia i separant els hemistiquis amb `||` (també s'admet `\\` envoltat d'espais, com a les transcripcions de Wikisource). Una línia sense separador es compon com un hemistiqui únic centrat respecte del poema:
 
 ```markdown
 فأنشد يقول:
@@ -305,20 +319,20 @@ Escriu el poema en un bloc `:::verse`, un bayt per línia, amb els hemistiquis s
 :::
 ```
 
-- **L'amplada comuna** és la de l'hemistiqui més ample, com a màxim la meitat de la mesura menys el blanc; `width` la fixa. Cada hemistiqui hi arriba primer amb caixides, que el vers admet amb més llibertat que la prosa, i després amb els espais entre paraules.
-- **El blanc** fa 2 em per defecte (`gap`); `ornament` imprimeix una marca al centre, com ٭.
-- **Un hemistiqui massa llarg** estreny primer els espais; si tot i així no hi cap, el bayt es compon esglaonat: el ṣadr alineat a la dreta en una línia pròpia i l'ʿajuz alineat a l'esquerra a la següent.
-- **Cohesió.** Un bayt no es reparteix mai entre columnes ni entre pàgines, un poema segueix les regles d'òrfenes i vídues dels paràgrafs, i la línia que el presenta («فأنشد يقول:») es queda amb els primers bayts.
-- **Tipus de lletra.** El poema pren el tipus i la mida del text; `style` indica un estil de paràgraf, i així és com un poema vocalitzat rep l'interlineat que demanen els seus signes. Un poema en transliteració llatina dins d'un llibre en català es compon igual, amb el ṣadr a l'esquerra.
-- **Numeració de línies.** Amb `lineNumbers` activat, un poema compta un número per bayt, imprès al marge al seu costat; l'ʿajuz d'un bayt esglaonat, en una línia pròpia, no porta número. `position: 'start'` posa els números a la dreta de totes les pàgines d'un llibre àrab. Vegeu [Configuració › Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies).
+- **Amplada comuna**: es calcula a partir de l'hemistiqui més llarg, amb un límit màxim de la meitat de la mesura menys el blanc central (pots fixar-la explícitament amb `width`). Cada hemistiqui assoleix aquesta amplada primer amb caixides —aplicades amb més llibertat que a la prosa— i després repartint espai entre paraules.
+- **Blanc central**: mesura 2 em per defecte (`gap`). Amb `ornament` pots situar-hi un motiu al centre, com ٭.
+- **Hemistiquis massa llargs**: si un hemistiqui sobrepassa l'amplada disponible, el motor estreny primer els espais; si tot i així no hi cap, el bayt passa a composició esglaonada, amb el ṣadr alineat a la dreta en una línia i l'ʿajuz alineat a l'esquerra a la següent.
+- **Cohesió**: un bayt no es parteix mai entre columnes o pàgines, el bloc respecta les regles d'òrfenes i vídues i el paràgraf introductori («فأنشد يقول:») es manté lligat als primers versos.
+- **Tipografia i estil**: el poema hereta la font i el cos del text, però l'atribut `style` et permet assignar-li un estil de paràgraf propi —per exemple, amb més interlineat per als versos vocalitzats. Un poema en transliteració llatina dins d'un llibre en català funciona igual, amb el ṣadr a l'esquerra.
+- **Numeració de línies**: amb `lineNumbers` activat, cada bayt suma un número al marge; en un bayt esglaonat, la segona línia (l'ʿajuz) no es numera. Amb `position: 'start'`, els números se situen a la dreta de totes les pàgines del llibre àrab. Consulta [Configuració › Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies).
 
-El text pla conserva el poema tal com es va escriure, un bayt per línia, i en deixa fora les caixides i l'ornament. Vegeu [`:::verse`](/ca/docs/document-format-directives#verse) al format de document.
+El text pla conserva cada bayt en una sola línia, tal com el vas escriure, sense caixides afegides ni ornaments. Trobaràs totes les opcions a [`:::verse`](/ca/docs/document-format-directives#verse).
 
-**Vers lliure i poemes llatins.** Un poema amb línies sense `||` (vers lliure modern, o un poema llatí citat en un llibre àrab, `:::verse{dir=ltr lang=ca}`) es compon, en canvi, línia a línia: cada línia del text és un vers, les línies en blanc separen estrofes, els espais inicials sagnen des del costat d'inici del poema, un vers una mica més ample que la mesura estreny els espais i cap en una línia (`bodyText.verse.tighten`) i un de més llarg es parteix amb sagnat penjat. `bodyText.verse.layout: 'bayt'` compon en canvi un poema així com a hemistiquis sols centrats, com fins a postext 1.22. Vegeu [`:::verse` › Línia a línia](/ca/docs/document-format-directives#línia-a-línia).
+**Vers lliure i poemes en alfabet llatí**: quan un bloc `:::verse` no conté cap separador `||` —com en la poesia àrab moderna de vers lliure o en un poema llatí citat amb `:::verse{dir=ltr lang=ca}`—, es compon línia a línia. Cada línia del manuscrit és un vers, les línies en blanc separen estrofes i els espais inicials sagnen des del costat d'inici del poema. Si un vers sobresurt lleugerament de la mesura, el motor n'estreny els espais per encabir-lo (`bodyText.verse.tighten`); si és massa llarg, es parteix amb sagnat penjat. Si vols recuperar el comportament anterior a postext 1.22 (que centrava cada línia com un hemistiqui sol), fixa `bodyText.verse.layout: 'bayt'`. Consulta [`:::verse` › Línia a línia](/ca/docs/document-format-directives#línia-a-línia).
 
 ## Índex general i índex analític
 
-**Índex general.** Molts llibres àrabs, sobretot les edicions clàssiques, imprimeixen l'índex (فهرس o فهرس المحتويات) al final. `:::toc` imprimeix l'índex general allà on sigui, així que col·loca'l a l'últim capítol sota un títol que en quedi fora:
+**Índex general**: molts llibres àrabs, i especialment les edicions clàssiques, col·loquen l'índex (فهرس o فهرس المحتويات) al final del volum. Com que `:::toc` insereix l'índex allà on l'escriguis, només has de posar-lo a l'últim capítol sota un títol exclòs del mateix índex:
 
 ```markdown
 # فهرس المحتويات {toc="false"}
@@ -326,17 +340,17 @@ El text pla conserva el poema tal com es va escriure, un bayt per línia, i en d
 :::toc
 ```
 
-Una línia de l'índex general es compon de dreta a esquerra: el número i el títol a la dreta, la línia de punts i el número de pàgina a l'esquerra. Un títol llatí en un llibre àrab conserva el número de pàgina a l'esquerra, i les paraules del títol es llegeixen d'esquerra a dreta.
+Cada entrada corre de dreta a esquerra: número i títol a la dreta, línia de punts al mig i foli a l'esquerra. Fins i tot si el llibre inclou un títol en alfabet llatí, el número de pàgina es manté a l'esquerra mentre les paraules del títol es llegeixen d'esquerra a dreta.
 
-**Tabulacions.** Les tabulacions del text corregut funcionen igual (vegeu [Tabuladors i tabulacions](/ca/docs/document-format-inline#tabuladors-i-tabulacions)): la posició d'una tabulació es mesura des de la vora dreta de la mesura, una tabulació `end` queda a l'esquerra, i el farciment va entre les parts en ordre visual. Una llista de preus o un índex escrit com a paràgrafs, `الفصل الأول :tab 12` amb un estil que té la tabulació `{ position: 'end', align: 'end', leader: '.' }`, compon el títol a la dreta i el número a l'esquerra, darrere de punts.
+**Tabulacions**: les tabulacions del text corregut segueixen la mateixa lògica (consulta [Tabuladors i tabulacions](/ca/docs/document-format-inline#tabuladors-i-tabulacions)). Les posicions es mesuren des del marge dret de la caixa, una tabulació `end` s'alinea a l'esquerra i el caràcter de farciment omple l'espai visual entremig. Per exemple, `الفصل الأول :tab 12` amb una tabulació `{ position: 'end', align: 'end', leader: '.' }` situa el títol a la dreta i el número a l'esquerra, units per punts.
 
-**Índex analític.** L'índex analític d'un llibre àrab ordena les entrades per ordre alfabètic (hijāʾī) i les agrupa sota la primera lletra. No té en compte l'article determinat: البصرة s'ordena sota ب, entre بدر i بغداد, i s'imprimeix tal com està escrit (`index.ignoreArticle`, activat per defecte quan la llengua de l'índex és l'àrab; الله conserva l'article). Tampoc no té en compte els signes vocàlics ni el tatweel, ordena أ إ آ ٱ sota ا, i ordena ة amb ه i ى amb ي. Els números de pàgina se separen amb la coma àrab (، ) i una remissió diu انظر o انظر أيضًا. Una entrada amb una clau `sort` pròpia conserva l'article d'aquesta clau. Vegeu [Índex analític](/ca/docs/configuration-notes-references#índex-analític).
+**Índex analític**: les entrades s'ordenen alfabèticament (ordre *hijāʾī*) agrupades sota la primera lletra, sense tenir en compte l'article determinat ال —així, البصرة s'ordena sota ب, entre بدر i بغداد, tot i imprimir-se íntegre (`index.ignoreArticle` està activat per defecte quan l'índex és en àrab, però الله conserva l'article). L'ordenació també ignora els signes vocàlics i els tatweels, agrupa أ إ آ ٱ sota ا, ordena ة amb ه i ى amb ي, separa les pàgines amb la coma àrab (، ) i genera les remissions amb انظر i انظر أيضًا. Si una entrada defineix una clau `sort` pròpia, se'n respecta l'article. Consulta [Índex analític](/ca/docs/configuration-notes-references#índex-analític).
 
-**Cites.** La bibliografia d'un llibre àrab pren els termes àrabs del llenguatge d'estils de cita (la configuració regional `ar` de CSL: ص per a una pàgina, مج per a un volum, و entre dos autors, وآخرون per a *et al.*). Una crida numerada que fixa la configuració (`citations.marker: 'brackets'` o `'parentheses'`) separa amb la coma àrab, `[2، ص 12]`, i deixa els números en xifres europees. El títol de la bibliografia és المراجع. Les comes i els punts i comes escrits en un estil CSL es queden com els té l'estil. Una obra en una altra escriptura conserva l'ordre propi: una referència llatina en una nota o una bibliografia àrabs es compon com un tram aïllat en la seva direcció, de manera que l'URL, les cometes i el punt final es queden amb ella, i la nota continua sent un paràgraf de dreta a esquerra. Vegeu [Cites](/ca/docs/configuration-notes-references#cites).
+**Cites**: la bibliografia adopta automàticament els termes àrabs de la configuració regional `ar` de CSL (ص per a pàgina, مج per a volum, و entre dos autors, وآخرون per a *et al.*) i s'encapçala amb المراجع. Les crides numerades generades des de la configuració (`citations.marker: 'brackets'` o `'parentheses'`) separen els elements amb coma àrab (`[2، ص 12]`) i mantenen les xifres europees; en canvi, les comes i punts i comes escrits dins d'un estil CSL es conserven tal qual. Quan cites una obra en una altra escriptura dins d'una nota o bibliografia àrab, la referència es compon com un tram aïllat en la seva direcció perquè la URL, les cometes i el punt final quedin al seu lloc, sense alterar la direcció RTL de la nota. Consulta [Cites](/ca/docs/configuration-notes-references#cites).
 
 ## Fonts
 
-Postext compon cada estil amb una sola família i no en fa servir cap altra per a un caràcter que falti, de manera que la font ha de contenir totes les lletres, signes i xifres àrabs que imprimeix el llibre. Fonts lliures per a llibres (totes amb la SIL Open Font License):
+Com que Postext compon cada estil amb una sola família i no recorre a fonts de substitució per als caràcters absents, assegura't que la font que triïs inclogui totes les lletres, signes vocàlics i xifres àrabs que necessita el llibre. Aquestes fonts lliures (totes sota llicència SIL Open Font License) donen excel·lents resultats en edició:
 
 <table>
   <thead>
@@ -347,32 +361,34 @@ Postext compon cada estil amb una sola família i no en fa servir cap altra per 
     </tr>
   </thead>
   <tbody>
-    <tr><td>Amiri</td><td>Naskh basat en els tipus de les impremtes de Būlāq i Amīriyya de començament del segle XX; caixida corba, vocalització completa i un llatí a joc.</td><td>Edicions clàssiques, text vocalitzat, vers. Rodona i negreta.</td></tr>
-    <tr><td>Noto Naskh Arabic</td><td>Naskh modern neutre.</td><td>Prosa moderna, notes, taules. És una font variable: inclou un fitxer estàtic per a cada gruix.</td></tr>
-    <tr><td>Scheherazade New</td><td>Naskh tradicional simplificat, amb signes molt clars i interlineat per defecte alt.</td><td>Text vocalitzat del tot, ensenyament de la llengua.</td></tr>
-    <tr><td>Reem Kufi</td><td>Cúfic basat en les inscripcions fatimites.</td><td>Títols d'exhibició, títols de nit i de capítol.</td></tr>
-    <tr><td>Aref Ruqaa</td><td>Ruqʿa.</td><td>Títols d'exhibició curts i portades. Sense caixida: el ruqʿa no s'allarga.</td></tr>
+    <tr><td>Amiri</td><td>Naskh inspirat en els tipus de les impremtes de Būlāq i Amīriyya de principis del segle XX; caixida corba, vocalització completa i llatí a joc.</td><td>Edicions clàssiques, text vocalitzat i vers. Inclou rodona i negreta.</td></tr>
+    <tr><td>Noto Naskh Arabic</td><td>Naskh modern de tall neutre.</td><td>Prosa moderna, notes i taules. És una font variable: inclou un fitxer estàtic per a cada pes.</td></tr>
+    <tr><td>Scheherazade New</td><td>Naskh tradicional simplificat, amb diacrítics molt llegibles i interlineat generós per defecte.</td><td>Text completament vocalitzat i manuals d'aprenentatge.</td></tr>
+    <tr><td>Reem Kufi</td><td>Cúfic basat en inscripcions fatimites.</td><td>Titulars d'exhibició, títols de nit i capítols.</td></tr>
+    <tr><td>Aref Ruqaa</td><td>Ruqʿa.</td><td>Títols breus d'exhibició i portades. Sense caixida, ja que l'estil ruqʿa no s'estira.</td></tr>
   </tbody>
 </table>
 
-Markazi Text i Noto Kufi Arabic serveixen per a llibres moderns (text i títols), i El Messiri per a exhibició moderna. A una mateixa mida nominal, una font naskh sembla més petita que una de llatina: el text d'un llibre àrab sol anar en 13–15 pt on el llatí aniria en 10–11 pt.
+També funcionen molt bé Markazi Text i Noto Kufi Arabic per a llibres moderns (cos i títols), i El Messiri per a titulars contemporanis. Tingues en compte una qüestió òptica important: a igual cos nominal, una font naskh es veu més petita que una font llatina, de manera que el cos d'un llibre àrab se sol situar entre 13 i 15 pt allà on en català faries servir 10 o 11 pt.
 
-- **Al navegador i al Sandbox**, Google Fonts i Fontsource serveixen cada família en un fitxer per subconjunt: `latin`, `latin-ext` i `arabic`. El navegador només carrega el fitxer `arabic` quan un caràcter el necessita, i una composició mesurada abans que arribi es mesura amb una font de substitució. El Sandbox el carrega abans de la primera composició; una aplicació amfitriona ho comprova amb una mostra que contingui una lletra àrab (`document.fonts.load('16px Amiri', 'ب')`). El proveïdor de fonts del PDF ha de passar a `renderToPdf` el fitxer `arabic` per al text àrab; el proveïdor de [Proveïdor de fonts al navegador](/ca/docs/configuration-pdf-output#proveïdor-de-fonts-al-navegador-fontsource--woff2) tria el fragment per punt de codi.
-- **En un paquet**, inclou les fonts senceres o reduïdes als caràcters del llibre, conservant les taules de composició OpenType (`GSUB`, `GPOS`): allà hi ha les formes d'enllaç, les lligadures, la posició dels signes i els parèntesis emmirallats. Un subconjunt sense aquestes taules imprimeix lletres aïllades.
-- **Els glifs que falten** s'imprimeixen com la caixa buida de la font; `renderToPdf` en dona avís per font (`missingGlyph`), i el Sandbox els enumera al tauler Revisió.
-- **El llatí dins de text àrab** es compon en la mateixa família. L'Amiri porta un llatí propi; amb una font naskh de llatí pobre, compon els passatges llatins llargs amb un estil de paràgraf que faci servir una font llatina.
+- **Al navegador i al Sandbox**: Google Fonts i Fontsource divideixen cada família en subconjunts (`latin`, `latin-ext`, `arabic`). El navegador no descarrega el fitxer `arabic` fins que detecta un caràcter àrab; si la maquetació mesura abans que arribi, farà servir una font de reserva. El Sandbox força la càrrega abans de la primera composició; en una aplicació pròpia, comprova-ho amb una mostra que contingui una lletra àrab (`document.fonts.load('16px Amiri', 'ب')`). Per al PDF, assegura't que el proveïdor de fonts passi a `renderToPdf` el fitxer `arabic` (el proveïdor descrit a [Proveïdor de fonts al navegador](/ca/docs/configuration-pdf-output#proveïdor-de-fonts-al-navegador-fontsource--woff2) selecciona cada fragment per punt de codi).
+- **En un paquet**: empaqueta les fonts senceres o retallades als caràcters del llibre, però conserva sempre les taules OpenType `GSUB` i `GPOS`. Contenen les formes contextuals, les lligadures, la col·locació dels signes vocàlics i els parèntesis emmirallats: sense aquestes taules, el text sortirà amb lletres aïllades.
+- **Glifs absents**: qualsevol caràcter absent es pinta com la caixa buida de la font. `renderToPdf` genera l'avís `missingGlyph` per font, i el Sandbox els llista al tauler Revisió.
+- **Text llatí dins l'àrab**: es compon amb la mateixa família. Amiri incorpora un llatí molt cuidat, però si treballes amb una font naskh que tingui un alfabet llatí fluix, assigna als passatges llatins llargs un estil de paràgraf amb una font llatina dedicada.
 
 ## Al Sandbox
 
-A **Disseny › Escriptura**, el selector Llengua del document ofereix العربية, العربية (مصر) i العربية (المغرب), i **Direcció del text** i **Xifres** mostren quin valor pren *Automàtic*. **Configuració per a l'àrab › Revisar…** enumera el que canvia en preparar el llibre per a l'àrab abans d'aplicar-ho, amb una tria de tipus (*Clàssic*, Amiri; *Modern*, Noto Naskh Arabic amb títols en Noto Kufi Arabic): la direcció i l'enquadernació tornen a *Automàtic*, capçaleres i folis en una font amb lletres àrabs, interlineat d'1,75 em, text justificat, les xifres de la regió, شكل i جدول numerats per capítol, peus com شكل ١-١: العنوان, capítols numerats الفصل الأول, llistes numerades ١- أ- (١) i notes numerades de nou a cada pàgina. Tots els selectors de fonts mostren primer les famílies àrabs. Una edició en àrab que s'afegeix a un llibre amb **Afegir una llengua…** rep els mateixos canvis, llevat de la configuració que el llibre ja havia fixat pel seu compte (vegeu [Sandbox: llibres, fitxers de Word i desament](/ca/docs/sandbox-books-saving)).
+A **Disseny › Escriptura**, el selector **Llengua del document** inclou العربية, العربية (مصر) i العربية (المغرب), mentre que **Direcció del text** i **Xifres** t'indiquen quin valor resol *Automàtic*. Si prems **Configuració per a l'àrab › Revisar…**, veuràs abans d'aplicar-los tots els ajustos que prepara el Sandbox, amb dues paletes tipogràfiques (*Clàssic* amb Amiri, o *Modern* amb Noto Naskh Arabic i títols en Noto Kufi Arabic): retorna la direcció i l'enquadernació a *Automàtic*, assigna fonts àrabs a capçaleres i folis, fixa l'interlineat a 1,75 em, justifica el text, aplica les xifres regionals, numera شكل i جدول per capítol amb peus com `شكل ١-١: العنوان`, configura capítols amb `الفصل الأول`, llistes `١- أ- (١)` i notes reiniciades a cada pàgina.
 
-L'editor dona a cada línia la direcció de la primera lletra: una línia en àrab comença per la dreta, i el cursor i les fletxes segueixen l'ordre visual, mentre que el marcatge que conté (atributs `{…}`, `[^id]`, un `:ref[…]`, fórmules, destinacions d'enllaç) es queda d'esquerra a dreta. Vegeu [Sandbox](/ca/docs/sandbox-design-checks#tauler-de-disseny).
+Tots els selectors tipogràfics mostren primer les famílies àrabs. A més, quan afegeixes una edició àrab a un llibre existent mitjançant **Afegir una llengua…**, rep automàticament aquests mateixos ajustos respectant els valors que ja hagis personalitzat al llibre (consulta [Sandbox: llibres, fitxers de Word i desament](/ca/docs/sandbox-books-saving)).
+
+A l'editor, cada línia adopta la direcció de la seva primera lletra: les línies en àrab arrenquen per la dreta i el cursor i les fletxes es mouen en ordre visual, mentre que el marcatge tècnic (atributs `{…}`, `[^id]`, `:ref[…]`, fórmules i destinacions d'enllaç) es manté d'esquerra a dreta. Consulta [Sandbox](/ca/docs/sandbox-design-checks#tauler-de-disseny).
 
 ## Dues configuracions completes
 
 ### Un llibre modern en àrab estàndard
 
-Un llibre de 14 × 21 cm en Noto Naskh Arabic a 13 pt, amb títols en Noto Kufi Arabic, capítols numerats الفصل الأول, notes «(١)» numerades de nou a cada pàgina i el foli centrat al peu. La direcció, l'enquadernació per la dreta, les xifres ٠–٩, la caixida i l'èmfasi en negreta surten de `locale: 'ar-EG'`:
+Aquesta configuració defineix un llibre de 14 × 21 cm compost en Noto Naskh Arabic a 13 pt, amb títols en Noto Kufi Arabic, capítols numerats com الفصل الأول, notes «(١)» reiniciades a cada pàgina i foli centrat al peu. La direcció RTL, l'enquadernació per la dreta, les xifres ٠–٩, la caixida i l'èmfasi en negreta s'activen tots sols a partir de `locale: 'ar-EG'`:
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -418,11 +434,11 @@ const config: PostextConfig = {
 };
 ```
 
-`parity: 'odd'` obre cada capítol en un recto, que en aquest llibre és una pàgina esquerra. Uns dos punts separen l'etiqueta d'un peu de la descripció (شكل ١-٢: …), perquè el punt que va per defecte després de les xifres aràbigues orientals es llegeix com a separador decimal.
+Fixa't en dos detalls: `parity: 'odd'` obre cada capítol en recto —que en un llibre enquadernat per la dreta és una pàgina esquerra—, i fem servir dos punts (`': '`) com a separador de peus (`شكل ١-٢: …`), perquè el punt per defecte després de xifres aràbigues orientals es podria confondre amb un separador decimal.
 
 ### Una edició clàssica vocalitzada
 
-Una edició de 17 × 24 cm d'un text clàssic en Amiri a 14 pt, amb les nits numerades en lletres, el vers vocalitzat del tot, el foli al cap de la pàgina entre ratlles, els preliminars paginats amb lletres abjad i l'índex general al final:
+Aquí tens una edició de 17 × 24 cm en Amiri a 14 pt: les nits es numeren amb ordinals en lletres, el vers va vocalitzat del tot amb interlineat propi, el foli se situa al cap de la pàgina entre ratlles, els preliminars es paginen en abjad i l'índex general tanca el volum:
 
 ```ts
 const config: PostextConfig = {
@@ -458,22 +474,22 @@ const config: PostextConfig = {
 };
 ```
 
-Els capítols comencen amb `:::numbering{format="abjad" startAt=1}` abans de la introducció i `:::numbering{format="decimal" startAt=1}` abans de la primera nit; els poemes són blocs `:::verse{style="verse"}`; l'últim capítol és `# فهرس المحتويات {toc="false"}` seguit de `:::toc`. L'índex analític no necessita cap paràmetre per no tenir en compte l'article ال: `index.ignoreArticle` està activat en un índex àrab. Per a una edició de lectura sense vocals a partir del mateix text font, afegeix `tashkil: 'strip'` a `bodyText`.
+Al manuscrit, posa `:::numbering{format="abjad" startAt=1}` abans de la introducció i `:::numbering{format="decimal" startAt=1}` abans de la primera nit; marca els poemes amb `:::verse{style="verse"}`, i tanca el llibre amb `# فهرس المحتويات {toc="false"}` seguit de `:::toc`. No cal configurar res perquè l'índex analític ignori l'article ال, ja que `index.ignoreArticle` s'activa sol en àrab. I si més endavant vols publicar una edició sense vocals a partir del mateix manuscrit, només hauràs d'afegir `tashkil: 'strip'` dins de `bodyText`.
 
 ## Límits coneguts
 
-- **El persa, l'urdú i l'hebreu** reben la direcció, les xifres, les regles de paraula sencera i l'enquadernació per la dreta, però no textos incorporats propis (les figures, les taules i l'índex analític s'imprimeixen en anglès) ni composició nastaʿlīq: un tipus nastaʿlīq es compon sobre una línia de base plana.
-- **La direcció de bloc** es fixa en títols i contenidors; un paràgraf solt necessita un `:::paragraphs{dir=…}` al voltant, i no hi ha `{dir=auto}`.
-- **Illes de direcció contrària.** En un bloc compost en direcció contrària a la del llibre, els peus i les línies de l'índex general i de l'índex analític segueixen la direcció del document, i la icona, la columna del marcador i el títol d'un requadre es queden al costat d'inici del flux.
-- **El text dels dissenys** (capçaleres, obertures, títols de requadre) resol l'ordre bidireccional línia a línia, i un text que conté una lletra àrab perd tot l'espaiat entre lletres, també a les paraules llatines.
-- **Textos de disseny en cursiva.** Una capçalera o un text de portadella compostos en cursiva continuen inclinant les lletres àrabs.
-- **Els signes vocàlics** poden sobresortir de la vora d'un requadre o d'una cel·la de taula, perquè el retall d'aquests elements no s'amplia per ells; `tashkil` deixa els signes dels peus, les cel·les de taula i el text dels dissenys.
-- **Números.** Els números de cita s'imprimeixen en xifres europees; els ordinals en lletres s'escriuen en la forma determinada i en nominatiu que fan servir els títols.
-- **Índex analític**: ة s'ordena sota ه, i els noms no s'ordenen saltant ابن o أبو; no hi ha índexs de rimes ni d'arrels.
-- **Vers**: no hi ha vers seguit dins de la prosa, ni formes estròfiques amb una tornada centrada més enllà de línies centrades soltes; un hemistiqui més ample que la mesura es parteix des del costat d'inici, sense sagnat francès.
-- **Caixida**: el text que es copia de la sortida HTML conserva els tatweels inserits, i res no impedeix que les caixides de línies veïnes s'apilin l'una sobre l'altra.
-- **Els llistats de codi** es llegeixen d'esquerra a dreta en un llibre de dreta a esquerra: cada línia es compon des del costat més allunyat de la caixa, com una cita en anglès, amb els números de línia al marge de l'esquerra i el text copiat en ordre lògic. El codi en línia també es llegeix d'esquerra a dreta, comenci pel caràcter que comenci, i compon els caràcters àrabs amb la lletra del text que l'envolta (`codeStyle.inline.otherScripts: 'text'`, el valor per defecte), perquè poques lletres de codi en tenen. Vegeu [Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi).
-- **Les paraules sense lletres** agafen l'escriptura del context en el text corregut, els encapçalaments, les llistes, els peus, les notes i les cel·les. El marcador d'una llista, l'etiqueta d'una referència creuada, la crida d'una nota, el text de disseny (un foli, una capçalera de nombres), la retolació de còmic i un paràgraf compost pel compositor CJK es componen aïllats, com els compon cada navegador.
+- **Persa, urdú i hebreu**: disposen de direcció RTL, xifres, protecció de paraules senceres i enquadernació per la dreta, però encara no tenen cadenes integrades pròpies (figures, taules i índex analític surten en anglès) ni composició nastaʿlīq diagonal (els tipus nastaʿlīq es componen sobre una línia de base plana).
+- **Direcció de bloc**: només es pot declarar en títols i contenidors; un paràgraf solt necessita `:::paragraphs{dir=…}`, i no existeix `{dir=auto}`.
+- **Illes de direcció contrària**: dins d'un bloc en direcció oposada a la del llibre, els peus i les entrades d'índex general o analític continuen seguint la direcció del document, i la icona, la columna del marcador i el títol d'un requadre romanen al costat d'inici del flux principal.
+- **Text dels dissenys**: elements com capçaleres, obertures i títols de requadre resolen l'ordre bidireccional línia a línia; a més, si contenen alguna lletra àrab perden tot l'espaiat entre lletres, inclòs el de les paraules llatines.
+- **Textos de disseny en cursiva**: una capçalera o una portadella configurades en cursiva continuen inclinant les lletres àrabs.
+- **Signes vocàlics en caixes**: els signes poden sobresortir dels límits d'un requadre o d'una cel·la de taula perquè la seva àrea de retall no s'eixampla automàticament; a més, `tashkil` no elimina els signes dels peus, cel·les de taula ni textos de disseny.
+- **Números**: els números de citació s'imprimeixen sempre en xifres europees, i els ordinals en lletres es generen en forma determinada i nominatiu, pensada per a encapçalaments.
+- **Índex analític**: ة s'ordena sota ه, els noms propis no ometen ابن ni أبو, i no hi ha índexs de rimes ni d'arrels.
+- **Vers**: no s'admet vers seguit dins la prosa ni formes estròfiques amb tornada centrada més enllà de línies soltes centrades; si un hemistiqui excedeix la mesura, es parteix des del costat d'inici sense sagnat francès.
+- **Caixida**: el text copiat des de la sortida HTML conserva els tatweels inserits, i el motor no evita que les caixides de dues línies consecutives s'apilin verticalment.
+- **Llistats de codi**: en un llibre RTL es llegeixen d'esquerra a dreta; cada línia arrenca des del marge més allunyat de la caixa (com una cita en anglès), amb els números de línia al marge esquerre i còpia en ordre lògic. El codi en línia també va sempre d'esquerra a dreta, comenci pel caràcter que comenci, i compon els caràcters àrabs amb la font del text circumdant (`codeStyle.inline.otherScripts: 'text'` per defecte), ja que poques fonts monoespaiades els inclouen. Consulta [Llistats de codi](/ca/docs/configuration-styles#llistats-de-codi).
+- **Paraules sense lletres**: l'herència d'escriptura cobreix el cos de text, encapçalaments, llistes, peus, notes i cel·les de taula. Els marcadors de llista, les etiquetes de referència creuada, les crides de nota, el text de disseny (folis o capçaleres numèriques), la retolació de còmic i els paràgrafs compostos pel motor CJK es componen aïllats, seguint el criteri de cada navegador.
 
 ## Referències
 

@@ -3,58 +3,60 @@
 export const metadata = {
   title: 'InDesign：导入、导出与移植',
   sidebarTitle: 'InDesign',
-  description: '把InDesign书籍带进Postext的两种方式：照搬文档内容的IDML导入器，和推断版式规则的智能体技能；各自适合什么情况，以及IDML导出器怎样把书交回InDesign',
+  description: '把 Adobe InDesign 书籍接入 Postext 的两条路径：原样照搬页面结果的 IDML 导入器，与反推版式规则的 postext-port 智能体技能；详解两者的适用场景，以及如何将 Postext 作品导出为 IDML 交回 InDesign 精修',
   lang: 'zh',
   lastUpdated: '2026-11-14',
   readingTime: '8分钟',
   order: 52,
-  plainSummary: "用InDesign做的书可以用两种方式带进Postext。导入器照搬InDesign文件里的内容，每一页、每个框和每种样式都原样保留，速度很快，但得到的是旧页面的副本，不好修改，也不好翻译。智能体技能则研究这本书：文件、印刷PDF、字体和图片，找出设计者遵循的规则，再按这些规则重建这本书，文字可以自由排下去。这样得到的书更好，所以我们推荐这种方式。本页说明这两种方式、各自适合的情况，以及Postext怎样把做好的书交回InDesign。",
+  plainSummary: "把 Adobe InDesign 书籍迁入 Postext 时，你可以选择两条截然不同的路径。内置导入器能在几秒钟内把 IDML 文件中的每一页、每一个文本框和样式原封不动地搬过来，快速生成一份与原固定版面高度一致的副本，但后续修改或翻译都不够灵活。相比之下，智能体技能会通盘研读 IDML 文件、印刷级 PDF、字体与链接图稿，归纳出设计师当年遵循的版式规则，再用可自由重排的 Markdown 重建整本书。只要是还要继续维护、修订或多语种出版的活书，我们都更推荐通过智能体技能来完成移植。本页将为你对比这两种方式各自的适用场景，并说明如何把 Postext 排好的书导出回 IDML，交给 InDesign 设计师做最后润色。",
 };
 
 # InDesign：导入、导出与移植
 
-<strong>InDesign做的书进入Postext，可以照搬它的页面，也可以推断它的设计。我们推荐推断设计。</strong>
+<strong>要把 InDesign 书籍带进 Postext，你可以原样照搬它的每一页，也可以还原出它背后的版式设计规则。只要这本书今后还要继续修订或再版，请优先选择还原规则。</strong>
 
-Postext读写InDesign Markup包（`.idml`），也就是InDesign用<strong>文件 › 存储为 › InDesign Markup (IDML)</strong>保存的文件。有三个工具用到它：
+Postext 支持读写 InDesign Markup 语言包（`.idml`）——也就是在 InDesign 中通过 <strong>文件 › 存储为 › InDesign Markup (IDML)</strong> 导出的格式。衔接这两个工作流的工具共有三个：
 
-- <strong>导入器</strong>，把`.idml`变成一本Postext书；
-- <strong>智能体技能</strong>[`postext-port`](/zh/docs/skill)，根据一本书的全部源文件（包括`.idml`）移植这本书；
-- <strong>导出器</strong>，把Postext书写成`.idml`，交给设计者在InDesign中完成。
+- **导入器**：将 `.idml` 文件直接转换为一本 Postext 书籍；
+- **智能体技能** [`postext-port`](/zh/docs/skill)：综合整套打包源文件（包括 `.idml`、印刷 PDF、字体与图稿），将整本书完整移植到 Postext；
+- **导出器**：将排好版的 Postext 书籍输出为 `.idml` 包，交给设计师在 InDesign 中接手润色。
 
-导入器和技能都能把书带进来，但得到的不是同一本书。本页说明两者的区别，方便你选择。
+导入器和技能都能把书带进 Postext，但得到的成果截然不同。弄清二者的差异，就能轻松为手头的出版物选对方案。
 
 <YouTubeVideo film="indesign" />
 
+<Illustration name="InDesignRoundTrip" data='{"title":"Adobe InDesign（IDML）与Postext之间的双向流转","desc":"既可将InDesign的IDML项目导入为Markdown与preset.json，也能将Postext排好的书导出回IDML。","caption":"不必推倒重来，也不必被单一工具锁定：随时在InDesign与Postext之间往返。","indesignTitle":"Adobe InDesign（.idml）","indesignItems":["跨页、样式与文本框","图片与字体设置","传统手工排版流程"],"importArrow":"导入 IDML →","exportArrow":"← 导出 IDML","postextTitle":"Postext项目","postextItems":["干净的Markdown章节","开放的preset.json规则","输出PDF、网页、EPUB与AI协作"]}' />
+
 ## 进入Postext的两种方式
 
-InDesign文档是一组由人手工做出的页面。设计者遵循一些规则，比如字号、网格、一章怎样开头、方框放在哪里、图注怎样放在图下面。`.idml`逐个框地保存应用这些规则的结果，并不记录规则本身。
+一份 InDesign 文档本质上是由设计师手工雕琢出的一叠页面。在排版过程中，设计师心里遵循着一整套版式规则——字阶字号、基线网格、章首页起法、文本框位置以及图注与图片的间距。但 `.idml` 文件逐框记录的只是这些规则**落地后的结果**，却并不保存规则本身。
 
-<strong>导入器照搬结果。</strong>它读取这个包，把找到的东西写出来：每个框留在原来的位置，每种样式带着它的值，每张图片和每个表格成为一个资源。它不做任何推测，同一个文件总是得到同一本书。就像网页的HTML一样，这份副本展示页面，却不展示页面背后的道理。凭眼睛摆放的框留在它的坐标上，用空段落往下推的标题保留那个空段落，局部覆盖仍是覆盖。这本书看起来和原书一样，也保留了原书的手工做法。
+**导入器照搬结果。** 它以完全确定性的方式解析打包文件，原样复现页面上的一切：每个文本框留在原坐标，每种样式保留原参数，每张图片和表格转为项目资源。它不做任何主观推断，同一份文件每次导入的结果分毫不差。这就像只看网页渲染出的 HTML 却不见背后的设计系统——副本虽然高度还原视觉外观，也把所有权宜之计一并留了下来：当年靠目测微调位置的框依旧钉死在绝对坐标上，靠空段落硬往下顶的标题依然带着那个空段落，局部手工覆盖也还是覆盖。
 
-<strong>技能推断规则。</strong>智能体读取全部源文件：`.idml`、印刷PDF、字体和美术文件。它测量页面，写下页面遵循的规则，比如成品尺寸和页边距、基线网格、字体角色、章首页、书眉、标注框类别以及浮动对象放在哪里。然后它把文字写成不带页面位置的可重排Markdown，并依据这些规则在配置中设定设计。Postext按规则排出页面，所以这本书可以修改、翻译，也可以换一种开本来排，看起来仍然和原书一样。
+**智能体技能还原规则。** 智能体不会止步于 `.idml`，而是通盘研读全套源文件：`.idml`、印刷级 PDF、字体与链接图稿。它会实测成品裁切尺寸、版心边距、基线网格、字体角色、章首页结构、书眉规则、标注框体系以及浮动对象的排布规律，再把这套设计写进可复用的 Postext 配置规则里；正文则剥离页面坐标，整理为干净、可重排的 Markdown。由于后续页面由 Postext 根据规则实时排版，这本书既能顺畅增删修订、翻译多语版本，也能轻松改换开本，同时依然保持原书的神韵。
 
 <table>
   <thead>
     <tr><th></th><th>导入器</th><th>智能体技能</th></tr>
   </thead>
   <tbody>
-    <tr><td>读取</td><td><code>.idml</code>及其链接的图片</td><td><code>.idml</code>、印刷PDF、字体和链接的美术文件（<code>.ai</code>、<code>.psd</code>、<code>.eps</code>、<code>.tif</code>）</td></tr>
-    <tr><td>方法</td><td>确定性的：照搬文档的内容</td><td>推断：测量页面，找出规则</td></tr>
-    <tr><td>文字</td><td>绑定在文档的框里（<code>--layout pages</code>），或沿用文档的样式连续排下去（<code>--layout flow</code>）</td><td>带指令的可重排Markdown，不带页面位置</td></tr>
-    <tr><td>设计</td><td>文档中样式和框的值</td><td>一套规则配置：网格、字体角色、章首页、书眉、标注框、浮动对象，以及模板页的页面模板</td></tr>
-    <tr><td>时间</td><td>几秒</td><td>一本书要几个小时，由智能体完成，并对照PDF检查</td></tr>
-    <tr><td>结果</td><td>一份复制品，附上丢失内容的报告</td><td>一本表现和原书一样的Postext书</td></tr>
+    <tr><td>读取内容</td><td><code>.idml</code> 及其链接的图片</td><td><code>.idml</code>、印刷 PDF、字体以及链接图稿（<code>.ai</code>、<code>.psd</code>、<code>.eps</code>、<code>.tif</code>）</td></tr>
+    <tr><td>工作方式</td><td>确定性解析：忠实照搬文档内记录的内容</td><td>规律推断：实测页面尺寸，归纳还原版式规则</td></tr>
+    <tr><td>文本形态</td><td>固定在原文档框内（<code>--layout pages</code>），或沿用文档样式连续流式排版（<code>--layout flow</code>）</td><td>带有语义指令、脱离固定页面坐标的可重排 Markdown</td></tr>
+    <tr><td>版式设计</td><td>直接复制文档里的样式定义与文本框几何坐标</td><td>基于规则的配置体系：网格、字体角色、章首页、书眉、标注框、浮动对象及模板页</td></tr>
+    <tr><td>耗时</td><td>数秒即可完成</td><td>整本书通常需要数小时，由智能体迭代完成并逐页对照 PDF 核验</td></tr>
+    <tr><td>交付成果</td><td>一份原书副本，附带兼容性与缺失项报告</td><td>一本气质与排版逻辑均与原书一致的原生 Postext 书籍</td></tr>
   </tbody>
 </table>
 
-<strong>默认使用技能。</strong>任何你要长期保留的书都应该走这条路：要修订、要翻译、要换开本，或者除了印刷还要出EPUB的书。
+**默认首选智能体技能。** 凡是打算长期维护的出版物——只要未来还需要修改正文、制作译本、调整开本，或者同时面向印刷与 EPUB 出版——都应该走这条路。
 
-需要的就是副本时，<strong>使用导入器</strong>：
+当你真正需要的就是一份直接副本时，再**选用导入器**：
 
-- <strong>Postext导出的书。</strong>Postext写出的`.idml`读回来时行和页都不变，所以设计者在InDesign中的修改能回到书里。
-- <strong>快速看一眼。</strong>导入报告几秒钟就列出文档的页面、文章、样式、字体、图片和表格，让你在做任何决定之前先了解它。
-- <strong>原样保留的固定页面。</strong>海报、表格、单个跨页或者一本短小的宣传册，不会再修改，也不会重排。
-- <strong>移植的第一步。</strong>技能本身可以先运行导入器，得到清单和初稿，再加以修正；见[下文](#技能怎样使用导入器)。
+- **回流 Postext 导出的书**：Postext 自己导出的 `.idml` 再读回来时，行与页的位置丝毫不差，能把设计师在 InDesign 里做的微调直接带回 Postext。
+- **快速盘点摸底**：导入报告几秒内就能列出文档的页数、文章、样式、字体、图片与表格清单，帮你摸清底细后再做决策。
+- **不再改动的一次性固定版面**：海报、表单、单个跨页或短小折页，既不打算再改字，也不需要重排。
+- **为完整移植热身**：智能体技能在开工之初也可以先跑一遍导入器，快速拿到资源清单与初稿，再动手重构为规则；详见[下文](#技能怎样使用导入器)。
 
 ## 导入器
 
@@ -65,53 +67,58 @@ postext import-idml book.idml --report --json
 postext import-idml package.zip -o book.postext
 ```
 
-同样的导入也可以在Sandbox中进行，位置是<strong>书库 › 新建 › 从 InDesign 文档（IDML）新建书</strong>（见[导入InDesign文档](/zh/docs/indesign#导入indesign文档)；沙盒还能用<strong>从 InDesign 打包文件（.zip）新建书</strong>打开压缩成zip的InDesign打包文件，并从中取用字体和链接的图片），在代码中则用`postext-idml`包的`idmlToPostext`（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。命令的全部选项见[命令行 › import-idml](/zh/docs/command-line#import-idml)。
+导入器可在三处调用：在命令行运行 [`postext import-idml`](/zh/docs/command-line#import-idml)；在沙盒中点击 <strong>书库 › 新建 › 从 InDesign 文档（IDML）新建书</strong>（见[导入InDesign文档](/zh/docs/indesign#导入indesign文档)；沙盒也支持 <strong>从 InDesign 打包文件（.zip）新建书</strong>，直接读取 zip 压缩包内的字体和链接图片）；或在代码中调用 `postext-idml` 包的 `idmlToPostext`（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。
 
 ### 导入InDesign文档
 
-<strong>书库</strong>面板<strong>新建</strong>菜单中的<strong>从 InDesign 文档（IDML）新建书</strong>在浏览器中读取一个`.idml`文件，并打开一个对话框。对话框列出文档的内容：页数和页面大小、文章、用到的字体、链接的和嵌入的图片，以及表。<strong>排版方式</strong>有两种：<strong>模板页</strong>让每一页的框架都留在文档中原来的位置，<strong>流式排版的书</strong>让文字顺着书的设计生成的页面排下去；<strong>自动</strong>把选择交给导入器，导入器会说明理由。`.idml`不带它所链接的图片：请选择这些文件，或选择它们所在的文件夹，每张图片按文件名匹配。导入报告随每一项选择更新：结论、各项计数，丢失、近似和备注三类情况（每类附数量和一个例子），这本书需要的字体，以及仍缺少的链接。<strong>创建这本书</strong>把结果加入你的书并打开它，原有的书保持不变。`.indd`文件会被拒绝，提示会说明要先在InDesign中把它存为IDML。命令行用[`postext import-idml`](/zh/docs/command-line#import-idml)做同样的导入。导入得到的是文档页面的副本；对于你会长期保留的书，[智能体技能](/zh/docs/skill)会推断出它的版式规则（见[技能](/zh/docs/indesign#技能)）。
+在沙盒中，<strong>书库</strong>面板 <strong>新建</strong> 菜单里的 <strong>从 InDesign 文档（IDML）新建书</strong> 会在浏览器中直接解析 `.idml` 文件并打开导入对话框。对话框会提前展示文档概览——页数、页面尺寸、文章列表、用到的字体、链接与嵌入图片以及表格数量——并让你选择<strong>排版方式</strong>：<strong>模板页</strong>会把每一页的文本框都固定在原位置；<strong>流式排版的书</strong>则让文字按书的设计规则连续排入生成的页面；<strong>自动</strong>则交由导入器自行判断并说明原因。
 
-<strong>从 InDesign 打包文件（.zip）新建书</strong>读取InDesign的<strong>文件 › 打包</strong>生成的文件夹，打包时须勾选<strong>包括 IDML</strong>，再压缩成zip。打包文件中有不止一个IDML文档时，会弹出对话框询问哪一个成为这本书。之后的导入对话框与上面所述相同，另外列出打包文件带来的内容。链接的图片取自打包文件，按文件名匹配；同名的文件再按文件夹区分。`Document fonts`中的字体文件放入书中：每种字体样式按PostScript名称与文档指定的字体样式匹配，因此文字用原来的字体样式排出。报告列出打包文件带有的字体和没有对应文件的字体样式，并指出书无法带上的字体文件（Type 1、Mac字体手提箱、WOFF 1文件）。字体集（`.ttc`、`.otc`，macOS就是这样提供PT Sans等字体的）会拆成单个字体样式：正文用到的样式，连同同一字族的其他样式，以按样式命名的单独TrueType或OpenType文件放进书中，字体集里的其他样式不带入（自postext 1.83起）。只含一个`.indd`的打包文件会被拒绝，提示会说明如何得到它的IDML。
+由于单独的 `.idml` 文件不内嵌链接图片，你可以在对话框里选取图片文件或 `Links` 文件夹，系统会按文件名自动匹配。每做出一项选择，导入报告都会实时刷新，给出评估结论、各类计数、丢失/近似/提示三类情况（每类附计数与具体示例）、所需字体以及仍旧缺失的图片链接。点击 <strong>创建这本书</strong> 即可把结果加入书库并打开，原有的书籍不会受到任何影响。如果误选了 `.indd` 源文件，系统会提示拒绝并指导你先在 InDesign 中将其另存为 IDML。命令行执行 [`postext import-idml`](/zh/docs/command-line#import-idml) 会完成完全相同的流程。请记住，导入器生成的是原页面的副本；对于需要长期维护的书籍，建议交给[智能体技能](/zh/docs/skill)还原版式规则（参见[技能](/zh/docs/indesign#技能)）。
+
+<strong>从 InDesign 打包文件（.zip）新建书</strong> 可直接导入由 InDesign <strong>文件 › 打包</strong> 生成并压缩为 zip 的文件夹（打包时请务必勾选 <strong>包括 IDML</strong>）。若压缩包内含不止一个 IDML 文档，系统会弹窗询问要导入哪一份，随后打开与上述相同的导入对话框，并附带两项自动处理：
+
+- **自动关联链接图片**：直接从打包文件提取图片，按文件名匹配，遇到重名文件时按所在子文件夹区分。
+- **自动载入打包字体**：将 `Document fonts` 中的字体文件纳入书中，并按 PostScript 名称精准匹配文档样式，尽量用原版字体排出文字。报告会列明已成功带入的字体、缺失文件，以及无法带入的字体格式（Type 1、Mac 字体手提箱、WOFF 1）。对于字体合集（`.ttc`、`.otc`，例如 macOS 自带的 PT Sans），系统会自动拆包：把正文用到的字重连同同一字族的其他样式拆成独立的 TrueType 或 OpenType 文件按样式命名放入书中，合集里未用到的其他样式则不带入（自 postext 1.83 起）。若打包文件里只有 `.indd` 而无 IDML，导入会被拒绝并提示如何补导 IDML。
 
 ### 逐页还是连续排
 
-- <strong>`--layout pages`</strong>逐页照文档排。每一页成为一个[模板页](/zh/docs/composed-pages)，每个框保持原来的位置、大小和顺序，串接的框仍然串接。适合每一页都是手工做出来的文档。
-- <strong>`--layout flow`</strong>按阅读顺序写出各篇文章，沿用文档的段落样式，由Postext把它们排进书的设计生成的页面。适合小说、随笔这类连续的文字，页面只是用来容纳文字。各个框只有放在一起才读得通的页面会整页排出（自postext 1.83.1起）。没有自己正文的页面，如封面或篇章页，在连续版式中成为一个[组合页面](/zh/docs/composed-pages)，各框留在InDesign中的位置，形状和图片作为装饰。正文从一个带色带、图片或填色框的标题下面开始的页面是章首页：标题成为开启该页的标题，其标题样式的设计画出色带、眉题和切口上的书签。报告把它们列为`composedPagesInFlow`和`openerDesigns`。
-- <strong>`auto`</strong>是默认值，它根据文档选一种，并说明理由。
+- **`--layout pages`**：逐页复刻原文档。每一页都转换为一个[模板页](/zh/docs/composed-pages)，所有文本框保持原来的坐标、尺寸与堆叠顺序，串接的文本框依然保持串接。适合每一页都是手工独立设计的版面。
+- **`--layout flow`**：按阅读顺序提取各篇文章，沿用原文档的段落样式，交由 Postext 排入动态生成的页面。适合小说、随笔等页码只作容器的连续长文。即使在连续模式下，需要整体配合才读得通的版面也会自动整页保留（自 postext 1.83.1 起）：没有流动正文的页面（如封面或篇章分隔页）会转为[组合页面](/zh/docs/composed-pages)，各框维持原位，形状与图片作为装饰保留；而正文紧接在带色带、插图或底色框的标题下方开始的页面，则会被识别为章首页——标题成为开启该页的章标题，其标题样式会自动绘制色带、眉题与页边切口书签。这些处理结果会在报告的 `composedPagesInFlow` 和 `openerDesigns` 中列出。
+- **`auto`**（默认值）：由导入器分析文档结构后自动择一采用，并在报告中说明判断依据。
 
 ### 带过来的内容
 
-- 段落样式和字符样式成为书的段落样式和标题样式，连同字体、字号、行距、缩进、间距、对齐、制表位和颜色。
-- 文字连同强调、强制换行、制表符、脚注、超链接、注音、着重号和纵中横。
-- 表格连同合并单元格、表头行、内边距和单元格中的图片；锚定和置入的图片；线条、矩形和色板。
-- 页面及其尺寸和页边距、主页上的项目，以及章节。
-- 文本绕排。文本绕开设置了绕排的框。在绕排方式为<strong>上下型绕排</strong>的对象后面，文本框被切成对象上方和下方相互串接的框，并保留绕排的上、下位移，文本因此像在InDesign中一样在对象上方停下、在下方继续；<strong>下一栏绕排</strong>则让文本停在对象上方（自postext 1.82.2起）。
-- 专色色板，作为调色板中的专色，各自印在单独的印版上。带工艺的专色成为[`print.inks`](/zh/docs/special-inks-die-cuts)中的一项：Postext导出时记下的工艺原样读回，其他的按油墨名称推断（`PANTONE 871 C`为金属油墨，`光油`为上光油），并列在`inkFinishGuessed`下，请与印厂核实（自postext 1.87.0起）。
-- 模切线。名称像模切线的图层（模切、Die line、Troquel…）上的路径，或描边为`CutContour`、`Die`、`Dieline`色板的路径，无论在页面上还是在主页上，都成为书的[`dieCuts`](/zh/docs/special-inks-die-cuts)：每个孔是一个形状，放在它切到的第一个奇数页上，若还穿过后面的纸页则带`leaves`；裁切的边缘成为圆角（`corners`）或轮廓（`outline`）。色板的名称成为`print.dieLine.ink`。模切路径不作为图稿复制（自postext 1.87.0起）。
+- **样式体系**：段落样式与字符样式转换为 Postext 的段落样式与标题样式，完整保留字体、字号、行距、缩进、段间距、对齐方式、制表位与颜色。
+- **富文本格式**：强调、强制换行、制表符、脚注、超链接、注音、着重号与纵中横均可识别带入。
+- **对象与表格**：支持带合并单元格、表头行、单元格内边距及格内图片的表格；支持置入与锚定图片，以及线条、矩形和色板。
+- **页面结构**：成品尺寸、页边距、主页元素以及章节起止。
+- **文本绕排**：正文会自动避让设置了绕排的对象。对于设为 <strong>上下型绕排</strong> 的对象，文本框会被切分为对象上方与下方相互串接的两个文本框，并保留上、下绕排位移，让文字像在 InDesign 中一样在对象上方停顿、下方续接；<strong>下一栏绕排</strong> 则让文字在对象上方止步并跳入下一栏（自 postext 1.82.2 起）。
+- **专色油墨**：专色色板会作为调色板中的专色导入，各自独立分色出片。带有后道工艺的专色会映射为 [`print.inks`](/zh/docs/special-inks-die-cuts) 中的条目：若是 Postext 导出时写入的工艺记录会原样读回，其余则根据油墨名称推断（例如 `PANTONE 871 C` 判为金属油墨，`光油` 判为上光油），并标注在 `inkFinishGuessed` 下供你与印厂核对（自 postext 1.87.0 起）。
+- **模切线**：位于名称形如模切线的图层（如“模切”、Die line、Troquel 等）上的路径，或以 `CutContour`、`Die`、`Dieline` 色板描边的路径——无论画在普通页还是主页上——都会转换为书籍的 [`dieCuts`](/zh/docs/special-inks-die-cuts)：镂空孔洞转为定位在首个穿透奇数页上的形状（若同时穿过后续书页则带上 `leaves`），外沿裁切线转为圆角（`corners`）或轮廓线（`outline`）。色板名称写入 `print.dieLine.ink`，且模切路径不会作为常规图稿重复绘制（自 postext 1.87.0 起）。
 
 ### 报告的内容
 
-`.idml`不带字体，也不带链接的图片。导入器列出这本书需要的字体家族，你再用`--font-dir`把它们交给构建。链接的图片从`--links`或文件旁边读取，找不到的会列出来。压缩成zip的打包文件两样都带：在命令行中（`postext import-idml package.zip`）、在沙盒中，以及在代码中用`openIdmlArchive`时，导入器从其`Links`文件夹取用图片，并把其`Document fonts`文件夹中的字体文件放入书中。
+独立的 `.idml` 文件既不包含字体文件，也不附带链接图片。导入器会在报告中列出整本书所需的字体家族（构建时通过 `--font-dir` 传入即可），同时从 `--links` 指定的目录或同级路径读取链接图片，并标出找不到的文件。如果导入的是 zip 打包文件，这两件事会自动解决：无论是命令行（`postext import-idml package.zip`）、沙盒还是代码中的 `openIdmlArchive`，导入器都会自动从 `Links` 文件夹读取图稿，并将 `Document fonts` 中的字体写入项目。
 
-InDesign能做的有些事在Postext中没有对应，比如路径文字、旋转的单元格、单元格中的对角线、GREP样式和嵌套样式，或者透明效果。每一项都成为报告中的一条结果，附带数量和一个例子：省略的是<em>loss</em>，以接近原稿的方式排出的是<em>warning</em>（表格的表尾行、渐变、沿轮廓绕排）。报告最后给出结论：
+InDesign 中的部分专属特性在 Postext 里没有直接对应，例如路径文字、旋转单元格、单元格对角线、GREP 样式、嵌套样式或透明混合效果。导入器会在报告中逐项记录每一次出现（附带计数与示例），按“省略处理”（<em>loss</em>）或“近似还原”（<em>warning</em>，如表格表尾行、渐变色、沿轮廓绕排）归类，并给出最终评估结论：
 
-- <strong>`faithful`</strong>：没有丢失，也没有近似处理。Postext导出的书会忠实返回。自postext 1.85.0起，导出把分栏排版页面的正文串接成一篇文章，每栏一个框，导入器把它读回原来的连续版式的书：段落完整，标题、方框以及带图注的插图都在原来的位置。栏参考线就是页面的栏，侧栏也包括在内。自postext 1.86.0起，书眉和页码作为书的页眉和页脚返回，章首页自己的也包括在内；浮动到侧栏的方框（旁注）作为该栏的浮动对象返回。Postext在每页绘制的图形不会导入，并作为丢失列入报告（`pageArtInFlow`），因此带有图形的书以连续版式返回时结论为`lossy`，可由它的设计重新绘制。用`--text frames`导出（每个块一个框，与1.85.0之前相同）时，它以组合页面的形式返回：每页的框都在导出时放置的位置，书的段落样式、字符样式、方框和图片也都保留（自postext 1.84.0起）。
-- <strong>`approximate`</strong>：有些内容以接近原稿的方式排出，没有省略任何内容。
-- <strong>`lossy`</strong>：有内容被省略。
+- **`faithful`**：没有任何内容被省略或近似处理。由 Postext 导出的书籍可以无损回流。自 postext 1.85.0 起，导出器会将分栏页面的正文串接为一整篇文章（每栏一个文本框），导入器则将其原样读回为连续流式书籍——段落保持完整，标题、标注框与带图注的插图都稳居原位，栏参考线（含侧栏）也一并还原。自 postext 1.86.0 起，书眉与页码（包括章首页专属样式）会恢复为书籍的页眉和页脚，浮动到侧栏的旁注也会作为该栏浮动对象返回。Postext 在单页上绘制的自定义装饰图形不会在流式模式下导入，并会在报告中记为丢失项（`pageArtInFlow`），因此含此类图形的书籍回流时会显示为 `lossy`，需由设计配置重新绘制。若导出时指定了 `--text frames`（沿用 1.85.0 之前的做法，每个内容块独立成框），回流后则会恢复为组合页面：所有文本框位置精准保留，段落样式、字符样式、方框与图片同样完整留存（自 postext 1.84.0 起）。
+- **`approximate`**：部分元素以接近原稿的视觉方式排出，没有丢弃任何内容。
+- **`lossy`**：存在因无法对应而被省略的内容。
 
 ### 副本有多接近
 
-IDML保存的是文字和框，不是InDesign断出的行。Postext用自己的排版器重新断行，所以InDesign做的文档里，一行很少会在同一个词上结束。应该一致的是哪段文字落在哪一页。导入器用一组在InDesign中制作的文档做过测试：一本15页的书、杂志页面、表格、链接和注释、日文和阿拉伯文、锚定对象和样式。在测量过的其中六份文档中，87%到100%的词落在与InDesign自己的PDF相同的页上（自postext 1.78起）。
+IDML 记录的是文本与文本框几何位置，并不保存 InDesign 实际算出的断行位置。由于 Postext 使用自研的排版引擎重新断行，普通 InDesign 文档导进来后，单行文字很少会恰好断在完全相同的词上；真正应该对照的指标是**页码一致性**（哪些词落在哪一页）。我们在六份真实 InDesign 样本上测试过这套导入器——涵盖一本 15 页的图书、杂志跨页、复杂表格、链接与注释、日文与阿拉伯文版面、锚定对象以及嵌套样式——其中 87% 到 100% 的词都落在了与 InDesign 原生导出 PDF 完全相同的页码上（自 postext 1.78 起）。
 
-Postext导出的书保留它的行。导出的每一行都以强制换行结束，导入器会开启[`bodyText.justifyHardBreaks`](/zh/docs/configuration-text)，让这些行保持两端对齐。
+Postext 自己导出的书籍则是例外：因为导出器在每行末尾都写入了强制换行符，导入器重新读入时会自动开启 [`bodyText.justifyHardBreaks`](/zh/docs/configuration-text)，从而让这些行依然维持两端对齐，逐行不差。
 
 ## 技能
 
-[智能体技能](/zh/docs/skill)按那一页说明的步骤移植一本书：需求、源文件清单、一份实测数据的规格表、配置、各章，以及把每一页和原书对照检查。对于InDesign书，把InDesign有的东西都交给它。
+[`postext-port` 智能体技能](/zh/docs/skill)会严格按照规范流程推进整本书的迁移：梳理需求、盘点源文件、建立实测规格表、编写版式配置、整理 Markdown 章节，并逐页与原稿对照核验。面对 InDesign 书籍时，请把 InDesign 打包出的全套材料都交给它。
 
 ### 源文件夹
 
-在InDesign中，<strong>文件 › 打包</strong>会把文档的字体和链接的图片收进一个文件夹；勾选<strong>包括 IDML</strong>和<strong>包括 PDF（打印）</strong>。把这个文件夹作为`source/`放进项目：
+在 InDesign 中执行 <strong>文件 › 打包</strong>，让软件把字体和链接图片收拢进一个文件夹，注意同时勾选 <strong>包括 IDML</strong> 和 <strong>包括 PDF（打印）</strong>。将打包好的文件夹放进项目目录，命名为 `source/`：
 
 ```
 my-book/
@@ -126,16 +133,18 @@ my-book/
       photo-12.psd
 ```
 
-- <strong>`.idml`</strong>按文章顺序给出文字、样式、表格和锚定的图片。技能用它自带的`idml_extract.py`读取，把每种段落样式对应到一个角色。
-- <strong>印刷PDF</strong>给出`.idml`缺少的东西：每一行、每个方框、每幅图落在印刷页面的什么位置。技能在这里测量网格、页边距和章首页，最后也拿自己的页面和它比较。
-- <strong>字体</strong>让Postext用原书的字体排文字，测量结果才站得住。请确认字体许可允许这样做；技能无法判断时会问你。
-- `Links/`中的<strong>美术文件</strong>成为书中的图：Illustrator文件成为矢量SVG，Photoshop和TIFF文件成为位图。
+每类源文件在移植过程中各有分工：
 
-然后向智能体提出要求，例如：<em>“把`source/`里的InDesign书移植到Postext：先做第1到3章，西班牙语，用于印刷和EPUB。”</em>
+- **`.idml`**：按文章顺序提供准确的正文文本、样式名称、表格结构与锚定插图。技能会运行自带的 `idml_extract.py` 提取内容，并将各段落样式映射到语义角色。
+- **印刷 PDF**：补足 `.idml` 所缺失的直观成品几何信息——每一行字、每一个方框、每一幅插图实际落在纸面上的哪个坐标。技能会依据它来量取基线网格、版心边距与章首页结构，并在最终验收时拿它逐页比对。
+- **字体**：让 Postext 能用原书字体排版，实测出的网格与行长才足够准确。请事先确认所用字体的授权许可；当技能无法判断许可范围时，会主动向你确认。
+- **`Links/` 中的图稿**：转为书中插图——Illustrator 文件会转为清晰的矢量 SVG，Photoshop 与 TIFF 文件则会转为适合印刷的位图资源。
+
+准备好 `source/` 文件夹后，就可以向智能体下达指令了，例如：<em>“把 `source/` 里的 InDesign 书移植到 Postext：先做第 1 到 3 章，西班牙语，用于印刷和 EPUB。”</em>
 
 ### 技能怎样使用导入器
 
-技能可以一开始就运行`postext import-idml source/Book.idml --report --json`。报告几秒钟就给出清单：用到的样式、文章、字体、图片、表格，以及没有对应的内容。技能从这份清单出发，但不会把导入的结果直接交付。它把固定位置上的框换成规则和模板，把空段落和覆盖换成间距和样式，把每页的位置换成浮动对象。
+在启动移植时，智能体技能可以先运行 `postext import-idml source/Book.idml --report --json`，几秒钟内摸清全书用到的样式、文章、字体、图片、表格以及 InDesign 中无法直接映射的特性。这份清单能极大加快前期盘点，但技能绝不会把生硬导入的结果直接交差：它会系统地把固定坐标的文本框重构为规则与页面模板，把空段落和手工覆盖替换为规范的段间距与样式，把写死的坐标转为动态浮动对象。
 
 ## 导出器
 
@@ -145,22 +154,22 @@ postext idml book.postext -o book.idml --images link --fonts
 postext build book/ --pdf book.pdf --idml book.idml
 ```
 
-导出器像排PDF那样给书排版，再把页面写成`.idml`，交给设计者在InDesign中完成。它可以从命令行运行（[`postext idml`](/zh/docs/command-line#idml)，或`build`中的`--idml`），从Sandbox运行（正文面板标题栏中的<strong>导出到 InDesign</strong>（IDML）；见[沙盒 › 书、Word文件与保存](/zh/docs/sandbox-books-saving)），也可以在代码中用`postext-idml`的`idmlDocument`。
+当一本书需要交给设计师在 InDesign 中做最终手工精修时，导出器会像生成 PDF 一样完成全部排版，再把结果写出为 `.idml` 包。你可以通过命令行运行（[`postext idml`](/zh/docs/command-line#idml)，或在 `postext build` 时加上 `--idml`）、在沙盒中触发（正文面板标题栏中的 <strong>导出到 InDesign</strong>（IDML）；参见[沙盒 › 书、Word文件与保存](/zh/docs/sandbox-books-saving)），或者在代码中调用 `postext-idml` 的 `idmlDocument`。
 
-- <strong>页面与跨页。</strong>页面按成品尺寸放置：设了对称页边距的书排成对页的跨页，否则每个跨页一页；`--spreads facing`或`--spreads single`不管页边距怎样设，都按指定的方式排。
-- <strong>行。</strong>默认的`--lines keep`让每一行都在Postext断行的位置结束，因此InDesign显示的行与PDF相同。`--lines reflow`把段落交给InDesign的排版器，用于要在InDesign中重新排版的书。
-- <strong>文字。</strong>分栏排版页面的正文是一篇文章，像在InDesign中排的书一样，串接在每栏一个的文本框中，流中的方框锚定在其中（自postext 1.85.0起）；`--text frames`则在Postext绘制的位置为每个块写一个框和一篇文章。模板页的每个框成为一个带有独立文章的文本框，用`next`串接的框共用一篇文章。段落样式带有书中的样式名、缩进、制表位和间距。脚注、链接、注音、着重号、从右到左的文章和竖排文章都会带过去。
-- <strong>书眉。</strong>正文串接导出时，书眉和页码放在主页上，与在InDesign中排版的书一样（自postext 1.86.0起）。页码是InDesign的当前页码，`{chapterTitle}`是显示该页最后一个章标题的书眉文本变量，其他文字照原样写出。显示相同书眉的页面应用同一个主页，章首页有自己的主页，名为Opener。InDesign无法表达的书眉（例如`{attr.place}`）留在所在页面上。浮动到侧栏的方框（旁注）以自定位置锚定在正文中，随旁边的段落一起移动。
-- <strong>页面项目。</strong>线条、方框、路径和图片成为InDesign页面项目；表格成为InDesign表格，行内公式、乐谱和色样成为锚定对象。作者定义的CMYK颜色成为印刷色色板，表单域标签成为InDesign表单域。
-- <strong>特种油墨与模切线。</strong>每种专色成为一个专色色板，带有自己的油墨；工艺记在色板的脚本标签中（`postext:finish`），因为InDesign没有存放工艺的字段。油墨管理器得到该工艺分色所用的油墨类型：上光油为透明，白墨、金属油墨和烫金为不透明。白墨和上光油设为叠印，与PDF相同。模切画在名为<strong>Die line</strong>的锁定图层上，路径用模切色板描边并设为叠印；`print.dieLine.output`为`none`时该图层不打印。再次导入后，这个包给回同样的油墨和模切（自postext 1.87.0起）。
-- <strong>图片与字体。</strong>`--images link`把图片写到包旁边的`Links/`中，而不嵌入。每个文件都带有其格式的扩展名（`.svg`、`.png`、`.jpg`、`.pdf`等），解压后即可用相应的程序打开。从TIFF或Photoshop文件导入的图片以该原始文件写入，即PDF所印刷的文件，而不是其屏幕预览。`--fonts`把字体文件写到`Document fonts/`中，InDesign会在那里找到它们；书无权再分发的字体家族不写出。
-- <strong>警告。</strong>InDesign无法照Postext排出的样子显示的内容，以`idml.*`警告报告，比如表格的圆角外框或竖排文字里的着重号。
+- **页面与跨页**：按成品裁切尺寸输出页面。开启了对称页边距的书籍自动排为对页跨页，否则输出单页；传入 `--spreads facing` 或 `--spreads single` 可强制指定跨页方式。
+- **断行控制**：默认参数 `--lines keep` 会在 Postext 每次断行的位置写入强制换行，保证 InDesign 里看到的断行与 PDF 完全一致。若后续要在 InDesign 中大改文字，可改用 `--lines reflow`，把断行工作交回给 InDesign 自己的段落排版器。
+- **串接正文与样式**：分栏版面的正文会串接成一篇文章，像原生 InDesign 书籍一样每栏放置一个文本框，流内方框则作为锚定对象随行（自 postext 1.85.0 起）；若指定 `--text frames`，则会沿用 1.85.0 之前的做法，在绘制位置为每个内容块生成独立的文本框与文章。模板页上的各个框各自生成带独立文章的文本框，通过 `next` 串接的框则共用一篇文章。段落样式完整保留书中的样式名称、缩进、制表位与间距；脚注、超链接、注音、着重号、从右向左文章及竖排文章也都能顺利带出。
+- **书眉与旁注**：采用正文串接导出时，书眉和页码会自动放在主页上，与原生 InDesign 排法别无二致（自 postext 1.86.0 起）。页码使用 InDesign 的当前页码标记，`{chapterTitle}` 转为自动追踪当页末个章标题的书眉文本变量，其余静态文字原样保留。书眉相同的页面共享同一主页，章首页则拥有名为 **Opener** 的专属主页。InDesign 无法原生表达的动态书眉（如 `{attr.place}`）会直接留在对应单页上。浮动到侧栏的方框（旁注）以自定义定位方式锚定在正文中，随旁边的段落同步移动。
+- **页面元素与色彩**：线条、标注框、矢量路径和图片均导出为 InDesign 原生页面元素；表格转为 InDesign 表格；行内公式、乐谱和色样转为锚定对象。作者定义的 CMYK 颜色导出为印刷色色板，表单域标记则转为 InDesign 原生表单域。
+- **特种油墨与模切线**：每种专色都会导出为独立的专色色板；由于 InDesign 没有专门记录油墨工艺的字段，工艺信息会保存在色板的脚本标签（`postext:finish`）中。油墨管理器会自动匹配对应分色的油墨类型：上光油设为透明，白墨、金属油墨和烫金设为不透明；白墨与上光油也会与 PDF 一样设为叠印。模切线绘在名为 <strong>Die line</strong> 的锁定图层上，路径以模切色板描边并设为叠印；若 `print.dieLine.output` 为 `none`，该图层会标记为不打印。重新导入这个包时，所有特种油墨与模切线都能精准复原（自 postext 1.87.0 起）。
+- **图片与字体**：加上 `--images link` 后，图片会写入包旁边的 `Links/` 文件夹而非内嵌，每个文件均保留原始扩展名（`.svg`、`.png`、`.jpg`、`.pdf` 等），解压后即可直接用对应软件打开。从 TIFF 或 Photoshop 文件引入的图片，导出时会还原为印刷用的原始文件，而非屏幕预览图。`--fonts` 会把字体写入 `Document fonts/` 目录供 InDesign 自动识别；未获再分发授权的字体家族不会写出。
+- **兼容性警告**：任何 InDesign 无法按 Postext 样式精确呈现的特性（例如表格圆角外框或竖排文字中的着重号），都会以 `idml.*` 警告的形式提示。
 
-导出不是反过来的移植。`.idml`保存的是Postext排出的页面，排出这些页面的规则留在Postext书里。在InDesign中做的修改，要通过导入器回到Postext，回来的是页面的副本。像字号这样的规则，最好在Postext书中修改，再重新导出。
+请留意，导出并非“反向移植”：`.idml` 保存的是已经排好的固定页面，真正的版式规则依然留在 Postext 项目中。在 InDesign 里修改后再通过导入器拉回 Postext，得到的也只是页面副本。因此，调整字号、版心网格这类全局性设计改动，最好始终在 Postext 书中完成，然后再重新导出。
 
 ## 简要选择
 
-- <strong>要保留、修改或翻译InDesign做的书</strong>，用技能从打包好的源文件夹移植。
-- <strong>要看看一个`.idml`里有什么</strong>，或者要把Postext导出的书读回来，用导入器。
-- <strong>要把一次性的固定页面原样保留</strong>，用`--layout pages`导入。
-- <strong>要把Postext书交给InDesign工作室</strong>，用`postext idml`导出。
+- **需要长期维护、修订、改开本或翻译的 InDesign 书**：使用智能体技能，基于打包好的源文件夹进行完整移植。
+- **想快速查看 `.idml` 里的内容结构，或回流 Postext 导出的书籍**：直接运行内置导入器。
+- **需要原封不动保留一次性固定版面**：使用 `--layout pages` 参数导入。
+- **要把排好的 Postext 书籍交付 InDesign 工作室精修**：使用 `postext idml` 导出。

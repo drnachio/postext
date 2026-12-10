@@ -2,10 +2,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getAllDocs } from "@/lib/docs";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, localizedUrl, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { htmlLang } from "@/i18n/locales";
 import { docPart, partClass, type DocPart } from "@/lib/docParts";
 import { docNumbers } from "@/lib/docNumbers";
 import { Kicker } from "@/components/brand/Kicker";
+import { DocsLearningPaths } from "@/components/docs/DocsLearningPaths";
 
 export async function generateMetadata({
   params,
@@ -41,6 +43,7 @@ export default async function DocsIndexPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Docs");
+  const tIndex = await getTranslations("DocsIndex");
 
   const docs = getAllDocs().filter((d) => d.locales[locale]);
   const numbers = docNumbers(docs, locale);
@@ -55,26 +58,74 @@ export default async function DocsIndexPage({
     else groups.push({ part, items: [item] });
   });
 
+  const url = localizedUrl(locale, "/docs");
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${url}#collection`,
+      name: tIndex("metaTitle"),
+      description: tIndex("metaDescription"),
+      url,
+      inLanguage: htmlLang(locale),
+      isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: docs.length,
+        itemListOrder: "https://schema.org/ItemListOrderAscending",
+        itemListElement: docs.map((doc, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: doc.locales[locale]!.title,
+          url: localizedUrl(locale, `/docs/${doc.slug}`),
+        })),
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: SITE_NAME, item: localizedUrl(locale) },
+        { "@type": "ListItem", position: 2, name: tIndex("ogTitle"), item: url },
+      ],
+    },
+  ];
+
   return (
     <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 py-8 lg:ps-10 lg:py-12 2xl:ps-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div aria-hidden="true" className="tri-stripe h-1.5 w-full" />
       <Kicker className="mt-8 text-slate">{t("contentsKicker")}</Kicker>
       <h1 className="display mt-3 text-[min(2.6rem,11.4vw)] md:text-[3.4rem]">{t("contentsTitle")}</h1>
       <span aria-hidden="true" className="mt-4 block h-[3px] w-12 bg-brand" />
-      <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-foreground/80 italic">{t("contentsLead")}</p>
+      <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-foreground/85 italic">{t("contentsLead")}</p>
 
-      <div className="mt-12 max-w-3xl space-y-12">
+      <DocsLearningPaths locale={locale} />
+
+      <div className="mt-12 max-w-4xl space-y-10">
         {groups.map(({ part, items }) => (
-          <section key={part.key} className={partClass(part.color)} aria-labelledby={`part-${part.key}`}>
-            <h2 id={`part-${part.key}`} className="kicker flex items-center gap-3 text-(--part-ink)">
-              <span aria-hidden="true" className="size-3.5 bg-(--part)" />
-              {t("part")} {part.number} · {t(PART_LABEL_KEY[part.key])}
-            </h2>
-            <ol className="mt-4 divide-y divide-rule border-y border-rule">
+          <section
+            key={part.key}
+            className={`overflow-hidden rounded-lg border border-rule bg-background dark:bg-surface/40 ${partClass(part.color)}`}
+            aria-labelledby={`part-${part.key}`}
+          >
+            <div className="border-b border-rule bg-surface/70 px-5 py-3.5 md:px-6">
+              <h2 id={`part-${part.key}`} className="kicker flex items-center gap-3 text-(--part-ink)">
+                <span aria-hidden="true" className="size-3 shrink-0 rounded-[2px] bg-(--part)" />
+                <span>{t("part")} {part.number} · {t(PART_LABEL_KEY[part.key])}</span>
+              </h2>
+            </div>
+            <ol className="divide-y divide-rule">
               {items.map((it) => (
                 <li key={it.slug}>
                   {/* A page of a reference is set in under the page that opens it. */}
-                  <Link href={`/docs/${it.slug}`} className={`group flex gap-4 md:gap-5 ${it.child ? "py-3 ps-6 md:ps-9" : "py-4"}`}>
+                  <Link
+                    href={`/docs/${it.slug}`}
+                    className={`group flex gap-4 px-5 transition-colors hover:bg-surface/70 md:gap-5 md:px-6 ${it.child ? "py-3 ps-9 md:ps-12" : "py-4"}`}
+                  >
                     <span className="w-9 shrink-0 pt-1 text-end font-sans text-sm font-bold text-(--part-ink) tabular-nums">
                       {it.n}
                     </span>
@@ -85,7 +136,7 @@ export default async function DocsIndexPage({
                         </span>
                         <span aria-hidden="true" className="mb-1.5 min-w-8 flex-1 border-b-2 border-dotted border-rule-strong" />
                         {it.readingTime && (
-                          <span className="shrink-0 font-sans text-xs font-bold text-foreground/80">
+                          <span className="shrink-0 font-sans text-xs font-bold text-foreground/85 tabular-nums">
                             <span className="sr-only">{t("readingTime")}: </span>
                             {it.readingTime}
                           </span>

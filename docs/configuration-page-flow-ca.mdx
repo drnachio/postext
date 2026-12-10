@@ -3,23 +3,24 @@
 export const metadata = {
   title: 'Configuració: vídues, òrfenes i equilibratge',
   sidebarTitle: 'Vídues, òrfenes i equilibratge',
-  description: 'Les regles que mantenen juntes les línies i els blocs quan una columna s’acaba, i les palanques que fan que totes les columnes acabin a la mateixa altura',
+  description: 'Les regles tipogràfiques que mantenen juntes les línies i els blocs al final de cada columna, i les palanques d’equilibratge que anivellen totes les columnes a la mateixa altura',
   lang: 'ca',
   lastUpdated: '2026-10-24',
   readingTime: '24 min',
   order: 10,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina explica com decideix Postext on acaba una columna o una pàgina. Una línia d'un paràgraf no s'ha de quedar sola a dalt o a baix d'una columna, i un títol no s'ha de separar del text que el segueix. Aquestes regles poden deixar una columna més curta que les altres. Llavors Postext fa petits canvis, en un ordre fix, perquè totes les columnes acabin a la mateixa altura. La pàgina descriu cada regla i cada canvi, i explica com pots saber quin s'ha aplicat.",
+  plainSummary: "Aquesta guia explica com decideix Postext on tallar una columna o una pàgina perquè el llibre es llegeixi amb fluïdesa. Amb aquestes regles evites línies soltes al principi o al final d'una columna, finals de paràgraf massa curts i títols separats del seu text. Com que aquestes proteccions poden deixar alguna columna més curta, Postext aplica tot seguit una sèrie de petits ajustos, en un ordre editorial fix, per anivellar els peus de columna. Aquí trobaràs cada regla, cada palanca d'equilibratge i la manera d'inspeccionar quina ha actuat en cada cas.",
 };
 
 # Configuració: vídues, òrfenes i equilibratge
 
+<Illustration name="PageFlowRules" data='{"title":"Abans i després d’aplicar control de vídues, òrfenes i equilibratge","desc":"Sense regles editorials queden títols penjats, línies soltes i columnes desiguals; Postext manté units els blocs i anivella l’alçada.","caption":"Postext evita títols penjats, línies soltes i columnes desiguals sense que hagis d’afegir salts manuals.","beforeTitle":"Sense control de flux","afterTitle":"Amb les regles de Postext","widowBadge":"Vídua a dalt","orphanBadge":"Títol penjat","unbalancedBadge":"Columnes desiguals","balancedBadge":"Columnes anivellades","keepBadge":"Títol unit al paràgraf"}' />
 
 ## Òrfenes, vídues, línies curtes i regles de cohesió
 
-Consulta [Partició de mots i justificació](/ca/docs/justification) per entendre el mecanisme de demèrits que hi ha al darrere. Aquesta secció és la referència de les claus de `bodyText` que el controlen.
+Quan una pàgina es compon bé, no notes on s'acaba una columna ni on comença la següent: cap línia no queda penjant tota sola, cap títol no es queda orfe del seu text i cap paràgraf no es tanca amb una paraula perduda al final. Aquesta secció recull les claus de `bodyText` que governen aquest comportament. Si vols entendre el càlcul de demèrits que hi ha al darrere, consulta [Partició de mots i justificació](/ca/docs/justification).
 
-A més de la partició de mots i dels límits de l'espaiat, la configuració del text de cos ofereix les regles *toves* que eviten els talls de paràgraf poc afortunats. Totes entren com a demèrits a l'algorisme de tall de línies Knuth-Plass: inclinen la maquetació cap a talls nets sense imposar mai una regla estricta. Posa a `0` qualsevol `*Penalty` per desactivar la penalització corresponent.
+A més de la partició de mots i dels límits d'espaiat, la configuració del text de cos incorpora regles *flexibles* per evitar talls poc afortunats. Totes entren com a demèrits dins l'algorisme de tall de línies Knuth–Plass: guien la composició tipogràfica cap a talls nets sense bloquejar mai el flux amb una prohibició absoluta. Si vols desactivar una penalització concreta, només cal que posis a `0` la clau `*Penalty` corresponent.
 
 <table>
   <thead>
@@ -35,164 +36,168 @@ A més de la partició de mots i dels límits de l'espaiat, la configuració del
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Evita, si pot, que un paràgraf acabi amb menys de <code>orphanMinLines</code> línies al principi de la columna següent. En una retícula de caràcters (<code>cjk.grid</code>) de la regió <code>japan</code>, el valor per defecte és <code>false</code>.</td>
+      <td>Evita, sempre que pot, que un paràgraf acabi amb menys de <code>orphanMinLines</code> línies al començament de la columna següent. En una retícula de caràcters (<code>cjk.grid</code>) de la regió <code>japan</code>, el valor per defecte és <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Nombre mínim de línies al principi de la columna següent quan un paràgraf queda partit. Només actua quan <code>avoidOrphans</code> és <code>true</code>.</td>
+      <td>Nombre mínim de línies al principi de la columna següent quan un paràgraf queda partit. Només s'aplica si <code>avoidOrphans</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demèrit que s'afegeix quan no es compleix la regla de les òrfenes. Com més alt és el valor, més evita les òrfenes l'algorisme; <code>0</code> desactiva la penalització.</td>
+      <td>Demèrit afegit quan es trenca la regla de les òrfenes. Com més alt és aquest valor, més esforç fa l'algorisme per evitar-les; amb <code>0</code> la penalització queda desactivada.</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan és <code>true</code>, els elements de llista també reben protecció contra òrfenes (no només els paràgrafs). Només té efecte si <code>avoidOrphans</code> és <code>true</code>.</td>
+      <td>Estén la protecció contra òrfenes als elements de llista, no només als paràgrafs. Només té efecte si <code>avoidOrphans</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Evita, si pot, que un paràgraf comenci amb menys de <code>widowMinLines</code> línies al final de la columna actual. En una retícula de caràcters (<code>cjk.grid</code>), el valor per defecte és <code>false</code>: la pàgina conté les línies que indica la retícula.</td>
+      <td>Evita, sempre que pot, que un paràgraf comenci amb menys de <code>widowMinLines</code> línies al peu de la columna actual. En una retícula de caràcters (<code>cjk.grid</code>), el valor per defecte és <code>false</code>, perquè la pàgina ha de contenir exactament les línies que marca la retícula.</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Nombre mínim de línies al final de la columna actual quan un paràgraf queda partit. Només actua quan <code>avoidWidows</code> és <code>true</code>.</td>
+      <td>Nombre mínim de línies al peu de la columna actual quan un paràgraf queda partit. Només s'aplica si <code>avoidWidows</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demèrit que s'afegeix quan no es compleix la regla de les vídues. <code>0</code> desactiva la penalització.</td>
+      <td>Demèrit afegit quan es trenca la regla de les vídues; amb <code>0</code> queda desactivat.</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan és <code>true</code>, els elements de llista també reben protecció contra vídues. Només té efecte si <code>avoidWidows</code> és <code>true</code>.</td>
+      <td>Estén la protecció contra vídues als elements de llista. Només té efecte si <code>avoidWidows</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Una llista curta partida entre dues columnes o pàgines: una llista de fins a <code>shortListMaxItems</code> elements al text corregut, com una de tres elements composta 1 + 2. <code>avoidOrphansInLists</code> i <code>avoidWidowsInLists</code> mantenen juntes les línies d'un element; aquesta regla manté junts els elements d'una llista. <code>'allow'</code> parteix la llista on s'acaba la columna, com qualsevol altra. <code>'warn'</code> la compon igual i dona un avís per cada llista partida (<code>shortListSplit</code>, vegeu <a href="/ca/docs/configuration-programmatic-usage#avisos-del-document">Avisos del document</a>). <code>'avoid'</code> compon la llista sencera: si no hi cap sota el que ja té la columna, obre la següent, i els encapçalaments que tingui just a sobre i la línia de dos punts que la introdueix (<code>keepColonWithList</code>) l'acompanyen. Una llista més alta que una columna buida es parteix com qualsevol altra, i Postext en dona un avís. Les llistes de dins d'un <code>:::callout</code> segueixen les regles de tall del requadre, i les entrades de <code>:::toc</code> i de <code>:::index</code> no són llistes. Des de postext 1.28.</td>
+      <td>Controla què passa quan una llista curta —de fins a <code>shortListMaxItems</code> elements dins el text corregut, per exemple una llista de tres punts partida en 1 + 2— queda dividida entre dues columnes o pàgines. Mentre que <code>avoidOrphansInLists</code> i <code>avoidWidowsInLists</code> protegeixen les línies de cada element per separat, aquesta regla manté junts els elements de tota la llista. Amb <code>'allow'</code>, la llista es parteix on acaba la columna, com qualsevol altra. Amb <code>'warn'</code>, es compon igual però emet un avís per cada llista partida (<code>shortListSplit</code>; consulta <a href="/ca/docs/configuration-programmatic-usage#avisos-del-document">Avisos del document</a>). Amb <code>'avoid'</code>, la llista es manté sencera: si no cap sota el contingut de la columna actual, passa a la següent i arrossega els encapçalaments que tingui just a sobre i la línia acabada en dos punts que la introdueix (<code>keepColonWithList</code>). Si la llista és més alta que una columna buida, es parteix normalment i Postext n'avisa. Les llistes dins un <code>:::callout</code> segueixen les regles de tall del requadre, i les entrades de <code>:::toc</code> i <code>:::index</code> no compten com a llistes. Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Quants elements pot tenir com a màxim una llista per comptar com a curta a <code>shortListSplit</code>, inclosos els de les seves llistes niades. Un nombre enter, 1 com a mínim. Des de postext 1.28.</td>
+      <td>Nombre màxim d'elements que pot tenir una llista per considerar-se curta a <code>shortListSplit</code>, comptant-hi també els de les llistes niades. Ha de ser un enter igual o superior a 1. Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Evita, si pot, que els paràgrafs acabin amb una línia curta final: una última línia molt breu, com ara una sola paraula curta. També en el text en bandera, amb <code>optimalRagged</code>. Un paràgraf xinès, japonès o coreà no acaba en una línia d'un sol caràcter, sol o amb els signes que el tanquen (孤字): la línia anterior li cedeix l'últim caràcter si encara es pot justificar dins del límit d'espaiat. Una línia alineada a l'esquerra, a la dreta o centrada també el cedeix i queda un caràcter curta; amb <code>cjk.grid.fullLines</code> (paper de manuscrit) conserva totes les caselles, i el paràgraf pot acabar en un sol caràcter.</td>
+      <td>Evita, sempre que pot, que un paràgraf acabi amb una línia curta final —una última línia molt breu, com una sola paraula curta—. També actua en text en bandera quan s'habilita <code>optimalRagged</code>. En composició xinesa, japonesa o coreana, impedeix que un paràgraf acabi en una línia d'un sol caràcter, sol o amb signes de tancament (孤字): la línia anterior li cedeix l'últim caràcter si encara es pot justificar dins el límit d'espaiat. En línies alineades a l'esquerra, a la dreta o centrades també el cedeix, deixant aquella línia un caràcter més curta; en canvi, amb <code>cjk.grid.fullLines</code> (paper de manuscrit) es conserven totes les caselles i el paràgraf pot acabar en un sol caràcter.</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>Llindar per a l'última línia d'un paràgraf, comptat en espais entre paraules, no en lletres: la línia és una línia curta final quan és més estreta que <code>runtMinCharacters × anchoDeEspacioNormal</code> píxels. En la majoria de tipus de lletra de text un espai fa entre un quart i un terç d'em, més o menys mitja lletra minúscula, així que el valor per defecte, 20, arriba a les últimes línies de menys de 4 a 7 em: unes 8 a 12 lletres. Per arribar a les de menys d'unes N lletres, posa-hi un valor proper a 2 × N.</td>
+      <td>Llindar per detectar una línia curta final, mesurat en espais entre paraules i no en lletres: una última línia es considera curta si és més estreta que <code>runtMinCharacters × ampladaEspaiNormal</code> píxels. En la majoria de tipus de lletra de text, un espai fa entre un quart i un terç d'em —més o menys mitja lletra minúscula—; per tant, el valor per defecte de 20 cobreix finals de menys de 4 a 7 em (unes 8 a 12 lletres). Si vols evitar finals de menys de N lletres, tria un valor proper a 2 × N.</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Penalització equivalent a una <em>badness</em>, que entra a la fórmula quadràtica de demèrits de Knuth–Plass (a la mateixa escala que la <em>badness</em> de línia, que se satura a 10000). <code>0</code> desactiva la penalització.</td>
+      <td>Penalització equivalent a una <em>badness</em>, que entra a la fórmula quadràtica de demèrits de Knuth–Plass (en la mateixa escala que la <em>badness</em> de línia, que se satura a 10000). Amb <code>0</code> queda desactivada.</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Gradua la penalització per línia curta segons com de curta es queda l'última línia: una última línia d'amplada <em>w</em> per sota del llindar <em>t</em> costa <code>runtPenalty × (1 − w / t)</code> en lloc de la penalització sencera. Així, un final de dues paraules costa menys que un d'una, i l'algorisme fa baixar una paraula quan una línia de dalt la pot cedir («…sallies of» / «our minds.» en lloc de «…sallies of our» / «minds.»). Desactivat per defecte: totes les línies curtes costen el mateix, i l'algorisme conserva les línies més atapeïdes de dalt.</td>
+      <td>Gradua la penalització segons com de curta sigui l'última línia: una línia d'amplada <em>w</em> per sota del llindar <em>t</em> costa <code>runtPenalty × (1 − w / t)</code> en comptes de la penalització sencera. D'aquesta manera, un final de dues paraules penalitza menys que un d'una sola paraula, i l'algorisme baixa una paraula quan una línia superior la pot cedir («…sallies of» / «our minds.» en lloc de «…sallies of our» / «minds.»). Desactivat per defecte: totes les línies curtes costen igual i l'algorisme prioritza mantenir més atapeïdes les línies de dalt.</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan és <code>true</code>, els elements de llista també reben la penalització per línia curta. Només té efecte si <code>avoidRunts</code> és <code>true</code>.</td>
+      <td>Aplica també la penalització per línia curta als elements de llista. Només actua si <code>avoidRunts</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan la penalització no ha pogut evitar una línia curta final, compon el paràgraf amb una línia menys: els espais entre paraules s'estrenyen (mai per sota de <code>minWordSpacing</code>) i, si amb això no n'hi ha prou, s'hi afegeix una mica de tracking negatiu. Aquesta composició més curta es descarta, i la línia curta es manté, si estira una línia justificada més enllà de <code>maxWordSpacing</code> (o, si el paràgraf ja té una línia justificada més oberta, més enllà d'aquesta), o si deixa més línies fluixes (més de 3 vegades l'espai normal) de les que tenia el paràgraf. Els espais del text en bandera no canvien d'amplada, així que allà només hi intervé el tracking. Requereix <code>optimalLineBreaking</code> i <code>avoidRunts</code> (i <code>optimalRagged</code> en el text en bandera).</td>
+      <td>Si la penalització no ha pogut evitar la línia curta final, intenta recompondre el paràgraf amb una línia menys: primer estreny els espais entre paraules (mai per sota de <code>minWordSpacing</code>) i, si no n'hi ha prou, aplica un lleuger tracking negatiu. Aquesta composició més compacta es descarta —i es conserva la línia curta— si estira alguna línia justificada més enllà de <code>maxWordSpacing</code> (o més enllà de la línia justificada més oberta que ja tenia el paràgraf), o si crea més línies fluixes (més de 3 vegades l'espai normal) de les que hi havia. En text en bandera els espais entre paraules són fixos, de manera que només hi intervé el tracking. Requereix <code>optimalLineBreaking</code> i <code>avoidRunts</code> (i <code>optimalRagged</code> en text en bandera).</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Tracking màxim que pot fer servir aquesta correcció, en mil·lèsimes d'em (la unitat d'InDesign: 10 = 0,01 em per caràcter), aplicat per estrènyer. Amb <code>0</code>, la correcció només fa servir l'espaiat entre paraules.</td>
+      <td>Tracking negatiu màxim que pot aplicar aquesta correcció, expressat en mil·lèsimes d'em (la mateixa unitat que InDesign: 10 = 0,01 em per caràcter). Amb <code>0</code>, l'ajust només toca l'espaiat entre paraules.</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Pes que s'aplica al cost quadràtic de l'«espai de columna no utilitzat». Com més alt és el valor, més prefereix la maquetació omplir del tot les columnes; <code>0</code> desactiva completament aquesta pressió.</td>
+      <td>Pes aplicat al cost quadràtic de l'espai sobrant al final de la columna. Com més alt és el valor, més incentiu té la maquetació per omplir la columna fins al peu; amb <code>0</code> aquesta pressió desapareix del tot.</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan un paràgraf acaba amb dos punts que introdueixen directament una llista, manté la línia dels dos punts unida a la llista: si, en col·locar el paràgraf, no queda lloc perquè el primer element de la llista comenci a la mateixa columna o pàgina, l'última línia (o el paràgraf sencer, si només té una línia) passa a la columna següent juntament amb la llista. <code>colonListRoom</code> indica quant lloc es considera suficient. Si aquesta regla ha d'empènyer el paràgraf sencer i just abans, a la columna, hi ha una sèrie d'encapçalaments, aquests encapçalaments també passen endavant perquè es continuï complint <code>headings.keepWithNext</code>.</td>
+      <td>Quan un paràgraf acaba en dos punts just abans d'una llista, manté unida aquella última línia amb la llista: si no queda prou espai perquè el primer element comenci a la mateixa columna o pàgina, l'última línia —o tot el paràgraf, si només té una línia— passa a la columna següent amb la llista. El paràmetre <code>colonListRoom</code> determina quant espai es considera suficient. Si moure el paràgraf sencer deixa penjats uns encapçalaments situats just a sobre, aquests també salten a la columna següent perquè es continuï respectant <code>headings.keepWithNext</code>.</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td>El lloc que demana <code>keepColonWithList</code> sota la línia dels dos punts. <code>'item'</code>: la part del primer element que les regles d'òrfenes i vídues de les llistes deixarien al peu de la columna; una línia si l'element s'hi pot partir, o l'element sencer si aquestes regles el mantenen sencer (un element de dues línies, per exemple). <code>'line'</code>: una línia, com fins a postext 1.4; un primer element que aquestes regles mantenen sencer passa llavors tot sol a la columna següent i deixa la línia dels dos punts al peu. Una configuració desada abans de <code>configVersion</code> 6, en un llibre que introdueix una llista amb dos punts, es llegeix amb <code>'line'</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Qualsevol altre valor es llegeix com a <code>'item'</code>.</td>
+      <td>Defineix quant espai demana <code>keepColonWithList</code> sota la línia dels dos punts. Amb <code>'item'</code>, exigeix l'espai necessari per a la part del primer element que les regles d'òrfenes i vídues deixarien al peu: una línia si l'element es pot partir, o l'element sencer si aquestes regles el mantenen unit (com un element de dues línies). Amb <code>'line'</code>, només demana una línia —el comportament fins a postext 1.4—, de manera que un primer element indivisible salta sol a la columna següent i deixa la línia dels dos punts al peu. Una configuració desada abans de <code>configVersion</code> 6 en un llibre amb llistes introduïdes per dos punts es llegeix com a <code>'line'</code> (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Qualsevol altre valor s'interpreta com a <code>'item'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>Permet que una columna o una pàgina acabi en una paraula partida (l'<em>Hyphenate Across Column</em> d'InDesign). Amb <code>false</code>, el paràgraf que passa d'una columna a l'altra es torna a tallar perquè l'última línia que queda a la columna acabi en una paraula sencera; els espais entre paraules de les línies de dalt absorbeixen la diferència, dins de <code>maxWordSpacing</code> i <code>minWordSpacing</code>. És una preferència: si cap tall dins d'aquests límits no ho evita, el guionet es queda. S'aplica a tots els canvis de columna d'un paràgraf. El primer, i els posteriors que cauen on acaba una columna plena, es resolen tornant a tallar el paràgraf una sola vegada. Un canvi posterior que cau en un altre lloc (una vídua evitada, una banda tallada a nivell) rep un nou tall a partir d'aquella columna, que conserva les línies ja compostes a les columnes anteriors i només torna a tallar la resta. <code>'withinPage'</code> protegeix les línies que tanquen una pàgina i cap altra: una paraula es pot partir entre dues columnes d'una mateixa pàgina, i l'última línia d'una pàgina acaba en una paraula sencera sempre que els límits ho permeten. Canvia menys línies que <code>false</code>, i això es nota amb tres columnes o més, on dos de cada tres finals de columna queden dins de la pàgina; amb una sola columna, els dos valors donen les mateixes línies. Una columna tanca la pàgina quan cap columna posterior de la mateixa pàgina no rep text: no en rep una columna lateral reservada als flotants, ni una columna que ha omplert una taula o una figura. No afecta el cos dels requadres. Amb <code>optimalRagged</code>, un paràgraf en bandera es torna a tallar de la mateixa manera: els espais entre paraules no canvien d'amplada, així que només es mouen els finals de les línies. Cada nou tall mesura el paràgraf una vegada més, així que un llibre amb molts guionets al peu de columna triga una mica més a compondre's. Necessita <code>optimalLineBreaking</code>, i <code>optimalRagged</code> en el text en bandera.</td>
+      <td>Decideix si una columna o una pàgina pot acabar amb una paraula partida per un guionet (l'equivalent a <em>Hyphenate Across Column</em> d'InDesign). Amb <code>false</code>, qualsevol paràgraf que salta de columna es torna a tallar perquè l'última línia acabi en una paraula sencera, absorbint la diferència en els espais entre paraules de les línies superiors dins els límits de <code>minWordSpacing</code> i <code>maxWordSpacing</code>. És una preferència: si cap tall dins d'aquests límits no ho aconsegueix, el guionet es manté. Actua a tots els salts de columna del paràgraf: el primer —i els següents que caiguin al peu d'una columna plena— es resolen en una sola passada, mentre que un salt posterior en un punt diferent (una vídua evitada o una banda anivellada) torna a tallar només des d'aquella columna endavant sense tocar les línies anteriors. Amb <code>'withinPage'</code>, només es protegeix l'última línia de cada pàgina: les paraules es poden partir entre columnes d'una mateixa pàgina, però el gir de pàgina acaba en paraula sencera sempre que els límits ho permetin. Aquesta opció modifica menys línies que <code>false</code> i brilla especialment en maquetacions de tres columnes o més (on dos de cada tres finals de columna són dins la mateixa pàgina); en una sola columna, tots dos valors donen el mateix resultat. Una columna es considera l'última de la pàgina quan cap columna posterior no rep text (per exemple, si queda una columna lateral reservada a flotants o plena per una taula o figura). No s'aplica dins el cos dels requadres. En text en bandera amb <code>optimalRagged</code>, el paràgraf es recompon igualment movent només els finals de línia. Tingues en compte que cada recompost torna a mesurar el paràgraf, de manera que un llibre amb molts guionets al peu de columna trigarà una mica més a compondre's. Requereix <code>optimalLineBreaking</code> (i <code>optimalRagged</code> per al text en bandera).</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>L'espai sota un contenidor <code>:::paragraphs</code> que es tanca amb un paràgraf, entre aquest paràgraf i el bloc següent (vegeu <a href="/ca/docs/configuration-styles#el-contenidor-paragraphs">El contenidor <code>:::paragraphs</code></a>). <code>'collapse'</code>: el més gran entre el <code>spaceBetween</code> i el <code>marginBottom</code> de l'estil i la separació entre paràgrafs del text que envolta el contenidor (una línia amb <code>paragraphSpacing</code>; en un requadre, la del requadre), fusionat amb l'espai que el bloc següent deixa damunt seu, com entre dos paràgrafs del text corregut: un encapçalament sota una bibliografia en queda separat pel seu <code>marginTop</code>, no per aquest marge més la separació de les entrades. <code>'add'</code>: com fins a postext 1.4, sota l'última línia només s'hi posa l'espai de l'estil abans d'ajustar a la retícula, s'hi suma l'espai que el bloc següent deixa damunt seu i no es compta la separació entre paràgrafs, de manera que el paràgraf que hi ha després del contenidor podia quedar-hi més enganxat que a qualsevol altre. Una configuració desada abans de <code>configVersion</code> 8 que declara algun estil de paràgraf, en un llibre que té un d'aquests contenidors, es llegeix amb <code>'add'</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Un <code>marginBottom</code> negatiu puja el bloc següent en tots dos casos. Un estil de paràgraf pot fixar la seva pròpia regla per als seus contenidors (<code>containerSpacing</code>, des de postext 1.28).</td>
+      <td>Controla l'espai que queda sota un contenidor <code>:::paragraphs</code> acabat en un paràgraf, entre aquest i el bloc següent (consulta <a href="/ca/docs/configuration-styles#el-contenidor-paragraphs">El contenidor <code>:::paragraphs</code></a>). Amb <code>'collapse'</code>, es pren el valor més gran entre el <code>spaceBetween</code> i el <code>marginBottom</code> de l'estil i la separació entre paràgrafs de l'entorn (una línia amb <code>paragraphSpacing</code>, o la separació pròpia del requadre si hi és a dins), i es fusiona amb el marge superior del bloc següent, exactament com entre dos paràgrafs normals: així, un encapçalament sota una bibliografia manté el seu <code>marginTop</code> sense sumar-hi la separació de les entrades. Amb <code>'add'</code> —el comportament fins a postext 1.4—, sota l'última línia només s'afegeix l'espai de l'estil abans d'ajustar a la retícula, s'hi suma el marge superior del bloc següent i no es té en compte la separació entre paràgrafs, cosa que podia deixar el paràgraf posterior massa enganxat. Una configuració anterior a <code>configVersion</code> 8 que declari algun estil de paràgraf en un llibre amb aquests contenidors es llegeix com a <code>'add'</code> (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Un <code>marginBottom</code> negatiu acosta el bloc següent en tots dos casos. Cada estil de paràgraf pot definir la seva pròpia regla amb <code>containerSpacing</code> (des de postext 1.28).</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>Què prenen dins d'una caixa la lletra, la mida, l'interlineat, els gruixos i el color que un estil de paràgraf deixa sense fixar (des de postext 1.52, #1119). <code>'box'</code>: el text de la caixa, així un estil que només fixa <code>textAlign</code> serveix igual per a una caixa amb gràcia que per a una de pal sec; un camp que l'estil fixa es manté. <code>'document'</code>: el text del document, com fins a postext 1.51. Una configuració desada abans de <code>configVersion</code> 17 que declara un estil de paràgraf es llegeix amb <code>'document'</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
+      <td>Determina d'on hereta un estil de paràgraf dins una caixa la font, la mida, l'interlineat, els gruixos i el color que deixi sense definir (des de postext 1.52, #1119). Amb <code>'box'</code>, els pren del text de la caixa, de manera que un estil que només fixi <code>textAlign</code> funciona tant dins d'una caixa amb serifes com dins d'una de pal sec, respectant sempre els camps que l'estil sí que defineix. Amb <code>'document'</code>, els pren del text principal del document, com fins a postext 1.51. Una configuració anterior a <code>configVersion</code> 17 que declari un estil de paràgraf es llegeix amb <code>'document'</code> (consulta <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
     </tr>
   </tbody>
 </table>
 
-**Sobre les línies curtes finals.** Una línia curta final (*runt*, en anglès) és l'última línia d'un paràgraf quan és massa curta per semblar una línia de text pròpiament dita; normalment, una o dues paraules curtes que queden soles al final del paràgraf. Com que la comprovació es basa en l'amplada en píxels de la línia en relació amb l'amplada de l'espai normal, `runtMinCharacters` s'adapta automàticament a la mida de font de cada moment. Una paraula curta però visualment més ampla que `runtMinCharacters × anchoDeEspacio` és acceptable; una paraula més estreta (o realment sola) rep la penalització. El llindar compta espais entre paraules, que fan més o menys la meitat d'amplada que una lletra: el valor per defecte, 20, equival a una última línia d'unes 8 a 12 lletres. Totes les línies curtes finals costen la penalització sencera, així que, entre dos finals per sota del llindar, l'algorisme conserva les línies més atapeïdes de dalt; `gradedRuntPenalty`, en canvi, valora cada final segons el que li falta, i guanya el final més llarg. Per a qui tingui curiositat matemàtica: amb el `runtPenalty` per defecte de 1000, evitar una línia curta final té prioritat sobre qualsevol altra solució que exigeixi estirar l'espai entre paraules fins a r≈2,15, aproximadament.
+**Sobre les línies curtes finals**: en tipografia, una línia curta final (*runt*, en anglès) és l'última línia d'un paràgraf tan breu —sovint una o dues paraules curtes— que deixa un buit òptic incòmode. Com que la comprovació compara l'amplada real en píxels amb l'amplada de l'espai normal, `runtMinCharacters` s'escala automàticament amb la mida de la font. Una paraula breu però visualment més ampla que `runtMinCharacters × ampladaEspai` passa sense problema; si és més estreta, rep la penalització.
 
-**Toves, no estrictes.** Cap d'aquestes regles no pot *impedir* un tall: el motor sempre produeix una maquetació. Són demèrits: l'algorisme combina en una sola optimització global la *badness* (la irregularitat de cada línia), el cost de la partició de mots, la suavitat entre classes d'ajust i aquestes penalitzacions estructurals, i tria el conjunt de talls amb el cost total més baix. Si necessites una garantia més forta, puja la penalització; si un document concret es llegeix millor amb una penalització més suau, abaixa-la.
+Com que un espai entre paraules fa aproximadament mitja lletra minúscula d'amplada, el valor per defecte de 20 correspon a unes 8–12 lletres. Per defecte totes les línies curtes paguen la mateixa penalització, així que entre dos finals curts l'algorisme prefereix conservar més atapeïdes les línies superiors; en canvi, amb `gradedRuntPenalty`, com més llarg és el final menys costa, i l'algorisme tendeix a allargar-lo. Si tens curiositat pels números: amb el `runtPenalty` per defecte de 1000, evitar una línia curta pesa més que qualsevol alternativa que estiri l'espai entre paraules fins a aproximadament r ≈ 2,15.
+
+**Regles flexibles, no pas rígides**: cap d'aquestes regles no pot bloquejar la maquetació —el motor sempre produeix un resultat vàlid—. Totes funcionen com a demèrits dins una única optimització global que pondera la *badness* (irregularitat de cada línia), el cost dels guionets, la suavitat entre línies consecutives i aquestes penalitzacions estructurals per triar la combinació amb menys cost total. Si vols una protecció més estricta en un llibre concret, apuja la penalització; si prefereixes un resultat més relaxat, abaixa-la.
 
 
 ## Equilibratge de columnes
 
-Les editorials esperen que totes les columnes comencin a la part superior de la pàgina i acabin arran de la part inferior. Les regles de tall (protecció contra òrfenes i vídues, encapçalaments units al text, figures que no es poden partir) deixen columnes curtes de manera natural: una o més línies buides de la retícula de base al final. Amb l'equilibratge activat, el motor fa el que faria un maquetista, i aplica les seves palanques per ordre de prioritat editorial:
+En l'edició professional, totes les columnes d'una pàgina comencen a la mateixa línia superior i acaben ben alineades al peu de la caixa. Ara bé, les regles de flux —protecció contra òrfenes i vídues, encapçalaments lligats al paràgraf següent o figures indivisibles— deixen sovint columnes curtes, amb una o més línies buides de la retícula de base al final. Quan actives l'equilibratge, Postext treballa exactament com ho faria un maquetista experimentat, aplicant les seves palanques en un ordre de prioritat editorial molt clar:
 
-1. **Una caixa que tanca la columna**: un requadre que acaba una columna curta baixa exactament l'espai que queda sota el seu peu, de manera que la vora inferior cau a l'última posició de la retícula de la pàgina, a la mateixa altura que l'última línia de la columna del costat. Ocupa aquest espai encara que sigui menor que una línia, sempre que res no passi a una altra columna. Per defecte actua abans que qualsevol altra palanca i es queda tot el buit, de manera que un requadre que comenta el paràgraf de damunt pot acabar diverses línies per sota; amb `closingBox: 'last'`, els encapçalaments, els finals de llista i les altres palanques d'espai es queden primer les línies senceres, i el requadre només el que sobra, i amb `closingBox: 'off'` no es mou mai.
-2. **Imatges amb zona segura**: una imatge amb zona segura (`Resource.safeArea`, vegeu [Format del document › Zona segura](/ca/docs/document-format-resources#zona-segura)) col·locada en línia a la columna curta, o flotant al capdamunt o al peu d'aquesta columna i només sobre aquesta, creix en línies senceres de retícula, retallada dins de la zona segura, fins que omple la columna o fins que el retall arriba a la zona segura. Una imatge més alta no deixa cap forat a la pàgina, així que aquesta palanca s'aplica abans d'afegir cap espai; un flotant al capdamunt d'una columna, en una pàgina o una banda on els caps de columna queden anivellats (vegeu més avall), no creix. Es registra com a `flexFigure`. No té cap paràmetre propi: només creix una imatge si el seu recurs marca una zona segura.
-3. **Encapçalaments**: s'afegeixen línies completes de retícula al marge superior dels encapçalaments de la columna curta. Quan calen diverses línies i la columna conté diversos encapçalaments, les línies es reparteixen entre ells, deixant sempre la major part a l'encapçalament més important (un `h2` en rep més que un `h3`). Els encapçalaments situats al capdamunt d'una columna no reben mai espai addicional, de manera que les columnes continuen començant a la part superior, llevat d'un encapçalament just sota una figura o una taula que encapçala la columna en una pàgina que continua a la següent: aleshores l'espai va damunt d'aquest encapçalament, sota la figura. D'aquesta manera, un encapçalament rep com a màxim `maxLinesBeforeLoose` línies (dues per defecte) abans de provar les palanques següents, i la resta, fins a `maxLinesPerHeading`, només quan aquests ja no poden donar més.
-4. **Finals de llista**: quan els encapçalaments no poden absorbir tot el buit, s'afegeix una línia de retícula on acaba una llista o enumeració (l'aire després d'una llista es llegeix amb naturalitat), amb un màxim per llista.
-5. **Sota fórmules, caixes i figures**: després s'afegeix una línia de retícula sota una fórmula en bloc o un requadre seguits de text (`stretchAfterDisplays`; es percep com a marge del mateix element), i sota una figura o una taula que encapçala la columna (`stretchAfterFloats`, amb el màxim de `maxLinesAfterFloat`).
-6. **Paràgrafs fluixos**: com a últim recurs, es recompon un paràgraf de la columna amb una línia més (el `\looseness=+1` de TeX), i es tria el paràgraf més llarg perquè l'espaiat addicional es reparteixi sense que es noti. La solució només s'accepta quan totes les línies queden **per sota de `bodyText.maxWordSpacing`**: el color tipogràfic no supera mai el límit que ja tens configurat. Requereix `bodyText.optimalLineBreaking`.
+1. **Una caixa que tanca la columna**: si un requadre tanca una columna curta, baixa exactament l'espai sobrant sota el seu peu perquè la vora inferior quedi a l'última línia de la retícula, arran de la columna del costat. Aprofita fins i tot una fracció de línia, sempre que no empenyi res cap a una altra columna. Per defecte actua en primer lloc i absorbeix tot el buit, cosa que pot separar el requadre diverses línies del paràgraf que comenta; amb `closingBox: 'last'`, els encapçalaments, els finals de llista i les altres palanques d'espai reparteixen primer les línies senceres i el requadre només recull la resta, mentre que amb `closingBox: 'off'` no es desplaça mai.
+2. **Imatges amb zona segura**: una imatge amb zona segura definida (`Resource.safeArea`; consulta [Format del document › Zona segura](/ca/docs/document-format-resources#zona-segura)) col·locada en línia a la columna curta —o flotant al capdamunt o al peu d'aquella única columna— creix en línies senceres de retícula, retallant-se dins la zona segura, fins que omple la columna o arriba al límit del retall. Com que ampliar una imatge no obre cap buit a la pàgina, aquesta palanca actua abans d'afegir espai en blanc; ara bé, un flotant al capdamunt d'una columna en una pàgina o banda amb caps anivellats (vegeu més avall) no creix. Es registra com a `flexFigure` i no necessita cap paràmetre propi: n'hi ha prou que el recurs tingui zona segura.
+3. **Encapçalaments**: s'afegeixen línies senceres de retícula al marge superior dels encapçalaments de la columna curta. Si calen diverses línies i hi ha més d'un encapçalament, l'espai es reparteix donant sempre més aire a l'encapçalament de jerarquia més alta (un `h2` en rep més que un `h3`). Un encapçalament al capdamunt d'una columna no rep mai espai extra per no trencar l'alineació superior, excepte si va just sota una figura o taula que encapçala la columna en una pàgina que continua a la següent: en aquest cas l'aire s'afegeix entre la figura i l'encapçalament. Cada encapçalament rep com a màxim `maxLinesBeforeLoose` línies (dues per defecte) abans de provar les palanques següents, i només arriba fins a `maxLinesPerHeading` quan les altres ja no donen més de si.
+4. **Finals de llista**: si els encapçalaments no absorbeixen tot el buit, s'afegeix una línia de retícula al final d'una llista o enumeració —un respir que l'ull llegeix amb total naturalitat—, respectant el límit per llista.
+5. **Sota fórmules, caixes i figures**: tot seguit s'afegeix una línia de retícula sota una fórmula en bloc o un requadre seguits de text (`stretchAfterDisplays`, que es percep com a marge propi del bloc), i sota una figura o taula situada al capdamunt de la columna (`stretchAfterFloats`, fins a `maxLinesAfterFloat`).
+6. **Paràgrafs fluixos**: com a últim recurs, el motor recompon un paràgraf de la columna perquè ocupi una línia més (l'equivalent al `\looseness=+1` de TeX), triant primer el paràgraf més llarg perquè la diferència d'espaiat passi desapercebuda. La solució només s'accepta si totes les línies queden **per sota de `bodyText.maxWordSpacing`**, de manera que el gris tipogràfic mai no traspassa el límit que has fixat. Requereix `bodyText.optimalLineBreaking`.
 
-En una retícula de caràcters (`cjk.grid`, vegeu [Composició xinesa › La retícula de caràcters](/ca/docs/chinese-layout#la-retícula-de-caràcters)) cada caràcter ocupa una casella d'un quadratí d'amplada i cada línia cau al pas de línies de la retícula, que també és la retícula de base. Aquí l'equilibratge està desactivat per defecte, com en el text vertical: una pàgina composta línia a línia sobre una retícula, a la manera de la GB/T 9704, que compta 22 línies de 28 caràcters, deixa curta la columna que ha quedat curta. Una configuració que fixa `enabled: true` rep palanques que respecten la retícula: els encapçalaments, els finals de llista, les fórmules en bloc i les figures reben línies senceres de la retícula, de manera que el text de sota es desplaça files senceres, i `gridLines: 'off'` exclou aquestes palanques per a una norma que no té cap fila buida per cedir. Un paràgraf xinès o japonès només guanya una línia quan cap espai entre dos caràcters no s'obre més de `maxTracking`, i no s'aplica tracking a les lletres: a una línia que es queda un caràcter curta li cal repartir un quadratí entre els espais, molt per sobre dels 0,01 em per defecte, així que, en una retícula de caselles senceres, la palanca dels paràgrafs fluixos gairebé mai no troba res. La caixa que tanca una columna i les imatges amb zona segura queden fora de la retícula per disseny i funcionen com a qualsevol altra pàgina.
+En una retícula de caràcters (`cjk.grid`; consulta [Composició xinesa › La retícula de caràcters](/ca/docs/chinese-layout#la-retícula-de-caràcters)), cada caràcter ocupa una casella d'un quadratí i cada línia cau sobre el pas de la retícula, que fa de retícula de base. En aquest cas, igual que en text vertical, l'equilibratge ve desactivat per defecte: una pàgina composta línia a línia sobre retícula (com l'estàndard GB/T 9704, de 22 línies per 28 caràcters) deixa curta la columna que acabi curta.
 
-L'última columna d'una pàgina només s'equilibra quan el text continua de manera natural a la pàgina següent: és normal que la pàgina final d'un capítol acabi curta. Aquesta pàgina, i una banda de tancament tallada a nivell per `trailing`, mantenen a més els caps de les columnes a la mateixa altura: no s'afegeix cap línia sota una figura o una taula que encapçali una de les columnes (la palanca de després dels flotants), i un encapçalament o una caixa que obre una columna sota aquesta figura es queda al capdamunt, digui el que digui `stretchAfterFloats`. Passa el mateix amb l'encapçalament que va just a sota d'una obertura `span: 'page'`, a la columna d'aquesta obertura. Així, cap columna no comença més avall que la del costat només per igualar els peus.
+Si actives `enabled: true` en una retícula de caràcters, les palanques respecten sempre la quadrícula: els encapçalaments, els finals de llista, les fórmules en bloc i les figures reben línies senceres perquè el text inferior només es desplaci files completes, i amb `gridLines: 'off'` pots desactivar també aquestes palanques quan la norma no admet files buides. Un paràgraf xinès o japonès només guanya una línia si cap espai entre caràcters no supera `maxTracking` —sense aplicar tracking a les lletres—; com que omplir una línia que queda un caràcter curta exigeix repartir un quadratí sencer (molt per sobre dels 0,01 em per defecte), en una retícula de caselles senceres els paràgrafs fluixos gairebé mai no intervenen. Les caixes de tancament i les imatges amb zona segura queden fora de la retícula per disseny i funcionen com en qualsevol altra pàgina.
 
-Aquests paràmetres van a `headings.balancing`.
+L'última columna d'una pàgina només s'equilibra quan el text continua a la pàgina següent: en canvi, és del tot natural que la pàgina final d'un capítol acabi més curta. Tant en aquesta pàgina final com en una banda de tancament anivellada per `trailing`, Postext manté alineats els caps de totes les columnes: mai no afegeix línies sota una figura o taula que encapçali una columna, i un encapçalament o una caixa sota aquella figura es manté al seu lloc, encara que `stretchAfterFloats` estigui activat. Passa el mateix amb un encapçalament situat just sota una obertura `span: 'page'` a la columna corresponent. Així cap columna no comença més avall que la del costat només per anivellar el peu.
+
+Tots aquests paràmetres es configuren dins `headings.balancing`.
 
 <table>
   <thead>
@@ -208,7 +213,7 @@ Aquests paràmetres van a `headings.balancing`.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si s'equilibren els finals de columna. Desactivat per defecte en text vertical (<code>layout.writingMode: 'vertical-rl'</code>) i en una retícula de caràcters (<code>cjk.grid.enabled</code>, des de postext 1.25); <code>true</code> l'activa també allà.</td>
+      <td>Activa l'equilibratge dels finals de columna. Per defecte queda desactivat en text vertical (<code>layout.writingMode: 'vertical-rl'</code>) i en una retícula de caràcters (<code>cjk.grid.enabled</code>, des de postext 1.25); si el poses a <code>true</code>, actua també en aquests casos.</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
@@ -220,31 +225,31 @@ Aquests paràmetres van a `headings.balancing`.
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Línies de retícula que pot rebre un encapçalament abans de provar les palanques següents: els finals de llista, les fórmules i les caixes, les figures i els paràgrafs fluixos. L'encapçalament només rep la resta de línies, fins a <code>maxLinesPerHeading</code>, quan aquestes palanques ja no poden donar més, de manera que una pàgina amb un sol encapçalament no deixa quatre línies al damunt quan els paràgrafs podrien córrer una línia. Un valor igual o superior a <code>maxLinesPerHeading</code> dona primer totes les línies als encapçalaments, com fins a postext 1.27; <code>0</code> prova les altres palanques abans d'afegir cap línia damunt d'un encapçalament. Des de postext 1.28; els documents desats abans conserven l'ordre anterior (<code>pinLegacyLooseOrder</code>).</td>
+      <td>Línies de retícula que pot rebre un encapçalament abans de provar les palanques següents (finals de llista, fórmules i caixes, figures i paràgrafs fluixos). L'encapçalament només rep la resta, fins a <code>maxLinesPerHeading</code>, quan aquelles palanques ja s'han esgotat; així s'evita deixar quatre línies buides damunt d'un sol encapçalament quan un paràgraf podria córrer discretament una línia. Un valor igual o superior a <code>maxLinesPerHeading</code> dona primer tot l'espai als encapçalaments (com fins a postext 1.27), mentre que <code>0</code> prova les altres palanques abans de tocar cap encapçalament. Des de postext 1.28; els documents desats abans conserven l'ordre anterior (<code>pinLegacyLooseOrder</code>).</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet línies de retícula addicionals on acaba una llista, quan els encapçalaments no poden absorbir tot el buit.</td>
+      <td>Permet afegir línies de retícula al final d'una llista quan els encapçalaments no absorbeixen tot el buit.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Nombre màxim de línies de retícula addicionals després del final d'una mateixa llista.</td>
+      <td>Nombre màxim de línies de retícula addicionals al final d'una mateixa llista.</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet una línia de retícula addicional sota una fórmula en bloc i sota un requadre, a la columna curta, després de la palanca dels finals de llista: el bloc següent baixa una línia. Amb <code>false</code>, l'espai sota les fórmules i els requadres queda com el fixen els seus marges; el buit passa a les palanques següents, i la columna acaba curta si no el tanquen. Des de postext 1.28.</td>
+      <td>Permet afegir una línia de retícula sota una fórmula en bloc o un requadre a la columna curta, després de la palanca dels finals de llista, fent baixar el bloc següent. Amb <code>false</code>, els marges sota fórmules i requadres no es toquen i el buit passa a les palanques següents (o la columna queda curta si no el tanquen). Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permet línies de retícula addicionals sota una figura o taula que encapçala la columna curta (un flotant superior), després de la palanca dels finals de llista, de manera que el text de sota baixa en lloc de deixar curta la columna. Mai en una pàgina que no continua a la següent (la pàgina final d'un capítol) ni en una banda de tancament tallada a nivell per <code>trailing</code>: allà els caps de les columnes queden a la mateixa altura i l'última columna pot acabar una línia més curta. El primer bloc sota la figura pot ser la continuació d'un paràgraf començat a la pàgina anterior: baixa igualment, tanta distància com la línia que les regles de tall han deixat lliure al peu de la columna (una línia que la regla de les vídues ha deixat buida, o un espai entre paràgrafs sense lloc per a text a continuació). Amb <code>false</code>, el text queda just a sota de la figura. Sota un flotant a diverses columnes, les columnes baixen juntes o no baixen: vegeu <code>stretchAfterWideFloats</code>.</td>
+      <td>Permet afegir línies de retícula sota una figura o taula situada al capdamunt d'una columna curta (un flotant superior), després de la palanca dels finals de llista, per fer baixar el text fins al peu. No s'aplica mai a l'última pàgina d'un capítol ni en una banda de tancament anivellada per <code>trailing</code>, on els caps de columna han de quedar a la mateixa altura i l'última columna pot acabar una línia més curta. Si el primer bloc sota la figura és la continuació d'un paràgraf iniciat a la pàgina anterior, baixa igualment la distància que les regles de tall han deixat lliure al peu (una línia buida per la regla de les vídues o un espai entre paràgrafs sense lloc per continuar). Amb <code>false</code>, el text es queda enganxat sota la figura. Per als flotants que abasten diverses columnes, consulta <code>stretchAfterWideFloats</code>.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
@@ -256,90 +261,90 @@ Aquests paràmetres van a `headings.balancing`.
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>Sota una figura o taula que ocupa dues o més columnes de text. Amb <code>'flush'</code>, una columna només baixa sota el flotant quan totes les columnes de text que hi ha a sota reben les mateixes línies, de manera que els caps continuen a la mateixa altura, o quan les línies deixen aquesta columna arran del peu; no s'afegeix una línia que baixaria el cap d'una columna i la deixaria curta igualment, i el buit passa als paràgrafs fluixos. <code>'always'</code> estira aquesta columna com sota qualsevol flotant, com fins a postext 1.27. Qualsevol altre valor es llegeix com a <code>'flush'</code>. Des de postext 1.28; els documents desats abans conserven <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
+      <td>Controla l'espai sota una figura o taula que abasta dues o més columnes de text. Amb <code>'flush'</code>, una columna només baixa sota el flotant si totes les columnes afectades baixen les mateixes línies —mantenint alineats els caps— o si aquest ajust deixa la columna arran del peu; mai no baixa el cap d'una columna si ha de continuar quedant curta, i en aquest cas el buit passa als paràgrafs fluixos. Amb <code>'always'</code>, s'estira com sota qualsevol altre flotant (el comportament fins a postext 1.27). Qualsevol altre valor es llegeix com a <code>'flush'</code>. Des de postext 1.28; els documents desats abans conserven <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Últim recurs: recompon paràgrafs d'una columna curta amb una línia més (una línia extra cadascun), sense superar <code>bodyText.maxWordSpacing</code>.</td>
+      <td>Últim recurs: recompon paràgrafs d'una columna curta perquè guanyin una línia extra cadascun, sense superar mai <code>bodyText.maxWordSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Quants paràgrafs d'una mateixa columna curta poden guanyar una línia, els més llargs primer.</td>
+      <td>Nombre màxim de paràgrafs d'una mateixa columna curta que poden guanyar una línia, començant pels més llargs.</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan l'espaiat entre paraules no basta per guanyar la línia, el paràgraf fluix també pot fer servir el tracking positiu (espaiat entre lletres) més petit que ho aconsegueixi.</td>
+      <td>Quan l'espaiat entre paraules no n'hi ha prou per guanyar una línia, permet al paràgraf fluix aplicar el tracking positiu (espaiat entre lletres) mínim indispensable per aconseguir-ho.</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Límit d'aquest tracking, en mil·lèsimes d'em per caràcter (10 = 0,01 em).</td>
+      <td>Límit d'aquest tracking positiu, en mil·lèsimes d'em per caràcter (10 = 0,01 em).</td>
     </tr>
     <tr>
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Omple amb els seus propis paràgrafs una columna que les regles de vídues i orfes han deixat una línia curta: també els paràgrafs en bandera poden ocupar una línia més, un de justificat no pot obrir cap línia més que <code>bodyText.maxWordSpacing</code> ni que la seva pròpia línia més oberta, i si cap no guanya la línia, se'n compon un amb una línia menys perquè el tall següent la reculli. Només es conserva si les pàgines acaben amb menys columnes curtes.</td>
+      <td>Intenta omplir amb els seus propis paràgrafs una columna que les regles de vídues i òrfenes han deixat una línia curta: també admet allargar una línia els paràgrafs en bandera, impedeix que cap paràgraf justificat obri més que <code>bodyText.maxWordSpacing</code> o que la seva pròpia línia més oberta i, si cap paràgraf no pot guanyar una línia, en recompon un amb una línia menys perquè el bloc següent pugi i ompli el buit. El canvi només es conserva si el conjunt de pàgines acaba amb menys columnes curtes.</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Recupera l'espai fora de retícula d'una llista en una columna on l'últim element de llista queda a una fracció de línia de cabre-hi una línia més: primer el marge superior i després, per igual, l'espai entre els elements, només el que la línia necessita i quan les regles d'òrfenes i vídues conserven aquella línia. No actua amb notes al peu citades a les línies de l'element, en una columna amb text que envolta, ni damunt d'una llista que obre a la retícula (<code>snapTopToGrid</code>). Desactivat per defecte, perquè els documents ja maquetats conservin les pàgines.</td>
+      <td>En una columna on l'últim element d'una llista queda a una fracció de línia d'encaixar una línia més, recupera l'espai fora de retícula de la llista: primer el marge superior i després, a parts iguals, l'espai entre elements, només en la mesura exacta que calgui i sempre que les regles d'òrfenes i vídues conservin aquella línia. No actua si les línies de l'element citen notes al peu, en columnes amb text envoltant ni damunt d'una llista ancorada a la retícula (<code>snapTopToGrid</code>). Ve desactivat per defecte perquè els documents ja maquetats no canviïn de paginació.</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Anivella la banda de tancament de cada capítol i del document: quan el flux acaba abans d'omplir la pàgina (en una obertura de capítol, un <code>:::part</code>, una caixa <code>placement: 'fixed'</code> que tanca el capítol o el final del document) amb les columnes desiguals, es tallen a la mateixa altura (un límit de banda de <code>ceil(Σ usado / N / rejilla)</code> línies, calculat quan les palanques anteriors ja han resolt les pàgines prèvies), de manera que una bibliografia curta acaba a la mateixa altura a totes les columnes en lloc d'omplir la primera i deixar l'última a mitges. El tall respecta les regles d'una banda sense tallar: quan un bloc que no es pot partir pel tall (el final d'un paràgraf que els mínims d'òrfenes i vídues mantenen sencer, una caixa que no es parteix) el sobrepassaria (i perdria les últimes línies, perquè els renderitzadors retallen cada columna a la seva caixa), o un encapçalament tancaria una columna mentre el seu text obre la següent (amb <code>headings.keepWithNext</code>, el valor per defecte), el tall baixa una línia, fins a tres vegades, i si no n'hi ha prou es descarta. Un bloc que no pot començar a les línies que el tall deixa sota una figura que encapçala una columna (un paràgraf hi necessita el seu mínim d'òrfenes) passa a la columna següent de la banda, com ho faria des d'una columna sense tallar, i la figura queda sola a la seva columna. Si els peus de les columnes es diferencien en una línia de la retícula o menys, es deixen com estan: una banda de tancament amb l'última columna una línia més curta és el final habitual, i tallar-la només mouria una línia. El tall s'aplica a la banda en què s'ha mesurat, i també el que demana una caixa d'amplada de pàgina a mitja pàgina: fins a postext 1.4, quan el primer text de la pàgina de tancament s'havia intentat col·locar abans en una banda sense lloc (una pàgina ocupada sencera per un flotant, la banda estreta que una caixa d'amplada de pàgina deixa al peu de la pàgina anterior), el tall es consumia en aquella banda i la pàgina de tancament posava totes les línies a la primera columna. Les columnes d'amplades diferents (una disposició de columna i mitja amb text a les dues) es tallen per superfície, ponderant l'altura de cada columna per l'amplada, perquè una línia de la columna estreta conté menys text. Només actua quan <code>enabled</code> és true.</td>
+      <td>Anivella la banda de tancament de cada capítol i del document: quan el flux s'acaba abans d'omplir la pàgina —en una obertura de capítol, un <code>:::part</code>, una caixa <code>placement: 'fixed'</code> de tancament o el final del llibre— i les columnes queden desiguals, les talla a la mateixa altura (amb un límit de banda de <code>ceil(Σ ocupat / N / retícula)</code> línies, calculat un cop les palanques anteriors han resolt les pàgines prèvies). Així, una bibliografia breu acaba anivellada a totes les columnes en lloc d'omplir la primera i deixar l'última a mitges. El tall respecta totes les regles de cohesió: si un bloc indivisible (com el final d'un paràgraf protegit per òrfenes i vídues o una caixa que no es parteix) sobrepassa el límit —cosa que retallaria les últimes línies—, o si un encapçalament queda separat del seu text (amb <code>headings.keepWithNext</code>), el tall baixa una línia, fins a tres intents, i es descarta si no encaixa. Un bloc que no pot començar sota una figura superior per falta de línies mínimes d'òrfenes passa a la columna següent i deixa la figura sola. Si la diferència entre peus és d'una sola línia de retícula o menys, no es toca res, perquè és el tancament natural. El límit s'aplica a la banda exacta on s'ha mesurat (i el mateix val per a una caixa d'amplada de pàgina a mitja pàgina): fins a postext 1.4, si el primer text del tancament s'havia provat abans en una banda sense cabuda (com una pàgina ocupada per un flotant o una franja estreta al peu de la pàgina anterior), el tall es consumia allà i el tancament acumulava tot el text a la primera columna. En columnes d'amplades desiguals (per exemple, una disposició de columna i mitja amb text a totes dues), el tall es pondera per superfície perquè una línia estreta conté menys text. Només actua si <code>enabled</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td>La unitat del tall a nivell que fa <code>trailing</code> (i del tall que fa <code>beforeSpan</code> darrere d'una caixa que passa a la pàgina següent). <code>'lines'</code>: una banda amb un text que té un interlineat propi (un índex, una llista de referències, un contenidor en cos petit) es talla, i es torna a provar, per línies senceres d'aquest interlineat, és a dir, l'alçada que comparteixen la majoria de línies de la banda, sense comptar encapçalaments ni caixes. Aleshores les columnes acaben amb una línia de diferència com a màxim, com les d'una banda de text de cos. Una banda de text de cos, i una que barreja dos interlineats a parts iguals, es talla a la retícula de base com abans. També una banda en què les línies comparteixen alçada però queden separades per una fracció de línia (referències amb un espai entre entrades, grups d'índex amb un marge posat a mà): quatre de cada cinc línies de cada columna han d'estar a un nombre enter de línies les unes de les altres. <code>'grid'</code>: cada tall és un nombre enter de línies de la retícula de base, com fins a postext 1.27, quan un tall a la retícula deixava entrar una línia de més en una columna d'una banda fora de retícula i un tall fallit baixava més d'una línia de la banda (columnes amb fins a tres línies de diferència). Qualsevol altre valor es llegeix com a <code>'lines'</code>. Des de postext 1.28; els documents desats abans conserven <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
+      <td>Fixa la unitat del tall anivellat de <code>trailing</code> (i del de <code>beforeSpan</code> abans d'una caixa que salta a la pàgina següent). Amb <code>'lines'</code>, una banda amb interlineat propi —un índex, una bibliografia o un contenidor en cos petit— es talla i es reintenta en línies senceres del seu interlineat dominant (sense comptar encapçalaments ni caixes), de manera que les columnes acaben amb una línia de diferència com a màxim. Les bandes de text de cos, les que barregen dos interlineats a parts iguals i les que separen línies iguals per una fracció de línia (referències amb espai entre entrades o grups d'índex amb marge manual, on menys de quatre de cada cinc línies cauen a distància entera) continuen tallant-se per la retícula de base. Amb <code>'grid'</code>, cada tall avança sempre en línies senceres de la retícula de base —el comportament fins a postext 1.27, que en bandes fora de retícula podia deixar fins a tres línies de diferència—. Qualsevol altre valor es llegeix com a <code>'lines'</code>. Des de postext 1.28; els documents anteriors conserven <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Anivella la banda que deixa enrere un bloc d'amplada de pàgina: quan un requadre <code>span: 'page'</code> no cap sota les columnes actuals ni tan sols després d'un tall anivellat, i ha de passar a la pàgina següent o partir-se (<code>calloutStyles[].keepTogether: false</code>), les columnes que interromp es tallen a la mateixa altura (amb el mateix límit que rep una banda de tancament) en lloc que la primera ompli la pàgina i l'última acabi curta. La pàgina queda marcada com a salt explícit perquè les palanques anteriors no tornin a estirar l'última columna fins al peu; la caixa, o la part que hi cap, queda llavors sota les columnes anivellades. Només actua quan <code>enabled</code> és true.</td>
+      <td>Anivella les columnes que interromp un bloc d'amplada de pàgina: quan un requadre <code>span: 'page'</code> no cap sota les columnes actuals ni amb un tall anivellat i ha de passar a la pàgina següent o partir-se (<code>calloutStyles[].keepTogether: false</code>), les columnes anteriors es tallen a la mateixa altura (amb el mateix càlcul que una banda de tancament) en comptes d'omplir la primera i deixar curta l'última. La pàgina queda marcada com a salt explícit perquè les palanques no tornin a estirar l'última columna fins al peu, i la caixa —o el fragment que hi càpiga— es col·loca sota les columnes anivellades. Només actua si <code>enabled</code> és <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>Quan ocupa l'espai sota el peu un requadre que tanca una columna curta (la palanca 1, registrada com a <code>trailingCallout</code>). <code>'first'</code>: abans que qualsevol altra palanca, com fins a postext 1.4; el requadre es queda tot el buit, encara que siguin diverses línies, i els encapçalaments de damunt no reben res. <code>'last'</code>: després de les palanques dels encapçalaments, dels finals de llista, de les fórmules i dels flotants, que es queden primer les línies senceres; el requadre baixa amb el text de damunt i després ocupa només el que han deixat, normalment una fracció de línia, de manera que el peu continua caient a l'última posició de la retícula i el requadre queda a prop del text que comenta. <code>'off'</code>: mai; el requadre conserva l'espai sota el peu, tot i que les altres palanques encara el poden fer baixar línies senceres quan afegeixen espai al damunt, i la fracció de línia que sobra s'hi queda. En una pàgina de tancament, on el requadre és l'única palanca que alinea el peu amb la columna del costat, <code>'off'</code> el deixa on l'ha posat el flux. Qualsevol altre valor es llegeix com a <code>'first'</code>. Un requadre que tanca l'única columna de text de la seva banda (una pàgina d'una sola columna que acaba abans d'hora, i amb el bloc següent que obre la pàgina següent) no es mou mai: no hi ha cap columna al costat amb què alinear-lo (des de postext 1.19).</td>
+      <td>Decideix en quin moment absorbeix l'espai sobrant un requadre que tanca una columna curta (la palanca 1, registrada com a <code>trailingCallout</code>). Amb <code>'first'</code> —el comportament fins a postext 1.4—, actua abans que qualsevol altra palanca i assumeix tot el buit, fins i tot si són diverses línies, sense repartir res als encapçalaments de dalt. Amb <code>'last'</code>, actua després d'encapçalaments, finals de llista, fórmules i flotants: aquests reparteixen primer les línies senceres, el requadre baixa amb el text i només recull la fracció de línia sobrant, de manera que el peu queda alineat a la retícula i el requadre es manté a prop del text que comenta. Amb <code>'off'</code>, el requadre no s'ajusta mai sol —tot i que les altres palanques el poden fer baixar línies senceres en afegir espai damunt— i conserva el seu marge natural, fins i tot en una pàgina de tancament. Qualsevol altre valor es llegeix com a <code>'first'</code>. Un requadre que tanca l'única columna de text d'una banda (una pàgina d'una sola columna que acaba abans d'hora) no es mou mai, perquè no té cap columna veïna amb què alinear-se (des de postext 1.19).</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>En una retícula de caràcters: si poden actuar les palanques que afegeixen línies senceres de la retícula (damunt d'un encapçalament, on acaba una llista, sota una fórmula en bloc o una caixa, sota una figura que encapçala la columna). Mantenen cada caràcter a la seva casella; <code>'off'</code> convé a una norma que compta les línies de la pàgina, i deixa curta la columna. Sense efecte fora de la retícula. Qualsevol altre valor es llegeix com a <code>'allow'</code>. Des de postext 1.25.</td>
+      <td>En una retícula de caràcters, indica si poden actuar les palanques que afegeixen línies senceres de retícula (damunt d'un encapçalament, al final d'una llista, sota una fórmula o caixa, o sota una figura superior). Aquestes palanques mantenen cada caràcter a la seva casella; <code>'off'</code> resulta ideal per a normes que exigeixen un nombre exacte de línies per pàgina i prefereixen deixar curta la columna. Sense efecte fora de la retícula. Qualsevol altre valor es llegeix com a <code>'allow'</code>. Des de postext 1.25.</td>
     </tr>
   </tbody>
 </table>
 
 ### Quina palanca ha actuat
 
-La maquetació registra cada palanca que aplica, al bloc on l'aplica: `block.balancing` al VDT que retorna `buildDocument`. Així, una prova d'impremta, un test o un informe poden explicar per què una columna acaba arran del peu, i quines columnes no ha pogut tancar cap palanca. Els blocs que l'equilibratge no ha tocat no tenen `balancing`, i un document construït amb `enabled: false` no en té cap.
+Postext deixa constància de cada palanca d'equilibratge directament al bloc on s'ha aplicat, dins la propietat `block.balancing` del VDT que retorna `buildDocument`. Així, una prova d'impremta, un test automatitzat o un informe de revisió poden explicar exactament per què una columna arriba arran del peu i quines columnes no ha pogut tancar cap palanca. Els blocs que no s'han tocat no tenen `balancing`, i un document compost amb `enabled: false` no en genera cap.
 
-En una retícula de caràcters, el document indica per què una columna pot acabar curta: `doc.gridBalancing` és `{ off: true }` quan l'equilibratge està desactivat perquè la pàgina va sobre una retícula i la configuració no l'activa, i `{ gridLines: 'off' }` quan actua sense les palanques de línies senceres; una columna que continua curta té `column.gridRefused`, amb les palanques que la retícula no li ha permès (`'looseParagraph'` quan un paràgraf només podia guanyar la línia traient els caràcters de les caselles, i les palanques de línies senceres amb `gridLines: 'off'`). Cap dels dos no apareix fora de la retícula.
+Quan treballes amb una retícula de caràcters, el document també detalla per què una columna pot haver quedat curta: `doc.gridBalancing` pren `{ off: true }` si l'equilibratge era desactivat per defecte a la retícula, i `{ gridLines: 'off' }` si funcionava sense les palanques de línies senceres. A més, cada columna que continua curta exposa a `column.gridRefused` les palanques que la retícula ha refusat (`'looseParagraph'` si el paràgraf només podia guanyar la línia traient caràcters de les caselles, o les palanques de línies senceres amb `gridLines: 'off'`). Fora d'una retícula de caràcters, cap d'aquests dos camps no apareix.
 
 ```ts
 interface VDTBalancing {
-  levers: BalanceLever[]; // normalment una: un paràgraf després d'una llista pot prendre la línia de final de llista i a més guanyar una línia
+  levers: BalanceLever[]; // normalment una: un paràgraf després d'una llista pot rebre la línia de final de llista i a més guanyar una línia
   spaceAbove: number;     // px que les palanques d'espaiat han afegit damunt del bloc (0 si només ha actuat looseParagraph o flexFigure)
   bodyGrowth?: number;    // flexFigure: px que ha crescut la imatge, retallada dins de la zona segura
   extraLines?: number;    // looseParagraph: línies que ha guanyat el paràgraf
-  tracking?: number;      // looseParagraph: el tracking amb què les ha guanyades, en mil·lèsimes d'em (0 = només amb l'espaiat entre paraules)
+  tracking?: number;      // looseParagraph: el tracking amb què les ha guanyades, en mil·lèsimes d'em (0 = només amb espaiat entre paraules)
 }
 type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
 ```
@@ -356,42 +361,42 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
     <tr>
       <td><code>trailingCallout</code></td>
       <td>el bloc del marc del requadre</td>
-      <td>Una caixa que tanca la columna ha baixat exactament l'espai que quedava sota el peu (<code>spaceAbove</code>; pot ser una fracció de línia).</td>
+      <td>Ha baixat un requadre de tancament exactament l'espai que sobrava sota el peu (<code>spaceAbove</code>; pot ser una fracció de línia).</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
       <td>el bloc de la imatge (en línia) o el flotant</td>
-      <td>Una imatge amb zona segura composta <code>bodyGrowth</code> px més alta, en línies senceres de retícula, retallada dins de la zona segura. El <code>bodySource</code> del bloc del recurs és la part que es veu, i <code>bodyFlex.delta</code> el mateix creixement.</td>
+      <td>Ha compost una imatge amb zona segura <code>bodyGrowth</code> px més alta, en línies senceres de retícula, retallada dins la zona segura. El camp <code>bodySource</code> indica la regió visible, i <code>bodyFlex.delta</code> recull el mateix creixement.</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
       <td>l'encapçalament</td>
-      <td>Línies senceres de retícula damunt de l'encapçalament, fins a <code>maxLinesPerHeading</code>.</td>
+      <td>Ha afegit línies senceres de retícula damunt l'encapçalament, fins a <code>maxLinesPerHeading</code>.</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
       <td>el primer bloc després de la llista</td>
-      <td>Una línia de retícula on acaba una llista, fins a <code>maxLinesAfterList</code>.</td>
+      <td>Ha afegit una línia de retícula al final d'una llista, fins a <code>maxLinesAfterList</code>.</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
       <td>el bloc després de la fórmula o la caixa</td>
-      <td>Una línia de retícula sota una fórmula en bloc o un requadre.</td>
+      <td>Ha afegit una línia de retícula sota una fórmula en bloc o un requadre.</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
       <td>el primer bloc de la columna</td>
-      <td>Una línia de retícula entre una banda de flotants que encapçala la columna i el seu text, fins a <code>maxLinesAfterFloat</code>.</td>
+      <td>Ha afegit una línia de retícula entre una banda de flotants superior i el text de la columna, fins a <code>maxLinesAfterFloat</code>.</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
       <td>el paràgraf</td>
-      <td>El paràgraf recompost <code>extraLines</code> més llarg, amb el menor tracking que ho ha aconseguit (<code>tracking</code>; <code>block.letterSpacing</code> és el mateix valor en px).</td>
+      <td>Ha recompost el paràgraf amb <code>extraLines</code> línies més, emprant el tracking mínim necessari (<code>tracking</code>; <code>block.letterSpacing</code> dona el mateix valor en px).</td>
     </tr>
   </tbody>
 </table>
 
-Els talls anivellats es registren a les columnes afectades: `column.bandCapped` val true a totes les columnes tallades a nivell (la banda que deixa un bloc d'amplada de pàgina, una banda de tancament), i `column.trailingCap` marca a més la banda de tancament d'un capítol o del document (`trailing`).
+Els talls anivellats també queden registrats a les columnes afectades: `column.bandCapped` val `true` en totes les columnes tallades a nivell (ja sigui davant un bloc d'amplada de pàgina o en una banda de tancament), i `column.trailingCap` assenyala específicament les bandes de tancament de capítol o de document (`trailing`).
 
 ```ts
 import { buildDocument } from 'postext';

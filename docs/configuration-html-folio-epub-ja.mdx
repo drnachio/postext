@@ -3,40 +3,42 @@
 export const metadata = {
   title: 'プログラムからの利用：HTML、Folio、EPUB、SCORM',
   sidebarTitle: 'HTML、Folio、EPUB、SCORM',
-  description: '組み上がった本をWebページに入れる方法、postext-folioで3Dの本にする方法、postext-epubで固定レイアウトまたはリフロー型のEPUB 3にする方法、postext-scormでLMS向けのSCORMパッケージにする方法',
+  description: '組版済みの本をWebページへ組み込む方法、postext-folioを使った3D書籍ビューアー、postext-epubによる固定レイアウト／リフロー型EPUB 3書き出し、postext-scormでのLMS向けSCORMパッケージ作成を解説します。',
   lang: 'ja',
   lastUpdated: '2026-10-26',
   readingTime: '18分',
   order: 23,
   parent: 'configuration',
-  plainSummary: "このページは、プログラムを書いて本を画面に見せたい人向けです。最初の節では、ページをWebページの中に入れ、その表示がcanvasやPDFとどう違うかを説明します。次の節では、本を机の上に開いた3Dの姿で見せ、読者がページをめくれるようにします。3つ目の節では、ページが固定された電子書籍か、画面に合わせて文章が流れる電子書籍をEPUBで作り、そのファイルを検査します。最後の節では、SCORMパッケージを作ります。学校や会社の学習プラットフォーム（MoodleのようなLMS）が講座としてインストールする種類のファイルで、中の練習問題は得点をプラットフォームに送ります。",
+  plainSummary: "プログラムからPostextの組版結果を画面表示や電子書籍、教材パッケージとして出力するためのガイドです。まず、印刷と同じ組版レイアウトをHTMLとしてWebページへ組み込む方法と、canvasやPDF出力との違いを説明します。続いて、机の上に開いた本のようにページをめくれる3Dビューアー（postext-folio）と、固定レイアウト・リフロー型の両形式に対応したEPUB 3の書き出し・検証方法を解説します。最後に、Moodleなどの学習管理システム（LMS）に教材として登録し、練習問題の採点結果を送信できるSCORMパッケージの作成手順を取り上げます。",
 };
 
 # プログラムからの利用：HTML、Folio、EPUB、SCORM
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"単一の組版結果から生成するデジタル出力","desc":"Postextが計算した1つのレイアウトから、セマンティックなHTML、Folio 3Dビューアー、固定／リフロー型のEPUB 3を生成できます。","caption":"レイアウトを組み直さずに、Web、3Dビューアー、電子書籍へそのまま展開できます。","vdtTitle":"VDTジオメトリー","vdtSub":"単一のソース","targets":[{"name":"HTML","sub":"選択可能なテキストとセマンティックDOM","tag":"Web"},{"name":"Folio 3D","sub":"ページめくり対応のインタラクティブ表示","tag":"3D"},{"name":"固定EPUB","sub":"ページごとの組版とグリッドを忠実に保持","tag":"EPUB 3"},{"name":"リフローEPUB","sub":"あらゆる電子書籍リーダーに自動対応","tag":"リフロー"},{"name":"PDF","sub":"同じレイアウトでダウンロード・印刷用出力","tag":"印刷"}]}' />
+
 
 ## HTMLビューアーの統合
 
-HTMLビューアーは、Postextの画面向けのレンダラーです。ページをビットマップにラスタライズする代わりに、絶対配置のDOMノードを出力し、その位置と大きさは印刷用の出力を生むのと同じパイプラインで決まります。そのため、PDFビューアーを持ち込まずに、ブラウザーで読みやすく、選択でき、サイズ変更に追従する文字組みがほしい場合（読書アプリ、製品内のプレビュー、埋め込みのドキュメント画面など）に適しています。
+HTMLビューアーは、Postextの画面表示向けレンダラーです。ページを画像（ビットマップ）にラスタライズする代わりに、絶対配置されたDOM要素を出力します。文字や図の位置・サイズは印刷用の出力と同じ組版パイプラインで決まるため、PDFビューアーを組み込まなくても、ブラウザー上でテキスト選択や拡大・縮小に追従する美しい文字組みを実現できます。電子書籍リーダー、アプリ内のプレビュー画面、ドキュメントの埋め込み表示などに適しています。
 
 公開APIの主な要素は次のとおりです。
 
 - **`buildDocument(content, config, cache?)`**：組版パイプライン全体を実行し、`VDTDocument`を返します。
-- **`renderToHtmlIndexed(doc, options)`**：VDTを1つのHTML文字列と、ページごと・ブロックごとの内訳に変換します。内訳があれば、描画の間で少数のブロックだけが変わったときに、DOMを低コストで部分的に更新できます。
-- **`resolveHtmlViewerConfig(partial)`**：HTMLビューアーの既定値（`maxCharsPerLine`、`columnGap`、`optimalLineBreaking`）を補います。
-- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**：目標の文字数から実際の段幅をピクセルで求めるための計測の基本関数です。
-- **`createMeasurementCache` / `clearMeasurementCache`**：差し替え可能なキャッシュで、再レイアウトの間で計測結果を再利用できます。
-- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**：レイアウトの前に文書のフェイスを読み込み、フェイスが届いたらレイアウトし直します（[レイアウトの前にフォントを読み込む](/ja/docs/configuration-programmatic-usage#レイアウトの前にフォントを読み込む)を参照）。
+- **`renderToHtmlIndexed(doc, options)`**：VDTを1つのHTML文字列と、ページごと・ブロックごとのインデックス情報に変換します。このインデックスを使えば、再描画時に変更のあった一部のブロックだけを低コストで差し替えられます。
+- **`resolveHtmlViewerConfig(partial)`**：HTMLビューアーの既定値（`maxCharsPerLine`、`columnGap`、`optimalLineBreaking`）を補完します。
+- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**：目標の文字数から実際の段幅をピクセル単位で算出するための計測ユーティリティです。
+- **`createMeasurementCache` / `clearMeasurementCache`**：差し替え可能な計測キャッシュです。再レイアウトのたびにすべての段落を測り直す手間を省けます。
+- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**：組版前に必要なフォントフェイスを読み込み、後からWebフォントの読み込みが完了したときに自動で再レイアウトを行います（[レイアウトの前にフォントを読み込む](/ja/docs/configuration-programmatic-usage#レイアウトの前にフォントを読み込む)を参照）。
 
 ### ライブサンプル：HTML文字列
 
-下のReactでの統合に入る前に、素のJavaScriptで一連の流れを示します。文書をビルドし、`VDTDocument`を`renderToHtml`に渡し、得られた文字列をコンテナーに入れます。`mode: 'single'`はページを縦に積み重ねます。ページは既定では透明なので、`background`で色を付けます。このCodePenのサンプルは生成したマークアップも表示するので、レンダラーが出力する絶対配置の行を確認できます。ブラウザーはそれを描画しますが、リフローはしません。
+Reactでの実装に進む前に、素のJavaScriptを使った一連の流れを見てみましょう。文書を組み上げ、`VDTDocument`を`renderToHtml`へ渡し、返ってきたHTML文字列をコンテナーに挿入するだけのシンプルな構成です。`mode: 'single'`を指定すると、ページが縦に積み上がります。ページの背景は既定では透明なため、`background`で色を指定しています。このCodePenでは生成されたマークアップも確認できるので、レンダラーが出力する絶対配置の行と、ブラウザー側でリフローを起こさずに描画する仕組みを確かめてみてください。
 
 <CodePenExample name="render-html" title="Postext · 文書をHTMLに描画する" description="postextでMarkdown文書を組み、HTML文字列に描画します。" height={600} />
 
 ### 最小限の統合
 
-次のコードは、役に立つ統合としては最も短いものです。現在のビューポートの大きさで文書をビルドし、コンテナーに描画し、サイズが変わったら再実行します。
+次のコードは、実用に耐える最小限のReact統合例です。現在のビューポートのサイズに合わせて文書を組版し、コンテナーへ描画したうえで、画面サイズが変わると自動で再レイアウトします。
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -171,30 +173,30 @@ export function PostextHtmlViewer({
 }
 ```
 
-この例で行っていることを補足します。
+このコードで押さえておきたいポイントは以下の4点です。
 
-- **段幅は概算せずに計測する**。`maxCharsPerLine`は文字数で表した*目標*なので、実際のピクセル幅は本文のフォントによって変わります。`measureGlyphWidth`は選んだフォントで実際に計測するので、フォントを差し替えても行の長さが一定に保たれます。
-- **ページの書き換え**。HTMLビューアーは、VDTの各「ページ」を画面上の1つの段として扱います。この例では`page.width`を計測した段幅で上書きし、余白をゼロにして（内側余白はページの外側、包んでいる`.pt-doc`のdivにあります）、`HTML_DPI = 144`を使うことで`8pt`の本文が`16px`になるようにしています。
-- **フォントの読み込みへの対応**。`watchFonts`は`document.fonts`を監視し、フェイスが届いたファミリーで計測した結果を、1フレームに1回捨てます。続いて`onFontsChanged`が段をレイアウトし直します。再レイアウトしなければ、最初の描画は代替フォントの計量値を使い、本来のフォントが届いたときに表示が跳ねます。
-- **計測キャッシュの再利用**。コンポーネントごとに1回だけキャッシュを作ることで、サイズ変更やフォントの拡大縮小のときに、すべての段落を計測し直さず、前回の描画の計測結果を再利用できます。
+- **段幅は概算ではなく実測で求める**：`maxCharsPerLine`はあくまで文字数ベースの目標値であり、実際のピクセル幅は使用する本文フォントによって変わります。`measureGlyphWidth`で選択中のフォントを実測しているため、書体を切り替えても1行あたりの文字数が安定します。
+- **ページ寸法を1段のサイズに合わせる**：HTMLビューアーは、VDT上の各「ページ」を画面上の1つの段として扱います。ここでは`page.width`を実測した段幅で上書きして余白をゼロにし（外側の余白は親ラッパーの`.pt-doc`が受け持ちます）、`HTML_DPI = 144`を指定することで`8pt`の本文を`16px`に換算しています。
+- **Webフォントの読み込み完了に合わせて再組版する**：`watchFonts`は`document.fonts`を監視し、Webフォントの読み込みが完了したファミリーの計測結果を1フレームにつき1回破棄します。続いて`onFontsChanged`が段を組み直します。この処理がないと、初回描画で使われた代替フォントの幅のまま本来のフォントへ切り替わり、レイアウトが崩れる原因になります。
+- **計測キャッシュを使い回す**：コンポーネント単位でキャッシュを1度だけ生成しておくことで、リサイズや文字サイズの変更時にもすべての段落を測り直さず、前回の計測結果を再利用できます。
 
 ### さらに進んだ統合
 
-上の例は意図的に単純にしてあります。実運用の統合では、たいてい次のものを加えます。
+上のコードは意図的にシンプルにしています。実際のプロダクトに組み込む際は、次のような機能を追加するのが一般的です。
 
-- **Shadow DOMによる分離**：`host.attachShadow({ mode: 'open' })`に描画すれば、外側のページのCSSがビューアーに漏れ込みません。
-- **差分の部分更新**：`renderToHtmlIndexed`は`pages[i].blocks`を返し、各ブロックには安定した`id`と、ブロックの外側のHTMLがあります。2回の描画の間で変わったブロックが少なければ、`innerHTML`を作り直さずに、そのブロックのラッパーだけをその場で置き換えられます。
-- **オーバーレイ**：各`.pt-page`の上に絶対配置のSVGを重ね、カーソル、選択範囲、ベースライングリッドを表示します。
-- **リンク**：Markdownのリンクの語は`<a href="…" rel="noopener noreferrer">`で包まれ、テキストの色を受け継ぎ、下線は付きません。[文書形式 › リンク](/ja/docs/document-format-inline#リンク)を参照してください。エディターのようなビューアーでは、`#`で始まらない`a[href]`のクリックを横取りし、新しいタブで開いてください（`:ref`のアンカーは文書内にリンクします）。
-- **答えられる練習問題**：`:::exercise`ブロックを含む文書のHTMLは、練習問題のデータを`<script type="application/json" class="pt-exercises">`に収めますが、答えるためのコードは含みません。操作部品を付けるのは、そのHTMLを表示するページです。マークアップを配置したら、それを含む要素（またはシャドウルート）に対して`postext`の`attachExercises(root, options?)`を呼び出し、マークアップを置き換える前に、その戻り値の関数を呼んでください。`attachExercises`は入力欄、切り替え、「答え合わせ」「解答を見る」「やり直す」のボタン列をページの上に重ね、専用のスタイルシートを追加します。`storageKey`は答えを保存するときの本と章の名前、`store`は答えを`localStorage`以外に保存する場所です（`getItem`、`setItem`、`removeItem`を持つものなら何でもかまいません）。`onResult(result)`は答え合わせ、やり直し、解答の表示のたびに呼ばれ、得点（`total`問中`right`問正解）と採点した各答えを受け取ります。`renderToHtmlIndexed`のブロックを差し替えるホストは、インデックスの`exercises`を`data`として渡します。`EXERCISE_SCRIPT`は同じコードを単体のスクリプトにしたもので、呼び出すホストページのないHTMLファイルに使います。[HTML と EPUB の練習問題](/ja/docs/exercises#html-と-epub-の練習問題)を参照してください。
-- **単色の図**：`diagramStyle.singleInk`を有効にすると、SVGの`<img>`にCSSフィルターが掛かります。すでに色を変えてあるURLには`singleInk: false`を渡してください。[CanvasとHTMLでの単色刷り](/ja/docs/configuration-resources#canvasとhtmlでの単色刷り)を参照してください。
-- **組版ページと漫画ページを印刷用の紙面で**：画面幅でスクロールの高さがあるページでは、組版ページ（`::::page{template}`）の地に固定したフレームがスクロールの最下部に来てしまいます。組むときの設定に`composedViewerLeaf: { width, height, margins? }`（印刷ページの寸法と余白）を渡すと、組版ページはその寸法のページに印刷どおりの配置で組まれ、それを画面に合わせて拡大縮小できます（postext 1.47以降）。`comics.viewerLeaf`は漫画ページに同じことを行い、`fitWidth` pxに縮尺します（[漫画](/ja/docs/configuration-comics)を参照）。どちらもホスト向けの設定で、SandboxのHTMLビューアーが設定し、文書と一緒に保存されることはありません。
+- **Shadow DOMによるスタイルの分離**：`host.attachShadow({ mode: 'open' })`の配下に描画すれば、ホスト側のCSSがビューアー内部に干渉しなくなります。
+- **差分による部分更新**：`renderToHtmlIndexed`が返す`pages[i].blocks`には、安定した`id`とブロックごとの外側HTMLが含まれます。描画間で変更されたブロックが少数であれば、`innerHTML`全体を作り直さずに該当ブロックのラッパーだけをその場で差し替えられます。
+- **オーバーレイ表示**：各`.pt-page`の上に絶対配置のSVGを重ねることで、カーソル、選択範囲、ベースライングリッドなどを描画できます。
+- **リンクの制御**：Markdownのリンク語句はテキスト色を継承した下線なしの`<a href="…" rel="noopener noreferrer">`で出力されます（[文書形式 › リンク](/ja/docs/document-format-inline#リンク)を参照）。エディター型のビューアーでは、`#`で始まらない`a[href]`のクリックをフックして新しいタブで開くようにしてください（`:ref`アンカーは文書内リンクとして機能します）。
+- **インタラクティブな練習問題**：`:::exercise`ブロックを含む文書のHTMLには、問題データが`<script type="application/json" class="pt-exercises">`として埋め込まれますが、回答用のUIスクリプト自体は含まれません。表示側のページでHTMLを配置したあと、親要素（またはShadow Root）に対して`postext`の`attachExercises(root, options?)`を呼び出し、マークアップを差し替える前にその戻り値のクリーンアップ関数を実行してください。`attachExercises`は入力欄や選択肢の切り替え、「答え合わせ」「解答を見る」「やり直す」ボタンをページ上に配置し、専用のスタイルシートを追加します。`storageKey`には回答保存時の本・章の識別名を、`store`には`localStorage`以外の保存先（`getItem`、`setItem`、`removeItem`を備えるオブジェクト）を指定できます。また、`onResult(result)`は答え合わせ・やり直し・解答表示のたびに呼ばれ、得点（`total`問中`right`問正解）と採点済みの各回答を受け取ります。`renderToHtmlIndexed`でブロックを部分更新するホストは、インデックスの`exercises`を`data`として渡してください。ホスト側のスクリプトがない単体HTMLファイル向けには、同じ機能をまとめた`EXERCISE_SCRIPT`が用意されています（[HTML と EPUB の練習問題](/ja/docs/exercises#html-と-epub-の練習問題)を参照）。
+- **単色刷りの図版**：`diagramStyle.singleInk`を有効にすると、SVGの`<img>`要素にCSSフィルターが適用されます。すでに着色済みのURLを扱う場合は`singleInk: false`を指定してください（[CanvasとHTMLでの単色刷り](/ja/docs/configuration-resources#canvasとhtmlでの単色刷り)を参照）。
+- **テンプレートページと漫画ページの紙面表現**：画面幅・縦スクロールのページでは、テンプレートページ（`::::page{template}`）の地（下端）に固定された枠がスクロールの最下部へ押し出されてしまいます。組版設定に`composedViewerLeaf: { width, height, margins? }`（印刷ページの寸法と余白）を渡すと、テンプレートページを印刷時の紙面寸法で組み上げ、画面幅に合わせて縮小・拡大表示できます（postext 1.47以降）。同様に`comics.viewerLeaf`を使うと、漫画ページを印刷版のまま`fitWidth` px幅に収めて表示できます（[漫画](/ja/docs/configuration-comics)を参照）。これらはどちらもSandboxのHTMLビューアーなどホスト側が設定するオプションであり、文書ファイル自体には保存されません。
 
-Sandboxの`HtmlPreview`コンポーネント（`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`）は、ここで示したのと同じAPIの上にこれらすべてを実装しており、参考にできます。また、すべてのビルドを共有のレイアウトワーカーに通しているので（[Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)を参照）、ライブ編集やサイズ変更がメインスレッドをふさぐことはありません。レイアウトをメインスレッドから外す準備ができたら、上のコードの`buildDocument(...)`の直接呼び出しを`layoutWorker.build(...)`に置き換えてください。
+実際の実装例としては、Sandboxの`HtmlPreview`コンポーネント（`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`）が参考になります。ここで紹介したAPIをすべて活用し、さらにすべてのビルドを共有レイアウトワーカー経由で実行することで（[Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)を参照）、ライブ編集やリサイズ中もメインスレッドをブロックしない設計になっています。処理をメインスレッドから切り離す際は、上記の`buildDocument(...)`を`layoutWorker.build(...)`に置き換えてください。
 
 ### HTML出力とcanvas、PDFとの違い
 
-`renderToHtml`は、すべての行、図、デザイン要素を、canvasやPDFとまったく同じ位置に置きますが、その周りに描くものは少なくなります。
+`renderToHtml`は、すべての行・図版・デザイン要素をcanvasやPDFとまったく同じ座標に配置しますが、ページ周囲の装飾要素の描画は最小限にとどめています。
 
 <table>
   <thead>
@@ -208,9 +210,9 @@ Sandboxの`HtmlPreview`コンポーネント（`packages/postext-sandbox/src/vie
   <tbody>
     <tr>
       <td>ページの背景</td>
-      <td>白。仕上がりと裁ち落としの範囲に<code>page.backgroundColor</code>を重ねます。</td>
-      <td><strong>透明</strong>。<code>background</code>を渡すか<code>page.backgroundColor</code>を設定した場合は色が付きます（このときはスラッグを含むページボックス全体を塗ります）。</td>
-      <td>白。仕上がりと裁ち落としの範囲に<code>page.backgroundColor</code>を重ねます。</td>
+      <td>白。仕上がり範囲と裁ち落としに<code>page.backgroundColor</code>を重ねて塗ります。</td>
+      <td><strong>透明</strong>。<code>background</code>を指定するか<code>page.backgroundColor</code>を設定した場合のみ着色されます（このときはスラッグ領域を含むページボックス全体を塗ります）。</td>
+      <td>白。仕上がり範囲と裁ち落としに<code>page.backgroundColor</code>を重ねて塗ります。</td>
     </tr>
     <tr>
       <td>ベースライングリッド（<code>page.baselineGrid</code>）</td>
@@ -227,62 +229,64 @@ Sandboxの`HtmlPreview`コンポーネント（`packages/postext-sandbox/src/vie
     <tr>
       <td>トンボ（<code>page.cutLines</code>）</td>
       <td>描画する</td>
-      <td>描画しない。ページボックスには、仕上がりの周りのスラッグも含まれたままです。</td>
+      <td>描画しない。ページボックスには仕上がり周囲のスラッグ領域も含まれます。</td>
       <td>描画する</td>
     </tr>
     <tr>
       <td>ページの反転（ネガ）</td>
       <td><code>pageNegative</code>オプション</td>
-      <td>利用できない</td>
+      <td>利用不可</td>
       <td><code>pageNegative</code>オプション</td>
     </tr>
     <tr>
       <td>テキスト</td>
-      <td>ピクセル</td>
-      <td>絶対配置の要素に入った選択可能なテキスト。CSSのフォントファミリーで組まれるので、ページで同じフェイスを読み込む必要があります。</td>
-      <td><code>fontProvider</code>から得たフォントを埋め込みます。選択と検索ができ、タグ付きです。</td>
+      <td>ラスタライズされたピクセル</td>
+      <td>絶対配置要素内の選択可能なテキスト。CSSフォントファミリーで組まれるため、ホストページ側で同じフェイスを読み込む必要があります。</td>
+      <td><code>fontProvider</code>から取得したフォントを埋め込みます。選択・検索が可能で、タグ付きPDFに対応します。</td>
     </tr>
     <tr>
       <td>縦組みのテキスト（<code>layout.writingMode: 'vertical-rl'</code>）</td>
-      <td>文字を1字分の枠ずつ描き、正立に戻します。縦組み用の字形は双子のフェイス（<code>loadVerticalAlternates</code>）から取ります。</td>
-      <td>1つのボックスの中の流れを90度回し、各行を正立に戻して<code>writing-mode: vertical-rl</code>で組みます。そのため、ブラウザーが縦組み用の字形を使い、文字を立てます。短い数字は<code>text-combine-upright: all</code>で組みます。ダッシュ、三点リーダー、中黒、波ダッシュは字枠のボックスに入れ（ブラウザーは横組みの幅で送ってしまうため）、ダッシュは<code>flow.dashAdvances</code>によって字枠いっぱいに伸ばします。</td>
-      <td>各フォントの<code>Identity-V</code>の双子で、正立の文字を組みます。<a href="/ja/docs/configuration-pdf-output#pdfの縦組み">PDFの縦組み</a>を参照してください。</td>
+      <td>文字を1字分の字枠ごとに描画し、正立させます。縦組み用字形は対になる縦組み用フォント（<code>loadVerticalAlternates</code>）から取得します。</td>
+      <td>コンテナー内の流れを90度回転させ、各行を正立させたうえで<code>writing-mode: vertical-rl</code>で組みます。これにより、ブラウザーが縦組み用字形と正立表示を適用します。短い数字には<code>text-combine-upright: all</code>を使い、ダッシュ・三点リーダー・中黒・波ダッシュは横組みの送り幅でずれないよう1字枠のボックスに収め、ダッシュは<code>flow.dashAdvances</code>で字枠いっぱいに伸ばします。</td>
+      <td>各フォントの<code>Identity-V</code>エンコーディングに対応する縦組み用フォントで正立文字を組版します。<a href="/ja/docs/configuration-pdf-output#pdfの縦組み">PDFの縦組み</a>を参照してください。</td>
     </tr>
     <tr>
       <td>画像</td>
       <td><code>registerResourceImage</code></td>
-      <td><code>resourceImageUrl(fileId)</code>オプション。ない場合は灰色のプレースホルダーのボックス。</td>
-      <td><code>resourceBytes(fileId)</code>オプション。</td>
+      <td><code>resourceImageUrl(fileId)</code>オプションで解決します。未指定の場合は灰色のプレースホルダーが表示されます。</td>
+      <td><code>resourceBytes(fileId)</code>オプションで埋め込みます。</td>
     </tr>
     <tr>
       <td>数式</td>
       <td>ベクターパス</td>
-      <td>インラインの<code>&lt;svg&gt;</code></td>
+      <td>インライン<code>&lt;svg&gt;</code></td>
       <td>ベクターパス</td>
     </tr>
     <tr>
       <td>リンク</td>
       <td>なし</td>
-      <td><code>:ref</code>の参照はそのリソースにリンクします。目次の行はリンクしません。</td>
-      <td><code>:ref</code>の参照と目次の行、さらにアウトライン（しおり）。</td>
+      <td><code>:ref</code>による相互参照は対象リソースへリンクします。目次の行はリンクになりません。</td>
+      <td><code>:ref</code>による相互参照と目次の行がリンクになり、PDFのアウトライン（しおり）も生成されます。</td>
     </tr>
     <tr>
       <td>テンプレートページ（<code>::::page</code>）</td>
-      <td>枠をレイヤー順に描き、回転と切り取りを行う</td>
-      <td>同じ囲みを読む順に書き出し、<code>z-index</code>でレイヤー順に描く。図のラベルは<code>alt</code>の後に続く</td>
-      <td>描画は同じ。構造ツリーは枠をMarkdownの順に読む</td>
+      <td>枠をレイヤー順に描画し、回転とクリッピングを適用します。</td>
+      <td>同じ枠ボックスを読む順に書き出し、<code>z-index</code>でレイヤー順に描画します。図のラベルは<code>alt</code>テキストの後ろに配置されます。</td>
+      <td>見た目の描画は同じです。PDFの構造ツリーでは枠をMarkdownの記述順に読み込みます。</td>
     </tr>
   </tbody>
 </table>
 
-透明なページは、ダークな背景のサイトで問題になります。`background`のないプレビューは、サイトの暗い背景の上に黒いテキストを表示してしまいます。`renderToHtml(doc, { background: '#ffffff' })`を渡すか、文書に`page.backgroundColor`を設定してください。
+ページ背景が透明である点は、ダークテーマのサイトでは特に注意が必要です。`background`を指定しないままプレビューを表示すると、暗い背景の上に黒い文字が直接載って読めなくなります。`renderToHtml(doc, { background: '#ffffff' })`のように背景色を渡すか、文書設定で`page.backgroundColor`を指定してください。
 
-**ホストページのテキストスタイルは持ち込まれません**。各行はエンジンが計測した幅で組まれるので、周囲のページから出力が受け継いだ`letter-spacing`、`word-spacing`、`text-transform`、`font-variant`があると、グリフの並びが広がって行が重なって印字されてしまいます。そのため`.pt-doc`のルートは、自身のレイアウトの宣言より前に、受け継がれるテキストのプロパティをリセットします。対象は、字間と語間、大文字・小文字の変換、インデント、空白の扱い、フォントのスタイル・バリアント・ウェイト・幅・機能・カーニング、行の高さ、そろえ、テキストの影と強調、ハイフン、方向、書字方向、テキストの輪郭と塗り、モバイルでの文字の自動拡大です。これにより、シャドウルートの中でも、スタイルの付いた要素の下でも、出力は同じに見えます。この一覧は、CSSの宣言を並べた文字列`HTML_TEXT_RESET`として公開されています。ページの`innerHtml`（`renderToHtmlIndexed`から得たもの）を自前のコンテナーに入れるホストは、そのコンテナーのルートにこれを設定してください。postext 1.4までは、ルートは何もリセットしていませんでした。回避策は`all: initial`を指定したラッパーでした。
+**ホスト側のテキストスタイルは引き継がれません**。HTMLビューアーではエンジンが実測した幅で1行ごとに位置を決めているため、親ページから`letter-spacing`、`word-spacing`、`text-transform`、`font-variant`などが継承されると文字幅が広がり、行同士が重なってしまいます。
+
+この衝突を防ぐため、`.pt-doc`のルートでは自身のレイアウト宣言より先に、継承されうる文字関連のCSSプロパティをすべてリセットします。字間・語間、大文字・小文字変換、インデント、空白処理、フォントの各種属性（スタイル・バリアント・ウェイト・幅・OpenType機能・カーニング）、行の高さ、揃え、テキストの影や圏点、ハイフネーション、書字方向、輪郭と塗り、モバイルでの自動文字拡大まで網羅しているため、Shadow Root内でも装飾の多いページ内でも見た目が変わりません。このリセット用CSS文字列は`HTML_TEXT_RESET`として公開されているので、`renderToHtmlIndexed`で取得したページごとの`innerHtml`を独自コンテナーへ挿入する際は、そのルート要素に設定してください（postext 1.4以前ではこのリセットが含まれておらず、`all: initial`を指定したラッパーが必要でした）。
 
 
 ## 3Dの本（`postext-folio`）
 
-`postext-folio`は、レイアウト済みの文書を、机の上に開いて置かれた印刷された本として画面に表示します。見開きは奇数ページの規則に従って組まれ、読者は‹ ›ボタン、矢印キー、スワイプ、ページのクリック、またはページの端をつかんで向こう側へドラッグすることで丁をめくります。各丁は紙に応じてthree.jsで湾曲し、下にあるページに本物の影を落とします。WebGLのキャンバスは静止した本もめくられる本も同じように描くので、ページが着地したときに見た目が変わることはありません。レシピ集のレシピと、Sandboxの**Folio**タブで使われているビューアーです。
+`postext-folio`は、組版済みの文書を、机の上に開かれた1冊の本としてWeb上に表示するビューアーです。見開きは奇数・偶数ページの規則どおりに配置され、読者は‹ ›ボタンや矢印キー、スワイプ、クリック、あるいはページの端をつかんでドラッグする操作でページをめくれます。three.jsによって各丁が紙質に応じたしなやかな曲線を描いてたわみ、下のページへ自然な影を落とします。静止時とページめくり時を同じWebGLキャンバス上で描画するため、ページが着地した瞬間に質感が変わることもありません。レシピ集やSandboxの**Folio**タブでもこのビューアーが使われています。
 
 ```bash
 npm install postext postext-folio three
@@ -301,23 +305,23 @@ const book = createFolioFromDocument(document.getElementById('book')!, doc, {
 book.setDocument(buildDocument({ markdown: edited }, config));
 ```
 
-- **ページは必要になったときに描かれます**。`createFolioFromDocument`は各ページを、ページ枠のデバイスピクセルちょうどの大きさで`renderPageToCanvas`により描きます（WebGLはそれをテクセル対ピクセルで表示するので、Canvasのプレビューと同じくらい鮮明です）。描くのは、開いている見開きの周りの見開きだけです（`window`、既定では前後に3つずつ）。その範囲から外れたページは解放されるので、1000ページの本でも数ページ分のメモリーしか使いません。遠いページに移動するときは、その見開きを最初に描きます。10ページ先まではページが1枚ずつめくられ、それより遠いと、間にあるページのかたまりが、それらのページを合わせた厚さ（紙厚の合計）の1枚の板として持ち上がり、反対側に着地します。`setDocument`は、新しいレイアウトでも内容が同じページの描画を保持します（`{ repaint: true }`を指定すると、画像が届いた後などに、すべてを描き直します）。
-- **文書が本を決めます**。最初のページが奇数ページ（`pageIndexOffset`が偶数）なら、右側に単独で開きます。右綴じの本（`page.binding: 'right'`、または縦組みの文書）は左右反転して置かれ、左向きにめくられます。白ページはページの背景色になり、ページの仕上がり幅（`pageWidthMm`）に応じて紙厚と表紙の板の縮尺が決まります。`continuation`付きでレイアウトした章は、本のほかのページ（前は`pageIndexOffset`、後は`bookPageCount`まで）を、描かずに左右2つのページの束の厚さに数えます（`extraPages`）。
-- **文書が見た目を決めます**。紙、綴じ、机、光は、文書の[`folio`設定](/ja/docs/configuration-fonts-colors-viewers#folioビューアー設定)（`doc.config.folio`）で決まります。`:::paper`の範囲内で組まれたページは独自の用紙（`VDTPage.paper`）が設定され、その丁は、その紙の色、表面、厚さ、こしで描かれます。`binding.cover: 'pages'`では、最初のページが表表紙の板になり、最後のページが偶数ページなら裏表紙の板になります（`covers`）。新聞の判型（`'broadsheet'`、`'berliner'`、`'tabloid'`、`'compact'`）で、設定が用紙も綴じも指定していなければ、折った新聞用紙として置かれます。ホストが独自の`folio`を渡した場合も同じです。
-- **印刷版の製本**。印刷版（`production.versions`）のある本は、`folio`設定が製本を指定していなければ、Folioでは最初の版で製本されます。その設定は`postext/production`の`folioOfBook(config)`が返し、無線綴じとかがり綴じの並製は並製本として、上製表紙は上製本として扱います。Sandboxは印刷用の表紙の背を本の背にも描きます。[印刷用の表紙](/ja/docs/print-covers#folioとepub)を参照してください。
-- **特殊インキと穴**。特殊インキを塗ったページは加工マスクを持つので、金や銀のインキと箔は金属として部屋を映し、蛍光インキは紙よりも明るく浮き上がり、不透明ホワイトは紙の色を覆い、丁をめくるとニスがハイライトをとらえたり鈍らせたりします。抜き加工の穴からは、穴が重なる深さまで下のページが抜き口の壁とともに見え、角丸と型抜きはすべての丁に抜かれます。[特殊インキと抜き加工](/ja/docs/special-inks-die-cuts#folioでの表示)を参照してください。
-- **コンテナーが大きさを決めます**。本はコンテナーいっぱいに広がり、ボタンとページ数は余白に置かれるので、コンテナーには高さを指定してください。リサイズすると、新しい大きさでページを描き直します。幅が560 px未満では1ページずつ表示します（`mode: 'auto'`。`'single'`と`'double'`はどちらかに固定します）。背はページの内側の端に沿い、丁はその上でめくられます。背の方向へのドラッグで先へめくり、背から離れる方向へのスワイプで前に戻り、タップでめくります。
-- **ポインターの動作**。`interaction`（後からは`setInteraction`）は、左ボタン、1本指、ペンが本に対して何をするかを決めます。`'hand'`（既定）はページをつかんでめくり、`'orbit'`は右ドラッグと同じように視点を回し（トラックパッドやタブレット向け）、`'select'`はポインターをホストに任せます（テキストの選択などのため）。`pageAt(event)`は、傾けたり回したりした見た目のままの本の上で、ポインターの下にあるページとその位置（`{ page, x, y }`。ページの左上隅からの割合）を返します。`pointOnScreen(point)`はその逆で、ページ上にキャレットや選択範囲を描くためのものです。`refreshPage(src)`は、ホストがその場で描き直したページのキャンバスを再表示します。Sandboxはこれらをすべて使って、3Dのページ上でテキストを選択し、エディターのキャレットを追います。
-- **小さな文字を読むルーペ**。`interaction: 'magnify'`は、ポインターのある位置で、黒い縁の丸いレンズを本の上にかざします（指で触れているあいだは、指の上にかざします）。読者の目に見えるとおりの本を、光と紙の反りもそのままに映し、中心をいちばん大きく、縁へ向かって湾曲させて見せます。ホイール、`+`、`−`で倍率を変え（`setMagnification(zoom)`、1.5〜10。既定ではページ1ミリあたり約5.5 CSS px）、Escでしまいます。`magnifier: { zoom, diameter }`で最初から両方を指定できます。`createFolioFromDocument`はレンズの下のページを中心に必要な精細さで描き直すので、新聞の本文も読めます。`createFolio`はその描画を`detail: { paint(index, deviceWidth), release() }`から受け取ります。Sandboxでは**ルーペ**ボタン（M）です。ルーペでは文字の選択もできます。ページの上ではカーソルがテキストカーソルになり、`pageAt`はレンズ中心の下にある点（タッチ画面では指の上）を返します。Sandboxではそこでクリックするとキャレットが置かれ、ドラッグすると選択されます。
-- **読者は本の周りを見回せます**。右ドラッグで本の周りを視点が回り（真上から70°まで）、丁がめくられている間も回せます。`resetView()`は設定の`tilt`と`yaw`へ滑らかに戻し、`getView()`は現在見えている視点（`{ tilt, yaw }`、度単位）を返すので、それを設定として保存できます。Sandboxはこれらを2つのボタン、**視点をリセット**と**既定の視点として保存**に割り当てています。
-- **動画はページの上で再生されます**。動画のポスター画像をクリックすると、`interaction`がどのモードでもページの上で再生が始まり、その丁をめくっている間も止まりません。もう一度クリックすると一時停止し、その動画が見えない見開きで本が静止すると停止します。`player.autoplay`を指定した動画は、その見開きが初めて表示されたときにひとりでに再生を始めます。ほかの動画と同時に再生する設定（`player.exclusive: false`）なら、表示されるたびに無音で始まり、めくられると止まり、何本でも同時に再生されます。オプションは`videos`、`videoUrl`、`onVideo`、ビューアーのメソッドは`stopVideo()`です。[文書形式 › Folioのページで再生する動画](/ja/docs/document-format-videos#folioのページで再生する動画)を参照してください。
-- **フォントと画像を先に**。`renderPage`と同じく、ページを描く前に、文書が使うフェイスを`document.fonts`に読み込み、リソースの画像を`registerResourceImage`で登録しておく必要があります。
-- **アクセシブル**。ビューアーはフォーカス可能なグループで、←/→（右綴じの本では反転）、Page Up/Down、Home、Endを受け付けます。ボタンとページ数にはラベルが付き（`labels`で翻訳できます）、各ページのキャンバスには`alt`テキストが付きます（`alt: (index) => …`）。
-- **WebGL2がない場合**、または読者が動きを減らす設定にしている場合は、見開きが単に切り替わります。WebGLの本はスマートフォンには重いため（ページの面ごとにテクスチャーを1枚使います）、SandboxはWebGL2が使え、画面の短辺が600 px以上の場合にだけFolioタブを表示します。`canFlip()`は、その環境で丁が3Dでめくられるかどうか（WebGL2があり、動きを減らす設定でないこと）を返します。
+- **ページは必要になったときだけ描画**：`createFolioFromDocument`は、`renderPageToCanvas`を使って各ページをページ枠のデバイスピクセルと等倍の解像度で描画します（WebGL上で1テクセル対1ピクセルで表示されるため、Canvasプレビューと同等の鮮明さになります）。描画対象は現在開いている見開きの前後数見開き（`window`、既定では前後3見開きずつ）に限られ、範囲外のページは破棄されるため、1,000ページの大作でも数見開き分のメモリーしか消費しません。離れたページへ移動するときはまず目的の見開きを描画し、10ページ以内の移動なら1枚ずつめくり、それ以上離れている場合は間のページ束を紙厚の合計に見合う1枚の板として持ち上げて反対側へ移します。`setDocument`を呼んだ際はレイアウトが変わっていないページのキャッシュをそのまま維持し、`{ repaint: true }`を渡すと（画像の読み込み完了後などに）全ページを描き直します。
+- **文書構造に応じた本の造形**：最初のページが奇数ページ（`pageIndexOffset`が偶数）であれば右側に単独で開きます。右綴じの本（`page.binding: 'right'`や縦組み文書）は左右反転して配置され、左方向へめくります。白ページにはページの背景色が使われ、仕上がり幅（`pageWidthMm`）に応じて紙厚と表紙の板厚がスケーリングされます。`continuation`を指定して組版した章では、対象外のページ（前方の`pageIndexOffset`と後方の`bookPageCount`までのページ）を描画せずに左右の束の厚み（`extraPages`）へ反映します。
+- **用紙・製本・机・ライティング**：本の質感や机・照明の表現は、文書の[`folio`設定](/ja/docs/configuration-fonts-colors-viewers#folioビューアー設定)（`doc.config.folio`）に従います。`:::paper`ブロック内で組まれたページには独自の用紙情報（`VDTPage.paper`）が付与され、その紙の色合い・表面の風合い・紙厚・こしまで忠実に再現されます。`binding.cover: 'pages'`を指定すると、最初のページが表表紙の板に、最後のページ（偶数ページに当たる場合）が裏表紙の板になります（`covers`）。また、新聞判型（`'broadsheet'`、`'berliner'`、`'tabloid'`、`'compact'`）で用紙や綴じ方の明示がない場合は、ホスト側が独自の`folio`を指定していても自動的に折られた新聞用紙として描画されます。
+- **印刷版からの自動製本**：印刷版（`production.versions`）が定義されていて`folio`側の製本指定が省略されている場合、Folioは最初の印刷版をもとに製本します。設定は`postext/production`の`folioOfBook(config)`が導出し、無線綴じや糸かがり並製は並製本（ペーパーバック）、上製表紙は上製本（ハードカバー）として扱われます。Sandboxでは印刷用表紙の背のデザインも3Dの背表紙へ描画します（[印刷用の表紙](/ja/docs/print-covers#folioとepub)を参照）。
+- **特殊インキと抜き加工**：特殊インキが設定されたページには加工マスクが生成され、金・銀のインキや箔押しは金属光沢で部屋の光を反射し、蛍光インキは紙面より鮮やかに発光し、不透明ホワイトは紙色を隠蔽し、スポットニスはページがたわむにつれてハイライトを捉えたり和らげたりします。抜き加工の穴からは重なる深さぶんだけ下のページと断面の紙厚が見え、角丸や型抜きはすべての丁に適用されます（[特殊インキと抜き加工](/ja/docs/special-inks-die-cuts#folioでの表示)を参照）。
+- **コンテナーに合わせた自動サイズ調整**：本はコンテナー領域いっぱいに表示され、操作ボタンやページ数は余白に配置されるため、コンテナーにはあらかじめ高さを指定してください。リサイズ時には新しい解像度でページが描き直されます。コンテナー幅が560 px未満の場合は見開きではなく1ページ表示に切り替わり（`mode: 'auto'`。`'single'`や`'double'`で固定も可能）、背をページ内側の端に置いて、背方向へのドラッグで次へ、逆方向へのスワイプで前へ、タップでページめくりを行います。
+- **ポインター操作と座標変換**：`interaction`オプション（および後から呼び出す`setInteraction`）で、左クリック・1本指タッチ・ペンの挙動を指定できます。`'hand'`（既定）はページをつかんでめくり、`'orbit'`は右ドラッグと同じ視点回転（トラックパッドやタブレット操作に便利）、`'select'`はテキスト選択などのためにポインターイベントをホスト側へ委譲します。`pageAt(event)`は、傾けたり回転させたりした現在の表示状態のままでポインター直下のページと位置（`{ page, x, y }`、ページ左上を基準とする割合）を返し、`pointOnScreen(point)`はその逆に画面上の座標へ変換してキャレットや選択範囲の描画に使えます。また、ホスト側で描き換えたページキャンバスをWebGLへ反映するときは`refreshPage(src)`を呼び出します。Sandboxではこれらを組み合わせて、3D表示のページ上でのテキスト選択とエディターのキャレット追従を実現しています。
+- **細かい文字を読むためのルーペ**：`interaction: 'magnify'`を指定すると、ポインター位置（タッチ操作時は指の少し上）に黒い縁取りの丸い拡大鏡が表示されます。机上の光や紙の湾曲をそのままに、中心を最も強く拡大し、縁に向かって歪みを抑えて映し出します。倍率はマウスホイールや`+` / `−`キー（または`setMagnification(zoom)`、1.5〜10倍、既定ではページ1 mmあたり約5.5 CSS px）で変更でき、Escキーで閉じられます。初期設定には`magnifier: { zoom, diameter }`を使います。`createFolioFromDocument`はレンズ下のページを高精細に描き直すため、新聞の極小本文でもくっきり読めます（`createFolio`では`detail: { paint(index, deviceWidth), release() }`から詳細描画を受け取ります）。Sandboxでは**ルーペ**ボタン（`M`）で切り替えられます。ルーペ状態でも文字選択に対応しており、ページ上ではカーソルがテキストカーソルに変わり、`pageAt`はレンズ中心（タッチ時は指の上）の座標を返すため、Sandboxではそのままクリックでキャレット配置、ドラッグで範囲選択が行えます。
+- **自由なカメラ回転**：右ドラッグで、真上から70°の角度まで本の周囲を自由に回り込んで眺められます（ページをめくっている最中でも操作可能です）。`resetView()`を呼ぶと設定された`tilt`と`yaw`へ滑らかに戻り、`getView()`は現在の視点角度（`{ tilt, yaw }`、単位は度）を返すため、好みのアングルをそのまま設定として保存できます。Sandboxでは**視点をリセット**ボタンと**既定の視点として保存**ボタンに割り当てています。
+- **ページ上での動画再生**：動画のポスター画像をクリックすると、`interaction`のモードにかかわらずページ上でそのまま再生が始まり、そのページをめくっている最中も途切れません。もう一度クリックすると一時停止し、動画が画面から消える見開きで停止すると再生も終了します。`player.autoplay`を設定した動画はその見開きが初めて開いたときに自動再生され、`player.exclusive: false`も指定されている場合は表示されるたびにミュートで再生が始まり、めくると停止するため複数動画の同時再生も可能です。設定には`videos`、`videoUrl`、`onVideo`および`stopVideo()`メソッドを使います（[文書形式 › Folioのページで再生する動画](/ja/docs/document-format-videos#folioのページで再生する動画)を参照）。
+- **フォントと画像の事前読み込み**：`renderPage`と同様、ページを描画する前に必要なフォントフェイスを`document.fonts`へ読み込み、リソース画像を`registerResourceImage`で登録しておく必要があります。
+- **アクセシビリティ対応**：ビューアーはフォーカス可能なグループ要素として振る舞い、← / →キー（右綴じでは左右反転）、Page Up / Down、Home、Endキーでの移動に対応しています。ボタンやページ表示にはアクセシブルなラベルが付与され（`labels`でローカライズ可能）、各ページのキャンバスには`alt: (index) => …`で代替テキストを設定できます。
+- **WebGL2非対応時のフォールバック**：WebGL2が使えない環境や、OS・ブラウザーで「視差効果／動きを減らす」が有効な場合は、3Dめくりを行わずに見開きを滑らかに切り替えます。WebGLのページテクスチャーはスマートフォンでは負荷が高いため、SandboxではWebGL2が利用可能かつ画面短辺が600 px以上の環境でのみFolioタブを表示しています。現在の環境で3Dのページめくりが有効かどうかは`canFlip()`で確認できます。
 
 ### 外観
 
-`appearance`オプション（後からは`setAppearance`）は、文書の指定を上書きします。省略したものは、文書の指定のままです。
+初期化時の`appearance`オプション（または後から呼ぶ`setAppearance`）を使うと、文書側の設定を上書きできます。省略した項目は文書本来の設定がそのまま使われます。
 
 ```ts
 const book = createFolioFromDocument(container, doc, {
@@ -351,44 +355,44 @@ book.resetView();
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>folio</code></td><td><a href="/ja/docs/configuration-fonts-colors-viewers#folioビューアー設定"><code>folio</code>設定</a>：傾き、紙、綴じ、表面、照明。指定すると、文書の設定を置き換えます。</td></tr>
-    <tr><td><code>pageWidthMm</code></td><td>ページの仕上がり幅（mm）。紙厚と表紙の板は、これを基準に縮尺されます。文書から作る場合は、そのdpiでの仕上がりページの幅。<code>createFolio</code>では既定値150。</td></tr>
-    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>：渡したページ以外の本のページ。ページの束の厚さに数えますが、描画はしません。</td></tr>
-    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>：渡した最初のページが表表紙、最後のページが（偶数ページに当たる場合）裏表紙になります。どちらも板としてめくられ、別の表紙（ケース）は描かれません。文書から作る場合は、最初のページで始まり最後のページで終わる本で<code>binding.cover: 'pages'</code>を指定した場合。</td></tr>
-    <tr><td><code>spineImage</code></td><td>背に印刷される画像。URL、キャンバス、画像のいずれか。<code>createFolioFromDocument</code>はリソースを参照しないので、<code>folio.binding.spineImage</code>が指定するリソースの画像を渡してください。中綴じでは無視されます。</td></tr>
-    <tr><td><code>coverFaces</code></td><td>印刷した表紙の外側。<code>{'{ front, back, frontAlt, backAlt }'}</code>で、それぞれ表紙板一枚の仕上がりの画像。本に自前の表紙がなく、中綴じでも折りでもないとき、<code>createFolioFromDocument</code>はこれを二枚の表紙板としてページのまわりに綴じるので、本は表紙を見せて閉じる。ページ番号、見開き、点は文書のままで、<code>state.cover</code>はどの表紙板があり、本がどちらで閉じているかを示す。Sandboxは印刷用の表紙から描く。</td></tr>
-    <tr><td><code>textureBaseUrl</code></td><td>写真から作った机のテクスチャーの配信場所。読み込まれるまでの間、または指定しない場合、机はプロシージャルなマップで描かれます。</td></tr>
+    <tr><td><code>folio</code></td><td><a href="/ja/docs/configuration-fonts-colors-viewers#folioビューアー設定"><code>folio</code>設定</a>（傾き、紙、綴じ、机の表面、照明）。指定すると文書側の設定を上書きします。</td></tr>
+    <tr><td><code>pageWidthMm</code></td><td>ページの仕上がり幅（mm）。紙厚や表紙の板厚の基準になります。文書から生成する場合はそのDPIでの仕上がり幅が使われ、<code>createFolio</code>単体での既定値は<code>150</code>です。</td></tr>
+    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>：渡した範囲外のページ数。描画はせず、ページの束の厚みにだけ加算します。</td></tr>
+    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>：最初のページを表表紙、最後のページ（偶数ページに当たる場合）を裏表紙として扱います。どちらも硬い板としてめくられ、別の表紙ケースは描画されません。文書から生成する際、先頭から末尾までを含む本で<code>binding.cover: 'pages'</code>が設定されていると自動的に有効になります。</td></tr>
+    <tr><td><code>spineImage</code></td><td>背表紙に印刷する画像（URL、キャンバス、または画像要素）。<code>createFolioFromDocument</code>はリソースを自動解決しないため、<code>folio.binding.spineImage</code>が参照する画像データをここから渡してください。中綴じ製本では無視されます。</td></tr>
+    <tr><td><code>coverFaces</code></td><td>印刷用表紙の外側の面。<code>{'{ front, back, frontAlt, backAlt }'}</code>で、それぞれ表紙板1枚の仕上がり画像を渡します。本自体に表紙ページがなく、中綴じや折り丁でもない場合、<code>createFolioFromDocument</code>はこれらを前後2枚の表紙板としてページの束に巻き付けるため、本を閉じたときに表紙が見えるようになります。ページ番号、見開き、座標系は文書のまま維持され、<code>state.cover</code>から表紙板の有無や開閉状態を参照できます。Sandboxでは印刷用表紙から自動描画します。</td></tr>
+    <tr><td><code>textureBaseUrl</code></td><td>写真ベースの机テクスチャーの配信ベースURL。読み込み完了まで、または未指定の場合はプロシージャル生成のテクスチャーで描画されます。</td></tr>
   </tbody>
 </table>
 
-`createFolio(container, { pages })`は、任意のページを対象にした同じビューアーです。ページには画像のURL、`<img>`または`<canvas>`要素、白ページを表す`""`を使えます。ページは`{ src, alt, paper }`にすることもでき、`paper`はその丁の`:::paper`形式の用紙です。`PageFlipper`はthree.jsのエンジン単体で、見開きのDOMを自分で組むホスト向けです。`FlatPageFlipper`は3Dの本より前からある平面のページめくりで、レシピ集のライトテーブルのために残されています。オプションの一覧は[パッケージのREADME](https://www.npmjs.com/package/postext-folio)にあります。
+Postext文書ではなく任意の画像やキャンバスを3Dの本としてめくりたい場合は、`createFolio(container, { pages })`を使います。画像URL、`<img>`、`<canvas>`、白ページを表す`""`を渡せるほか、`{ src, alt, paper }`の形式で1丁ごとに`:::paper`相当の紙質を指定することもできます。また、見開きのDOM構造を自前で管理するホスト向けにはthree.jsエンジンのみを切り出した`PageFlipper`があり、レシピ集のライトテーブルで使われていた3D以前の平面ページめくり`FlatPageFlipper`も引き続き提供しています。全オプションの一覧は[パッケージのREADME](https://www.npmjs.com/package/postext-folio)をご覧ください。
 
 ### ライブサンプル：3Dの本
 
-このCodePenのサンプルは、`postext`と`postext-folio`をCDNからインポートし、短い文書をレイアウトして本として開きます。右ページの端をつかんで、向こう側へドラッグしてみてください。
+このCodePenでは`postext`と`postext-folio`をCDNから読み込み、短いMarkdown文書を組み上げて机の上に開きます。右ページの端をつかんで左側へドラッグし、ページめくりの感触を試してみてください。
 
 <CodePenExample name="render-folio" title="Postext · 文書を3Dの本に" description="postextでMarkdown文書を組み、postext-folioで3Dのページをめくります。" height={640} />
 
 ### ライブサンプル：ページの画像
 
-キャンバスに描いたページ、最後の白ページ、紙の色を使った`createFolio`の例です。
+HTMLキャンバスへ直接描画したページと、最後の白ページ、独自の紙色を組み合わせた`createFolio`の実装例です。
 
 <CodePenExample name="folio-images" title="Postext · 画像の3Dの本" description="postext-folioで任意のページを3Dでめくります。画像のURL、img要素、canvas要素を使えます。" height={600} />
 
 
 ## EPUBの本（`postext-epub`）
 
-`postext-epub`は、レイアウトした本をEPUB 3.3ファイルとして、ブラウザーでもNodeでもサーバーなしで書き出します。本を書き出すときに`renderToPdf`が受け取るのと同じ章ごとの文書を読み込むので、ページ番号、注、引用、相互参照、目次、索引が解決済みの状態で届きます。ファイルはバイト列として返されます。Sandboxの**EPUB 3**タブで使われている書き出し機能です。
+`postext-epub`は、組版済みの本をサーバーレスでEPUB 3.3ファイルへ書き出すパッケージで、ブラウザーとNode.jsのどちらでも動作します。`renderToPdf`と同じ章ごとの`VDTDocument`配列を受け取るため、ノンブル、脚注、引用、相互参照、目次、索引がすべて解決された状態で電子書籍化でき、結果は`Uint8Array`のバイナリとして返されます。Sandboxの**EPUB 3**タブの書き出し機能もこのパッケージで動いています。
 
 ```bash
 npm install postext postext-epub
 ```
 
-`postext`は、`postext-pdf`と同じくピア依存関係です。2つは一緒にアップグレードし、CDNでは同じバージョンに固定してください。
+`postext`は`postext-pdf`と同様にピア依存関係です。両者は必ず同じペースでアップグレードし、CDNから読み込む際もバージョンを揃えて固定してください。
 
 ### 固定レイアウトとリフロー型
 
-EPUB 3は2つのレンディションを定義しており、パッケージの`rendition:layout`プロパティで設定します。`layout`でどちらかを選びます。
+EPUB 3にはパッケージの`rendition:layout`プロパティで切り替える2種類のレンディションがあり、`layout`オプションで指定します。
 
 <table>
   <thead>
@@ -399,18 +403,18 @@ EPUB 3は2つのレンディションを定義しており、パッケージの`
     </tr>
   </thead>
   <tbody>
-    <tr><td>EPUBでの名前</td><td><code>pre-paginated</code>（固定レイアウト、FXL）</td><td><code>reflowable</code>（EPUBの既定）</td></tr>
-    <tr><td>コンテンツ文書</td><td>印刷ページごとに1つのXHTML文書。仕上がりのページサイズ（CSS px）</td><td>章ごとに1つのXHTML文書（部はそれ自身の文書を開始します）</td></tr>
-    <tr><td>保持するもの</td><td>ページ：段、フロート、柱、章扉、改行位置と配置を、埋め込んだフォントで。テキストは本物のテキストのままで、選択、検索、読み上げができます</td><td>テキストとその構造：見出し、行から組み立て直した段落、リスト、asideとしての囲み、引用する本文の後に置く図と表、注、リンク、印刷ページの目印。設定から導いたスタイルシート</td></tr>
-    <tr><td>失うもの</td><td>読者による書体、サイズ、余白の選択。小さな画面ではページが縮小されます</td><td>段、柱、ページデザイン、正確な改行位置</td></tr>
-    <tr><td>見開きと方向</td><td>奇数・偶数と綴じから決まる<code>page-spread-left</code> / <code>page-spread-right</code>。右綴じの本は右から左に読みます</td><td>読む方向は綴じから決まります。縦組みの中国語は<code>vertical-rl</code>を保ち、アラビア語は<code>dir="rtl"</code>になります</td></tr>
-    <tr><td>向いているもの</td><td>デザインされたページ：図版の多い本、教科書、カタログ、雑誌。大きな画面</td><td>流れる本文：小説、エッセイ、レポート。スマートフォンや電子ペーパー端末</td></tr>
+    <tr><td>EPUBでの名称</td><td><code>pre-paginated</code>（固定レイアウト、FXL）</td><td><code>reflowable</code>（EPUBの標準形式）</td></tr>
+    <tr><td>コンテンツ文書</td><td>印刷ページごとに1つのXHTML文書。仕上がり寸法（CSS px）で固定されます。</td><td>章ごとに1つのXHTML文書（部は独立した文書として開始します）。</td></tr>
+    <tr><td>保持されるもの</td><td>組版された紙面そのもの。段組み、フロート、柱、章扉、改行位置や座標を埋め込みフォントで忠実に再現します。テキストは画像ではなく実文字のままなので、選択・検索・音声読み上げが可能です。</td><td>文書構造と意味。見出し、行データから再構成された段落、リスト、<code>aside</code>要素としての囲み記事、参照元本文の後ろに配置される図版や表、注、リンク、印刷ページの目印、そして設定から生成されたスタイルシートが出力されます。</td></tr>
+    <tr><td>失われるもの</td><td>読者による書体・文字サイズ・余白の自由な変更。小さな画面ではページ全体が縮小表示されます。</td><td>段組み、柱、固定の版面設計、印刷どおりの改行位置。</td></tr>
+    <tr><td>見開きと進行方向</td><td>奇数・偶数ページと綴じ方向に応じた<code>page-spread-left</code> / <code>page-spread-right</code>が付与されます。右綴じの本は右から左へ読み進めます。</td><td>綴じ方向に従って読む向きが決まります。縦組みの中国語は<code>vertical-rl</code>を保ち、アラビア語は<code>dir="rtl"</code>で出力されます。</td></tr>
+    <tr><td>適した用途</td><td>レイアウト設計が重要な書籍：図版の多い書籍、教科書、カタログ、雑誌（大画面向け）。</td><td>連続した通読が主体の書籍：小説、エッセイ、レポート（スマートフォンや電子ペーパー端末向け）。</td></tr>
   </tbody>
 </table>
 
-テンプレートページ（`::::page{template="…"}`）は、固定レイアウトではテンプレートを保ちます。リフロー型の本では、枠をMarkdownの順に並べたセクションになり、各枠は囲みスタイルの付いたブロックになります。装飾は入らず、図のラベルは画像の後に並びます。[印刷以外](/ja/docs/composed-pages#印刷以外htmlepubタグ付きpdf)を参照してください。
+テンプレートページ（`::::page{template="…"}`）は、固定レイアウトではテンプレートどおりの版面を維持します。一方、リフロー型では枠をMarkdownの記述順に並べたセクションへ変換し、装飾を取り除いた囲みスタイルとして出力します（図のラベルは画像の直後に配置されます）。詳しくは[印刷以外](/ja/docs/composed-pages#印刷以外htmlepubタグ付きpdf)をご覧ください。
 
-どちらのレンディションにも同じナビゲーションが入ります。見出しと部扉から作る目次、印刷ページのラベルによるページリスト、ランドマーク（表紙、印刷された目次、本文の開始）、古いリーディングシステム向けのNCXです。
+どちらのレンディションでも、ナビゲーション一式が自動生成されます。見出しと部扉から構築される目次、印刷ページのノンブルに対応したページリスト、ランドマーク（表紙・印刷目次・本文の開始位置）、そして旧来のリーダー向けのNCXが含まれます。
 
 ### 本を書き出す
 
@@ -433,24 +437,24 @@ const bytes = await renderToEpub(docs, {
 });
 ```
 
-単独の文書は、1章だけの本として渡します（`renderToEpub([doc], options)`）。
+単一の文書を書き出す場合は、1章だけの配列として`renderToEpub([doc], options)`のように渡します。
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`**：ファイルを書き出します。`options`は`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`です。
-- **`metadata`**：`title`と`language`（BCP 47タグ）は必須で、`subtitle`、`creators`、`identifier`、`date`、`publisher`、`rights`、`description`、`modified`は省略できます。ISBNだけを書くと`urn:isbn:…`になります。`identifier`がなければ、本にはタイトル、著者、言語から導いた`urn:uuid:`が付くので、同じ本の新しい版も読者のライブラリーで同じ位置を保ちます。バイト単位で同一の出力を得るには、`modified`も渡してください。
-- **`fonts`**：埋め込むフェイス。`{ family, weight, style, bytes, format, unicodeRange? }`の形で、`format`は`woff2`、`woff`、`ttf`、`otf`のいずれかです。各フェイスは1つのファイルと1つの`@font-face`規則になり、`unicodeRange`を指定した複数のファイルで1つのフェイスを構成することもできます（Google Fontsのスライス）。ページが使うファミリー、ウェイト、スタイルに埋め込みフェイスがない場合は`missingFont`として報告され、リーディングシステムが独自のフォントで代替します。ライセンスが許すフォントだけを埋め込んでください。`redistributable: false`のフェイスがファイルに書き込まれることはありません（本をそのフェイスで組むことはできますが、ファイル自体は入らず、SVGの画像にも入りません）。ホストは代わりに、ライセンス付きのフォントの名前でオープンフォントのフェイスを渡すこともできます（通常のフェイスです）。Sandboxと`postext`は、`fallback`を指定したフォントに対してそうしています（postext 1.43以降）。
-- **`resourceBytes(fileId)`**：ページが配置する画像を、同期または非同期で`{ bytes, mediaType }`として返します。`mediaType`が空ならバイト列から判別します。ビットマップは格納されたまま、SVGはソースのまま渡し、PDFの印刷用マスター（`svg.pdfFileId`）は渡さないでください。各画像は1回だけ格納されます。単色インクの本（`diagramStyle.singleInk`）では、ファイル内のSVGが色替えされます。リーディングシステムはSVGを本のフォントが見えない画像として表示するので、SVGには文字が指定するフェイスが埋め込まれます（[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）。まず`fonts`から（その文字を収めるスライス）、本文で使われていないファミリーは次に<strong>`svgFonts.provider`</strong>から取ります。`redistributable: false`と指定されたフェイスのファミリーと、`svgFonts.withhold(family)`が指定するファミリーは入れず、それぞれ1回ずつ`fontWithheld`として報告します。フェイスのないファミリーは`svgFontUnavailable`、`svgFonts.maxBytes`（2 MiB）を超えるフェイスは`svgFontsTooLarge`として報告されます。`svgFonts.inline: false`、`diagramStyle.inlineFonts: false`、リソースの`svg.inlineFonts: false`のいずれかを指定すると、バイト列は渡されたままになります。バイト列のない画像は`missingImage`として報告され、空の枠として残ります。`svgFonts.standIn(family)`（postext 1.43以降）は、除外したフォントにオープンフォントを割り当てます。そのオープンフォントの同じウェイト・傾きのフェイスを`svgFonts.provider`に求め、返ったフェイスが、除外したフォントの名前で画像に入ります。得られなければそのフォントは含まれず、報告されます。
-- **`cover`**：`{ bytes, mediaType, alt?, showsFirstPage? }`。JPEG、PNG、WebP、SVGの画像です。指定すると、本はそれを収めた表紙の文書から始まり、その画像がパッケージの`cover-image`（ライブラリーのサムネイル）になります。指定しなければ、固定レイアウトでは最初のページが表紙として指定され、リフロー型の本には表紙画像がありません。`showsFirstPage: true`は、その画像が印刷版の最初のページを写したものであることを示します。このとき固定レイアウトでは、画像を`cover-image`としてだけ使い、本はそのページから始まります。そうしなければ同じページが2回表示されます。リフロー型の本はこれまでどおり表紙の文書から始まります。
-- **`kindlePanelView`**：漫画のページを含む固定レイアウトに、Kindleのパネルビューを加えます。コマごとに、タップするとそのコマを拡大表示する領域を置き、Kindleが求めるメタデータも入れます。各タップ領域はそのページの漫画の複製を持つので、どのページもコマ1つにつき複製1つ分大きくなります。Kindle向けの本だけに使ってください。既定値は`false`です。どのリーディングシステムでも使える領域ベースのナビゲーションは、指定にかかわらず書き込まれます（[漫画の出力](/ja/docs/comics#漫画の出力)を参照）。
-- **`onProgress({ phase, done, total })`**：`resources`（フォントと画像）、`documents`（固定レイアウトではページ、リフロー型では章）、`package`の順に進みます。**`signal`**：ステップの合間で中止します。
-- **`readEpub(bytes)`**：ビューアーのためにファイルを読み戻します。`DOMParser`は使いません。レイアウト、メタデータ、読む方向、パスごとのすべてのファイル、マニフェスト、スパイン、目次、ページリスト、固定レイアウトのビューポート、表紙を返します。Sandboxのリーダーはこれをもとに作られています。
+- **`renderToEpub(docs, options): Promise<Uint8Array>`**：EPUBアーカイブを生成してバイト列を返します。`options`には`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`を指定できます。
+- **`metadata`**：`title`と`language`（BCP 47言語タグ）が必須で、`subtitle`、`creators`、`identifier`、`date`、`publisher`、`rights`、`description`、`modified`は任意です。ISBN番号だけを指定すると自動的に`urn:isbn:…`形式へ正規化されます。`identifier`を省略した場合はタイトル・著者・言語から一意の`urn:uuid:`が生成されるため、改訂版を出しても読者の本棚上で同じ書籍として置き換わります。バイト単位で再現性のあるビルドが必要な場合は`modified`も指定してください。
+- **`fonts`**：埋め込むフォントフェイスの配列で、`{ family, weight, style, bytes, format, unicodeRange? }`の形式をとります（`format`は`woff2`、`woff`、`ttf`、`otf`のいずれか）。各要素が1つのフォントファイルと`@font-face`規則として出力され、`unicodeRange`を分けた複数ファイルで1つのフェイスを構成する方式（Google Fontsのサブセット分割など）にも対応します。ページ上で使われているファミリー・ウェイト・スタイルに対応する埋め込みフェイスが見つからない場合は`missingFont`警告が発生し、リーダー側は既定フォントで代替します。なお、フォントのライセンスは必ず確認してください。`redistributable: false`が付いたフェイスは、組版自体には使えてもEPUBファイルやSVG画像へは一切書き込まれません。ライセンス上の制約がある書体の代わりにオープンフォントを別名で渡すことも可能で、Sandboxと`postext`は`fallback`が設定されたフォントに対してこの処理を自動で行います（postext 1.43以降）。
+- **`resourceBytes(fileId)`**：配置されている画像データを同期または非同期で`{ bytes, mediaType }`として返します（`mediaType`が空の場合はバイト列から自動判別されます）。ビットマップ画像はそのまま、SVGはソースのまま返し、PDF印刷用のマスター（`svg.pdfFileId`）は渡さないでください。同じ画像は重複排除して1度だけ格納され、単色刷り指定の本（`diagramStyle.singleInk`）ではパッケージ内のSVGも自動着色されます。多くの電子書籍リーダーではSVGが本のCSSフォントを参照できない独立画像として扱われるため、PostextはSVG内のテキストが使うフォントを各SVGに直接埋め込みます（[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）。まず`fonts`から該当文字を含むスライスを探し、本文で使われていないファミリーは<strong>`svgFonts.provider`</strong>から取得します。`redistributable: false`のフェイスや`svgFonts.withhold(family)`で除外されたファミリーは埋め込まれず、種類ごとに1回`fontWithheld`として報告されます。また、フェイスが存在しない場合は`svgFontUnavailable`、`svgFonts.maxBytes`（2 MiB）を超過した場合は`svgFontsTooLarge`が報告されます。フォントを埋め込まず元のSVGのまま保持したい場合は、`svgFonts.inline: false`、`diagramStyle.inlineFonts: false`、または個別リソースの`svg.inlineFonts: false`を設定してください。データが見つからない画像は`missingImage`として報告され、空の枠になります。なお、postext 1.43以降では`svgFonts.standIn(family)`によって除外対象フォントの代替にオープンフォントを指定でき、`svgFonts.provider`から同じウェイト・傾きのフェイスを取得して元のフォント名でSVGへ埋め込めます（該当フェイスがなければ通常どおり除外・報告されます）。
+- **`cover`**：JPEG、PNG、WebP、SVG形式の表紙画像を`{ bytes, mediaType, alt?, showsFirstPage? }`で渡します。指定すると冒頭に表紙用の文書が追加され、パッケージの`cover-image`（本棚用のサムネイル）に登録されます。省略した場合、固定レイアウトでは最初のページが表紙扱いとなり、リフロー型では表紙画像なしとなります。印刷版の1ページ目をそのまま画像化したものを渡す場合は`showsFirstPage: true`を指定してください。固定レイアウトではライブラリ用の`cover-image`にのみ使われて本文は1ページ目から始まるため（表紙が二重に表示されるのを防ぎます）、リフロー型では通常どおり表紙ページから始まります。
+- **`kindlePanelView`**：漫画ページを含む固定レイアウトEPUBに、Kindleのパネルビュー機能を追加します。各コマにタップで拡大表示する領域とKindle向けメタデータを埋め込みますが、タップ領域ごとにそのページの漫画レイヤーが複製されるため、コマ数に比例してデータ容量が増大します。Kindle向け配信ファイルでのみ有効にしてください（既定は`false`）。なお、一般的な電子書籍リーダー向けの領域ベースナビゲーションは、この設定にかかわらず常に出力されます（[漫画の出力](/ja/docs/comics#漫画の出力)を参照）。
+- **`onProgress({ phase, done, total })`**：処理の進捗を`resources`（フォント・画像）、`documents`（固定レイアウトのページ、リフロー型の章）、`package`の順で通知します。処理途中でキャンセルしたい場合は<strong>`signal`</strong>に`AbortSignal`を渡してください。
+- **`readEpub(bytes)`**：ビューアー実装向けにEPUBファイルを構造化データとして読み戻すパーサーです（`DOMParser`非依存）。レイアウト種別、メタデータ、読む方向、パスごとのファイル一覧、マニフェスト、スパイン、目次、ページリスト、固定レイアウトのビューポート、表紙情報を取得でき、Sandbox内蔵リーダーもこの関数をベースに構築されています。
 
-どちらのレンディションも、EPUB Accessibility 1.1のメタデータ（アクセスモード、目次や印刷ページ番号などの機能、ハザード、概要）を含み、既定ではWCAGへの準拠を主張しません。オプションの一覧と制限事項は[パッケージのREADME](https://www.npmjs.com/package/postext-epub)にあります。
+どちらのレンディションにもEPUB Accessibility 1.1メタデータ（アクセスモード、目次や印刷ページ番号などのナビゲーション機能、ハザード情報、概要）が含まれますが、既定ではWCAGへの準拠宣言は付与されません。全オプションと既知の制限事項については[パッケージのREADME](https://www.npmjs.com/package/postext-epub)をご確認ください。
 
-コマンドラインの`epub`とSandboxのEPUB書き出しは、本に印刷版があってほかの表紙画像が指定されていなければ、本の印刷用の表紙の表1をEPUBの表紙にします（[印刷用の表紙](/ja/docs/print-covers#folioとepub)を参照）。
+CLIの`epub`コマンドおよびSandboxのEPUB書き出しでは、本に印刷版が定義されていて別途`cover`画像が指定されていない場合、印刷用表紙の表1（表表紙）が自動的にEPUBの表紙として使われます（[印刷用の表紙](/ja/docs/print-covers#folioとepub)を参照）。
 
 ### 画像の軽量化と配信費
 
-postext 1.115 から、本の設定の `epubGeneration` で EPUB に画像をどう入れるかを決められ、書き出し時にファイルの容量が報告されます。電子書籍ストアはサイズに応じて費用を取ります。Kindle Direct Publishing の 70% ロイヤリティでは、販売ごとにファイルの MB 数に応じた配信費がかかり（amazon.com で 1 MB あたり 0.15 米ドル）、4 MB の写真 1 枚で 1 冊あたり約 0.60 米ドルになります。PDF は変わりません。
+postext 1.115からは、設定の`epubGeneration`でEPUB向け画像の圧縮ルールを指定し、書き出し時にファイル容量の内訳レポートを受け取れるようになりました。電子書籍ストアの中にはファイルサイズに応じた配信手数料を課すところがあり、たとえばKindle Direct Publishing（KDP）の70%ロイヤリティプランではamazon.comで1 MBあたり0.15米ドルが差し引かれます。つまり、4 MBの写真が1枚入っているだけで1冊売れるごとに約0.60米ドルのコストがかかる計算です。ここでの最適化はEPUB生成時のみに適用され、印刷用PDFの品質には一切影響しません。
 
 ```jsonc
 "epubGeneration": {
@@ -473,25 +477,25 @@ postext 1.115 から、本の設定の `epubGeneration` で EPUB に画像をど
 }
 ```
 
-- **`images.optimize`** は JPEG、PNG、WebP の画像をすべて `maxLongSide` まで縮小して再エンコードします（JPEG は `quality` で、PNG は PNG のまま）。新しいデータの方が重くなる画像は元のバイトのままで、GIF と SVG の画像はそのままです。表紙は長辺 2560 px（KDP が求めるサイズ）より小さくしません。**`images.convertWebp`** は WebP 画像を JPEG で、透明部分があれば PNG で書き出します。WebP を受け付けないストアやリーダー向けです。エンコードにはキャンバスが必要です。既定ではブラウザーの `OffscreenCanvas`、またはオプション `imageEncoder` を使います（コマンドラインは Skia のものを渡します）。ない場合、画像は元のまま入り、警告 `imagesNotOptimized` が出ます。
-- **`delivery`** は、ファイルを書き出したあと `onReport` が受け取るレポートを設定します。総容量、格納サイズ順のファイル（重いものから）、種類別のバイト数（画像、フォント、テキスト）、軽くした画像と削減したバイト数、そしてストアの配信費と各販売価格に残るロイヤリティ `royaltyRate ×（価格 − 付加価値税 − 配信費）` です。価格は `vatRate` を含むものとします。ストアごとの料率は KDP の Digital Book Pricing ページによります。KDP はサイズを KB 単位で切り上げ、ストアの通貨で最低 0.01 を差し引きます。amazon.co.jp は 10 MB 以上では差し引きません。料率が変わったときは `ratePerMb` で置き換えます。この数字は見積もりです。ストアは EPUB を変換したファイルで容量を測り、多くの本ではほぼ同じ大きさになります。`warnAboveMb` を超えると `epubWeight` が出ます。
-- `postext-epub` の `epubWeightReport(bytes, delivery?)` は任意の EPUB のバイトから同じレポートを読み、`postext` の `estimateEpubDelivery(bytes, delivery?)` は配信費だけを計算します。ストアの一覧は `KDP_DELIVERY_RATES` です。
+- **`images.optimize`**：すべてのJPEG、PNG、WebP画像を長辺`maxLongSide`まで縮小して再エンコードします（JPEGは`quality`設定で圧縮、PNGはPNGのまま保持）。再エンコード後のほうが容量が大きくなる場合は元のバイト列をそのまま使い、GIFやSVGは対象外です。表紙画像はKDPの推奨基準を満たすため、長辺2560 px未満には縮小しません。また、<strong>`images.convertWebp`</strong>を有効にすると、WebP非対応のストアや端末向けにWebP画像をJPEG（透過を含む場合はPNG）へ変換します。再エンコードにはキャンバス環境が必要で、既定ではブラウザーの`OffscreenCanvas`、または`imageEncoder`オプション（CLIではSkia製エンコーダー）を使います。エンコーダーが利用できない場合は画像を未加工のまま格納し、`imagesNotOptimized`警告を出力します。
+- **`delivery`**：書き出し完了後に`onReport`コールバックへ渡す容量レポートの内容を設定します。総ファイルサイズ、容量の大きい順のファイル一覧、種別ごとの合計サイズ（画像・フォント・テキスト）、最適化された画像数と削減バイト数に加え、ストア別の推定配信費と各希望小売価格での手取りロイヤリティ`royaltyRate × (価格 − 付加価値税 − 配信費)`を算出します（価格は`vatRate`込みとして計算）。各ストアの料率はKDPの「デジタル本の価格設定」ページに基づいており、容量はKB単位で切り上げ、通貨単位で最低0.01を差し引きます（amazon.co.jpは10 MB以上で配信費無料）。料率改定時は`ratePerMb`で独自に上書きできます。なお、ストア側では変換後のファイルサイズで課金されるため数値はあくまで目安ですが、大半の書籍ではEPUBサイズに近い値になります。`warnAboveMb`を超過すると`epubWeight`警告が発生します。
+- 生成済みのEPUBバイト列から後から同じレポートを取得したい場合は`postext-epub`の`epubWeightReport(bytes, delivery?)`を、配信費だけを計算したい場合は`postext`の`estimateEpubDelivery(bytes, delivery?)`を利用できます（ストア料率の一覧は`KDP_DELIVERY_RATES`に定義されています）。
 
-Sandbox ではこれらの設定は **書き出し › EPUB** にあり、ファイルを書き出すと EPUB タブのツールバーの天秤ボタンからレポートを開けます。組版は `epubGeneration` を読まないため、変更しても本は組み直されません。
+Sandboxではこれらの設定が**書き出し › EPUB**に用意されており、書き出し後にEPUBタブのツールバーにある天秤アイコンから容量レポートを確認できます。組版エンジン自体は`epubGeneration`を参照しないため、ここを変更しても再組版は走りません。
 
 ### EPUBCheckでファイルを検査する
 
-[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/)はEPUBのリファレンスとなる検証ツールで、電子書籍ストアは受け取ったファイルをこれで検査します。インストールすると（`brew install epubcheck`、またはJava版のリリース）、`epubcheck book.epub`でエラー、警告、使用上の注意が一覧表示されます。Postextの出力に残る使用上の注意（`CSS-028`、`OBS-001`、`HTM_062`）は情報提供のためのものです。Postextのリポジトリーでは、`pnpm --filter postext-epub epubcheck`がテストスイートのサンプルの本を検査し、`node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both`は1つの`.postext`ファイルまたはプリセットのフォルダーをレイアウトして両方のレンディションを検査し、`pnpm --filter postext-epub validate`は本の組み合わせ全体（Postextガイド、ショーケースのプリセット、中国語、アラビア語、レシピ集の本）を検査します。どの本もエラーも警告もなく合格します。
+[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/)は、電子書籍ストアが納品ファイルの審査にも用いる業界標準の検証ツールです。`brew install epubcheck`またはJava版リリースで導入したあと、`epubcheck book.epub`を実行するとエラー・警告・使用上の注意（Usage）が一覧表示されます。Postextの出力に出ることがある使用上の注意（`CSS-028`、`OBS-001`、`HTM_062`）は情報提供レベルであり、問題ありません。Postextリポジトリー内では、`pnpm --filter postext-epub epubcheck`でテスト用サンプル書籍を検証でき、`node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both`で指定した`.postext`ファイルやプリセットフォルダーを固定／リフロー型の両方で組み上げて一括検査できます。また、`pnpm --filter postext-epub validate`では収録書籍全体（Postextガイド、ショーケースプリセット、中国語・アラビア語・レシピ集）を検証でき、いずれもエラー・警告ゼロで合格します。
 
 ## SCORMパッケージ（`postext-scorm`）
 
-`postext-scorm`は、本全体、または本から選んだ章と節を、SCORMパッケージとして書き出します。SCORMパッケージは、学習管理システム（LMS。Moodle、Canvas、Blackboard、SCORM Cloudをはじめ、ほとんどのシステム）が講座として取り込むzipファイルです。中身はEPUBの書き出し機能が作るもの、つまり固定されたページかリフロー型のテキストで、HTML5のページになります。LMSが記録する各部分は小さなプレーヤーに包まれ、その中の練習問題は得点、完了、合否をLMSに送ります。Sandboxの**SCORM**タブで使われている書き出し機能です。
+`postext-scorm`は、本全体、あるいは特定の章や節だけを抜き出してSCORMパッケージとして書き出すツールです。SCORMパッケージはMoodle、Canvas、Blackboard、SCORM Cloudなどほとんどの学習管理システム（LMS）に教材コースとしてそのままアップロードできるzipファイルです。中身にはEPUB書き出しと同じHTML5ページ（固定レイアウトまたはリフロー型）が使われ、LMSが追跡する各単位は軽量プレーヤーに包まれて、練習問題の得点・完了状態・合否をLMSへリアルタイムに送信します。Sandboxの**SCORM**タブの裏側でもこのパッケージが動いています。
 
 ```bash
 npm install postext postext-epub postext-scorm
 ```
 
-`postext`と`postext-epub`はピア依存関係です。3つは一緒にアップグレードしてください。
+`postext`と`postext-epub`はピア依存関係です。3つのパッケージは必ず同じバージョンに揃えて更新してください。
 
 ### パッケージを書き出す
 
@@ -516,12 +520,12 @@ const zip = await renderToScorm(docs, {
 });
 ```
 
-- **`renderToScorm(docs, options): Promise<Uint8Array>`**：zipを書き出します。`docs`は`renderToEpub`が受け取る章の文書です。`options`は`{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`で、`metadata`、`fonts`、`svgFonts`、`resourceBytes`、`cover`はEPUBの書き出し機能と同じです。
-- **`version`**：`'1.2'`または`'2004'`（SCORM 2004 第4版）。SCORM 1.2はどのLMSでも使えます。SCORM 2004は完了と合否を別々に記録し、正規化した得点を持ち、保存できる答えはSCORM 1.2の4,096文字に対して最大64,000文字です。LMSが対応していて、これらが重要なら選んでください。
-- **`layout`**：`'fixed'`（印刷されたページをすべてウィンドウに合わせる）または`'reflowable'`（テキストをウィンドウに合わせて組み直す）です。[固定レイアウトとリフロー型](#固定レイアウトとリフロー型)と同じです。
-- **`items`**：LMSが表示する構成で、`{ title, doc?, range?, children? }`のツリーです。`children`を持つ項目は、それをまとめるグループです。持たない項目はSCO、つまりLMSが個別に起動し、記録し、採点する部分で、章`doc`の全体か、その`range`（`{ start, end? }`。章のMarkdownを書かれたとおりに数えたオフセットで、フロントマターも含みます）です。`items`がなければ、各章が1つのSCOになります。
-- **`scormTree(chapters, config?)`**：章と、そのレベル1から3の見出しを、それぞれが表す範囲とともに一覧にします。範囲は、その行から、同じレベルかそれより上の次の見出しまでです。章や見出しの下の最初の見出しはその前の本文も含むので、章のタイトルと冒頭の段落は最初の節に入ります。<strong>`scormOrganization(tree, picked)`</strong>は、選んだ葉のIDの集合を`items`に変えます。まるごと選んだノードは1つのSCOになり、一部だけ選んだノードは子の項目をまとめます。`treeLeaves(node)`と`pickState(node, picked)`（`'all'`、`'some'`、`'none'`）は、チェックボックス付きのツリーを作るときに使います。
-- **`passingScore`**：合格になる正解率で、採点対象の答えのうち正解のパーセントです。文書の`exercises.digital.passingScore`より優先します。`0`または指定なし：合否を出しません。
+- **`renderToScorm(docs, options): Promise<Uint8Array>`**：`renderToEpub`と同じ章ドキュメントの配列を受け取り、SCORMのzipアーカイブを生成します。`options`には`{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`を指定でき、`metadata`、`fonts`、`svgFonts`、`resourceBytes`、`cover`の仕様はEPUB書き出しと共通です。
+- **`version`**：`'1.2'`または`'2004'`（SCORM 2004 第4版）を指定します。SCORM 1.2はほぼすべてのLMSで動作する汎用性があり、SCORM 2004は完了と合否の個別記録、正規化スコア、そしてSCORM 1.2の上限4,096文字に対して最大64,000文字の回答データ保存に対応しています。LMS側が対応しており、これらの機能が必要な場合はSCORM 2004を選んでください。
+- **`layout`**：`'fixed'`（印刷ページをそのまま画面に収める）または`'reflowable'`（画面サイズに合わせて文章を組み直す）から選びます。仕様は[固定レイアウトとリフロー型](#固定レイアウトとリフロー型)と同一です。
+- **`items`**：LMS上に表示するコース構成を`{ title, doc?, range?, children? }`のツリー構造で定義します。`children`を持つノードはフォルダー（グループ）、葉ノードはLMSが個別に起動・追跡・採点する単位であるSCO（Sharable Content Object）となり、章全体（`doc`）または一部範囲（`range: { start, end? }`、フロントマターを含む生Markdownの先頭からの文字オフセット）を割り当てます。`items`を省略した場合は各章がそのまま1つのSCOになります。
+- **`scormTree(chapters, config?)`**：各章とレベル1〜3の見出し、およびそれぞれがカバーするMarkdown範囲をツリーとして抽出します。範囲は見出し行から同レベル以上の次の見出し直前までとなり、章や親見出し直下の最初の見出しには先行する導入文も含まれるため、章タイトルや冒頭段落が最初の節から切り離されることはありません。選択した葉IDの集合を<strong>`scormOrganization(tree, picked)`</strong>へ渡すと`items`に変換され、丸ごと選択されたノードは1つのSCOに、一部のみ選択されたノードは配下をまとめるグループになります。ツリーUIにチェックボックスを実装する際は、`treeLeaves(node)`や`pickState(node, picked)`（`'all'`、`'some'`、`'none'`）のヘルパーが便利です。
+- **`passingScore`**：合格に必要な正解率（採点対象欄に対する正解数のパーセント）で、文書の`exercises.digital.passingScore`より優先されます。`0`または未指定の場合は完了のみを記録し、合否判定は行いません。
 
 ### パッケージの中身
 
@@ -533,29 +537,29 @@ const zip = await renderToScorm(docs, {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>imsmanifest.xml</code></td><td>マニフェストです。構成、SCOごとに1つのリソース、すべてのSCOが依存する1つの共有リソース（スタイル、フォント、画像、スクリプト）を収めます。</td></tr>
-    <tr><td><code>sco-1.html</code>、<code>sco-2.html</code>…</td><td>SCOごとの起動ページです。プレーヤーとLMSアダプター、そのSCOの文書の一覧が入ります。スクリプトがなければリンクの一覧になります。</td></tr>
-    <tr><td><code>content/</code></td><td>EPUBの書き出し機能が作るコンテンツ文書、スタイル、フォント、画像です。</td></tr>
-    <tr><td><code>player/</code></td><td>プレーヤーのスクリプトとスタイルシートです。</td></tr>
-    <tr><td><code>*.xsd</code></td><td>マニフェストが参照するIMSとADLのスキーマです。</td></tr>
+    <tr><td><code>imsmanifest.xml</code></td><td>コースマニフェストです。コース構成、各SCOに対応するリソース定義、および全SCOが共通で参照する共有アセット（スタイル・フォント・画像・スクリプト）を記述します。</td></tr>
+    <tr><td><code>sco-1.html</code>、<code>sco-2.html</code>…</td><td>各SCOの起動用HTMLページです。プレーヤー、LMSアダプター、対象文書リストを同梱しており、JavaScript無効環境では単純なリンク一覧として機能します。</td></tr>
+    <tr><td><code>content/</code></td><td>EPUB書き出し機能と同じロジックで生成されたコンテンツ文書、スタイルシート、フォント、画像ファイルです。</td></tr>
+    <tr><td><code>player/</code></td><td>学習者向けプレーヤーのスクリプトとスタイルシートです。</td></tr>
+    <tr><td><code>*.xsd</code></td><td>マニフェストが参照するIMSおよびADLのXMLスキーマ定義ファイルです。</td></tr>
   </tbody>
 </table>
 
-固定レイアウトのSCOは、その部分がかかる印刷ページをすべて収めるので、2つの部分にまたがるページは両方に現れます。リフロー型のSCOは、その部分のテキストだけを見出しで切って収めます。あるSCOのページから別のSCOへのリンクは取り除かれます。LMSは、SCOが開いたものでそのSCOを記録するからです。プレーヤーは1度に1つの文書を表示し、←と→（固定ページではPage UpとPage Downも）で移動し、SCOの目次と現在の位置を示します。右綴じの本は左向きにページが進みます。
+固定レイアウトのSCOには、選択した範囲がかかるすべての印刷ページが含まれるため、2つのセクションにまたがるページは双方のSCOに含まれます。リフロー型のSCOでは見出し単位で正確に切り出された本文だけが収録されます。また、LMSは起動されたSCO単位で学習履歴を管理するため、別のSCOのページへ向かう相互リンクは自動的に除去されます。プレーヤーは一度に1つの文書を表示し、← / →キー（固定ページではPage Up / Page Downにも対応）でページを移動しながら、SCO内の目次と現在位置を表示します。右綴じの本では左向きにページが進みます。
 
 ### LMSに届くもの
 
-プレーヤーはSCORMが定めるとおりにLMSのAPIを探し（SCORM 1.2では`API`、SCORM 2004では`API_1484_11`。親ウィンドウを順にさかのぼり、次に開いた側のウィンドウを探します）、次のものを報告します。
+プレーヤーはSCORMの標準手順に従ってLMSのAPI（SCORM 1.2では`API`、SCORM 2004では`API_1484_11`）を親フレームおよびオープナーウィンドウから探索し、以下のデータを報告します。
 
-- **得点**：練習問題は最後の答え合わせで数えます。採点対象の欄のうち正解の数を採点対象の欄の数で割ったもので、バーに表示される得点と同じです。SCOの得点は、その練習問題の正解の欄の合計を採点対象の欄の合計で割ったものなので、20マスのクロスワードは正誤問題1つより重くなります。一度も答え合わせをしていない練習問題は、正解なしとして数えます。SCORM 1.2にはパーセント（`cmi.core.score.raw`、0から100）、SCORM 2004には割合（`cmi.score.scaled`）で送り、欄の数を`raw`と`max`にします。練習問題は、そのブロックがある部分に属します。そのページが隣のSCOにも表示される場合でも、数えるのはそのSCOだけです。
-- **完了**：SCOは、すべてのページまたは文書が表示され、数えるすべての練習問題の答え合わせが済む（または答え合わせが残っていない）と完了になります。それまでは未完了で、LMSは次の訪問のために読者の位置を保存します。
-- **合否**：合格点があれば、完了したSCOはそれに照らして合格か不合格になります。合格点はマニフェストに入り（SCORM 1.2では`adlcp:masteryscore`、SCORM 2004では`minNormalizedMeasure`を持つ主目標）、プレーヤーはLMSが返す値を使うので、LMSが独自に設定した値が優先されます。
-- **インタラクション**：答え合わせのたびに、練習問題をインタラクションとして書き込みます。アンカーまたは番号から作ったID、問題の種類から決まる型（`true-false`、`choice`、`fill-in`、`other`）、読者の答え、正しい答え、結果、採点対象の欄の数による重みです。SCORM 2004は説明を加え、練習問題ごとに1つのインタラクションを保ちます。SCORM 1.2は答え合わせのたびに1つ加えます。
-- **集計**：SCORM 2004では、マニフェストで各SCOの評価を採点対象の欄の数で重み付けするので、コースの得点はすべての正解の欄をすべての採点対象の欄で割ったものになります。SCORM 1.2には独自の集計がなく、LMSの評点の方法で決まります（Moodleでは、SCOの得点の最高、平均、合計から選べます）。
-- **答え**：答えは、使った答え合わせとやり直しの回数とともに`cmi.suspend_data`に入るので、1回の解答の制限（[評価](/ja/docs/configuration-exercises#評価)）は訪問や端末をまたいで有効です。SCORM 1.2の4,096文字を超えると、回数は引き続きLMSに送られ、答えは読者のブラウザーに残ります。
+- **得点**：各練習問題は最後の「答え合わせ」時点の結果で集計され、得点バーと同じく採点対象の入力欄のうち正解した割合で評価されます。SCO全体の得点は配下の練習問題における「全正解欄数 ÷ 全採点対象欄数」で計算されるため、20マスのクロスワードは正誤問題1問より重みが大きくなります（1度も答え合わせをしていない問題は0点扱い）。SCORM 1.2へは0〜100の百分率（`cmi.core.score.raw`）、SCORM 2004へは正規化した割合（`cmi.score.scaled`）に加えて欄数を`raw`と`max`として送信します。なお、練習問題はそのブロックが存在するセクションにのみ帰属するため、固定レイアウトで同じページが隣のSCOに表示されていても二重に採点されることはありません。
+- **完了**：SCO内の全ページ（または全文書）を閲覧し、そのSCOに属するすべての練習問題の答え合わせを終えた時点（または許可された試行回数を使い切った時点）で完了と記録されます。それまでは未完了のままとなり、LMSが次回の学習再開位置をブックマークとして保持します。
+- **合否**：合格点が設定されている場合、完了したSCOを基準値と照らし合わせて合格・不合格を判定します。基準値はマニフェストに記録されますが（SCORM 1.2では`adlcp:masteryscore`、SCORM 2004では`minNormalizedMeasure`を持つ主目標）、LMS側が返却する値を優先するため、LMS管理画面での上書き設定もそのまま反映されます。
+- **インタラクション**：答え合わせを実行するたびに、アンカーまたは問題番号から生成したID、問題形式に応じたSCORMタイプ（`true-false`、`choice`、`fill-in`、`other`）、学習者の回答、正答、判定結果、採点欄数に基づく重みをインタラクション履歴として記録します。SCORM 2004では問題の説明も添えて問題ごとに1レコードを更新し、SCORM 1.2では答え合わせのたびに新規レコードを追記します。
+- **集計**：SCORM 2004ではマニフェスト上で各SCOを採点欄数で重み付けするため、コース全体の得点も自動的に「全正解欄数 ÷ 全採点対象欄数」になります。SCORM 1.2には標準の集計仕様がないため、LMS側の評点設定（MoodleであればSCO得点の最高点・平均・合計など）に委ねられます。
+- **保存された回答**：学習者の回答内容は、使用済みの答え合わせ回数・やり直し回数とともに`cmi.suspend_data`へ保存されるため、解答回数の上限（[評価](/ja/docs/configuration-exercises#評価)）はセッションや端末をまたいで維持されます。SCORM 1.2の上限である4,096文字を超えた場合も、回数制限のデータだけはLMSへ送信し続け、回答本体はブラウザーのローカルストレージへ退避します。
 
-LMSの外で開くと（起動ページだけを開いた場合や、パッケージをWebサーバーに置いた場合）、プレーヤーはAPIを見つけられません。本は同じように読め、練習問題の答えは、HTMLやEPUBの本と同じくブラウザーに保存されます。
+起動ページを直接開いたり通常のWebサーバー上で公開したりしてLMS外で表示した場合は、APIが見つからないため通常のHTMLやEPUBと同じように動作し、練習問題の回答もブラウザー側に保存されます。
 
 ### パッケージを検査する
 
-テストスイートは、両方のバージョンのマニフェストを`xmllint`でIMSとADLのスキーマに照らして検証します。パッケージを試すには、zipをLMS（MoodleのSCORM活動は両方のバージョンに対応しています）か[SCORM Cloud](https://cloud.scorm.com/)に取り込みます。ローカルで代わりに使えるものもあります。[scorm-again](https://github.com/jcputney/scorm-again)は、起動ページをフレームに入れたページでSCORM 1.2と2004のAPIを提供し、データモデルが許さない値を拒否します。
+テストスイートでは、両バージョンのマニフェストを`xmllint`でIMSおよびADLの公式スキーマと照合して検証しています。実際の動作確認を行うには、生成したzipをMoodle（SCORM活動モジュールが両バージョンに対応しています）などのLMSや[SCORM Cloud](https://cloud.scorm.com/)へアップロードしてください。ローカル環境で手軽に検証したい場合は、[scorm-again](https://github.com/jcputney/scorm-again)を使って起動ページをフレームに読み込むテストページを用意すると、SCORM 1.2と2004のAPIをエミュレートしつつデータモデルに反する呼び出しを検出できます。

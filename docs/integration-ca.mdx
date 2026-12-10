@@ -3,113 +3,82 @@
 export const metadata = {
   title: "Integració: Postext dins d'un sistema de continguts",
   sidebarTitle: 'Integració',
-  description: "La guia per a desenvolupadors que construeixen sobre Postext: sistemes de continguts, editorials i de revisió, i aplicacions de lectura que mostren pàgines maquetades. El model (el Markdown com a referència, rangs UTF-16, maquetació, pàgines, geometria, marques), cada paquet i cada entrada (postext, postext/geometry, postext/annotate, postext/worker, postext/bundle, postext-viewer i les seves entrades), el que queda en mans del sistema, camins de lectura segons l'objectiu i les receptes per a desenvolupadors del Receptari",
+  description: "Guia per a desenvolupadors que integren Postext en sistemes editorials, gestors de continguts o aplicacions de lectura: el model basat en Markdown i rangs UTF-16, els paquets i punts d'entrada disponibles, què queda en mans de la teva aplicació i per on començar segons el teu objectiu.",
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '8 min',
   order: 56,
-  plainSummary: "Aquest capítol és per a desenvolupadors que construeixen eines sobre Postext. Uns fan un sistema on els autors escriuen i els editors corregeixen un llibre. Uns altres fan una aplicació on la gent llegeix un llibre i pren notes. Aquesta pàgina explica com encaixen les peces i què fa cadascuna. També diu què deixa Postext en mans de l'eina, com ara qui pot canviar un text. Acaba amb les pàgines que cal llegir per a cada tipus de feina.",
+  plainSummary: "Aquesta guia és per a desenvolupadors que integren Postext dins les seves pròpies eines. Tant si crees un entorn editorial per escriure i corregir llibres com si construeixes una aplicació de lectura amb notes i subratllats, aquí veuràs com encaixen totes les peces. També aclarim què gestiona Postext i què deixa sempre en mans de la teva aplicació, com ara els permisos o el flux d'aprovació. Al final trobaràs rutes de lectura ordenades segons allò que vulguis construir.",
 };
 
 # Integració
 
-**Un sistema de continguts mostra les pàgines reals del llibre, deixa assenyalar-ne les paraules i hi dibuixa les seves pròpies marques. Postext fa la feina de les pàgines; el sistema conserva el seu flux de treball.**
+**Un sistema de continguts mostra les pàgines reals del llibre, permet assenyalar-ne les paraules i hi dibuixa les seves pròpies marques. Postext s'encarrega de maquetar les pàgines; la teva aplicació manté intacte el seu flux de treball.**
 
-Aquest capítol és per a desenvolupadors que construeixen sobre Postext.
-Quan l'hagi llegit, un sistema podrà maquetar els llibres que desa, mostrar-ne
-les pàgines, convertir el que la gent fa en una pàgina en rangs del text,
-dibuixar-hi marques, conservar-les d'una revisió a l'altra i deixar que la
-gent escrigui a les pàgines, sense llegir el codi font de Postext.
+Aquesta guia està pensada per a desenvolupadors que construeixen aplicacions sobre Postext. Al final del recorregut sabràs maquetar els llibres que deses, mostrar-ne les pàgines en pantalla, traduir les accions de l'usuari en rangs del Markdown, dibuixar-hi marques, conservar-les d'una revisió a l'altra i permetre l'edició directa sobre la pàgina, tot plegat sense haver d'entrar al codi font de Postext.
+
+<Illustration name="IntegrationOverview" data='{"title":"Arquitectura per integrar Postext a la teva aplicació","desc":"La teva aplicació lliura contingut i configuració a buildDocument() i reutilitza l’arbre VDT resultant en visors, editors o generació de PDF en servidor.","caption":"Un mateix nucli en TypeScript alimenta lectors interactius, editors visuals i generació massiva de PDF.","appTitle":"La teva aplicació","appSub":"React, Vue, Node.js…","coreTitle":"Nucli Postext","coreSub":"postext","surfaces":[{"title":"Visor interactiu","pkg":"postext-viewer","desc":"Navegació, zoom, cerca i lectura fluida"},{"title":"Edició en pàgina","pkg":"postext-sandbox","desc":"Selecció, anotacions i edició sincronitzada"},{"title":"Producció PDF/EPUB","pkg":"postext-pdf","desc":"Generació al servidor o al client"}]}' />
 
 ## Dos tipus de sistema
 
-**Sistemes de continguts, editorials i de revisió.** Un equip escriu i
-corregeix llibres en un gestor de continguts. Vol veure les pàgines tal com
-s'imprimiran, seleccionar una frase a la pàgina 37, posar-hi un comentari,
-ratllar una paraula i escriure la correcció entre línies, i tornar a trobar
-aquell comentari quan l'autor hagi reescrit el paràgraf. Una eina de
-traducció o de revisió es fa les mateixes preguntes. Cadascun d'aquests
-passos ha de saber on cau un fragment de text en una pàgina maquetada, i
-això és el que calcula Postext.
+**Sistemes de continguts, editorials i de revisió.** Un equip escriu, revisa i corregeix llibres dins d'un gestor de continguts. Necessita veure les pàgines exactament com sortiran impreses, seleccionar una frase a la pàgina 37 per deixar-hi un comentari, ratllar una paraula, proposar una correcció entre línies i retrobar aquell comentari un cop l'autor ha reescrit el paràgraf. Les eines de traducció o de revisió comparteixen aquestes mateixes necessitats. En tots els casos, el repte és el mateix: saber en quin punt exacte d'una pàgina maquetada cau cada fragment de text. Això és justament el que calcula Postext.
 
-**Aplicacions de lectura i visors.** Una aplicació de lectura, un lector
-electrònic, una plataforma d'estudi o el lector en línia d'una biblioteca
-mostra el llibre acabat. Els seus lectors subratllen passatges, escriuen
-notes al marge i les tornen a trobar a l'edició següent. Algunes aplicacions
-dibuixen les pàgines elles mateixes, en un canvas propi, en 3D o com a
-imatges. Les crides són les mateixes: res de l'API d'integració no sap qui
-mira les pàgines.
+**Aplicacions de lectura i visors.** Una aplicació de lectura, un lector electrònic, una plataforma d'estudi o el visor en línia d'una biblioteca mostren l'edició acabada. Els lectors subratllen passatges, afegeixen notes al marge i les retroben quan es publica una nova edició. Algunes aplicacions dibuixen les pàgines elles mateixes —en un canvas propi, en un entorn 3D o com a imatges estàtiques—. Les crides de l'API són idèntiques: la capa d'integració és completament neutral respecte a qui llegeix o revisa la pàgina.
 
-Tots dos tipus de sistema fan servir els mateixos paquets. Les pàgines
-d'aquest capítol en diuen «el sistema» en tots dos casos.
+Tots dos escenaris fan servir els mateixos paquets. Al llarg d'aquestes pàgines parlarem simplement d'«el sistema» per referir-nos a la teva aplicació en qualsevol dels dos casos.
 
 ## El model
 
-**El Markdown és la referència.** Un llibre és un fitxer Markdown per
-capítol, una configuració (el seu disseny), recursos (figures i taules) i
-fonts. Tot això ho desa el sistema. Tot el que Postext retorna, una pàgina,
-una selecció, una marca, una edició, s'expressa en termes d'aquest Markdown.
+**El Markdown és la font de veritat.** Un llibre consta d'un fitxer Markdown per capítol, una configuració que en defineix el disseny, els recursos (figures i taules) i les fonts. Tot aquest material el desa el sistema. Al seu torn, tot allò que Postext retorna —una pàgina, una selecció, una marca o una edició— s'expressa sempre en coordenades d'aquest Markdown.
 
-**Els rangs són posicions dins del fitxer d'un capítol.** Un rang és
-`{ start, end }`: unitats de codi UTF-16 a la cadena Markdown del capítol tal
-com es va maquetar, comptant el front matter, amb el final exclòs.
-`markdown.slice(start, end)` és el text del rang. Un rang d'un capítol no vol
-dir res en un altre, de manera que el sistema desa el capítol al costat de
-cada rang que conserva.
+**Els rangs assenyalen posicions dins d'un capítol.** Un rang és un objecte `{ start, end }` expressat en unitats de codi UTF-16 sobre la cadena Markdown del capítol tal com es va maquetar (comptant-hi el *front matter*, amb `end` exclòs). Així, `markdown.slice(start, end)` retorna exactament el text del rang. Com que un rang només té sentit dins del seu capítol, el sistema ha de desar sempre la referència al capítol juntament amb cada rang.
 
-La feina va en quatre passos, cadascun amb les seves crides:
+El cicle de treball es divideix en quatre passos, cadascun amb les seves funcions:
 
 <table>
   <thead>
     <tr>
       <th>Pas</th>
-      <th>Des de</th>
-      <th>Fins a</th>
-      <th>Crides</th>
+      <th>Entrada</th>
+      <th>Sortida</th>
+      <th>Crides principals</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Maquetació</td>
       <td>Markdown i configuració</td>
-      <td>Un <code>VDTDocument</code>: cada pàgina, cada línia que hi ha i les posicions d'on ve cada línia</td>
+      <td>Un <code>VDTDocument</code> amb cada pàgina, cada línia i la posició d'origen de cada línia al Markdown</td>
       <td><code>buildDocument</code>, <code>createLayoutWorker().build</code>, <code>buildBundle</code></td>
     </tr>
     <tr>
       <td>Pàgines</td>
-      <td>El document</td>
-      <td>Píxels: un canvas per pàgina, una imatge, un PDF</td>
+      <td>El document maquetat</td>
+      <td>Sortida visual: un canvas per pàgina, una imatge o un PDF</td>
       <td><code>createViewer</code>, <code>renderPageToCanvas</code>, <code>renderPage</code></td>
     </tr>
     <tr>
       <td>Geometria</td>
-      <td>Un rang, o un punt d'una pàgina</td>
-      <td>Els rectangles que cobreix el rang, o la posició, la paraula i el bloc que hi ha sota el punt</td>
+      <td>Un rang o un punt de la pàgina</td>
+      <td>Els rectangles que ocupa el rang, o bé la posició, la paraula i el bloc sota el punter</td>
       <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code></td>
     </tr>
     <tr>
       <td>Marques</td>
       <td>Rangs amb un tipus (ressaltat, ratllat, nota…)</td>
-      <td>Formes en el marc del mateix text, pintades o escrites com a SVG</td>
+      <td>Formes alineades amb el text, pintades sobre el canvas o generades en SVG</td>
       <td><code>setAnnotations</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code></td>
     </tr>
   </tbody>
 </table>
 
-Dues crides més mantenen els rangs al lloc mentre el text canvia. Una
-**àncora** (`textAnchor`) és un rang desat amb les seves paraules i una mica
-de context; `resolveAnchor` la troba en una versió posterior del text, o diu
-que no pot. Una **edició** és un rang i el text que el substitueix: el visor
-comunica com a edicions el que tecleja una persona, `applyEdit` n'escriu una
-al Markdown, i `applyEdits` escriu els canvis propis del sistema i s'emporta
-totes les altres àncores.
+Dues peces més asseguren que els rangs no es perdin quan el text evoluciona:
+- Una **àncora** (`textAnchor`) desa un rang juntament amb les paraules que abasta i una mica de context a banda i banda; `resolveAnchor` la localitza en una versió posterior del capítol o indica si ja no és possible trobar-la.
+- Una **edició** combina un rang amb el text que el substitueix: el visor emet com a edicions tot allò que tecleja l'usuari, `applyEdit` escriu un canvi puntual al Markdown i `applyEdits` aplica canvis del sistema mentre desplaça automàticament la resta d'àncores.
 
 ## Els paquets
 
-`postext` i `postext-viewer` es publiquen junts. Aquest capítol documenta
-`postext` 1.112.0 i `postext-viewer` 0.10.0. Tots dos són a npm i a JSR
-(`@postext/postext`, `@postext/viewer`); vegeu
-[Instal·lació](/ca/docs/integration-quick-start#installació).
+`postext` i `postext-viewer` es publiquen de manera coordinada. Aquesta documentació cobreix `postext` 1.112.0 i `postext-viewer` 0.10.0, disponibles tant a npm com a JSR (`@postext/postext`, `@postext/viewer`); consulta [Instal·lació](/ca/docs/integration-quick-start#installació) per als detalls de configuració.
 
 ```sh
 npm install postext postext-viewer
@@ -118,141 +87,125 @@ npm install postext postext-viewer
 <table>
   <thead>
     <tr>
-      <th>Entrada</th>
-      <th>Per a</th>
-      <th>Noms principals</th>
+      <th>Punt d'entrada</th>
+      <th>Per a què serveix</th>
+      <th>Exportacions principals</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>postext</code></td>
-      <td>Maquetar un capítol o un llibre, pintar pàgines, carregar fonts i imatges, i les crides de geometria que necessita un sistema</td>
+      <td>Maquetar un capítol o un llibre sencer, renderitzar pàgines, carregar fonts i imatges, i consultar la geometria bàsica del text</td>
       <td><code>buildDocument</code>, <code>buildDocumentWithFonts</code>, <code>prepareFonts</code>, <code>registerResourceImage</code>, <code>renderPageToCanvas</code>, <code>rangeRects</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, <code>sourceAt</code>, <code>continuationAfter</code>, <code>openBundle</code>, <code>buildBundle</code>, <code>createLayoutAhead</code></td>
     </tr>
     <tr>
       <td><code>postext/geometry</code></td>
-      <td>Les crides de geometria i les peces amb què es construeixen (col·locació de línies, matrius de marc, moviments del cursor), per a un sistema que pinta el seu propi cursor o la seva pròpia selecció</td>
+      <td>Funcions de geometria i peces de baix nivell (posició de línies, matrius de marc, navegació del cursor) per a sistemes que dibuixen el seu propi cursor o la seva selecció</td>
       <td><code>rangeRects</code>, <code>caretRect</code>, <code>moveCaret</code>, <code>blockFrameMatrix</code></td>
     </tr>
     <tr>
       <td><code>postext/annotate</code></td>
-      <td>Àncores, edicions i marques: funcions pures que funcionen en un navegador, en un worker o a Node</td>
+      <td>Àncores, edicions i marques: funcions pures que funcionen tant al navegador com en un worker o a Node</td>
       <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
     </tr>
     <tr>
       <td><code>postext/worker</code></td>
-      <td>La maquetació en un Web Worker, perquè la pàgina web continuï lliure mentre es maqueta un capítol</td>
-      <td><code>createLayoutWorker</code>; els mètodes <code>build</code>, <code>prepareFonts</code>, <code>registerFonts</code>, <code>warm</code> i <code>dispose</code> del seu control</td>
+      <td>Maquetació dins d'un Web Worker per mantenir la interfície fluida mentre es compon un capítol</td>
+      <td><code>createLayoutWorker</code> i els mètodes del seu controlador: <code>build</code>, <code>prepareFonts</code>, <code>registerFonts</code>, <code>warm</code> i <code>dispose</code></td>
     </tr>
     <tr>
       <td><code>postext/bundle</code></td>
-      <td>Fitxers <code>.postext</code> i configuracions desades: les crides de paquet de <code>postext</code>, més el còdec de baix nivell i les versions de les regles</td>
+      <td>Fitxers <code>.postext</code> i configuracions desades: les utilitats de paquet de <code>postext</code> més el còdec de baix nivell i la gestió de versions de regles</td>
       <td><code>openBundle</code>, <code>createBundle</code>, <code>buildBundle</code>, <code>layOutChapter</code>, <code>CONFIG_VERSION</code>, <code>migrateConfig</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer</code></td>
-      <td>El visor de pàgines: pàgines en una columna amb desplaçament, seleccions i pulsacions com a rangs del Markdown, marques, capes del sistema, un cursor i entrada de text</td>
+      <td>El visor de pàgines: columna amb desplaçament, seleccions i clics traduïts a rangs del Markdown, marques, capes personalitzades, cursor i entrada de text</td>
       <td><code>createViewer</code>, <code>DEFAULT_LABELS</code>, <code>viewerStyles</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/react</code></td>
-      <td>El visor com a component de React</td>
+      <td>El visor empaquetat com a component de React</td>
       <td><code>&lt;PostextViewer&gt;</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/markdown</code></td>
-      <td>Una edició de la pàgina escrita al Markdown, amb la sintaxi del Markdown escapada; pura, sense navegador</td>
+      <td>Aplicació d'edicions de pàgina sobre el Markdown escapant-ne automàticament la sintaxi; codi pur, sense dependre del navegador</td>
       <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/editor</code></td>
-      <td>L'editor de pàgines per a un sistema que desa Markdown: un visor, un worker de maquetació, <code>applyEdit</code> i un historial de desfer en una sola crida</td>
+      <td>Editor complet sobre pàgina per a sistemes basats en Markdown: reuneix visor, worker de maquetació, <code>applyEdit</code> i historial de desfer en una sola crida</td>
       <td><code>createPageEditor</code>, <code>createHistory</code>, <code>groupOf</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/editor/react</code></td>
-      <td>L'editor de pàgines com a component de React, separat de <code>postext-viewer/react</code> perquè un sistema que només fa servir el visor no carregui cap worker de maquetació</td>
+      <td>L'editor de pàgines com a component de React, separat de <code>postext-viewer/react</code> perquè un sistema que només vol el visor no arrossegui cap worker de maquetació</td>
       <td><code>&lt;PageEditor&gt;</code></td>
     </tr>
     <tr>
       <td><code>postext-viewer/styles.css</code></td>
-      <td>El full d'estils del visor com a fitxer, per a una pàgina web la política de seguretat de contingut de la qual rebutja l'element <code>&lt;style&gt;</code> que afegeix el visor (només a npm)</td>
-      <td>es carrega amb <code>injectStyles: false</code></td>
+      <td>El full d'estils del visor com a fitxer independent, útil quan la política de seguretat de contingut (CSP) bloqueja l'element <code>&lt;style&gt;</code> injectat pel visor (només a npm)</td>
+      <td>es carrega combinat amb <code>injectStyles: false</code></td>
     </tr>
   </tbody>
 </table>
 
-Tot funciona al navegador. `postext`, `postext/geometry`,
-`postext/annotate`, `postext/bundle` i `postext-viewer/markdown` també
-funcionen a Node, Bun i Deno, amb un `OffscreenCanvas` com `@napi-rs/canvas`
-per a la maquetació, de manera que un servidor pot generar imatges de pàgina
-amb les seves marques o un PDF de comentaris (vegeu [Servidor i cadenes de
-processament](/ca/docs/integration-server)).
+Tots els punts d'entrada funcionen al navegador. A més, `postext`, `postext/geometry`, `postext/annotate`, `postext/bundle` i `postext-viewer/markdown` també funcionen a Node, Bun i Deno amb una implementació d'`OffscreenCanvas` com `@napi-rs/canvas`. Això permet que un servidor generi imatges de pàgina anotades o un PDF de revisió de manera automatitzada (vegeu [Servidor i cadenes de processament](/ca/docs/integration-server)).
 
 ## El que queda en mans del sistema
 
-Postext no sap res de persones, rols, estats ni decisions. En cap d'aquests
-paquets no hi ha cap «revisor», cap «canvi pendent» ni cap botó d'«aprovar»,
-i no n'hi haurà. Un sistema de continguts ja té el seu propi model de qui pot
-fer què. Desa els comentaris i els suggeriments a la seva pròpia base de
-dades. Decideix si una paraula ratllada és un suggeriment, una ordre o un
-canvi ja fet.
+Postext no modela persones, rols, estats ni fluxos d'aprovació. En cap d'aquests paquets no hi trobaràs un «revisor», un «canvi pendent» ni un botó d'«aprovar», ni està previst afegir-n'hi. Cada sistema de continguts ja defineix qui pot editar, desa comentaris i suggeriments a la seva pròpia base de dades i decideix si una paraula ratllada representa un suggeriment, una instrucció o una correcció ja consolidada.
 
-El sistema tradueix els seus registres al que Postext entén:
+La feina del sistema consisteix a traduir els seus registres al vocabulari mínim que entén Postext:
 
-- un **rang** del Markdown (`{ start, end }`, posicions UTF-16 al fitxer del capítol, comptant el front matter);
-- una **àncora**, el rang amb el text que cobria i una mica de context a cada costat, per desar-la al costat del registre;
-- una **anotació**, un rang amb un tipus de marca (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) i, si cal, un color, una etiqueta o un text;
-- una **edició**, un rang i el text que el substitueix.
+- un **rang** del Markdown (`{ start, end }`, posicions UTF-16 dins el fitxer del capítol, comptant-hi el *front matter*);
+- una **àncora**, és a dir, el rang acompanyat del text que cobreix i una mica de context a cada costat, per desar-la al costat del registre;
+- una **anotació**, un rang associat a un tipus de marca (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) i, opcionalment, a un color, una etiqueta o un text;
+- una **edició**, un rang i el text que l'ha de substituir.
 
-Tota la resta (fils, autors, avisos, acceptar un suggeriment i escriure'l al
-Markdown, desar, permisos) és codi del sistema. `applyEdits` escriu el
-Markdown i mou les altres àncores, però decidir quan cridar-la correspon al
-sistema. El visor no rebutja res pel seu compte: un sistema que bloqueja una
-part del text rebutja les seleccions i les edicions que el visor li comunica
-(`preventDefault()`).
+Tota la lògica restant —fils de discussió, autoria, notificacions, acceptació de suggeriments, desament i permisos— pertany íntegrament al sistema. `applyEdits` modifica el Markdown i actualitza la resta d'àncores, però és el sistema qui decideix quan invocar-la. De la mateixa manera, el visor no bloqueja res pel seu compte: si el sistema restringeix una secció del text, només cal que cancel·li amb `preventDefault()` les seleccions o edicions que el visor li notifiqui.
 
 ## Per on començar
 
-Cada camí dona les pàgines en l'ordre en què cal llegir-les.
+Tria el recorregut que millor encaixa amb el teu projecte i segueix les pàgines en l'ordre indicat:
 
-**Mostrar les pàgines d'un llibre en un CMS, amb seleccions i marques.**
-1. [Inici ràpid](/ca/docs/integration-quick-start): un capítol al visor, una selecció convertida en ressaltat i desada.
-2. [Carregar llibres](/ca/docs/integration-books): del magatzem del sistema a capítols maquetats, fonts i imatges, un worker, què cal desar.
-3. [El visor de pàgines](/ca/docs/integration-viewer), i després la [Referència del visor](/ca/docs/integration-viewer-reference) per a cada opció, esdeveniment i mètode.
-4. [Marques d'anotació](/ca/docs/integration-marks) per als tipus de marca i el seu aspecte.
+**Mostrar les pàgines d'un llibre dins d'un CMS, amb seleccions i marques.**
+1. [Inici ràpid](/ca/docs/integration-quick-start): carrega un capítol al visor, converteix una selecció en ressaltat i desa-la.
+2. [Carregar llibres](/ca/docs/integration-books): passa del teu magatzem de dades a capítols maquetats amb fonts, imatges, un worker i què convé persistir.
+3. [El visor de pàgines](/ca/docs/integration-viewer) i, a continuació, la [Referència del visor](/ca/docs/integration-viewer-reference) per a totes les opcions, esdeveniments i mètodes.
+4. [Marques d'anotació](/ca/docs/integration-marks) per conèixer tots els tipus de marca i personalitzar-ne l'aspecte.
 
-**Mantenir els comentaris al seu lloc mentre el text canvia.**
-1. [Àncores i edicions](/ca/docs/integration-anchors), abans de dissenyar les taules: desa àncores, no posicions soltes.
-2. [Carregar llibres](/ca/docs/integration-books#què-cal-desar) per als textos dels capítols on compten les àncores.
+**Conservar comentaris i marques mentre el text canvia.**
+1. [Àncores i edicions](/ca/docs/integration-anchors): llegeix-la abans de dissenyar el teu esquema de base de dades —desa sempre àncores, no posicions aïllades—.
+2. [Carregar llibres](/ca/docs/integration-books#què-cal-desar) per entendre sobre quina versió del text del capítol es resolen les àncores.
 
-**Dibuixar sobre pàgines que el sistema ja mostra** (imatges de pàgina de la línia d'ordres, el renderitzador HTML, un canvas propi).
-1. [El text a la pàgina](/ca/docs/integration-geometry): on cau un rang, què hi ha sota un punt.
-2. [Marques d'anotació](/ca/docs/integration-marks): marques en un canvas o com a SVG sobre una imatge.
+**Dibuixar marques sobre pàgines que el sistema ja renderitza** (imatges generades des de la línia d'ordres, renderitzador HTML o canvas propi).
+1. [El text a la pàgina](/ca/docs/integration-geometry): calcula on cau un rang i què hi ha sota qualsevol punt.
+2. [Marques d'anotació](/ca/docs/integration-marks): pinta marques sobre un canvas o genera capes SVG damunt d'una imatge.
 
-**Fer una aplicació de lectura.**
+**Construir una aplicació de lectura.**
 1. [Inici ràpid](/ca/docs/integration-quick-start).
-2. [Aplicacions de lectura i altres visors](/ca/docs/integration-readers): un subratllador, un quadern del lector i les mateixes marques en un visor que l'aplicació dibuixa pel seu compte.
+2. [Aplicacions de lectura i altres visors](/ca/docs/integration-readers): crea un subratllador, un quadern de notes del lector i reutilitza les mateixes marques dins d'un visor dibuixat a mida.
 
-**Deixar que la gent escrigui a les pàgines.**
-1. [Editar a la pàgina](/ca/docs/integration-editing): el cursor, les tecles, la superfície d'entrada, els esdeveniments `edit` i `applyEdit`; i un sistema el model del qual no és Markdown.
-2. [L'editor de pàgines](/ca/docs/integration-page-editor): tot el cicle en una sola crida per a un sistema que desa Markdown, amb desfer, desament i els temps mesurats d'una tecla.
+**Permetre que l'usuari escrigui directament a la pàgina.**
+1. [Editar a la pàgina](/ca/docs/integration-editing): cursor, dreceres de teclat, superfície d'entrada, esdeveniments `edit` i `applyEdit`, inclòs el cas de sistemes el model dels quals no és Markdown.
+2. [L'editor de pàgines](/ca/docs/integration-page-editor): tot el cicle d'edició en una sola crida per a sistemes basats en Markdown, amb desfer, desament i mesura de latència per tecla.
 
-**Fer funcionar Postext en un servidor o en una cadena de processament de continguts.**
-1. [Servidor i cadenes de processament](/ca/docs/integration-server): Node, imatges de pàgina amb les seves marques, PDF, exportacions a EPUB, Word i InDesign, la línia d'ordres i comprovacions.
+**Executar Postext en un servidor o en una cadena de processament.**
+1. [Servidor i cadenes de processament](/ca/docs/integration-server): execució a Node, imatges de pàgina anotades, PDF, exportació a EPUB, Word i InDesign, línia d'ordres i validacions.
 
-**Passar a producció.**
-1. [Producció](/ca/docs/integration-production): pressupostos de rendiment i de memòria, seguretat, accessibilitat, idiomes, versions, proves i resolució de problemes.
+**Preparar el pas a producció.**
+1. [Producció](/ca/docs/integration-production): pressupostos de rendiment i memòria, seguretat, accessibilitat, internacionalització, gestió de versions, proves i resolució de problemes.
 
 ## Al Receptari
 
-El [Receptari](/ca/cookbook) té una part per a desenvolupadors: exemples
-petits i executables de cada pas, cadascun amb el seu propi CodePen.
+El [Receptari](/ca/cookbook) inclou una secció dedicada a desenvolupadors amb exemples breus i executables per a cada pas, cadascun acompanyat del seu propi CodePen.
 
 <table>
   <thead>
     <tr>
-      <th>Tasca</th>
+      <th>Objectiu</th>
       <th>Receptes</th>
     </tr>
   </thead>
@@ -262,7 +215,7 @@ petits i executables de cada pas, cadascun amb el seu propi CodePen.
       <td><a href="/ca/cookbook/book-in-a-page-viewer">Un llibre en un visor de pàgines</a>; <a href="/ca/cookbook/own-canvas-page-view">el teu propi canvas, sense el visor</a></td>
     </tr>
     <tr>
-      <td>Llegir el que assenyala la gent</td>
+      <td>Llegir el que assenyala l'usuari</td>
       <td><a href="/ca/cookbook/selection-as-markdown-range">Una selecció com a rang del Markdown</a>; <a href="/ca/cookbook/click-to-markdown-source">un clic de tornada a l'original</a></td>
     </tr>
     <tr>
@@ -274,7 +227,7 @@ petits i executables de cada pas, cadascun amb el seu propi CodePen.
       <td><a href="/ca/cookbook/marks-as-svg-over-pages">Marques com a SVG sobre imatges de pàgina, per a un informe</a></td>
     </tr>
     <tr>
-      <td>Conservar les marques d'una revisió a l'altra</td>
+      <td>Conservar les marques entre revisions</td>
       <td><a href="/ca/cookbook/anchors-through-a-revision">Àncores després d'una revisió</a>; <a href="/ca/cookbook/applying-accepted-edits">aplicar els canvis acceptats i portar-hi les altres notes</a></td>
     </tr>
     <tr>

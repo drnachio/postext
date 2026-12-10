@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Configurazione: note e riferimenti',
   sidebarTitle: 'Note e riferimenti',
-  description: 'Note a piè di pagina, numeri di riga, rimandi e citazioni, l’indice dei contenuti e l’indice analitico',
+  description: 'Note a piè di pagina, numeri di riga nel margine, rimandi incrociati, citazioni e bibliografia, link e codici QR su carta, indice dei contenuti e indice analitico',
   lang: 'it',
   lastUpdated: '2026-10-31',
   readingTime: '29 min',
   order: 12,
   parent: 'configuration',
-  plainSummary: "Questa pagina riguarda le impostazioni delle parti di un libro che rimandano altrove. Le note a piè di pagina stanno in fondo alla pagina, e i numeri di riga stanno nel margine. I rimandi indicano una figura, una sezione o una pagina, e le citazioni indicano le opere che citi. L’indice elenca i capitoli, e l’indice analitico in fondo al libro elenca i termini con le loro pagine. Ogni sezione spiega l’aspetto di questi elementi e come vengono numerati.",
+  plainSummary: "Questa pagina raccoglie le impostazioni per l’apparato critico e di navigazione del tuo libro, cioè tutti gli elementi che guidano chi legge tra le pagine e le fonti. Puoi decidere dove si collocano le note a piè di pagina, come scorrono i numeri di riga nel margine e in che modo compaiono rimandi incrociati, citazioni bibliografiche e link stampati. Trovi inoltre tutte le regole tipografiche e di raggruppamento per l’indice dei contenuti e l’indice analitico di fine volume. Ogni contatore, etichetta e numero di pagina si ricalcola automaticamente non appena cambia una riga del manoscritto.",
 };
 
 # Configurazione: note e riferimenti
 
+<Illustration name="NotesReferencesMap" data='{"title":"Come Postext collega note a piè di pagina, note a margine, rimandi e indici","desc":"I richiami nel testo si collegano automaticamente a note a piè di pagina, glosse laterali, rimandi incrociati e numeri di pagina dell’indice.","caption":"Tutte le note, i richiami e gli indici si ricalcolano da soli appena cambia una sola riga del libro.","pageLabel":"Pagina composta","bodyText":"Testo principale con richiami","refCall":":ref{id=\"fig-1\"}","footnoteCall":"Nota al piede [^1]","marginNote":"Nota a margine","footnoteBox":"1. Nota collocata al piede della sua colonna","tocIndex":"Indici e citazioni"}' />
 
 ## Note a piè di pagina
 
-La proprietà `footnotes` stabilisce dove vanno le note citate con `[^id]`, come sono numerate e che aspetto hanno. Il markup è descritto in [Formato del documento](/it/docs/document-format-notes-references#note-a-piè-di-pagina).
+Le note a piè di pagina tengono commenti, glosse e riferimenti vicini al passo che li richiama senza appesantire la prosa principale. La proprietà `footnotes` stabilisce dove vanno le note citate con `[^id]`, come sono numerate e che aspetto hanno richiami, filetti e testo. Per la sintassi Markdown vedi [Formato del documento](/it/docs/document-format-notes-references#note-a-piè-di-pagina).
 
 ```ts
 interface FootnotesConfig {
@@ -64,73 +65,73 @@ interface FootnotesConfig {
       <td><code>placement</code></td>
       <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
       <td><code>'column'</code> (libri giapponesi in verticale: <code>'chapterEnd'</code>)</td>
-      <td><code>'column'</code> colloca ogni nota al piede della colonna che contiene la riga che la cita, sotto un breve filetto; in un’impaginazione a una colonna è il piede della pagina. <code>'chapterEnd'</code> colloca tutte le note di un capitolo dopo il suo ultimo blocco, in ordine di citazione. <code>'spread'</code> (傍注, solo testo verticale) colloca le note citate in entrambe le pagine di una doppia pagina alla fine della sua pagina dispari, la pagina sinistra di un libro rilegato a destra, sotto il filetto: le note citate nella pagina pari la aspettano, una nota che lascerebbe alla pagina dispari meno di una riga di testo resta al piede della pagina pari insieme a quelle che la seguono, e un capitolo che termina su una pagina pari vi conserva le note in attesa. Nel testo orizzontale ripiega su <code>'column'</code> con un avviso <code>unknownConfigValue</code>. Da postext 1.16.</td>
+      <td><code>'column'</code> colloca ogni nota al piede della colonna che contiene la riga di richiamo, sotto un breve filetto (su una pagina a colonna singola coincide con il piede della pagina). <code>'chapterEnd'</code> raccoglie tutte le note del capitolo dopo il suo ultimo blocco, in ordine di citazione. <code>'spread'</code> (傍注, solo testo verticale) raggruppa le note di entrambe le pagine di una doppia pagina al termine della pagina dispari — quella sinistra in un libro rilegato a destra — sotto il filetto: le note richiamate sulla pagina pari attendono quella dispari, a meno che non lascino a quest’ultima meno di una riga di testo (nel qual caso restano sulla pagina pari con le successive); se un capitolo si chiude su una pagina pari, le note in attesa rimangono lì. Nel testo orizzontale ripiega su <code>'column'</code> con l’avviso <code>unknownConfigValue</code>. Da postext 1.16.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (libri giapponesi in orizzontale, e note al piede della colonna in russo e nelle lingue che ne condividono gli usi: <code>'page'</code>; con <code>placement: 'spread'</code>: <code>'spread'</code>; con <code>numberFormat: 'symbols'</code> al piede della colonna: <code>'page'</code>)</td>
-      <td><code>'chapter'</code> ricomincia da 1 sotto ogni titolo di livello 1 e all’inizio di ogni documento. <code>'document'</code> prosegue per tutto il documento e, in un libro impaginato capitolo per capitolo, da un capitolo al successivo (<code>continuationAfter</code> riporta l’ultimo numero come <code>continuation.footnoteNumber</code>). <code>'page'</code> ricomincia da 1 a ogni pagina e <code>'column'</code> a ogni colonna, contando le note dove l’impaginazione le colloca (le colonne di una pagina in ordine di lettura): il consueto 页下注 di un libro cinese. Il documento viene impaginato, numerato in base a dove sono finite le sue note e impaginato di nuovo finché i numeri non restano stabili (al massimo tre build in più). Entrambi si applicano alle note al piede della colonna: con <code>placement: 'chapterEnd'</code> le note sono numerate per capitolo. <code>'spread'</code> ricomincia a ogni doppia pagina (pagine 2–3, 4–5…), in ordine di citazione, per <code>placement: 'spread'</code>.</td>
+      <td><code>'chapter'</code> (libri giapponesi in orizzontale, e note al piede della colonna in russo e nelle lingue con usi affini: <code>'page'</code>; con <code>placement: 'spread'</code>: <code>'spread'</code>; con <code>numberFormat: 'symbols'</code> al piede della colonna: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> riparte da 1 sotto ogni titolo di livello 1 e all’inizio di ciascun documento. <code>'document'</code> prosegue in modo continuo per l’intero documento e, nei libri impaginati capitolo per capitolo, passa da un capitolo al successivo (<code>continuationAfter</code> riporta l’ultimo valore in <code>continuation.footnoteNumber</code>). <code>'page'</code> riparte a ogni pagina e <code>'column'</code> a ogni colonna, seguendo l’ordine di lettura delle colonne (la convenzione 页下注 dei libri cinesi): Postext impagina, numera secondo la posizione finale e reimpagina finché i numeri non si stabilizzano (al massimo tre passate in più). Entrambi valgono solo al piede della colonna: con <code>placement: 'chapterEnd'</code> la numerazione è sempre per capitolo. <code>'spread'</code> riparte a ogni doppia pagina (pagine 2–3, 4–5…), in ordine di citazione, con <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>string</code></td>
       <td><code>'decimal'</code></td>
-      <td>Come si scrivono i numeri, in una qualsiasi delle grafie accettate dalle impostazioni di numerazione: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (o <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>… La usano sia il richiamo sia il numero che apre la nota. <code>circled-decimal</code> scrive in decimale i numeri oltre il 50. Un nome sconosciuto numera in decimale, con un avviso <code>unknownNumberFormat</code>. <code>'symbols'</code> (o <code>'&#42;'</code>) contrassegna le note con simboli di richiamo, a turno quelli di <code>symbols</code>: &#42; † ‡ § ‖ ¶, poi raddoppiati (&#42;&#42; †† ‡‡…) e triplicati; le note vengono allora contate di nuovo a ogni pagina, a meno che non sia impostato <code>numbering</code>. Da postext 1.19.</td>
+      <td>Grafia usata sia per il richiamo nel testo sia per il numero che apre la nota, in una qualsiasi delle forme accettate per la numerazione: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (o <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code> e così via. Oltre il 50, <code>circled-decimal</code> passa alle cifre decimali; un nome sconosciuto ripiega sul decimale con un avviso <code>unknownNumberFormat</code>. <code>'symbols'</code> (o <code>'&#42;'</code>) usa a turno i segni di <code>symbols</code> (&#42; † ‡ § ‖ ¶), poi raddoppiati (&#42;&#42; †† ‡‡…) e triplicati, impostando automaticamente il conteggio per pagina salvo diversa indicazione di <code>numbering</code>. Da postext 1.19.</td>
     </tr>
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (russo e lingue che ne condividono gli usi: <code>['&#42;']</code>)</td>
-      <td>La sequenza che scrive <code>numberFormat: 'symbols'</code>, raddoppiata e poi triplicata quando si esaurisce. I file latini di Google Fonts e Fontsource contengono &#42; † § ¶ (la croce in <code>latin-ext</code>) ma né ‡ né ‖, che il PDF disegna allora con il glifo <code>.notdef</code> del carattere, con un avviso <code>missingGlyph</code>: con un carattere del genere, escludili (<code>['&#42;', '†', '§', '¶']</code>) o componi le note in un carattere che li abbia. Le stringhe vuote vengono scartate e un elenco vuoto mantiene il valore predefinito. Da postext 1.19.</td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (russo e lingue affini: <code>['&#42;']</code>)</td>
+      <td>Sequenza di simboli usata da <code>numberFormat: 'symbols'</code>, raddoppiata e poi triplicata una volta esaurita. I sottoinsiemi latini di Google Fonts e Fontsource includono &#42; † § ¶ (la croce in <code>latin-ext</code>) ma non ‡ né ‖: nei PDF questi due disegnano il glifo <code>.notdef</code> con un avviso <code>missingGlyph</code>, perciò escludili (<code>['&#42;', '†', '§', '¶']</code>) o scegli un font che li contenga. Le stringhe vuote vengono scartate, mentre un elenco vuoto ripristina il valore predefinito. Da postext 1.19.</td>
     </tr>
     <tr>
       <td><code>markerPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'superscript'</code> innalza il richiamo nel testo e il numero che apre la nota, in corpo ridotto. <code>'inline'</code> li colloca sulla linea di base: il richiamo a <code>markerSize</code>, il numero della nota al corpo della nota; nel testo verticale un richiamo cerchiato in linea sta dritto in una cella propria. <code>'right'</code> colloca un richiamo ridotto a filo del lato destro di una riga verticale, come i libri giapponesi in verticale compongono （1）; nel testo orizzontale è un apice. <code>'side'</code> (合印) colloca un piccolo richiamo accanto alla parola marcata, dal lato del suo ruby, terminando dove termina l’ultimo carattere della parola; non occupa spazio nella riga, che va a capo e si giustifica come se non ci fosse, e uno spazio tra le righe troppo stretto per accoglierlo viene segnalato come <code>rubyExceedsLeading</code>. <code>'auto'</code> equivale a inline per <code>circled-decimal</code>, a <code>'right'</code> in un libro giapponese in verticale, e ad apice negli altri casi. In ogni caso il richiamo resta con il carattere che lo precede e non apre mai una riga.</td>
+      <td><code>'superscript'</code> compone in apice, a corpo ridotto, sia il richiamo nel testo sia il numero che apre la nota. <code>'inline'</code> li poggia sulla linea di base (il richiamo a <code>markerSize</code>, il numero della nota al corpo della nota); nel testo verticale un richiamo cerchiato in linea sta dritto nella propria cella. <code>'right'</code> allinea un richiamo ridotto lungo il lato destro della riga verticale, come nei libri giapponesi verticali （1）; nel testo orizzontale ripiega sull’apice. <code>'side'</code> (合印) accosta un piccolo richiamo al lato del ruby della parola citata, allineato al suo ultimo carattere, senza occupare larghezza nella riga né alterare la giustificazione (un’interlinea troppo stretta genera l’avviso <code>rubyExceedsLeading</code>). <code>'auto'</code> equivale a inline per <code>circled-decimal</code>, a <code>'right'</code> nei libri giapponesi verticali e ad apice altrove. In ogni modalità il richiamo rimane legato al carattere precedente e non apre mai una riga.</td>
     </tr>
     <tr>
       <td><code>markerSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code>; <code>0.6em</code> per <code>'side'</code>, <code>0.7em</code> per <code>'right'</code></td>
-      <td>Corpo di un richiamo in linea, laterale o a destra; <code>em</code> è il corpo del testo che lo circonda (<code>0.75em</code> è una riduzione comune). Nessun effetto su un richiamo in apice.</td>
+      <td>Corpo del richiamo in linea, laterale o a destra; <code>em</code> si misura sul testo che lo circonda (<code>0.75em</code> è una riduzione frequente). Ignorato per i richiami in apice.</td>
     </tr>
     <tr>
       <td><code>numberGap</code></td>
       <td><code>'en' | 'em'</code></td>
       <td><code>'en'</code> (note giapponesi dopo il capitolo: <code>'em'</code>)</td>
-      <td>Lo spazio dopo il numero che apre una nota: uno spazio en, o un em pieno della nota (uno spazio ideografico quando il numero o la nota contengono testo CJK), mai allargato né spezzato. Da postext 1.16.</td>
+      <td>Spazio fisso e indivisibile dopo il numero che apre la nota: uno spazio enne o un em pieno della nota (uno spazio ideografico quando il numero o la nota contengono testo CJK). Da postext 1.16.</td>
     </tr>
     <tr>
       <td><code>markerTemplate</code></td>
       <td><code>string</code></td>
       <td><code>'&#123;n&#125;'</code> (libri giapponesi in verticale: <code>'（&#123;n&#125;）'</code>)</td>
-      <td>Come si scrive il numero di una nota, dove <code>&#123;n&#125;</code> sta per il numero nel formato di numerazione e nelle cifre del documento: <code>'(&#123;n&#125;)'</code> dà i richiami tra parentesi dei libri arabi, «(١)». Scrive allo stesso modo il richiamo nel testo e il numero che apre la nota. Un modello senza <code>&#123;n&#125;</code> si legge come il valore predefinito.</td>
+      <td>Modello che racchiude sia il richiamo nel testo sia il numero della nota, sostituendo <code>&#123;n&#125;</code> con il numero formattato nelle cifre del documento: per esempio, <code>'(&#123;n&#125;)'</code> produce i richiami tra parentesi dei libri arabi, «(١)». Un modello privo di <code>&#123;n&#125;</code> ripiega sul valore predefinito.</td>
     </tr>
     <tr>
       <td><code>noteNumberPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline'</code></td>
       <td><code>'auto'</code></td>
-      <td>Dove sta il numero che apre la nota, in apice o sulla riga al corpo della nota. <code>'auto'</code> segue <code>markerPosition</code>. I libri arabi mettono in apice il richiamo nel testo e collocano sulla riga il numero proprio della nota.</td>
+      <td>Posizione del numero che apre la nota: in apice o sulla linea di base al corpo della nota. <code>'auto'</code> segue <code>markerPosition</code>. Nei libri arabi, di norma, il richiamo nel testo sta in apice mentre il numero nella nota poggia sulla riga.</td>
     </tr>
     <tr>
       <td><code>chapterEndAlign</code></td>
       <td><code>'foot' | 'text'</code></td>
       <td><code>'foot'</code></td>
-      <td>Con <code>placement: 'chapterEnd'</code>: <code>'foot'</code> colloca al piede della colonna le note che la chiudono, con le righe avanzate che restano tra il testo e le note, come stanno le note al piede della colonna. <code>'text'</code> le colloca subito sotto il testo.</td>
+      <td>Valido con <code>placement: 'chapterEnd'</code>. <code>'foot'</code> àncora le note al piede della colonna conclusiva, lasciando lo spazio vuoto tra il testo e le note come avviene a piè di colonna; <code>'text'</code> le colloca subito sotto l’ultimo paragrafo.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Corpo del testo delle note. <code>em</code> e <code>rem</code> sono il corpo del testo corrente. Le note usano la famiglia e i pesi del testo corrente.</td>
+      <td>Corpo delle note (<code>em</code> e <code>rem</code> si riferiscono al corpo del testo corrente). Le note ereditano famiglia e pesi dal testo corrente.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.25em</code></td>
-      <td>Interlinea del testo delle note; <code>em</code> è il corpo della nota. Le note sono fuori dalla griglia della linea di base: si impilano a partire dal piede della colonna, e il testo sopra di esse resta sulla griglia.</td>
+      <td>Interlinea delle note, dove <code>em</code> si riferisce al corpo della nota stessa. Le note escono dalla griglia della linea di base: si impilano dal piede della colonna verso l’alto, mentre il testo sovrastante resta agganciato alla griglia.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -142,61 +143,61 @@ interface FootnotesConfig {
       <td><code>textAlign</code></td>
       <td><code>TextAlign</code></td>
       <td>allineamento del testo corrente</td>
-      <td>Allineamento del testo delle note.</td>
+      <td>Allineamento dei paragrafi delle note.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>Dove le note vanno a capo tra caratteri cinesi, giapponesi e coreani, indipendentemente dal testo corrente (vedi <a href="/it/docs/configuration-east-asian#tipografia-dellasia-orientale"><code>cjk.wordBreak</code></a>). <code>'keep-all'</code> tiene unita una sequenza di tali caratteri: le letture citate in una nota in inglese (<code>看月光</code>) non hanno più bisogno di un word joiner tra ogni coppia di caratteri, mentre le poesie della pagina continuano ad andare a capo tra due caratteri qualsiasi. <code>'normal'</code> fa il contrario in un documento che imposta <code>'keep-all'</code>. Lo adottano le note al piede della colonna, alla fine del capitolo e accanto a una doppia pagina. Da postext 1.28.</td>
+      <td>Regola l’andata a capo tra caratteri cinesi, giapponesi e coreani nelle note, in modo indipendente dal testo corrente (vedi <a href="/it/docs/configuration-east-asian#tipografia-dellasia-orientale"><code>cjk.wordBreak</code></a>). Impostando <code>'keep-all'</code>, le parole citate in una nota occidentale (<code>看月光</code>) restano unite senza inserire word joiner, mentre le poesie della pagina continuano ad andare a capo tra due caratteri qualsiasi; <code>'normal'</code> ottiene l’effetto opposto quando il documento usa <code>'keep-all'</code>. Vale per note a piè di colonna, a fine capitolo e su doppia pagina. Da postext 1.28.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Rientro della seconda riga e delle successive di una nota, perché si allineino oltre il suo numero.</td>
+      <td>Rientro della seconda riga e delle righe successive di una nota, così da allinearle in modo ordinato oltre il numero iniziale.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td><code>0</code> (russo e lingue che ne condividono gli usi: <code>1.5em</code>)</td>
-      <td>Rientro della prima riga di una nota, numero compreso. Un <code>hangingIndent</code> compone invece la nota con rientro sporgente. Da postext 1.100; vedi <a href="/it/docs/cyrillic-layout#note-contate-per-pagina">Note contate per pagina</a>.</td>
+      <td><code>0</code> (russo e lingue affini: <code>1.5em</code>)</td>
+      <td>Rientro della prima riga di una nota, numero compreso. L’eventuale impostazione di <code>hangingIndent</code> prevale e compone invece la nota con rientro sporgente. Da postext 1.100; vedi <a href="/it/docs/cyrillic-layout#note-contate-per-pagina">Note contate per pagina</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Spazio tra due note.</td>
+      <td>Spazio verticale aggiuntivo tra una nota e la successiva.</td>
     </tr>
     <tr>
       <td><code>spaceAbove</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Spazio tra l’ultima riga di testo e il filetto; <code>em</code> è il corpo del testo corrente. Con <code>'chapterEnd'</code> e <code>chapterEndAlign: 'text'</code>, <code>spaceAbove</code> + <code>spaceBelowRule</code> è lo spazio tra il testo e la prima nota.</td>
+      <td>Spazio tra l’ultima riga di testo corrente e il filetto separatore (<code>em</code> si misura sul corpo del testo corrente). Con <code>'chapterEnd'</code> e <code>chapterEndAlign: 'text'</code>, la somma <code>spaceAbove</code> + <code>spaceBelowRule</code> determina la distanza tra il testo e la prima nota.</td>
     </tr>
     <tr>
       <td><code>spaceBelowRule</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.4em</code></td>
-      <td>Spazio tra il filetto e la prima nota.</td>
+      <td>Spazio tra il filetto separatore e la prima nota.</td>
     </tr>
     <tr>
       <td><code>separator.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Disegna il filetto sopra le note di ogni colonna. Con <code>false</code> gli spazi sopra restano.</td>
+      <td>Disegna il filetto sopra le note di ogni colonna. Impostando <code>false</code> il filetto scompare, ma la spaziatura verticale rimane.</td>
     </tr>
     <tr>
       <td><code>separator.width</code></td>
       <td><code>number</code></td>
       <td><code>0.3</code></td>
-      <td>Lunghezza del filetto come frazione della larghezza della colonna (0–1), a partire dal bordo sinistro della colonna.</td>
+      <td>Lunghezza del filetto come frazione della giustezza di colonna (0–1), tracciata dal bordo iniziale della colonna.</td>
     </tr>
     <tr>
       <td><code>separator.lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Spessore del filetto.</td>
+      <td>Spessore del tratto del filetto.</td>
     </tr>
     <tr>
       <td><code>separator.color</code></td>
@@ -216,19 +217,19 @@ footnotes: {
 }
 ```
 
-**Libri giapponesi.** Un documento giapponese (`locale: 'ja'`, da postext 1.16) assegna ai campi che lascia non impostati i valori di JLReq §4.2. Un libro verticale colloca le note dopo il capitolo (`placement: 'chapterEnd'`, 後注), numerate per capitolo, con richiami `（{n}）` a destra della riga (`markerPosition: 'right'`, cifre dritte grazie a `cjk.uprightDigits`); uno orizzontale le colloca al piede della pagina, numerate per pagina, con richiami in apice. Entrambi disegnano il filetto lungo un terzo della giustezza (`separator.width: 1/3`), e le note dopo il capitolo prendono `numberGap: 'em'` e un rientro sporgente di due em. Un valore esplicito ha la precedenza e si conserva al salvataggio (`stripFootnotesDefaults` confronta con i valori predefiniti propri del documento); i documenti cinesi, arabi e latini si risolvono come prima. `footnoteDocumentDefaults(locale, writingMode, placement?)` restituisce questi valori. Scrivi un richiamo prima di un 。 di fine frase (`先生[^1]。`): resta con il carattere che lo precede, e 。 non apre mai una riga. Vedi [Composizione giapponese › Note](/it/docs/japanese-layout#note).
+**Libri giapponesi**. Un documento giapponese (`locale: 'ja'`, da postext 1.16) applica automaticamente ai campi non specificati i valori di JLReq §4.2. Un libro verticale colloca le note a fine capitolo (`placement: 'chapterEnd'`, 後注), numerate per capitolo, con richiami `（{n}）` lungo il lato destro della riga (`markerPosition: 'right'`, cifre dritte tramite `cjk.uprightDigits`), `numberGap: 'em'` e rientro sporgente di due em; un libro orizzontale le colloca invece al piede della pagina, numerate per pagina, con richiami in apice. Entrambi tracciano il filetto lungo un terzo della giustezza (`separator.width: 1/3`). I valori espliciti hanno sempre la precedenza e si conservano al salvataggio (`stripFootnotesDefaults` confronta rispetto ai valori predefiniti del documento), mentre i libri cinesi, arabi e latini usano i valori standard. Puoi leggere i valori risolti chiamando `footnoteDocumentDefaults(locale, writingMode, placement?)`. Scrivi il richiamo prima del punto fermo `。` (`先生[^1]。`): in questo modo resta legato al carattere che lo precede e `。` non apre mai una riga. Vedi [Composizione giapponese › Note](/it/docs/japanese-layout#note).
 
-Come si dispongono le note al piede della colonna:
+Come interagiscono con l’impaginazione le note al piede della colonna:
 
-- **Nota e citazione condividono una colonna.** Prima di collocare una riga, l’impaginazione aggiunge l’altezza delle note che quella riga cita per la prima volta (e il filetto, per la prima nota della colonna). Una riga le cui note non stanno sotto di essa passa alla colonna successiva con il resto del suo paragrafo, nel rispetto delle regole su orfane e vedove. L’area del testo della colonna si riduce dell’altezza delle note, quindi il bilanciamento delle colonne e la fascia di chiusura di un capitolo contano solo il testo.
-- **Più note** in una colonna si impilano in ordine di citazione sotto un unico filetto. Una nota citata di nuovo più avanti conserva il suo numero e non viene composta di nuovo.
-- **Elementi flottanti in basso.** Una figura che occupa il piede di una colonna dopo che le sue note sono state collocate va sopra di esse; le note collocate dopo la figura vanno sopra di essa. Nella pagina che chiude un capitolo, dove le figure a tutta larghezza salgono fin sotto l'ultimo testo (`layout.hugClosingFloats`), le note al piede di una colonna salgono con la figura e restano sopra di essa.
-- **Riquadri.** Una nota citata dentro un riquadro (in linea, flottante o fisso) va al piede della colonna in cui si trova la riga che la cita, se ci sta sotto ciò che la colonna contiene; il testo dopo il riquadro di solito prosegue in quella colonna, sopra la nota. Quando la colonna non ha più spazio, la nota va al piede della colonna in cui prosegue il testo. Un riquadro che chiude un capitolo tiene le sue note sulla propria pagina.
-- **Limiti.** Una nota non si divide mai: una più alta di una colonna la eccede. I richiami nelle didascalie, nelle celle di tabella e nei titoli non vengono letti (si stampano così come sono scritti).
-- **Output.** Canvas, HTML e PDF disegnano le note, i richiami (un numero in apice) e il filetto. Nel PDF ogni richiamo è un link alla sua nota, e un PDF con tag imposta ogni nota come elemento `Note` con un `/ID` univoco elencato nel `/IDTree` dell’albero di struttura (PDF/UA-1). Le note sono `VDTBlock` con `footnoteNote` impostato, in `page.floats`; i filetti sono in `page.footnoteAreas`.
-- **Avvisi.** `undefinedFootnote` (un richiamo senza definizione: il numero si stampa sopra una nota vuota) e `unusedFootnote` (una definizione che nessun richiamo cita: non viene composta).
+- **Richiamo e nota condividono la stessa colonna**. Prima di fissare una riga, il motore calcola l’altezza delle note citate in quella riga per la prima volta (più il filetto, se è la prima nota della colonna). Se una riga e le sue note non ci stanno, la riga scivola nella colonna successiva insieme al proprio paragrafo, nel rispetto delle regole su orfane e vedove. Poiché le note riducono l’altezza utile della colonna, il bilanciamento delle colonne e la fascia di chiusura del capitolo misurano soltanto il testo corrente.
+- **Impilamento e richiami ripetuti**. Più note nella stessa colonna si impilano in ordine di citazione sotto un unico filetto. Un nuovo richiamo alla stessa nota riprende il numero originale senza duplicarne il testo.
+- **Elementi flottanti al piede**. Un elemento flottante che occupa il piede di una colonna dopo le note già collocate si posiziona sopra di esse; le note richiamate dopo la figura si collocano invece sopra la figura. Sulla pagina che chiude un capitolo, quando le figure a tutta pagina salgono sotto l’ultimo testo (`layout.hugClosingFloats`), le note al piede salgono insieme alla figura restando sopra di essa.
+- **Riquadri**. Una nota richiamata dentro un riquadro (in linea, flottante o fisso) raggiunge il piede della colonna in cui compare la riga, se c’è spazio sufficiente (il testo che segue il riquadro continua normalmente sopra la nota); se la colonna è piena, la nota si sposta al piede della colonna in cui prosegue il testo. Un riquadro che chiude il capitolo trattiene le proprie note sulla stessa pagina.
+- **Limiti**. Una nota non si spezza mai su due colonne: se supera l’altezza della colonna, sborda. I richiami dentro didascalie, celle di tabella e titoli non vengono elaborati e si stampano così come sono scritti.
+- **Output e accessibilità**. Canvas, HTML e PDF disegnano note, richiami e filetto separatore. Nel PDF ogni richiamo diventa un link interno verso la nota; nei PDF con tag ogni nota è un elemento `Note` dotato di `/ID` univoco registrato nell’`/IDTree` della struttura (PDF/UA-1). Nel VDT le note sono oggetti `VDTBlock` con `footnoteNote` impostato dentro `page.floats`, mentre i filetti stanno in `page.footnoteAreas`.
+- **Avvisi**. `undefinedFootnote` segnala un richiamo privo di definizione (stampando il numero sopra una nota vuota), mentre `unusedFootnote` segnala una definizione mai citata (omessa dall’output).
 
-Il resolver e lo stripper funzionano come nelle altre sezioni:
+Le funzioni di servizio seguono lo stesso schema delle altre sezioni:
 
 ```ts
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
@@ -239,7 +240,7 @@ resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields t
 
 ## Numeri di riga
 
-La proprietà `lineNumbers` stampa nel margine accanto a ogni quinta riga (o a ogni N-esima) il suo numero, come fanno le edizioni critiche, le antologie poetiche, i testi giuridici e le edizioni scolastiche. Conta i versi delle poesie `:::verse`, oppure ogni riga del testo. È disattivata per impostazione predefinita. Ogni numero si disegna sulla linea di base della sua riga, con un corpo proprio, e non sposta mai una riga: la pagina viene impaginata esattamente come lo sarebbe senza numeri. Da postext 1.23.
+Edizioni critiche, antologie poetiche, testi giuridici ed edizioni scolastiche numerano spesso ogni quinta riga nel margine per consentire citazioni puntuali dei passi. La proprietà `lineNumbers` abilita i numeri di riga per le poesie `:::verse` oppure per tutte le righe del testo corrente. Disattivata per impostazione predefinita, disegna ogni numero sulla linea di base della sua riga, con un corpo proprio, senza mai spostare una riga né alterare gli a capo. Da postext 1.23.
 
 ```ts
 interface LineNumbersConfig {
@@ -276,97 +277,97 @@ interface LineNumbersConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Stampa i numeri di riga. Un documento verticale (<code>layout.writingMode: 'vertical-rl'</code>) non ne ha, e lì <code>true</code> viene segnalato come <code>lineNumbersUnsupported</code>.</td>
+      <td>Attiva i numeri di riga nel margine. I documenti verticali (<code>layout.writingMode: 'vertical-rl'</code>) non li supportano e segnalano l’avviso <code>lineNumbersUnsupported</code>.</td>
     </tr>
     <tr>
       <td><code>count</code></td>
       <td><code>'verse' | 'all'</code></td>
       <td><code>'verse'</code></td>
-      <td><code>'verse'</code> conta i versi delle poesie <code>:::verse</code>, ogni verso una volta: una riga di rimando (il resto di un verso troppo lungo per la giustezza, composto nella riga successiva) non riceve numero, e lo spazio tra le strofe non si conta. Una poesia nell’impaginazione araba classica conta una riga per bayt; la seconda riga di un bayt sfalsato non si conta. <code>'all'</code> conta ogni riga dei paragrafi del testo corrente, degli elementi di elenco, delle citazioni in blocco e dei versi, in ordine di lettura: pagina per pagina, colonna per colonna, dall’alto in basso.</td>
+      <td><code>'verse'</code> conta i versi logici nei blocchi <code>:::verse</code>: le righe di rimando (il resto di un verso troppo lungo per la giustezza) e gli spazi tra le strofe vengono saltati, mentre le poesie arabe classiche contano una riga per bayt (saltando la seconda riga di un bayt sfalsato). <code>'all'</code> conta ogni riga composta di paragrafi correnti, voci di elenco, citazioni in blocco e versi in ordine di lettura: pagina per pagina, colonna per colonna, dall’alto in basso.</td>
     </tr>
     <tr>
       <td><code>interval</code></td>
       <td><code>number</code></td>
       <td><code>5</code></td>
-      <td>Stampa il numero di ogni riga che è un multiplo di questo (5, 10, 15…). Una poesia la cui prima riga è la 37 stampa 40, 45… La riga di apertura di una poesia può impostarne uno proprio (<code>interval=N</code>).</td>
+      <td>Stampa i numeri che sono multipli di questo intervallo (5, 10, 15…). Una poesia che comincia al verso 37 stampa 40, 45 e così via; ogni poesia può sovrascriverlo con <code>interval=N</code> nella riga di apertura.</td>
     </tr>
     <tr>
       <td><code>numberFirst</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Stampa anche il numero della prima riga contata dopo ogni ripartenza.</td>
+      <td>Stampa sempre il numero della prima riga contata dopo ogni ripartenza, anche se non è multiplo di <code>interval</code>.</td>
     </tr>
     <tr>
       <td><code>restart</code></td>
       <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
       <td><code>'poem'</code> con <code>count: 'verse'</code>, <code>'page'</code> con <code>count: 'all'</code></td>
-      <td>Dove il conteggio ricomincia: mai (<code>'document'</code>, che prosegue attraverso i capitoli di un libro), a ogni titolo di livello 1 (<code>'chapter'</code>), a ogni titolo di livello 1 o 2 (<code>'section'</code>), a ogni pagina (<code>'page'</code>) o a ogni poesia <code>:::verse</code> (<code>'poem'</code>). <code>lineStart=N</code> di una poesia e <code>lines=N</code> della direttiva <code>:::numbering</code> lo fanno ripartire in qualsiasi punto, in qualsiasi modalità.</td>
+      <td>Punto in cui il conteggio riparte: mai (<code>'document'</code>, che prosegue attraverso i capitoli del libro), a ogni titolo di livello 1 (<code>'chapter'</code>), a ogni titolo di livello 1 o 2 (<code>'section'</code>), a ogni pagina (<code>'page'</code>) oppure a ogni blocco <code>:::verse</code> (<code>'poem'</code>). Puoi anche farlo ripartire in qualsiasi punto con <code>lineStart=N</code> su una poesia o <code>lines=N</code> su una direttiva <code>:::numbering</code>.</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Il numero della prima riga dopo una ripartenza.</td>
+      <td>Numero assegnato alla prima riga dopo ogni ripartenza.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
       <td><code>'outer'</code></td>
-      <td>Il lato su cui stanno i numeri. <code>'outer'</code> è il lato lontano dal dorso: la destra di una pagina dispari e la sinistra di una pari, il contrario in un libro rilegato a destra. <code>'inner'</code> è il lato del dorso. <code>'left'</code> e <code>'right'</code> sono uguali su ogni pagina. <code>'start'</code> e <code>'end'</code> seguono la direzione del documento: <code>'start'</code> è la destra in un libro da destra a sinistra. <code>'side'</code> li colloca nella colonna laterale di un’impaginazione <code>'oneAndHalf'</code> con <code>layout.sideColumnRole: 'floats'</code>, a filo del bordo della colonna laterale vicino al testo (<code>gap</code> non viene usato); su una pagina senza colonna laterale ripiega su <code>'outer'</code>.</td>
+      <td>Lato del margine che ospita i numeri. <code>'outer'</code> è il lato esterno rispetto al dorso (a destra sulle pagine dispari, a sinistra sulle pari; specchiato nei libri rilegati a destra), mentre <code>'inner'</code> guarda verso il dorso. <code>'left'</code> e <code>'right'</code> restano fissi su tutte le pagine. <code>'start'</code> ed <code>'end'</code> seguono la direzione di lettura (<code>'start'</code> è a destra nei libri RTL). <code>'side'</code> colloca i numeri nella colonna laterale di un’impaginazione <code>'oneAndHalf'</code> con <code>layout.sideColumnRole: 'floats'</code>, a filo del bordo adiacente al testo corrente (ignorando <code>gap</code>), ripiegando su <code>'outer'</code> sulle pagine prive di colonna laterale.</td>
     </tr>
     <tr>
       <td><code>multiColumn</code></td>
       <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
       <td><code>'outer-edges'</code></td>
-      <td>Pagine con due o più colonne di testo affiancate. <code>'outer-edges'</code> mette i numeri della prima colonna alla sua sinistra e quelli dell’ultima alla sua destra; le colonne intermedie seguono <code>'each'</code>. <code>'gutter'</code> li mette nelle intercolonne: quelli della prima colonna alla sua destra, quelli delle altre alla loro sinistra. <code>'each'</code> mette i numeri di ogni colonna sul lato indicato da <code>position</code>.</td>
+      <td>Collocazione sulle pagine con due o più colonne affiancate. <code>'outer-edges'</code> mette i numeri della prima colonna a sinistra, quelli dell’ultima a destra e le colonne intermedie secondo <code>'each'</code>. <code>'gutter'</code> li posiziona nelle intercolonne (a destra della prima colonna, a sinistra delle altre). <code>'each'</code> colloca i numeri di ogni colonna sul lato indicato da <code>position</code>.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>La distanza dal bordo della colonna al numero; <code>em</code> è il corpo proprio del numero.</td>
+      <td>Distanza orizzontale tra il bordo della colonna di testo e il numero (<code>em</code> si riferisce al corpo del numero stesso).</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> allinea ogni numero verso il testo: a destra in un margine sinistro, a sinistra in un margine destro. <code>'left'</code> e <code>'right'</code> allineano i numeri entro la larghezza del numero più largo della pagina.</td>
+      <td><code>'auto'</code> allinea i numeri verso il testo (a destra in un margine sinistro, a sinistra in un margine destro). <code>'left'</code> e <code>'right'</code> li allineano entro la larghezza del numero più ampio della pagina.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>famiglia del testo corrente</td>
-      <td>Carattere dei numeri. Si carica e si incorpora come qualsiasi altra famiglia.</td>
+      <td>Carattere dei numeri di riga; si carica e si incorpora come qualsiasi altra famiglia tipografica.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Corpo dei numeri; <code>em</code> è il corpo del testo corrente.</td>
+      <td>Corpo dei numeri (<code>em</code> si riferisce al corpo del testo corrente).</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>peso del testo corrente</td>
-      <td>Peso dei numeri.</td>
+      <td>Peso dei numeri di riga.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compone i numeri in corsivo.</td>
+      <td>Compone i numeri di riga in corsivo.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>colore del testo corrente</td>
-      <td>Colore dei numeri. Un colore collegato alla tavolozza segue le tavolozze delle parti e delle sezioni.</td>
+      <td>Colore dei numeri di riga; i colori collegati alla tavolozza seguono automaticamente le tavolozze di parti e sezioni.</td>
     </tr>
     <tr>
       <td><code>format</code></td>
       <td><code>string</code></td>
       <td>decimale</td>
-      <td>Come si scrivono i numeri, in una qualsiasi delle <a href="/it/docs/configuration-page-layout#grafie-dei-formati-di-numerazione">grafie dei formati di numerazione</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). I numeri decimali si scrivono nelle cifre del documento (<code>numerals</code>). Un nome sconosciuto numera in decimale, con un avviso <code>unknownNumberFormat</code>.</td>
+      <td>Grafia dei numeri in una qualsiasi delle <a href="/it/docs/configuration-page-layout#grafie-dei-formati-di-numerazione">grafie dei formati di numerazione</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). I numeri decimali seguono le cifre del documento (<code>numerals</code>); un nome sconosciuto ripiega sul decimale con un avviso <code>unknownNumberFormat</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -383,21 +384,21 @@ lineNumbers: {
 }
 ```
 
-Che cosa si conta e che cosa no:
+Che cosa viene contato e che cosa no:
 
-- **Mai contati**: titoli, didascalie, tabelle e immagini, formule in evidenza, testi grafici (aperture, testatine), note a piè di pagina e note di fine capitolo, l’indice, le voci dell’indice analitico e della bibliografia, e le pagine bianche.
-- **Riquadri e prosa.** Il testo di un riquadro non si conta, e con `count: 'verse'` nemmeno la prosa, a meno che lo stile di paragrafo in cui è composta non indichi `lineNumbers: true`; uno stile con `lineNumbers: false` non si conta mai (vedi [Stili di paragrafo](/it/docs/configuration-styles#stili-di-paragrafo)).
-- **Una poesia.** La riga di apertura di una poesia accetta `numbered=false` (i suoi versi non si contano), `lineStart=N` (il suo primo verso è N, e il conteggio ricomincia lì) e `interval=N`. `:::numbering{lines=N}` assegna il numero N alla successiva riga contata, ovunque si trovi. Vedi [Formato del documento › `:::verse`](/it/docs/document-format-directives#verse) e [`:::numbering`](/it/docs/document-format-directives#numbering).
+- **Sempre esclusi**: titoli, didascalie, tabelle, figure, formule in evidenza, testi delle aree grafiche (aperture, testatine), note a piè di pagina e a fine capitolo, indice dei contenuti, voci dell’indice analitico e della bibliografia, e pagine bianche.
+- **Riquadri e prosa**. Il testo dei riquadri è escluso per impostazione predefinita, così come la prosa con `count: 'verse'`, a meno che il relativo stile di paragrafo non imposti `lineNumbers: true`; al contrario, uno stile con `lineNumbers: false` non viene mai contato (vedi [Stili di paragrafo](/it/docs/configuration-styles#stili-di-paragrafo)).
+- **Sostituzioni per singola poesia**. La riga di apertura di `:::verse` accetta `numbered=false` (esclude la poesia dal conteggio), `lineStart=N` (riparte da N) e `interval=N`. In qualsiasi punto del testo, `:::numbering{lines=N}` imposta su N la successiva riga contata. Vedi [Formato del documento › `:::verse`](/it/docs/document-format-directives#verse) e [`:::numbering`](/it/docs/document-format-directives#numbering).
 
-In un libro impaginato capitolo per capitolo, `restart: 'document'` porta il conteggio da un capitolo al successivo tramite `continuation.lineNumber`. `continuationAfter` conta i versi a partire dal testo; con `count: 'all'` il conteggio dipende dall’impaginazione, quindi l’applicazione ospite passa il `lastLineNumber` del documento del capitolo precedente, come fa la Sandbox.
+Nei libri impaginati capitolo per capitolo, `restart: 'document'` trasmette il conteggio da un capitolo al successivo tramite `continuation.lineNumber`. Per i versi, `continuationAfter` ricava il valore direttamente dal testo; con `count: 'all'`, invece, il conteggio dipende dall’impaginazione, perciò l’applicazione ospite passa il `lastLineNumber` del capitolo precedente (come fa la Sandbox).
 
-Con `position: 'side'` i numeri condividono la colonna laterale con i riquadri laterali, le didascalie laterali e le figure laterali. Un numero che si sovrappone a uno di essi si disegna comunque, nessuno dei due si sposta, e la build segnala un avviso di contenuto `lineNumberOverlap` che indica la riga numerata.
+Quando `position: 'side'` condivide la colonna laterale con riquadri, didascalie o figure laterali, un numero che si sovrappone viene disegnato comunque senza spostare né l’uno né l’altro elemento, e la build emette l’avviso `lineNumberOverlap` indicando la riga coinvolta.
 
-**Output.** Il canvas, il PDF, il visualizzatore HTML e l’EPUB a layout fisso disegnano i numeri. In un PDF con tag sono artefatti di impaginazione e ciascuno porta un `/ActualText` vuoto, quindi il testo copiato o estratto scorre da una riga all’altra senza di essi. L’output HTML li nasconde alle tecnologie assistive (`aria-hidden`), alla selezione e al testo copiato. L’EPUB a layout fluido, le cui righe sono composte dal sistema di lettura, conserva solo i numeri dei versi: uno span `pt-line-number` (anch’esso `aria-hidden`) nel margine iniziale della strofa, accanto a ogni verso che nella stampa porta un numero. Nel VDT i numeri sono uno slot grafico di ogni pagina (`page.lineNumbers`, con i suoi blocchi di testo contrassegnati `artifact`) e un elenco di marcatori (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); il documento registra `lastLineNumber`.
+**Output e accessibilità**. Canvas, PDF, HTML ed EPUB a layout fisso disegnano tutti i numeri configurati. Nei PDF con tag i numeri sono marcati come artefatti con `/ActualText` vuoto, così la copia e l’estrazione del testo scorrono pulite da una riga all’altra; l’output HTML li contrassegna con `aria-hidden` e li esclude dalla selezione. Nell’EPUB a layout fluido, dove è il lettore a mandare a capo le righe, sopravvivono solo i numeri dei versi tramite uno span `pt-line-number` (anch’esso `aria-hidden`) nel margine iniziale della strofa accanto a ogni verso numerato. Nel VDT ogni pagina espone `page.lineNumbers` (blocchi contrassegnati `artifact`) e `page.lineNumberMarks` (`number`, `label`, `columnIndex`, `blockId`, `lineIndex`), mentre il documento registra `lastLineNumber`.
 
-**Non supportati**: numeri di riga nel testo verticale, un rimando che stampa il numero di una riga, note collegate ai numeri di riga, e numeri per le righe delle celle di tabella, delle didascalie o dei listati di codice.
+**Non supportati**: scrittura verticale, rimandi che stampano il numero di una riga, note ancorate ai numeri di riga e numerazione delle righe dentro celle di tabella, didascalie o listati di codice.
 
-Nella Sandbox queste impostazioni sono la sezione **Numeri di riga** del pannello **Grafica**. Il resolver e lo stripper funzionano come nelle altre sezioni; il font, il peso e il colore vengono dal testo corrente:
+Nella Sandbox questi controlli si trovano nella sezione **Numeri di riga** del pannello **Grafica**. Le funzioni programmatiche ereditano font, peso e colore dal testo corrente risolto:
 
 ```ts
 import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
@@ -408,7 +409,9 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Rimandi
 
-La proprietà `crossRefs` stabilisce le parole che un [rimando](/it/docs/document-format-notes-references#rimandi-e-ancore) stampa attorno a un numero o a una pagina, e lo stile che prende un `:ref` quando non ne imposta uno. Ogni modello contiene `{n}` dove va il numero; uno senza riceve il numero dopo uno spazio indivisibile (`"§"` stampa *§ 3.2*). Un modello non impostato segue la lingua del documento: *chapter / section / p.* in inglese, *capítulo / sección / pág.* in spagnolo, `第{n}章` / `第{n}节` / `第{n}页` in cinese, `第{n}章` / `{n}節` / `{n}ページ` in giapponese, `الفصل {n}` / `القسم {n}` / `ص {n}` in arabo, e così via per francese, tedesco, italiano, portoghese, catalano, olandese, greco e le lingue in cirillico (*глава / раздел / с.* in russo).
+I rimandi mantengono sempre esatto ogni riferimento a un capitolo, una sezione, una figura o una pagina man mano che il manoscritto evolve. La proprietà `crossRefs` definisce le formule stampate attorno al numero o alla pagina di un [rimando](/it/docs/document-format-notes-references#rimandi-e-ancore) e lo stile predefinito quando `:ref` omette `style=`.
+
+Ogni modello inserisce `{n}` nel punto in cui va il numero risolto; se `{n}` manca, Postext accoda il numero dopo uno spazio indivisibile (`"§"` stampa *§ 3.2*). Un modello non impostato segue automaticamente la lingua del documento: *chapter / section / p.* in inglese, *capítulo / sección / pág.* in spagnolo, `第{n}章` / `第{n}节` / `第{n}页` in cinese, `第{n}章` / `{n}節` / `{n}ページ` in giapponese, `الفصل {n}` / `القسم {n}` / `ص {n}` in arabo, oltre alle forme native per francese, tedesco, italiano, portoghese, catalano, olandese, greco e lingue in cirillico (*глава / раздел / с.* in russo).
 
 ```ts
 interface CrossRefsConfig {
@@ -434,40 +437,40 @@ interface CrossRefsConfig {
       <td><code>chapter</code></td>
       <td><code>string</code></td>
       <td>secondo la lingua</td>
-      <td>Un rimando a un titolo di livello 1: <code>"chapter &#123;n&#125;"</code>. Un numero di titolo il cui modello contiene già la parola (<code>Chapter &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>) si stampa così com’è.</td>
+      <td>Modello per i rimandi a un titolo di livello 1, per esempio <code>"chapter &#123;n&#125;"</code>. Se il modello di numerazione del titolo stesso contiene già la parola iniziale (<code>Chapter &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>), il titolo si stampa così com’è senza duplicarla.</td>
     </tr>
     <tr>
       <td><code>section</code></td>
       <td><code>string</code></td>
       <td>secondo la lingua</td>
-      <td>Un rimando a un titolo di livello da 2 a 6: <code>"section &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
+      <td>Modello per i rimandi ai titoli di livello da 2 a 6, per esempio <code>"section &#123;n&#125;"</code> o <code>"§ &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>page</code></td>
       <td><code>string</code></td>
       <td>secondo la lingua</td>
-      <td>Un rimando a una pagina (<code>style=page</code>): <code>"p. &#123;n&#125;"</code>, <code>"page &#123;n&#125;"</code>.</td>
+      <td>Modello per i rimandi a una pagina (<code>style=page</code>), per esempio <code>"p. &#123;n&#125;"</code> o <code>"page &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>defaultStyle</code></td>
       <td><code>'default' | 'number' | 'title' | 'page'</code></td>
       <td><code>'default'</code></td>
-      <td>Ciò che stampa un <code>:ref</code> a un titolo o a un’ancora senza <code>style=</code>. <code>'default'</code>: un titolo numerato con la sua parola e il suo numero, uno non numerato con il suo titolo, un’ancora con il suo testo. Un rimando che imposta <code>style</code> lo conserva, e i rimandi a figure e tabelle non sono interessati.</td>
+      <td>Resa predefinita di un <code>:ref</code> a un titolo o a un’ancora privo di <code>style=</code>. Con <code>'default'</code>, un titolo numerato stampa la parola e il numero, uno non numerato stampa il titolo e un’ancora stampa il proprio testo. Un attributo <code>style</code> esplicito ha sempre la precedenza; i rimandi a figure e tabelle non vengono modificati.</td>
     </tr>
     <tr>
       <td><code>breakLabels</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Consente di andare a capo negli spazi di un rimando la cui etichetta è fatta di parole: il testo di un’ancora <code>[words]{'{#id}'}</code>, il titolo di un titolo o di un riquadro, una sostituzione <code>text="…"</code> (anche su un rimando a una figura o a una tabella). Gli spazi dell’etichetta si allargano e si stringono allora con la riga, e il rimando resta un unico link; le sue parole non vengono sillabate. Un numero, un numero romano o una singola lettera dentro un’etichetta del genere resta con la parola che lo precede (<code>Fig. 1a</code>, <code>plate IV</code>). Un’etichetta con un numero o una pagina (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) non va mai a capo, anche quando il suo modello contiene uno spazio normale. <code>false</code> compone ogni etichetta come un’unica parola, senza a capo all’interno, come fino a postext 1.27. Una configurazione salvata prima di <code>configVersion</code> 12 il cui testo contiene un rimando si legge con <code>false</code>, così le sue righe restano dove erano (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>).</td>
+      <td>Permette di andare a capo negli spazi delle etichette composte da parole: ancore <code>[words]{'{#id}'}</code>, titoli di sezioni o riquadri e sostituzioni <code>text="…"</code> (anche su figure e tabelle). Gli spazi interni si giustificano insieme alla riga, l’intera espressione resta un unico link cliccabile e le sue parole non vengono sillabate. Numeri, numeri romani e lettere singole restano comunque legati alla parola precedente (<code>Fig. 1a</code>, <code>plate IV</code>), mentre le etichette numeriche o di pagina (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) non vanno mai a capo neppure con uno spazio normale nel modello. Impostando <code>false</code> ogni etichetta viene trattata come un blocco indivisibile, come fino a postext 1.27; le configurazioni salvate prima di <code>configVersion</code> 12 che contengono rimandi si caricano con <code>false</code> per non spostare le righe esistenti (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>).</td>
     </tr>
   </tbody>
 </table>
 
-I rimandi prendono il colore, il peso e l’inclinazione comuni a tutti i rimandi (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
+I rimandi ereditano colore, peso e inclinazione dalle impostazioni comuni del testo corrente (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
 
 ## Citazioni
 
-La proprietà `citations` sceglie lo stile delle citazioni e l’aspetto delle citazioni e della bibliografia. Il markup è descritto in [Citazioni e bibliografia](/it/docs/document-format-notes-references#citazioni-e-bibliografia); lo stile viene applicato dal pacchetto `postext-citeproc`.
+Monografie accademiche, manuali e saggi richiedono regole citazionali coerenti e precise. La proprietà `citations` sceglie lo stile CSL e regola l’aspetto dei richiami nel testo, delle note citazionali e della bibliografia finale. La formattazione è gestita dal pacchetto `postext-citeproc`; per la sintassi Markdown vedi [Citazioni e bibliografia](/it/docs/document-format-notes-references#citazioni-e-bibliografia).
 
 <YouTubeVideo film="citationStyles" />
 
@@ -513,134 +516,134 @@ interface CitationsConfig {
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td><code>'apa'</code></td>
-      <td>L’id di uno stile incluso (vedi <a href="/it/docs/document-format-notes-references#stili">Stili</a>) o <code>'custom'</code>. Lo stile decide che cosa dicono le citazioni e le voci: nomi, date, ordine, punteggiatura, e se le citazioni sono note.</td>
+      <td>Identificativo di uno stile CSL incluso (vedi <a href="/it/docs/document-format-notes-references#stili">Stili</a>) oppure <code>'custom'</code>. Lo stile stabilisce formattazione di autori e date, ordinamento, punteggiatura e se le citazioni compaiono nel testo o in nota.</td>
     </tr>
     <tr>
       <td><code>customStyle</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Uno stile CSL completo, l’XML di un file <code>.csl</code>, usato quando <code>style</code> è <code>'custom'</code>. La Sandbox lo carica da un file.</td>
+      <td>Contenuto XML completo di un file <code>.csl</code> personalizzato, usato quando <code>style</code> è <code>'custom'</code>. Nella Sandbox puoi caricarlo direttamente da file.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>lingua del documento</td>
-      <td>La locale CSL in cui lo stile scrive le sue parole (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Un documento giapponese si legge come <code>ja-JP</code>: le citazioni narrative uniscono due autori con と e abbreviano gli elenchi più lunghi con ほか.</td>
+      <td>Locale CSL usata per termini localizzati e congiunzioni (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Un documento giapponese usa per esempio <code>ja-JP</code>, unendo due autori narrativi con と e abbreviando elenchi più lunghi con ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Una citazione è un link alla sua voce nella bibliografia (link PDF, ancora HTML, clic nella Sandbox).</td>
+      <td>Collega ogni citazione nel testo alla relativa voce in bibliografia (link interno nel PDF, ancora HTML e clic nella Sandbox).</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
       <td><code>'style'</code></td>
-      <td>Come uno stile numerato contrassegna una citazione: come lo scrive lo stile, <code>[1]</code>, <code>(1)</code>, un apice, o <code>〔1〕</code> (dritto nel testo verticale). Un localizzatore segue il numero.</td>
+      <td>Contenitore del richiamo negli stili numerati: formato nativo dello stile, <code>[1]</code>, <code>(1)</code>, apice oppure <code>〔1〕</code> (composto dritto nel testo verticale). Eventuali localizzatori seguono il numero.</td>
     </tr>
     <tr>
       <td><code>collapseRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>I numeri consecutivi come intervallo: <code>1–3</code> in un unico richiamo, <code>[2]–[4]</code> in quelli di IEEE. <code>false</code> li tiene separati.</td>
+      <td>Comprime i numeri consecutivi in intervalli: <code>1–3</code> in un richiamo unico, oppure <code>[2]–[4]</code> negli stili IEEE. Imposta <code>false</code> per elencare ogni numero singolarmente.</td>
     </tr>
     <tr>
       <td><code>notes</code></td>
       <td><code>'footnote' | 'warichu'</code></td>
       <td><code>'footnote'</code></td>
-      <td>Dove uno stile a note colloca le sue citazioni: note a piè di pagina (collocate e numerate come indica <code>footnotes</code>), o note su due righe all’interno della riga (夹注).</td>
+      <td>Modalità di resa per gli stili basati su note: normali note a piè di pagina (governate da posizione, numerazione e stile di <code>footnotes</code>) oppure note su due righe interne alla riga stessa, in stile warichu (夹注).</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Citazioni per tutto il libro, o per ciascun capitolo separatamente (ogni documento, e ogni titolo di livello 1 dopo una citazione): uno stile numerato numera ogni capitolo a partire da 1 e un’opera citata in due capitoli prende il numero di ciascun capitolo; uno stile a note scrive un’opera per esteso alla sua prima citazione in ogni capitolo. Pensato per <code>bibliography.scope: 'chapter'</code>, i cui elenchi prendono allora i numeri del capitolo.</td>
+      <td>Numera le citazioni in modo continuo su tutto il libro oppure riparte per ogni capitolo (a ogni documento e a ogni titolo di livello 1 dopo una citazione). In modalità <code>'chapter'</code>, gli stili numerati ripartono da 1 in ciascun capitolo — un’opera citata in più capitoli riceve il numero proprio di ogni capitolo — mentre gli stili a note riportano il riferimento completo alla prima occorrenza di ciascun capitolo. Si abbina naturalmente a <code>bibliography.scope: 'chapter'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateNames</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Lascia che il dizionario divida i nomi degli autori citati. <code>false</code> tiene interi il cognome di ogni persona nei riferimenti (autori, curatori, traduttori) e ogni nome dato come stringa unica, ovunque compaia con la sua maiuscola: in una citazione, nel testo corrente e nell’elenco, così nessuna riga termina con <code>(Lup-</code>. Un doppio nome si legge parte per parte, e un autore che si chiama Baker non tiene intera la parola <code>baker</code>. Vedi <a href="/it/docs/configuration-language#parole-tenute-intere">Parole tenute intere</a>.</td>
+      <td>Consente al dizionario di sillabazione di spezzare i cognomi degli autori citati. Impostando <code>false</code>, Postext protegge il cognome di ogni autore, curatore e traduttore presente in bibliografia — oltre ai nomi istituzionali in stringa unica — ovunque compaia con la stessa maiuscola nelle citazioni, nel testo corrente o in bibliografia, evitando interruzioni sgradevoli come <code>(Lup-</code>. I cognomi composti sono protetti parte per parte e il confronto distingue maiuscole e minuscole (un autore chiamato Baker non impedisce di sillabare la parola comune <code>baker</code>). Vedi <a href="/it/docs/configuration-language#parole-tenute-intere">Parole tenute intere</a>.</td>
     </tr>
     <tr>
       <td><code>bibliography.title</code></td>
       <td><code>string</code></td>
       <td>secondo la lingua</td>
-      <td>Titolo sopra l’elenco, un paragrafo in grassetto. Vuoto: nessuno. Un titolo tuo va sopra <code>:::bibliography</code>.</td>
+      <td>Titolo in grassetto inserito sopra la bibliografia. Imposta una stringa vuota o uno spazio per ometterlo, ad esempio quando vuoi inserire un tuo titolo Markdown sopra <code>:::bibliography</code>.</td>
     </tr>
     <tr>
       <td><code>bibliography.scope</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Un unico elenco di tutte le opere citate nel libro, o uno per capitolo con le opere che cita. In un documento di più capitoli ogni H1 inizia un nuovo elenco di capitolo; con <code>auto</code> un capitolo che non colloca alcun <code>:::bibliography</code> riceve il suo elenco alla fine.</td>
+      <td>Genera un’unica bibliografia per l’intero volume oppure bibliografie separate per ciascun capitolo. Nei documenti multicapitolo ogni H1 apre un nuovo ambito; con <code>auto: true</code>, i capitoli privi di un blocco <code>:::bibliography</code> esplicito ricevono il proprio elenco automaticamente in coda.</td>
     </tr>
     <tr>
       <td><code>bibliography.auto</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Colloca l’elenco dopo il testo (l’ultimo capitolo, per un elenco relativo a tutto il libro) quando nessun <code>:::bibliography</code> lo colloca.</td>
+      <td>Accoda automaticamente la bibliografia al termine del testo (o dell’ultimo capitolo, per gli elenchi di intero libro) quando non è presente alcuna direttiva <code>:::bibliography</code>.</td>
     </tr>
     <tr>
       <td><code>bibliography.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>Corpo delle voci; em è il corpo del testo corrente.</td>
+      <td>Corpo delle voci bibliografiche (<code>em</code> si riferisce al corpo del testo corrente).</td>
     </tr>
     <tr>
       <td><code>bibliography.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>interlinea del testo corrente</td>
-      <td>Interlinea delle voci.</td>
+      <td>Interlinea delle voci bibliografiche.</td>
     </tr>
     <tr>
       <td><code>bibliography.hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Rientro delle righe di rimando di una voce non numerata.</td>
+      <td>Rientro sporgente applicato alle righe successive delle voci non numerate.</td>
     </tr>
     <tr>
       <td><code>bibliography.entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Spazio tra due voci.</td>
+      <td>Spazio verticale tra una voce bibliografica e la successiva.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelWidth</code></td>
       <td><code>Dimension</code></td>
       <td>etichetta più lunga</td>
-      <td>Larghezza della colonna in cui stanno i numeri di un elenco numerato: il testo di ogni voce inizia a questa distanza, nella prima riga come nelle righe di rimando, così <code>9.</code> e <code>10.</code> condividono la colonna. L’etichetta resta parte del testo della voce.</td>
+      <td>Larghezza della colonna riservata alle etichette negli elenchi numerati: il testo di ogni voce inizia a questa distanza sia sulla prima riga sia sulle righe successive, così <code>9.</code> e <code>10.</code> si allineano in modo pulito restando parte integrante del testo della voce.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelAlign</code></td>
       <td><code>'left' | 'right'</code></td>
       <td><code>'left'</code></td>
-      <td>Dove sta un’etichetta nella sua colonna: contro il bordo sinistro, o contro il testo (<code>9.</code> e <code>10.</code> terminano insieme).</td>
+      <td>Allineamento orizzontale delle etichette numerate dentro <code>labelWidth</code>: a sinistra contro il margine oppure a destra contro la colonna di testo, così <code>9.</code> e <code>10.</code> si incolonnano sul punto.</td>
     </tr>
     <tr>
       <td><code>bibliography.doi</code></td>
       <td><code>'link' | 'text' | 'hide'</code></td>
       <td><code>'link'</code></td>
-      <td>DOI e URL come link, come testo semplice, o esclusi.</td>
+      <td>Rende DOI e URL come link cliccabili, come testo semplice oppure li esclude del tutto.</td>
     </tr>
     <tr>
       <td><code>bibliography.includeUncited</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Elenca ogni riferimento, citato o no (come <code>nocite: "@*"</code>).</td>
+      <td>Include tutte le opere della banca dati bibliografica anche se mai citate nel testo (equivalente a <code>nocite: "@*"</code>).</td>
     </tr>
     <tr>
       <td><code>bibliography.groupByLanguage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Prima le opere in cinese, giapponese e coreano, poi le altre. Solo per gli stili autore-data e autore-pagina: un elenco numerato mantiene l’ordine dei suoi numeri.</td>
+      <td>Elenca prima le opere in cinese, giapponese e coreano e poi le altre. Vale soltanto per gli stili autore-data e autore-pagina; gli elenchi numerati mantengono sempre l’ordine di citazione.</td>
     </tr>
   </tbody>
 </table>
 
 ## Link su carta
 
-La proprietà `links` stabilisce che cosa mostra la pagina stampata dell’indirizzo che sta dietro a un link scritto `[testo](https://…)`. Il link resta cliccabile in tutte le uscite che possono seguirlo (il canvas del Sandbox, il PDF, HTML, EPUB, SCORM e Folio); su carta ne resterebbe solo il testo, e il lettore non saprebbe dove porta. Come si scrivono i link è spiegato in [Formato del documento](/it/docs/document-format-notes-references#link-su-carta). Da postext 1.65.
+Un link Markdown scritto `[testo](https://…)` resta cliccabile in tutte le uscite digitali — il canvas della Sandbox, PDF, HTML, EPUB, SCORM e Folio — ma su carta la sua destinazione andrebbe persa senza un’indicazione esplicita. La proprietà `links` ti permette di mostrare gli indirizzi web sulla pagina stampata come URL tra parentesi, note a piè di pagina o codici QR scansionabili, senza modificare una sola parola del manoscritto. Per la sintassi dei link vedi [Formato del documento](/it/docs/document-format-notes-references#link-su-carta). Da postext 1.65.
 
 ```ts
 interface LinksConfig {
@@ -675,72 +678,72 @@ interface LinksConfig {
       <td><code>print</code></td>
       <td><code>'none' | 'inline' | 'notes'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> stampa solo il testo del link, come sullo schermo. <code>'inline'</code> aggiunge l’indirizzo tra parentesi dopo il testo, con la stessa enfasi del testo intorno; l’indirizzo è a sua volta un link e va a capo come un URL. <code>'notes'</code> mette un richiamo di nota dopo il testo del link e compone una nota con l’indirizzo, un codice QR o entrambi (<code>show</code>). Le note dei link sono note a piè di pagina: condividono la numerazione delle note scritte con <code>[^id]</code> e seguono <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> e lo stile delle note.</td>
+      <td><code>'none'</code> stampa soltanto il testo del link. <code>'inline'</code> accoda l’indirizzo tra parentesi subito dopo il testo del link, mantenendo l’enfasi circostante; l’URL stesso resta cliccabile e va a capo nei punti naturali degli indirizzi web. <code>'notes'</code> inserisce un richiamo di nota dopo il testo del link e genera una nota a piè di pagina con l’indirizzo, un codice QR o entrambi (secondo <code>show</code>). Le note dei link sono vere note a piè di pagina: condividono numerazione, posizione, formattazione e stile delle note <code>[^id]</code>.</td>
     </tr>
     <tr>
       <td><code>show</code></td>
       <td><code>'url' | 'qr' | 'both'</code></td>
       <td><code>'url'</code></td>
-      <td>Con <code>print: 'notes'</code>: l’indirizzo, un codice QR che lo apre, o entrambi. Con il codice, le righe della nota scorrono accanto e la nota è alta almeno quanto il codice. Nella scrittura verticale la nota stampa l’indirizzo senza codice.</td>
+      <td>Usato con <code>print: 'notes'</code>: stampa l’indirizzo, un codice QR scansionabile o entrambi. In presenza del codice, le righe della nota scorrono a fianco e l’altezza della nota si adatta almeno a quella del codice. Nella scrittura verticale la nota stampa sempre l’indirizzo senza codice QR.</td>
     </tr>
     <tr>
       <td><code>urlDisplay</code></td>
       <td><code>'full' | 'short'</code></td>
       <td><code>'full'</code></td>
-      <td>Come si scrive l’indirizzo. <code>'short'</code> toglie <code>https://</code> o <code>http://</code>, un <code>www.</code> iniziale e una <code>/</code> finale: <code>https://www.example.com/</code> si stampa <code>example.com</code>. Il link conserva l’indirizzo completo.</td>
+      <td>Regola la forma stampata dell’indirizzo. <code>'short'</code> rimuove <code>https://</code> o <code>http://</code>, un eventuale <code>www.</code> iniziale e la <code>/</code> finale (<code>https://www.example.com/</code> si stampa come <code>example.com</code>), conservando però l’URL completo nella destinazione cliccabile del link.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>'every' | 'first'</code></td>
       <td><code>'every'</code></td>
-      <td>Con <code>print: 'notes'</code>: ogni link ha la sua nota oppure, con <code>'first'</code>, un link a un indirizzo che un link precedente dello stesso capitolo ha già annotato stampa il numero di quella nota e non ne aggiunge altre. Il conteggio riparte a ogni titolo di livello 1.</td>
+      <td>Usato con <code>print: 'notes'</code>. <code>'every'</code> crea una nota nuova per ogni link; <code>'first'</code> riutilizza il numero di nota della prima occorrenza nello stesso capitolo (ripartendo a ogni titolo di livello 1) senza duplicare la nota.</td>
     </tr>
     <tr>
       <td><code>visibleUrls</code></td>
       <td><code>'skip' | 'note'</code></td>
       <td><code>'skip'</code></td>
-      <td>Un link il cui testo è già il suo indirizzo, <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> lo lascia com’è, tranne con <code>show: 'qr'</code> o <code>'both'</code>, quando riceve una nota per il codice. <code>'note'</code> lo tratta come qualsiasi altro link.</td>
+      <td>Comportamento per i link il cui testo visibile coincide già con l’indirizzo, come <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> li lascia invariati — tranne con <code>show: 'qr'</code> o <code>'both'</code>, dove crea comunque una nota per il codice QR. <code>'note'</code> li tratta come tutti gli altri link.</td>
     </tr>
     <tr>
       <td><code>qr.size</code></td>
       <td><code>Dimension</code></td>
       <td><code>15mm</code></td>
-      <td>Lato del codice, zona di rispetto compresa. Il codice non occupa mai più del 40&nbsp;% della colonna. Perché la fotocamera di un telefono lo legga, ogni modulo deve misurare almeno un terzo di millimetro: un indirizzo lungo richiede più moduli, quindi un codice più grande.</td>
+      <td>Lato del codice QR comprensivo della zona di rispetto, comunque non oltre il 40&nbsp;% della giustezza di colonna. Per una lettura affidabile con lo smartphone ogni modulo deve misurare almeno un terzo di millimetro: indirizzi lunghi generano griglie più fitte e richiedono un codice più grande.</td>
     </tr>
     <tr>
       <td><code>qr.errorCorrection</code></td>
       <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
       <td><code>'M'</code></td>
-      <td>Livello di correzione degli errori. Il codificatore lo alza quando l’indirizzo lascia spazio a un livello superiore con lo stesso numero di moduli.</td>
+      <td>Livello minimo di correzione degli errori. Il codificatore lo alza automaticamente quando l’URL lascia spazio disponibile a parità di numero di moduli.</td>
     </tr>
     <tr>
       <td><code>qr.quietZone</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Moduli chiari intorno al codice, da 0 a 8. Sulla pagina ne basta uno: la carta della nota e lo spazio accanto al codice completano la zona di rispetto.</td>
+      <td>Larghezza del bordo chiaro attorno al codice, in moduli (0–8). Su carta un solo modulo è quasi sempre sufficiente, perché il margine della pagina e <code>qr.gap</code> ampliano già lo spazio libero.</td>
     </tr>
     <tr>
       <td><code>qr.color</code></td>
       <td><code>ColorValue</code></td>
       <td>colore delle note</td>
-      <td>Colore dei moduli scuri; senza valore, <code>footnotes.color</code>. Deve contrastare bene con la carta.</td>
+      <td>Colore dei moduli scuri (predefinito <code>footnotes.color</code>). Assicura un buon contrasto rispetto al colore della carta.</td>
     </tr>
     <tr>
       <td><code>qr.side</code></td>
       <td><code>'start' | 'end'</code></td>
       <td><code>'end'</code></td>
-      <td>Dove sta il codice rispetto alle righe della nota: alla fine della riga (a destra nel testo da sinistra a destra) o all’inizio. Il codice è allineato alla prima riga della nota.</td>
+      <td>Lato della nota su cui si posiziona il codice QR: fine riga (a destra nei testi da sinistra a destra) o inizio riga, allineato alla prima riga della nota.</td>
     </tr>
     <tr>
       <td><code>qr.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Spazio tra il codice e le righe della nota; <code>em</code> è il corpo della nota.</td>
+      <td>Spazio orizzontale tra il codice QR e il testo della nota (<code>em</code> si misura sul corpo della nota).</td>
     </tr>
   </tbody>
 </table>
 
-Un’edizione stampata che rimanda il lettore al web con un codice e l’indirizzo abbreviato:
+Un’edizione a stampa tipica che accompagna chi legge sul web con URL abbreviati e codici QR:
 
 ```ts
 links: {
@@ -752,14 +755,14 @@ links: {
 }
 ```
 
-- **Quali link.** Solo gli indirizzi `http:` e `https:`. Un `mailto:`, un `tel:` e un link a un altro punto del libro si stampano così come sono. Postext legge `<https://…>` e un indirizzo nudo come testo, già visibile sulla pagina, quindi non ricevono nulla.
-- **Dove.** Paragrafi, voci di elenco, citazioni in blocco e il testo dei riquadri. I titoli (il loro testo finisce nell’indice e nelle testatine) e le voci della bibliografia (i cui DOI e URL seguono `citations.bibliography.doi`) restano come sono. Un link dentro una nota a piè di pagina riceve l’indirizzo tra parentesi, qualunque sia il valore di `print`, perché una nota non può avere una nota.
-- **Una configurazione per edizione.** Di solito l’editore lascia `print: 'none'` nell’edizione digitale e imposta `print: 'notes'` con `show: 'both'` nella configurazione di quella stampata; il Markdown è lo stesso in entrambe.
-- **PDF.** Il codice è disegnato in vettoriale ed è un link all’indirizzo. In un PDF con tag è una `Figure` dentro un `Link`, con l’indirizzo come testo alternativo.
+- **Link ammessi**. Vengono elaborati solo i collegamenti `http:` e `https:`. I link `mailto:`, `tel:` e i rimandi interni al libro si stampano così come sono. Gli autolink (`<https://…>`) e gli URL nudi sono già visibili nel testo e non ricevono aggiunte.
+- **Contesti ammessi**. Paragrafi, voci di elenco, citazioni in blocco e riquadri. I titoli (che confluiscono nell’indice e nelle testatine) e le voci della bibliografia (regolate da `citations.bibliography.doi`) restano invariati. Un link inserito dentro una nota a piè di pagina stampa sempre l’indirizzo tra parentesi, qualunque sia `print`, perché una nota non può generare un’altra nota.
+- **Un’unica fonte per più edizioni**. Puoi lasciare `print: 'none'` nella configurazione digitale e attivare `print: 'notes'` con `show: 'both'` nella configurazione per la stampa: il Markdown resta identico per entrambe le edizioni.
+- **Output PDF**. Il codice QR è disegnato in vettoriale dentro un link cliccabile. Nei PDF con tag diventa una `Figure` racchiusa in un `Link`, con l’indirizzo come testo alternativo.
 
 ### Stile dei link
 
-`links.style` stabilisce l’aspetto del testo di un link: un colore e una linea sotto. Lo stile si dipinge, non si misura, quindi la pagina si compone allo stesso modo con o senza, e ogni uscita può mostrarlo o no. Di solito si colorano e sottolineano i link nelle uscite in cui il lettore fa clic (HTML, EPUB, SCORM) e si lascia la carta a `print: 'notes'`. Da postext 1.68.
+`links.style` colora e sottolinea il testo cliccabile dei link nelle uscite prescelte. Poiché interviene soltanto sul disegno finale — mai sulla larghezza dei glifi né sulle metriche — tutte le uscite condividono esattamente gli stessi a capo e la stessa impaginazione. Una scelta frequente è colorare e sottolineare i link nei formati interattivi (HTML, EPUB, SCORM) affidando la carta a `print: 'notes'`. Da postext 1.68.
 
 ```ts
 interface LinkStyleConfig {
@@ -784,30 +787,30 @@ interface LinkStyleConfig {
       <td><code>style.color</code></td>
       <td><code>ColorValue</code></td>
       <td>colore del testo</td>
-      <td>Colore del testo del link. Se non è impostato, il link mantiene il colore del testo intorno (quello del grassetto o del corsivo al loro interno). Un colore collegato alla tavolozza la segue.</td>
+      <td>Colore del testo dei link. Se non è impostato, il link conserva il colore del testo circostante (comprese eventuali sostituzioni per grassetto o corsivo). I colori collegati alla tavolozza seguono le tavolozze di parti e sezioni.</td>
     </tr>
     <tr>
       <td><code>style.underline</code></td>
       <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
       <td><code>'none'</code></td>
-      <td>La linea sotto il testo del link: nessuna, continua, punteggiata o tratteggiata.</td>
+      <td>Tratto della sottolineatura sotto il testo del link: nessuna, continua, punteggiata o tratteggiata.</td>
     </tr>
     <tr>
       <td><code>style.underlineColor</code></td>
       <td><code>ColorValue</code></td>
       <td>colore del link</td>
-      <td>Colore della sottolineatura; quello del link se non è impostato, altrimenti quello del testo.</td>
+      <td>Colore della sottolineatura; se assente, ripiega su <code>style.color</code> e poi sul colore del testo circostante.</td>
     </tr>
     <tr>
       <td><code>style.outputs</code></td>
       <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
       <td><code>['html', 'epub', 'scorm']</code></td>
-      <td>Dove si dipinge lo stile: il canvas del Sandbox, Folio, il PDF, il visualizzatore HTML e <code>renderToHtml</code>, un EPUB e un pacchetto SCORM. Le altre uscite compongono i link come il testo intorno; una lista vuota non lo dipinge da nessuna parte.</td>
+      <td>Uscite in cui lo stile viene disegnato: canvas della Sandbox, Folio, PDF, visualizzatore HTML / <code>renderToHtml</code>, EPUB e SCORM. Le altre uscite compongono i link nello stile del testo circostante; un array vuoto disattiva lo stile ovunque.</td>
     </tr>
   </tbody>
 </table>
 
-Un’edizione a stampa con note QR le cui uscite digitali colorano e sottolineano i link:
+Puoi combinare note QR per la stampa e link stilizzati per il digitale nella stessa configurazione:
 
 ```ts
 links: {
@@ -820,13 +823,13 @@ links: {
 }
 ```
 
-- **Quali link.** Tutti i link Markdown: indirizzi web, `mailto:`, `tel:` e link a un punto del libro. Una citazione collegata alla sua voce di bibliografia, un `:ref` e un numero di pagina dell’indice mantengono i propri colori.
-- **La sottolineatura.** Passa 0,13 em sotto la linea di base, spessa 0,06 em, sotto le parole del link e gli spazi tra loro; un link spezzato su due righe è sottolineato in ciascuna. Il testo verticale prende il colore senza sottolineatura.
-- **Peso e inclinazione.** Non fanno parte dello stile: cambiano la larghezza delle parole, e uscite che condividono una composizione non potrebbero più differire.
-- **Host.** Un host che dipinge da sé le pagine indica l’uscita: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. I generatori PDF, EPUB e SCORM lo fanno da soli. `linkStyleFor(doc.config.links, output)` restituisce lo stile di un’uscita, o `undefined`.
-- **EPUB reflowable.** Senza stile, i suoi link restano sottolineati nel colore del testo, come prima. Uno stile che elenca `epub` ne fissa colore e linea nel foglio di stile.
+- **Ambito di applicazione**. Si applica a tutti i link Markdown (`http:`, `https:`, `mailto:`, `tel:` e ancore interne). Le citazioni collegate alla bibliografia, i rimandi `:ref` e i numeri di pagina dell’indice conservano invece i propri colori dedicati.
+- **Geometria della sottolineatura**. Corre 0,13 em sotto la linea di base con spessore 0,06 em, attraversando sia le parole sia gli spazi e proseguendo in modo pulito sugli a capo. Il testo verticale applica il colore senza sottolineatura.
+- **Nessuna modifica a peso o corsivo**. Grassetto e corsivo restano volutamente esclusi da `links.style`, perché cambiare la larghezza dei caratteri spezzerebbe l’impaginazione condivisa tra le diverse uscite.
+- **Host personalizzati**. Un’applicazione ospite che disegna le pagine in autonomia dichiara l’uscita tramite `renderPageToCanvas(page, doc, canvas, { output: 'folio' })` oppure `renderToHtml(doc, { output: 'epub' })` (i generatori PDF, EPUB e SCORM lo fanno automaticamente). Chiama `linkStyleFor(doc.config.links, output)` per risolvere lo stile attivo o ottenere `undefined`.
+- **EPUB a layout fluido**. In assenza di stile, i link mantengono la sottolineatura predefinita del lettore nel colore del testo corrente. Includendo `'epub'` in `outputs`, colore e stile della sottolineatura vengono scritti nel foglio di stile dell’EPUB.
 
-Il resolver e lo stripper funzionano come nelle altre sezioni:
+Le funzioni programmatiche seguono lo stesso schema del resto dell’API di configurazione:
 
 ```ts
 import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
@@ -834,7 +837,9 @@ import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkS
 
 ## Indice dei contenuti
 
-La proprietà `toc` configura ciò che stampa una direttiva `:::toc` (vedi [Formato del documento](/it/docs/document-format-directives#toc)). L’indice si costruisce a partire dalla **struttura** del documento (ogni titolo con il suo numero e la sua etichetta di pagina, ogni `:::part`), quindi segue i capitoli: rinominane uno, spostalo in un’altra parte, cambiane gli autori, e le voci cambiano di conseguenza. Una voce è il numero del titolo in una colonna propria, il titolo, una linea di guida e l’etichetta di pagina al margine destro, poi una riga facoltativa di sottotitolo; una parte è una riga disegnata da `parts.design`.
+La proprietà `toc` definisce lo stile di tutto ciò che viene generato da una direttiva `:::toc` (vedi [Formato del documento](/it/docs/document-format-directives#toc)). Poiché le voci nascono direttamente dalla **struttura** del documento — ogni titolo con il suo numero e la sua etichetta di pagina, più ogni `:::part` — basta rinominare un capitolo, spostarlo in un’altra parte o aggiornarne gli autori perché l’indice si aggiorni in automatico.
+
+Ogni voce impagina il numero in una colonna dedicata, il titolo, un’eventuale linea di puntini di guida e l’etichetta di pagina allineata a destra, con una seconda riga facoltativa per il sottotitolo; i divisori di parte si compongono invece tramite la grafica personalizzata di `parts.design`.
 
 <YouTubeVideo film="contents" />
 
@@ -869,100 +874,100 @@ const config: PostextConfig = {
       <td><code>levels</code></td>
       <td><code>TocLevelConfig[]</code></td>
       <td>livello 1</td>
-      <td>Livelli di titolo elencati, ciascuno con la tipografia della sua voce: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (predefinito l’interlinea del testo corrente, così l’indice sta sulla griglia), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (dell’intera voce), <code>numberWidth</code> / <code>numberGap</code> (la colonna del numero dopo la quale inizia il titolo; i numeri vi sono allineati a destra, e un numero più largo di <code>numberWidth</code>, come <code>الفصل الحادي عشر</code> o <code>Chapter 12</code>, allarga la colonna del suo livello fino al più largo), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, <code>marginBottom</code>. I campi non impostati ereditano dal testo corrente. Il numero sta sulla linea di base della prima riga del titolo, qualunque siano il suo carattere e il suo corpo, sul canvas, in HTML e nel PDF (fino a postext 1.4 era centrato sull’altezza della x come il punto di un elenco, quindi un carattere da titolazione o un corpo maggiore finivano più in alto del titolo). Un renderer tuo trova quella linea di base in <code>bulletBaselineY</code> del blocco della voce; <code>bulletY</code> è ancora il punto medio del riquadro em del numero, come in 1.4, quindi un renderer anteriore al nuovo campo disegna i numeri dove li ha sempre disegnati.</td>
+      <td>Livelli di titolo inclusi nell’indice e rispettiva tipografia: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (predefinita l’interlinea del testo corrente, così le voci restano agganciate alla griglia della linea di base), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (dell’intera voce), <code>numberWidth</code> / <code>numberGap</code> (colonna riservata prima del titolo; i numeri vi sono allineati a destra e qualsiasi etichetta più larga di <code>numberWidth</code>, come <code>الفصل الحادي عشر</code> o <code>Chapter 12</code>, allarga automaticamente la colonna di quel livello), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code> e <code>marginBottom</code>. I campi non impostati ereditano dal testo corrente. I numeri poggiano sulla linea di base della prima riga del titolo su canvas, HTML e PDF, qualunque siano il carattere e il corpo scelti (fino a postext 1.4 erano centrati sull’altezza della x come i punti elenco). I renderer personalizzati leggono questa linea di base da <code>bulletBaselineY</code> sul blocco della voce, mentre <code>bulletY</code> conserva il punto medio del riquadro em della versione 1.4 per retrocompatibilità.</td>
     </tr>
     <tr>
       <td><code>unnumbered</code></td>
       <td><code>TocEntryStyleConfig</code></td>
       <td>—</td>
-      <td>Sostituzioni per i titoli il cui stile ha <code>numbered: false</code> (una prefazione): non stampano alcun numero e iniziano a filo dell’<code>indent</code> del livello.</td>
+      <td>Sostituzioni di stile per i titoli il cui stile imposta <code>numbered: false</code> (per esempio una prefazione): omettono la colonna del numero e iniziano a filo dell’<code>indent</code> del livello.</td>
     </tr>
     <tr>
       <td><code>pageNumber</code></td>
       <td>oggetto</td>
       <td>carattere del livello 1, peso del testo corrente</td>
-      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> dell’etichetta di pagina, e <code>width</code> (predefinito <code>2em</code>): la colonna riservata a essa al margine destro, dove è allineata a destra.</td>
+      <td>Imposta <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> e <code>width</code> (predefinito <code>2em</code>) della colonna riservata all’etichetta di pagina al margine destro.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td>oggetto</td>
       <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
-      <td><code>char</code> si ripete nello spazio tra il titolo e il numero di pagina, allineato a destra perché i punti di voci consecutive si allineino (<code>'. '</code> li distanzia); <code>gap</code> è lo spazio minimo mantenuto tra il titolo e la linea di guida. La linea di guida prende tutti i caratteri che ci stanno, misurati come un’unica sequenza nel suo carattere, quindi un carattere che allontana con la crenatura i punti consecutivi ottiene meno punti, anziché punti che arrivano fino al numero di pagina. (Fino a postext 1.4 il conteggio si ricavava da un solo punto, e con un carattere del genere la linea di guida invadeva il numero partendo dal titolo.) Un titolo che non lascerebbe spazio all’etichetta va a capo un po’ prima. Una linea di guida si compone con tre caratteri o più: dove ne stanno solo uno o due, la riga non ne ha, perché un punto isolato prima del numero di pagina si legge come un punto fermo. In un PDF con tag i punti sono artefatti, esclusi dal testo estratto. Il testo corrente compone le stesse linee di guida ai suoi <a href="/it/docs/configuration-text#tabulatori">tabulatori</a>.</td>
+      <td>Ripete <code>char</code> nello spazio tra il titolo e il numero di pagina (usa <code>'. '</code> per puntini spaziati), allineato a destra così i punti si incolonnano verticalmente; <code>gap</code> fissa la distanza minima tra il titolo e il primo punto. Postext misura l’intera sequenza nel carattere reale, così i font con forte crenatura tra i punti non invadono mai il numero di pagina (fino a postext 1.4 il conteggio era stimato su un solo punto). I titoli troppo lunghi vanno a capo prima di intaccare la colonna del numero, e la linea di guida compare solo con almeno tre caratteri (meno caratteri vengono omessi perché un punto isolato non sembri un punto fermo). Nei PDF con tag i puntini sono artefatti esclusi dal testo estratto. Il testo corrente usa le stesse linee di guida nei propri <a href="/it/docs/configuration-text#tabulatori">tabulatori</a>.</td>
     </tr>
     <tr>
       <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>quelli del numero di pagina</td>
-      <td>I puntini con colore, carattere, corpo e peso propri (da postext 1.52), come l’indice di un originale che compone piccoli punti colorati a parte dai numeri di pagina. Ogni campo omesso mantiene ciò che i puntini avrebbero senza di esso: quello del numero di pagina in una riga di voce. <code>fontSize</code> in <code>em</code> si misura su quel corpo. Salvo che <code>parts.leader</code> imposti i propri, anche il <code>{'{leader}'}</code> di una riga di parte li prende.</td>
+      <td>Dà ai puntini colore, carattere, corpo e peso indipendenti dal numero di pagina (da postext 1.52): l’ideale per piccoli punti colorati discreti. I campi omessi ereditano dal numero di pagina nelle righe delle voci (con <code>fontSize</code> in <code>em</code> misurato su quel corpo) e passano anche al <code>{'{leader}'}</code> di una riga di parte, salvo sostituzione in <code>parts.leader</code>.</td>
     </tr>
     <tr>
       <td><code>subtitle</code></td>
       <td>oggetto</td>
       <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
-      <td>Una seconda riga sotto la voce presa da un attributo del titolo (<code>attr</code>), cioè gli autori del capitolo, con i propri <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (predefinito <code>true</code>), <code>color</code> e un <code>indent</code> aggiuntivo. La riga condivide l’interlinea della voce e non si separa mai dal suo titolo.</td>
+      <td>Aggiunge una seconda riga sotto ogni voce attingendo a un attributo del titolo (<code>attr</code>, ad esempio gli autori del capitolo), con propri <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (predefinito <code>true</code>), <code>color</code> e un <code>indent</code> aggiuntivo. Condivide l’interlinea della voce e non si separa mai dal proprio titolo.</td>
     </tr>
     <tr>
       <td><code>parts.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se i separatori di parte hanno una riga propria.</td>
+      <td>Include le righe divisorie delle parti nell’indice dei contenuti.</td>
     </tr>
     <tr>
       <td><code>parts.breakBefore</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Apre una pagina nuova prima di ogni riga di parte tranne la prima, così i capitoli di ogni parte sono elencati in una pagina propria. In una cornice di una pagina composta, lì interrompe la cornice, se questa può proseguire. Da postext 1.43.</td>
+      <td>Apre una pagina nuova prima di ogni riga di parte successiva alla prima, così ciascuna parte elenca i propri capitoli su una pagina dedicata. Dentro una cornice di pagina composta che può proseguire, interrompe lì la cornice. Da postext 1.43.</td>
     </tr>
     <tr>
       <td><code>parts.design</code></td>
       <td><code>DesignSlot</code></td>
       <td>vuoto</td>
-      <td>Grafica della riga; il suo contenitore è la riga (larghezza della colonna × <code>height</code>). Segnaposto: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> e <code>{'{pageNumber}'}</code> (l’etichetta della pagina di parte; con <code>parts.page: false</code>, che non apre alcuna pagina di parte, l’etichetta della pagina in cui inizia il contenuto della parte, dove le sue testatine passano a essa; in un libro impaginato capitolo per capitolo, un blocco di parte che chiude il suo capitolo indica la prima pagina di contenuto del capitolo successivo). I colori collegati alla tavolozza prendono la <code>palette</code> propria della parte, così la riga di ogni sezione esce nel suo colore. Quando è vuoto, <code>{'{number} {titleText}'}</code> (con il <code>numberSeparator</code> dell’H1 tra i due) e il numero di pagina si compongono nella tipografia delle voci di livello 1. <code>{'{leader}'}</code> mette il <code>leader</code> dell’indice tra il testo che lo precede e quello che lo segue, nello stesso elemento di testo: <code>{'{number} {titleText}{leader}{pageNumber}'}</code> mette il titolo all’inizio della riga, il numero di pagina alla fine e i puntini in mezzo, allineati al numero e a <code>gap</code> da ciascun testo, come nelle righe delle voci. L’elemento occupa allora tutta la larghezza della riga (una larghezza <code>auto</code> arriva fino al bordo del contenitore); un titolo troppo lungo viene tagliato, mai il numero, e con la linea di guida disattivata (<code>leader.enabled: false</code>) lo spazio resta vuoto. Fuori da una riga di parte, e nelle pagine verticali, <code>{'{leader}'}</code> non stampa nulla. In un PDF con tag e in HTML i puntini restano fuori dal testo letto.</td>
+      <td>Area grafica dimensionata su larghezza della colonna × <code>height</code>. Supporta i segnaposto <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> e <code>{'{pageNumber}'}</code> (l’etichetta della pagina di parte oppure, con <code>parts.page: false</code>, la prima pagina di contenuto in cui iniziano le testatine della parte; nei libri impaginati capitolo per capitolo, una direttiva di parte che chiude un capitolo punta alla prima pagina del capitolo successivo). I colori collegati alla tavolozza adottano automaticamente la <code>palette</code> di ciascuna parte. Se lasciato vuoto, compone <code>{'{number} {titleText}'}</code> (uniti dal <code>numberSeparator</code> di H1) e il numero di pagina nella tipografia del livello 1. Dentro un singolo elemento di testo, <code>{'{leader}'}</code> inserisce i puntini tra il testo precedente e quello successivo (per esempio <code>{'{number} {titleText}{leader}{pageNumber}'}</code>), portando la larghezza <code>auto</code> fino al bordo del contenitore, troncando all’occorrenza il titolo lungo anziché il numero e lasciando spazio pulito con <code>leader.enabled: false</code>. Ignorato fuori dalle righe di parte e nelle impaginazioni verticali; i puntini sono esclusi dal testo estratto di PDF con tag e HTML.</td>
     </tr>
     <tr>
       <td><code>parts.leader</code></td>
       <td>object</td>
       <td>—</td>
-      <td>L’aspetto del <code>{'{leader}'}</code> di una riga di parte: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (in <code>em</code> del corpo dell’elemento) e <code>fontWeight</code>, campo per campo sopra quello di <code>leader</code>; un campo che nessuno dei due imposta mantiene quello dell’elemento di testo. Da postext 1.52. Per mettere il numero di pagina in un elemento a sé (un altro carattere, un riquadro), fate la riga di tre elementi: il titolo ancorato a sinistra della riga, il numero di pagina a destra e, fra i due, i puntini in un elemento il cui contenuto è solo <code>{'{leader}'}</code>, ancorato con <code>{"{ to: '#title', edge: 'right-of' }"}</code> e con <code>{"width: { to: '#page', edge: 'left' }"}</code>. I suoi puntini si fermano a <code>gap</code> dall’elemento del numero, ovunque esso finisca.</td>
+      <td>Sostituzioni tipografiche per il <code>{'{leader}'}</code> di una riga di parte: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (in <code>em</code> sul corpo dell’elemento) e <code>fontWeight</code>, applicate campo per campo sopra <code>leader</code> e ripiegando sull’elemento di testo stesso. Da postext 1.52. Se vuoi mettere il numero di pagina in un elemento separato (per esempio con un altro font o un riquadro), componi la riga con tre elementi: il titolo ancorato a sinistra, il numero a destra e un elemento dedicato con il solo contenuto <code>{'{leader}'}</code>, ancorato tramite <code>{"{ to: '#title', edge: 'right-of' }"}</code> e <code>{"width: { to: '#page', edge: 'left' }"}</code>, così i puntini si fermano sempre a <code>leader.gap</code> dal numero di pagina.</td>
     </tr>
     <tr>
       <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code>, <code>0</code>, <code>0</code></td>
-      <td>Altezza della riga e spazio attorno a essa. <code>em</code> è il corpo del testo corrente, quindi la riga predefinita è alta il doppio del corpo, non due righe di testo: con un testo corrente 9,5/13,5 pt è di 19 pt. Per una riga di due righe di testo, indica l’altezza in <code>pt</code> (lì <code>27pt</code>).</td>
+      <td>Altezza della riga e margini verticali. Poiché <code>em</code> si riferisce al corpo del testo corrente, il valore predefinito <code>2em</code> equivale al doppio del corpo — non a due righe di testo (su un corpo 9,5/13,5 pt corrisponde a 19 pt). Per allinearti esattamente a due righe della griglia, esprimi l’altezza in <code>pt</code> (lì <code>27pt</code>).</td>
     </tr>
     <tr>
       <td><code>groups.keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Tiene ogni blocco dell’indice in una sola colonna e pagina: una riga di testa (vedi <code>groups.head</code>) e tutte le voci che le stanno sotto, fino alla testa successiva di pari rango o di rango superiore. Un blocco che non entra nello spazio rimasto nella sua colonna apre la colonna o la pagina successiva insieme alla sua riga di testa, e la colonna che lascia finisce corta. I titoli subito sopra l’indice (il suo stesso titolo) seguono il primo blocco quando questo si sposta. Un blocco più alto di una colonna intera viene tagliato: comincia dove entrano la sua testa e <code>groups.minEntriesAfterHead</code> voci, e ogni colonna in cui prosegue si apre di nuovo con la sua riga di testa (<code>groups.continuation</code>). Ogni blocco tagliato tra due colonne viene segnalato con un avviso <code>tocGroupSplit</code> (vedi <a href="/it/docs/configuration-programmatic-usage#avvisi-nel-documento">Avvisi nel documento</a>). Un <code>:::toc{'{keep="…"}'}</code> lo sostituisce per un singolo indice (vedi <a href="/it/docs/document-format-directives#toc">Formato del documento</a>). Da postext 1.34.</td>
+      <td>Mantiene intero ogni blocco logico dell’indice in una sola colonna o pagina: una riga di testa (definita da <code>groups.head</code>) più tutte le voci sottostanti fino alla testa successiva di rango pari o superiore. Se un blocco non entra nello spazio residuo, l’intero gruppo passa alla colonna o alla pagina successiva (trascinando con sé l’eventuale titolo dell’indice per il primo blocco). Un blocco più alto di un’intera colonna si spezza soltanto dove entrano la testa e almeno <code>groups.minEntriesAfterHead</code> voci, ripetendo la testa in cima alle colonne successive (<code>groups.continuation</code>) e generando l’avviso <code>tocGroupSplit</code> (vedi <a href="/it/docs/configuration-programmatic-usage#avvisi-nel-documento">Avvisi nel documento</a>). Si può sovrascrivere sulla singola direttiva con <code>:::toc{'{keep="…"}'}</code> (vedi <a href="/it/docs/document-format-directives#toc">Formato del documento</a>). Da postext 1.34.</td>
     </tr>
     <tr>
       <td><code>groups.head</code></td>
       <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
       <td><code>'part'</code></td>
-      <td>Che cosa apre un blocco: una riga di parte (<code>'part'</code>: una parte e i suoi capitoli) o la voce di un livello di titolo (<code>1</code>: un capitolo e le sue sezioni; perché le sezioni compaiano, <code>levels</code> o <code>:::toc{'{levels="1-2"}'}</code> devono elencarle). Con un livello di titolo, una riga di parte subito sopra la testa segue il suo blocco, così una riga di parte non resta mai da sola in fondo a una colonna; le voci di rango superiore alla testa (un capitolo quando la testa è <code>2</code>) restano a sé. Una testa senza voci sotto non forma un blocco. Qualsiasi altro valore viene letto come <code>'part'</code> e segnalato.</td>
+      <td>Stabilisce che cosa apre un gruppo: una riga di parte (<code>'part'</code>, raggruppando una parte con i suoi capitoli) oppure un livello di titolo (<code>1</code> raggruppa un capitolo con le sue sezioni, purché <code>levels</code> o <code>:::toc{'{levels="1-2"}'}</code> includano quelle sezioni). Con un livello di titolo, qualsiasi riga di parte subito sopra la testa si sposta insieme al gruppo per non restare isolata al piede della colonna; le voci di rango superiore stanno a sé, e una testa priva di voci figlie non forma un gruppo. Valori non validi ripiegano su <code>'part'</code> con un avviso.</td>
     </tr>
     <tr>
       <td><code>groups.minEntriesAfterHead</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Il numero minimo di voci che un blocco tagliato tiene con la sua riga di testa: se la testa e quelle voci non entrano nello spazio rimasto, il blocco comincia nella colonna successiva. Con <code>0</code> una testa può chiudere da sola una colonna.</td>
+      <td>Numero minimo di voci che devono restare sotto una riga di testa prima di poter dividere il gruppo tra due colonne; se ne entrano meno, l’intero gruppo passa alla colonna successiva. Con <code>0</code> una testa può chiudere da sola una colonna.</td>
     </tr>
     <tr>
       <td><code>groups.continuation</code></td>
       <td>oggetto</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>La riga di testa ripetuta in cima a ogni colonna in cui prosegue un blocco tagliato: il suo numero e il suo titolo seguiti da <code>mark</code>, in corsivo, senza linea di guida né numero di pagina (in una riga di parte la dicitura fa parte di <code>{'{titleText}'}</code>, composta con la tipografia della grafica stessa, e <code>{'{pageNumber}'}</code> non stampa nulla). Per impostazione predefinita <code>mark</code> è il suffisso di tabella continuata della lingua del documento: <em>(cont.)</em> in inglese, spagnolo, catalano e portoghese, <em>(suite)</em> in francese, <em>(Forts.)</em> in tedesco, <em>(segue)</em> in italiano, <em>（续）</em> in cinese, <em>（続き）</em> in giapponese, <em>(تابع)</em> in arabo, <em>(συνέχεια)</em> in greco, <em>(продолжение)</em> in russo. Una dicitura che comincia con un carattere a larghezza piena viene composta attaccata al titolo. La ripetizione resta fuori dalla navigazione dell’EPUB e dall’indice dell’EPUB a layout fluido. <code>enabled: false</code> taglia il blocco senza ripetere la riga di testa.</td>
+      <td>Regola la riga di testa ripetuta in cima a ogni colonna di seguito quando un gruppo si divide: stampa numero e titolo seguiti da <code>mark</code> in corsivo, senza puntini né numero di pagina (nelle righe di parte personalizzate, <code>mark</code> si accoda a <code>{'{titleText}'}</code> nella tipografia del design e <code>{'{pageNumber}'}</code> resta vuoto). Per impostazione predefinita <code>mark</code> adotta il suffisso di continuazione della lingua del documento: <em>(cont.)</em> in inglese, spagnolo, catalano e portoghese, <em>(suite)</em> in francese, <em>(Forts.)</em> in tedesco, <em>(segue)</em> in italiano, <em>（续）</em> in cinese, <em>（続き）</em> in giapponese, <em>(تابع)</em> in arabo, <em>(συνέχεια)</em> in greco e <em>(продолжение)</em> in russo (i caratteri di apertura a larghezza piena si attaccano senza spazio). Le teste ripetute sono escluse dalla navigazione e dall’indice dell’EPUB a layout fluido. Imposta <code>enabled: false</code> per spezzare il gruppo senza ripetere la testa.</td>
     </tr>
   </tbody>
 </table>
 
-Le etichette di pagina sono quelle che il documento stampa. `buildDocument()` reimpagina un documento con un `:::toc` usando le etichette della passata precedente finché non si stabilizzano (al massimo tre passate in più); un’applicazione ospite che impagina un libro capitolo per capitolo fornisce invece la struttura dell’intero libro come `PostextContent.outline`, costruita con `contentOutline()` (titoli e parti ricavati dal solo testo) e `outlineFromDoc()` (le stesse voci con le etichette di pagina di un’impaginazione), e reimpagina il capitolo dell’indice ogni volta che cambia `outlineKey()` di quella struttura. Ogni voce di titolo porta il `number` che stampa l’indice e, per un titolo numerato, il suo `counter`: il conteggio progressivo del livello dopo un eventuale `startAt`, qualunque cosa stampi il modello, cioè ciò che un’applicazione ospite mostra accanto a un capitolo nei propri elenchi.
+Tutte le etichette di pagina rispecchiano i numeri realmente stampati nel documento. Nelle compilazioni a documento unico, `buildDocument()` esegue automaticamente fino a tre passate aggiuntive finché i numeri dell’indice non si stabilizzano. Nei libri impaginati capitolo per capitolo, l’applicazione ospite passa la struttura completa dell’opera in `PostextContent.outline` — unendo `contentOutline()` (titoli e parti ricavati dal sorgente) e `outlineFromDoc()` (etichette di pagina vive dei capitoli già impaginati) — e reimpagina il capitolo dell’indice ogni volta che cambia `outlineKey()`. Ogni voce di titolo espone sia il `number` formattato sia, per i titoli numerati, il `counter` numerico progressivo (dopo l’eventuale `startAt`), pronto per gli elenchi laterali dell’applicazione ospite.
 
 ## Indice analitico
 
-La proprietà `index` configura ciò che stampa una direttiva `:::index` (vedi [Formato del documento](/it/docs/document-format-notes-references#indice-analitico)): i termini marcati con `:index[…]` e `:index{term="…"}` nel testo, ordinati, raggruppati per lettera iniziale (per iniziale pinyin o numero di tratti in cinese, per riga del gojūon in giapponese, vedi `groupBy`), ciascuno con le pagine in cui compare. Una voce è il suo termine, un separatore e i suoi numeri di pagina; seguono le sue sottovoci, con un gradino di rientro per livello, e le righe che vanno a capo sporgono di `turnoverIndent` così da non allinearsi mai con una sottovoce.
+La proprietà `index` governa tutto ciò che produce la direttiva `:::index` (vedi [Formato del documento](/it/docs/document-format-notes-references#indice-analitico)). I termini marcati con `:index[…]` e `:index{term="…"}` vengono ordinati alfabeticamente, raggruppati sotto le intestazioni adatte alla scrittura — lettere negli alfabeti, iniziali pinyin o numero di tratti in cinese, righe del gojūon in giapponese (vedi `groupBy`) — e corredati dei numeri di pagina esatti. Le sottovoci rientrano a gradini per livello, mentre le righe che vanno a capo sporgono di `turnoverIndent` per non confondersi mai con una sottovoce.
 
 ```ts
 const config: PostextConfig = {
@@ -993,111 +998,111 @@ const config: PostextConfig = {
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
       <td>—</td>
       <td>il testo corrente</td>
-      <td>Tipografia delle voci. Ogni riga dell’indice, comprese le intestazioni delle lettere, si compone su <code>lineHeight</code>; l’indice mantiene un ritmo proprio e non si aggancia alla griglia della linea di base.</td>
+      <td>Tipografia di base delle voci. Ogni riga dell’indice analitico — comprese le intestazioni dei gruppi — si compone sul proprio <code>lineHeight</code> con un passo compatto anziché agganciarsi alla griglia della linea di base.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Rientro di ogni livello di sottovoce.</td>
+      <td>Gradino di rientro aggiunto per ciascun livello di sottovoce.</td>
     </tr>
     <tr>
       <td><code>turnoverIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Rientro aggiuntivo delle righe a capo di una voce, oltre il suo livello.</td>
+      <td>Rientro sporgente aggiuntivo per le righe di continuazione che vanno a capo, misurato oltre il rientro proprio della voce.</td>
     </tr>
     <tr>
       <td><code>entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Spazio sopra ogni voce principale.</td>
+      <td>Spazio verticale aggiuntivo sopra ciascuna voce principale di primo livello.</td>
     </tr>
     <tr>
       <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
       <td><code>string</code></td>
       <td><code>', '</code>, <code>', '</code>, <code>'–'</code>; i primi due <code>'، '</code> nella scrittura araba</td>
-      <td>Ciò che si stampa tra il termine e la sua prima pagina, tra due pagine, e tra gli estremi di un intervallo.</td>
+      <td>Punteggiatura inserita tra il termine e il suo primo numero di pagina, tra numeri di pagina distinti e tra gli estremi di un intervallo di pagine.</td>
     </tr>
     <tr>
       <td><code>mergeRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Unisce in un intervallo le pagine consecutive di uno stesso formato di numerazione: <code>12, 13, 14</code> stampa <code>12–14</code>. Le pagine principali non si uniscono mai.</td>
+      <td>Raggruppa in un intervallo le pagine consecutive nello stesso formato di numerazione (<code>12, 13, 14</code> diventa <code>12–14</code>). Le occorrenze principali contrassegnate con <code>main</code> non vengono mai unite in un intervallo.</td>
     </tr>
     <tr>
       <td><code>rangeFormat</code></td>
       <td><code>'full' | 'chicago'</code></td>
       <td><code>'full'</code></td>
-      <td>Come si scrive il secondo numero di un intervallo: per intero (<code>234–237</code>) o senza le cifre che condivide con il primo, come chiede <em>The Chicago Manual of Style</em> (9.64): <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Le etichette romane si scrivono sempre per intero.</td>
+      <td>Formatta il secondo numero di un intervallo per intero (<code>234–237</code>) oppure omettendo le cifre condivise secondo <em>The Chicago Manual of Style</em> (§9.64): <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. I numeri romani si scrivono sempre per intero.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
       <td><code>{'{ bold?, italic? }'}</code></td>
       <td>grassetto</td>
-      <td>Come si compone una pagina principale (<code>main</code> sul marcatore).</td>
+      <td>Stile applicato ai numeri delle pagine principali contrassegnate con <code>main</code>.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
       <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
       <td>secondo la lingua, corsivo (tondo nella scrittura araba e in giapponese)</td>
-      <td>Le parole prima di un rimando. Se non impostate, seguono la lingua del documento: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 in cinese tradizionale)… Un indice cinese colloca il rimando dopo un punto fermo, senza spazio: <code>贾琏 12。见贾政</code>.</td>
+      <td>Etichette e stile dei rimandi interni all’indice analitico. Se non impostati, seguono la lingua del documento: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 in cinese tradizionale) e così via. Gli indici cinesi collocano il rimando subito dopo il punto fermo (<code>贾琏 12。见贾政</code>).</td>
     </tr>
     <tr>
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> secondo la lingua</td>
-      <td>Ciò che si stampa prima di un rimando. Una virgola in italiano, francese, tedesco, greco e nelle lingue slave scritte in cirillico (<code>pietraia, vedi ghiaione</code>, <code>pierrier, voir éboulis</code>); un punto in inglese, spagnolo e arabo, come fa <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); uno spazio in portoghese, come chiede la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), e in catalano, come fa il <em>Manual d'estil</em> dell’IEC; <code>'。'</code> in cinese e uno spazio ideografico in giapponese. Decide il <code>locale</code> dell’indice, altrimenti quello del documento. L’etichetta predefinita prende la maiuscola o la minuscola che chiede il separatore: maiuscola dopo un punto, <code>!</code> o <code>?</code>, minuscola dopo qualsiasi altro segno (<code>scree, see talus</code> con <code>', '</code> in inglese). Un’etichetta propria si stampa così com’è.</td>
+      <td>Punteggiatura che precede un rimando <em>Vedi</em> / <em>Vedi anche</em>. Prende la convenzione della lingua: un punto in inglese, spagnolo e arabo secondo <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); una virgola in italiano, francese, tedesco, greco e lingue slave in cirillico (<code>pietraia, vedi ghiaione</code>, <code>pierrier, voir éboulis</code>); uno spazio in portoghese (norma ABNT NBR 6034: <code>Aviação ver Aeronáutica</code>) e in catalano (<em>Manual d'estil</em> dell’IEC); <code>'。'</code> in cinese e uno spazio ideografico in giapponese. Vale il <code>locale</code> dell’indice, altrimenti quello del documento. Le etichette predefinite regolano automaticamente l’iniziale: maiuscola dopo <code>.</code>, <code>!</code> o <code>?</code>, minuscola altrove (<code>scree, see talus</code> con <code>', '</code>); le etichette personalizzate si stampano alla lettera.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>quella del documento</td>
-      <td>La lingua il cui ordine alfabetico ordina le voci (un tag BCP 47, letto da <code>Intl.Collator</code>). In spagnolo <em>ñ</em> si ordina dopo <em>n</em> e apre un gruppo proprio; gli accenti non cambiano mai l’ordine.</td>
+      <td>Tag BCP 47 passato a <code>Intl.Collator</code> per stabilire l’ordinamento alfabetico delle voci. In spagnolo, ad esempio, <em>ñ</em> segue <em>n</em> aprendo un gruppo proprio, mentre gli accenti non modificano l’ordine.</td>
     </tr>
     <tr>
       <td><code>groupBy</code></td>
       <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>Che cosa sono le intestazioni dei gruppi. <code>'letter'</code>: la prima lettera della chiave di ordinamento. <code>'pinyin'</code>: una voce che inizia con un carattere han si colloca sotto l’iniziale latina della sua lettura pinyin (贾宝玉 sotto <code>J</code>), e una chiave di ordinamento latina sotto la sua lettera, dopo le voci cinesi di quella lettera (il collator colloca le lettere latine dopo i caratteri cinesi): <code>sort="jia mu"</code> chiude la <code>J</code>. <code>'stroke'</code>: sotto il numero di tratti del primo carattere, <code>一畫</code>, <code>二畫</code>… (<code>一画</code>… in cinese semplificato). <code>'gojuon'</code>: una voce in kana si colloca sotto la sua riga del gojūon, あ行, か行 … わ行, e <code>'kana'</code> sotto il suo primo kana (katakana e hiragana condividono le intestazioni), nell’ordine JIS X 4061 di un indice giapponese: per lettura (<code>yomi</code> del marcatore, altrimenti la lettura in kana del suo ruby, altrimenti <code>sort</code>, altrimenti il testo), katakana come hiragana, kana piccoli come grandi, ー come la vocale che lo precede, 清 prima di 濁 prima di 半濁; prima i simboli, poi i numeri per valore, poi le parole latine sotto le loro lettere, poi i kana; una voce che inizia ancora con un kanji viene segnalata come <code>indexReadingMissing</code> e collocata dopo i kana senza intestazione. <code>'none'</code>: nessun’intestazione; simboli, numeri e parole sono separati solo da <code>groups.marginTop</code>. <code>'auto'</code> raggruppa un indice giapponese (<code>ja</code>, <code>ja-*</code>) per riga del gojūon, un indice in cinese semplificato (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) per pinyin, uno in cinese tradizionale (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) per tratti, e ogni altra lingua per lettera. Le voci si ordinano nella collazione da cui vengono le intestazioni: un indice <code>zh-Hant</code> raggruppato per pinyin si ordina per pinyin. Le letture e i numeri di tratti sono quelli del collator (CLDR); dove legge male un carattere (重 come <em>zhòng</em> in 重阳, 行 come <em>xíng</em> in 行业), assegna al marcatore una chiave <code>sort</code> in caratteri che abbiano solo la lettura che vuoi, che si ordina al suo posto: <code>sort="崇阳"</code> per 重阳, <code>sort="航业"</code> per 行业. Un browser senza dati di collazione cinese stampa un indice per pinyin o per tratti senza intestazioni.</td>
+      <td>Definisce le intestazioni di raggruppamento e l’ordinamento. <code>'letter'</code> raggruppa per lettera iniziale. <code>'pinyin'</code> colloca i caratteri han sotto l’iniziale latina della lettura pinyin (贾宝玉 sotto <code>J</code>) e le chiavi latine sotto la stessa lettera dopo le voci han (<code>sort="jia mu"</code> chiude la <code>J</code>). <code>'stroke'</code> raggruppa per numero di tratti del primo carattere (<code>一畫</code>, <code>二畫</code>… o <code>一画</code>… in cinese semplificato). <code>'gojuon'</code> ordina le voci giapponesi per riga del gojūon (あ行, か行…わ行) e <code>'kana'</code> per singolo kana (unificando hiragana e katakana) secondo JIS X 4061: lettura presa da <code>yomi</code>, poi ruby in kana, poi <code>sort</code>, poi il testo; katakana normalizzati in hiragana, kana piccoli in grandi, ー nella vocale precedente, ordine 清 poi 濁 poi 半濁; prima i simboli, poi i numeri per valore, poi le parole latine, infine i kana (le voci in kanji prive di lettura generano <code>indexReadingMissing</code> e finiscono in coda senza intestazione). <code>'none'</code> omette le intestazioni e separa simboli, numeri e parole solo con <code>groups.marginTop</code>. <code>'auto'</code> sceglie gojūon per il giapponese (<code>ja</code>, <code>ja-*</code>), pinyin per il cinese semplificato (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>), tratti per il cinese tradizionale (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) e lettera altrove. L’ordinamento segue sempre la collazione del raggruppamento attivo (un indice <code>zh-Hant</code> raggruppato per pinyin ordina per pinyin). Quando CLDR attribuisce una lettura errata a un carattere polifonico (重 come <em>zhòng</em> in 重阳, 行 come <em>xíng</em> in 行业), imposta sul marcatore una chiave <code>sort</code> omofona non ambigua (<code>sort="崇阳"</code>, <code>sort="航业"</code>). Gli ambienti privi di dati di collazione cinese mostrano gli indici pinyin o per tratti senza intestazioni di gruppo.</td>
     </tr>
     <tr>
       <td><code>ignoreArticle</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> in arabo</td>
-      <td>Ordina e raggruppa le voci arabe come se l’articolo iniziale <code>ال</code> (<code>ٱل</code>) non ci fosse: البصرة si colloca sotto ب, tra بدر e بغداد, e si stampa così com’è scritto. <code>الله</code> conserva il suo articolo, e una voce con una propria chiave <code>sort</code> si ordina secondo quella chiave così come è data. Qualunque cosa indichi questa impostazione, un indice arabo ignora i segni vocalici e il tatweel, colloca أ إ آ ٱ sotto ا, e ordina ؤ come و, ئ e ى come ي, ة come ه.</td>
+      <td>Ignora l’articolo determinativo arabo iniziale <code>ال</code> (o <code>ٱل</code>) in fase di ordinamento e raggruppamento: البصرة finisce sotto ب tra بدر e بغداد pur stampandosi invariato. <code>الله</code> conserva il proprio articolo, e le chiavi <code>sort</code> esplicite vengono ordinate alla lettera. Indipendentemente da questo flag, l’indicizzazione araba ignora sempre segni vocalici e tatweel, raggruppa أ إ آ ٱ sotto ا e normalizza ؤ su و, ئ e ى su ي, e ة su ه.</td>
     </tr>
     <tr>
       <td><code>groups.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Stampa un’intestazione sopra ogni gruppo di voci (<code>A</code>, <code>B</code>…, o il numero di tratti, <code>0–9</code> per i numeri, <code>Symbols</code> per il resto; <code>数字</code> / <code>數字</code> e <code>符号</code> / <code>符號</code> in cinese).</td>
+      <td>Mostra un’intestazione sopra ogni gruppo di voci (<code>A</code>, <code>B</code>…, conteggio dei tratti, <code>0–9</code> per i numeri, <code>Symbols</code> per simboli e punteggiatura; <code>数字</code> / <code>數字</code> e <code>符号</code> / <code>符號</code> in cinese).</td>
     </tr>
     <tr>
       <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
       <td>—</td>
       <td>quello delle voci, peso <code>700</code></td>
-      <td>Il carattere dell’intestazione della lettera. Si compone sul passo di riga delle voci.</td>
+      <td>Tipografia delle intestazioni di gruppo, composta sullo stesso passo di riga delle voci.</td>
     </tr>
     <tr>
       <td><code>groups.marginTop</code></td>
       <td><code>Dimension</code></td>
       <td>una riga dell’indice</td>
-      <td>Spazio sopra ogni gruppo, con o senza intestazione; nessuno sopra il primo gruppo, la cui distanza dal titolo è quella del titolo, e nessuno in cima a una colonna.</td>
+      <td>Spazio sopra ciascun gruppo (con o senza intestazione visibile); omesso sopra il primo gruppo, che segue la spaziatura del titolo, e in testa a una colonna.</td>
     </tr>
     <tr>
       <td><code>groups.splitMinEntries</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Quando una colonna o una pagina termina all’interno di un gruppo, il numero minimo di voci del gruppo lasciate al piede della colonna e il numero minimo portate in testa alla successiva. Con <code>2</code> nessuna voce resta sola sotto la sua intestazione al piede di una colonna e nessuna apre da sola una colonna prima del gruppo successivo: un gruppo di due o tre voci si sposta intero, e uno di quattro o più si divide solo dove due restano e due passano avanti. Una voce è un blocco di voce (una voce principale o una sottovoce, con l’intestazione e le voci senza pagina collocate sopra di essa); un gruppo più alto di una colonna si divide dove è necessario. Anche il taglio di livellamento di una fascia di chiusura segue la regola, quindi un ultimo gruppo che non si può ripartire può lasciare le colonne disuguali di qualche riga. <code>1</code> permette a una colonna di terminare tra due voci qualsiasi, come fino a postext 1.27. Da postext 1.28; i documenti salvati prima che stampano un indice mantengono <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
+      <td>Numero minimo di voci tenute al piede di una colonna e portate in cima alla successiva quando una colonna si spezza dentro un gruppo. Con <code>2</code> nessuna voce rimane isolata sotto la propria intestazione al piede della colonna né apre da sola la colonna successiva: i gruppi di 2 o 3 voci si spostano interi, mentre quelli da 4 o più si dividono lasciando almeno due voci per lato (contando ogni voce principale o sottovoce insieme alle eventuali intestazioni o voci padre prive di pagina; i gruppi più alti di una colonna si dividono dove necessario). Anche il bilanciamento nella fascia di chiusura rispetta questa regola, quindi un gruppo indivisibile può lasciare le colonne leggermente diseguali. Impostando <code>1</code> ci si può interrompere tra due voci qualsiasi, come fino a postext 1.27. Da postext 1.28; i documenti precedenti che stampano un indice conservano <code>1</code> tramite <code>pinLegacyIndexGroupSplit</code>.</td>
     </tr>
     <tr>
       <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
       <td><code>string</code></td>
       <td>secondo la lingua; <code>'0–9'</code>, <code>'数字'</code> / <code>'數字'</code> in cinese</td>
-      <td>Le intestazioni delle voci che iniziano con un simbolo e con una cifra.</td>
+      <td>Intestazioni personalizzate per i gruppi di voci che iniziano con un simbolo o una cifra.</td>
     </tr>
   </tbody>
 </table>
 
-I numeri di pagina vengono dalla struttura del libro, come quelli dell’indice: `computeOutline()` e `contentOutline()` elencano i marcatori d’indice di un testo come voci di tipo `'indexMark'` (con `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` e `index`), e `outlineFromDoc()` assegna a ciascuna la pagina in cui è finita, che la build registra in `doc.indexMarks` (`{ sourceStart, pageIndex }` per marcatore). `buildDocument()` reimpagina un documento che stampa il proprio indice finché i numeri non si stabilizzano; un’applicazione ospite che impagina un libro capitolo per capitolo passa al capitolo che contiene `:::index` la struttura dell’intero libro come `PostextContent.outline`. `tocOutline()` e `indexOutline()` dividono una struttura in ciò che leggono l’indice e l’indice analitico, così un’applicazione ospite può collegare ogni capitolo alla parte che stampa: la Sandbox reimpagina il capitolo dell’indice analitico solo quando si sposta un marcatore, e il capitolo dell’indice solo quando si sposta un titolo. `contentOutline()` dice anche se un testo stampa un indice analitico (`hasIndex`).
+I numeri di pagina dell’indice analitico seguono la stessa pipeline della struttura del libro usata dall’indice dei contenuti. `computeOutline()` e `contentOutline()` estraggono ogni marcatore d’indice come voce di tipo `'indexMark'` (con `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` e `index`), mentre `outlineFromDoc()` associa a ciascuno l’etichetta della pagina finale ricavata da `doc.indexMarks` (`{ sourceStart, pageIndex }`). Nelle compilazioni a documento unico `buildDocument()` ripete l’impaginazione finché i numeri non si stabilizzano; nei libri impaginati capitolo per capitolo l’applicazione ospite passa l’intera struttura in `PostextContent.outline` al capitolo che ospita `:::index`. Puoi usare `tocOutline()` e `indexOutline()` per separare ciò che serve a ciascun indice — così la Sandbox reimpagina il capitolo dell’indice analitico solo quando si sposta un marcatore, e quello del sommario solo quando si sposta un titolo — e `contentOutline().hasIndex` per sapere se un testo genera un indice analitico.

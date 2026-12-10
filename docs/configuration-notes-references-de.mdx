@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Konfiguration: Anmerkungen und Verweise',
   sidebarTitle: 'Anmerkungen und Verweise',
-  description: 'Fußnoten, Zeilennummern, Querverweise und Zitationen, das Inhaltsverzeichnis und das Register',
+  description: 'Fußnoten, Zeilennummern am Rand, Querverweise, Zitationen und Literaturverzeichnis, Links und QR-Codes im Druck sowie Inhaltsverzeichnis und Register konfigurieren.',
   lang: 'de',
   lastUpdated: '2026-10-31',
   readingTime: '27 min',
   order: 12,
   parent: 'configuration',
-  plainSummary: "Diese Seite behandelt die Einstellungen für die Teile eines Buchs, die auf etwas anderes verweisen. Fußnoten stehen unten auf der Seite, Zeilennummern am Rand. Querverweise nennen eine Abbildung, einen Abschnitt oder eine Seite, Zitationen nennen die Werke, aus denen Sie zitieren. Das Inhaltsverzeichnis führt die Kapitel auf, das Register am Ende des Buchs die Begriffe mit ihren Seiten. Jeder Abschnitt erklärt, wie diese Teile aussehen und wie sie nummeriert werden.",
+  plainSummary: "Diese Seite beschreibt alle Einstellungen für jene Elemente eines Buchs, die den Lesefluss über die Seite hinaus vernetzen und auf andere Stellen oder Quellen verweisen. Sie legen fest, wo Fußnoten stehen, wie Zeilennummern am Rand mitzählen und wie Querverweise, Zitationen und gedruckte Weblinks dargestellt werden. Außerdem bestimmen Sie die Typografie, Gliederung und Gruppierung für das Inhaltsverzeichnis sowie für das Register am Buchende. Sämtliche Zähler, Verweistexte und Seitenzahlen aktualisieren sich automatisch, sobald sich etwas am Manuskript ändert.",
 };
 
 # Konfiguration: Anmerkungen und Verweise
 
+<Illustration name="NotesReferencesMap" data='{"title":"Wie Postext Fußnoten, Randnotizen, Verweise und Verzeichnisse verbindet","desc":"Verweise im Text verknüpfen sich automatisch mit Fußnoten, Randnotizen, Querverweisen und den Seitenzahlen der Verzeichnisse.","caption":"Alle Anmerkungen, Verweise und Verzeichnisse aktualisieren sich automatisch bei jeder Textänderung.","pageLabel":"Gesetzte Seite","bodyText":"Fließtext mit Verweisen","refCall":":ref{id=\"fig-1\"}","footnoteCall":"Fußnote [^1]","marginNote":"Randnotiz","footnoteBox":"1. Fußnote am Fuß ihrer Spalte","tocIndex":"Verzeichnisse & Zitate"}' />
 
 ## Fußnoten
 
-Die Eigenschaft `footnotes` legt fest, wohin die mit `[^id]` zitierten Anmerkungen kommen, wie sie nummeriert werden und wie sie aussehen. Das Markup ist unter [Dokumentformat](/de/docs/document-format-notes-references#fußnoten) beschrieben.
+Fußnoten halten Kommentare und Quellenbelege nah an der jeweiligen Textstelle, ohne den Lesefluss im Haupttext zu stören. Die Eigenschaft `footnotes` bestimmt, wo die mit `[^id]` gesetzten Anmerkungen erscheinen, wie sie gezählt werden und wie Ziffern, Trennlinie und Typografie gestaltet sind. Die zugehörige Markdown-Syntax finden Sie unter [Dokumentformat](/de/docs/document-format-notes-references#fußnoten).
 
 ```ts
 interface FootnotesConfig {
@@ -64,79 +65,79 @@ interface FootnotesConfig {
       <td><code>placement</code></td>
       <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
       <td><code>'column'</code> (japanische Bücher in vertikaler Schrift: <code>'chapterEnd'</code>)</td>
-      <td><code>'column'</code> setzt jede Anmerkung unter einer kurzen Linie an den Fuß der Spalte, die die zitierende Zeile enthält; in einem einspaltigen Layout ist das der Fuß der Seite. <code>'chapterEnd'</code> setzt alle Anmerkungen eines Kapitels in der Reihenfolge ihrer Zitierung hinter dessen letzten Block. <code>'spread'</code> (傍注, nur vertikale Schrift) setzt die auf beiden Seiten einer Doppelseite zitierten Anmerkungen unter der Linie ans Ende ihrer ungeraden Seite, also der linken Seite eines rechts gebundenen Buchs: Anmerkungen, die auf der geraden Seite zitiert werden, warten auf sie; eine Anmerkung, die auf der ungeraden Seite weniger als eine Textzeile übrig ließe, bleibt mit den folgenden am Fuß der geraden Seite, und ein Kapitel, das auf einer geraden Seite endet, behält dort seine wartenden Anmerkungen. In horizontaler Schrift fällt die Einstellung auf <code>'column'</code> zurück, mit einer Warnung <code>unknownConfigValue</code>. Seit postext 1.16.</td>
+      <td><code>'column'</code> setzt jede Anmerkung unter einer kurzen Trennlinie an den Fuß der Spalte, die den Verweis enthält (im einspaltigen Satzspiegel also an den Seitenfuß). <code>'chapterEnd'</code> sammelt alle Anmerkungen eines Kapitels in der Reihenfolge ihrer Nennung hinter dem letzten Block des Kapitels. <code>'spread'</code> (傍注, nur bei vertikaler Schrift) platziert sämtliche Anmerkungen einer Doppelseite unter der Trennlinie am Fuß der ungeraden Seite (bei einem rechts gebundenen Buch ist das die linke Seite): Verweise von der geraden Seite wandern zunächst mit auf die gegenüberliegende Seite; bliebe auf der ungeraden Seite jedoch weniger als eine Textzeile Raum, verbleibt die betreffende Anmerkung samt allen folgenden am Fuß der geraden Seite. Endet ein Kapitel auf einer geraden Seite, bleiben dessen wartende Anmerkungen dort stehen. Im horizontalen Satz fällt diese Option mit der Warnung <code>unknownConfigValue</code> auf <code>'column'</code> zurück. Seit postext 1.16.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (japanische Bücher in horizontaler Schrift und Anmerkungen am Spaltenfuß im Russischen und in den Sprachen, die seine Bräuche teilen: <code>'page'</code>; mit <code>placement: 'spread'</code>: <code>'spread'</code>; mit <code>numberFormat: 'symbols'</code> am Spaltenfuß: <code>'page'</code>)</td>
-      <td><code>'chapter'</code> beginnt unter jeder Überschrift der Ebene 1 und am Anfang jedes Dokuments wieder bei 1. <code>'document'</code> zählt durch das ganze Dokument weiter und, in einem Buch, das Kapitel für Kapitel gesetzt wird, von einem Kapitel zum nächsten (<code>continuationAfter</code> übergibt die letzte Nummer als <code>continuation.footnoteNumber</code>). <code>'page'</code> beginnt auf jeder Seite wieder bei 1 und <code>'column'</code> in jeder Spalte; gezählt werden die Anmerkungen dort, wo das Layout sie setzt (die Spalten einer Seite in Lesereihenfolge): die übliche 页下注 eines chinesischen Buchs. Das Dokument wird gesetzt, nach den Stellen nummeriert, an denen seine Anmerkungen stehen, und erneut gesetzt, bis die Nummern feststehen (höchstens drei weitere Builds). Beide gelten für Anmerkungen am Spaltenfuß: Mit <code>placement: 'chapterEnd'</code> werden die Anmerkungen kapitelweise nummeriert. <code>'spread'</code> beginnt auf jeder Doppelseite (Seiten 2–3, 4–5 …) neu, in der Reihenfolge der Zitierung, für <code>placement: 'spread'</code>.</td>
+      <td><code>'chapter'</code> (japanische Bücher im horizontalen Satz sowie Spaltenfuß-Anmerkungen im Russischen und verwandten Traditionen: <code>'page'</code>; bei <code>placement: 'spread'</code>: <code>'spread'</code>; bei <code>numberFormat: 'symbols'</code> am Spaltenfuß: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> beginnt nach jeder Überschrift der Ebene 1 sowie am Dokumentanfang wieder bei 1. <code>'document'</code> zählt fortlaufend durch das gesamte Dokument – und in kapitelweise gesetzten Büchern von einem Kapitel zum nächsten (<code>continuationAfter</code> übergibt die letzte Ziffer als <code>continuation.footnoteNumber</code>). <code>'page'</code> zählt auf jeder Seite neu ab 1, <code>'column'</code> in jeder Spalte (in Lesereihenfolge, entsprechend der typischen chinesischen 页下注). Dafür wird das Dokument zunächst gesetzt, gemäß den tatsächlichen Standorten der Anmerkungen nummeriert und erneut umbrochen, bis alle Ziffern stabil sind (höchstens drei weitere Durchläufe). Beide Optionen gelten für Anmerkungen am Spaltenfuß; mit <code>placement: 'chapterEnd'</code> wird stets kapitelweise gezählt. <code>'spread'</code> zählt auf jeder Doppelseite (Seiten 2–3, 4–5 …) in Verweisreihenfolge neu und ist für <code>placement: 'spread'</code> vorgesehen.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>string</code></td>
       <td><code>'decimal'</code></td>
-      <td>Wie die Nummern geschrieben werden, in jeder Schreibweise, die die Nummerierungseinstellungen annehmen: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (oder <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code> … Das Fußnotenzeichen im Text und die Nummer, mit der die Anmerkung beginnt, verwenden es beide. <code>circled-decimal</code> schreibt Nummern über 50 dezimal. Ein unbekannter Name nummeriert dezimal, mit einer Warnung <code>unknownNumberFormat</code>. <code>'symbols'</code> (oder <code>'&#42;'</code>) kennzeichnet die Anmerkungen mit Verweiszeichen, der Reihe nach aus <code>symbols</code>: &#42; † ‡ § ‖ ¶, dann doppelt (&#42;&#42; †† ‡‡ …) und dreifach; die Anmerkungen werden dann auf jeder Seite neu gezählt, sofern <code>numbering</code> nicht gesetzt ist. Seit postext 1.19.</td>
+      <td>Schreibweise der Ziffern in jeder unterstützten Zählform: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (oder <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code> … Sowohl das Fußnotenzeichen im Fließtext als auch die einleitende Nummer der Anmerkung übernehmen dieses Format. <code>circled-decimal</code> wechselt oberhalb von 50 auf Dezimalziffern. Ein unbekannter Name zählt dezimal und meldet <code>unknownNumberFormat</code>. <code>'symbols'</code> (oder <code>'&#42;'</code>) kennzeichnet Anmerkungen der Reihe nach mit den Verweiszeichen aus <code>symbols</code> (&#42; † ‡ § ‖ ¶), danach doppelt (&#42;&#42; †† ‡‡ …) und dreifach; sofern <code>numbering</code> nicht explizit gesetzt ist, beginnt die Reihe auf jeder Seite neu. Seit postext 1.19.</td>
     </tr>
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (Russisch und die Sprachen, die seine Bräuche teilen: <code>['&#42;']</code>)</td>
-      <td>Die Folge, die <code>numberFormat: 'symbols'</code> schreibt, doppelt und dann dreifach, sobald sie aufgebraucht ist. Die lateinischen Dateien von Google Fonts und Fontsource enthalten &#42; † § ¶ (das Kreuz in <code>latin-ext</code>), aber weder ‡ noch ‖, die das PDF dann als Glyphe <code>.notdef</code> der Schrift zeichnet, mit einer Warnung <code>missingGlyph</code>: Lassen Sie sie bei einer solchen Schrift weg (<code>['&#42;', '†', '§', '¶']</code>) oder setzen Sie die Anmerkungen in einer Schrift, die sie enthält. Leere Zeichenketten werden verworfen, und eine leere Liste behält den Standardwert. Seit postext 1.19.</td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (Russisch und verwandte Satztraditionen: <code>['&#42;']</code>)</td>
+      <td>Zeichenfolge für <code>numberFormat: 'symbols'</code>, die nach dem letzten Zeichen verdoppelt und dann verdreifacht wird. Die lateinischen Schriftschnitte von Google Fonts und Fontsource enthalten zwar &#42; † § ¶ (das Kreuz in <code>latin-ext</code>), jedoch meist weder ‡ noch ‖; diese erscheinen im PDF dann als <code>.notdef</code>-Glyphe samt Warnung <code>missingGlyph</code>. Lassen Sie sie bei solchen Schriften weg (<code>['&#42;', '†', '§', '¶']</code>) oder wählen Sie eine Schriftfamilie mit vollständigem Zeichensatz. Leere Strings werden ignoriert; eine leere Liste behält den Standardwert. Seit postext 1.19.</td>
     </tr>
     <tr>
       <td><code>markerPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'superscript'</code> stellt das Fußnotenzeichen im Text und die Nummer, mit der die Anmerkung beginnt, verkleinert hoch. <code>'inline'</code> setzt sie auf die Grundlinie: das Zeichen in <code>markerSize</code>, die Nummer der Anmerkung in deren Schriftgröße; in vertikaler Schrift steht ein eingekreistes Zeichen auf der Zeile aufrecht in einer eigenen Zelle. <code>'right'</code> setzt ein verkleinertes Zeichen bündig an die rechte Seite einer vertikalen Zeile, wie japanische Bücher in vertikaler Schrift （1） setzen; in horizontaler Schrift ist es hochgestellt. <code>'side'</code> (合印) setzt ein kleines Zeichen neben das markierte Wort, auf die Seite seiner Ruby, dort endend, wo das letzte Zeichen des Worts endet; es nimmt keinen Platz in der Zeile ein, die so umbrochen und ausgeschlossen wird, als wäre es nicht da, und ein Zeilenzwischenraum, der dafür zu schmal ist, wird als <code>rubyExceedsLeading</code> gemeldet. <code>'auto'</code> bedeutet auf der Zeile für <code>circled-decimal</code>, <code>'right'</code> in einem japanischen Buch in vertikaler Schrift und sonst hochgestellt. In jedem Fall bleibt das Zeichen beim vorangehenden Zeichen und eröffnet nie eine Zeile.</td>
+      <td><code>'superscript'</code> stellt sowohl das Zeichen im Text als auch die Ziffer zu Beginn der Anmerkung verkleinert hoch. <code>'inline'</code> setzt beide auf die Grundlinie (das Zeichen im Text in <code>markerSize</code>, die Anmerkungsnummer in deren Schriftgrad; bei vertikaler Schrift steht eine eingekreiste Ziffer aufrecht in einer eigenen Zelle). <code>'right'</code> rückt ein verkleinertes Zeichen bündig rechts neben eine vertikale Textzeile, wie japanische Bücher im Vertikalsatz （1） setzen; im Horizontalsatz wird es hochgestellt. <code>'side'</code> (合印) platziert ein kleines Zeichen seitlich neben das markierte Wort auf der Ruby-Seite, bündig mit dessen letztem Zeichen; es beansprucht keinen Raum in der Zeile, sodass Umbruch und Blocksatz unverändert bleiben (ein zu enger Durchschuss wird als <code>rubyExceedsLeading</code> gemeldet). <code>'auto'</code> setzt <code>circled-decimal</code> auf die Grundlinie, wählt im japanischen Vertikalsatz <code>'right'</code> und stellt sonst hoch. In keinem Fall trennt sich das Zeichen vom vorangehenden Zeichen und eröffnet nie eine neue Zeile.</td>
     </tr>
     <tr>
       <td><code>markerSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code>; <code>0.6em</code> für <code>'side'</code>, <code>0.7em</code> für <code>'right'</code></td>
-      <td>Größe eines Fußnotenzeichens auf der Zeile, an der Seite oder rechts; <code>em</code> ist die Größe des umgebenden Texts (<code>0.75em</code> ist eine übliche Verkleinerung). Keine Wirkung auf ein hochgestelltes Zeichen.</td>
+      <td>Größe eines Fußnotenzeichens auf der Grundlinie, seitlich oder rechts neben einer vertikalen Zeile; <code>em</code> bezieht sich auf den Schriftgrad des umgebenden Textes (<code>0.75em</code> ist eine gängige Verkleinerung). Auf hochgestellte Zeichen hat die Angabe keinen Einfluss.</td>
     </tr>
     <tr>
       <td><code>numberGap</code></td>
       <td><code>'en' | 'em'</code></td>
-      <td><code>'en'</code> (japanische Anmerkungen nach dem Kapitel: <code>'em'</code>)</td>
-      <td>Der Abstand nach der Nummer, mit der eine Anmerkung beginnt: ein Halbgeviert oder ein volles Geviert der Anmerkungsschrift (ein ideografisches Leerzeichen, wenn die Nummer oder die Anmerkung CJK-Text enthält), nie gedehnt oder umbrochen. Seit postext 1.16.</td>
+      <td><code>'en'</code> (japanische Endnoten am Kapitelende: <code>'em'</code>)</td>
+      <td>Fester Abstand zwischen der einleitenden Nummer einer Anmerkung und ihrem Text: ein Halbgeviert oder ein volles Geviert im Schriftgrad der Anmerkung (bei CJK-Ziffern oder -Text ein ideografisches Leerzeichen), weder dehnbar noch umbrechbar. Seit postext 1.16.</td>
     </tr>
     <tr>
       <td><code>markerTemplate</code></td>
       <td><code>string</code></td>
       <td><code>'&#123;n&#125;'</code> (japanische Bücher in vertikaler Schrift: <code>'（&#123;n&#125;）'</code>)</td>
-      <td>Wie die Nummer einer Anmerkung geschrieben wird; <code>&#123;n&#125;</code> steht für sie im Nummernformat und in den Ziffern des Dokuments: <code>'(&#123;n&#125;)'</code> ergibt die eingeklammerten Zeichen arabischer Bücher, «(١)». Die Vorlage schreibt das Zeichen im Text und die Nummer, mit der die Anmerkung beginnt, gleichermaßen. Eine Vorlage ohne <code>&#123;n&#125;</code> gilt als Standardwert.</td>
+      <td>Muster für die Schreibweise der Anmerkungsnummer; <code>&#123;n&#125;</code> steht als Platzhalter für die formatierte Nummer in den Ziffern des Dokuments. <code>'(&#123;n&#125;)'</code> erzeugt beispielsweise die eingeklammerten Ziffern arabischer Bücher wie «(١)». Die Vorlage gilt gleichermaßen für den Verweis im Text und die Nummer in der Fußnote; fehlt <code>&#123;n&#125;</code>, greift der Standardwert.</td>
     </tr>
     <tr>
       <td><code>noteNumberPosition</code></td>
       <td><code>'auto' | 'superscript' | 'inline'</code></td>
       <td><code>'auto'</code></td>
-      <td>Wo die Nummer steht, mit der die Anmerkung beginnt: hochgestellt oder auf der Zeile in der Anmerkungsgröße. <code>'auto'</code> folgt <code>markerPosition</code>. Arabische Bücher stellen das Zeichen im Text hoch und setzen die Nummer der Anmerkung selbst auf die Zeile.</td>
+      <td>Stellung der einleitenden Ziffer in der Fußnote selbst: hochgestellt oder auf der Grundlinie im Schriftgrad der Anmerkung. <code>'auto'</code> übernimmt die Einstellung von <code>markerPosition</code>. Im arabischen Buchsatz steht typischerweise das Zeichen im Fließtext hochgestellt, während die Nummer vor der Anmerkung auf der Grundlinie bleibt.</td>
     </tr>
     <tr>
       <td><code>chapterEndAlign</code></td>
       <td><code>'foot' | 'text'</code></td>
       <td><code>'foot'</code></td>
-      <td>Mit <code>placement: 'chapterEnd'</code>: <code>'foot'</code> setzt die Anmerkungen, die eine Spalte abschließen, an ihren Fuß; die übrig gebliebenen Zeilen bleiben zwischen Text und Anmerkungen frei, so wie Anmerkungen am Spaltenfuß stehen. <code>'text'</code> setzt sie direkt unter den Text.</td>
+      <td>Bei <code>placement: 'chapterEnd'</code>: <code>'foot'</code> drückt die Endnoten auf der letzten Spalte an den Spaltenfuß, sodass freier Raum zwischen Text und Anmerkungen bleibt – analog zu regulären Fußnoten. <code>'text'</code> schließt sie unmittelbar unter der letzten Textzeile an.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Schriftgröße des Anmerkungstexts. <code>em</code> und <code>rem</code> sind die Grundschriftgröße. Die Anmerkungen verwenden Schriftfamilie und Schriftstärken des Fließtexts.</td>
+      <td>Schriftgrad des Anmerkungstexts; <code>em</code> und <code>rem</code> beziehen sich auf die Grundschriftgröße. Schriftfamilie und Schriftstärken übernimmt die Anmerkung vom Fließtext.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.25em</code></td>
-      <td>Zeilenabstand des Anmerkungstexts; <code>em</code> ist die Anmerkungsgröße. Die Anmerkungen liegen nicht auf dem Grundlinienraster: Sie stapeln sich vom Spaltenfuß nach oben, und der Text darüber bleibt im Raster.</td>
+      <td>Durchschuss des Anmerkungstexts; <code>em</code> bezieht sich auf den Schriftgrad der Anmerkung. Fußnoten liegen nicht auf dem Grundlinienraster: Sie bauen sich vom Spaltenfuß nach oben hin auf, während der Haupttext darüber im Raster bleibt.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Farbe des Fließtexts</td>
-      <td>Farbe des Anmerkungstexts.</td>
+      <td>Textfarbe der Anmerkungen.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
@@ -148,61 +149,61 @@ interface FootnotesConfig {
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>Wo die Anmerkungen zwischen chinesischen, japanischen und koreanischen Zeichen umbrechen, unabhängig vom Fließtext (siehe <a href="/de/docs/configuration-east-asian#ostasiatische-typografie"><code>cjk.wordBreak</code></a>). <code>'keep-all'</code> hält eine Folge solcher Zeichen zusammen: Die Lesungen, die eine englische Anmerkung zitiert (<code>看月光</code>), brauchen dann keinen Wortverbinder mehr zwischen je zwei Zeichen, während die Gedichte der Seite weiterhin zwischen beliebigen zwei Zeichen umbrechen. <code>'normal'</code> bewirkt das Gegenteil in einem Dokument, das <code>'keep-all'</code> setzt. Anmerkungen am Spaltenfuß, am Kapitelende und neben einer Doppelseite übernehmen die Einstellung. Seit postext 1.28.</td>
+      <td>Steuert das Umbruchverhalten zwischen chinesischen, japanischen und koreanischen Zeichen innerhalb von Anmerkungen unabhängig vom Haupttext (siehe <a href="/de/docs/configuration-east-asian#ostasiatische-typografie"><code>cjk.wordBreak</code></a>). Mit <code>'keep-all'</code> bleiben CJK-Zeichenfolgen zusammen – so benötigen etwa Lesebeispiele in einer deutschen oder englischen Fußnote (<code>看月光</code>) keinen manuellen Wortverbinder, während Gedichte auf derselben Seite weiterhin nach jedem Zeichen umbrechen dürfen. <code>'normal'</code> bewirkt das Gegenteil in einem Dokument mit globalem <code>'keep-all'</code>. Gilt für Fußnoten, Kapitelendnoten und Doppelseiten-Anmerkungen gleichermaßen. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Einzug der zweiten und aller weiteren Zeilen einer Anmerkung, damit sie hinter deren Nummer fluchten.</td>
+      <td>Hängender Einzug ab der zweiten Zeile einer Anmerkung, sodass der Fließtext der Fußnote sauber hinter der einleitenden Ziffer fluchtet.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
-      <td><code>0</code> (Russisch und die Sprachen, die seine Bräuche teilen: <code>1.5em</code>)</td>
-      <td>Einzug der ersten Zeile einer Anmerkung samt Nummer. Ein <code>hangingIndent</code> setzt die Anmerkung stattdessen hängend. Seit postext 1.100; siehe <a href="/de/docs/cyrillic-layout#seitenweise-gezählte-anmerkungen">Seitenweise gezählte Anmerkungen</a>.</td>
+      <td><code>0</code> (Russisch und verwandte Satztraditionen: <code>1.5em</code>)</td>
+      <td>Erstzeileneinzug einer Anmerkung einschließlich ihrer Nummer. Ist ein <code>hangingIndent</code> gesetzt, hat der hängende Einzug Vorrang. Seit postext 1.100; siehe <a href="/de/docs/cyrillic-layout#seitenweise-gezählte-anmerkungen">Seitenweise gezählte Anmerkungen</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Abstand zwischen zwei Anmerkungen.</td>
+      <td>Vertikaler Abstand zwischen zwei aufeinanderfolgenden Anmerkungen.</td>
     </tr>
     <tr>
       <td><code>spaceAbove</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Abstand zwischen der letzten Textzeile und der Linie; <code>em</code> ist die Grundschriftgröße. Mit <code>'chapterEnd'</code> und <code>chapterEndAlign: 'text'</code> ist <code>spaceAbove</code> + <code>spaceBelowRule</code> der Abstand zwischen dem Text und der ersten Anmerkung.</td>
+      <td>Abstand zwischen der letzten Haupttextzeile und der Trennlinie; <code>em</code> bezieht sich auf die Grundschriftgröße. Bei <code>'chapterEnd'</code> zusammen mit <code>chapterEndAlign: 'text'</code> ergibt die Summe aus <code>spaceAbove</code> und <code>spaceBelowRule</code> den Abstand zwischen Text und erster Endnote.</td>
     </tr>
     <tr>
       <td><code>spaceBelowRule</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.4em</code></td>
-      <td>Abstand zwischen der Linie und der ersten Anmerkung.</td>
+      <td>Abstand zwischen der Trennlinie und der ersten Anmerkung.</td>
     </tr>
     <tr>
       <td><code>separator.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Zeichnet die Linie über den Anmerkungen jeder Spalte. Mit <code>false</code> bleiben die Abstände darüber erhalten.</td>
+      <td>Zeichnet eine Trennlinie über dem Fußnotenblock jeder Spalte. Bei <code>false</code> entfallen die Linie selbst, die Abstände darüber und darunter bleiben jedoch erhalten.</td>
     </tr>
     <tr>
       <td><code>separator.width</code></td>
       <td><code>number</code></td>
       <td><code>0.3</code></td>
-      <td>Länge der Linie als Anteil der Spaltenbreite (0–1), ab dem linken Rand der Spalte.</td>
+      <td>Länge der Trennlinie als Anteil der Spaltenbreite (0–1), beginnend am Satzspiegelrand.</td>
     </tr>
     <tr>
       <td><code>separator.lineWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Stärke der Linie.</td>
+      <td>Strichstärke der Trennlinie.</td>
     </tr>
     <tr>
       <td><code>separator.color</code></td>
       <td><code>ColorValue</code></td>
       <td>Farbe der Anmerkungen</td>
-      <td>Farbe der Linie.</td>
+      <td>Farbe der Trennlinie.</td>
     </tr>
   </tbody>
 </table>
@@ -216,19 +217,19 @@ footnotes: {
 }
 ```
 
-**Japanische Bücher.** Ein japanisches Dokument (`locale: 'ja'`, seit postext 1.16) gibt den Feldern, die es nicht setzt, die Werte aus JLReq §4.2. Ein Buch in vertikaler Schrift setzt seine Anmerkungen nach dem Kapitel (`placement: 'chapterEnd'`, 後注), kapitelweise nummeriert, mit den Zeichen `（{n}）` rechts der Zeile (`markerPosition: 'right'`, Ziffern aufrecht durch `cjk.uprightDigits`); ein Buch in horizontaler Schrift setzt sie an den Fuß der Seite, seitenweise nummeriert, mit hochgestellten Zeichen. Beide zeichnen die Linie mit einem Drittel der Satzbreite (`separator.width: 1/3`), und Anmerkungen nach dem Kapitel erhalten `numberGap: 'em'` und einen hängenden Einzug von zwei Geviert. Ein ausdrücklich gesetzter Wert hat Vorrang und wird beim Speichern beibehalten (`stripFootnotesDefaults` vergleicht mit den Standardwerten des jeweiligen Dokuments); chinesische, arabische und lateinische Dokumente werden wie bisher aufgelöst. `footnoteDocumentDefaults(locale, writingMode, placement?)` gibt diese Werte zurück. Setzen Sie ein Zeichen vor ein satzschließendes 。 (`先生[^1]。`): Es bleibt beim vorangehenden Zeichen, und 。 eröffnet nie eine Zeile. Siehe [Japanischer Satz › Anmerkungen](/de/docs/japanese-layout#anmerkungen).
+**Japanische Vorgaben.** Bei japanischen Dokumenten (`locale: 'ja'`, seit postext 1.16) übernimmt Postext für alle nicht gesetzten Felder die Konventionen aus JLReq §4.2. Ein vertikal gesetztes Buch sammelt Anmerkungen kapitelweise nummeriert am Kapitelende (`placement: 'chapterEnd'`, 後注), setzt die Zeichen `（{n}）` rechts neben die Zeile (`markerPosition: 'right'`, mit aufrechten Ziffern dank `cjk.uprightDigits`) und versieht die Noten mit `numberGap: 'em'` sowie einem hängenden Einzug von zwei Gevierten. Im horizontalen Satz hingegen stehen die Fußnoten seitenweise gezählt am Seitenfuß mit hochgestellten Verweisziffern. Beide Varianten ziehen eine Trennlinie über ein Drittel der Satzbreite (`separator.width: 1/3`). Jeder ausdrücklich gesetzte Konfigurationswert überschreibt diese Vorgaben und bleibt beim Speichern erhalten (`stripFootnotesDefaults` vergleicht jeweils gegen die dokumenteigenen Standardwerte). Chinesische, arabische und lateinische Dokumente verwenden weiterhin die regulären Standards. Mit `footnoteDocumentDefaults(locale, writingMode, placement?)` fragen Sie diese aufgelösten Vorgaben ab. Setzen Sie Fußnotenzeichen im Japanischen stets vor ein satzschließendes `。` (`先生[^1]。`), damit das Zeichen am vorangehenden Schriftzeichen haftet und `。` niemals eine neue Zeile beginnt. Weitere Details finden Sie unter [Japanischer Satz › Anmerkungen](/de/docs/japanese-layout#anmerkungen).
 
-So werden die Anmerkungen am Spaltenfuß gesetzt:
+So greifen Fußnoten am Spaltenfuß in den Seitenumbruch ein:
 
-- **Anmerkung und Zitierstelle teilen sich eine Spalte.** Bevor das Layout eine Zeile platziert, addiert es die Höhe der Anmerkungen, die diese Zeile zum ersten Mal zitiert (und die Linie, bei der ersten Anmerkung der Spalte). Eine Zeile, deren Anmerkungen nicht darunter passen, wandert mit dem Rest ihres Absatzes in die nächste Spalte, nach den Regeln für Waisen und Witwen. Der Textbereich der Spalte verkleinert sich um die Höhe der Anmerkungen, sodass der Spaltenausgleich und der letzte Spaltenbereich eines Kapitels nur den Text zählen.
-- **Mehrere Anmerkungen** in einer Spalte stapeln sich in der Reihenfolge der Zitierung unter einer Linie. Eine Anmerkung, die später erneut zitiert wird, behält ihre Nummer und wird nicht noch einmal gesetzt.
-- **Gleitobjekte unten.** Eine Abbildung, die den Fuß einer Spalte einnimmt, nachdem deren Anmerkungen gesetzt wurden, kommt über sie; Anmerkungen, die nach der Abbildung gesetzt werden, kommen über die Abbildung. Auf der Schlussseite eines Kapitels, wo seitenbreite Abbildungen bis unter den letzten Text hochrücken (`layout.hugClosingFloats`), rücken die Anmerkungen am Fuß einer Spalte mit der Abbildung hoch und bleiben über ihr.
-- **Kästen.** Eine Anmerkung, die in einem Kasten zitiert wird (im Textfluss, gleitend oder fest platziert), kommt an den Fuß der Spalte, in der die zitierende Zeile steht, wenn sie unter den Inhalt dieser Spalte passt; der Text nach dem Kasten geht meist in dieser Spalte weiter, über der Anmerkung. Hat die Spalte keinen Platz mehr dafür, kommt die Anmerkung an den Fuß der Spalte, in der der Text weitergeht. Ein Kasten, der ein Kapitel abschließt, behält seine Anmerkungen auf seiner eigenen Seite.
-- **Grenzen.** Eine Anmerkung wird nie geteilt: Eine, die höher als eine Spalte ist, läuft über sie hinaus. Zeichen in Legenden, Tabellenzellen und Überschriften werden nicht ausgewertet (sie werden so ausgegeben, wie sie geschrieben sind).
-- **Ausgabe.** Canvas, HTML und PDF zeichnen die Anmerkungen, die Zeichen (eine hochgestellte Nummer) und die Linie. Im PDF verlinkt jedes Zeichen auf seine Anmerkung, und ein getaggtes PDF legt jede Anmerkung als Element `Note` mit einer eindeutigen `/ID` an, die im `/IDTree` des Strukturbaums aufgeführt ist (PDF/UA-1). Die Anmerkungen sind `VDTBlock`s mit gesetztem `footnoteNote` in `page.floats`; die Linien liegen in `page.footnoteAreas`.
-- **Warnungen.** `undefinedFootnote` (ein Zeichen ohne Definition: Die Nummer steht über einer leeren Anmerkung) und `unusedFootnote` (eine Definition, die kein Zeichen zitiert: Sie wird nicht gesetzt).
+- **Verweis und Anmerkung bleiben in derselben Spalte.** Bevor die Engine eine Zeile platziert, addiert sie den Platzbedarf aller Anmerkungen, auf die diese Zeile erstmals verweist (bei der ersten Anmerkung einer Spalte einschließlich der Trennlinie). Passt die Zeile samt ihrer Fußnote nicht mehr in die Spalte, wandert sie entsprechend den Regeln für Witwen und Waisen gemeinsam mit ihrem Absatzrest in die nächste Spalte. Da Fußnoten die verfügbare Satzhöhe verringern, berücksichtigen Spaltenausgleich und Schlussband am Kapitelende ausschließlich die verbleibende Höhe des Haupttexts.
+- **Stapelung und Wiederholung.** Mehrere Fußnoten einer Spalte ordnen sich in der Reihenfolge ihres Auftretens unter einer gemeinsamen Trennlinie. Wird dieselbe Anmerkung später erneut zitiert, behält sie ihre ursprüngliche Ziffer, ohne ein zweites Mal gedruckt zu werden.
+- **Gleitobjekte am Spaltenfuß.** Rückt eine Abbildung nach bereits gesetzten Fußnoten an den Fuß derselben Spalte, steht sie über den Fußnoten; Anmerkungen, deren Verweis erst unterhalb der Abbildung folgt, erscheinen hingegen über dem Bild. Auf der Schlussseite eines Kapitels, auf der seitenbreite Gleitobjekte direkt unter den letzten Text hochrücken (`layout.hugClosingFloats`), wandern auch die Spaltenfuß-Anmerkungen mit nach oben und bleiben über der Abbildung.
+- **Kästen.** Eine Anmerkung aus einem Kasten (im Textfluss, gleitend oder fest verankert) landet am Fuß jener Spalte, in der die zitierende Zeile steht – vorausgesetzt, darunter ist noch genug Platz. Der nachfolgende Fließtext füllt dann den verbleibenden Raum über der Anmerkung. Reicht der Platz in derselben Spalte nicht aus, wandert die Anmerkung an den Fuß der nächsten Spalte, in der der Fließtext weiterläuft. Schließt ein Kasten ein Kapitel ab, bleiben seine Anmerkungen auf derselben Seite.
+- **Grenzen.** Eine einzelne Fußnote wird niemals über mehrere Spalten umbrochen; übersteigt ihre Höhe eine ganze Spalte, ragt sie über den Satzspiegel hinaus. Fußnotenzeichen innerhalb von Legenden, Tabellenzellen und Überschriften werden nicht ausgewertet, sondern wörtlich ausgegeben.
+- **Ausgabe und Barrierefreiheit.** Canvas, HTML und PDF rendern Anmerkungen, Verweiszeichen und Trennlinien konsistent. Im PDF verlinkt jedes Verweiszeichen intern auf seine Fußnote; ein getaggtes PDF legt jede Anmerkung als `Note`-Strukturelement mit eindeutiger `/ID` im `/IDTree` an (konform zu PDF/UA-1). Im VDT erscheinen Anmerkungen als `VDTBlock` mit gesetztem `footnoteNote` unter `page.floats`, die Trennlinien unter `page.footnoteAreas`.
+- **Warnungen.** `undefinedFootnote` weist auf einen Verweis ohne Definition hin (die Ziffer erscheint dann über einer leeren Note); `unusedFootnote` meldet eine definierte Anmerkung, die im Text nie zitiert wird und daher ungedruckt bleibt.
 
-Resolver und Stripper arbeiten wie in den anderen Abschnitten:
+Resolver und Stripper verhalten sich analog zu den übrigen Konfigurationsbereichen:
 
 ```ts
 import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
@@ -239,7 +240,7 @@ resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields t
 
 ## Zeilennummern
 
-Die Eigenschaft `lineNumbers` setzt die Nummer jeder fünften (oder jeder n-ten) Zeile daneben auf den Rand, wie es kritische Ausgaben, Gedichtanthologien, Gesetzestexte und Schulausgaben tun. Sie zählt die Zeilen von Gedichten in `:::verse` oder jede Zeile des Texts. Standardmäßig ist sie ausgeschaltet. Jede Nummer wird auf die Grundlinie ihrer Zeile gesetzt, in einer eigenen Größe, und verschiebt nie eine Zeile: Die Seite wird genau so gesetzt, wie sie es ohne Nummern würde. Seit postext 1.23.
+Kritische Ausgaben, Gedichtanthologien, Gesetzestexte und Schulausgaben zählen am Rand jede fünfte (oder jede *n*-te) Zeile mit, damit Stellen exakt zitiert werden können. Die Eigenschaft `lineNumbers` blendet solche Randziffern wahlweise für Gedichte in `:::verse` oder für den gesamten Fließtext ein. Standardmäßig deaktiviert, stehen die Ziffern im eigenen Schriftgrad exakt auf der Grundlinie ihrer Zeile und beeinflussen den Satzspiegel in keiner Weise – Zeilen- und Seitenumbruch bleiben identisch zu einer Ausgabe ohne Zählung. Seit postext 1.23.
 
 ```ts
 interface LineNumbersConfig {
@@ -276,97 +277,97 @@ interface LineNumbersConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt Zeilennummern. Ein Dokument in vertikaler Schrift (<code>layout.writingMode: 'vertical-rl'</code>) erhält keine, und <code>true</code> wird dort als <code>lineNumbersUnsupported</code> gemeldet.</td>
+      <td>Aktiviert Zeilennummern am Rand. Im vertikalen Satz (<code>layout.writingMode: 'vertical-rl'</code>) stehen keine Zeilennummern zur Verfügung; <code>true</code> löst dort die Warnung <code>lineNumbersUnsupported</code> aus.</td>
     </tr>
     <tr>
       <td><code>count</code></td>
       <td><code>'verse' | 'all'</code></td>
       <td><code>'verse'</code></td>
-      <td><code>'verse'</code> zählt die Zeilen von Gedichten in <code>:::verse</code>, jeden Vers einmal: Ein Überlauf (der Rest eines Verses, der für die Satzbreite zu lang ist und in der nächsten Zeile steht) erhält keine Nummer, und der Abstand zwischen Strophen wird nicht gezählt. Ein Gedicht im klassischen arabischen Layout zählt eine Zeile pro Bait; die zweite Zeile eines versetzten Baits wird nicht gezählt. <code>'all'</code> zählt jede Zeile von Absätzen des Fließtexts, Listenpunkten, Blockzitaten und Versen in Lesereihenfolge: Seite für Seite, Spalte für Spalte, von oben nach unten.</td>
+      <td><code>'verse'</code> zählt ausschließlich Verse innerhalb von <code>:::verse</code>, und zwar jeden Vers genau einmal: Ein umbrochener Versüberlauf, der nicht mehr in die Satzbreite passt, wird nicht mitgezählt, und Leerzeilen zwischen Strophen bleiben außen vor. Im klassischen arabischen Gedichtsatz zählt jeder Bait als eine Zeile; die versetzte zweite Halbzeile erhält keine eigene Nummer. <code>'all'</code> zählt sämtliche Zeilen von Fließtextabsätzen, Listen, Blockzitaten und Versen in Lesereihenfolge: Seite für Seite, Spalte für Spalte, von oben nach unten.</td>
     </tr>
     <tr>
       <td><code>interval</code></td>
       <td><code>number</code></td>
       <td><code>5</code></td>
-      <td>Setzt die Nummer jeder Zeile, die ein Vielfaches dieses Werts ist (5, 10, 15 …). Bei einem Gedicht, dessen erste Zeile die 37 ist, erscheinen 40, 45 … Die öffnende Zeile eines Gedichts kann einen eigenen Wert setzen (<code>interval=N</code>).</td>
+      <td>Gibt jede Zeile aus, deren Nummer ein Vielfaches dieses Werts ist (5, 10, 15 …). Beginnt ein Gedicht beispielsweise bei Vers 37, erscheinen die Marken 40, 45 usw. Einzelne Gedichte können über <code>interval=N</code> in ihrer Einleitungszeile einen eigenen Schritt festlegen.</td>
     </tr>
     <tr>
       <td><code>numberFirst</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt zusätzlich die Nummer der ersten gezählten Zeile nach jedem Neubeginn.</td>
+      <td>Druckt zusätzlich die erste gezählte Zeile unmittelbar nach jedem Neubeginn.</td>
     </tr>
     <tr>
       <td><code>restart</code></td>
       <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
-      <td><code>'poem'</code> mit <code>count: 'verse'</code>, <code>'page'</code> mit <code>count: 'all'</code></td>
-      <td>Wo die Zählung neu beginnt: nie (<code>'document'</code>, das durch die Kapitel eines Buchs weiterzählt), bei jeder Überschrift der Ebene 1 (<code>'chapter'</code>), bei jeder Überschrift der Ebene 1 oder 2 (<code>'section'</code>), auf jeder Seite (<code>'page'</code>) oder bei jedem Gedicht in <code>:::verse</code> (<code>'poem'</code>). <code>lineStart=N</code> eines Gedichts und <code>lines=N</code> der Direktive <code>:::numbering</code> lassen sie an beliebiger Stelle und in jedem Modus neu beginnen.</td>
+      <td><code>'poem'</code> bei <code>count: 'verse'</code>, <code>'page'</code> bei <code>count: 'all'</code></td>
+      <td>Bestimmt, wann der Zähler wieder von vorn beginnt: fortlaufend durch das ganze Buch (<code>'document'</code>), bei jeder Überschrift der Ebene 1 (<code>'chapter'</code>), bei jeder Überschrift der Ebenen 1 oder 2 (<code>'section'</code>), auf jeder neuen Seite (<code>'page'</code>) oder bei jedem Gedicht in <code>:::verse</code> (<code>'poem'</code>). Unabhängig vom Modus lässt sich die Zählung über <code>lineStart=N</code> am Gedicht oder <code>:::numbering&#123;lines=N&#125;</code> an beliebiger Stelle neu ansetzen.</td>
     </tr>
     <tr>
       <td><code>startAt</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Die Nummer der ersten Zeile nach einem Neubeginn.</td>
+      <td>Startwert für die erste gezählte Zeile nach einem Neubeginn.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
       <td><code>'outer'</code></td>
-      <td>Die Seite, auf der die Nummern stehen. <code>'outer'</code> liegt vom Bund abgewandt: rechts auf einer ungeraden Seite und links auf einer geraden, in einem rechts gebundenen Buch umgekehrt. <code>'inner'</code> ist die Bundseite. <code>'left'</code> und <code>'right'</code> sind auf jeder Seite gleich. <code>'start'</code> und <code>'end'</code> folgen der Schreibrichtung des Dokuments: <code>'start'</code> ist in einem Buch mit Schrift von rechts nach links die rechte Seite. <code>'side'</code> setzt sie in die Seitenspalte eines Layouts <code>'oneAndHalf'</code> mit <code>layout.sideColumnRole: 'floats'</code>, bündig an den Rand der Seitenspalte neben dem Text (<code>gap</code> wird nicht verwendet); auf einer Seite ohne Seitenspalte fällt die Einstellung auf <code>'outer'</code> zurück.</td>
+      <td>Auf welcher Seite der Spalte die Ziffern stehen. <code>'outer'</code> setzt sie auf den Außensteg (rechts auf ungeraden, links auf geraden Seiten; in rechts gebundenen Büchern umgekehrt). <code>'inner'</code> wählt den Bundsteg. <code>'left'</code> und <code>'right'</code> bleiben auf allen Seiten identisch. <code>'start'</code> und <code>'end'</code> folgen der Schreibrichtung des Dokuments (in rechtsläufigen Texten liegt <code>'start'</code> rechts). <code>'side'</code> stellt die Ziffern in die Seitenspalte eines <code>'oneAndHalf'</code>-Layouts mit <code>layout.sideColumnRole: 'floats'</code>, bündig an die dem Text zugewandte Kante der Seitenspalte (<code>gap</code> wird ignoriert); auf Seiten ohne Seitenspalte fällt diese Option auf <code>'outer'</code> zurück.</td>
     </tr>
     <tr>
       <td><code>multiColumn</code></td>
       <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
       <td><code>'outer-edges'</code></td>
-      <td>Seiten mit zwei oder mehr nebeneinanderliegenden Textspalten. <code>'outer-edges'</code> setzt die Nummern der ersten Spalte links von ihr und die der letzten Spalte rechts von ihr; die Spalten dazwischen folgen <code>'each'</code>. <code>'gutter'</code> setzt sie in die Spaltenzwischenräume: die der ersten Spalte rechts von ihr, die der übrigen links von ihnen. <code>'each'</code> setzt die Nummern jeder Spalte auf die Seite, die <code>position</code> angibt.</td>
+      <td>Platzierung bei zwei oder mehr Textspalten nebeneinander. <code>'outer-edges'</code> setzt die Zählung der ersten Spalte an ihren linken Außenrand und die der letzten Spalte an ihren rechten Außenrand; eventuelle mittlere Spalten folgen <code>'each'</code>. <code>'gutter'</code> sammelt die Nummern in den Spaltenzwischenräumen (für die erste Spalte rechts, für die übrigen links). <code>'each'</code> wendet <code>position</code> auf jede einzelne Spalte an.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Der Abstand vom Rand der Spalte bis zur Nummer; <code>em</code> ist die eigene Größe der Nummer.</td>
+      <td>Abstand zwischen dem Spaltenrand und der Zeilennummer; <code>em</code> bezieht sich auf den Schriftgrad der Ziffern.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'auto' | 'left' | 'right'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> setzt jede Nummer bündig zum Text hin: rechtsbündig in einem linken Rand, linksbündig in einem rechten. <code>'left'</code> und <code>'right'</code> richten die Nummern innerhalb der Breite der breitesten Nummer der Seite aus.</td>
+      <td><code>'auto'</code> richtet jede Zahl zum Text hin aus: rechtsbündig am linken Rand, linksbündig am rechten Rand. <code>'left'</code> und <code>'right'</code> fluchten alle Nummern innerhalb der Breite der jeweils breitesten Ziffer einer Seite.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>Schriftfamilie des Fließtexts</td>
-      <td>Schriftart der Nummern. Sie wird wie jede andere Schriftfamilie geladen und eingebettet.</td>
+      <td>Schriftart der Zeilennummern. Sie wird wie jede andere Schriftfamilie geladen und eingebettet.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Größe der Nummern; <code>em</code> ist die Grundschriftgröße.</td>
+      <td>Schriftgrad der Zeilennummern; <code>em</code> bezieht sich auf die Grundschriftgröße.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>Schriftstärke des Fließtexts</td>
-      <td>Schriftstärke der Nummern.</td>
+      <td>Schriftstärke der Zeilennummern.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt die Nummern kursiv.</td>
+      <td>Stellt die Zeilennummern kursiv.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Farbe des Fließtexts</td>
-      <td>Farbe der Nummern. Eine mit der Palette verknüpfte Farbe folgt den Paletten von Teilen und Abschnitten.</td>
+      <td>Farbe der Zeilennummern. Eine palettengebundene Farbe folgt automatisch den Farbpaletten von Teilen und Abschnitten.</td>
     </tr>
     <tr>
       <td><code>format</code></td>
       <td><code>string</code></td>
       <td>dezimal</td>
-      <td>Wie die Nummern geschrieben werden, in jeder der <a href="/de/docs/configuration-page-layout#schreibweisen-der-nummernformate">Schreibweisen der Nummernformate</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code> …). Dezimalzahlen werden in den Ziffern des Dokuments geschrieben (<code>numerals</code>). Ein unbekannter Name nummeriert dezimal, mit einer Warnung <code>unknownNumberFormat</code>.</td>
+      <td>Schreibweise der Nummern in jeder der <a href="/de/docs/configuration-page-layout#schreibweisen-der-nummernformate">Schreibweisen der Nummernformate</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code> …). Dezimalziffern folgen der Ziffernart des Dokuments (<code>numerals</code>). Ein unbekannter Formatname zählt dezimal und meldet <code>unknownNumberFormat</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -383,21 +384,21 @@ lineNumbers: {
 }
 ```
 
-Was gezählt wird und was nicht:
+Was gezählt wird – und was außen vor bleibt:
 
-- **Nie gezählt** werden Überschriften, Legenden, Tabellen und Bilder, abgesetzte Formeln, Gestaltungstext (Kapitelauftakte, Kolumnentitel), Fußnoten und Anmerkungen am Kapitelende, das Inhaltsverzeichnis, die Einträge von Register und Literaturverzeichnis sowie Vakatseiten.
-- **Kästen und Prosa.** Der Text eines Kastens wird nicht gezählt, und unter `count: 'verse'` auch keine Prosa, es sei denn, das Absatzformat, in dem sie gesetzt ist, gibt `lineNumbers: true` an; ein Format mit `lineNumbers: false` wird nie gezählt (siehe [Absatzformate](/de/docs/configuration-styles#absatzformate)).
-- **Ein einzelnes Gedicht.** Die öffnende Zeile eines Gedichts nimmt `numbered=false` (seine Zeilen werden nicht gezählt), `lineStart=N` (seine erste Zeile ist N, und die Zählung beginnt dort neu) und `interval=N` an. `:::numbering{lines=N}` gibt der nächsten gezählten Zeile die Nummer N, wo immer sie steht. Siehe [Dokumentformat › `:::verse`](/de/docs/document-format-directives#verse) und [`:::numbering`](/de/docs/document-format-directives#numbering).
+- **Nie gezählt** werden Überschriften, Legenden, Tabellen, Abbildungen, abgesetzte Formeln, Gestaltungstexte (Kapitelauftakte, Kolumnentitel), Fuß- und Kapitelendnoten, das Inhaltsverzeichnis, Register- und Literaturverzeichniseinträge sowie Vakatseiten.
+- **Kästen und Prosa.** Text innerhalb von Kästen wird nicht mitgezählt; im Modus `count: 'verse'` gilt dasselbe für reguläre Prosa, sofern das zugewiesene Absatzformat nicht explizit `lineNumbers: true` setzt. Umgekehrt schließt `lineNumbers: false` an einem Absatzformat die Zählung immer aus (siehe [Absatzformate](/de/docs/configuration-styles#absatzformate)).
+- **Einzelne Gedichte steuern.** Die einleitende Zeile eines `:::verse`-Blocks akzeptiert `numbered=false` (Zeilen nicht zählen), `lineStart=N` (Zählung hier mit N neu starten) und `interval=N`. Mit `:::numbering{lines=N}` weisen Sie der unmittelbar nächsten gezählten Zeile an beliebiger Stelle die Nummer N zu. Siehe [Dokumentformat › `:::verse`](/de/docs/document-format-directives#verse) und [`:::numbering`](/de/docs/document-format-directives#numbering).
 
-In einem Buch, das Kapitel für Kapitel gesetzt wird, führt `restart: 'document'` die Zählung über `continuation.lineNumber` von einem Kapitel ins nächste fort. `continuationAfter` zählt die Verse aus dem Text; mit `count: 'all'` hängt die Zählung vom Layout ab, deshalb gibt die Host-Anwendung das `lastLineNumber` aus dem Dokument des vorigen Kapitels weiter, wie es die Sandbox tut.
+Bei kapitelweise gesetzten Büchern reicht `restart: 'document'` den aktuellen Zählerstand über `continuation.lineNumber` von Kapitel zu Kapitel weiter. Im Versmodus (`count: 'verse'`) zählt `continuationAfter` direkt am Text entlang; bei `count: 'all'` hängt der Stand hingegen vom tatsächlichen Seitenumbruch ab, weshalb Ihre Anwendung wie die Sandbox das Feld `lastLineNumber` aus dem vorangehenden Kapitel weiterreicht.
 
-Mit `position: 'side'` teilen sich die Nummern die Seitenspalte mit seitlichen Kästen, seitlichen Legenden und seitlichen Abbildungen. Eine Nummer, die eines dieser Elemente überlappt, wird trotzdem gezeichnet, keines von beiden verschiebt sich, und der Build meldet eine Inhaltswarnung `lineNumberOverlap`, die auf die nummerierte Zeile zeigt.
+Bei `position: 'side'` teilen sich die Zeilennummern die Seitenspalte mit seitlichen Kästen, Legenden und Abbildungen. Überlagert eine Nummer ein anderes Element, werden beide unverändert ausgegeben, und der Build meldet eine Inhaltswarnung `lineNumberOverlap` mit Verweis auf die betroffene Zeile.
 
-**Ausgabe.** Canvas, PDF, HTML-Betrachter und EPUB mit festem Layout zeichnen die Nummern. In einem getaggten PDF sind sie Layout-Artefakte, und jede trägt ein leeres `/ActualText`, sodass kopierter oder extrahierter Text ohne sie von Zeile zu Zeile läuft. Die HTML-Ausgabe verbirgt sie vor assistiven Technologien (`aria-hidden`), vor der Auswahl und vor kopiertem Text. Das umfließende EPUB, dessen Zeilen das Lesesystem setzt, behält nur die Nummern von Versen: ein `pt-line-number`-Span (ebenfalls `aria-hidden`) im Anfangsrand der Strophe neben jeder Zeile, die im Druck eine Nummer trägt. Im VDT sind die Nummern ein Gestaltungsfeld jeder Seite (`page.lineNumbers`, ihre Textblöcke mit `artifact` gekennzeichnet) und eine Liste von Markierungen (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); das Dokument verzeichnet `lastLineNumber`.
+**Ausgabe.** Canvas, PDF, HTML-Betrachter und Fixed-Layout-EPUB zeichnen alle Zeilennummern aus. In getaggten PDFs sind sie als Layout-Artefakte markiert und tragen ein leeres `/ActualText`, sodass kopierter oder vorgelesener Text ohne Unterbrechung weiterläuft. Die HTML-Ausgabe versteckt sie per `aria-hidden` vor Screenreadern, Textmarkierung und Zwischenablage. Ein umfließendes EPUB – dessen Zeilenumbruch erst das Lesegerät bestimmt – übernimmt ausschließlich Versnummern: als `pt-line-number`-Span (ebenfalls `aria-hidden`) am Strophenrand neben jenen Versen, die auch im Druck eine Nummer tragen. Im VDT stehen die Ziffern als eigenes Gestaltungsfeld auf jeder Seite (`page.lineNumbers`, Textblöcke als `artifact` markiert) sowie als Markierungsliste (`page.lineNumberMarks` mit `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); das Dokument speichert den Endstand in `lastLineNumber`.
 
-**Nicht unterstützt** werden Zeilennummern in vertikaler Schrift, ein Querverweis, der die Nummer einer Zeile ausgibt, Anmerkungen, die sich auf Zeilennummern beziehen, und Nummern für die Zeilen von Tabellenzellen, Legenden oder Codelistings.
+**Nicht unterstützt** werden Zeilennummern im Vertikalsatz, Querverweise auf einzelne Zeilennummern, Fußnoten, die auf Zeilennummern referenzieren, sowie die Zeilenzählung innerhalb von Tabellenzellen, Legenden oder Codelistings.
 
-In der Sandbox bilden diese Einstellungen den Abschnitt **Zeilennummern** im Bedienfeld Gestaltung. Resolver und Stripper arbeiten wie in den anderen Abschnitten; Schrift, Schriftstärke und Farbe kommen vom Fließtext:
+In der Sandbox finden Sie diese Optionen im Gestaltungs-Panel unter **Zeilennummern**. Resolver und Stripper folgen demselben Muster wie alle anderen Bereiche; fehlende Angaben zu Schrift, Stärke und Farbe erben vom Fließtext:
 
 ```ts
 import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
@@ -408,7 +409,9 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Querverweise
 
-Die Eigenschaft `crossRefs` legt die Wörter fest, die ein [Querverweis](/de/docs/document-format-notes-references#querverweise-und-verweisziele) um eine Nummer oder eine Seite herum ausgibt, sowie den Stil, den ein `:ref` ohne eigenen Stil erhält. Jede Vorlage enthält `{n}` an der Stelle der Nummer; eine Vorlage ohne `{n}` erhält die Nummer nach einem geschützten Leerzeichen (`"§"` ergibt *§ 3.2*). Eine nicht gesetzte Vorlage folgt der Sprache des Dokuments: *chapter / section / p.* im Englischen, *capítulo / sección / pág.* im Spanischen, `第{n}章` / `第{n}节` / `第{n}页` im Chinesischen, `第{n}章` / `{n}節` / `{n}ページ` im Japanischen, `الفصل {n}` / `القسم {n}` / `ص {n}` im Arabischen und entsprechend im Französischen, Deutschen, Italienischen, Portugiesischen, Katalanischen, Niederländischen, Griechischen und den kyrillisch geschriebenen Sprachen (*глава / раздел / с.* im Russischen).
+Querverweise sorgen dafür, dass jeder Hinweis auf ein Kapitel, einen Abschnitt, eine Abbildung oder eine Seite selbst nach umfangreichen Textänderungen exakt stimmt. Die Eigenschaft `crossRefs` steuert, welche Wörter einen [Querverweis](/de/docs/document-format-notes-references#querverweise-und-verweisziele) rund um die Nummer oder Seitenangabe einrahmen und welches Format ein `:ref` ohne explizites `style=` erhält.
+
+Jede Vorlage enthält den Platzhalter `{n}` an der Stelle der Nummer; fehlt `{n}`, hängt Postext die Nummer nach einem geschützten Leerzeichen an (`"§"` ergibt *§ 3.2*). Nicht gesetzte Vorlagen folgen automatisch der Sprache des Dokuments: *chapter / section / p.* im Englischen, *capítulo / sección / pág.* im Spanischen, `第{n}章` / `第{n}节` / `第{n}页` im Chinesischen, `第{n}章` / `{n}節` / `{n}ページ` im Japanischen, `الفصل {n}` / `القسم {n}` / `ص {n}` im Arabischen sowie die landesüblichen Formen für Deutsch, Französisch, Italienisch, Portugiesisch, Katalanisch, Niederländisch, Griechisch und kyrillisch geschriebene Sprachen (*глава / раздел / с.* im Russischen).
 
 ```ts
 interface CrossRefsConfig {
@@ -434,40 +437,40 @@ interface CrossRefsConfig {
       <td><code>chapter</code></td>
       <td><code>string</code></td>
       <td>je nach Sprache</td>
-      <td>Ein Verweis auf eine Überschrift der Ebene 1: <code>"chapter &#123;n&#125;"</code>. Eine Überschriftennummer, deren Vorlage das Wort bereits enthält (<code>Chapter &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>), wird unverändert ausgegeben.</td>
+      <td>Vorlage für Verweise auf Überschriften der Ebene 1, etwa <code>"chapter &#123;n&#125;"</code>. Enthält die Nummerierungsvorlage der Überschrift selbst bereits das Präfixwort (etwa <code>Chapter &#123;1&#125;</code> oder <code>第&#123;1:一&#125;章</code>), wird es unverändert ohne Verdopplung ausgegeben.</td>
     </tr>
     <tr>
       <td><code>section</code></td>
       <td><code>string</code></td>
       <td>je nach Sprache</td>
-      <td>Ein Verweis auf eine Überschrift der Ebenen 2 bis 6: <code>"section &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
+      <td>Vorlage für Verweise auf Überschriften der Ebenen 2 bis 6, etwa <code>"section &#123;n&#125;"</code> oder <code>"§ &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>page</code></td>
       <td><code>string</code></td>
       <td>je nach Sprache</td>
-      <td>Ein Seitenverweis (<code>style=page</code>): <code>"p. &#123;n&#125;"</code>, <code>"page &#123;n&#125;"</code>.</td>
+      <td>Vorlage für Seitenverweise (<code>style=page</code>), etwa <code>"p. &#123;n&#125;"</code> oder <code>"Seite &#123;n&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>defaultStyle</code></td>
       <td><code>'default' | 'number' | 'title' | 'page'</code></td>
       <td><code>'default'</code></td>
-      <td>Was ein <code>:ref</code> ohne <code>style=</code> auf eine Überschrift oder ein Verweisziel ausgibt. <code>'default'</code>: eine nummerierte Überschrift mit ihrem Wort und ihrer Nummer, eine nicht nummerierte mit ihrem Titel, ein Verweisziel mit seinem Text. Ein Verweis, der <code>style</code> setzt, behält diesen Stil, und Verweise auf Abbildungen und Tabellen sind nicht betroffen.</td>
+      <td>Ausgabeform für ein <code>:ref</code> auf eine Überschrift oder ein Verweisziel ohne eigenes <code>style=</code>. Mit <code>'default'</code> erscheinen nummerierte Überschriften mit Vorlagenwort und Nummer, unnummerierte Überschriften mit ihrem Titel und Verweisziele mit ihrem Text. Explizite <code>style=</code>-Angaben haben stets Vorrang; Verweise auf Abbildungen und Tabellen bleiben unberührt.</td>
     </tr>
     <tr>
       <td><code>breakLabels</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt einen Zeilenumbruch an den Leerzeichen eines Verweises, dessen Beschriftung aus Wörtern besteht: der Text eines Verweisziels <code>[words]{'{#id}'}</code>, der Titel einer Überschrift oder eines Kastens, eine Überschreibung mit <code>text="…"</code> (auch bei einem Verweis auf eine Abbildung oder Tabelle). Die Leerzeichen der Beschriftung dehnen und stauchen sich dann mit der Zeile, und der Verweis bleibt ein einziger Link; seine Wörter werden nicht getrennt. Eine Zahl, eine römische Zahl oder ein einzelner Buchstabe in einer solchen Beschriftung bleibt beim vorangehenden Wort (<code>Fig. 1a</code>, <code>plate IV</code>). Eine Beschriftung mit einer Nummer oder einer Seite (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) bricht nie um, auch wenn ihre Vorlage ein gewöhnliches Leerzeichen enthält. <code>false</code> setzt jede Beschriftung als ein Wort, in dem keine Zeile umbricht, wie bis postext 1.27. Eine Konfiguration, die vor <code>configVersion</code> 12 gespeichert wurde und deren Text einen Verweis enthält, wird mit <code>false</code> gelesen, damit ihre Zeilen bleiben, wo sie waren (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
+      <td>Erlaubt einen Zeilenumbruch an Leerzeichen innerhalb mehrwortiger Verweisbeschriftungen – etwa beim Text eines Verweisziels <code>[words]{'{#id}'}</code>, dem Titel einer Überschrift oder eines Kastens oder bei einer Überschreibung via <code>text="…"</code> (auch bei Abbildungs- und Tabellenverweisen). Die Leerzeichen schließen sich mit der Zeile aus, der Verweis bleibt ein einziger klickbarer Link, und die Wörter selbst werden nicht getrennt. Zahlen, römische Ziffern und Einzelbuchstaben innerhalb einer solchen Beschriftung haften am vorangehenden Wort (<code>Fig. 1a</code>, <code>plate IV</code>); reine Nummern- oder Seitenbeschriftungen (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) brechen niemals um, selbst wenn ihre Vorlage ein reguläres Leerzeichen enthält. Mit <code>false</code> bleibt jede Beschriftung ein untrennbarer Block wie bis postext 1.27. Konfigurationen, die vor <code>configVersion</code> 12 gespeichert wurden und Verweise im Text enthalten, laden automatisch mit <code>false</code>, sodass bestehende Umbrüche erhalten bleiben (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>).</td>
     </tr>
   </tbody>
 </table>
 
-Verweise erhalten Farbe, Schriftstärke und Neigung, die für alle Verweise gelten (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
+Farbe, Schriftstärke und Neigung aller Querverweise werden zentral über `bodyText.referenceColor`, `referenceBold` und `referenceItalic` gesteuert.
 
 ## Zitationen
 
-Die Eigenschaft `citations` wählt den Zitierstil und bestimmt, wie Zitationen und Literaturverzeichnis aussehen. Das Markup ist unter [Zitationen und Literaturverzeichnis](/de/docs/document-format-notes-references#zitationen-und-literaturverzeichnis) beschrieben; den Stil wendet das Paket `postext-citeproc` an.
+Wissenschaftliche Monografien, Lehrbücher und Fachartikel folgen strengen Zitierkonventionen. Die Eigenschaft `citations` wählt den gewünschten CSL-Zitierstil und bestimmt, wie Zitate im Text, Fußnotenzitate und das generierte Literaturverzeichnis formatiert werden. Die Aufbereitung übernimmt das Paket `postext-citeproc`; wie Sie Quellen im Markdown zitieren, lesen Sie unter [Zitationen und Literaturverzeichnis](/de/docs/document-format-notes-references#zitationen-und-literaturverzeichnis).
 
 <YouTubeVideo film="citationStyles" />
 
@@ -513,134 +516,134 @@ interface CitationsConfig {
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td><code>'apa'</code></td>
-      <td>Die ID eines mitgelieferten Stils (siehe <a href="/de/docs/document-format-notes-references#zitierstile">Zitierstile</a>) oder <code>'custom'</code>. Der Stil entscheidet, was Zitationen und Einträge enthalten: Namen, Daten, Reihenfolge, Zeichensetzung und ob Zitationen Anmerkungen sind.</td>
+      <td>Die Kennung eines mitgelieferten CSL-Stils (siehe <a href="/de/docs/document-format-notes-references#zitierstile">Zitierstile</a>) oder <code>'custom'</code>. Der Stil bestimmt Aufbau, Sortierung und Zeichensetzung von Zitationen und Bibliografie – ebenso wie die Frage, ob Belege im Fließtext oder als Anmerkungen erscheinen.</td>
     </tr>
     <tr>
       <td><code>customStyle</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Ein vollständiger CSL-Stil, das XML einer <code>.csl</code>-Datei, verwendet, wenn <code>style</code> den Wert <code>'custom'</code> hat. Die Sandbox lädt ihn aus einer Datei.</td>
+      <td>Vollständiger Inhalt einer eigenen CSL-Datei (XML), aktiv bei <code>style: 'custom'</code>. In der Sandbox können Sie die <code>.csl</code>-Datei direkt hochladen.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>Sprache des Dokuments</td>
-      <td>Das CSL-Locale, in dessen Wörtern der Stil schreibt (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code> …). Ein japanisches Dokument gilt als <code>ja-JP</code>: Narrative Zitationen verbinden zwei Autoren mit と und kürzen mehr mit ほか ab.</td>
+      <td>Das CSL-Locale für lokalisierte Begriffe und Konjunktionen (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code> …). Ein japanisches Dokument erhält beispielsweise <code>ja-JP</code>: Narrative Zitationen verknüpfen zwei Autorinnen oder Autoren mit と und kürzen größere Gruppen mit ほか ab.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Eine Zitation verlinkt auf ihren Eintrag im Literaturverzeichnis (PDF-Link, HTML-Anker, Klick in der Sandbox).</td>
+      <td>Verlinkt jede Zitation im Text direkt mit dem zugehörigen Eintrag im Literaturverzeichnis (als interner PDF-Link, HTML-Anker oder Klicksprung in der Sandbox).</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
       <td><code>'style'</code></td>
-      <td>Wie ein nummerierter Stil eine Zitation kennzeichnet: so, wie der Stil es schreibt, <code>[1]</code>, <code>(1)</code>, hochgestellt oder <code>〔1〕</code> (aufrecht in vertikaler Schrift). Eine Stellenangabe folgt der Nummer.</td>
+      <td>Rahmung für nummerierte Zitierstile: unverändert gemäß Stilvorgabe, <code>[1]</code>, <code>(1)</code>, hochgestellt oder <code>〔1〕</code> (im Vertikalsatz aufrecht). Etwaige Fundstellenangaben folgen der Nummer.</td>
     </tr>
     <tr>
       <td><code>collapseRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Aufeinanderfolgende Nummern als Bereich: <code>1–3</code> in einer eigenen Kennzeichnung, <code>[2]–[4]</code> in der von IEEE. <code>false</code> hält sie getrennt.</td>
+      <td>Fasst aufeinanderfolgende Nummern zu Bereichen zusammen: etwa <code>1–3</code> bei freien Kennzeichen oder <code>[2]–[4]</code> im IEEE-Stil. Mit <code>false</code> bleibt jede Nummer einzeln stehen.</td>
     </tr>
     <tr>
       <td><code>notes</code></td>
       <td><code>'footnote' | 'warichu'</code></td>
       <td><code>'footnote'</code></td>
-      <td>Wohin ein Anmerkungsstil seine Zitationen setzt: in Fußnoten (platziert und nummeriert, wie <code>footnotes</code> es angibt) oder in zweizeilige Anmerkungen innerhalb der Zeile (夹注).</td>
+      <td>Wie Anmerkungsstile ihre Zitationen ausgeben: als reguläre Fußnoten (gemäß Platzierung, Zählung und Stil von <code>footnotes</code>) oder als zweizeilige Zwischenzeilen-Anmerkungen im Text (Warichu, 夹注).</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Zitationen durch das ganze Buch oder jedes Kapitel für sich (jedes Dokument und jede Überschrift der Ebene 1 nach einer Zitation): Ein nummerierter Stil nummeriert jedes Kapitel ab 1, und ein Werk, das in zwei Kapiteln zitiert wird, erhält in jedem Kapitel dessen Nummer; ein Anmerkungsstil schreibt ein Werk bei seiner ersten Zitation in jedem Kapitel vollständig aus. Gedacht für <code>bibliography.scope: 'chapter'</code>, dessen Listen dann die Nummern des Kapitels übernehmen.</td>
+      <td>Zählt Zitationen fortlaufend über das ganze Buch oder kapitelweise neu (an jedem Dokumentanfang und nach jeder Überschrift der Ebene 1, sobald zuvor zitiert wurde). Im Modus <code>'chapter'</code> zählen nummerierte Stile pro Kapitel wieder ab 1 – mehrfach zitierte Werke erhalten in jedem Kapitel ihre jeweilige Nummer –, während Anmerkungsstile bei der ersten Nennung in jedem Kapitel wieder den Vollbeleg ausgeben. Ideal in Kombination mit <code>bibliography.scope: 'chapter'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateNames</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Erlaubt dem Wörterbuch, die Namen der zitierten Autoren zu trennen. <code>false</code> hält den Familiennamen jeder Person in den Literaturangaben (Autoren, Herausgeber, Übersetzer) und jeden als eine Zeichenkette angegebenen Namen ungetrennt, wo immer er mit seinem Großbuchstaben steht: in einer Zitation, im Fließtext und in der Liste, sodass keine Zeile auf <code>(Lup-</code> endet. Ein Doppelname wird Teil für Teil gelesen, und ein Autor namens Baker hält das Wort <code>baker</code> nicht zusammen. Siehe <a href="/de/docs/configuration-language#ungetrennte-wörter">Ungetrennte Wörter</a>.</td>
+      <td>Erlaubt der Silbentrennung, die Namen zitierter Personen zu trennen. <code>false</code> schützt die Nachnamen sämtlicher Autorinnen, Herausgeber und Übersetzer im Literaturverzeichnis sowie einteilig erfasste Körperschaftsnamen vor Trennungen – überall dort, wo sie mit Großbuchstaben im Beleg, im Fließtext oder im Literaturverzeichnis vorkommen, sodass unschöne Umbrüche wie <code>(Lup-</code> unterbleiben. Doppelnamen werden teilweise geprüft, und der Vergleich achtet auf Groß- und Kleinschreibung (ein Autor namens Baker verhindert also nicht die Trennung des kleingeschriebenen <code>baker</code>). Siehe <a href="/de/docs/configuration-language#ungetrennte-wörter">Ungetrennte Wörter</a>.</td>
     </tr>
     <tr>
       <td><code>bibliography.title</code></td>
       <td><code>string</code></td>
       <td>je nach Sprache</td>
-      <td>Titel über der Liste, ein fetter Absatz. Leer: keiner. Eine eigene Überschrift kommt über <code>:::bibliography</code>.</td>
+      <td>Fett gesetzter Absatztitel über dem Literaturverzeichnis. Ein leerer String oder ein Leerzeichen unterdrückt ihn – praktisch, wenn Sie eine eigene Markdown-Überschrift über <code>:::bibliography</code> setzen möchten.</td>
     </tr>
     <tr>
       <td><code>bibliography.scope</code></td>
       <td><code>'book' | 'chapter'</code></td>
       <td><code>'book'</code></td>
-      <td>Eine Liste aller Werke, die das Buch zitiert, oder eine pro Kapitel mit den Werken, die es zitiert. In einem Dokument mit mehreren Kapiteln beginnt jede H1 eine neue Kapitelliste; mit <code>auto</code> erhält ein Kapitel, das kein <code>:::bibliography</code> platziert, seine Liste an seinem Ende.</td>
+      <td>Erzeugt ein gemeinsames Literaturverzeichnis für das gesamte Buch oder separate Verzeichnisse pro Kapitel. In mehrkapiteligen Dokumenten eröffnet jede H1 einen eigenen Kapitelbereich; bei <code>auto: true</code> erhalten Kapitel ohne explizite Direktive <code>:::bibliography</code> ihre Liste automatisch am Kapitelende.</td>
     </tr>
     <tr>
       <td><code>bibliography.auto</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Setzt die Liste nach dem Text (bei einer Liste für das ganze Buch nach dem letzten Kapitel), wenn kein <code>:::bibliography</code> sie platziert.</td>
+      <td>Hängt das Literaturverzeichnis automatisch an das Textende (bei Gesamtverzeichnissen an das letzte Kapitel), sofern keine Direktive <code>:::bibliography</code> es manuell platziert.</td>
     </tr>
     <tr>
       <td><code>bibliography.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>Schriftgröße der Einträge; em ist die Grundschriftgröße.</td>
+      <td>Schriftgrad der Verzeichniseinträge; <code>em</code> bezieht sich auf die Grundschriftgröße.</td>
     </tr>
     <tr>
       <td><code>bibliography.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>Zeilenabstand des Fließtexts</td>
-      <td>Zeilenabstand der Einträge.</td>
+      <td>Durchschuss der Verzeichniseinträge.</td>
     </tr>
     <tr>
       <td><code>bibliography.hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Einzug der Folgezeilen eines nicht nummerierten Eintrags.</td>
+      <td>Hängender Einzug für die Folgezeilen unnummerierter Verzeichniseinträge.</td>
     </tr>
     <tr>
       <td><code>bibliography.entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Abstand zwischen zwei Einträgen.</td>
+      <td>Vertikaler Abstand zwischen zwei Einträgen.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelWidth</code></td>
       <td><code>Dimension</code></td>
-      <td>längste Beschriftung</td>
-      <td>Breite der Spalte, in der die Nummern einer nummerierten Liste stehen: Der Text jedes Eintrags beginnt um diesen Betrag eingerückt, in der ersten Zeile wie in den Folgezeilen, sodass <code>9.</code> und <code>10.</code> sich die Spalte teilen. Die Beschriftung bleibt Teil des Eintragstexts.</td>
+      <td>längste Nummer</td>
+      <td>Spaltenbreite für die Nummern in einem nummerierten Literaturverzeichnis: Der Text jedes Eintrags beginnt um dieses Maß eingerückt – sowohl in der ersten Zeile als auch in allen Folgezeilen –, sodass <code>9.</code> und <code>10.</code> sauber in derselben Spalte stehen, während das Kennzeichen Teil des Eintragstexts bleibt.</td>
     </tr>
     <tr>
       <td><code>bibliography.labelAlign</code></td>
       <td><code>'left' | 'right'</code></td>
       <td><code>'left'</code></td>
-      <td>Wo eine Beschriftung in ihrer Spalte steht: an deren linkem Rand oder am Text (<code>9.</code> und <code>10.</code> enden gemeinsam).</td>
+      <td>Ausrichtung der Nummer innerhalb von <code>labelWidth</code>: linksbündig am Rand oder rechtsbündig zum Text hin (sodass <code>9.</code> und <code>10.</code> am Punkt fluchten).</td>
     </tr>
     <tr>
       <td><code>bibliography.doi</code></td>
       <td><code>'link' | 'text' | 'hide'</code></td>
       <td><code>'link'</code></td>
-      <td>DOIs und URLs als Links, als reiner Text oder weggelassen.</td>
+      <td>Stellt DOIs und URLs als klickbare Links, als reinen Text oder gar nicht dar.</td>
     </tr>
     <tr>
       <td><code>bibliography.includeUncited</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Führt jede Literaturangabe auf, ob zitiert oder nicht (wie <code>nocite: "@*"</code>).</td>
+      <td>Nimmt sämtliche Werke der Literaturdatenbank ins Verzeichnis auf, auch wenn sie im Text nicht zitiert wurden (entspricht <code>nocite: "@*"</code>).</td>
     </tr>
     <tr>
       <td><code>bibliography.groupByLanguage</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Werke auf Chinesisch, Japanisch und Koreanisch zuerst, dann die übrigen. Nur Autor-Jahr- und Autor-Seite-Stile: Eine nummerierte Liste behält die Reihenfolge ihrer Nummern.</td>
+      <td>Führt Werke auf Chinesisch, Japanisch und Koreanisch geschlossen vor den übrigen Einträgen auf. Gilt nur für Autor-Jahr- und Autor-Seite-Stile; nummerierte Verzeichnisse behalten stets die Zitierreihenfolge bei.</td>
     </tr>
   </tbody>
 </table>
 
 ## Links im Druck
 
-Die Eigenschaft `links` legt fest, was die gedruckte Seite von der Adresse hinter einem Link `[Text](https://…)` zeigt. Der Link bleibt in jeder Ausgabe anklickbar, die ihm folgen kann (Canvas im Sandbox, PDF, HTML, EPUB, SCORM und Folio); auf Papier bliebe nur sein Text, und niemand wüsste, wohin er führt. Wie Links geschrieben werden, steht unter [Dokumentformat](/de/docs/document-format-notes-references#links-im-druck). Seit postext 1.65.
+Ein Markdown-Link wie `[Text](https://…)` bleibt in allen digitalen Ausgaben anklickbar – auf dem Canvas der Sandbox ebenso wie in PDF, HTML, EPUB, SCORM und Folio. Auf gedrucktem Papier hingegen geht das Ziel verloren, wenn die Adresse nicht sichtbar gemacht wird. Mit der Eigenschaft `links` blenden Sie Webadressen im Druck als Klammerzusatz, als Fußnote oder als scanbaren QR-Code ein, ohne ein einziges Wort im Manuskript zu ändern. Die Syntax für Links beschreibt das [Dokumentformat](/de/docs/document-format-notes-references#links-im-druck). Seit postext 1.65.
 
 ```ts
 interface LinksConfig {
@@ -675,72 +678,72 @@ interface LinksConfig {
       <td><code>print</code></td>
       <td><code>'none' | 'inline' | 'notes'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> druckt nur den Linktext, wie auf dem Bildschirm. <code>'inline'</code> setzt die Adresse in Klammern hinter den Linktext, in der Auszeichnung des umgebenden Textes; die Adresse ist selbst ein Link und wird wie eine URL umbrochen. <code>'notes'</code> setzt ein Anmerkungszeichen hinter den Linktext und eine Anmerkung, die die Adresse, einen QR-Code oder beides druckt (<code>show</code>). Link-Anmerkungen sind Fußnoten: Sie teilen sich die Zählung mit den Anmerkungen aus <code>[^id]</code> und folgen <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> und dem Stil der Anmerkungen.</td>
+      <td><code>'none'</code> druckt ausschließlich den Linktext wie am Bildschirm. <code>'inline'</code> setzt die Zieladresse in Klammern direkt hinter den Linktext und übernimmt dessen Auszeichnung; die Adresse selbst bleibt klickbar und bricht an URL-Umbrüchen um. <code>'notes'</code> setzt ein Fußnotenzeichen hinter den Linktext und erzeugt eine Anmerkung mit der Adresse, einem QR-Code oder beidem (<code>show</code>). Solche Link-Anmerkungen sind reguläre Fußnoten: Sie teilen sich die Zählung mit <code>[^id]</code>-Noten und folgen <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> sowie der Fußnoten-Typografie.</td>
     </tr>
     <tr>
       <td><code>show</code></td>
       <td><code>'url' | 'qr' | 'both'</code></td>
       <td><code>'url'</code></td>
-      <td>Mit <code>print: 'notes'</code>: die Adresse, ein QR-Code, der sie öffnet, oder beides. Mit Code laufen die Zeilen der Anmerkung neben ihm, und die Anmerkung ist mindestens so hoch wie der Code. In vertikaler Schrift druckt die Anmerkung die Adresse ohne Code.</td>
+      <td>Bei <code>print: 'notes'</code>: gibt die Adresse, einen scanbaren QR-Code oder beides aus. Enthält die Anmerkung einen QR-Code, laufen ihre Textzeilen neben dem Code, und die Anmerkung wird mindestens so hoch wie das Code-Quadrat. Im Vertikalsatz druckt die Anmerkung stets nur die Adresse ohne QR-Code.</td>
     </tr>
     <tr>
       <td><code>urlDisplay</code></td>
       <td><code>'full' | 'short'</code></td>
       <td><code>'full'</code></td>
-      <td>Wie die Adresse geschrieben wird. <code>'short'</code> entfernt <code>https://</code> oder <code>http://</code>, ein führendes <code>www.</code> und einen abschließenden <code>/</code>: <code>https://www.example.com/</code> wird als <code>example.com</code> gedruckt. Der Link behält die volle Adresse.</td>
+      <td>Steuert die gedruckte Darstellung der URL. <code>'short'</code> entfernt <code>https://</code> oder <code>http://</code>, ein führendes <code>www.</code> sowie einen abschließenden <code>/</code> (<code>https://www.example.com/</code> wird also als <code>example.com</code> gedruckt). Das klickbare Linkziel bleibt vollständig erhalten.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>'every' | 'first'</code></td>
       <td><code>'every'</code></td>
-      <td>Mit <code>print: 'notes'</code>: Jeder Link erhält eine eigene Anmerkung, oder (<code>'first'</code>) ein Link auf eine Adresse, die ein früherer Link desselben Kapitels schon vermerkt hat, druckt die Nummer dieser Anmerkung und fügt keine neue hinzu. Die Zählung beginnt bei jeder Überschrift der Ebene 1 neu.</td>
+      <td>Bei <code>print: 'notes'</code>: <code>'every'</code> legt für jeden Link eine eigene Anmerkung an; <code>'first'</code> verweist bei wiederholten Links auf dieselbe Adresse innerhalb eines Kapitels schlicht auf die bereits bestehende Fußnotennummer, ohne die Note zu duplizieren. Die Wiederholungserkennung startet bei jeder Überschrift der Ebene 1 neu.</td>
     </tr>
     <tr>
       <td><code>visibleUrls</code></td>
       <td><code>'skip' | 'note'</code></td>
       <td><code>'skip'</code></td>
-      <td>Ein Link, dessen Text schon seine Adresse ist, <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> lässt ihn, wie er ist; nur mit <code>show: 'qr'</code> oder <code>'both'</code> erhält er eine Anmerkung für den Code. <code>'note'</code> behandelt ihn wie jeden anderen Link.</td>
+      <td>Steuert Links, deren sichtbarer Text bereits ihrer eigenen Adresse entspricht, etwa <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> lässt sie unverändert (nur bei <code>show: 'qr'</code> oder <code>'both'</code> entsteht dennoch eine Anmerkung für den QR-Code); <code>'note'</code> behandelt sie wie jeden anderen Link.</td>
     </tr>
     <tr>
       <td><code>qr.size</code></td>
       <td><code>Dimension</code></td>
       <td><code>15mm</code></td>
-      <td>Seitenlänge des Codes einschließlich Ruhezone. Der Code nimmt nie mehr als 40&nbsp;% der Spalte ein. Damit eine Handykamera ihn liest, sollte jedes Modul mindestens einen Drittelmillimeter breit sein: Eine lange Adresse braucht mehr Module und damit einen größeren Code.</td>
+      <td>Seitenlänge des QR-Codes einschließlich seiner Ruhezone, gedeckelt auf höchstens 40&nbsp;% der Spaltenbreite. Damit Smartphone-Kameras den Code zuverlässig lesen, sollte jedes Modul mindestens 0,33&nbsp;mm messen – längere Adressen benötigen mehr Module und daher einen entsprechend größeren Code.</td>
     </tr>
     <tr>
       <td><code>qr.errorCorrection</code></td>
       <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
       <td><code>'M'</code></td>
-      <td>Fehlerkorrekturstufe. Der Encoder hebt sie an, wenn die Adresse bei gleicher Modulzahl Platz für eine höhere Stufe lässt.</td>
+      <td>Fehlerkorrekturstufe. Bietet das gewählte QR-Raster bei gleicher Modulzahl Platz für eine höhere Stufe, hebt der Encoder sie automatisch an.</td>
     </tr>
     <tr>
       <td><code>qr.quietZone</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Helle Module um den Code, 0 bis 8. Auf der Seite genügt eins: Das Papier der Anmerkung und der Abstand neben dem Code ergänzen die Ruhezone.</td>
+      <td>Breite des hellen Rands rund um den Code in Modulen (0 bis 8). Auf der Buchseite genügt meist <code>1</code>, da das umgebende Papier und der Spaltenabstand die Ruhezone ergänzen.</td>
     </tr>
     <tr>
       <td><code>qr.color</code></td>
       <td><code>ColorValue</code></td>
       <td>Farbe der Anmerkungen</td>
-      <td>Farbe der dunklen Module; ohne Wert <code>footnotes.color</code>. Sie sollte sich deutlich vom Papier abheben.</td>
+      <td>Farbe der dunklen Module; ohne Angabe greift <code>footnotes.color</code>. Achten Sie auf einen deutlichen Kontrast zum Papier.</td>
     </tr>
     <tr>
       <td><code>qr.side</code></td>
       <td><code>'start' | 'end'</code></td>
       <td><code>'end'</code></td>
-      <td>Wo der Code neben den Zeilen der Anmerkung steht: am Zeilenende (rechts in Text von links nach rechts) oder am Zeilenanfang. Der Code steht auf der Höhe der ersten Zeile der Anmerkung.</td>
+      <td>Auf welcher Seite neben dem Anmerkungstext der QR-Code sitzt: am Zeilenende (rechts in linksläufiger Schrift) oder am Zeilenanfang, jeweils ausgerichtet auf die Höhe der ersten Anmerkungszeile.</td>
     </tr>
     <tr>
       <td><code>qr.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Abstand zwischen dem Code und den Zeilen der Anmerkung; <code>em</code> ist der Schriftgrad der Anmerkung.</td>
+      <td>Abstand zwischen dem QR-Code und den Zeilen der Anmerkung; <code>em</code> bezieht sich auf den Schriftgrad der Anmerkung.</td>
     </tr>
   </tbody>
 </table>
 
-Eine Druckausgabe, die mit Code und gekürzter Adresse ins Web verweist:
+Eine Druckausgabe, die mit QR-Code und gekürzter Adresse ins Web verweist:
 
 ```ts
 links: {
@@ -752,14 +755,14 @@ links: {
 }
 ```
 
-- **Welche Links.** Nur Adressen mit `http:` und `https:`. Ein `mailto:`, ein `tel:` und ein Link an eine Stelle im Buch werden gedruckt, wie sie sind. `<https://…>` und eine nackte Adresse liest Postext als gewöhnlichen Text, der schon auf der Seite steht; sie erhalten nichts.
-- **Wo.** Absätze, Listenpunkte, Blockzitate und der Text von Kästen. Überschriften (ihr Text geht ins Inhaltsverzeichnis und in die Kolumnentitel) und Einträge des Literaturverzeichnisses (deren DOI und URL `citations.bibliography.doi` folgen) bleiben unverändert. Ein Link in einer Fußnote erhält seine Adresse in Klammern, gleich was `print` sagt, denn eine Anmerkung kann keine eigene Anmerkung tragen.
-- **Eine Konfiguration pro Ausgabe.** Meist behält ein Verlag in der digitalen Ausgabe `print: 'none'` und setzt in der Konfiguration der Druckausgabe `print: 'notes'` mit `show: 'both'`; das Markdown bleibt dasselbe.
-- **PDF.** Der Code wird als Vektorgrafik gezeichnet und ist ein Link auf die Adresse. In einem getaggten PDF ist er eine `Figure` in einem `Link`, mit der Adresse als Alternativtext.
+- **Welche Links erfasst werden.** Berücksichtigt werden ausschließlich Webadressen mit `http:` und `https:`. Verweise mit `mailto:`, `tel:` sowie interne Buchlinks bleiben unverändert. Automatische URLs wie `<https://…>` und nackte Adressen behandelt Postext als gewöhnlichen Text, der ohnehin schon lesbar auf der Seite steht.
+- **Wo sie greifen.** Absätze, Listenpunkte, Blockzitate und Kastentexte. Überschriften (deren Text ins Inhaltsverzeichnis und in Kolumnentitel wandert) sowie Literaturverzeichniseinträge (deren DOIs und URLs über `citations.bibliography.doi` gesteuert werden) bleiben unverändert. Links innerhalb einer Fußnote erscheinen ungeachtet von `print` stets in Klammern, da eine Anmerkung keine weitere Fußnote nach sich ziehen kann.
+- **Eine Quelle, zwei Ausgaben.** In der Verlagspraxis behält die digitale Konfiguration meist `print: 'none'`, während die Druckkonfiguration `print: 'notes'` mit `show: 'both'` setzt – am Markdown ändert sich kein Zeichen.
+- **PDF.** Der QR-Code wird als scharfe Vektorgrafik gezeichnet und bleibt selbst ein klickbarer Link auf die Zieladresse. In getaggten PDFs erscheint er als `Figure` innerhalb eines `Link`-Elements mit der URL als Alternativtext.
 
 ### Linkstil
 
-`links.style` legt fest, wie der Text eines Links aussieht: eine Farbe und eine Linie darunter. Der Stil wird gemalt, nicht gemessen; die Seite wird mit und ohne ihn gleich umbrochen, und jede Ausgabe kann ihn zeigen oder nicht. Üblich ist, Links in den Ausgaben, in denen man klickt (HTML, EPUB, SCORM), farbig und unterstrichen zu zeigen und das Papier `print: 'notes'` zu überlassen. Seit postext 1.68.
+`links.style` steuert, wie der sichtbare Text eines Links gestaltet ist: über Farbe und eine optionale Unterstreichung. Da dieser Stil ausschließlich beim Zeichnen aufgetragen wird und nicht in die Breitenmessung einfließt, bleibt der Seitenumbruch in allen Ausgaben identisch – unabhängig davon, ob eine Ausgabe Links hervorhebt oder nicht. Üblicherweise färbt und unterstreicht man Links in klickbaren Ausgaben (HTML, EPUB, SCORM) und überlässt das gedruckte Papier `print: 'notes'`. Seit postext 1.68.
 
 ```ts
 interface LinkStyleConfig {
@@ -784,30 +787,30 @@ interface LinkStyleConfig {
       <td><code>style.color</code></td>
       <td><code>ColorValue</code></td>
       <td>Textfarbe</td>
-      <td>Farbe des Linktextes. Ohne Angabe behält der Link die Farbe des umgebenden Textes (in Fett oder Kursiv deren Farbe). Eine mit der Palette verknüpfte Farbe folgt ihr.</td>
+      <td>Farbe des Linktexts. Ohne Wert behält der Link die Farbe des umgebenden Texts (in Fett oder Kursiv deren Farbe). Palettengebundene Farben folgen der jeweils aktiven Palette.</td>
     </tr>
     <tr>
       <td><code>style.underline</code></td>
       <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
       <td><code>'none'</code></td>
-      <td>Die Linie unter dem Linktext: keine, durchgezogen, gepunktet oder gestrichelt.</td>
+      <td>Linienart unter dem Linktext: keine, durchgezogen, gepunktet oder gestrichelt.</td>
     </tr>
     <tr>
       <td><code>style.underlineColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Linkfarbe</td>
-      <td>Farbe der Unterstreichung; ohne Angabe die Linkfarbe, sonst die Textfarbe.</td>
+      <td>Farbe der Unterstreichung; ohne Wert gilt <code>style.color</code>, sonst die umgebende Textfarbe.</td>
     </tr>
     <tr>
       <td><code>style.outputs</code></td>
       <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
       <td><code>['html', 'epub', 'scorm']</code></td>
-      <td>Wo der Stil gemalt wird: im Canvas der Sandbox, in Folio, im PDF, im HTML-Viewer und in <code>renderToHtml</code>, in einem EPUB und in einem SCORM-Paket. Die übrigen Ausgaben setzen Links wie den umgebenden Text; eine leere Liste malt ihn nirgends.</td>
+      <td>In welchen Ausgaben der Stil gezeichnet wird: im Sandbox-Canvas, in Folio, im PDF, im HTML-Betrachter und bei <code>renderToHtml</code>, im EPUB sowie in einem SCORM-Paket. Alle übrigen Ausgaben setzen Links wie normalen Fließtext; eine leere Liste unterdrückt die Hervorhebung überall.</td>
     </tr>
   </tbody>
 </table>
 
-Eine Druckausgabe mit QR-Anmerkungen, deren digitale Ausgaben Links farbig und unterstrichen zeigen:
+Eine Druckausgabe mit QR-Anmerkungen, deren digitale Geschwister Links blau färben und unterstreichen:
 
 ```ts
 links: {
@@ -820,13 +823,13 @@ links: {
 }
 ```
 
-- **Welche Links.** Alle Markdown-Links: Webadressen, `mailto:`, `tel:` und Links auf eine Stelle im Buch. Ein mit seinem Literatureintrag verknüpftes Zitat, ein `:ref` und eine Seitenzahl im Register behalten ihre eigenen Farben.
-- **Die Unterstreichung.** Sie liegt 0,13 em unter der Grundlinie, 0,06 em dick, unter den Wörtern des Links und den Leerräumen dazwischen; ein auf zwei Zeilen umbrochener Link wird in jeder unterstrichen. Vertikaler Text erhält die Farbe ohne Unterstreichung.
-- **Strichstärke und Neigung.** Sie gehören nicht zum Stil: Sie ändern die Breite der Wörter, und Ausgaben mit gemeinsamem Umbruch könnten sich nicht mehr unterscheiden.
-- **Hosts.** Ein Host, der Seiten selbst malt, nennt die Ausgabe: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. Die PDF-, EPUB- und SCORM-Writer tun das selbst. `linkStyleFor(doc.config.links, output)` liefert den Stil einer Ausgabe oder `undefined`.
-- **Umfließendes EPUB.** Ohne Stil bleiben seine Links wie bisher in der Textfarbe unterstrichen. Ein Stil, der `epub` nennt, setzt ihre Farbe und Linie im Stylesheet.
+- **Welche Links gestaltet werden.** Alle Markdown-Links: Webadressen, `mailto:`, `tel:` und interne Verweise im Buch. Mit dem Literaturverzeichnis verknüpfte Zitationen, `:ref`-Querverweise und Seitenzahlen im Register behalten ihre eigenen Stilvorgaben.
+- **Die Unterstreichung.** Sie sitzt 0,13 em unter der Grundlinie mit einer Stärke von 0,06 em unter den Wörtern des Links samt den Zwischenräumen; bricht ein Link um, wird jeder Zeilenabschnitt unterstrichen. Im Vertikalsatz erhält der Link nur die Farbe ohne Unterstreichung.
+- **Kein Einfluss auf Schnitt oder Neigung.** Schriftstärke und Kursivstellung sind bewusst nicht Teil des Linkstils, da sie Wortbreiten verändern und damit den gemeinsamen Umbruch zwischen Druck- und Digitalausgabe brechen würden.
+- **Integration durch Hosts.** Rendert eine Host-Anwendung Seiten selbst, übergibt sie das Zielformat explizit (`renderPageToCanvas(page, doc, canvas, { output: 'folio' })` oder `renderToHtml(doc, { output: 'epub' })`); die Exporter für PDF, EPUB und SCORM setzen dies automatisch. Mit `linkStyleFor(doc.config.links, output)` rufen Sie den aufgelösten Stil für eine bestimmte Ausgabe ab (oder erhalten `undefined`).
+- **Umfließendes EPUB.** Ohne konfigurierten Linkstil bleiben Links wie gewohnt in Textfarbe unterstrichen; sobald `'epub'` in `outputs` enthalten ist, schreibt der Exporter die gewählte Farbe und Linienart ins EPUB-Stylesheet.
 
-Resolver und Stripper arbeiten wie in den anderen Abschnitten:
+Resolver und Stripper folgen dem gewohnten Muster:
 
 ```ts
 import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
@@ -834,7 +837,9 @@ import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkS
 
 ## Inhaltsverzeichnis
 
-Die Eigenschaft `toc` konfiguriert, was eine Direktive `:::toc` ausgibt (siehe [Dokumentformat](/de/docs/document-format-directives#toc)). Das Inhaltsverzeichnis wird aus der **Gliederung** des Dokuments zusammengestellt – jede Überschrift mit ihrer Nummer und ihrer Seitenbezeichnung, jeder `:::part` –, es folgt also den Kapiteln: Benennen Sie eines um, verschieben Sie es in einen anderen Teil, ändern Sie seine Autoren, und die Einträge ändern sich mit. Ein Eintrag besteht aus der Nummer der Überschrift in einer eigenen Spalte, dem Titel, Füllzeichen und der Seitenbezeichnung am rechten Rand, dann optional einer Untertitelzeile; ein Teil ist eine Zeile, die `parts.design` gestaltet.
+Die Eigenschaft `toc` gestaltet alles, was eine Direktive `:::toc` erzeugt (siehe [Dokumentformat](/de/docs/document-format-directives#toc)). Da sich das Inhaltsverzeichnis direkt aus der **Gliederung** des Dokuments speist – also aus jeder Überschrift mit Nummer und gedruckter Seitenzahl sowie jedem `:::part` –, aktualisiert es sich von selbst, sobald Sie ein Kapitel umbenennen, in einen anderen Teil verschieben oder Autorinnen und Autoren ergänzen.
+
+Jeder Eintrag besteht typischerweise aus einer eigenen Spalte für die Nummer, dem Titel, optionalen Füllzeichen und der rechtsbündigen Seitenzahl – auf Wunsch ergänzt um eine Untertitelzeile. Buchteile erscheinen als eigene Zeilen nach den Vorgaben von `parts.design`.
 
 <YouTubeVideo film="contents" />
 
@@ -869,100 +874,100 @@ const config: PostextConfig = {
       <td><code>levels</code></td>
       <td><code>TocLevelConfig[]</code></td>
       <td>Ebene 1</td>
-      <td>Die aufgeführten Überschriftenebenen, jede mit der Typografie ihrer Einträge: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (standardmäßig der Zeilenabstand des Fließtexts, damit das Inhaltsverzeichnis im Raster steht), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (des ganzen Eintrags), <code>numberWidth</code> / <code>numberGap</code> (die Nummernspalte, nach der der Titel beginnt; die Nummern stehen darin rechtsbündig, und eine Nummer, die breiter als <code>numberWidth</code> ist, etwa <code>الفصل الحادي عشر</code> oder <code>Chapter 12</code>, verbreitert die Spalte ihrer Ebene auf die breiteste), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, <code>marginBottom</code>. Nicht gesetzte Felder erben vom Fließtext. Die Nummer steht auf der Grundlinie der ersten Titelzeile, gleich in welcher Schrift und Größe, im Canvas, im HTML und im PDF (bis postext 1.4 wurde sie wie ein Aufzählungszeichen auf der x-Höhe zentriert, sodass eine Display-Schrift oder ein größerer Grad über dem Titel schwebte). Ein eigener Renderer findet diese Grundlinie in <code>bulletBaselineY</code> des Eintragsblocks; <code>bulletY</code> ist weiterhin die Mitte des Geviertkastens der Nummer wie in 1.4, sodass ein Renderer, der älter als das neue Feld ist, die Nummern dort zeichnet, wo er es immer getan hat.</td>
+      <td>Aufgenommene Überschriftenebenen samt Typografie ihrer Einträge: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (standardmäßig der Durchschuss des Fließtexts, damit das Verzeichnis im Grundlinienraster steht), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (Einzug des gesamten Eintrags), <code>numberWidth</code> / <code>numberGap</code> (reservierte Spalte vor dem Titel; Ziffern stehen darin rechtsbündig, und eine breitere Bezeichnung wie <code>الفصل الحادي عشر</code> oder <code>Chapter 12</code> weitet die Spalte ihrer Ebene automatisch auf die breiteste Nummer), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code> und <code>marginBottom</code>. Nicht gesetzte Felder erben vom Fließtext. Unabhängig von Schriftart und Schriftgrad steht die Nummer in Canvas, HTML und PDF exakt auf der Grundlinie der ersten Titelzeile (bis postext 1.4 wurde sie wie ein Aufzählungszeichen auf x-Höhe zentriert, sodass Display-Schriften oder größere Ziffern schwebten). Eigene Renderer lesen diese Grundlinie aus <code>bulletBaselineY</code> am Eintragsblock; <code>bulletY</code> behält aus Kompatibilitätsgründen die Geviertmitte aus 1.4 bei.</td>
     </tr>
     <tr>
       <td><code>unnumbered</code></td>
       <td><code>TocEntryStyleConfig</code></td>
       <td>—</td>
-      <td>Überschreibungen für Überschriften, deren Format <code>numbered: false</code> hat (ein Vorwort): Sie erhalten keine Nummer und beginnen bündig am <code>indent</code> ihrer Ebene.</td>
+      <td>Stilüberschreibungen für Überschriften mit <code>numbered: false</code> (etwa ein Vorwort): Sie verzichten auf die Nummernspalte und beginnen direkt am <code>indent</code> ihrer Ebene.</td>
     </tr>
     <tr>
       <td><code>pageNumber</code></td>
       <td>Objekt</td>
       <td>Schrift der Ebene 1, Schriftstärke des Fließtexts</td>
-      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> der Seitenbezeichnung sowie <code>width</code> (Standardwert <code>2em</code>): die Spalte, die dafür am rechten Rand reserviert ist und in der sie rechtsbündig steht.</td>
+      <td>Steuert <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> und <code>width</code> (Standard: <code>2em</code>) für die Spalte der rechtsbündigen Seitenzahl am Zeilenende.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td>Objekt</td>
       <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
-      <td><code>char</code> wird über die Lücke zwischen Titel und Seitenzahl wiederholt, rechtsbündig, damit die Punkte aufeinanderfolgender Einträge fluchten (<code>'. '</code> setzt sie gesperrt); <code>gap</code> ist der kleinste Abstand zwischen Titel und Füllzeichen. Die Füllzeichen nehmen so viele Zeichen auf, wie hineinpassen, gemessen als zusammenhängende Folge in ihrer Schrift, sodass eine Schrift, die aufeinanderfolgende Punkte auseinanderkernt, weniger Punkte erhält statt Punkte, die bis zur Seitenzahl reichen. (Bis postext 1.4 wurde die Anzahl an einem einzelnen Punkt bemessen, und in einer solchen Schrift liefen die Füllzeichen vom Titel bis in die Nummer.) Ein Titel, der der Seitenbezeichnung keinen Platz ließe, bricht etwas früher um. Füllzeichen werden ab drei Zeichen gesetzt: Wo nur eines oder zwei passen, erhält die Zeile keine, denn ein einzelner Punkt vor der Seitenzahl liest sich wie ein Satzpunkt. In einem getaggten PDF sind die Punkte Artefakte und fehlen im extrahierten Text. Der Fließtext setzt dieselben Füllzeichen an seinen <a href="/de/docs/configuration-text#tabulatoren">Tabulatoren</a>.</td>
+      <td>Füllt die Lücke zwischen Titel und Seitenzahl mit wiederholtem <code>char</code> (<code>'. '</code> ergibt weite Punktreihen), rechtsbündig ausgerichtet, damit die Punkte über alle Zeilen hinweg exakt übereinander stehen; <code>gap</code> definiert den Mindestabstand zum Titel. Postext vermisst die vollständige Zeichenfolge in der tatsächlichen Schriftart, sodass Schriften mit starkem Punkt-Kerning nie mit der Seitenzahl kollidieren (bis postext 1.4 wurde die Anzahl nur aus einem einzelnen Punkt hochgerechnet). Sehr lange Titel brechen rechtzeitig um, damit Platz für die Seitenzahl bleibt; Füllzeichen erscheinen erst ab mindestens drei Zeichen, da ein oder zwei Punkte vor einer Ziffer wie ein Satzpunkt wirken würden. In getaggten PDFs sind die Füllzeichen als Artefakte markiert und fehlen im extrahierten Text. Dieselben Füllzeichen nutzt der Fließtext an <a href="/de/docs/configuration-text#tabulatoren">Tabulatoren</a>.</td>
     </tr>
     <tr>
       <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>die der Seitenzahl</td>
-      <td>Die Füllzeichen in eigener Farbe, Schrift, Größe und Stärke (seit postext 1.52), wie ein Inhaltsverzeichnis der Vorlage, das kleine farbige Punkte getrennt von den Seitenzahlen setzt. Jedes ausgelassene Feld behält, was die Punkte ohne es hätten: die Werte der Seitenzahl in einer Eintragszeile. <code>fontSize</code> in <code>em</code> bezieht sich auf diese Größe. Sofern <code>parts.leader</code> keine eigenen setzt, übernimmt sie auch der <code>{'{leader}'}</code> einer Teilzeile.</td>
+      <td>Gestaltet die Füllzeichen unabhängig von der Seitenzahl (seit postext 1.52) – ideal für dezente, abgetönte Punktreihen. Ausgelassene Felder erben von der Seitenzahl (<code>fontSize</code> in <code>em</code> bezieht sich auf deren Grad) und gelten auch für <code>{'{leader}'}</code> in Teilzeilen, sofern <code>parts.leader</code> sie nicht überschreibt.</td>
     </tr>
     <tr>
       <td><code>subtitle</code></td>
       <td>Objekt</td>
       <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
-      <td>Eine zweite Zeile unter dem Eintrag, aus einem Attribut der Überschrift entnommen (<code>attr</code>) – die Autoren des Kapitels –, mit eigenen Werten für <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (Standardwert <code>true</code>), <code>color</code> und zusätzlichem <code>indent</code>. Die Zeile teilt den Zeilenabstand des Eintrags und wird nie von ihrem Titel getrennt.</td>
+      <td>Ergänzt jeden Eintrag um eine zweite Zeile aus einem Überschriften-Attribut (<code>attr</code>, etwa die Autorennamen des Kapitels), mit eigenen Werten für <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (Standard: <code>true</code>), <code>color</code> sowie zusätzlichem <code>indent</code>. Sie teilt den Durchschuss des Eintrags und wird niemals durch einen Umbruch von ihrem Titel getrennt.</td>
     </tr>
     <tr>
       <td><code>parts.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob Teiltitel eine Zeile erhalten.</td>
+      <td>Bindet Teiltrennungszeilen für <code>:::part</code> ins Inhaltsverzeichnis ein.</td>
     </tr>
     <tr>
       <td><code>parts.breakBefore</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Beginnt vor jeder Teilzeile außer der ersten eine neue Seite, sodass die Kapitel jedes Teils auf einer eigenen Seite aufgeführt werden. In einem Rahmen einer zusammengesetzten Seite trennt er den Rahmen dort, wenn der Rahmen weiterlaufen kann. Seit postext 1.43.</td>
+      <td>Beginnt vor jeder Teilzeile nach der ersten eine neue Seite, sodass jedes Buchteil seine Kapitel auf einer eigenen Seite versammelt. In einem weiterlaufenden Rahmen einer zusammengesetzten Seite wird der Rahmen dort getrennt. Seit postext 1.43.</td>
     </tr>
     <tr>
       <td><code>parts.design</code></td>
       <td><code>DesignSlot</code></td>
       <td>leer</td>
-      <td>Gestaltung der Zeile; ihr Container ist die Zeile (Spaltenbreite × <code>height</code>). Platzhalter: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code> …, <code>{'{titleText}'}</code> und <code>{'{pageNumber}'}</code> (die Bezeichnung der Teiltitelseite; mit <code>parts.page: false</code>, das keine Teiltitelseite öffnet, die Bezeichnung der Seite, auf der der Inhalt des Teils beginnt und seine Kolumnentitel zu ihm wechseln; in einem Buch, das Kapitel für Kapitel gesetzt wird, verweist ein Teilblock, der sein Kapitel abschließt, auf die erste Inhaltsseite des nächsten Kapitels). Mit der Palette verknüpfte Farben übernehmen die eigene <code>palette</code> des Teils, sodass die Zeile jedes Abschnitts in dessen Farbe erscheint. Ist sie leer, werden <code>{'{number} {titleText}'}</code> (dazwischen der <code>numberSeparator</code> der H1) und die Seitenzahl in der Typografie der Einträge der Ebene 1 gesetzt. <code>{'{leader}'}</code> setzt den <code>leader</code> des Inhaltsverzeichnisses zwischen den Text davor und den Text danach, innerhalb eines Textelements: <code>{'{number} {titleText}{leader}{pageNumber}'}</code> stellt den Titel an den Anfang der Zeile, die Seitenzahl an ihr Ende und die Punkte dazwischen, bündig an der Seitenzahl und mit <code>gap</code> Abstand zu beiden Texten, wie in den Eintragszeilen. Das Element nimmt dann die ganze Zeilenbreite ein (eine Breite <code>auto</code> reicht bis zum Rand des Containers); ein zu langer Titel wird gekürzt, nie die Seitenzahl, und mit abgeschaltetem Füllzeichen (<code>leader.enabled: false</code>) bleibt der Zwischenraum leer. Außerhalb einer Teilzeile und auf vertikalen Seiten gibt <code>{'{leader}'}</code> nichts aus. In einem getaggten PDF und in HTML gehören die Punkte nicht zum gelesenen Text.</td>
+      <td>Freier Gestaltungsslot in der Größe Spaltenbreite × <code>height</code>. Verfügbare Platzhalter: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code> …, <code>{'{titleText}'}</code> und <code>{'{pageNumber}'}</code> (die Seitenbezeichnung der Teiltitelseite bzw. bei <code>parts.page: false</code> die erste Inhaltsseite, auf der der Teil samt seinen Kolumnentiteln beginnt; in kapitelweisen Builds zeigt ein kapitelabschließender Teilblock auf die erste Inhaltsseite des nächsten Kapitels). Palettengebundene Farben übernehmen automatisch die <code>palette</code> des jeweiligen Teils. Bleibt der Slot leer, gibt Postext <code>{'{number} {titleText}'}</code> (verbunden über <code>numberSeparator</code> der H1) samt Seitenzahl in der Typografie von Ebene 1 aus. Innerhalb eines Textelements setzt <code>{'{leader}'}</code> die Füllzeichen zwischen vorangehenden und nachfolgenden Text (<code>{'{number} {titleText}{leader}{pageNumber}'}</code>): Das Element spannt sich über die gesamte Zeilenbreite (<code>auto</code> reicht bis zum Container-Rand), kürzt bei Überlänge nur den Titel (nie die Seitenzahl) und lässt bei <code>leader.enabled: false</code> sauberen Leerraum stehen. Außerhalb von Teilzeilen und im Vertikalsatz bleibt <code>{'{leader}'}</code> wirkungslos; Füllpunkte werden aus getaggten PDFs und HTML-Textextraktion herausgehalten.</td>
     </tr>
     <tr>
       <td><code>parts.leader</code></td>
       <td>object</td>
       <td>—</td>
-      <td>Das Aussehen des <code>{'{leader}'}</code> einer Teilzeile: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (in <code>em</code> der Größe des Elements) und <code>fontWeight</code>, Feld für Feld über dem von <code>leader</code>; ein Feld, das keines von beiden setzt, behält das des Textelements. Seit postext 1.52. Um die Seitenzahl in ein eigenes Element zu setzen (eine andere Schrift, ein Kasten), baut man die Zeile aus drei Elementen: den Titel links an der Zeile verankert, die Seitenzahl rechts und dazwischen die Füllzeichen in einem Element, dessen Inhalt nur <code>{'{leader}'}</code> ist, verankert mit <code>{"{ to: '#title', edge: 'right-of' }"}</code> und mit <code>{"width: { to: '#page', edge: 'left' }"}</code>. Seine Punkte enden um <code>gap</code> vor dem Element der Seitenzahl, wo immer es steht.</td>
+      <td>Überschreibt gezielt die Typografie von <code>{'{leader}'}</code> in Teilzeilen: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (in <code>em</code> des Elements) und <code>fontWeight</code>, jeweils Feld für Feld über <code>leader</code> bzw. die Einstellungen des Textelements geschichtet. Seit postext 1.52. Soll die Seitenzahl in einem eigenen Element stehen (etwa für eine andere Schrift oder ein Badge), legen Sie drei Elemente an: den Titel links verankert, die Seitenzahl rechts verankert und dazwischen ein Element mit alleinigem Inhalt <code>{'{leader}'}</code>, verankert mit <code>{"{ to: '#title', edge: 'right-of' }"}</code> und <code>{"width: { to: '#page', edge: 'left' }"}</code>. Die Punkte enden stets im Abstand <code>gap</code> vor der Seitenzahl.</td>
     </tr>
     <tr>
       <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code>, <code>0</code>, <code>0</code></td>
-      <td>Höhe der Zeile und der Abstand um sie herum. <code>em</code> ist die Grundschriftgröße, die Standardzeile ist also doppelt so hoch wie die Grundschrift, nicht zwei Zeilen des Fließtexts: Bei einem Fließtext von 9,5/13,5 pt sind das 19 pt. Für eine Zeile von zwei Fließtextzeilen geben Sie die Höhe in <code>pt</code> an (dort <code>27pt</code>).</td>
+      <td>Zeilenhöhe und vertikale Abstände der Teilzeile. Da sich <code>em</code> auf die Grundschriftgröße bezieht, entspricht der Standard <code>2em</code> zwei Schriftgraden – nicht zwei vollen Fließtextzeilen (bei 9,5/13,5 pt sind das 19 pt). Für genau zwei Rasterzeilen geben Sie die Höhe in <code>pt</code> an (hier also <code>27pt</code>).</td>
     </tr>
     <tr>
       <td><code>groups.keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Hält jeden Block des Inhaltsverzeichnisses in einer Spalte und auf einer Seite zusammen: eine Kopfzeile (siehe <code>groups.head</code>) und alle Einträge darunter bis zum nächsten Kopf gleichen oder höheren Rangs. Ein Block, der nicht in den Rest seiner Spalte passt, beginnt mit seiner Kopfzeile in der nächsten Spalte oder auf der nächsten Seite, und die Spalte, die er verlässt, endet kurz. Die Überschriften direkt über dem Verzeichnis (sein eigener Titel) rücken mit dem ersten Block weiter, wenn dieser weiterrückt. Ein Block, der höher ist als eine ganze Spalte, wird geteilt: Er beginnt dort, wo sein Kopf und <code>groups.minEntriesAfterHead</code> Einträge Platz haben, und jede Spalte, in der er weiterläuft, beginnt erneut mit seiner Kopfzeile (<code>groups.continuation</code>). Jeder zwischen Spalten geteilte Block wird als Warnung <code>tocGroupSplit</code> gemeldet (siehe <a href="/de/docs/configuration-programmatic-usage#warnungen-im-dokument">Warnungen im Dokument</a>). Ein <code>:::toc{'{keep="…"}'}</code> setzt die Einstellung für ein einzelnes Verzeichnis außer Kraft (siehe <a href="/de/docs/document-format-directives#toc">Dokumentformat</a>). Seit postext 1.34.</td>
+      <td>Hält zusammengehörige Blöcke des Inhaltsverzeichnisses innerhalb einer Spalte oder Seite beisammen: eine Kopfzeile (<code>groups.head</code>) samt allen zugehörigen Einträgen bis zum nächsten Kopf gleichen oder höheren Rangs. Passt ein Block nicht mehr in den Spaltenrest, wandert er vollständig in die nächste Spalte oder auf die nächste Seite (und nimmt eine unmittelbar vorangehende Verzeichnisüberschrift mit). Blöcke, die höher als eine ganze Spalte sind, brechen erst dann um, wenn zumindest Kopf und <code>groups.minEntriesAfterHead</code> Einträge Platz finden, wiederholen die Kopfzeile am Kopf jeder Folgespalte (<code>groups.continuation</code>) und melden eine Warnung <code>tocGroupSplit</code> (siehe <a href="/de/docs/configuration-programmatic-usage#warnungen-im-dokument">Warnungen im Dokument</a>). Einzelne Verzeichnisse können dies über <code>:::toc{'{keep="…"}'}</code> überschreiben (siehe <a href="/de/docs/document-format-directives#toc">Dokumentformat</a>). Seit postext 1.34.</td>
     </tr>
     <tr>
       <td><code>groups.head</code></td>
       <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
       <td><code>'part'</code></td>
-      <td>Was einen Block anführt: eine Teilzeile (<code>'part'</code>: ein Teil und seine Kapitel) oder der Eintrag einer Überschriftenebene (<code>1</code>: ein Kapitel und seine Abschnitte; damit die Abschnitte erscheinen, müssen <code>levels</code> oder <code>:::toc{'{levels="1-2"}'}</code> sie aufführen). Bei einer Überschriftenebene geht eine Teilzeile direkt über dem Kopf mit ihrem Block mit, sodass eine Teilzeile nie allein am Fuß einer Spalte steht; Einträge höheren Rangs als der Kopf (ein Kapitel, wenn der Kopf <code>2</code> ist) stehen für sich. Ein Kopf ohne Einträge darunter bildet keinen Block. Jeder andere Wert wird als <code>'part'</code> gelesen und gemeldet.</td>
+      <td>Bestimmt, welches Element eine Gruppe anführt: eine Teilzeile (<code>'part'</code>: ein Teil mit seinen Kapiteln) oder eine Überschriftenebene (<code>1</code>: ein Kapitel mit seinen Unterabschnitten, sofern <code>levels</code> oder <code>:::toc{'{levels="1-2"}'}</code> diese einbezieht). Bei einer Überschriftenebene zieht der Kopf eine unmittelbar darüber stehende Teilzeile mit sich, damit kein Teil einsam am Spaltenfuß strandet; Einträge höheren Rangs als der Kopf stehen für sich, und Köpfe ohne untergeordnete Einträge bilden keine Gruppe. Ungültige Werte fallen mit einer Warnung auf <code>'part'</code> zurück.</td>
     </tr>
     <tr>
       <td><code>groups.minEntriesAfterHead</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Die kleinste Zahl von Einträgen, die ein geteilter Block bei seiner Kopfzeile behält: Passen der Kopf und so viele Einträge nicht in den verbleibenden Platz, beginnt der Block in der nächsten Spalte. Mit <code>0</code> darf ein Kopf allein eine Spalte beschließen.</td>
+      <td>Mindestanzahl an Einträgen, die beim Teilen eines zu langen Blocks noch unter der Kopfzeile in derselben Spalte Platz finden müssen; sonst rückt der gesamte Block weiter. Mit <code>0</code> darf ein Kopf allein am Spaltenende stehen.</td>
     </tr>
     <tr>
       <td><code>groups.continuation</code></td>
       <td>Objekt</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>Die Kopfzeile, die oben in jeder Spalte wiederholt wird, in der ein geteilter Block weiterläuft: Nummer und Titel, gefolgt von <code>mark</code>, kursiv, ohne Punktlinie und ohne Seitenzahl (in einer Teilzeile ist der Vermerk Teil von <code>{'{titleText}'}</code>, gesetzt in der Typografie der Gestaltung selbst, und <code>{'{pageNumber}'}</code> gibt nichts aus). Standardmäßig ist <code>mark</code> das Suffix für fortgesetzte Tabellen in der Sprache des Dokuments: <em>(cont.)</em> im Englischen, Spanischen, Katalanischen und Portugiesischen, <em>(suite)</em> im Französischen, <em>(Forts.)</em> im Deutschen, <em>(segue)</em> im Italienischen, <em>（续）</em> im Chinesischen, <em>（続き）</em> im Japanischen, <em>(تابع)</em> im Arabischen, <em>(συνέχεια)</em> im Griechischen, <em>(продолжение)</em> im Russischen. Ein Vermerk, der mit einem Zeichen voller Breite beginnt, wird ohne Abstand an den Titel gesetzt. Die Wiederholung fehlt in der EPUB-Navigation und im Inhaltsverzeichnis des umfließenden EPUB. <code>enabled: false</code> teilt den Block, ohne die Kopfzeile zu wiederholen.</td>
+      <td>Steuert die wiederholte Kopfzeile am Anfang jeder Folgespalte eines geteilten Blocks: Sie zeigt Nummer und Titel gefolgt von <code>mark</code> in Kursivschrift, ohne Füllpunkte und ohne Seitenzahl (bei benutzerdefinierten Teilzeilen hängt <code>mark</code> in der eigenen Gestaltung an <code>{'{titleText}'}</code>, während <code>{'{pageNumber}'}</code> leer bleibt). Standardmäßig verwendet <code>mark</code> den Fortsetzungsvermerk der Dokumentsprache: <em>(cont.)</em> im Englischen, Spanischen, Katalanischen und Portugiesischen, <em>(suite)</em> im Französischen, <em>(Forts.)</em> im Deutschen, <em>(segue)</em> im Italienischen, <em>（续）</em> im Chinesischen, <em>（続き）</em> im Japanischen, <em>(تابع)</em> im Arabischen, <em>(συνέχεια)</em> im Griechischen und <em>(продолжение)</em> im Russischen (öffnende Zeichen voller Breite schließen ohne Leerzeichen an). In der EPUB-Navigation und im umfließenden EPUB-Inhaltsverzeichnis entfällt diese Wiederholung. Mit <code>enabled: false</code> wird der Block geteilt, ohne die Kopfzeile zu wiederholen.</td>
     </tr>
   </tbody>
 </table>
 
-Die Seitenbezeichnungen sind diejenigen, die das Dokument ausgibt. `buildDocument()` setzt ein Dokument mit einem `:::toc` erneut mit den Bezeichnungen des vorigen Durchgangs, bis sie feststehen (höchstens drei zusätzliche Durchgänge); eine Host-Anwendung, die ein Buch Kapitel für Kapitel setzt, liefert stattdessen die Gliederung des ganzen Buchs als `PostextContent.outline`, zusammengestellt aus `contentOutline()` (Überschriften und Teile allein aus dem Text) und `outlineFromDoc()` (dieselben Einträge mit den Seitenbezeichnungen eines Layouts), und setzt das Kapitel mit dem Inhaltsverzeichnis erneut, sobald sich `outlineKey()` dieser Gliederung ändert. Jeder Überschrifteneintrag enthält die `number`, die das Inhaltsverzeichnis ausgibt, und bei einer nummerierten Überschrift ihren `counter`: den laufenden Zähler der Ebene nach einem etwaigen `startAt`, gleich was die Vorlage ausgibt – das, was eine Host-Anwendung in ihren eigenen Listen neben einem Kapitel anzeigt.
+Sämtliche Seitenbezeichnungen spiegeln exakt die gedruckten Kolumnenziffern des Dokuments wider. In Einzeldokumenten startet `buildDocument()` bei einem enthaltenen `:::toc` automatisch bis zu drei weitere Durchgänge, bis alle Seitenzahlen stabil sind. Bei kapitelweise gesetzten Büchern übergibt der Host die gesamte Buchgliederung als `PostextContent.outline` – zusammengesetzt aus `contentOutline()` (Überschriften und Teile aus dem Quelltext) und `outlineFromDoc()` (dieselben Einträge mit den aktuellen Seitenzahlen aus den gesetzten Kapiteln) – und baut das Inhaltsverzeichnis-Kapitel immer dann neu, wenn sich `outlineKey()` ändert. Jeder Überschrifteneintrag liefert neben seiner formatierten `number` bei nummerierten Überschriften auch den rohen numerischen `counter` (nach einem eventuellen `startAt`), den Host-Anwendungen direkt für eigene Kapitel-Seitenleisten nutzen können.
 
 ## Register
 
-Die Eigenschaft `index` konfiguriert, was eine Direktive `:::index` ausgibt (siehe [Dokumentformat](/de/docs/document-format-notes-references#register)): die im Text mit `:index[…]` und `:index{term="…"}` markierten Begriffe, sortiert, nach Anfangsbuchstaben gruppiert (im Chinesischen nach Pinyin-Anlaut oder Strichzahl, im Japanischen nach Gojūon-Reihe, siehe `groupBy`), jeder mit den Seiten, auf die er fällt. Ein Eintrag besteht aus seinem Begriff, einem Trennzeichen und seinen Seitenzahlen; seine Untereinträge folgen, eine Einzugsstufe pro Ebene, und umbrochene Zeilen hängen um `turnoverIndent`, sodass sie nie mit einem Untereintrag fluchten.
+Die Eigenschaft `index` steuert alles, was eine Direktive `:::index` erzeugt (siehe [Dokumentformat](/de/docs/document-format-notes-references#register)). Alle im Text mit `:index[…]` und `:index{term="…"}` ausgezeichneten Begriffe werden automatisch sortiert, nach den Konventionen der jeweiligen Schrift unter Gruppenköpfen zusammengefasst – Buchstaben in alphabetischen Schriften, Pinyin-Anlaute oder Strichzahlen im Chinesischen, Gojūon-Reihen im Japanischen (siehe `groupBy`) – und mit ihren exakten Seitenzahlen verknüpft. Untereinträge rücken je Ebene sauber ein, während umbrochene Folgezeilen über `turnoverIndent` weiter hängen, sodass sie niemals mit Untereinträgen verwechselt werden.
 
 ```ts
 const config: PostextConfig = {
@@ -993,111 +998,111 @@ const config: PostextConfig = {
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
       <td>—</td>
       <td>der Fließtext</td>
-      <td>Typografie der Einträge. Jede Zeile des Registers, Buchstabenköpfe eingeschlossen, wird auf <code>lineHeight</code> gesetzt; das Register behält seinen eigenen Rhythmus und rastet nicht im Grundlinienraster ein.</td>
+      <td>Grundtypografie der Registereinträge. Jede Zeile des Registers – einschließlich der Gruppenköpfe – folgt diesem <code>lineHeight</code>; das Register setzt in seinem eigenen engen Rhythmus und rastet nicht im Grundlinienraster des Haupttexts ein.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>Einzug jeder Ebene von Untereinträgen.</td>
+      <td>Einzugsschritt pro Ebene von Untereinträgen.</td>
     </tr>
     <tr>
       <td><code>turnoverIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Zusätzlicher Einzug der umbrochenen Zeilen eines Eintrags über seine eigene Ebene hinaus.</td>
+      <td>Zusätzlicher hängender Einzug für umbrochene Folgezeilen eines Eintrags, gerechnet ab der eigenen Einzugsebene.</td>
     </tr>
     <tr>
       <td><code>entrySpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Abstand über jedem Haupteintrag.</td>
+      <td>Vertikaler Abstand über jedem Haupteintrag.</td>
     </tr>
     <tr>
       <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
       <td><code>string</code></td>
       <td><code>', '</code>, <code>', '</code>, <code>'–'</code>; die ersten beiden <code>'، '</code> in arabischer Schrift</td>
-      <td>Was zwischen dem Begriff und seiner ersten Seite, zwischen zwei Seiten und zwischen den Enden eines Bereichs steht.</td>
+      <td>Trennzeichen zwischen Begriff und erster Seitenzahl, zwischen einzelnen Seitenzahlen sowie zwischen Anfang und Ende eines Seitenbereichs.</td>
     </tr>
     <tr>
       <td><code>mergeRanges</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Fasst aufeinanderfolgende Seiten desselben Nummernformats zu einem Bereich zusammen: <code>12, 13, 14</code> ergibt <code>12–14</code>. Hauptseiten werden nie zusammengefasst.</td>
+      <td>Zieht aufeinanderfolgende Seitenzahlen desselben Nummernformats zu Bereichen zusammen (aus <code>12, 13, 14</code> wird <code>12–14</code>). Mit <code>main</code> hervorgehobene Hauptfundstellen werden nie in Bereiche verschmolzen.</td>
     </tr>
     <tr>
       <td><code>rangeFormat</code></td>
       <td><code>'full' | 'chicago'</code></td>
       <td><code>'full'</code></td>
-      <td>Wie die zweite Zahl eines Bereichs geschrieben wird: vollständig (<code>234–237</code>) oder ohne die Ziffern, die sie mit der ersten teilt, wie es <em>The Chicago Manual of Style</em> (9.64) verlangt: <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Römische Bezeichnungen werden immer vollständig geschrieben.</td>
+      <td>Schreibt die zweite Seitenzahl eines Bereichs entweder vollständig (<code>234–237</code>) oder gekürzt nach <em>The Chicago Manual of Style</em> (9.64) ohne gemeinsame vordere Ziffern: <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Römische Seitenzahlen erscheinen immer ungekürzt.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
       <td><code>{'{ bold?, italic? }'}</code></td>
       <td>fett</td>
-      <td>Wie eine Hauptseite (<code>main</code> an der Markierung) gesetzt wird.</td>
+      <td>Auszeichnung für Hauptfundstellen, die an der Registermarkierung mit <code>main</code> ausgezeichnet sind.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
       <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
       <td>je nach Sprache, kursiv (aufrecht in arabischer Schrift und im Japanischen)</td>
-      <td>Die Wörter vor einem Verweis. Sind sie nicht gesetzt, folgen sie der Sprache des Dokuments: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 in traditionellem Chinesisch) … Ein chinesisches Register setzt den Verweis nach einem Satzpunkt, ohne Leerzeichen: <code>贾琏 12。见贾政</code>.</td>
+      <td>Wortlaut und Auszeichnung für Verweise innerhalb des Registers. Ohne Vorgabe folgt der Text der Dokumentsprache: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 im traditionellen Chinesisch) usw. Chinesische Register setzen den Verweis direkt hinter einen Satzpunkt ohne Leerzeichen: <code>贾琏 12。见贾政</code>.</td>
     </tr>
     <tr>
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> je nach Sprache</td>
-      <td>Was vor einem Verweis steht. Ein Komma im Deutschen, Französischen, Italienischen, Griechischen und in den kyrillisch geschriebenen slawischen Sprachen (<code>Geröllhalde, siehe Schutthalde</code>, <code>pierrier, voir éboulis</code>); ein Punkt im Englischen, Spanischen und Arabischen, wie ihn <em>The Chicago Manual of Style</em> setzt (<code>Firearms. See weapons</code>); ein Leerzeichen im Portugiesischen, wie es die Norm ABNT NBR 6034 verlangt (<code>Aviação ver Aeronáutica</code>), und im Katalanischen, wie im <em>Manual d'estil</em> des IEC; <code>'。'</code> im Chinesischen und ein ideografisches Leerzeichen im Japanischen. Es entscheidet die <code>locale</code> des Registers, sonst die des Dokuments. Der vorgegebene Text richtet seine Groß- und Kleinschreibung nach dem Trennzeichen: groß nach einem Punkt, <code>!</code> oder <code>?</code>, klein nach allem anderen (<code>scree, see talus</code> mit <code>', '</code> im Englischen). Ein eigener Text steht so, wie er geschrieben ist.</td>
+      <td>Zeichensetzung vor einem Verweis (<em>siehe</em> / <em>siehe auch</em>). Im Deutschen, Französischen, Italienischen, Griechischen und in kyrillisch geschriebenen slawischen Sprachen steht ein Komma (<code>Geröllhalde, siehe Schutthalde</code>, <code>pierrier, voir éboulis</code>); im Englischen, Spanischen und Arabischen ein Punkt nach <em>Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); im Portugiesischen (ABNT NBR 6034: <code>Aviação ver Aeronáutica</code>) und Katalanischen (IEC <em>Manual d'estil</em>) ein Leerzeichen; im Chinesischen <code>'。'</code> und im Japanischen ein ideografisches Leerzeichen. Maßgeblich ist zunächst <code>locale</code> des Registers, sonst die des Dokuments. Standardwörter passen ihre Groß- und Kleinschreibung automatisch an das Trennzeichen an: groß nach Punkt, <code>!</code> oder <code>?</code>, sonst klein (<code>scree, see talus</code> bei <code>', '</code> im Englischen). Eigene Texte erscheinen unverändert.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>die des Dokuments</td>
-      <td>Die Sprache, deren alphabetische Ordnung die Einträge sortiert (ein BCP-47-Tag, gelesen von <code>Intl.Collator</code>). Im Spanischen wird <em>ñ</em> nach <em>n</em> einsortiert und bildet eine eigene Gruppe; Akzente ändern die Reihenfolge nie.</td>
+      <td>BCP-47-Sprachtag für die alphabetische Sortierung über <code>Intl.Collator</code>. Im Spanischen etwa sortiert <em>ñ</em> nach <em>n</em> unter einem eigenen Gruppenkopf, während Akzente die Reihenfolge nie verändern.</td>
     </tr>
     <tr>
       <td><code>groupBy</code></td>
       <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>Was die Gruppenköpfe sind. <code>'letter'</code>: der erste Buchstabe des Sortierschlüssels. <code>'pinyin'</code>: Ein Eintrag, der mit einem Han-Zeichen beginnt, wird unter dem lateinischen Anlaut seiner Pinyin-Lesung eingeordnet (贾宝玉 unter <code>J</code>), ein lateinischer Sortierschlüssel unter seinem Buchstaben, nach den chinesischen Einträgen dieses Buchstabens (die Sortierung stellt lateinische Buchstaben hinter chinesische Zeichen): <code>sort="jia mu"</code> beschließt das <code>J</code>. <code>'stroke'</code>: unter der Strichzahl des ersten Zeichens, <code>一畫</code>, <code>二畫</code> … (<code>一画</code> … in vereinfachtem Chinesisch). <code>'gojuon'</code>: Ein Kana-Eintrag wird unter seiner Gojūon-Reihe eingeordnet, あ行, か行 … わ行, und mit <code>'kana'</code> unter seinem ersten Kana (Katakana und Hiragana teilen sich die Köpfe), in der Reihenfolge eines japanischen Registers nach JIS X 4061: nach der Lesung (<code>yomi</code> der Markierung, sonst die Kana-Lesung ihrer Ruby, sonst <code>sort</code>, sonst der Text), Katakana wie Hiragana, kleine Kana wie große, ー wie der Vokal davor, 清 vor 濁 vor 半濁; Symbole, dann Zahlen nach ihrem Wert, dann lateinische Wörter unter ihren Buchstaben, dann Kana; ein Eintrag, der weiterhin mit einem Kanji beginnt, wird als <code>indexReadingMissing</code> gemeldet und nach den Kana ohne Kopf gesetzt. <code>'none'</code>: keine Köpfe; Symbole, Zahlen und Wörter werden nur durch <code>groups.marginTop</code> voneinander abgesetzt. <code>'auto'</code> gruppiert ein japanisches Register (<code>ja</code>, <code>ja-*</code>) nach Gojūon-Reihe, ein Register in vereinfachtem Chinesisch (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) nach Pinyin, eines in traditionellem Chinesisch (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) nach Strichen und jede andere Sprache nach Buchstaben. Die Einträge werden in der Sortierfolge sortiert, aus der die Köpfe stammen: Ein Register <code>zh-Hant</code>, das nach Pinyin gruppiert ist, sortiert nach Pinyin. Lesungen und Strichzahlen stammen aus der Sortierung (CLDR); wo sie ein Zeichen falsch liest (重 als <em>zhòng</em> in 重阳, 行 als <em>xíng</em> in 行业), geben Sie der Markierung einen Schlüssel <code>sort</code> aus Zeichen, die nur die gewünschte Lesung haben und an derselben Stelle einsortiert werden: <code>sort="崇阳"</code> für 重阳, <code>sort="航业"</code> für 行业. Ein Browser ohne chinesische Sortierdaten gibt ein Pinyin- oder Strichregister ohne Köpfe aus.</td>
+      <td>Bestimmt die Gruppenköpfe und Sortierlogik. <code>'letter'</code> gruppiert nach dem Anfangsbuchstaben des Sortierschlüssels. <code>'pinyin'</code> ordnet Han-Zeichen unter dem lateinischen Anlaut ihrer Pinyin-Lesung ein (贾宝玉 unter <code>J</code>) und stellt lateinische Sortierschlüssel unter demselben Buchstaben hinter die chinesischen Einträge (<code>sort="jia mu"</code> beendet also <code>J</code>). <code>'stroke'</code> gruppiert nach der Strichzahl des ersten Zeichens: <code>一畫</code>, <code>二畫</code> … (bzw. <code>一画</code> … in vereinfachtem Chinesisch). <code>'gojuon'</code> sortiert japanische Kana-Einträge nach Gojūon-Reihe (あ行, か行 … わ行), <code>'kana'</code> nach dem ersten Kana (Hiragana und Katakana teilen sich die Köpfe) gemäß JIS X 4061: sortiert nach Lesung (<code>yomi</code>, dann Ruby-Kana, dann <code>sort</code>, dann Text), Katakana wie Hiragana, kleine wie große Kana, ー wie der vorangehende Vokal, 清 vor 濁 vor 半濁; zuerst Symbole, dann Zahlen nach Zahlenwert, dann lateinische Wörter unter ihren Buchstaben, dann Kana (ein Kanji-Eintrag ohne Lesung meldet <code>indexReadingMissing</code> und landet ungruppiert nach den Kana). <code>'none'</code> verzichtet auf Köpfe und trennt Symbole, Zahlen und Wörter allein über <code>groups.marginTop</code>. <code>'auto'</code> wählt für Japanisch (<code>ja</code>, <code>ja-*</code>) Gojūon, für vereinfachtes Chinesisch (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) Pinyin, für traditionelles Chinesisch (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) Strichzahl und sonst Buchstaben. Die Sortierung folgt stets der Gruppierung: Ein <code>zh-Hant</code>-Register mit <code>'pinyin'</code> sortiert nach Pinyin. Bei mehrdeutigen Zeichen, denen CLDR eine unpassende Lesung zuweist (etwa 重 als <em>zhòng</em> in 重阳 oder 行 als <em>xíng</em> in 行业), hinterlegen Sie einen homophonen Sortierschlüssel <code>sort</code> mit eindeutiger Lesung (<code>sort="崇阳"</code> für 重阳, <code>sort="航业"</code> für 行业). Fehlen im Browser chinesische Sortierdaten, erscheint ein Pinyin- oder Strichregister ohne Gruppenköpfe.</td>
     </tr>
     <tr>
       <td><code>ignoreArticle</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> im Arabischen</td>
-      <td>Sortiert und gruppiert arabische Einträge so, als stünde ein vorangestellter Artikel <code>ال</code> (<code>ٱل</code>) nicht da: البصرة wird unter ب eingeordnet, zwischen بدر und بغداد, und erscheint so, wie es geschrieben ist. <code>الله</code> behält seinen Artikel, und ein Eintrag mit eigenem Schlüssel <code>sort</code> wird genau nach diesem Schlüssel sortiert. Unabhängig von dieser Einstellung ignoriert ein arabisches Register die Vokalzeichen und das Tatweel, ordnet أ إ آ ٱ unter ا ein und sortiert ؤ als و, ئ und ى als ي, ة als ه.</td>
+      <td>Ignoriert beim Sortieren und Gruppieren arabischer Einträge einen vorangestellten bestimmten Artikel <code>ال</code> (<code>ٱل</code>): البصرة wird unter ب zwischen بدر und بغداد einsortiert, bleibt aber ausgeschrieben stehen. <code>الله</code> behält seinen Artikel, und ein expliziter <code>sort</code>-Schlüssel wird wörtlich sortiert. Unabhängig von dieser Option übergeht ein arabisches Register stets Vokalzeichen und Tatweel, ordnet أ إ آ ٱ unter ا ein und normalisiert ؤ auf و, ئ und ى auf ي sowie ة auf ه.</td>
     </tr>
     <tr>
       <td><code>groups.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Setzt einen Kopf über jede Gruppe von Einträgen (<code>A</code>, <code>B</code> … oder die Strichzahl, <code>0–9</code> für Zahlen, <code>Symbols</code> für den Rest; <code>数字</code> / <code>數字</code> und <code>符号</code> / <code>符號</code> im Chinesischen).</td>
+      <td>Setzt eine Überschrift über jede Eintragsgruppe (<code>A</code>, <code>B</code> … oder die Strichzahl, <code>0–9</code> für Ziffern, <code>Symbols</code> für Sonderzeichen; im Chinesischen <code>数字</code> / <code>數字</code> und <code>符号</code> / <code>符號</code>).</td>
     </tr>
     <tr>
       <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
       <td>—</td>
       <td>die der Einträge, Schriftstärke <code>700</code></td>
-      <td>Die Schrift des Buchstabenkopfs. Er wird im Zeilenabstand der Einträge gesetzt.</td>
+      <td>Typografie der Gruppenköpfe, gesetzt im Zeilenabstand der Registereinträge.</td>
     </tr>
     <tr>
       <td><code>groups.marginTop</code></td>
       <td><code>Dimension</code></td>
-      <td>eine Zeile des Registers</td>
-      <td>Abstand über jeder Gruppe, mit oder ohne Kopf; keiner über der ersten Gruppe, deren Abstand zur Überschrift der der Überschrift ist, und keiner oben in einer Spalte.</td>
+      <td>eine Registerzeile</td>
+      <td>Abstand über jeder Gruppe (mit oder ohne sichtbaren Kopf); entfällt über der allerersten Gruppe (dort greift der Abstand der Registerüberschrift) sowie am Kopf einer neuen Spalte.</td>
     </tr>
     <tr>
       <td><code>groups.splitMinEntries</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Wenn eine Spalte oder Seite innerhalb einer Gruppe endet: die Mindestzahl an Einträgen der Gruppe, die am Fuß der Spalte bleiben, und die Mindestzahl, die an den Kopf der nächsten übertragen werden. Mit <code>2</code> steht kein Eintrag allein unter seinem Kopf am Fuß einer Spalte, und keiner eröffnet allein eine Spalte vor der nächsten Gruppe: Eine Gruppe aus zwei oder drei Einträgen wandert als Ganzes, und eine mit vier oder mehr wird nur dort geteilt, wo zwei bleiben und zwei gehen. Ein Eintrag ist ein Eintragsblock (ein Haupteintrag oder ein Untereintrag, mit dem Kopf und den Einträgen ohne Seite, die darüber gesetzt sind); eine Gruppe, die höher als eine Spalte ist, wird dort geteilt, wo es sein muss. Der ausgeglichene Schnitt des letzten Spaltenbereichs folgt ebenfalls der Regel, sodass eine letzte Gruppe, die sich nicht teilen lässt, die Spalten um ihre Zeilen ungleich lang lassen kann. <code>1</code> lässt eine Spalte zwischen zwei beliebigen Einträgen enden, wie bis postext 1.27. Seit postext 1.28; früher gespeicherte Dokumente, die ein Register enthalten, behalten <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
+      <td>Mindestanzahl an Einträgen, die bei einem Spalten- oder Seitenumbruch innerhalb einer Gruppe sowohl am Fuß der alten Spalte stehen bleiben als auch am Kopf der nächsten fortgesetzt werden. Bei <code>2</code> steht kein einzelner Eintrag verlassen unter seinem Gruppenkopf am Spaltenende und eröffnet auch keine neue Spalte allein vor der nächsten Gruppe: Zweier- und Dreiergruppen wandern geschlossen, Gruppen ab vier Einträgen teilen sich nur so, dass auf jeder Seite mindestens zwei Einträge stehen (gezählt als Eintragsblock aus Haupt- oder Untereintrag samt zugehörigem Kopf oder seitenlosem Übergeordneten; spaltenhohe Gruppen brechen notgedrungen passend um). Auch der ausgeglichene Spaltenschnitt am Kapitelende befolgt diese Regel, weshalb eine unteilbare Schlussgruppe leicht ungleiche Spaltenlängen hinterlassen kann. <code>1</code> erlaubt Umbrüche zwischen beliebigen zwei Einträgen (wie bis postext 1.27). Seit postext 1.28; ältere gespeicherte Dokumente mit Register behalten über <code>pinLegacyIndexGroupSplit</code> automatisch <code>1</code>.</td>
     </tr>
     <tr>
       <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
       <td><code>string</code></td>
       <td>je nach Sprache; <code>'0–9'</code>, <code>'数字'</code> / <code>'數字'</code> im Chinesischen</td>
-      <td>Die Köpfe der Einträge, die mit einem Symbol bzw. einer Ziffer beginnen.</td>
+      <td>Eigene Gruppenköpfe für Einträge, die mit einem Symbol bzw. einer Ziffer beginnen.</td>
     </tr>
   </tbody>
 </table>
 
-Die Seitenzahlen kommen aus der Gliederung des Buchs, wie die des Inhaltsverzeichnisses: `computeOutline()` und `contentOutline()` führen die Registermarkierungen eines Texts als Einträge der Art `'indexMark'` auf (mit `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` und `index`), und `outlineFromDoc()` gibt jedem die Seite, auf der er steht und die der Build in `doc.indexMarks` verzeichnet (`{ sourceStart, pageIndex }` pro Markierung). `buildDocument()` setzt ein Dokument, das sein eigenes Register enthält, erneut, bis die Nummern feststehen; eine Host-Anwendung, die ein Buch Kapitel für Kapitel setzt, übergibt dem Kapitel mit `:::index` die Gliederung des ganzen Buchs als `PostextContent.outline`. `tocOutline()` und `indexOutline()` teilen eine Gliederung in das auf, was Inhaltsverzeichnis und Register lesen, sodass eine Host-Anwendung jedes Kapitel an den Teil binden kann, den es ausgibt: Die Sandbox setzt das Registerkapitel nur dann neu, wenn sich eine Markierung verschiebt, und das Kapitel mit dem Inhaltsverzeichnis nur, wenn sich eine Überschrift verschiebt. `contentOutline()` gibt außerdem an, ob ein Text ein Register enthält (`hasIndex`).
+Die Seitenzahlen des Registers fließen über dieselbe Buchgliederung ein wie beim Inhaltsverzeichnis: `computeOutline()` und `contentOutline()` erfassen jede Registermarkierung als Eintrag vom Typ `'indexMark'` (mit `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` und `index`), und `outlineFromDoc()` ergänzt aus `doc.indexMarks` (`{ sourceStart, pageIndex }` je Markierung) die fertige Seitenbezeichnung. In Einzeldokumenten wiederholt `buildDocument()` den Umbruch selbstständig bis zur Stabilisierung. Bei kapitelweise gesetzten Büchern übergeben Sie dem Registerkapitel die vollständige Gliederung als `PostextContent.outline`. Mit `tocOutline()` und `indexOutline()` zerlegen Sie diese Gliederung gezielt in Inhaltsverzeichnis- und Registeranteile – so setzt etwa die Sandbox das Registerkapitel nur dann neu, wenn sich Markierungen verschieben, und das Inhaltsverzeichnis-Kapitel nur bei Änderungen an Überschriften. Über `contentOutline().hasIndex` prüfen Sie zudem vorab, ob ein Text überhaupt ein Register ausgibt.

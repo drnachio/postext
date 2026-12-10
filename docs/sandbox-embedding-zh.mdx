@@ -3,13 +3,13 @@
 export const metadata = {
   title: '沙盒：智能体、嵌入与预设',
   sidebarTitle: '智能体、嵌入与预设',
-  description: 'AI智能体可用的WebMCP工具；怎样把PostextSandbox组件嵌入你自己的应用，它有哪些属性、需要哪些CSS；以及预设文件包的格式',
+  description: '介绍浏览器内 AI 智能体可用的 WebMCP 工具、如何将 PostextSandbox 组件嵌入自己的 React 应用（含属性与 CSS 变量要求），以及预设文件包的目录与清单格式。',
   lang: 'zh',
   lastUpdated: '2026-11-12',
   readingTime: '9分钟',
   order: 49,
   parent: 'sandbox',
-  plainSummary: "本页写给建网站或使用AI助手的人。在浏览器里运行的助手可以通过一组工具读取和修改沙盒里的书。你可以把沙盒当作一个组件放进自己的网站，本页列出它的选项和所需的样式。最后一节介绍示例书由哪些文件组成，沙盒可以打开这些文件。",
+  plainSummary: "本页写给希望在自己的网站中嵌入沙盒，或让浏览器里的 AI 助手直接操作排版的人。运行在浏览器中的智能体可以通过内置的 WebMCP 工具读取页面状态并修改书稿和版式。如果你打算把沙盒集成到自己的 React 应用里，本页也列出了它的组件属性和需要提供的样式变量。最后一节作为附录，说明了示例书和导出文件包的目录结构与清单格式。",
 };
 
 # 沙盒：智能体、嵌入与预设
@@ -17,26 +17,26 @@ export const metadata = {
 
 ## 智能体：WebMCP
 
-沙盒通过[WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）把自己的工具交给在浏览器里工作的智能体，助手于是直接操作这本书，而不必在界面上一下一下地点。无需任何设置：只要沙盒在屏幕上，这些工具就已注册；本站其他部分也会在每个页面上注册几个自己的工具（搜索文档和排版食谱、把页面读成Markdown、在沙盒里打开一份食谱、切换语言和主题）。
+运行在浏览器中的 AI 助手不必在界面上逐个点击按钮，也不需要解析 DOM，而是可以通过 [WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）直接调用沙盒暴露的工具来操作你的书稿。这一切无需任何额外配置：只要沙盒呈现在屏幕上，工具集便会自动注册；与此同时，本站的其他页面也会各自注册通用工具（用于检索文档与排版食谱、以 Markdown 格式读取页面、在沙盒中打开食谱，以及切换界面语言或主题）。
 
-这些工具是为设计者凭眼睛反复调整的过程设计的：改一点，看看页面，再改。
+这套工具遵循了排版设计师凭眼睛反复校调的工作节律——微调一处参数，查看成页效果，再继续润色：
 
-- **看**——`sandbox_get_state`、`sandbox_render_page`、`sandbox_inspect_pages`、`sandbox_inspect_point`、`sandbox_inspect_comic`、`sandbox_get_warnings`：这本书及其章节和页码范围，以及界面上的情况（选区、提示、等待回答的询问）；任意一页按指定宽度输出的JPEG、PNG或WebP，或裁出一部分细看，需要时带印刷预览；同一页的数据（各个块和行、每栏排了多满、哪些是松散行或以断词结尾）；页面上某一点是什么（对应的源文本行、链接及其去向、表格的单元格）；漫画页的分格和对白框；以及“检查”在任意一章或整本书里发现的问题，不论屏幕上是哪一章、哪个查看器。
-- **改**——`sandbox_set_config`、`sandbox_get_config`、`sandbox_find_setting`、`sandbox_rename_design_item`、`sandbox_remove_design_item`、`sandbox_language_defaults`、`sandbox_print_profile`、`sandbox_save_layout_as_template`、`sandbox_edit_text`、`sandbox_write_text`、`sandbox_read_text`、`sandbox_search_text`、`sandbox_replace_text`、`sandbox_select_text`、`sandbox_undo_text`、`sandbox_manage_chapters`、`sandbox_save_resource`、`sandbox_save_font`、`sandbox_edit_comic`、`sandbox_import_word`、`sandbox_apply_word_edits`：按路径修改任何设置（`bodyText.fontSize`、`page.margins.top`、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`）；用精确的查找替换修改文字，并可撤销；管理章节、图片、SVG图、视频、带格式的表格、字体，以及漫画的分格和对白框；导入Word文档并映射其样式。每次修改都会回报各项修改前后的值和每一章的页数；修改设置时还会回报引擎最终解析出的值，以及随之改变的其他设置；引擎无法解析的值会被拒绝，什么也不改。在多语言的书里，`scope`指明一项设置是在所有语言的通用设置中读写，还是只在屏幕上的版本中读写。
-- **显示**——`sandbox_set_view`、`sandbox_go_to_page`、`sandbox_run_viewer`：查看器标签页、侧栏、单章或整本书、缩放、适应方式和跨页显示、阅读字号、印刷预览、画在页面上的参考线、Folio的放大镜，以及屏幕上显示哪一页（按页码、按一段文字、按锚点或按EPUB目录的条目）；重新生成PDF或EPUB、打印、播放页面上的视频。
-- **保存**——`sandbox_list_books`、`sandbox_open_book`、`sandbox_save_book`、`sandbox_import_book`、`sandbox_import_chapters`、`sandbox_import_idml`、`sandbox_export`、`sandbox_word_templates`、`sandbox_answer`：列出示例书和你的项目（带封面）；导入`.postext`文件；把InDesign文档（IDML）读成一本新书；把这本书（或一本没有打开的书）导出为PDF、EPUB、HTML、`.postext`、Word、IDML、Markdown，或把设置导出为JSON；管理Word导入用的模板；回答沙盒提出的询问。
-- **设计**——`sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`：版面设计面板的图库，保存、试用并保留或放弃设计，直接或作为章节样式应用，读写设计文件。
+- **看**（观察状态与成页）—— `sandbox_get_state`、`sandbox_render_page`、`sandbox_inspect_pages`、`sandbox_inspect_point`、`sandbox_inspect_comic`、`sandbox_get_warnings`。既可以读取整本书的章节结构、页码范围和界面实时状态（当前选区、提示消息或待确认对话框），也能把任意一页（或局部裁切特写）按指定宽度渲染成 JPEG、PNG 或 WebP，并在需要时开启印刷预览；还能获取每一页的版面结构数据（区块与行信息、各栏填满度、松散行及行末断词情况）、查询页面任意坐标对应的元素（原稿行号、链接目标或表格单元格）、检查漫画分格与对白框，以及调取任意章节或全书的“检查”警告——无论当前屏幕上打开的是哪一章或哪个查看器。
+- **改**（调整参数与书稿）—— `sandbox_set_config`、`sandbox_get_config`、`sandbox_find_setting`、`sandbox_rename_design_item`、`sandbox_remove_design_item`、`sandbox_language_defaults`、`sandbox_print_profile`、`sandbox_save_layout_as_template`、`sandbox_edit_text`、`sandbox_write_text`、`sandbox_read_text`、`sandbox_search_text`、`sandbox_replace_text`、`sandbox_select_text`、`sandbox_undo_text`、`sandbox_manage_chapters`、`sandbox_save_resource`、`sandbox_save_font`、`sandbox_edit_comic`、`sandbox_import_word`、`sandbox_apply_word_edits`。按配置路径读写任何设置（如 `bodyText.fontSize`、`page.margins.top`、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`）；使用精确查找替换修改 Markdown 并支持撤销；管理章节、位图、SVG、视频、格式化表格、字体以及漫画分格和对白框；或者导入 Word 文档并映射样式。每次修改都会返回变更前后的值以及各章的最新页数；修改配置时还会附上引擎最终解析出的实际值及连带变化的其他设置，无法解析的非法值则会直接拒绝而不改动原书。在多语言图书中，可以通过 `scope` 指定该配置写入全语言共用的通用设置，还是仅作用于当前屏幕上的语言版本。
+- **显示**（切换视图与定位）—— `sandbox_set_view`、`sandbox_go_to_page`、`sandbox_run_viewer`。切换查看器标签页、侧栏面板、单章或全书视图、缩放比例、适应模式、对页跨页显示、阅读字号、印刷预览、版面参考线与 Folio 放大镜；支持按页码、原文片段、锚点或 EPUB 目录条目直接跳转页面，以及重新生成 PDF/EPUB、唤起打印或播放内嵌视频。
+- **保存**（项目管理与导出）—— `sandbox_list_books`、`sandbox_open_book`、`sandbox_save_book`、`sandbox_import_book`、`sandbox_import_chapters`、`sandbox_import_idml`、`sandbox_export`、`sandbox_word_templates`、`sandbox_answer`。列出示例书与本地项目（含封面）；导入 `.postext` 文件包或 InDesign（IDML）文档；将当前书籍（或后台未打开的项目）导出为 PDF、EPUB、HTML、`.postext`、Word、IDML、Markdown 或 JSON 配置；管理 Word 导入模板；以及响应沙盒弹出的确认询问。
+- **设计**（版面样式与试用）—— `sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`。浏览“版面设计”面板中的样式图库，保存、临时试用（随后选择保留或放弃）、直接应用或设为章节样式，以及导入导出设计包。
 
-修改书的工具会等排版完成，所以下一张截图拍到的总是新的页面；无论屏幕上是哪个标签页，页面都会为工具单独排版并绘制。无法撤回的操作（删除章节、资源或项目，恢复原版，用Word文档覆盖文字，替换你自己的那份副本）会标为“有后果”，浏览器可以先征得你的同意。和使用界面时一样，一切都留在你的浏览器里：沙盒本身访问不到的东西，工具也访问不到。
+所有会修改图书的工具都会等待排版稳定后再返回，确保紧接着拍摄的页面截图一定是最新的版面——即便当前屏幕上显示的并不是预览标签页，目标页面也会在后台单独完成排版与绘制。涉及不可逆后果的操作（如删除章节、资源或项目，恢复初始预设，用导入的 Word 文档覆盖正文，或替换你自己的本地副本）均标记为高影响操作，浏览器可先征求你的确认。与你在界面上亲自操作一样，一切计算都留在本地浏览器中完成：沙盒本身无权访问的数据，智能体也同样触碰不到。
 
-WebMCP还是草案：Chrome以源试用（origin trial）的形式提供，也可通过`chrome://flags/#enable-webmcp-testing`开启。在没有WebMCP的浏览器里，同样的工具放在`window.postextWebMcp`上（`listTools()`、`executeTool(name, args)`），供能在页面里运行脚本的智能体使用。嵌入沙盒时，设`webmcp={false}`就不注册这些工具（见[属性](#属性)）。
+由于 WebMCP 目前仍处于草案阶段，Chrome 通过源试用（origin trial）及 `chrome://flags/#enable-webmcp-testing` 实验开关提供支持。在尚未原生支持 WebMCP 的浏览器中，同一套工具挂载在 `window.postextWebMcp` 上（提供 `listTools()` 与 `executeTool(name, args)`），方便能够在页面内执行脚本的智能体直接调用。将沙盒嵌入你自己的应用时，传入 `webmcp={false}` 即可关闭工具注册（详见[属性](#属性)）。
 
-[WebMCP](/zh/docs/webmcp)页面说明可以让智能体做哪些事，以及每个工具的调用方式，并附有示例。
+想查看详细的使用场景与每个工具的调用签名，请参阅 [WebMCP](/zh/docs/webmcp) 文档。
 
 
 ## 独立使用
 
-沙盒是一个React包`postext-sandbox`，位于postext仓库中，没有发布到npm。同一pnpm工作区中的React应用像网站（`apps/web`）那样依赖它，写作`"postext-sandbox": "workspace:*"`；它的对等依赖是React和React DOM（18或更高版本）以及`postext`：
+沙盒以 React 工作区包 `postext-sandbox` 的形式存放在 Postext 仓库内部，未单独发布至 npm。同一 pnpm 工作区下的 React 应用可以像官网（`apps/web`）一样，通过 `"postext-sandbox": "workspace:*"` 直接引用它；其对等依赖为 React 18+、React DOM 18+ 以及 `postext`：
 
 ```bash
 pnpm add postext-sandbox@workspace:* postext@workspace:*
@@ -71,7 +71,7 @@ function App() {
     <tr>
       <td><code>initialMarkdown</code></td>
       <td><code>string</code></td>
-      <td>初始Markdown内容</td>
+      <td>新会话启动时的初始 Markdown 正文</td>
     </tr>
     <tr>
       <td><code>initialConfig</code></td>
@@ -81,116 +81,116 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>根容器的CSS类</td>
+      <td>挂载到根容器上的 CSS 类名</td>
     </tr>
     <tr>
       <td><code>labels</code></td>
       <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>替换界面文字，合并到内置的英文默认值之上。嵌入其他语言的页面时，把翻译好的文字与<code>locale</code>一起传入</td>
+      <td>界面文案覆盖项，会合并到内置英文默认值之上。嵌入非英文站点时，请将翻译后的文案随 <code>locale</code> 一同传入</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>界面语言（默认为<code>'en'</code>）。它决定本地化的默认资源类型和示例资源（单一语言的预设或文件使用其自身语言的资源类型），并在没有配置断词语言时为预览提供断词语言</td>
+      <td>界面语言（默认为 <code>'en'</code>）。它决定本地化的默认资源类型和示例资源（单一语言的预设或文件仍保留其自身语言的资源类型），并在配置未指定断词语言时作为预览的默认断词语言</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
       <td><code>&#123; url: string; private?: boolean &#125;[]</code></td>
-      <td>远程预设来源，在内置预设之后按顺序尝试。每个<code>url</code>是提供<code>index.json</code>的基础URL（见<a href="#预设文件包格式">预设文件包格式</a>）；<code>private: true</code>把该来源的预设标记为私有，并让它们的<code>default</code>标志可以触发自动加载。没有响应的来源直接略过</td>
+      <td>远程预设库列表，会在内置预设之后按顺序加载。每个 <code>url</code> 都是提供 <code>index.json</code> 的基础 URL（见<a href="#预设文件包格式">预设文件包格式</a>）；设为 <code>private: true</code> 时，该来源的预设会标记为私有，并允许其 <code>default</code> 标志触发首次访问自动加载。无响应的来源会被静默跳过</td>
     </tr>
     <tr>
       <td><code>hashBundles</code></td>
       <td><code>Record&lt;string, (id: string, lang: string | null) =&gt; string | string[] | null&gt;</code></td>
-      <td>用宿主自己定义的片段键（URL中<code>#</code>后的部分）链接书：<code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code>让<code>#recipe=&lt;slug&gt;&amp;lang=es</code>打开那个文件包。返回页面同源的<code>.postext</code>文件URL，或者按顺序尝试的多个URL（用第一个有响应的），宿主不提供的id则返回<code>null</code>。第一次访问时，文件会导入为项目，并记下对应的链接（<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>）；之后再访问，会询问是打开这个项目（连同其中的修改），还是用当前提供的文件替换它。随后URL片段改写为<code>#project=&lt;id&gt;</code></td>
+      <td>用宿主自定义的 URL 片段键（<code>#</code> 之后的部分）直接链接图书：例如 <code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code> 可让 <code>#recipe=&lt;slug&gt;&amp;lang=es</code> 打开对应的文件包。回调需返回同源的 <code>.postext</code> 文件 URL，或按优先级依次尝试的 URL 数组（取首个成功响应），未知 id 则返回 <code>null</code>。首次访问时会将该文件导入为本地项目并记录关联键（<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>）；再次访问时，会提示用户选择打开已保存的副本，或用最新发布的文件覆盖它，随后 URL 片段会改写为 <code>#project=&lt;id&gt;</code></td>
     </tr>
     <tr>
       <td><code>hashBundleEditions</code></td>
       <td><code>Record&lt;string, (id: string) =&gt; string[] | null | Promise&lt;string[] | null&gt;&gt;</code></td>
-      <td>每一类链接的书以哪些语言发布，键与<code>hashBundles</code>相同；每种语言都是同一链接加上<code>lang=</code>即可打开的文件包。用这种链接打开的书会在画布的版本栏和<strong>并排对照</strong>中列出这些语言，切换时用那种语言打开该链接。网站返回某个食谱已采集的语言。不知道时为<code>null</code>（自postext 1.44起）</td>
+      <td>声明每类 <code>hashBundles</code> 链接的图书已发布哪些语言版本（键名与 <code>hashBundles</code> 对应），每种语言对应同一链接加上 <code>lang=</code> 后打开的文件包。通过这类链接打开的图书，会在画布的版本栏及<strong>并排对照</strong>中展示这些语言，切换时即跳转到对应语言的链接。官网正是借此列出每篇排版食谱已收录的语言。若可用版本未知，则返回 <code>null</code>（自 postext 1.44 起支持）</td>
     </tr>
     <tr>
       <td><code>outputProfileBaseUrl</code></td>
       <td><code>string</code></td>
-      <td>印刷输出特性文件的获取位置，形式为<code>&lt;base&gt;/&lt;id&gt;.icc</code>（即<code>postext</code>包<code>icc/</code>文件夹中的文件）。默认使用npm CDN上的副本<code>https://cdn.jsdelivr.net/npm/postext/icc/</code>；网站从<code>/icc/</code>提供自己的副本</td>
+      <td>印刷 ICC 输出特性文件的获取基础路径，请求地址拼为 <code>&lt;base&gt;/&lt;id&gt;.icc</code>（对应 <code>postext</code> 包中 <code>icc/</code> 目录里的文件）。默认指向 npm CDN 上的 <code>https://cdn.jsdelivr.net/npm/postext/icc/</code>；官网则直接从本地 <code>/icc/</code> 提供这些文件</td>
     </tr>
     <tr>
       <td><code>designUrls</code></td>
       <td><code>readonly string[]</code></td>
-      <td>版面设计面板<strong>设计</strong>图库内置的设计文件：同源的<code>.postext</code>设计文件URL，按导入的设计同样读取。网站传入它写在<code>public/designs/</code>中的四个文件。省略时，图库只显示已保存的设计和示例书的设计</td>
+      <td>预置在“版面设计”面板<strong>设计</strong>图库中的设计文件：一组同源的 <code>.postext</code> 设计文件 URL，加载方式与用户手动导入的设计一致。官网在此传入了发布在 <code>public/designs/</code> 下的四个设计文件。若省略，图库仅展示用户已保存的设计和示例书自带的设计</td>
     </tr>
     <tr>
       <td><code>onConfigChange</code></td>
       <td><code>(config) =&gt; void</code></td>
-      <td>配置改变时的回调</td>
+      <td>版面配置发生变化时触发的回调</td>
     </tr>
     <tr>
       <td><code>onMarkdownChange</code></td>
       <td><code>(markdown) =&gt; void</code></td>
-      <td>Markdown改变时的回调</td>
+      <td>Markdown 正文发生变化时触发的回调</td>
     </tr>
     <tr>
       <td><code>webmcp</code></td>
       <td><code>boolean</code></td>
-      <td>挂载期间为浏览器里的智能体注册沙盒的<a href="#智能体webmcp">WebMCP工具</a>。默认为<code>true</code></td>
+      <td>是否在组件挂载期间为浏览器智能体注册沙盒的<a href="#智能体webmcp">WebMCP 工具</a>。默认为 <code>true</code></td>
     </tr>
     <tr>
       <td><code>themeToggle</code></td>
       <td><code>ReactNode</code></td>
-      <td>自定义主题切换组件，放在活动栏底部</td>
+      <td>放在活动栏底部的自定义主题切换控件</td>
     </tr>
     <tr>
       <td><code>languageSwitcher</code></td>
       <td><code>ReactNode</code></td>
-      <td>自定义语言切换组件，放在活动栏底部</td>
+      <td>放在活动栏底部的自定义语言切换控件</td>
     </tr>
     <tr>
       <td><code>homeUrl</code></td>
       <td><code>string</code></td>
-      <td>设置后，在活动栏顶部渲染一个指向该URL的首页标志链接</td>
+      <td>设置后，在活动栏顶部渲染一个指向该 URL 的默认首页标志链接</td>
     </tr>
     <tr>
       <td><code>homeLink</code></td>
       <td><code>ReactNode</code></td>
-      <td>首页位置的自定义节点，替换默认的标志链接（优先于<code>homeUrl</code>）</td>
+      <td>自定义的首页位置节点，用于完全替换默认的首页标志链接（优先级高于 <code>homeUrl</code>）</td>
     </tr>
   </tbody>
 </table>
 
 ### CSS要求
 
-这个包使用Tailwind CSS工具类，这些类引用CSS自定义属性。宿主应用必须提供以下变量：
+沙盒组件使用 Tailwind CSS 工具类，并通过语义化的 CSS 自定义属性融入宿主应用的主题风格。请在宿主应用中定义以下样式变量：
 
-- `--background`、`--foreground`——基础颜色
-- `--surface`——浮起表面的颜色；`--surface-2`——鼠标悬停的行和高亮选项的颜色（缺省时回退到`--background`）
-- `--slate`——弱化文字的颜色
-- `--rule`——边框/分隔线颜色；`--rule-strong`——悬停控件上更醒目的线（缺省时回退到`--slate`）
-- `--brand`——强调色：当前面板的标记、焦点环、开关和选中的选项
-- `--brand-hover`——悬停时的强调色
-- `--brand-soft`——选中选项背后半透明的强调色填充（缺省时回退到`--surface`）
-- `--brand-contrast`——开关打开时的滑块（缺省时回退到`--background`）
-- `--destructive`——破坏性操作和错误的颜色
-- `--accent-blue`——链接/强调颜色
-- `--font-sans`——界面字体
-- `--font-mono`——等宽字体（用于代码编辑器）
-- `--font-display`、`--brand-blue`、`--brand-gilt`——活动栏中默认标志的字体和颜色，可选（缺省时回退到Georgia、`#2b4acb`和`#d8a21a`）
+- `--background`、`--foreground`——基础背景色与主要文字颜色。
+- `--surface`——浮起面板表面色；`--surface-2`——列表悬停行与高亮选项底色（缺省时回退到 `--background`）。
+- `--slate`——次要及弱化文字颜色。
+- `--rule`——细边框与分隔线颜色；`--rule-strong`——交互控件悬停时更醒目的边框线（缺省时回退到 `--slate`）。
+- `--brand`——主强调色：当前激活面板标记、焦点环、开关控件与选中项高亮。
+- `--brand-hover`——主强调色的悬停态颜色。
+- `--brand-soft`——选中项背后的半透明强调色填充（缺省时回退到 `--surface`）。
+- `--brand-contrast`——开关开启时滑块的前景色（缺省时回退到 `--background`）。
+- `--destructive`——破坏性操作与错误提示色。
+- `--accent-blue`——链接与辅助强调色。
+- `--font-sans`——界面字体族。
+- `--font-mono`——等宽字体族（用于 Markdown 代码编辑器）。
+- `--font-display`、`--brand-blue`、`--brand-gilt`——活动栏默认标志的展示字体与配色，均为可选（缺省时依次回退到 Georgia、`#2b4acb` 与 `#d8a21a`）。
 
-网站在深色主题中把`--brand`设为金色，在浅色主题中设为蓝色。早期版本读取`--gilt`和`--gilt-hover`；沙盒已不再使用它们。
+在 Postext 官网中，深色主题把 `--brand` 设为鎏金色，浅色主题则设为蓝色。早期版本曾读取 `--gilt` 与 `--gilt-hover`，如今沙盒已不再使用这两个变量。
 
-弹出层、菜单和工具提示通过portal渲染在`document.body`下，所以要在`:root`（或`body`）上定义这些变量，而不只是在包裹沙盒的元素上。宿主的Tailwind构建必须扫描这个包的源代码（在Tailwind 4中为`@source "…/postext-sandbox/src/**/*.tsx"`），才能生成它用到的工具类。
+由于弹出层、下拉菜单和工具提示会通过 portal 渲染在 `document.body` 下，因此请务必把这些变量定义在 `:root`（或 `body`）上，而不要只套在包裹沙盒的外层容器上。此外，宿主的 Tailwind 构建配置还必须扫描本包的源码（在 Tailwind 4 中写作 `@source "…/postext-sandbox/src/**/*.tsx"`），才能确保生成所有用到的工具类。
 
 
 ## 预设文件包格式
 
-附录。预设来源是一个通过HTTP提供的目录，根目录下有`index.json`，列出各个预设目录；每个预设目录包含`preset.json`清单，以及清单引用的Markdown、资源和字体文件。仓库中`scripts/presets/`下的工具生成的文件包正是这种结构；从沙盒导出的`.postext`文件，就是把这样一个目录打成的zip压缩包（不含`index.json`）。
+本节作为附录，介绍预设来源的目录与文件规范。一个预设来源是通过 HTTP 提供的静态目录，根目录下包含一份索引文件 `index.json`，指向各个独立的预设子目录；每个预设目录内含清单 `preset.json` 以及它引用的 Markdown 章节、图片资源与字体文件。仓库中 `scripts/presets/` 下的脚手架工具生成的正是这种目录结构，而从沙盒导出的 `.postext` 文件，其实就是把这样一个预设目录打包而成的 zip 压缩包（不含 `index.json`）。
 
 ```
 <presets-root>/
   index.json
   <preset-dir>/
     preset.json
-    chapters/              每章一个.md，按顺序排列（版本1清单则只指定一个文档）
-    resources/             图：.svg / .png / .jpg / .jpeg / .webp / .gif（+ 可选的.pdf印刷母版）
-    fonts/                 .otf / .ttf / .woff2，每个文件一个字体样式
+    chapters/              每章一个 .md，按顺序排列（版本 1 清单只指定单一文档）
+    resources/             插图：.svg / .png / .jpg / .jpeg / .webp / .gif（+ 可选的 .pdf 印刷母版）
+    fonts/                 .otf / .ttf / .woff2，每个文件对应一个字面
 ```
 
 ### `index.json`
@@ -200,19 +200,19 @@ function App() {
   "version": 1,
   "presets": [
     {
-      "id": "acme-journal",          // 稳定的id，[a-z0-9-]
-      "dir": "acme-journal",         // 相对于index.json的目录名
+      "id": "acme-journal",          // 稳定的 id，仅限 [a-z0-9-]
+      "dir": "acme-journal",         // 相对于 index.json 的目录名
       "name": "Acme Journal",
       "description": "Two-column journal article",   // 可选
       "locale": "en",                 // 可选
-      "default": true,                // 可选，最多一个
+      "default": true,                // 可选，至多一个预设可设为 true
       "locales": ["en", "es"],        // 可选：文件包包含的所有语言
-      "openLocale": "en",             // 可选：未指定语言时打开所用的语言
-      "thumbnail": "thumbnail.jpg",   // 可选：选择器中显示的预览图
+      "openLocale": "en",             // 可选：未指定语言时默认打开的语言
+      "thumbnail": "thumbnail.jpg",   // 可选：选择器中展示的封面缩略图
       "license": "CC BY 4.0",         // 可选：显示为标签
-      "credits": "Text and images: ESO",  // 可选：描述下方的一行
+      "credits": "Text and images: ESO",  // 可选：显示在描述下方的一行出处说明
       "tags": ["magazine", "two-column"], // 可选
-      "binding": "left"               // 可选：网站书架绘制书脊的那一边（右侧装订的书用"right"）
+      "binding": "left"               // 可选：官网书架绘制书脊的一侧（右装订图书用 "right"）
     }
   ]
 }
@@ -228,47 +228,47 @@ function App() {
   "description": "Two-column journal article",       // 可选
   "locale": "en",                                     // 可选
   "default": true,                                    // 可选
-  "configVersion": 22,                                // 可选：`config`所遵循的配置规则版本
+  "configVersion": 22,                                // 可选：`config` 所遵循的配置规则版本
   // 与索引条目相同的可选展示字段：
   // "locales", "openLocale", "thumbnail", "license", "credits", "tags"
 
-  // 书的各章，按顺序排列；也可以每种语言一个列表
+  // 书的各章，按顺序排列；也可以按语言分别给出一个列表
   "chapters": [
     { "title": "Introduction", "file": "chapters/01-introduction.md" },
     { "title": "Methods", "file": "chapters/02-methods.md" }
   ],
   // "chapters": { "en": [ … ], "es": [ … ] },
-  // 版本1清单改用单个文档，仍然可以接受：
-  // "version": 1, "markdown": "article.md"  （或语言→文件的映射）
+  // 版本 1 清单使用单个文档，仍受兼容支持：
+  // "version": 1, "markdown": "article.md"  （或语言 → 文件映射）
 
-  // 可选的PostextConfig JSON（页面、页边距、分栏、字体排印……）。
-  // 不要在这里放customFonts：字体来自下面的`fonts`数组。
+  // 可选的 PostextConfig JSON（页面、页边距、栏宽、字体排印……）。
+  // 请勿在此处放入 customFonts：字体统一来自下方的 `fonts` 数组。
   "config": { },
 
   "resources": [
     {
-      "id": "fig-1-1",                 // 在Markdown中引用（:ref）
-      "typeId": "figure",              // 资源类型id（figure、table……）
+      "id": "fig-1-1",                 // 在 Markdown 中通过 :ref 引用
+      "typeId": "figure",              // 资源类型 id（figure、table……）
       "kind": "svg",                   // "svg" | "bitmap" | "table"
-      "file": "resources/fig-1-1.svg", // 仅svg/bitmap，相对于preset.json
+      "file": "resources/fig-1-1.svg", // 仅 svg/bitmap，相对于 preset.json
       "width": 240.5,                  // 可选，pt（svg）/ px（bitmap）
-      "resolution": 300,               // 可选，仅bitmap：自然印刷尺寸下的ppi
-      "pdfFile": "resources/fig-1-1.pdf", // 可选，仅svg：矢量印刷母版（见说明）
+      "resolution": 300,               // 可选，仅 bitmap：自然印刷尺寸下的 ppi
+      "pdfFile": "resources/fig-1-1.pdf", // 可选，仅 svg：矢量印刷母版（见下方说明）
       "height": 180,                   // 可选
       "caption": "Caption text",
       "altText": "Accessible description",            // 可选
-      "safeArea": { "x": 0.18, "y": 0.25, "width": 0.5, "height": 0.6 }, // 可选，仅svg/bitmap：始终显示的部分，以图片的比例表示
+      "safeArea": { "x": 0.18, "y": 0.25, "width": 0.5, "height": 0.6 }, // 可选，仅 svg/bitmap：裁切时始终保留的区域，按图片比例表示
       "placement": { "position": "top", "span": "column" },  // 可选
       "note": "Source: ...",                          // 可选
       "table": { "model": { "rows": [[{ "content": "A", "isHeader": true }]], "headerRowCount": 1 } }
-                                                      // 仅用于kind "table"
+                                                      // 仅用于 kind "table"
     }
   ],
 
   "fonts": [
     {
-      "name": "Some Family",           // 配置中使用的字体族名
-      "fallback": "Source Serif 4",    // 可选：宽度相近的开放字体，用于文件包没有带上的字形
+      "name": "Some Family",           // 配置中引用的字体族名
+      "fallback": "Source Serif 4",    // 可选：宽度相近的开放字体，用于替代文件包未带上的字面
       "variants": [
         { "weight": 400, "style": "normal", "file": "fonts/SomeFamily-Regular.otf" },
         { "weight": 400, "style": "italic", "file": "fonts/SomeFamily-Italic.otf" },
@@ -279,19 +279,18 @@ function App() {
 }
 ```
 
-说明：
+清单字段与加载行为说明：
 
-- `preset.json`中的`id`必须与`index.json`条目一致；预设加载后，清单中的`description`、`locale`和`default`会覆盖索引中的值，展示字段`locales`、`openLocale`、`license`、`credits`和`tags`也是如此。`openLocale`是`locales`中的一项，指链接或点击没有指定语言时书打开所用的语言（首页的书架也链接到它）：原作的语言与读者的语言不同时，就要设置它。《紅樓夢》示例设为`zh-Hant`，这样讲英语的读者不会一律打开它的英译本。不设置时由界面语言决定。选择器把`locales`（或`locale`）中的每种语言和许可证显示为标签，把出处信息显示在描述下方，并用`thumbnail`（相对于预设目录的一张小页面图）代替该行的勾选标记列；从预设复制出的书（**建立我的副本**）把它保留为封面。`apps/web/public/presets/`下的公开示例预设用到了所有字段，并附有一个`CREDITS.md`，写明每段文字和每张图片的许可证和来源。
-- `configVersion`（可选）指明`config`和`localized`中各配置所遵循的配置规则。所有写出清单的程序都把它设为引擎的`CONFIG_VERSION`，当前版本为21。没有它的清单是postext 1.4或更早版本写出的，其标题分页、公式字号、行内图周围的间距（正文中和框中）、标题标记、首字下沉、冒号行下方空间、框断开、破折号和复合词连字符处的断行、齐左排的文字、标题下拆分以及段落容器下方的间距，都按1.4的排法读取（见[持久化](/zh/docs/sandbox-books-saving#持久化)下的*postext 1.4及更早版本保存的标题分页*、*postext 1.5之前保存的公式字号*、*postext 1.5之前保存的行内图*、*postext 1.5之前保存的框内行内图*、*postext 1.5之前保存的标题标记和首字下沉*、*postext 1.5之前保存的冒号后列表*、*postext 1.5之前保存的框断开*、*postext 1.5之前保存的破折号和不齐行文字*、*postext 1.5之前保存的复合词*、*postext 1.5之前保存的标题下拆分*和*postext 1.5之前保存的段落容器*）；标记为3到7的清单（1.5的预发布版）只固定其后各版规则带来的变化：为3时，固定公式字号、行内间距、规则6的五项、规则7的两项和规则8的三项；为4时，固定行内间距以及规则6、7、8的各项；为5时，固定规则6、7、8的各项；为6时，固定规则7和8的各项；为7时，只固定规则8的各项。标记为8到20的清单由postext 1.5至1.57写出，会得到其标记之后各版规则的固定措施，列在[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)中；标记为20或更低的清单逐键读取每个`localized`配置，其顶层键整体替换共用的同名键。手写清单并按现行规则排版时，把它设为21。
-- `view`（可选）说明沙盒如何打开文件包：`{ "canvasScope": "book" }`在Canvas上排出整本书（见[书与章](/zh/docs/sandbox-books-saving#书与章)）；省略时，Canvas一次显示一章。导出的书如果设置了它，会一并带上。超过200章的书无论文件包怎么要求，都一次打开一章。
-- `start`（可选）说明文件包只含一本更长的书的一部分时，这本书从哪里开始：`{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }`让它从第58页（偶数页）、第4章开始。它就是第一章的`continuation`（`buildDocument`）；沙盒从这里开始排整本书，把书存为项目时随书保存，导出时再写回去。没有面板可以编辑它。`localized`的条目可以为自己的版本带一个`start`。
-- `localized`（可选）存放双语文件包的各语言覆盖项：`{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`。沙盒按哪种语言选取章，就应用哪种语言的覆盖项：它们叠加在共用的`config`之上（该语言设置得不同的字段，在`configVersion` 21下逐字段合并，见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)），也叠加在共用的`resources`之上（题注、附注、替代文字和表格单元格按id合并）；没有条目的语言沿用共用的文字。条目还可以带自己的`view`，在该版本中覆盖共用的`view`：《紅樓夢》的各个中文版本以整本书打开，而Joly的英译本整本绘制要慢得多，所以一次打开一章（`"en": { "view": { "canvasScope": "chapter" } }`）。
-- `chapters`（版本2）是按书中顺序排列的`{ title, file }`列表，或语言→列表的映射；`markdown`（版本1）是一个文件名或语言→文件的映射。两种情况下，沙盒都选取与所请求语言匹配的条目（先是完全相同的标签，不区分大小写；然后是相同语言和相同文字，所以`zh-TW`先读`zh-Hant`再读`zh-Hans`；然后是相同语言的另一种文字，所以`zh-TW`读者打开以不带地区的`zh`为键的文件包时会得到中文；然后是预设自身的`locale`，最后是第一个条目），并且只读取该语言的章文件。章的`title`为空时，取自文件中的第一个一级标题。沙盒总是写出版本2。
-- 对于`svg`和`bitmap`资源，`width`/`height`是可选的：缺少时，加载时从文件中读取。位图还可以带`resolution`（自然印刷尺寸下的ppi）和`fileResolution`（文件标明的分辨率，配置设了`layout.bitmapResolution: 'file'`时在加载时读取）。
-- `pdfFile`（仅限svg资源）指向一个单页PDF，其中以矢量形式包含同一幅图，通常是SVG所源自的Illustrator原稿或PDF导出文件。PDF导出时原样嵌入这一页（字体、渐变和色彩空间都完整保留），而不用SVG；Canvas和HTML预览仍使用SVG。在单色模式下它会被忽略，因为该模式的重新着色只处理SVG标记；文件缺失时只会丢掉母版，不会丢掉图。在资源详情中编辑SVG源代码会解除母版（母版是为原来的源代码制作的），从此PDF导出跟随编辑后的SVG；恢复原版（书库面板中的**恢复原版…**）即可找回母版。没有母版的SVG，如果不超出PDF后端支持的子集（基本形状、路径、编组、`use`、裁剪路径、纯色填充和描边、不透明度，以及用文档能加载的字体排出的`text`/`tspan`文字，先找自定义字体，再找Google托管的字体族），就作为矢量路径输出，否则以600 dpi栅格化。
-- SVG中的`text`在各处都用书的字体渲染：预览和EPUB在显示SVG之前，把其文字指定的字体嵌入SVG（`<img>`看不到页面的字体），自定义字体族按上传的文件嵌入，Google字体族则嵌入包含所需字符的Fontsource文件；PDF导出把这些文字排成真正可选中的文本，使用同样的嵌入字体。在`font-family`中写的字体族名要与“字体”面板中显示的名称完全一致。不想嵌入字体的资源，可以在清单条目中写`"inlineFonts": false`（`svg.inlineFonts`）。
-- SVG源代码编辑器只允许在文本节点（着色显示）内输入，以免意外破坏图；编辑器标题栏中的锁按钮会打开全部源代码（坐标、颜色、结构），再次锁定时会重新扫描文本节点。
-- `table.model`是Postext的`TableModel`：`rows`是按行排列的单元格数组（`content`，可选的`colSpan`、`rowSpan`、`isHeader`、`align`、`verticalAlign`），`headerRowCount`是开头的表头行数，`columnWidths`是可选的相对列宽数组。`table.styleId`可以指定配置的`tableStyles`之一。
-- 字体文件存入IndexedDB，所用的id由预设id和文件路径生成；应用预设时，其字体族会追加到`config.customFonts`中；`index.json`缺失或格式错误时，不会产生预设，但也不报错。
-- 文件包不能外传的字体族，用`"redistributable": false`和空的`variants`列出；再加上`"fallback"`，写一个宽度相近的开放字体族的名称，沙盒、命令行和引擎的宿主就用它来排这个家族的字形（自postext 1.42起）。没有它，书会退到默认字体，断行位置也随之改变。
-- `<preset-dir>/fingerprint.json`是可选的，在开发路由上是**虚拟的**：不存在这个文件时，`GET`会返回`{ "fingerprint": "<sha1 hex>", "files": <n> }`，它根据目录的文件元数据计算（深度不超过四层的每个文件的相对路径、修改时间和大小，跳过点文件和`node_modules`），从不读取文件内容，并带有`Cache-Control: no-store`。沙盒轮询它以跟踪文件包的修改（见[书库面板](/zh/docs/sandbox#书库面板)）。静态主机可以提供结构相同的真实`fingerprint.json`，也可以不提供，这时它的预设不会被跟踪。
+- **标识与展示元数据**。`preset.json` 中的 `id` 必须与 `index.json` 对应条目一致；预设加载后，清单里的 `description`、`locale`、`default` 以及展示字段 `locales`、`openLocale`、`license`、`credits`、`tags` 都会覆盖索引中的值。当原著语言与读者的界面语言不同时，请设置 `openLocale`（必须是 `locales` 中的一项），指定未传语言参数时默认打开哪个版本（官网书架同样遵循这一字段）：例如《紅樓夢》示例设为了 `zh-Hant`，这样英文界面的读者打开时依然先看到中文原著，而非一律跳转到英译本。若省略 `openLocale`，则按当前界面语言决定。在书库选择器中，`locales`（或 `locale`）与 `license` 会显示为标签，`credits` 显示在简介下方，而 `thumbnail`（相对于预设目录的小尺寸页面缩略图）会替代该行左侧的勾选列；当用户点击**建立我的副本**从预设创建项目时，它还会作为项目封面保留下来。`apps/web/public/presets/` 目录下的公开示例预设用到了全部字段，并附带一份 `CREDITS.md` 写明每段文字与每张图片的版权和来源。
+- **配置版本（`configVersion`）**。可选字段，声明 `config` 与 `localized` 遵循哪一代引擎的配置规则。所有导出程序都会将其自动设为引擎的 `CONFIG_VERSION`（当前版本为 21）；手写清单并按现行规则排版时，也请设为 21。缺省该字段的清单会被视为由 postext 1.4 或更早版本写出，从而锁定旧版排版规则以避免重排走版——涉及标题分页、公式字号、行内图周围的间距（正文中与框内）、标题标记、首字下沉、冒号行下方空间、框断开、破折号与复合词连字符处的断行、齐左排的文字、标题下拆分以及段落容器下方的间距（参见[持久化](/zh/docs/sandbox-books-saving#持久化)下的*postext 1.4及更早版本保存的标题分页*、*postext 1.5之前保存的公式字号*、*postext 1.5之前保存的行内图*、*postext 1.5之前保存的框内行内图*、*postext 1.5之前保存的标题标记和首字下沉*、*postext 1.5之前保存的冒号后列表*、*postext 1.5之前保存的框断开*、*postext 1.5之前保存的破折号和不齐行文字*、*postext 1.5之前保存的复合词*、*postext 1.5之前保存的标题下拆分*和*postext 1.5之前保存的段落容器*）。标记为 3 到 7 的清单（1.5 预发布版）仅锁定其后各版规则引入的变化：为 3 时固定公式字号、行内间距及规则 6 的五项、规则 7 的两项与规则 8 的三项；为 4 时固定行内间距与规则 6、7、8 的各项；为 5 时固定规则 6、7、8 的各项；为 6 时固定规则 7 和 8 的各项；为 7 时仅固定规则 8 的各项。标记为 8 到 20 的清单（由 postext 1.5 至 1.57 写出）会应用其版本号之后新增的各项固定措施，具体列表见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)；此外，凡标记为 20 或更低的清单在读取 `localized` 配置时，会按顶层键整体替换共用配置中的同名键，而非逐字段合并。
+- **初始视图（`view`）**。可选字段，控制沙盒打开文件包时的视图模式：`{ "canvasScope": "book" }` 会在画布上连续排开整本书（见[书与章](/zh/docs/sandbox-books-saving#书与章)）；省略时则默认一次只打开一章。导出图书时会原样保留该字段，但超过 200 章的巨型书籍无论清单如何设置，都会统一按单章打开。
+- **分卷起始状态（`start`）**。可选字段，用于表示该文件包只是某部大书中的一个分部：`{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }` 表示全书从第 58 页（偶数页）、第 4 章起排。它相当于 `buildDocument` 中第一章的 `continuation` 参数：沙盒会以此偏移量作为起点排布整本书，存为项目时随书保留，导出时再原样写回（界面中没有专门编辑它的面板）。各 `localized` 条目也可以携带各自语言版本的 `start`。
+- **多语言局部覆盖（`localized`）**。用于存放双语或多语言文件包的各语言覆盖项，形如 `{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`。沙盒按某种语言加载章节时，会同步应用该语言的覆盖项：在 `configVersion` 21 下，`config` 中存在差异的字段会逐字段合并到共用 `config` 之上（见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)），而 `resources` 中的题注、附注、替代文字与表格单元格则按 `id` 合并；未配置覆盖项的语言直接沿用共用文本。条目中还可以包含独立的 `view` 来覆盖共用设置：例如《紅樓夢》示例的中文各版本以整本书模式打开，而 Joly 的英译本整本绘制耗时要高得多，因此单独设为一次打开一章（`"en": { "view": { "canvasScope": "chapter" } }`）。
+- **章节清单（`chapters` 与 `markdown`）**。版本 2 清单中的 `chapters` 既可以是按书中顺序排列的 `{ title, file }` 数组，也可以是“语言标签 → 章节列表”的映射；版本 1 清单中的单一 `markdown` 文件（或“语言 → 文件”映射）仍然兼容，但沙盒导出时始终生成版本 2。匹配语言时，沙盒按以下优先级挑选条目：精确匹配语言标签（不区分大小写）→ 相同语言与相同文字（因此 `zh-TW` 会先匹配 `zh-Hant`，再匹配 `zh-Hans`）→ 相同语言的其他文字（因此 `zh-TW` 读者在打开仅以无地区后缀 `zh` 为键的文件包时仍能得到中文版本）→ 预设自身的 `locale` → 列表中的第一个条目；最终只会拉取选中语言对应的章节文件。若某一章的 `title` 为空，沙盒会自动读取该章文件中的第一个一级标题作为章名。
+- **资源尺寸与分辨率**。对于 `svg` 与 `bitmap` 资源，`width` 和 `height` 均为可选：省略时会在加载过程中直接从图片文件里读取。位图还可以记录 `resolution`（自然印刷尺寸下的 ppi）与 `fileResolution`（图像文件自身声明的分辨率，当配置设为 `layout.bitmapResolution: 'file'` 时在加载时读取）。
+- **矢量 PDF 印刷母版（`pdfFile`）**。仅适用于 `svg` 资源，指向一份包含同一插图的单页矢量 PDF（通常是 Illustrator 原稿或原始矢量导出件）。导出 PDF 时会原样嵌入这一页——完整保留字体、渐变与色彩空间——而画布与 HTML 预览仍继续使用 SVG。在单色印刷模式下该字段会被忽略，因为单色重着色仅针对 SVG 标记进行；若母版文件缺失，只会回退跳过母版，不会导致插图丢失。在资源详情面板中直接编辑 SVG 源码会解除与母版的绑定（因为母版只对应编辑前的原稿），此后 PDF 导出会改用修改后的 SVG；如需恢复，在“书库”面板点击<strong>恢复原版…</strong>即可重新关联母版。没有母版的 SVG，只要未超出 PDF 后端支持的矢量特性子集（基本几何形状、路径、编组、`use`、裁剪路径、纯色填充与描边、不透明度，以及使用文档已加载字体——先查自定义字体再查 Google 托管字体——排出的 `text`/`tspan` 文字），就会以原生矢量路径输出，否则按 600 dpi 栅格化嵌入。
+- **SVG 文字的字体嵌入**。SVG 里的 `text` 元素在所有输出渠道中都会使用图书自身的字体来渲染：预览与 EPUB 会在显示 SVG 前把引用到的字面直接嵌入 SVG 内部（因为 `<img>` 标签无法继承宿主页面的字体），其中自定义字体族会嵌入你上传的字体文件，Google 字体族则嵌入仅包含所需字符的 Fontsource 子集文件；导出 PDF 时则会用同样的嵌入字体将它们排成真正可选中的文本。请确保 `font-family` 中的名称与“字体”面板里显示的字体族名完全一致。若某张图不需要嵌入字体，可在资源条目中设置 `"inlineFonts": false`（即 `svg.inlineFonts`）。
+- **受保护的 SVG 源码编辑**。默认情况下，沙盒的 SVG 源码编辑器只允许在着色标出的文本节点内输入，方便译者或编辑修改标注文字而不致误改图形坐标；点击编辑器标题栏上的锁形按钮即可解锁完整源码（坐标、配色与结构），再次上锁时会重新扫描文本节点。
+- **表格（`table.model`）**。采用 Postext 的 `TableModel` 结构：`rows` 是按行排列的单元格二维数组（含 `content`，以及可选的 `colSpan`、`rowSpan`、`isHeader`、`align`、`verticalAlign`），`headerRowCount` 指定开头的重复表头行数，`columnWidths` 为可选的相对列宽数组。还可以通过 `table.styleId` 指定配置中的某项 `tableStyles`。
+- **字体缓存与非开源替代字体**。字体文件会以预设 id 和文件路径组合而成的键值存入 IndexedDB；加载预设时，其字体族会自动追加到 `config.customFonts`。若 `index.json` 缺失或格式有误，只会加载不到任何预设，不会抛出异常。对于版权受限、无法随文件包分发的字体族，可将其列为 `"redistributable": false` 并留空 `variants`，同时附上 `"fallback"` 指定一个字宽相近的开放字体族名称（自 postext 1.42 起支持）：沙盒、命令行以及嵌入宿主都会改用这个替代字体来排字，避免直接回退到默认正文字体而打乱原有断行。
+- **通过 `fingerprint.json` 自动热重载**。`<preset-dir>/fingerprint.json` 为可选文件，在开发服务器路由上属于**虚拟文件**：磁盘上不存在时，`GET` 请求会基于目录文件元数据实时计算并返回 `{ "fingerprint": "<sha1 hex>", "files": <n> }`（递归统计深度不超过四层、跳过点文件和 `node_modules` 的相对路径、修改时间与文件大小，从不读取文件内容，并附带 `Cache-Control: no-store` 响应头）。沙盒会轮询这一接口来自动感知本地文件包的改动（见[书库面板](/zh/docs/sandbox#书库面板)）。静态托管环境既可以按相同格式生成真实的 `fingerprint.json`，也可以省略它以关闭轮询。

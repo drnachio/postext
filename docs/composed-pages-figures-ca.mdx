@@ -3,18 +3,20 @@
 export const metadata = {
   title: 'Pàgines compostes: figures amb rètols',
   sidebarTitle: 'Figures amb rètols',
-  description: "Figures que posen paraules sobre una imatge: rètols als ancoratges d'un recurs, el text alternatiu, el peu i la nota propis d'una figura, com es compon un rètol, rètols apartats del seu punt amb línies de referència, llegendes i símbols en línia, i els avisos dels rètols",
+  description: "Com col·locar text viu sobre mapes, esquemes i il·lustracions: àncores compartides, textos propis de cada edició, línies de referència, llegendes amb símbols en línia i comprovacions automàtiques",
   lang: 'ca',
   lastUpdated: '2026-10-20',
   readingTime: '9 min',
   order: 40,
   parent: 'composed-pages',
-  plainSummary: "Un mapa o un esquema d'un llibre sovint porta paraules a sobre: els noms de mars i ciutats, les peces d'una màquina. Postext compon aquestes paraules com a text sobre la imatge, de manera que cada llengua tingui les seves. Aquesta pàgina explica com s'escriuen al Markdown, com es col·loca i es dibuixa cadascuna i com un nom pot quedar apartat del seu lloc amb una línia que l'assenyala. També tracta les llegendes amb símbols i els avisos dels rètols que no hi caben o que es toquen.",
+  plainSummary: "Els mapes i esquemes d'un llibre sovint porten text a sobre, com ara noms de mars, ciutats o peces d'un mecanisme. Postext compon aquests rètols com a text real damunt la imatge, de manera que cada edició o traducció tingui les seves pròpies paraules sense tornar a dibuixar el gràfic. Aquí aprendràs a escriure'ls al Markdown, a controlar-ne l'ajust i la direcció, i a fer servir línies de referència, llegendes i símbols en línia. També hi trobaràs tots els avisos que detecten rètols fora de lloc, desbordats o solapats.",
 };
 
 # Pàgines compostes: figures amb rètols
 
-Aquesta pàgina tracta de les figures d'una pàgina composta, o del text corregut, que posen paraules sobre la seva imatge. Com s'escriu una pàgina composta és a [Pàgines compostes](/ca/docs/composed-pages); els estils de rètol i els camps de rètol d'un ancoratge, a [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages#estils-de-rètol).
+Quan un mapa, un diagrama o una làmina porta text incrustat dins la imatge, traduir el llibre o canviar-ne la tipografia obliga a refer el gràfic sencer. A Postext, les figures amb rètols separen la il·lustració del text: la imatge es desa una sola vegada i les paraules es componen com a text nítid a sobre, tant en una pàgina composta com al text corregut.
+
+Si vols saber com s'estructura una pàgina composta, consulta [Pàgines compostes](/ca/docs/composed-pages); per configurar els estils de rètol i els camps d'una àncora, ves a [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages#estils-de-rètol).
 
 
 <YouTubeVideo film="labelledImages" />
@@ -29,19 +31,20 @@ Aquesta pàgina tracta de les figures d'una pàgina composta, o del text corregu
 :::
 ```
 
-`:::figure{resource="…"}` col·loca un recurs, amb el peu i el número, com fa `::resource`, i enumera els rètols que van sobre la imatge: una línia `::label[TEXT]{…}` per rètol, amb línies en blanc entremig si es vol.
+El contenidor `:::figure{resource="…"}` insereix un recurs amb el seu número i el seu peu —igual que `::resource`— i hi afegeix els rètols que van damunt la imatge. Cada rètol s'escriu en una línia `::label[TEXT]{…}`, amb línies en blanc entremig si t'ajuda a llegir millor el manuscrit:
 
-- `at` indica una àncora del recurs (un punt amb nom que es defineix una sola vegada sobre la imatge i que comparteixen totes les llengües), o bé un punt en percentatges de la imatge, `at="x% y%"`, per a un rètol sense àncora.
-- `style` indica un estil de rètol i té prioritat sobre el de l'àncora.
-- `leader` dibuixa una línia des del rètol fins al punt de la seva àncora, i `leader="none"` la treu (vegeu [Línies de referència, llegendes i símbols](#línies-de-referència-llegendes-i-símbols)).
-- El text entre claudàtors és Markdown en línia: negreta, cursiva, xips i símbols escrits amb `:icon`.
+- `at` apunta a una àncora del recurs (un punt amb nom definit una sola vegada sobre la imatge i compartit per totes les llengües), o bé a unes coordenades en percentatge (`at="x% y%"`) per a un rètol puntual sense àncora.
+- `style` assigna un estil de rètol concret i té prioritat sobre l'estil definit a l'àncora.
+- `leader` activa una línia de referència des del rètol fins al punt de l'àncora, mentre que `leader="none"` la desactiva (consulta [Línies de referència, llegendes i símbols](#línies-de-referència-llegendes-i-símbols)).
+- El contingut entre claudàtors admet Markdown en línia: negreta, cursiva, xips i símbols escrits amb `:icon`.
 
+Una figura funciona indistintament al text corregut o dins d'un marc. Com que els rètols es dibuixen com a text viu sobre la imatge, l'acompanyen allà on vagi: una columna, un flotant, un marc girat o escalat per cabre-hi, o una doble pàgina.
 
-Una figura funciona tant al text corregut com dins d'un marc. Els rètols es dibuixen sobre la imatge com a text i van allà on vagi la figura: una columna, un flotant, un marc girat o amb el contingut reduït perquè hi càpiga, una doble pàgina. Si dins d'una figura hi ha una línia que no és ni un rètol ni una línia en blanc, la figura s'acaba en aquell punt perquè li falta el `:::` de tancament, i Postext en dona un avís de contenidor sense tancar.
+Si dins d'un bloc `:::figure` apareix una línia que no és ni un rètol ni una línia en blanc, Postext entén que el contenidor s'havia acabat abans (per manca del `:::` de tancament) i emet un avís de contenidor sense tancar.
 
 ### Les paraules pròpies d'una figura
 
-El recurs guarda una imatge, les seves àncores i un sol joc de textos, però cada edició d'un llibre té els seus. La mateixa figura pot indicar l'`alt`, el `caption` i el `note`, a la línia d'obertura o en línies pròpies, i aquests textos substitueixen els del recurs a les pàgines d'aquell fitxer:
+Un recurs emmagatzema una imatge, les seves àncores i un únic joc de textos base, però cada edició o idioma necessita els seus propis textos. Per això una figura pot sobreescriure `alt`, `caption` i `note` directament a la línia d'obertura o en línies dedicades, sense alterar el recurs original:
 
 ```md
 :::figure{resource="relieve" alt="Mapa de relieve de Varenia"}
@@ -51,26 +54,27 @@ El recurs guarda una imatge, les seves àncores i un sol joc de textos, però ca
 :::
 ```
 
-- Com a atributs de la línia d'obertura, `alt`, `caption` i `note` porten un text breu entre cometes. Les línies `::alt[…]`, `::caption[…]` i `::note[…]` porten el text entre claudàtors, que pot tenir Markdown en línia i `\\` per a un salt de línia, com el peu i la nota d'un recurs. Una línia té prioritat sobre l'atribut del mateix nom; les línies van entre els rètols, amb línies en blanc si es vol.
-- El que la figura no indica es queda com al recurs. Un text buit no indica res: `caption=""` treu el peu i `alt=""` marca la imatge com a decorativa.
-- Els textos substitueixen els del recurs al capítol on s'escriuen: la composició, el text alternatiu de totes les sortides i el PDF etiquetat els fan servir, però el recurs mateix no canvia. Dins d'un capítol, un recurs només té un joc de textos, el de la primera figura: si una figura posterior del mateix recurs indica uns altres textos, no es mostren, i Postext en dona un avís (`figureWordsShared`). Una còpia reduïda que necessiti un peu propi ha de fer servir un segon recurs que apunti al mateix fitxer d'imatge. A diferència d'un rètol, el peu no es relaciona caràcter per caràcter amb el Markdown; `sourceAt` respon a un clic sobre el peu igual que amb el peu d'un recurs.
+- **Atributs o línies dedicades**: a la línia d'obertura, `alt`, `caption` i `note` accepten textos curts entre cometes. Les directives `::alt[…]`, `::caption[…]` i `::note[…]` admeten Markdown en línia i salts manuals amb `\\`, igual que el peu i la nota d'un recurs. Si coincideixen tots dos, la línia preval sobre l'atribut; pots intercalar aquestes línies amb els rètols i deixar-hi línies en blanc.
+- **Herència i valors buits**: tot allò que no especifiquis hereta el valor del recurs. Un valor buit anul·la expressament el camp: `caption=""` elimina el peu i `alt=""` marca la imatge com a decorativa.
+- **Abast per capítol**: aquests textos substitueixen els del recurs en el capítol on apareixen —tant a la composició com al text alternatiu de totes les sortides i al PDF etiquetat—, però no modifiquen el recurs en si. Dins d'un mateix capítol, un recurs només admet un únic joc de textos (el de la primera figura): si una segona figura del mateix recurs n'indica uns altres de diferents, s'ignoren i Postext emet l'avís `figureWordsShared`. Si necessites una còpia reduïda amb un peu diferent, crea un segon recurs que apunti al mateix fitxer d'imatge.
+- **Mapeig al text font**: a diferència d'un rètol, el peu no enllaça caràcter per caràcter amb el Markdown; en fer-hi clic, `sourceAt` respon igual que sobre el peu d'un recurs normal.
 
 ### Com es compon un rètol
 
-- **On.** Un rètol es col·loca al punt de la seva àncora, una fracció de la imatge sencera, de manera que si la imatge es retalla a la zona segura o es compon més petita, el rètol es mou amb el dibuix. L'`align` de l'àncora indica quin costat del rètol queda sobre el punt, i `verticalAlign`, quina vora queda a la seva altura. `start` i `end` segueixen la direcció del mateix rètol: en àrab, `start` és la vora dreta. `rotate` gira el rètol al voltant del punt, en el sentit de les agulles del rellotge i amb qualsevol angle: un riu al llarg del seu curs, una serralada en diagonal.
-- **Aspecte.** L'`style` del rètol, o si no en té, el de l'àncora, indica un estil de rètol (vegeu Configuració › Pàgines compostes); sense estil, el rètol agafa la lletra del text corregut. L'halo traça el contorn de les lletres per sota del farciment; la placa (`background`) omple la caixa que envolta el text, eixamplada amb `padding`.
-- **Ajust.** Si l'àncora té `width`, el rètol es talla entre paraules dins d'aquesta amplada, mai dins d'una paraula. Quan una paraula és més ampla que aquesta amplada, tot el rètol es compon més petit, fins al `minScale` del seu estil; si tot i així no hi cap, es dibuixa amb la paraula més ampla tallada. Sense `width`, el rètol ocupa una sola línia, excepte on es talla amb `\\`, com en un peu.
-- **Text.** El text entre claudàtors és Markdown en línia i es compon com un peu: negreta, cursiva, xips, marques de ressaltat, referències i fórmules en línia. Un nom de diverses paraules és un sol rètol, sigui quin sigui l'ordre de les paraules en cada llengua: `::label[OCEÀ ATLÀNTIC]` i `::label[ATLANTIC OCEAN]` van a la mateixa àncora. Els rètols de dreta a esquerra es componen de dreta a esquerra, i els xinesos i japonesos es tallen entre caràcters.
-- **Sortides.** El canvas, el PDF, el visor HTML, l'EPUB de maquetació fixa i Folio dibuixen els rètols. En una pàgina de dreta a esquerra, el rètol es queda allà on la imatge el mostra.
-- **Vertical.** Amb `writingMode: 'vertical-rl'` a l'àncora (o al seu estil de rètol), el rètol es compon com una pàgina vertical: els caràcters drets, en cel·les l'una sota l'altra, les columnes de dreta a esquerra, les paraules llatines i els números llargs girats de costat, i els números curts en una sola cel·la. Llavors `width` és una fracció de l'alçada de la imatge, la llargada d'una columna, i un rètol xinès o japonès es reparteix en més columnes. `align` actua al llarg de la columna (`start` n'és l'extrem superior); `verticalAlign`, a través de les columnes (`top` és la primera, la de la dreta), i `rotate` continua girant el rètol. A la pàgina en mirall d'un llibre de dreta a esquerra es llegeix igual, columnes avall i amb els caràcters drets, al mateix lloc de la imatge (des de postext 1.40).
-- **Revisions.** Si un rètol continua sent més ample que la seva amplada amb el `minScale` del seu estil, genera l'avís `labelOverflow`; si les línies de dos rètols es toquen, el posterior genera l'avís `labelOverlap`. Totes dues coses es revisen en cada edició, de manera que una traducció amb paraules més llargues mostra on necessita més espai. La paleta d'una part (`:::part{palette="…"}`) canvia el color dels rètols de les seves pàgines igual que fa amb els peus. La revisió de contrast llegeix un rètol sobre la seva placa o, si no en té, dins de l'halo; el rètol sense res al darrere sobre la imatge s'omet, perquè el fons és la imatge. La revisió d'impressió té en compte la lletra petita del rètol en colors de procés, les tintes i la distància al tall.
-- **En una doble pàgina.** Una figura que travessa el llom d'una doble pàgina (un marc amb `crossGutter: true`) en pinta una meitat a cada pàgina, de manera que un rètol amb la caixa dins de la banda del llom quedaria tallat pel plec i no es llegiria a cap de les dues. El rètol es desplaça dins del seu full fins a la vora de la banda, del costat on és el punt de l'àncora, i en conserva l'alçada; un punt just sobre el llom queda a la primera pàgina, com un marc. Una àncora amb `gutter: 'cross'` conserva la posició, per a un títol que s'estén per les dues pàgines. Les vores exteriors del full no es toquen: un rètol que sobrepassa el tall es talla igual que la imatge. Des de postext 1.43.
+- **On**: cada rètol s'ancora a una posició expressada com a fracció de la imatge sencera; així, si la imatge es retalla per la zona segura o s'escala, el rètol es mou exactament amb el dibuix. L'`align` de l'àncora decideix quin costat del rètol descansa sobre el punt, i `verticalAlign`, quina vora en marca l'alçada. `start` i `end` respecten la direcció d'escriptura del rètol (en àrab, `start` és la vora dreta). Amb `rotate`, el rètol gira en sentit horari al voltant del punt en qualsevol angle: ideal per resseguir un riu o una serralada diagonal.
+- **Aspecte**: s'aplica l'`style` del rètol o, si no n'indica cap, el de la seva àncora (consulta Configuració › Pàgines compostes); sense estil, adopta la tipografia del text corregut. L'halo dibuixa un contorn al voltant de les lletres per sota del farciment, mentre que la placa (`background`) omple el rectangle del text eixamplat amb `padding`.
+- **Ajust**: si l'àncora defineix `width`, el text es parteix entre paraules per cabre-hi, sense trencar mai un mot. Si una sola paraula supera aquesta amplada, tot el rètol es redueix proporcionalment fins al `minScale` del seu estil; si tot i així no hi cap, es dibuixa amb la paraula més ampla tallada. Sense `width`, el rètol es manté en una sola línia i només es parteix on escriguis `\\`, igual que un peu.
+- **Text**: els claudàtors admeten Markdown en línia com un peu: negreta, cursiva, xips, ressaltats, referències i fórmules en línia. Un nom compost és sempre un únic rètol, independentment de l'ordre sintàctic de cada idioma: `::label[OCEÀ ATLÀNTIC]` i `::label[ATLANTIC OCEAN]` comparteixen la mateixa àncora. Els rètols en escriptures de dreta a esquerra es componen en aquesta direcció, i els xinesos o japonesos es parteixen lliurement entre caràcters.
+- **Sortides**: Canvas, PDF, visor HTML, EPUB de maquetació fixa i Folio renderitzen els rètols sobre la imatge. En llibres de dreta a esquerra, cada rètol roman al lloc exacte que li correspon sobre la il·lustració.
+- **Vertical**: amb `writingMode: 'vertical-rl'` a l'àncora o al seu estil, el rètol adopta composició vertical: caràcters drets apilats en columnes de dreta a esquerra, mots llatins i xifres llargues girats de costat, i xifres curtes en una sola cel·la. En aquest mode, `width` expressa una fracció de l'alçada de la imatge (la llargada d'una columna) i els rètols xinesos o japonesos es distribueixen en tantes columnes com calgui. `align` actua al llarg de la columna (`start` és l'extrem superior), `verticalAlign` transversalment entre columnes (`top` és la primera, a la dreta) i `rotate` continua girant el conjunt. A les pàgines en mirall d'un llibre de dreta a esquerra es llegeix igualment en columnes descendents al mateix punt de la imatge (des de postext 1.40).
+- **Revisions**: si un rètol encara supera la seva amplada fins i tot a `minScale`, apareix l'avís `labelOverflow`; si les línies de dos rètols es toquen, el segon genera `labelOverlap`. Com que aquestes comprovacions s'executen per a cada edició, una traducció més extensa et mostra de seguida on falta espai. La paleta d'una part (`:::part{palette="…"}`) recoloreix els rètols igual que els peus. La revisió de contrast avalua el rètol contra la seva placa o el seu halo —i omet els rètols directament sobre la imatge sense fons—, mentre que la revisió d'impressió vigila la lletra petita en colors de procés, les tintes i la distància al tall.
+- **En una doble pàgina**: una figura que travessa el llom (dins d'un marc amb `crossGutter: true`) s'imprimeix repartida entre les dues planes, de manera que un rètol situat dins la zona del plec quedaria mutilat i il·legible. Per evitar-ho, Postext el desplaça cap a la vora segura del costat on cau el punt de l'àncora, conservant-ne l'alçada; si el punt cau just sobre el llom, passa a la primera pàgina igual que un marc. Si vols un títol que travessi deliberadament totes dues pàgines, marca l'àncora amb `gutter: 'cross'`. Les vores exteriors del full no s'ajusten: un rètol que surti del tall es retalla igual que la imatge (des de postext 1.43).
 
 ### Línies de referència, llegendes i símbols
 
-Des de postext 1.48, un rètol pot quedar apartat del que anomena, un rètol pot ser la llegenda d'un mapa, i un rètol, un peu o una cel·la de taula poden portar símbols.
+Des de postext 1.48, un rètol pot situar-se apartat del punt que designa, actuar com a llegenda estructurada d'un mapa i combinar text amb símbols en línia (també disponibles en peus i cel·les de taula).
 
-**Línies de referència.** El `labelAt` d'una àncora posa el seu rètol lluny del punt (un nom al mar, una nota al marge d'un esquema), i una línia de referència va del rètol fins al punt. L'aspecte és el `leader` de l'estil de rètol (vegeu [Configuració › Estils de rètol](/ca/docs/configuration-composed-pages#estils-de-rètol)); el Markdown només l'activa o la desactiva per a un rètol concret:
+**Línies de referència**: quan una àncora defineix `labelAt`, el rètol es col·loca fora del punt —per exemple, sobre el mar o al marge d'un esquema— i una línia de referència el connecta amb el lloc assenyalat. L'aspecte gràfic es defineix a la propietat `leader` de l'estil de rètol (consulta [Configuració › Estils de rètol](/ca/docs/configuration-composed-pages#estils-de-rètol)); des del Markdown només decideixes si activar-la o amagar-la en un rètol concret:
 
 ```md
 :::figure{resource="relieve" slot="mapa"}
@@ -79,11 +83,11 @@ Des de postext 1.48, un rètol pot quedar apartat del que anomena, un rètol pot
 :::
 ```
 
-`leader` amb qualsevol valor que no sigui `none`, `false` o `off` l'activa; sense l'atribut, decideix el `leader` de l'àncora, i si no hi ha cap dels dos, un rètol apartat del seu punt en porta una quan el seu estil té `leader`. La nota d'un marc també pot assenyalar un lloc de la imatge: un [connector](/ca/docs/configuration-composed-pages#connectors) amb un extrem que indica una àncora de la imatge (`anchor: 'lake'`). L'aspecte decideix les marques i la tinta: una anella al punt (`endCap: 'ring'`) deixa veure el lloc que indica, i un color translúcid o un `opacity` deixen veure la imatge a través de la línia (des de postext 1.49).
+Qualsevol valor de `leader` diferent de `none`, `false` o `off` activa la línia. Si omets l'atribut, mana el `leader` de l'àncora i, si tampoc no s'especifica, qualsevol rètol desplaçat del seu punt mostrarà la línia sempre que el seu estil defineixi `leader`. Una nota situada en un altre marc també pot apuntar directament a una àncora de la imatge mitjançant un [connector](/ca/docs/configuration-composed-pages#connectors) (`anchor: 'lake'`). L'estil controla tant les terminacions com la tinta: una anella a l'extrem (`endCap: 'ring'`) deixa visible el punt exacte que assenyala, i un color translúcid o `opacity` permet entreveure la imatge sota la línia (des de postext 1.49).
 
-**Rètols de diverses línies.** `:::label{at="…" style="…"}` … `:::`, dins d'una `:::figure`, escriu un rètol línia per línia: cada línia no buida del text font és una línia del rètol, de manera que una llegenda o una adreça no necessiten `\\` al final de cada línia. El primer `:::` tanca el rètol, i el següent, la figura. `::label[…]` continua sent un rètol d'una sola línia, que només es parteix on hi ha `\\`.
+**Rètols de diverses línies**: dins d'una `:::figure`, el bloc `:::label{at="…" style="…"}` … `:::` crea un rètol multilínia on cada línia no buida del Markdown es compon com una línia pròpia, sense haver d'afegir `\\` al final de cada fila (molt pràctic per a llegendes o adreces). El primer `:::` tanca el rètol i el segon tanca la figura. Mentrestant, `::label[…]` continua funcionant com a rètol d'una sola línia que només es trenca on hi poses `\\`.
 
-**Llegendes.** Un rètol amb un estil que té `kind: 'legend'` és la llegenda d'un mapa: cada línia és una fila, i el símbol que obre una fila queda en una columna tan ampla com el símbol més ample, de manera que les paraules de totes les files comencen a la mateixa vora. Escriu el símbol al començament de cada línia:
+**Llegendes**: si assignes al rètol un estil amb `kind: 'legend'`, cada línia es compon com una fila de llegenda: els símbols inicials s'alineen dins d'una columna de l'amplada del símbol més ample perquè tots els textos arrenquin exactament a la mateixa vertical. Només cal escriure el símbol al principi de cada línia:
 
 ```md
 :::figure{resource="mapa-politico" slot="mapa"}
@@ -97,7 +101,7 @@ Des de postext 1.48, un rètol pot quedar apartat del que anomena, un rètol pot
 :::
 ```
 
-**Símbols.** `:icon[alt]{…}` posa un símbol petit dins de la línia, assentat sobre la línia de base:
+**Símbols**: la directiva `:icon[alt]{…}` insereix un petit símbol dins la línia de text, assentat sobre la línia de base:
 
 <table>
   <thead>
@@ -107,36 +111,42 @@ Des de postext 1.48, un rètol pot quedar apartat del que anomena, un rètol pot
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>resource="…"</code></td><td>Un recurs de mapa de bits o SVG, amb les proporcions intactes.</td></tr>
-    <tr><td><code>glyph="…"</code></td><td>Un caràcter, amb la lletra del text o amb la que indica <code>font="…"</code>.</td></tr>
-    <tr><td><code>line="solid|dashed|dotted"</code></td><td>Una mostra de línia, el doble de llarga que d'alta: una frontera o una carretera en una llegenda.</td></tr>
-    <tr><td><code>color="…"</code></td><td>Un color hexadecimal o una entrada de la paleta: el color d'un glif, d'una línia o d'una imatge.</td></tr>
-    <tr><td><code>size="…"</code></td><td>L'alçada del símbol en ems del text. Per defecte, <code>0.75</code>, l'alçada d'una majúscula.</td></tr>
+    <tr><td><code>resource="…"</code></td><td>Un recurs de mapa de bits o SVG, mantenint-ne intactes les proporcions.</td></tr>
+    <tr><td><code>glyph="…"</code></td><td>Un caràcter dibuixat amb la lletra del text o amb la indicada a <code>font="…"</code>.</td></tr>
+    <tr><td><code>line="solid|dashed|dotted"</code></td><td>Una mostra de traç el doble de llarga que d'alta, pensada per a fronteres o carreteres en una llegenda.</td></tr>
+    <tr><td><code>color="…"</code></td><td>Un color hexadecimal o una entrada de la paleta per tenyir el glif, la línia o la imatge.</td></tr>
+    <tr><td><code>size="…"</code></td><td>Alçada del símbol en unitats em del text. Per defecte és <code>0.75</code>, l'alçada aproximada d'una majúscula.</td></tr>
   </tbody>
 </table>
 
-El primer que s'escriu de `resource`, `glyph` i `line` decideix el tipus; sense cap dels tres, la directiva queda com a text. El text entre claudàtors és el text alternatiu del símbol: els lectors de pantalla, el PDF etiquetat i el text alternatiu de la imatge el llegeixen en lloc del símbol, i un símbol amb els claudàtors buits és decoratiu. Els símbols es llegeixen als rètols de figura i a tots els textos d'un recurs: peus, notes i cel·les de taula. En aquesta versió no es llegeixen al text de cos, als encapçalaments ni als textos de disseny.
+El primer atribut que aparegui entre `resource`, `glyph` i `line` determina el tipus de símbol; si no n'indiques cap, la directiva es mostra com a text pla. El text entre claudàtors fa de text alternatiu —el que llegiran els lectors de pantalla, el PDF etiquetat i el text alternatiu de la imatge—, mentre que uns claudàtors buits marquen el símbol com a decoratiu. Els símbols funcionen en rètols de figura i en tots els textos d'un recurs (peus, notes i cel·les de taula); en aquesta versió encara no s'interpreten al text de cos, als encapçalaments ni als textos de disseny.
 
 ### labelAnchorUnknown
 
-Un `::label` indica amb `at` una àncora que el recurs de la figura no té. El rètol no es dibuixa; l'EPUB adaptable el continua llistant i el text alternatiu de la imatge l'inclou. L'avís indica el recurs, l'àncora, les àncores que té el recurs (`known`), la llengua, la pàgina i l'interval del text del rètol al text font. Corregeix l'id de l'àncora, afegeix l'àncora al recurs o col·loca el rètol amb `at="x% y%"`.
+Un `::label` fa referència amb `at` a una àncora que no existeix al recurs de la figura. El rètol no es dibuixa sobre la imatge, tot i que l'EPUB adaptable el continua llistant i el text alternatiu de la imatge l'inclou. L'avís detalla el recurs, l'àncora sol·licitada, les àncores existents (`known`), la llengua, la pàgina i l'interval exacte del rètol al text font. Per resoldre'l, corregeix l'identificador de l'àncora, afegeix-la al recurs o posiciona el rètol amb coordenades `at="x% y%"`.
 
-Al tauler Revisió del Sandbox, l'avís porta al rètol al tauler Text, i el botó de l'agulla obre les àncores de la imatge amb aquest nom a punt per col·locar: un clic a la imatge afegeix l'àncora.
+Al tauler Revisió del Sandbox, l'avís et porta directament al rètol dins del tauler Text, i el botó de la xinxeta obre l'editor d'àncores de la imatge amb aquell nom preparat: només cal fer un clic sobre la il·lustració per crear-la.
 
 ### anchorUnlabelled
 
-Una àncora del recurs de la figura té un estil de rètol, però cap `::label` de la figura no hi va en aquesta llengua: el mapa té lloc per a una paraula que aquesta edició no posa. És una nota informativa; `postext check` la mostra com a `info`. Les àncores sense estil, com les d'un personatge de còmic, no generen cap avís. L'avís indica el recurs, l'àncora, el seu estil, la llengua, la pàgina i l'interval de la figura al text font. Escriu el rètol al Markdown d'aquesta llengua o treu l'estil de l'àncora.
+Una àncora del recurs té assignat un estil de rètol, però cap `::label` de la figura no hi escriu text en aquesta llengua: el mapa reserva un espai per a una paraula que manca en aquesta edició. Es tracta d'un avís informatiu (`info` a `postext check`); les àncores sense estil —com les dels personatges d'un còmic— no l'activen. L'avís indica el recurs, l'àncora, el seu estil, la llengua, la pàgina i l'interval de la figura al text font. Escriu el rètol corresponent al Markdown d'aquesta llengua o retira l'estil de l'àncora si no ha de dur text.
 
-Al tauler Revisió, l'avís porta a la figura al tauler Text, i el botó de l'agulla obre les àncores de la imatge per aquella àncora.
+Al tauler Revisió, l'avís enllaça amb la figura al tauler Text i el botó de la xinxeta obre directament aquella àncora sobre la imatge.
 
 ### labelOverflow
 
-Un rètol continua sent més ample que el `width` de la seva àncora fins i tot a l'escala més petita que permet l'estil de rètol (`minScale`): es dibuixa a aquesta escala i sobrepassa l'amplada indicada. L'avís indica el recurs, el text del rètol, l'àncora (cap, si el rètol es col·loca amb percentatges), l'amplada que se li va donar, l'escala a què ha arribat, la llengua, la pàgina i l'interval del text del rètol al text font. Es revisa en cada edició, de manera que una llengua amb paraules més llargues pot desbordar on una altra no ho fa. Eixampla el `width` de l'àncora, escurça la paraula al Markdown d'aquesta edició o redueix el `minScale` de l'estil de rètol. Un rètol xinès o japonès es talla entre caràcters i no desborda d'aquesta manera. Des de postext 1.39.
+Un rètol continua superant el `width` de la seva àncora fins i tot després de reduir-se a l'escala mínima permesa per l'estil (`minScale`), de manera que s'imprimeix a aquesta escala però desbordant la caixa prevista. L'avís informa del recurs, el text afectat, l'àncora (cap si s'ha posicionat en percentatges), l'amplada disponible, l'escala aplicada, la llengua, la pàgina i l'interval del rètol al text font.
+
+Com que la comprovació es fa per a cada edició, una traducció amb mots més llargs pot activar l'avís allà on l'original encaixava sense problemes. Per corregir-lo, eixampla el `width` de l'àncora, escurça el text al Markdown d'aquesta edició o abaixa el `minScale` de l'estil. Els rètols en xinès o japonès es tallen entre caràcters i no pateixen aquest tipus de desbordament (des de postext 1.39).
 
 ### labelOverlap
 
-Les línies de dos rètols d'una mateixa figura es toquen; un rètol amb placa compta com la placa. L'avís el genera el rètol posterior, en l'ordre en què estan escrits, i indica el text del primer rètol anterior que toca i quants rètols anteriors toca en total. La prova fa servir la caixa de cada línia, girada amb el rètol, de manera que una línia curta al costat d'una de llarga deixa lliure el seu costat, i permet que dues línies se superposin fins a una vuitena part de l'alçada d'una línia. Es revisa en cada edició. Mou una de les àncores, redueix el `width` d'un rètol perquè es parteixi o escurça les paraules al Markdown d'aquesta edició. Al tauler Revisió del Sandbox, el botó de la xinxeta obre les àncores de la imatge per l'àncora del rètol. Des de postext 1.39. Amb `overlap: 'allow'` en una àncora, o en el seu estil de rètol, un rètol que l'original imprimeix tocant els veïns (un mapa dens) queda fora de la revisió, i no es dona cap avís per a cap parella on aparegui. Des de postext 1.42. Les zones `avoid` d'una imatge compten com els símbols d'un mapa: rectangles dibuixats sobre els punts i les icones, en el mode **Zones lliures** de les marques de la imatge, en fraccions de la imatge. Si un rètol n'envaeix una, també genera l'avís, amb `symbol 2` en lloc d'un altre rètol (`withSymbol` a les dades), i `overlap: 'allow'` deixa un rètol fora de les dues revisions. Des de postext 1.42.
+Les línies de dos rètols dins d'una mateixa figura se superposen (si un rètol té placa, es mesura la caixa completa de la placa). L'avís s'assigna al rètol posterior en l'ordre del Markdown i indica tant el text del primer rètol anterior amb què xoca com el nombre total de rètols que toca. La comprovació utilitza la caixa ajustada de cada línia girada amb el rètol —de manera que una línia curta al costat d'una de llarga deixa aprofitar l'espai lliure— i tolera una superposició mínima de fins a una vuitena part de l'alçada de línia. Es revisa en cada edició; per resoldre-ho, desplaça una de les àncores, redueix el `width` d'un rètol perquè es parteixi en més línies o escurça'n el redactat. Al tauler Revisió del Sandbox, el botó de la xinxeta obre l'àncora del rètol directament sobre la imatge (des de postext 1.39).
+
+Si l'original imprimeix deliberadament un rètol tocant els veïns —com passa sovint en mapes molt densos—, afegeix `overlap: 'allow'` a l'àncora o al seu estil de rètol perquè quedi exclòs de la comprovació i no generi avisos en cap parella on intervingui (des de postext 1.42).
+
+Les zones `avoid` d'una imatge funcionen de la mateixa manera per protegir símbols, punts o icones del mapa: es dibuixen com a rectangles en fraccions de la imatge des del mode **Zones lliures** de les marques. Si un rètol envaeix una zona d'aquestes, també salta l'avís —mostrant `symbol 2` en lloc d'un altre rètol, amb `withSymbol` a les dades—, i `overlap: 'allow'` exclou el rètol de totes dues comprovacions alhora (des de postext 1.42).
 
 ### figureWordsShared
 
-Una `:::figure` dona textos (`alt`, `caption` o `note`) a un recurs al qual una figura anterior del mateix capítol ja n'havia donat uns altres, i són diferents. Les pàgines mostren els textos de la primera figura i ometen aquests. L'avís indica el recurs, els textos omesos i l'interval al text font del primer; una figura posterior que no dona textos propis no és cap problema. Dona a la figura un recurs propi: un segon recurs que apunti al mateix fitxer d'imatge, amb el seu peu, el seu número i les seves àncores. Al tauler Revisió del Sandbox apareix al grup Figures. Des de postext 1.42.
+Una `:::figure` defineix textos propis (`alt`, `caption` o `note`) per a un recurs al qual una figura anterior del mateix capítol ja n'havia assignat uns altres de diferents. Postext conserva els textos de la primera figura a totes les pàgines del capítol i omet els posteriors. L'avís especifica el recurs, els textos ignorats i la posició al text font del primer; una figura posterior que no declara textos propis no provoca cap problema. Per donar-li textos independents, assigna-li un segon recurs que apunti al mateix fitxer d'imatge, amb el seu peu, el seu número i les seves àncores. Al tauler Revisió del Sandbox apareix dins del grup Figures (des de postext 1.42).

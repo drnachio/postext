@@ -5,6 +5,7 @@ import { InShortSection } from "@/components/landing/sections/InShortSection";
 import { ShowreelSection } from "@/components/landing/sections/ShowreelSection";
 import { AboutSection } from "@/components/landing/sections/AboutSection";
 import { FiguresSection } from "@/components/landing/sections/FiguresSection";
+import { ProfilesSection } from "@/components/landing/sections/ProfilesSection";
 import { FeaturesSection } from "@/components/landing/sections/FeaturesSection";
 import { QuoteSection } from "@/components/landing/sections/QuoteSection";
 import { ShowcaseSection } from "@/components/landing/sections/ShowcaseSection";
@@ -35,6 +36,7 @@ export default async function Home({
         <AboutSection />
         <FiguresSection />
         <div className="h-14 md:h-20" aria-hidden="true" />
+        <ProfilesSection />
         <FeaturesSection />
         <QuoteSection />
         <ShowcaseSection />

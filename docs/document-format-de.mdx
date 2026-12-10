@@ -3,26 +3,26 @@
 export const metadata = {
   title: 'Dokumentformat',
   sidebarTitle: 'Dokumentformat',
-  description: 'Der Ausschnitt aus Markdown, den Postext einliest – Frontmatter, Überschriften, Listen und Codeblöcke –, was Postext übergeht und welche Regeln beim Schreiben von Quelldokumenten gelten',
+  description: 'Welches Markdown Postext einliest – von Frontmatter über Überschriften und Listen bis zu Codeblöcken –, was die Engine bewusst übergeht und worauf Sie beim Schreiben achten sollten',
   lang: 'de',
   lastUpdated: '2026-10-19',
   readingTime: '14 min',
   order: 26,
-  plainSummary: "Diese Seite erklärt, wie Sie einen Text schreiben, den Postext setzen kann. Sie schreiben in Markdown, einer einfachen Schreibweise, in der ein paar Zeichen Überschriften, Listen, fette Wörter und Links kennzeichnen. Diese Seite behandelt die Zeilen am Anfang einer Datei, Überschriften, Listen, Code und die Zeichen, die Postext übergeht. Vier weitere Seiten behandeln Blöcke wie Kästen und Spalten, Zeichen innerhalb einer Zeile, Anmerkungen und Verweise sowie Bilder und Tabellen. Am Ende stehen Ratschläge für Texte, die sich leicht lesen lassen.",
+  plainSummary: "Diese Seite zeigt Ihnen, wie Sie Texte so aufbereiten, dass Postext sie sauber setzen kann. Die Grundlage ist ein überschaubares Markdown, bei dem wenige Zeichen für Überschriften, Listen, Hervorhebungen und Verweise genügen. Sie erfahren, wie der Vorspann am Dateianfang funktioniert, welche Textblöcke und Code-Listings unterstützt werden und welche Syntax Postext bewusst ignoriert. Weitere Seiten der Reihe vertiefen Direktiven, Inline-Auszeichnungen, Anmerkungen sowie Bilder und Tabellen. Zum Schluss finden Sie praktische Schreibregeln für ein zuverlässiges Ergebnis.",
 };
 
 # Dokumentformat
 
-**Postext liest einen bewusst kleinen Markdown-Dialekt.**
+**Postext liest einen bewusst schlanken Markdown-Dialekt.**
 
-Der Parser ist ein von Hand geschriebener Tokenizer – keine vollständige CommonMark-Implementierung –, daher ist das Quellformat eng gefasst und vorhersehbar. Das Ziel ist ein doppeltes: Die Engine soll klein und schnell bleiben, und Dokumente sollen sich ohne Aufwand zwischen Postext und jedem anderen CommonMark-Leser (Obsidian, Pandoc, VS Code …) austauschen lassen. Alles, was auf dieser Seite nicht aufgeführt ist, wird entweder als einfacher Text behandelt oder aus dem Inline-Text entfernt.
+Hinter dem Parser steckt ein eigens entwickelter Tokenizer und keine vollständige CommonMark-Implementierung – das Quellformat bleibt dadurch eng umrissen und verlässlich vorhersagbar. Dahinter stehen zwei Ziele: Die Engine bleibt klein und reaktionsschnell, und Ihre Quelldateien lassen sich mühelos zwischen Postext und gängigen Markdown-Werkzeugen wie Obsidian, Pandoc oder VS Code austauschen. Alles, was auf dieser Seite nicht aufgeführt ist, übernimmt Postext entweder unverändert als normalen Text oder lässt es im Fließtext weg.
 
-Wenn Sie ein Dokument programmatisch aufbauen, liefert Ihnen die Funktion `parseMarkdown` (siehe [Konfiguration › Einlesen](/de/docs/configuration-programmatic-usage#einlesen)) genau die Blockstruktur, die die Layout-Engine verarbeitet.
+Wenn Sie Dokumente programmatisch erzeugen oder vorverarbeiten, liefert Ihnen `parseMarkdown` (siehe [Konfiguration › Einlesen](/de/docs/configuration-programmatic-usage#einlesen)) genau die Blockstruktur, mit der die Layout-Engine weiterarbeitet.
 
 
 ## Frontmatter
 
-Ein Dokument kann mit einem optionalen YAML-Frontmatter-Block beginnen, der zwischen zwei Zeilen `---` steht:
+Am Anfang eines Dokuments kann ein optionaler YAML-Frontmatter-Block stehen, eingerahmt von zwei Zeilen mit `---`:
 
 ```md
 ---
@@ -36,24 +36,24 @@ publishDate: 2026-04-15
 The story begins here…
 ```
 
-Rufen Sie `extractFrontmatter(source)` auf, um das Frontmatter vom Hauptteil zu trennen. Das eingelesene Metadatenobjekt wird zusammen mit dem restlichen Markdown und dem Zeichenoffset zurückgegeben, an dem der Hauptteil beginnt – nützlich, wenn Sie Fehler oder Cursorpositionen auf die ursprüngliche Quelle zurückführen müssen.
+Mit `extractFrontmatter(source)` trennen Sie diesen Vorspann vom eigentlichen Textkörper. Die Funktion liefert das eingelesene Metadatenobjekt, das verbleibende Markdown sowie den Zeichenversatz (Offset) zum Textbeginn – praktisch, wenn Sie Fehlermeldungen oder Cursorpositionen exakt auf die Quelldatei abbilden wollen.
 
-Das Frontmatter wird mit [`gray-matter`](https://github.com/jonschlinkert/gray-matter) eingelesen, daher wird YAML jeder Form angenommen. Postext selbst beachtet nur `title`, `subtitle`, `author` und `publishDate`; weitere Schlüssel bleiben in `PostextContent.metadata` erhalten und stehen Ihnen zur freien Verwendung.
+Postext parst das Frontmatter mit [`gray-matter`](https://github.com/jonschlinkert/gray-matter) und verarbeitet damit beliebiges gültiges YAML. Die Engine selbst wertet nur `title`, `subtitle`, `author` und `publishDate` aus; alle weiteren Schlüssel bleiben in `PostextContent.metadata` erhalten und stehen Ihrer eigenen Verarbeitung frei zur Verfügung.
 
-Ein Block, der kein gültiges YAML ist – ein nicht geschlossenes Anführungszeichen, Text nach einem Wert in Anführungszeichen –, hält den Satz nicht an: `extractFrontmatter` gibt keine Metadaten zurück, den Text nach dem schließenden `---` als Hauptteil und in `error` die Fehlermeldung des Parsers. Das Dokument wird ohne seine Metadaten gesetzt, und der Build führt einen Eintrag `invalidFrontmatter` in `contentWarnings` (die Sandbox zeigt ihn als **Ungültiges Frontmatter** an).
+Selbst fehlerhaftes YAML – etwa ein fehlendes schließendes Anführungszeichen oder nachgestellter Text hinter einem Wert in Anführungszeichen – hält den Satz nicht an: `extractFrontmatter` gibt dann leere Metadaten, den Text ab dem schließenden `---` als Hauptteil und die Fehlermeldung des Parsers im Feld `error` zurück. Das Dokument wird ohne Metadaten gesetzt, und der Build protokolliert einen Eintrag `invalidFrontmatter` in `contentWarnings` (in der Sandbox erscheint er als **Ungültiges Frontmatter**).
 
-YAML gibt seinen Werten Typen: `1984` ist eine Zahl, `2026-04-15` ein Datum, `[Ana Gil, Luis Paz]` eine Liste. Postext gibt jedes dieser vier Felder als Text aus, gleich welchen Typ der Wert hat:
+YAML versieht seine Werte automatisch mit Datentypen: `1984` ist eine Zahl, `2026-04-15` ein Datum, `[Ana Gil, Luis Paz]` eine Liste. Postext überführt jedes der vier Kernfelder unabhängig vom YAML-Typ in eine lesbare Zeichenkette:
 
-- eine Zahl in einfacher Dezimalschreibweise, einen Wahrheitswert als `true` oder `false` (aus `title: 1984` wird *1984*). YAML liest eine Zahl als Wert, nicht Ziffer für Ziffer: Aus `1.50` wird *1.5*, aus `017` (oktal) *15*, aus `1:30` (Basis 60) *90*;
-- ein Datum als Kalendertag, ausgeschrieben in der Sprache des Dokuments – der Einstellung `locale` oder, falls sie fehlt, der Sprache der Silbentrennung: Aus `publishDate: 2026-04-15` wird auf Englisch *April 15, 2026*, auf Spanisch *15 de abril de 2026*, auf Deutsch *15. April 2026*. Arabische Daten folgen dem gregorianischen Kalender, sofern die Sprachkennung keinen anderen angibt (`ar-u-ca-islamic` ergibt das Hidschra-Datum), und verwenden die Ziffern, die die Sprachkennung vorgibt (`ar-EG`: ١٥ أبريل ٢٠٢٦; `ar-u-nu-latn`: 15 أبريل 2026). Bei einem Datum mit Uhrzeit wird der Tag nach UTC ausgegeben und die Uhrzeit weggelassen: `2026-09-24T23:30:00-05:00` ist der 25. um 04:30 UTC und ergibt *September 25, 2026*;
-- eine Liste als ihre durch Kommas verbundenen Einträge (aus `author: [Ana Gil, Luis Paz]` wird *Ana Gil, Luis Paz*).
+- eine **Zahl** in einfacher Dezimalschreibweise, einen **Wahrheitswert** als `true` oder `false` (`title: 1984` wird zu *1984*). Da YAML Zahlen nach ihrem Wert und nicht ziffernweise einliest, wird aus `1.50` *1.5*, aus `017` (oktal) *15* und aus `1:30` (Basis 60) *90*;
+- ein **Datum** als ausgeschriebener Kalendertag in der Sprache des Dokuments – bestimmt durch `locale` oder, falls diese fehlt, durch die Sprache der Silbentrennung: `publishDate: 2026-04-15` ergibt im Englischen *April 15, 2026*, im Spanischen *15 de abril de 2026* und im Deutschen *15. April 2026*. Arabische Datumsangaben folgen dem gregorianischen Kalender, sofern die Sprachkennung keinen anderen vorgibt (`ar-u-ca-islamic` wählt den Hidschra-Kalender), und nutzen die Ziffernform der jeweiligen Kennung (`ar-EG`: ١٥ أبريل ٢٠٢٦; `ar-u-nu-latn`: 15 أبريل 2026). Enthält ein Wert zusätzlich eine Uhrzeit, rechnet Postext ihn in UTC um und gibt nur das Datum aus: `2026-09-24T23:30:00-05:00` entspricht 04:30 UTC am 25. und wird zu *September 25, 2026*;
+- eine **Liste** als kommagetrennte Aufzählung (`author: [Ana Gil, Luis Paz]` wird zu *Ana Gil, Luis Paz*).
 
-Setzen Sie einen Wert in Anführungszeichen, damit er genau so ausgegeben wird, wie er geschrieben ist – etwa eine Zahl, deren Ziffern erhalten bleiben müssen, oder ein Datum, dessen Tag sich nicht verschieben darf: `publishDate: "15/04/2026"`, `title: "1984"`. Dieser Text gelangt in `doc.metadata`, in die Platzhalter (`{title}`, `{publishDate}` …) und in Titel und Autor des PDFs. Hat eines der vier Felder keine Textform – eine verschachtelte Map, ein leeres `title:` –, fehlt es in `doc.metadata`. `extractFrontmatter` gibt die Werte weiterhin mit den Typen zurück, die YAML ihnen gegeben hat; `metadataText(value, locale)` liefert den Text, den Postext für einen solchen Wert ausgibt.
+Setzen Sie einen Wert in Anführungszeichen, wenn seine exakte Schreibweise erhalten bleiben soll – etwa bei Kennzahlen mit führenden Nullen oder einem Datum ohne Zeitzonenverschiebung: `publishDate: "15/04/2026"`, `title: "1984"`. Diese Zeichenkette wandert unverändert in `doc.metadata`, in die Platzhalter der Gestaltung (`{title}`, `{publishDate}` …) sowie in Titel und Autor des PDFs. Besitzt eines der vier Felder keine Textform (etwa eine verschachtelte Map oder ein leeres `title:`), entfällt es in `doc.metadata`. `extractFrontmatter` liefert die Werte weiterhin mit ihren ursprünglichen YAML-Typen; `metadataText(value, locale)` gibt genau den Text zurück, den Postext daraus bildet.
 
 
 ## Blockelemente
 
-Postext erkennt sieben Arten von Textblöcken und Code-Listings, dazu die [Direktiven](/de/docs/document-format-directives) und [eingebetteten Ressourcen](/de/docs/document-format-resources), die eigene Seiten beschreiben. Blöcke enden immer an einer Leerzeile oder am Beginn eines anderen Blocks.
+Postext erkennt sieben Arten von Textblöcken sowie Code-Listings; hinzu kommen die [Direktiven](/de/docs/document-format-directives) und [eingebetteten Ressourcen](/de/docs/document-format-resources), denen eigene Seiten gewidmet sind. Jeder Block endet an einer Leerzeile oder mit dem Beginn des nächsten Blocks.
 
 <Illustration name="BlockTypesGallery" data='{"title": "Textblöcke auf einen Blick", "desc": "Die sieben Arten von Textblöcken, die Postext erkennt: Überschrift, Absatz, Zitat, ungeordnete Liste, geordnete Liste, Aufgabenliste und abgesetzte Formel, jeweils mit ihrer Markdown-Syntax. Direktiven und eingebettete Ressourcen werden gesondert behandelt.", "caption": "Jede Art von Textblock und ihre Markdown-Schreibweise.", "blocks": [{"name": "Überschrift", "syntax": "# Title", "color": "blue"}, {"name": "Absatz", "syntax": "Einfache Textzeilen", "color": "orange"}, {"name": "Zitat", "syntax": "> quoted text", "color": "green"}, {"name": "Ungeordnete Liste", "syntax": "- item", "color": "purple"}, {"name": "Geordnete Liste", "syntax": "1. item", "color": "pink"}, {"name": "Aufgabenliste", "syntax": "- [x] done", "color": "teal"}, {"name": "Abgesetzte Formel", "syntax": "$$ \\int f(x) $$", "color": "blue"}]}' />
 
@@ -69,65 +69,67 @@ Postext erkennt sieben Arten von Textblöcken und Code-Listings, dazu die [Direk
     <tr>
       <td>Überschrift</td>
       <td><code># Title</code> … <code>###### H6</code></td>
-      <td>Ein bis sechs <code>#</code>-Zeichen, gefolgt von einem Leerzeichen und dem Text der Überschrift. Die Ebenen 1–6 entsprechen direkt der Konfiguration <code>headings.levels</code>.</td>
+      <td>Ein bis sechs <code>#</code>-Zeichen, gefolgt von einem Leerzeichen und dem Überschriftentext. Die Ebenen 1 bis 6 entsprechen direkt den Stufen in <code>headings.levels</code>.</td>
     </tr>
     <tr>
       <td>Absatz</td>
       <td>Einfacher Text über eine oder mehrere Zeilen</td>
-      <td>Aufeinanderfolgende nicht leere Zeilen ohne besondere Bedeutung werden mit einem einzelnen Leerzeichen verbunden und als ein Absatz ausgegeben. Zwischen zwei chinesischen oder japanischen Zeichen (Ideogramme, Kana, Satzzeichen voller Breite sowie typografische Anführungszeichen, Striche oder Auslassungspunkte daneben) entfällt das Zeilenende stattdessen, wie in CSS, sodass ein chinesischer Absatz in der Quelle an beliebiger Stelle umbrochen werden darf. Steht das Zeilenende zwischen zwei solchen Satzzeichen (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>), entscheiden die Zeichen außen daneben: Das Zeilenende entfällt, wenn eines davon chinesisch oder japanisch ist, und <code>“hello”⏎“bye”</code> behält sein Leerzeichen. Koreanisch behält sein Leerzeichen. Ein in der Quelle getippter Zeilenumbruch bleibt nicht erhalten, es sei denn, die Zeile endet mit einem Backslash (ein erzwungener Zeilenumbruch, siehe <a href="/de/docs/document-format-directives#zeilenumbrüche">Zeilenumbrüche</a>); eine Leerzeile beginnt einen neuen Absatz. Ein im Text getippter Tabulator ist ebenfalls ein Wortzwischenraum, sofern das Absatzformat keine Tabstopps setzt; <code>:tab</code> ist immer ein Tabulator (siehe <a href="/de/docs/document-format-inline#tabulatoren-und-tabstopps">Tabulatoren und Tabstopps</a>). Ein Gedicht, dessen Zeilen so bleiben müssen, wie sie geschrieben sind, gehört in einen Block <a href="/de/docs/document-format-directives#verse"><code>:::verse</code></a>.</td>
+      <td>Aufeinanderfolgende nicht leere Zeilen ohne besondere Block-Syntax fasst Postext – durch ein einzelnes Leerzeichen getrennt – zu einem Absatz zusammen. Zwischen zwei chinesischen oder japanischen Zeichen (Ideogramme, Kana, Satzzeichen voller Breite sowie angrenzende typografische Anführungszeichen, Striche oder Auslassungspunkte) entfällt dieses Zeilenende wie in CSS, sodass sich chinesische Absätze im Quelltext an beliebiger Stelle umbrechen lassen. Steht der Umbruch zwischen zwei solchen Satzzeichen (<code>“你好”⏎“再见”</code>, <code>他说……⏎“好”</code>), entscheiden die benachbarten Zeichen außen: Das Leerzeichen entfällt, sobald eines davon chinesisch oder japanisch ist; <code>“hello”⏎“bye”</code> behält sein Leerzeichen, und im Koreanischen bleibt es ebenfalls erhalten. Einfache Zeilenumbrüche im Quelltext werden nicht übernommen, es sei denn, die Zeile endet mit einem Backslash (erzwungener Zeilenumbruch, siehe <a href="/de/docs/document-format-directives#zeilenumbrüche">Zeilenumbrüche</a>); eine Leerzeile beginnt einen neuen Absatz. Ein getippter Tabulator wirkt wie ein Wortzwischenraum, sofern das Absatzformat keine Tabstopps definiert; <code>:tab</code> erzeugt immer einen echten Tabulator (siehe <a href="/de/docs/document-format-inline#tabulatoren-und-tabstopps">Tabulatoren und Tabstopps</a>). Gedichte, bei denen jede Zeile exakt stehen bleiben muss, gehören in einen <a href="/de/docs/document-format-directives#verse"><code>:::verse</code></a>-Block.</td>
     </tr>
     <tr>
       <td>Zitat</td>
       <td><code>&gt; quoted text</code></td>
-      <td>Jede Zeile des Zitats muss mit <code>&gt;</code> beginnen (danach ein optionales Leerzeichen). Aufeinanderfolgende Zitatzeilen verschmelzen zu einem einzigen Zitatblock und werden wie Absatzzeilen verbunden. Gesetzt wird er so, wie es <code>bodyText.blockquote</code> vorgibt: grau und kursiv mit dem Erstzeileneinzug des Fließtexts, sofern Sie nichts daran ändern (siehe <a href="/de/docs/configuration-text#zitate">Konfiguration › Zitate</a>).</td>
+      <td>Jede Zeile beginnt mit <code>&gt;</code> (optional gefolgt von einem Leerzeichen). Aufeinanderfolgende Zitatzeilen verschmelzen zu einem einzigen Block und werden wie Absatzzeilen verbunden. Gesetzt wird er gemäß <code>bodyText.blockquote</code> – standardmäßig grau und kursiv mit dem Erstzeileneinzug des Grundtexts, sofern Sie nichts anderes festlegen (siehe <a href="/de/docs/configuration-text#zitate">Konfiguration › Zitate</a>).</td>
     </tr>
     <tr>
       <td>Ungeordnete Liste</td>
       <td><code>- item</code>, <code>* item</code>, <code>+ item</code></td>
-      <td>Jede der drei Aufzählungsmarken wird angenommen. Ein Eintrag wird unter dem Eintrag darüber verschachtelt, wenn seine Marke mindestens zwei Spalten weiter eingerückt ist als die Marke jenes Eintrags: zwei Leerzeichen unter <code>-</code>, zwei oder drei unter <code>1.</code> (die Spalte seines Texts, wie in CommonMark), bis zu einer maximalen Tiefe von 5.</td>
+      <td>Alle drei Aufzählungszeichen sind zulässig. Ein Eintrag wird unter dem vorangehenden verschachtelt, wenn sein Zeichen mindestens zwei Spalten weiter eingerückt ist als dessen Marke – etwa zwei Leerzeichen unter <code>-</code> oder zwei bis drei unter <code>1.</code> (ab der Textspalte, wie in CommonMark). Die maximale Tiefe beträgt 5.</td>
     </tr>
     <tr>
       <td>Geordnete Liste</td>
       <td><code>1. item</code>, <code>2) item</code></td>
-      <td>Ziffern, gefolgt von <code>.</code> oder <code>)</code>: europäische Ziffern oder die arabisch-indischen (<code>١.</code>) und persischen (<code>۱.</code>), die eine arabische oder persische Tastatur tippt. Die Startnummer bleibt erhalten (eine Liste kann also bei 5 oder bei 0 beginnen). Das in der Ausgabe gesetzte Trennzeichen stammt aus <code>orderedLists.separator</code>, nicht aus der Quelle.</td>
+      <td>Ziffern mit anschließendem <code>.</code> oder <code>)</code>: unterstützt werden europäische Ziffern sowie die arabisch-indischen (<code>١.</code>) und persischen (<code>۱.</code>) Ziffern arabischer bzw. persischer Tastaturen. Die Startnummer bleibt erhalten (eine Liste kann also bei 5 oder bei 0 beginnen). Das Trennzeichen in der Ausgabe stammt aus <code>orderedLists.separator</code>, nicht aus der Quelle.</td>
     </tr>
     <tr>
       <td>Aufgabenliste (GFM)</td>
       <td><code>- [ ] todo</code>, <code>- [x] done</code></td>
-      <td>Ein ungeordneter Eintrag mit einem Kontrollkästchen in eckigen Klammern. Angenommen werden ein kleines <code>x</code> und ein großes <code>X</code>. Die Engine zeichnet das Kästchen, mit einem Häkchen, wenn die Aufgabe erledigt ist; ein in <code>taskCheckboxChar</code> / <code>taskCheckedChar</code> angegebenes Zeichen wird an seiner Stelle als Text gesetzt.</td>
+      <td>Ein ungeordneter Eintrag mit einem Kontrollkästchen in eckigen Klammern (<code>x</code> oder <code>X</code> für erledigt). Die Engine zeichnet das Kästchen – abgehakt bei erledigten Aufgaben; sind <code>taskCheckboxChar</code> bzw. <code>taskCheckedChar</code> gesetzt, gibt sie stattdessen diese Zeichen als Text aus.</td>
     </tr>
     <tr>
       <td>Abgesetzte Formel</td>
       <td><code>$$ … $$</code></td>
-      <td>Eine LaTeX-Formel, als eigener Block gesetzt. Sie wird auf der Spalte zentriert, wie eine Überschrift am Grundlinienraster ausgerichtet und in der PDF-Ausgabe als Vektorgrafik beibehalten. Die einzeilige Form und die mehrzeilige Blockform sind unter <a href="/de/docs/document-format-inline#mathematische-formeln">Mathematische Formeln</a> beschrieben.</td>
+      <td>Eine eigenständige LaTeX-Formel als eigener Block. Sie wird in der Spalte zentriert, wie eine Überschrift am Grundlinienraster ausgerichtet und im PDF als Vektorgrafik bewahrt. Die einzeilige und mehrzeilige Form beschreibt <a href="/de/docs/document-format-inline#mathematische-formeln">Mathematische Formeln</a>.</td>
     </tr>
     <tr>
       <td>Codeblock</td>
       <td><code>```js</code> … <code>```</code>, <code>~~~</code> … <code>~~~</code></td>
-      <td>Ein Listing, so belassen, wie es geschrieben ist: jedes Leerzeichen, jeder Tabulator und jeder Zeilenumbruch, nichts wird als Markdown gelesen. Wird Zeile für Zeile in der Codeschrift in einem Kasten gesetzt. Siehe <a href="#codeblöcke">Codeblöcke</a>.</td>
+      <td>Ein Listing im Originalzustand: Jedes Leerzeichen, jeder Tabulator und jeder Zeilenumbruch bleibt erhalten, Markdown wird nicht interpretiert. Der Block wird zeilenweise in der Codeschrift in einem Kasten gesetzt (siehe <a href="#codeblöcke">Codeblöcke</a>).</td>
     </tr>
   </tbody>
 </table>
 
-Eine einzelne Leerzeile zwischen zwei Listeneinträgen wird toleriert – die Liste bleibt zusammen. Zwei oder mehr Leerzeilen beenden die Liste.
+Eine einzelne Leerzeile zwischen zwei Listeneinträgen hält die Liste zusammen; zwei oder mehr Leerzeilen beenden sie.
 
-Listen verschiedener Art auf derselben Tiefe werden angenommen (Sie können mitten in einer Folge von ungeordnet zu geordnet wechseln), doch die Engine behandelt die Folgen für die Nummerierung als getrennt. In der Praxis bleiben Sie besser bei einer Art je Tiefe, sofern Sie keinen Grund zum Mischen haben.
+Unterschiedliche Listentypen auf derselben Ebene sind erlaubt (Sie können etwa mitten in einer Aufzählung zu einer nummerierten Liste wechseln), allerdings zählt die Engine für jeden Typ getrennt. In der Praxis bleiben Sie am besten bei einer Listenart je Ebene, solange nichts für einen Wechsel spricht.
 
 <Illustration name="ListNesting" data='{"title": "Verschachtelungstiefe von Listen", "desc": "Ein Listeneintrag wird unter dem Eintrag darüber verschachtelt, wenn er über dessen Marke hinaus eingerückt ist: zwei Leerzeichen unter einem Aufzählungszeichen, bis zu einer maximalen Tiefe von fünf. Jede Ebene ist weiter eingerückt und kann ein anderes Aufzählungszeichen verwenden.", "caption": "Zwei Leerzeichen je Ebene unter einem Aufzählungszeichen. Maximale Tiefe: fünf.", "level1": "Ebene 1", "level2": "Ebene 2 – zwei Leerzeichen eingerückt", "level3": "Ebene 3 – vier Leerzeichen eingerückt", "indentNote": "Zwei Leerzeichen Einzug unter einem Aufzählungszeichen, drei unter „1.“. Maximale Tiefe: 5."}' />
 
 ### Attribute von Überschriften
 
-Eine Überschriftenzeile kann mit einem Attributblock in geschweiften Klammern enden – mit derselben Syntax `key="value"`, die Direktiven verwenden:
+Eine Überschrift kann am Zeilenende einen Attributblock in geschweiften Klammern tragen – in derselben `key="value"`-Syntax wie Direktiven:
 
 ```markdown
 # The Long Road {author="I. Zango Martín" year=1998}
 ```
 
-Die Klammern und ihr Inhalt werden aus dem Text der Überschrift entfernt (der Titel oben erscheint als *The Long Road*) und an der Überschrift als `attrs` gespeichert. Gestaltungsfelder erhalten sie als Platzhalter `{attr.<key>}`: im erweiterten Gestaltungsfeld der Überschrift selbst sowie in Kopf- und Fußzeilen, wo sie aus der H1 des aktuellen Kapitels aufgelöst werden. Erkannt wird nur ein vollständig geschlossener Block ohne innere Klammern ganz am Zeilenende, nach einem Leerzeichen oder, da chinesische Titel ohne Leerzeichen geschrieben werden, direkt nach einem chinesischen oder japanischen Zeichen (`# 回目{style="x"}`). Der Block wird nur übernommen, wenn die unten beschriebene Attributsyntax ihn vollständig liest: `{x, y}`, `{紅樓|hóng lóu}` und ein einzelnes `{}` bleiben im Titel, ebenso ein einzelnes Attribut ohne Wert, das direkt am Titel klebt (`# 第一回{draft}`). Attribute werden durch Leerzeichen getrennt, daher bleiben auch ein Block mit Kommas (`{a="1", b="2"}`) und Pandocs `{.class}` im Titel. Pandocs Bezeichner `{#id}` wird gelesen: Er entspricht `id="…"` und macht die Überschrift zum Ziel von [Querverweisen](/de/docs/document-format-notes-references#querverweise-und-verweisziele). Ein in einer anderen Schrift geschriebener Schlüssel wird gelesen und mit einer Warnung verworfen (siehe unten), sodass `# 回目{style="x" 作者=曹雪芹}` dennoch `style` übernimmt. Siehe **Konfiguration → Kopf- und Fußzeilen**.
+Die geschweiften Klammern samt Inhalt entfernt der Parser aus dem Titel (aus dem Beispiel oben wird *The Long Road*) und speichert die Werte an der Überschrift unter `attrs`. Gestaltungselemente greifen über `{attr.<key>}` darauf zu: sowohl im erweiterten Gestaltungsfeld der Überschrift selbst als auch in Kopf- und Fußzeilen, wo der Wert jeweils aus der Hauptüberschrift (H1) des laufenden Kapitels stammt.
 
-Ein Wert, den ein Gestaltungstext ausgibt, kann sich über mehrere Zeilen erstrecken: Die beiden Zeichen `\n` beginnen dort eine neue Zeile, unabhängig vom `overflow` des Elements (`to="Firma X\nStrasse 1\n10115 Berlin"` ergibt eine dreizeilige Anschrift). Mit `inlineMarks` am Element gelten auch Inline-Auszeichnungen im Wert: `authors="Ana Ruiz^1^, Luis Gil^2^"` setzt die Nummern der Affiliationen hochgestellt. Diese Escape-Sequenz gehört zu Attributwerten (und zu den eigenen Vorlagen der Gestaltung): Die Zeichen `\n` im Text einer Überschrift, etwa in Inline-Code, werden so ausgegeben, wie sie geschrieben sind.
+Erkannt wird nur ein vollständig geschlossener Block ohne innere Klammern ganz am Zeilenende – nach einem Leerzeichen oder, da chinesische und japanische Titel ohne Wortabstand geschrieben werden, direkt nach einem Zeichen (`# 回目{style="x"}`). Die gesamte Angabe muss der unten beschriebenen Attributsyntax folgen: Ungültige Konstrukte wie `{x, y}`, `{紅樓|hóng lóu}`, ein leeres `{}`, direkt anhaftende Einzelwerte (`# 第一回{draft}`), kommagetrennte Paare (`{a="1", b="2"}`) oder Pandocs `{.class}` verbleiben wörtlich im Überschriftentext. Pandocs ID-Kurzform `{#id}` wird hingegen als `id="…"` interpretiert und macht die Überschrift zum Ziel von [Querverweisen](/de/docs/document-format-notes-references#querverweise-und-verweisziele). Ein Attributschlüssel in einer anderen Schrift wird übersprungen und mit einer Warnung gemeldet (siehe unten), sodass `# 回目{style="x" 作者=曹雪芹}` dennoch `style` übernimmt. Weitere Einzelheiten stehen unter **Konfiguration → Kopf- und Fußzeilen**.
 
-Zwei Attribute haben eine eigene Bedeutung. `style="<id>"` wendet einen benannten [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) auf die Überschrift an – etwa für ein Vorwort oder eine Autorenliste mit eigener Auftaktgestaltung, eigenen Kolumnentiteln, eigener Seitengeometrie und eigener Typografie des Grundtexts, ohne Kapitelnummer, wenn der Stil `numbered: false` angibt. `toc="false"` (oder `"true"`) legt abweichend fest, ob `:::toc` die Überschrift aufführt:
+Attributwerte in Gestaltungselementen können mehrzeilig sein: Die Zeichenfolge `\n` erzwingt dort einen Zeilenumbruch, unabhängig vom `overflow`-Verhalten des Elements (`to="Firma X\nStrasse 1\n10115 Berlin"` ergibt eine dreizeilige Anschrift). Ist am Element `inlineMarks` aktiv, greifen auch Inline-Auszeichnungen im Wert: `authors="Ana Ruiz^1^, Luis Gil^2^"` setzt die Nummern der Affiliationen hochgestellt. Diese Escape-Sequenz gilt ausschließlich in Attributwerten und Gestaltungsvorlagen; im eigentlichen Überschriftentext – etwa in Inline-Code – bleibt `\n` wörtlich stehen.
+
+Zwei Attribute übernehmen besondere Steuerungsaufgaben: `style="<id>"` weist der Überschrift einen benannten [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) zu – ideal etwa für ein Vorwort oder ein Autorenverzeichnis mit eigener Auftaktgestaltung, eigenen Kolumnentiteln, eigener Seitengeometrie und abweichender Grundschrift (bei `numbered: false` zudem ohne Kapitelnummer). `toc="false"` (oder `"true"`) legt abweichend fest, ob `:::toc` die Überschrift aufführt:
 
 ```markdown
 # Preface {style="front-matter"}
@@ -135,7 +137,13 @@ Zwei Attribute haben eine eigene Bedeutung. `style="<id>"` wendet einen benannte
 # Contents {style="front-matter" toc="false"}
 ```
 
-Zwei weitere ändern, was eine Überschrift ausgibt und wie sie gezählt wird. `hidden="true"` (oder `"false"`) überschreibt das `hidden` der Ebene oder des Stils der Überschrift: Eine verborgene Überschrift gibt nichts aus und nimmt keinen Platz ein – im Fluss wie in einem `:::callout`-Kasten –, beginnt aber weiterhin ihre Seite, wird mitgezählt und erscheint im Inhaltsverzeichnis, in den Kolumnentiteln `{chapterTitle}` und in den PDF-Lesezeichen. `jidori=N` verteilt eine einzeilige Überschrift gleichmäßig auf die Breite von `N` ihrer eigenen Zeichen (字取り: `# 序章 {jidori=3}` ergibt 序　章), und `jidori=0` schaltet die gleichmäßige Verteilung ab, die ihre Ebene oder ihr Stil vorsieht (siehe [Konfiguration › Überschreibungen pro Ebene](/de/docs/configuration-headings#überschreibungen-pro-ebene)). `indent=N` rückt eine einzelne Überschrift um `N` Zeichen des Grundtexts vom Zeilenanfang ein (字下げ: `## 一 {indent=5}`) und hat Vorrang vor dem `indent` ihrer Ebene oder ihres Stils; eine bloße Zahl zählt Gevierte des Grundtexts, `0` setzt die Überschrift an den Zeilenanfang, und das Attribut wirkt in senkrechtem und waagerechtem Text gleich. `firstLineIndent=N` rückt nur die erste Zeile einer einzelnen Überschrift ein und hat Vorrang vor dem `firstLineIndent` ihrer Ebene oder ihres Stils; ihre übrigen Zeilen beginnen dort, wo `indent` sie hinsetzt (die Überschriften nach GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`). Längen werden wie bei `indent` gelesen, und `0` hebt den Einzug der Ebene auf. `startAt=N`, eine positive ganze Zahl, setzt den Ebenenzähler der Überschrift auf `N`, statt ihn weiterzuzählen; die folgenden Überschriften zählen von dort aus weiter, auch in späteren Kapiteln, und die Ebenen darunter beginnen wie üblich unter ihr neu. Mit einem Überschriftenstil, der Anhänge mit Buchstaben zählt (`numberingTemplate: 'Appendix {1:A}'`), beginnt der erste Anhang die Zählung neu, sodass er *Appendix A* lautet, statt an die Kapitel anzuschließen:
+Fünf weitere Attribute steuern Sichtbarkeit, Verteilung, Einzug und Zählung einzelner Überschriften:
+
+- **`hidden="true"` / `"false"`**: Überschreibt das `hidden`-Verhalten der Ebene oder des Stils. Eine verborgene Überschrift wird nicht gedruckt und beansprucht keinen Platz (weder im Fließtext noch in einem `:::callout`-Kasten), beginnt aber weiterhin ihre Seite, zählt bei der Nummerierung mit und erscheint im Inhaltsverzeichnis, in `{chapterTitle}`-Kolumnentiteln sowie in den PDF-Lesezeichen.
+- **`jidori=N`**: Verteilt eine einzeilige Überschrift gleichmäßig auf die Breite von `N` ihrer eigenen Zeichen (字取り: `# 序章 {jidori=3}` ergibt 序　章). Mit `jidori=0` schalten Sie die Verteilung aus, die Ebene oder Stil sonst vorsehen (siehe [Konfiguration › Überschreibungen pro Ebene](/de/docs/configuration-headings#überschreibungen-pro-ebene)).
+- **`indent=N`**: Rückt eine einzelne Überschrift um `N` Zeichen des Grundtexts vom Zeilenanfang ein (字下げ: `## 一 {indent=5}`) und hat Vorrang vor dem `indent` ihrer Ebene oder ihres Stils. Eine bloße Zahl zählt Gevierte des Grundtexts; `0` setzt die Überschrift an den Zeilenanfang. Das Attribut wirkt in senkrechtem und waagerechtem Text identisch.
+- **`firstLineIndent=N`**: Rückt nur die erste Zeile der Überschrift ein und hat Vorrang vor dem `firstLineIndent` von Ebene oder Stil; die Folgezeilen beginnen dort, wo `indent` sie platziert (typisch für Überschriften nach GB/T 9704: `## 关于加强管理的通知 {firstLineIndent=2}`). Längen werden wie bei `indent` gelesen; `0` hebt den Einzug der Ebene auf.
+- **`startAt=N`**: Setzt als positive ganze Zahl den Ebenenzähler der Überschrift auf `N`, statt weiterzuzählen. Nachfolgende Überschriften zählen von dort aus weiter (auch in späteren Kapiteln), und untergeordnete Ebenen beginnen wie gewohnt unter ihr neu. Bei einem Überschriftenstil, der Anhänge mit Buchstaben zählt (`numberingTemplate: 'Appendix {1:A}'`), startet der erste Anhang dadurch neu mit *Appendix A*, statt an die Kapitelnummern anzuschließen:
 
 ```markdown
 # To my mother {hidden="true" toc="false"}
@@ -147,7 +155,7 @@ Zwei weitere ändern, was eine Überschrift ausgibt und wie sie gezählt wird. `
 
 ### Initialen
 
-Ein Absatz beginnt mit einer Initiale, wenn die Ebene oder der Stil seiner Überschrift oder das Absatzformat seiner Gruppe `:::paragraphs` eine vorsieht (siehe [Konfiguration › Initialen](/de/docs/configuration-text#initialen)): Der erste Buchstabe wird groß neben die ersten Zeilen gesetzt, die um ihn herum verkürzt werden. Im Absatz selbst steht keine Auszeichnung; der Text wird wie gewohnt geschrieben, und der Buchstabe bleibt beim Kopieren, bei der Suche und in der Quellenzuordnung Teil seines Worts. Ein Attribut `dropcap` schaltet sie für ein Kapitel oder eine Gruppe um:
+Beginnt ein Kapitel oder eine Gruppe `:::paragraphs` mit einer Initiale – gesteuert über die Überschriftenebene, den Überschriftenstil oder das Absatzformat (siehe [Konfiguration › Initialen](/de/docs/configuration-text#initialen)) –, setzt Postext den ersten Buchstaben groß neben die entsprechend verkürzten Anfangszeilen. Im Absatz selbst ist keine Auszeichnung nötig; der Text bleibt normal geschrieben, sodass Kopieren, Suche und Quellenzuordnung das Anfangswort intakt lassen. Mit dem Attribut `dropcap` schalten Sie die Initiale gezielt für ein Kapitel oder eine Absatzgruppe um:
 
 ```markdown
 # Lost {dropcap=false}
@@ -159,13 +167,15 @@ The lamp of the first entry opens with an initial.
 :::
 ```
 
-In einer Überschriftenzeile lässt `dropcap=false` den Absatz nach dieser Überschrift ohne die Initiale, die ihre Ebene oder ihr Stil vorsieht, `dropcap=N` setzt sie über `N` Zeilen, und ein bloßes `dropcap` gibt diesem Absatz eine Initiale (über drei Zeilen, in der Schrift des Absatzes), wo die Ebene keine vorsieht. In der öffnenden Zeile `:::paragraphs` bewirkt das Attribut dasselbe für den ersten Absatz der Gruppe oder für jeden Absatz, wenn das Absatzformat `each: true` angibt. Bei der Suche nach dem Absatz nach einer Überschrift werden Blöcke, Direktiven, aus dem Fluss gelöste Kästen und gleitende Abbildungen übersprungen; ein Absatz in einem Kasten, einem Listeneintrag, einem Zitat oder einem Gedicht erhält nie eine Initiale. Seit postext 1.23.
+An einer Überschrift unterdrückt `dropcap=false` die sonst vorgesehene Initiale, `dropcap=N` setzt sie über `N` Zeilen, und ein bloßes `dropcap` verleiht diesem Absatz eine dreizeilige Initiale in der Absatzschrift, auch wo die Ebene keine vorsieht. In der öffnenden Zeile von `:::paragraphs` bewirkt das Attribut dasselbe für den ersten Absatz der Gruppe – oder für jeden Absatz, wenn das Absatzformat `each: true` vorgibt.
 
-Auf einer zusammengesetzten Seite sind die Rahmen fortlaufender Text: `:::paragraphs{style="auftakt" dropcap}` in einem Rahmen eröffnet dessen ersten Absatz mit der Initiale. In einem `:::callout`-Kasten bekommen die Absätze keine, und wer dort eine verlangt, erhält eine `dropCap`-Warnung.
+Bei der Suche nach dem ersten Absatz hinter einer Überschrift überspringt die Engine Zwischenblöcke, Direktiven, aus dem Fluss gelöste Kästen und gleitende Abbildungen. Ein Absatz innerhalb eines Kastens, eines Listeneintrags, eines Zitats oder eines Gedichts erhält niemals eine Initiale. (Verfügbar seit postext 1.23.)
+
+Auf einer zusammengesetzten Seite fließt der Text in den Rahmen fortlaufend: `:::paragraphs{style="auftakt" dropcap}` eröffnet den ersten Absatz eines Rahmens mit einer Initiale. In einem `:::callout`-Kasten sind Initialen hingegen nicht vorgesehen; ein gesetztes `dropcap` erzeugt dort eine `dropCap`-Warnung.
 
 ### Codeblöcke
 
-Ein Listing steht in einem Codeblock zwischen zwei Zeilen aus drei oder mehr Backticks (oder drei oder mehr Tilden), jede für sich allein, um höchstens drei Leerzeichen eingerückt. Alles dazwischen bleibt so, wie es geschrieben ist: führende Leerzeichen und Folgen von Leerzeichen, Tabulatoren, Leerzeilen und Zeilen, die mit `#`, `-`, `1.`, `>`, `$` oder `:::` beginnen. Nichts darin wird als Markdown gelesen: keine Hervorhebung, kein `:ref`, keine Formeln, keine Chips, keine Direktiven, keine Überschriften. Die schließende Zeile verwendet das Zeichen der öffnenden und ist mindestens ebenso lang; ein Listing, das selbst einen Codeblock zeigt, steht daher zwischen längeren Zeilen oder zwischen Tilden:
+Ein Listing gehört in einen Codeblock zwischen zwei Zeilen aus drei oder mehr Backticks (oder drei oder mehr Tilden), die jeweils für sich stehen und höchstens drei Leerzeichen eingerückt sein dürfen. Alles dazwischen bleibt exakt so erhalten, wie es geschrieben ist: führende Leerzeichen, Leerzeichenfolgen, Tabulatoren, Leerzeilen sowie Zeilen, die mit `#`, `-`, `1.`, `>`, `$` oder `:::` beginnen. Inline-Auszeichnungen wie Hervorhebungen, `:ref`, Formeln, Chips, Direktiven oder Überschriften werden nicht ausgewertet. Die schließende Zeile nutzt das Zeichen der öffnenden und muss mindestens ebenso lang sein – zeigt ein Codebeispiel selbst einen Codeblock, wählen Sie einfach längere Begrenzungszeilen oder Tilden:
 
 ~~~markdown
 ```bash {title="backup.sh" lineNumbers start=12 highlight="3,5-7"}
@@ -176,7 +186,7 @@ echo "done: $(date)"
 ```
 ~~~
 
-Die Info-Zeichenkette hinter den öffnenden Backticks gibt die Sprache an (ihr erstes Wort: `js`, `ts`, `python`, `bash`, `console`, `json` …), und der Rest wird in der [Attributsyntax](/de/docs/document-format-directives#attributwerte) als Attribute gelesen, in geschweiften Klammern oder ohne (`title="app.js" lineNumbers`). Alles andere nach der Sprache ist der Titel: ```` ```console Terminal ```` und ```` ```python normalize.py ```` setzen *Terminal* und *normalize.py* als Titel über das Listing.
+Das erste Wort hinter den öffnenden Backticks gibt die Sprache an (`js`, `ts`, `python`, `bash`, `console`, `json` …). Weitere Angaben liest Postext in der [Attributsyntax](/de/docs/document-format-directives#attributwerte) als Attribute, in geschweiften Klammern oder ohne (`title="app.js" lineNumbers`). Steht hinter der Sprache schlichter Text ohne Attributsyntax, wird er als Titel über das Listing gesetzt: ```` ```console Terminal ```` und ```` ```python normalize.py ```` setzen *Terminal* bzw. *normalize.py* als Überschrift über den Codekasten.
 
 <table>
   <thead>
@@ -188,7 +198,7 @@ Die Info-Zeichenkette hinter den öffnenden Backticks gibt die Sprache an (ihr e
   <tbody>
     <tr>
       <td><code>title="…"</code></td>
-      <td>Ein Titel über dem Listing, in einer Titelzeile (oder in einem Etikett am Rand des Kastens, wenn <code>codeStyle.label</code> gesetzt ist).</td>
+      <td>Ein Titel über dem Listing, in einer Titelzeile (oder als Etikett am Rand des Kastens, wenn <code>codeStyle.label</code> gesetzt ist).</td>
     </tr>
     <tr>
       <td><code>label="…"</code></td>
@@ -196,15 +206,15 @@ Die Info-Zeichenkette hinter den öffnenden Backticks gibt die Sprache an (ihr e
     </tr>
     <tr>
       <td><code>lineNumbers</code>, <code>lineNumbers=false</code></td>
-      <td>Nummeriert die Zeilen dieses Listings (oder nicht), unabhängig von <code>codeStyle.lineNumbers</code>. Die Nummern stehen in einer Randspalte vor dem Code und werden nicht mitkopiert.</td>
+      <td>Nummeriert die Zeilen dieses Listings (oder unterdrückt Nummern), unabhängig von <code>codeStyle.lineNumbers</code>. Die Nummern stehen in einer Randspalte vor dem Code und werden nicht mitkopiert.</td>
     </tr>
     <tr>
       <td><code>start=N</code></td>
-      <td>Die Nummer der ersten Zeile (nummeriert das Listing, wenn nichts anderes es tut).</td>
+      <td>Legt die Nummer der ersten Zeile fest (und aktiviert Zeilennummern, falls sonst ausgeschaltet).</td>
     </tr>
     <tr>
       <td><code>highlight="3,5-7"</code></td>
-      <td>Hinterlegt die angegebenen Zeilen farbig (gezählt ab der ersten Zeile des Listings, beginnend bei 1): einzelne Zeilen und Bereiche, durch Kommas getrennt.</td>
+      <td>Hinterlegt die angegebenen Zeilen farbig (ab Zeile 1 des Listings gezählt); einzelne Zeilennummern und Bereiche lassen sich durch Kommas kombinieren.</td>
     </tr>
     <tr>
       <td><code>span=page</code></td>
@@ -212,55 +222,55 @@ Die Info-Zeichenkette hinter den öffnenden Backticks gibt die Sprache an (ihr e
     </tr>
     <tr>
       <td><code>placement=top</code>, <code>placement=bottom</code></td>
-      <td>Lässt das Listing wie einen schwebenden <code>:::callout</code> in das erste freie Band am Kopf oder Fuß einer Spalte gleiten.</td>
+      <td>Lässt das Listing wie einen gleitenden <code>:::callout</code> in den nächsten freien Bereich am Kopf oder Fuß einer Spalte wandern.</td>
     </tr>
   </tbody>
 </table>
 
-Ein Codeblock beendet den Absatz darüber, ob mit oder ohne Leerzeile, und der Text nach seiner schließenden Zeile beginnt einen neuen Absatz. Ein offen gelassener Codeblock reicht bis zum Ende des Texts und wird gemeldet (`unclosedCodeBlock`). Ein Codeblock in einem `:::callout` ist ein darin verschachtelter Kasten; in `:::paragraphs` behält das Listing das Code-Format, nicht das Absatzformat. Postext kennt keine Fortsetzung von Listeneinträgen, daher schließt ein Codeblock nach einem Listeneintrag die Liste. Registermarken und Verweisziele in einem Listing bleiben so, wie sie geschrieben sind.
+Ein Codeblock beendet den vorangehenden Absatz unabhängig von einer Leerzeile; Text nach der schließenden Zeile beginnt einen neuen Absatz. Bleibt ein Codeblock offen, reicht er bis zum Textende und löst die Warnung `unclosedCodeBlock` aus. Ein Codeblock in einem `:::callout` bildet einen verschachtelten Kasten; innerhalb von `:::paragraphs` behält das Listing das Code-Format statt des Absatzformats. Da Postext keine mehrteiligen Listeneinträge kennt, beendet ein Codeblock eine laufende Liste. Registermarken und Verweisziele innerhalb eines Listings bleiben wörtlich stehen.
 
-Eingerückter Code (vier Leerzeichen oder ein Tabulator nach einer Leerzeile) wird nur dann als Listing gelesen, wenn `codeStyle.indentedCode` eingeschaltet ist: Postext-Texte rücken oft mit Leerzeichen ein, und an führenden Leerzeichen erkennt Postext verschachtelte Listeneinträge.
+Eingerückten Code (vier Leerzeichen oder ein Tabulator nach einer Leerzeile) erkennt Postext nur dann als Listing, wenn `codeStyle.indentedCode` aktiviert ist: Postext-Dokumente rücken häufig mit Leerzeichen ein, und führende Leerzeichen kennzeichnen sonst verschachtelte Listeneinträge.
 
-Wie ein Listing aussieht (seine Schrift, sein Kasten, die Tabulatorbreite, was mit einer Zeile geschieht, die breiter ist als der Kasten, Zeilennummern, die Farben seiner Token), legt `codeStyle` fest; siehe [Konfiguration › Code-Listings](/de/docs/configuration-styles#code-listings). Inline-Code (`` `x` ``) bleibt in der Schrift des Texts, sofern `codeStyle.inline` ihm keine eigene gibt. Ein vor postext 1.23 gespeichertes Buch mit Codeblöcken im Text liest diese wie damals als Markdown (`codeStyle.blocks: false`). Seit postext 1.23.
+Das Erscheinungsbild eines Listings – Schrift, Kasten, Tabulatorbreite, Verhalten bei überlangen Zeilen, Zeilennummern und Tokenfarben – legt `codeStyle` fest (siehe [Konfiguration › Code-Listings](/de/docs/configuration-styles#code-listings)). Inline-Code (`` `x` ``) bleibt in der Grundschrift, solange `codeStyle.inline` ihm keine eigene zuweist. Bücher, die vor postext 1.23 gespeichert wurden und Codeblöcke enthalten, lesen diese weiterhin wie damals als Markdown (`codeStyle.blocks: false`). (Verfügbar seit postext 1.23.)
 
 ## Was NICHT unterstützt wird
 
-Postext erkennt die folgenden CommonMark-Merkmale nicht. Sie werden entweder als reiner Text behandelt (und erscheinen daher wörtlich in der Ausgabe) oder stillschweigend verworfen:
+Die folgenden CommonMark-Konstrukte erkennt Postext nicht. Sie erscheinen entweder unverändert als reiner Text oder werden stillschweigend übergangen:
 
-- **Setext-Überschriften** – die unterstrichene Form mit `===` / `---`. Verwenden Sie ATX-Überschriften (`#`).
-- **HTML-Durchreichung** – rohe `<tags>` werden nicht interpretiert. Tags im MDX-Stil werden ebenfalls nicht unterstützt; Postext-Quelltext ist reines Markdown.
+- **Setext-Überschriften** – die unterstrichene Schreibweise mit `===` oder `---`. Verwenden Sie ATX-Überschriften (`#`).
+- **HTML-Durchreichung** – rohe `<tags>` werden nicht ausgewertet. Tags im MDX-Stil sind ebenfalls nicht unterstützt; Postext-Quelltext ist reines Markdown.
 - **Horizontale Linien** – `---`, `***`, `___`.
-- **Tabellen** – Pipe-Tabellen werden nicht gelesen. Tabellen werden als strukturierte Ressourcen in `PostextContent.resources` abgebildet.
-- **Referenzlinks** – `[text][id]` plus ein Definitionsblock.
+- **Tabellen** – Markdown-Tabellen mit senkrechten Strichen werden nicht eingelesen. Strukturierte Tabellen legen Sie stattdessen als Ressourcen in `PostextContent.resources` an.
+- **Referenzlinks** – `[text][id]` mit separatem Definitionsblock.
 - **Autolinks** – `<https://example.com>`.
-- **Harte Zeilenumbrüche mit zwei Leerzeichen am Zeilenende** – die Leerzeichen werden entfernt. Beenden Sie die Zeile stattdessen mit einem Backslash (siehe [Zeilenumbrüche](/de/docs/document-format-directives#zeilenumbrüche)).
-- **Randnoten** – nicht umgesetzt, und `PostextContent.notes`, das die Typen akzeptieren, wird von der Engine ignoriert. Fußnoten und Kapitelendnoten werden mit `[^id]` geschrieben (siehe [Fußnoten](/de/docs/document-format-notes-references#fußnoten)); bis postext 1.5 mussten sie als Text gesetzt werden.
+- **Harte Zeilenumbrüche mit zwei Leerzeichen am Zeilenende** – nachgestellte Leerzeichen entfernt der Parser. Beenden Sie die Zeile stattdessen mit einem Backslash (siehe [Zeilenumbrüche](/de/docs/document-format-directives#zeilenumbrüche)).
+- **Randnoten** – nicht implementiert; ein in den Typen vorhandenes `PostextContent.notes` wird von der Engine ignoriert. Fußnoten und Kapitelendnoten schreiben Sie mit `[^id]` (siehe [Fußnoten](/de/docs/document-format-notes-references#fußnoten)); bis postext 1.5 mussten sie noch als einfacher Text gesetzt werden.
 
-Diese Liste wird mit der Zeit kürzer. Bis dahin ist alles, was oben nicht ausdrücklich als unterstützt aufgeführt ist, als wörtlicher Text anzunehmen.
+Diese Liste schrumpft mit der Weiterentwicklung von Postext. Bis dahin wird alles, was oben nicht ausdrücklich als unterstützt aufgeführt ist, wie gewöhnlicher Text behandelt.
 
-Über die Syntax hinaus werden Arabisch und die anderen linksläufigen Schriften von rechts nach links gesetzt, mit dem bidirektionalen Algorithmus und Bindung rechts (siehe [Arabischer Satz](/de/docs/arabic-layout)). Chinesisch wird waagerecht und senkrecht gesetzt, mit dem Zeilenumbruch, den Satzzeichenbreiten, dem Blocksatz zwischen Zeichen, den Markierungen, Ruby und Warichu, die seine Region erwartet (siehe [Chinesischer Satz](/de/docs/chinese-layout)). Japanisch wird nach seinen eigenen Regeln gesetzt, mit Kinsoku, Yakumono-Abständen, Furigana, Betonungszeichen, Kanbun-Zeichen und Anmerkungen (siehe [Japanischer Satz](/de/docs/japanese-layout)); Koreanisch durchläuft denselben Setzer mit den Regeln für Festlandchina. Russisch und die anderen kyrillisch geschriebenen Sprachen übernehmen die Bräuche ihres eigenen Buchdrucks (siehe [Kyrillischer Satz](/de/docs/cyrillic-layout)). Silbentrennmuster werden für einundzwanzig Sprachen mitgeliefert, darunter Griechisch und zwölf kyrillisch geschriebene, eingebaute Bezeichnungen für diese sowie für Chinesisch, Japanisch und Arabisch. Siehe [Sprachen und Schriftsysteme](/de/docs/configuration-language#sprachen-und-schriftsysteme).
+Über diese Grundsyntax hinaus setzt Postext zahlreiche Schriftsysteme nativ: Arabisch und weitere linksläufige Schriften laufen mit dem bidirektionalen Algorithmus von rechts nach links und rechtsseitiger Bindung (siehe [Arabischer Satz](/de/docs/arabic-layout)). Chinesisch wird waagerecht wie senkrecht mit regionalen Umbruchregeln, angepassten Satzzeichenbreiten, Zeichenblocksatz, Markierungen, Ruby und Warichu gesetzt (siehe [Chinesischer Satz](/de/docs/chinese-layout)). Japanisch folgt den eigenen Regeln für Kinsoku, Yakumono-Abstände, Furigana, Betonungszeichen, Kanbun und Anmerkungen (siehe [Japanischer Satz](/de/docs/japanese-layout)); Koreanisch durchläuft denselben Setzer nach den Regeln für Festlandchina. Russisch und andere kyrillisch geschriebene Sprachen übernehmen die Bräuche ihres eigenen Buchdrucks (siehe [Kyrillischer Satz](/de/docs/cyrillic-layout)). Silbentrennmuster liegen für einundzwanzig Sprachen vor – darunter Griechisch und zwölf kyrillische Sprachen –, ergänzt um passende Bezeichnungen für diese sowie für Chinesisch, Japanisch und Arabisch (siehe [Sprachen und Schriftsysteme](/de/docs/configuration-language#sprachen-und-schriftsysteme)).
 
 
 ## Konventionen beim Schreiben
 
-Einige Konventionen machen den Unterschied zwischen einem Dokument, das sich sauber einlesen lässt, und einem, das Sie überrascht:
+Einige praktische Grundregeln sorgen dafür, dass sich Ihre Quelldokumente exakt so einlesen lassen, wie Sie es beabsichtigen:
 
-- **Lassen Sie zwischen Blöcken eine Leerzeile.** Zwei durch eine Leerzeile getrennte Absätze sind zwei Absätze. Zwei Absätze in aufeinanderfolgenden Zeilen werden zu einem – jede Zeile geht im vorigen Absatz auf.
-- **Zusätzliche Leerzeilen fügen keinen Abstand hinzu.** Drei Leerzeilen trennen zwei Blöcke genauso wie eine. Wenn Sie mehr Raum zwischen ihnen möchten, schreiben Sie eine [`:::space`](/de/docs/document-format-directives#space)-Zeile.
-- **Rücken Sie einen verschachtelten Punkt bis zum Text des Punktes darüber ein.** Zwei Leerzeichen unter einem Aufzählungszeichen (`- `), drei unter `1. `, vier unter `10. `, so wie CommonMark Listen verschachtelt; zwei Leerzeichen unter `1.` verschachteln ebenfalls. Ein Punkt wird unter den nächsten offenen Punkt verschachtelt, dessen Markierung mindestens zwei Spalten links von ihm steht, sodass ein einzelnes Leerzeichen nichts verschachtelt und nie eine Ebene übersprungen wird, wie groß der Schritt auch ist (bis postext 1.15 war die Tiefe `floor(spaces / 2) + 1`, und ein `      1.` unter `   1.` kam auf Ebene 4). Ein Tab reicht bis zum nächsten Vielfachen von vier Spalten. Die Tiefe ist auf 5 begrenzt.
-- **Rücken Sie den ersten Listenpunkt nicht ein.** Punkte der Ebene 1 beginnen in Spalte 0. Der erste Punkt einer Liste eröffnet Ebene 1, wie weit er auch eingerückt ist (bis postext 1.15 erhöhten seine führenden Leerzeichen die Tiefe), Verschachteln setzt also einen Punkt darüber voraus.
-- **Aufgabenmarkierungen müssen in eckigen Klammern mit genau einem Leerzeichen stehen.** `[ ]`, `[x]`, `[X]` – keine Varianten. `[*]` oder `[-]` sind keine Aufgabenmarkierungen; sie werden als wörtlicher Text ausgegeben.
-- **Zitate innerhalb von Listen werden nicht unterstützt.** Beginnen Sie das Zitat in Spalte 0, außerhalb der Liste.
-- **Bilder und Tabellen gehören in `resources`.** Ein `![alt](src)` im Text wird gerade deshalb entfernt, weil Bilder im Text die spaltenbewusste Platzierung stören. Legen Sie jedes Bild als Ressource an und verweisen Sie über seine ID darauf – die Engine entscheidet dann, ob es gleitet, die Spalte unterbricht oder an den Kopf der nächsten Seite wandert.
-- **Maskieren Sie Dollarzeichen mit `\$`, wenn Sie keine Formel meinen.** Postext liest `$…$` als LaTeX im Text, daher beginnt ein bloßes `$` im Fließtext eine Formel. Preise, Shell-Prompts und alles andere mit einem einzelnen Dollarzeichen sollten als `\$` geschrieben werden.
-- **Setzen Sie einen Backslash vor ein Zeichen, das als Text gemeint ist.** Eine Zeile, die mit `- `, `# `, `> ` oder `1. ` beginnt, ist ein Listenpunkt, eine Überschrift oder ein Zitat. Als `\- `, `\# `, `\> ` oder `1\. ` (auch `1\)`) geschrieben, ist sie ein Absatz, der mit diesen Zeichen beginnt, wie in CommonMark. `\*` und `\+` leisten dasselbe für die beiden anderen Listenzeichen, `\:::` für die Doppelpunkte eines Blocks, `` \``` `` und `\~~~` für die Begrenzung eines Codeblocks. Gelesen wird die Maskierung am Anfang jeder Zeile eines Absatzes und dort, wo der Text eines Listenpunkts, einer Zitatzeile oder einer Überschrift beginnt (`- \- x`, `# \# x`). An jeder anderen Stelle wird der Backslash gedruckt, ebenso vor einem Zeichen, das keinen Block öffnet (`\|`). (Bis postext 1.104 wurde der Backslash vor `-`, `#`, `>`, den Doppelpunkten und dem Punkt oder der Klammer einer Nummer gedruckt.)
-- **Setzen Sie einen Backslash vor eine eckige Klammer, den Doppelpunkt einer Direktive oder einen Backslash, der als Text gemeint ist.** `\[` und `\]` sind die Klammern selbst: `\[a\](b)` gibt `[a](b)` aus und verlinkt nichts, und `x\[^1\]` ruft keine Fußnote auf. `\!` vor einer Klammer ist ein Ausrufezeichen, das aus dem folgenden Link kein Bild macht, und `\:` vor einem Buchstaben ist ein Doppelpunkt, der keine Inline-Direktive öffnet (`\:index[x]` gibt `:index[x]` aus). Wo ein Backslash das nächste Zeichen maskieren würde, sind zwei ein Backslash: `\\*Wort*` ist ein Backslash und das Wort in Kursiv, `\\\*` ein Backslash und ein Sternchen. Vor einem Leerzeichen oder am Zeilenende bleiben zwei Backslashes der [Zeilenumbruch](/de/docs/document-format-directives#zeilenumbrüche), und eine längere Folge wird bis zu ihnen paarweise gelesen: `a\\\\ b` ist ein Backslash und ein Umbruch, und ein Absatz, der mit einem Backslash endet, lässt sich als `Ende\\\` schreiben. In einer Überschrift, einer Legende oder einer Zelle ist `\\` der Umbruch, wo immer es steht. Ein Backslash vor jedem anderen Zeichen wird gedruckt, und Inline-Code, Formeln, Linkziele und die Attribute von Direktiven behalten ihre Backslashes wie geschrieben. (Bis postext 1.105 wurde der Backslash vor einer Klammer oder dem Doppelpunkt einer Direktive gedruckt, und `\\*Wort*` ergab einen Backslash und die Sternchen.)
-- **Tippen Sie das Markup in ASCII, auch in chinesischem und japanischem Text.** Eine chinesische oder japanische Eingabemethode liefert vollbreite Formen: `：：：` für einen Block, `＃` für eine Überschrift, `［＾1］` für eine Fußnotenmarkierung, `｛…｝` für Attribute, `＊＊` für fett. Sie werden als Text ausgegeben, und der Build meldet die Zeile als Warnung `fullwidthMarkup`, die angibt, welche ASCII-Form zu tippen ist. Attributwerte dürfen in jeder Schrift stehen und mit `“…”` oder `「…」` in Anführungszeichen gesetzt werden; Schlüssel bleiben ASCII.
+- **Lassen Sie zwischen Blöcken eine Leerzeile.** Nur durch eine Leerzeile getrennte Absätze bleiben eigenständig. Direkt aufeinanderfolgende Textzeilen verschmelzen zu einem einzigen Absatz.
+- **Zusätzliche Leerzeilen erzeugen keinen größeren Abstand.** Drei Leerzeilen trennen zwei Blöcke genauso wie eine. Wenn Sie bewusst mehr Raum zwischen Blöcken wünschen, fügen Sie eine [`:::space`](/de/docs/document-format-directives#space)-Direktive ein.
+- **Rücken Sie verschachtelte Listenpunkte bis zum Textbeginn des übergeordneten Eintrags ein.** Wie in CommonMark üblich genügen zwei Leerzeichen unter `- `, drei unter `1. ` und vier unter `10. ` (zwei Leerzeichen unter `1.` verschachteln ebenfalls). Jeder Punkt ordnet sich dem nächstliegenden offenen Eintrag zu, dessen Marke mindestens zwei Spalten weiter links steht: Ein einzelnes Leerzeichen verschachtelt nicht, und auch große Einzugssprünge überspringen keine Ebene (bis postext 1.15 galt `floor(spaces / 2) + 1`, sodass `      1.` unter `   1.` auf Ebene 4 landete). Ein Tabulator zählt bis zum nächsten Vielfachen von vier Spalten; die maximale Tiefe beträgt 5.
+- **Rücken Sie den ersten Listenpunkt nicht ein.** Punkte der Ebene 1 beginnen in Spalte 0. Der erste Punkt einer Liste eröffnet unabhängig von seinem Einzug immer Ebene 1 (bis postext 1.15 erhöhten führende Leerzeichen auch dort die Tiefe); eine Verschachtelung setzt stets einen übergeordneten Punkt voraus.
+- **Schreiben Sie Aufgabenmarkierungen mit genau einem Zeichen in eckigen Klammern.** Zulässig sind ausschließlich `[ ]`, `[x]` und `[X]`. Varianten wie `[*]` oder `[-]` gelten nicht als Kontrollkästchen, sondern werden als gewöhnlicher Text ausgegeben.
+- **Zitate innerhalb von Listen werden nicht unterstützt.** Beginnen Sie Blockzitate stets außerhalb der Liste in Spalte 0.
+- **Bilder und Tabellen gehören in `resources`.** Ein `![alt](src)` im Fließtext übergeht Postext bewusst, weil direkt eingebettete Bilder eine spaltenbewusste Platzierung unmöglich machen. Legen Sie jedes Bild als Ressource an und verweisen Sie über seine ID darauf – so kann die Engine es gleiten lassen, die Spalte unterbrechen oder an den Kopf der nächsten Seite setzen.
+- **Maskieren Sie einzelne Dollarzeichen als `\$`.** Da Postext `$…$` als Inline-LaTeX interpretiert, eröffnet ein einzelnes `$` im Fließtext eine Formel. Preise, Shell-Prompts und sonstige Dollarzeichen sollten Sie daher als `\$` schreiben.
+- **Maskieren Sie blocköffnende Zeichen am Zeilenanfang mit einem Backslash.** Zeilen, die mit `- `, `# `, `> ` oder `1. ` beginnen, erkennt Postext als Listenpunkt, Überschrift oder Zitat. Als `\- `, `\# `, `\> ` oder `1\. ` (bzw. `1\)`) geschrieben, entsteht wie in CommonMark ein Absatz, der mit diesen Zeichen beginnt. Entsprechend wirken `\*` und `\+` für Aufzählungszeichen, `\:::` für Direktiven sowie `` \``` `` und `\~~~` für Codeblöcke. Diese Maskierung greift am Anfang jeder Absatzzeile sowie dort, wo der Text eines Listenpunkts, einer Zitatzeile oder einer Überschrift beginnt (`- \- x`, `# \# x`). An jeder anderen Position – ebenso vor Zeichen ohne Blockbedeutung (`\|`) – wird der Backslash mitgedruckt. (Bis postext 1.104 wurde der Backslash vor `-`, `#`, `>`, Doppelpunkten sowie Punkt oder Klammer einer Nummer noch ausgegeben.)
+- **Maskieren Sie eckige Klammern, Direktiven-Doppelpunkte und Backslashes selbst.** `\[` und `\]` geben wörtliche Klammern aus: `\[a\](b)` wird nicht zum Link, und `x\[^1\]` ruft keine Fußnote auf. `\!` vor einer Klammer verhindert die Deutung als Bild, `\:` vor einem Buchstaben unterdrückt eine Inline-Direktive (`\:index[x]` gibt `:index[x]` aus). Wo ein Backslash das nächste Zeichen maskieren würde, ergibt ein doppelter Backslash einen wörtlichen Backslash: `\\*Wort*` druckt einen Backslash vor kursivem *Wort*, `\\\*` einen Backslash und ein Sternchen. Vor einem Leerzeichen oder am Zeilenende bleibt `\\` der [Zeilenumbruch](/de/docs/document-format-directives#zeilenumbrüche); längere Folgen werden bis dahin paarweise gelesen (`a\\\\ b` ergibt einen Backslash und einen Umbruch, und ein Absatz, der auf einen Backslash endet, lässt sich als `Ende\\\` schreiben). In Überschriften, Legenden und Zellen erzwingt `\\` an jeder Stelle einen Umbruch. Vor jedem anderen Zeichen wird der Backslash mitgedruckt; Inline-Code, Formeln, Linkziele und Direktiven-Attribute behalten ihre Backslashes unverändert. (Bis postext 1.105 wurde der Backslash vor einer Klammer oder dem Doppelpunkt einer Direktive noch ausgegeben, und `\\*Wort*` lieferte einen Backslash und Sternchen.)
+- **Schreiben Sie Markup stets in ASCII – auch in chinesischem und japanischem Text.** Ostasiatische Eingabemethoden liefern oft vollbreite Formen wie `：：：`, `＃`, `［＾1］`, `｛…｝` oder `＊＊`. Postext gibt diese als normalen Text aus und meldet die Zeile als Warnung `fullwidthMarkup`, die auf die passende ASCII-Schreibweise hinweist. Attributwerte dürfen in jeder Schrift stehen und in `“…”` oder `「…」` eingeschlossen werden; Schlüssel müssen jedoch ASCII bleiben.
 
 
 ## Ausführliches Beispiel
 
-Ein kurzes Dokument, das jedes unterstützte Konstrukt verwendet:
+Ein kompaktes Beispieldokument, das alle unterstützten Konstrukte nutzt:
 
 ```md
 ---
@@ -310,5 +320,5 @@ $$
 $$
 ```
 
-Dasselbe Dokument erzeugt, durch die Layout-Engine gesetzt, ein strukturiertes `VDTDocument`, dessen Seiten jeden dieser Blöcke als typisierten Eintrag enthalten – wie aus Blöcken Geometrie wird, beschreibt die Seite [Architektur](/de/docs/architecture).
+Durch die Layout-Engine geschickt, erzeugt derselbe Quelltext ein strukturiertes `VDTDocument`, dessen Seiten jeden dieser Blöcke als typisierten Eintrag enthalten. Wie genau aus Blöcken Geometrie entsteht, erläutert die Seite [Architektur](/de/docs/architecture).
 

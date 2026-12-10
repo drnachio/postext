@@ -3,190 +3,120 @@
 export const metadata = {
   title: 'Zu Postext beitragen',
   sidebarTitle: 'Mitwirken',
-  description: 'Wie Sie der Postext-Community beitreten und zum Projekt beitragen',
+  description: 'Schließen Sie sich der Postext-Community an und bringen Sie Code, typografisches Handwerk, Dokumentation, Übersetzungen oder Tests ein.',
   lang: 'de',
   lastUpdated: '2026-10-19',
   readingTime: '5 min',
   order: 43,
-  plainSummary: "Postext wird von einer Gemeinschaft Freiwilliger gebaut, und jeder kann helfen. Sie müssen nicht programmieren können. Sie können auch helfen, indem Sie testen, Dokumentation schreiben, übersetzen oder Ihr Wissen über Gestaltung und Druck weitergeben. Diese Seite erklärt, wie das Team arbeitet, wo Hilfe am dringendsten gebraucht wird und wie Ihr erster Beitrag aussieht. Am Ende stehen die langfristigen Ziele des Projekts.",
+  plainSummary: "Postext entsteht als offenes Gemeinschaftsprojekt von Freiwilligen, und Sie müssen nicht programmieren können, um etwas beizutragen. Genauso gefragt sind Ihre Erfahrung aus Buchsatz und Gestaltung, präzise Dokumentation, Übersetzungen oder gründliche Tests in verschiedenen Browsern. Diese Seite zeigt, wie sich das Team auf GitHub abstimmt, wo Ihre Unterstützung am meisten bewirkt und wie der Einstieg gelingt. Zum Abschluss fasst sie die gemeinsamen Leitprinzipien und die langfristige Vision des Projekts zusammen.",
 };
 
 # Zu Postext beitragen
 
-**Gemeinsam die Layout-Engine für den Verlagssatz bauen, die das Web nie hatte.**
+**Gemeinsam bauen wir das verlegerische Satzsystem, das dem Web bislang gefehlt hat.**
 
-Postext ist ein Open-Source-Projekt, das von seiner Community getragen wird. Es will ein Problem lösen,
-das seit Jahrzehnten liegen geblieben ist: professionellen Verlagssatz ins Web zu bringen. Das ist ein
-großes Vorhaben, und dafür braucht es mehr als eine Person.
+Postext ist ein von seiner Community getragenes Open-Source-Projekt mit einem klaren Ziel: professionellen Verlagssatz ins Web zu bringen. Eine Aufgabe dieser Größe stemmt niemand allein.
 
-Das Projekt ist jung, aber kein leeres Blatt mehr: Die zentrale Layout-Pipeline, das Dokumentformat
-und das Konfigurationssystem sind ausgeliefert. Viele Gestaltungsentscheidungen sind aber noch offen,
-und wer jetzt dazukommt, hat echten Einfluss auf die Richtung des Projekts. Wenn Sie auf einen
-günstigen Moment zum Einstieg gewartet haben – das ist er.
+Das Fundament steht bereits – die zentrale Layout-Pipeline, das Dokumentformat und das Konfigurationssystem sind im Einsatz. Gleichzeitig sind viele spannende Gestaltungsfragen noch offen. Wer jetzt dazustößt, prägt die weitere Entwicklung von Postext unmittelbar mit.
 
-Sie müssen nicht programmieren können, um beizutragen. Ob Sie Code schreiben, Verlagslayouts
-gestalten, sich in Typografie auskennen, in verschiedenen Browsern testen, Dokumentation schreiben,
-Inhalte übersetzen oder einfach Ideen dazu haben, wie redaktionelle Inhalte im Web funktionieren
-sollten – hier ist Platz für Sie.
+Sie müssen keine Zeile Code schreiben, um spürbar etwas zu bewegen. Ob Sie Satzalgorithmen entwickeln, Bücher und Zeitschriften gestalten, mit nichtlateinischen Schriftsystemen vertraut sind, Grenzfälle in verschiedenen Browsern prüfen, verständliche Anleitungen verfassen, Texte übersetzen oder einfach ein Gespür für gutes Lesen im Web mitbringen – bei uns sind Sie willkommen.
 
 
 ## Warum beitragen
 
-Jedes Entwicklungsteam für Verlagsinhalte auf der Welt steht vor demselben Problem: CSS wurde nicht
-für den Verlagssatz gebaut. Es gibt keine eingebaute Unterstützung für Spaltenausgleich, das
-Vermeiden von Waisen und Witwen, Text, der um Hindernisse fließt, oder die Platzierung von Fußnoten.
-Jedes Team löst diese Probleme von Grund auf neu und baut fragile Einzellösungen, die teuer in der
-Wartung sind und sich nicht teilen lassen.
+Früher oder später stößt jedes Entwicklungsteam im Verlagswesen an dieselbe Grenze: CSS wurde für Bildschirmoberflächen gebaut, nicht für anspruchsvollen Werksatz. Es kennt von Haus aus weder den Zeilenumbruch nach Knuth-Plass noch einen verlässlichen Spaltenausgleich, weder Schutz vor Witwen und Waisen noch echten Textumfluss um Hindernisse oder sauber gesetzte Fußnoten am Spaltenfuß. Darum erfindet jedes Team fragile Einzellösungen von Grund auf neu – teuer in der Pflege und kaum wiederverwendbar.
 
-Postext will das ändern. Nicht als proprietäres Werkzeug, sondern als gemeinsamer offener Standard –
-eine einzige hochwertige Layout-Engine, die Verlage, Zeitschriften, Zeitungen, Buchplattformen und
-Entwicklungsteams weltweit übernehmen und auf der sie aufbauen können.
+Postext durchbricht genau diesen Kreislauf: nicht als geschlossenes Spezialwerkzeug, sondern als gemeinsame, offene Engine, auf der Verlage, Zeitschriften, Zeitungen, Buchplattformen und Entwicklungsteams weltweit aufbauen können.
 
-Einen solchen Standard kann keine einzelne Person und keine einzelne Firma bauen. Er braucht den
-Blick von Typografen aus verschiedenen Traditionen, PDF-Spezialisten, Fachleuten für
-Barrierefreiheit, Entwicklern, die mit Schriften von rechts nach links arbeiten, Gestaltern, die
-Zeitschriften setzen, und Ingenieuren, die die Darstellungsleistung optimieren. Die Vielfalt der
-Verlagswelt verlangt eine vielfältige Gemeinschaft hinter dem Werkzeug, das ihr dient.
+Ein solcher Standard verlangt das Wissen unterschiedlichster Fachrichtungen – Typografinnen und Typografen aus vielfältigen Schrifttraditionen, Fachleute für Druck und PDF, Spezialistinnen für Barrierefreiheit, Expertinnen für Rechts-nach-links- und CJK-Satz, Magazingestalter und Performance-Ingenieure. Guter Buchsatz war schon immer ein gemeinschaftliches Handwerk; die Engine dafür sollte es ebenso sein.
 
 
 ## Wie wir arbeiten
 
-Die gesamte Abstimmung läuft über GitHub. Es gibt keine privaten Kanäle, keine geschlossenen
-Mailinglisten, keine Entscheidungen hinter verschlossenen Türen. Alles ist öffentlich, durchsuchbar
-und offen für Beteiligung.
+Die gesamte Abstimmung findet offen auf GitHub statt. Es gibt keine geschlossenen Mailinglisten und keine Hinterzimmer – jede Entscheidung bleibt öffentlich nachvollziehbar und für alle einsehbar.
 
-- **[Issues](https://github.com/drnachio/postext/issues)** – für Fehlerberichte, Funktionswünsche
-  und konkrete Aufgaben. Wenn Sie an etwas arbeiten wollen, fangen Sie hier an.
-- **[Pull Requests](https://github.com/drnachio/postext/pulls)** – für Codebeiträge. Eröffnen Sie
-  zuerst ein Issue, um den Ansatz zu besprechen, bevor Sie Code schreiben.
-- **[Discussions](https://github.com/drnachio/postext/discussions)** – für Ideen, Gespräche über
-  die Gestaltung, Fragen und alles, was kein konkreter Fehler und keine konkrete Aufgabe ist. Hier
-  darf laut nachgedacht werden.
+- **[Issues](https://github.com/drnachio/postext/issues)** – für Fehlerberichte, Funktionsvorschläge und klar umrissene Aufgaben. Starten Sie hier, wenn Sie ein Thema aufgreifen oder einen Fehler melden möchten.
+- **[Pull Requests](https://github.com/drnachio/postext/pulls)** – für Beiträge an Code, Dokumentation und Übersetzungen. Eröffnen Sie vor dem Programmieren kurz ein Issue, um den Lösungsweg abzustimmen.
+- **[Discussions](https://github.com/drnachio/postext/discussions)** – für offene Ideen, Entwurfsgespräche, Rückfragen und Gedanken, die noch kein festes Ticket sind.
 
-Das ist Absicht: Wenn alles an einem Ort liegt, kann jeder den Hintergrund jeder Entscheidung finden,
-und neue Mitwirkende können die Vorgeschichte nachlesen.
+Weil alles an einem öffentlichen Ort zusammenläuft, lässt sich der Hintergrund jeder Entscheidung nachlesen – und neue Mitwirkende tappen nie im Dunkeln.
 
 <Illustration name="ContributionWorkflow" data='{"title": "Ein typischer Beitrag von Anfang bis Ende", "desc": "Eine Idee beginnt als Issue oder Discussion und wird besprochen; daraus wird ein Pull Request, der ein Review durchläuft und schließlich gemergt wird. Issues mit dem Label good first issue sind der Einstieg für Neulinge.", "caption": "Von der Idee bis zum Merge: vier Stationen, alle öffentlich auf GitHub.", "steps": [{"name": "Issue", "sub": "Problem oder Idee"}, {"name": "Discussion", "sub": "Ansatz & Entwurf"}, {"name": "Pull Request", "sub": "Code-Review"}, {"name": "Merge", "sub": "in develop"}], "branchLabel": "good first issue", "branchSub": "bester Einstieg"}' />
 
 
 ## Wo Sie helfen können
 
-Das Projekt braucht viele verschiedene Arten von Fachwissen. Hier einige Bereiche, in denen Beiträge
-besonders wertvoll sind:
+Postext verbindet Satzalgorithmen, Typografie, interaktive Werkzeuge und mehrsprachige Dokumentation. In diesen Bereichen entfalten Beiträge die größte Wirkung:
 
 ### Code und Algorithmen
-- **Typografische Layout-Algorithmen** – die Blocksatz-Engine nach Knuth-Plass, Spaltenausgleich,
-  optimaler Absatzumbruch, typisierte Nummerierung von Ressourcen und Platzierung von Gleitobjekten.
-- **PDF-Erzeugung** – PDF-Aufbau auf niedriger Ebene, Einbetten von Schriften, Farbmanagement und
-  der Umgang mit den Ressourcen-Bytes einfarbiger Abbildungen.
-- **Textdarstellung** – Darstellung auf dem Canvas, SVG-Ausgabe, einfarbige Umfärbung von SVGs
-  (`diagramStyle.singleInk`), Schriftmetriken.
-- **Leistungsoptimierung** – die Cache-Schicht für Messungen, der in Rust geschriebene und nach
-  WebAssembly kompilierte Knuth-Plass-Zeilenumbruch (`rust/`) und eine Layout-Engine, die schnell
-  genug bleibt, um bei jeder Größenänderung in Echtzeit zu arbeiten.
+- **Typografische Satzalgorithmen** – die Blocksatz-Engine nach Knuth-Plass, Spaltenausgleich, optimaler Absatzumbruch, typisierte Nummerierung von Ressourcen und Platzierung von Gleitobjekten.
+- **PDF-Erzeugung** – direkte PDF-Konstruktion, Einbettung von Schriften, Farbmanagement und die Verarbeitung der Bilddaten einfarbiger Abbildungen.
+- **Textdarstellung** – Ausgabe auf dem Canvas und als SVG, einfarbige Umfärbung von SVGs (`diagramStyle.singleInk`) sowie präzise Schriftmetriken.
+- **Leistungsoptimierung** – der Mess-Cache, der in Rust geschriebene und nach WebAssembly kompilierte Knuth-Plass-Zeilenumbruch (`rust/`) und flüssiges Umbrechen in Echtzeit bei jeder Größenänderung.
 
 ### Sandbox und Oberfläche
-Die [Sandbox](/de/docs/sandbox) ist zu einer umfangreichen eigenen React-Oberfläche gewachsen: ein
-Bedienfeld Ressourcen mit interaktivem Tabelleneditor und Hochladen von Bildern und SVGs, ein
-Bedienfeld Schriften, Editoren für Seitenvorlagen und Comicseiten und ein Bedienfeld Gestaltung,
-dessen Gruppen jeden Teil der Engine abdecken. Ihre Bedienelemente bauen auf Primitiven von Base UI
-(`packages/postext-sandbox/src/ui/`) auf und werden mit axe-core und eigenen Prüfungen auf WCAG 2.2
-Stufe AAA geprüft. Neue Bedienelemente sollten daher auf diese Primitive zurückgreifen, und jedes
-Feld braucht eine Beschriftung als Namen und einen Hilfetext als Beschreibung. Jeder Text der
-Oberfläche folgt einer strengen i18n-Konvention: Jede Beschriftung wird im Sandbox-Paket, in der
-Beschriftungsbrücke der Web-App und im Katalog jeder der zwölf Sprachen verdrahtet. Wenn Sie zu
-Frontend oder UX beitragen, kommt Ihre Arbeit hier zum Einsatz.
+Die [Sandbox](/de/docs/sandbox) ist eine eigenständige React-Anwendung mit einem Bedienfeld **Ressourcen** (samt interaktivem Tabelleneditor und Bild-/SVG-Upload), dem Bedienfeld **Schriften**, Editoren für Seitenvorlagen und Comicseiten sowie dem Bedienfeld **Gestaltung** für sämtliche Engine-Einstellungen.
+
+Ihre Bedienelemente stützen sich auf Base-UI-Primitive (`packages/postext-sandbox/src/ui/`) und werden mit `axe-core` sowie eigenen Prüfungen auf WCAG 2.2 Stufe AAA getestet. Nutzen Sie für neue Steuerelemente diese Primitive und geben Sie jedem Feld sowohl eine barrierefreie Beschriftung als auch einen Hilfetext mit.
+
+Jede sichtbare Zeichenkette durchläuft zudem eine durchgängige i18n-Kette: vom Sandbox-Paket über die Beschriftungsbrücke der Web-App bis in die Kataloge aller zwölf Sprachen. Wer gerne an Frontend, UX oder Barrierefreiheit feilt, findet hier reichlich Raum.
 
 ### Gestaltung und Typografie
-- **Erfahrung in der Verlagsgestaltung** – wenn Sie Zeitschriften, Zeitungen oder Bücher gesetzt
-  haben, ist Ihr Wissen darüber, was ein Layout gelingen (oder scheitern) lässt, unschätzbar – ganz
-  ohne Code.
-- **Typografische Traditionen** – das Projekt soll die typografischen Konventionen verschiedener
-  Sprachen und Schriftsysteme achten, nicht nur die der lateinischen Schrift.
+- **Erfahrung in der Buch- und Zeitschriftengestaltung** – wer Magazine, Zeitungen oder Bücher gesetzt hat, erkennt sofort, warum ein Satzspiegel trägt oder kippt – ganz ohne Code.
+- **Typografische Traditionen** – helfen Sie mit, dass Postext die Satzkonventionen vieler Sprachen und Schriftsysteme jenseits der lateinischen Schrift sauber umsetzt.
 
 ### Dokumentation und Community
-- **Dokumentation** – die Dokumentation verbessern, erweitern und pflegen. Klare Dokumentation
-  entscheidet darüber, ob Menschen ein Projekt übernehmen oder es wieder fallen lassen.
-- **Übersetzungen** – die Dokumentation und die Website gibt es in zwölf Sprachen: Englisch,
-  Spanisch, Katalanisch, Französisch, Deutsch, Italienisch, brasilianisches Portugiesisch,
-  vereinfachtes Chinesisch, Japanisch, Arabisch, Griechisch und Russisch. Weitere Sprachen sind willkommen, ebenso
-  Durchsichten der vorhandenen.
-- **Testen** – Tests in verschiedenen Browsern und Betriebssystemen und mit Grenzfällen. Die Layouts zu
-  finden, die brechen, ist genauso wertvoll, wie die zu bauen, die funktionieren.
+- **Dokumentation** – Anleitungen schärfen, ausbauen und aktuell halten. Verständliche Dokumentation entscheidet oft darüber, ob ein Werkzeug im Alltag ankommt.
+- **Übersetzungen** – Website und Dokumentation erscheinen in zwölf Sprachen: Englisch, Spanisch, Katalanisch, Französisch, Deutsch, Italienisch, brasilianisches Portugiesisch, vereinfachtes Chinesisch, Japanisch, Arabisch, Griechisch und Russisch. Sowohl neue Sprachen als auch gründliche Durchsichten bestehender Fassungen sind hochwillkommen.
+- **Testen** – Tests in verschiedenen Browsern, Betriebssystemen und mit echten Manuskripten. Ein aufgespürter Grenzfall, der den Umbruch sprengt, hilft genauso weiter wie ein Bugfix.
 
 ### Gestaltung von Format und Schema
-Das Format ist kein unbeschriebenes Blatt mehr: Blöcke `::resource`, Inline-Verweise `:ref` und die
-Konfigurationsabschnitte `tableStyle`, `captionStyle` und `diagramStyle` sind ausgeliefert. Jetzt
-geht es darum, ein etabliertes Format weiterzuentwickeln, ohne es zu brechen:
+Das Kernformat ist fest etabliert: Blöcke wie `::resource`, Inline-Verweise mit `:ref` sowie die Konfigurationsabschnitte `tableStyle`, `captionStyle` und `diagramStyle` stehen produktiv bereit. Die Kunst liegt nun darin, das Format sauber weiterzuentwickeln, ohne bestehende Publikationen zu brechen:
 
-- **Grammatik des Dokuments** – Randnoten sind noch eine offene Frage, ebenso sehr ein
-  Gestaltungs- wie ein technisches Problem.
-- **Konfigurationsschema** – das System beim Wachsen leistungsfähig genug für Profis und einfach
-  genug für Einsteiger halten.
+- **Dokumentgrammatik** – Marginalien (Randnoten) sind etwa noch offen, sowohl gestalterisch als auch technisch.
+- **Konfigurationsschema** – die Balance halten zwischen Ausdrucksstärke für erfahrene Buchgestalter und Klarheit für den schnellen Einstieg.
 
 <Illustration name="ContributionAreas" data='{"title": "Wo Sie helfen können, auf einen Blick", "desc": "Vier Quadranten mit konkreten Beispielen in jedem: Code und die Sandbox-Oberfläche, Gestaltung und Typografie, Dokumentation und Community, Format und Schema.", "caption": "Kein Code nötig: Ein Beitrag bewirkt an vielen Fronten etwas.", "areas": [{"name": "Code & Sandbox-Oberfläche", "items": ["Knuth-Plass & Gleitobjekte", "PDF & Darstellung", "Mess-Cache", "Sandbox-Oberfläche & i18n"]}, {"name": "Gestaltung & Typografie", "items": ["Verlagsgestaltung", "Typografische Traditionen", "Zeitschriften & Zeitungen", "Nichtlateinische Schriften"]}, {"name": "Doku & Community", "items": ["Doku verbessern", "Übersetzungen", "Tests in allen Browsern", "Neulinge einarbeiten"]}, {"name": "Format & Schema", "items": ["Direktiven ::resource & :ref", "Konfigurationsschema", "Fußnoten & Randnoten", "Querverweise"]}]}' />
 
 
 ## Erste Schritte
 
-Die praktische Einrichtung – Repository klonen, Abhängigkeiten installieren, Tests ausführen – ist in
-[CONTRIBUTING.md](https://github.com/drnachio/postext/blob/develop/CONTRIBUTING.md) beschrieben. Dort
-finden Sie die mechanischen Schritte.
+Die technische Einrichtung – Repository klonen, Abhängigkeiten installieren, Test-Suite starten – beschreibt [CONTRIBUTING.md](https://github.com/drnachio/postext/blob/develop/CONTRIBUTING.md) Schritt für Schritt.
 
-Wenn Sie eingerichtet sind, gibt es drei konkrete Schritte, vom leichtesten bis zum größten
-Engagement:
+Sobald Ihre Umgebung läuft, bieten sich drei Wege zum Einstieg – vom kurzen Gruß bis zum ersten Pull Request:
 
-1. **Stellen Sie sich in den [Discussions](https://github.com/drnachio/postext/discussions) vor** –
-   sagen Sie, woran Sie arbeiten und was Sie hergeführt hat. Keine Frage ist zu einfach, und so
-   erfährt die Community am schnellsten, dass Sie da sind.
-2. **Übernehmen Sie ein [good first issue](https://github.com/drnachio/postext/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** –
-   diese Aufgaben sind als realistischer Einstieg ausgewählt und setzen kein verborgenes Vorwissen
-   aus der Projektgeschichte voraus.
-3. **Übersetzen Sie die Dokumentation in eine neue Sprache, oder sehen Sie eine durch** – heute
-   liegt die Dokumentation in zwölf Sprachen vor. Jede neue erreicht Leser, die keine der anderen
-   lesen.
+1. **Stellen Sie sich in den [Discussions](https://github.com/drnachio/postext/discussions) vor** – erzählen Sie kurz, woran Sie arbeiten und was Sie zu Postext geführt hat. Keine Frage ist zu grundlegend, und Sie kommen sofort ins Gespräch.
+2. **Übernehmen Sie ein [good first issue](https://github.com/drnachio/postext/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** – diese Aufgaben sind gezielt so zugeschnitten, dass Sie ohne langes Einarbeiten in die Projekthistorie loslegen können.
+3. **Übersetzen Sie die Dokumentation oder sehen Sie eine Sprache durch** – aktuell liegt sie in zwölf Sprachen vor. Jede Überarbeitung und jede weitere Sprache öffnet das Projekt einem neuen Leserkreis.
 
-Wenn Sie Code schreiben wollen, eröffnen Sie zuerst ein Issue, um den Ansatz zu besprechen – das
-vermeidet doppelte Arbeit, und ein kurzes Gespräch vorab spart allen Zeit.
+Wenn Sie Code schreiben möchten, eröffnen Sie vorab kurz ein Issue zum Abstimmen – ein kurzer Austausch zu Beginn verhindert doppelte Arbeit und spart allen Zeit.
 
-Halten Sie jede Quelldatei unter etwa 600 Zeilen und jeden Ordner unter etwa 25 Quelldateien: Ein Modul, das darüber hinauswächst, wird zu einem gleichnamigen Ordner, und die alte Datei bleibt als Fassade, die ihn re-exportiert. Die CI prüft die Grenzen mit `node scripts/source-size.mjs --check` (siehe *Code Layout* in CONTRIBUTING.md).
+Achten Sie auf schlanke Module: Halten Sie jede Quelldatei unter rund 600 Zeilen und jeden Ordner unter rund 25 Quelldateien. Wächst eine Datei darüber hinaus, wandert sie in einen gleichnamigen Unterordner, während die ursprüngliche Datei als Re-Export-Fassade bestehen bleibt. Die CI prüft diese Grenzen mit `node scripts/source-size.mjs --check` (siehe *Code Layout* in `CONTRIBUTING.md`).
 
 ### Was Sie als Nächstes lesen sollten
 
-Zur Orientierung, bevor Sie loslegen:
+Drei Seiten geben Ihnen vor dem Start einen schnellen Überblick:
 
-- **[Architektur](/de/docs/architecture)** – wie die Layout-Pipeline aufgebaut ist und wo jedes
-  Teilsystem liegt.
-- **[Dokumentformat](/de/docs/document-format)** – die Grammatik des erweiterten Markdown, die
-  Mitwirkende ausbauen.
-- **[Sandbox](/de/docs/sandbox)** – die Spielwiese, auf der sich die meisten Änderungen am
-  leichtesten sehen und testen lassen.
+- **[Architektur](/de/docs/architecture)** – wie die Layout-Pipeline ineinandergreift und wo welches Teilsystem sitzt.
+- **[Dokumentformat](/de/docs/document-format)** – die Grammatik des erweiterten Markdown, die Mitwirkende weiter ausbauen.
+- **[Sandbox](/de/docs/sandbox)** – die Live-Arbeitsumgebung, in der sich Satzänderungen am direktesten beobachten und testen lassen.
 
 
 ## Die Community
 
-Postext steht noch am Anfang – und genau das macht diesen Moment besonders. Wer jetzt dazukommt,
-schreibt nicht nur Code, sondern prägt die Konventionen, die Prioritäten und die Kultur.
+Postext steht noch am Anfang – und genau das macht die Mitarbeit gerade jetzt so reizvoll. Wer heute einsteigt, erledigt nicht nur Tickets, sondern formt Konventionen, Prioritäten und Qualitätsmaßstäbe von Grund auf mit.
 
-Dem Projekt ist wichtig:
+Drei Grundsätze leiten unsere Arbeit:
 
-- **Durchdachte Gestaltung vor Tempo.** Die richtigen Abstraktionen zählen mehr als schnelles
-  Ausliefern. Die Typografie wurde über Jahrhunderte verfeinert; wir können uns die Zeit nehmen, es
-  richtig zu machen.
-- **Klarheit vor Raffinesse.** Code, der leicht zu lesen und zu durchdenken ist, ist mehr wert als
-  Code, der beeindruckt, aber undurchsichtig bleibt.
-- **Zusammenarbeit vor Revierdenken.** Niemandem gehört ein Teil der Codebasis. Ideen werden nach
-  ihrem Gehalt beurteilt, nicht danach, wer sie vorgeschlagen hat.
+- **Durchdachtes Design vor Tempo.** Saubere Abstraktionen wiegen mehr als vorschnelle Kompromisse. Typografie ist über Jahrhunderte gereift – wir nehmen uns die Zeit, es richtig zu bauen.
+- **Klarheit vor Raffinesse.** Lesbarer, nachvollziehbarer Code ist wertvoller als clevere, aber undurchschaubare Konstruktionen.
+- **Miteinander vor Revierdenken.** Niemand pachtet einen Teil der Codebasis. Ideen zählen nach ihrer Qualität, nicht nach dem Namen dahinter.
 
-Alle Mitwirkenden werden gewürdigt. Dieses Projekt gibt es, weil Menschen beschließen, ihre Zeit
-darauf zu verwenden, es besser zu machen.
+Jeder Beitrag wird gewürdigt. Dieses Projekt lebt davon, dass Menschen ihre Zeit und ihr Handwerk einbringen.
 
 
 ## Vision
 
-Postext will die Standard-Layout-Engine für redaktionelle Inhalte im Web werden – das Werkzeug, zu
-dem Verlage, Zeitschriften, Zeitungen und Buchplattformen greifen, wenn sie professionelle
-Typografie brauchen.
+Postext soll die Standard-Layout-Engine für redaktionelle Inhalte im Web werden – das Werkzeug, zu dem Verlage, Zeitschriften, Zeitungen und Buchplattformen greifen, sobald es auf echte Buchsatzqualität ankommt.
 
-Wenn Sie in der Entwicklung für Verlagsinhalte arbeiten und diese Layoutprobleme bisher allein gelöst
-haben, ist das Ihre Einladung, sie einmal richtig zu lösen, gemeinsam mit anderen.
+Wenn Sie im Verlagswesen oder in der Entwicklung für redaktionelle Inhalte arbeiten und diese Satzprobleme bislang im Alleingang lösen mussten: Betrachten Sie dies als Einladung, sie einmal gründlich und gemeinsam aus der Welt zu schaffen.

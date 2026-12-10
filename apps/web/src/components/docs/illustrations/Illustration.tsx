@@ -34,6 +34,28 @@ import { YakumonoSpacing } from "./japanese-layout/YakumonoSpacing";
 import { BracketPatterns } from "./japanese-layout/BracketPatterns";
 import { RubyPlacement } from "./japanese-layout/RubyPlacement";
 import { ComicSplit } from "./comics/ComicSplit";
+import { ComposedPageAnatomy } from "./composed-pages/ComposedPageAnatomy";
+import { ComposedFrameFlow } from "./composed-pages/ComposedFrameFlow";
+import { ComposedSpread } from "./composed-pages/ComposedSpread";
+import { HeadersFootersZones } from "./configuration/HeadersFootersZones";
+import { PageFlowRules } from "./configuration/PageFlowRules";
+import { NotesReferencesMap } from "./configuration/NotesReferencesMap";
+import { TablePaginationFlow } from "./configuration/TablePaginationFlow";
+import { CalloutAnatomy } from "./configuration/CalloutAnatomy";
+import { PostextBundleStructure } from "./configuration/PostextBundleStructure";
+import { OutputTargetsMatrix } from "./configuration/OutputTargetsMatrix";
+import { DirectivesOverview } from "./document-format/DirectivesOverview";
+import { ExercisesVariants } from "./exercises/ExercisesVariants";
+import { MusicNotationFlow } from "./music/MusicNotationFlow";
+import { PrintCoverSpread } from "./print/PrintCoverSpread";
+import { SpecialInksDieCuts } from "./print/SpecialInksDieCuts";
+import { InDesignRoundTrip } from "./print/InDesignRoundTrip";
+import { CyrillicTypography } from "./cyrillic-layout/CyrillicTypography";
+import { CliPipeline } from "./practice/CliPipeline";
+import { WebMcpArchitecture } from "./practice/WebMcpArchitecture";
+import { SandboxDesignChecks } from "./sandbox/SandboxDesignChecks";
+import { IntegrationOverview } from "./integration/IntegrationOverview";
+import { GeometryAnchorsMarks } from "./integration/GeometryAnchorsMarks";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const registry: Record<string, React.ComponentType<{ labels: any }>> = {
@@ -73,6 +95,28 @@ const registry: Record<string, React.ComponentType<{ labels: any }>> = {
   BracketPatterns,
   RubyPlacement,
   ComicSplit,
+  ComposedPageAnatomy,
+  ComposedFrameFlow,
+  ComposedSpread,
+  HeadersFootersZones,
+  PageFlowRules,
+  NotesReferencesMap,
+  TablePaginationFlow,
+  CalloutAnatomy,
+  PostextBundleStructure,
+  OutputTargetsMatrix,
+  DirectivesOverview,
+  ExercisesVariants,
+  MusicNotationFlow,
+  PrintCoverSpread,
+  SpecialInksDieCuts,
+  InDesignRoundTrip,
+  CyrillicTypography,
+  CliPipeline,
+  WebMcpArchitecture,
+  SandboxDesignChecks,
+  IntegrationOverview,
+  GeometryAnchorsMarks,
 };
 
 interface IllustrationProps {

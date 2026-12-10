@@ -3,121 +3,120 @@
 export const metadata = {
   title: 'Introduzione a Postext',
   sidebarTitle: 'Introduzione',
-  description: 'Che cos’è Postext, perché esiste e quale problema risolve',
+  description: 'Che cos’è Postext, perché al web mancava una vera impaginazione editoriale e come funziona il motore di composizione',
   lang: 'it',
   lastUpdated: '2026-10-26',
   readingTime: '7 min',
   order: 1,
-  plainSummary: "Postext è un software libero che impagina libri, riviste e relazioni sul web. Da secoli i libri stampati seguono regole di impaginazione precise, come tenere le colonne della stessa altezza e mettere le immagini vicino al testo che ne parla. Le pagine web non hanno mai avuto queste regole, e Postext le aggiunge. Tu scrivi il testo e Postext colloca sulla pagina ogni riga, ogni immagine e ogni nota. Questa pagina spiega perché il progetto esiste e come è nato.",
+  plainSummary: "Postext è un software libero che impagina libri, riviste e relazioni con la stessa cura della stampa, sia per il web sia per la carta. Da secoli l’editoria segue regole precise — come bilanciare l’altezza delle colonne e tenere figure e note accanto al testo che le richiama — che i browser non hanno mai integrato. Postext colma questa lacuna portando sul web una vera regia tipografica. Tu ti concentri sui contenuti in Markdown e il motore posiziona automaticamente ogni riga, immagine e nota nella gabbia della pagina. Qui scopri perché il progetto è nato, come dialoga con Pretext e quali formati puoi generare da un unico sorgente.",
 };
 
 # Introduzione a Postext
 
-**Un compositore programmabile per il web.**
+**Un compositore tipografico programmabile per il web.**
 
-Apri un libro composto bene. Guarda come il testo sta sulla pagina: colonne perfettamente bilanciate,
-immagini inserite nel flusso, nessun vuoto fuori posto, nessuna riga isolata in cima a una colonna.
-Ci sono voluti secoli di mestiere perché tutto questo sembrasse naturale.
+Apri un libro ben composto e osserva come il testo abita la pagina: le colonne terminano alla stessa altezza,
+le figure si inseriscono con naturalezza nel flusso, gli spazi respirano senza vuoti sgraziati e nessuna riga
+isolata resta sospesa a cavallo di una colonna. Dietro questa apparente semplicità ci sono cinquecento anni di
+mestiere tipografico.
 
-Ora apri una pagina web. Anche le migliori fanno un effetto diverso. Il testo va a sbattere contro le immagini. Le colonne
-traboccano o restano mezze vuote. Le note finiscono in fondo alla pagina invece di restare vicino alle parole che
-le richiamano. Il web ci ha dato il layout responsive, ma non ci ha mai dato l’impaginazione *editoriale*.
+Ora apri una normale pagina web. Persino nei siti più curati si avverte subito un limite: il testo urta contro
+le immagini, le colonne sbordano o restano sbilanciate e le note vengono relegate in fondo all’intero documento,
+lontane dai passi che le citano. Il web ha perfezionato il layout responsive — griglie fluide e contenitori
+flessibili per ogni schermo —, ma non ha mai avuto una vera impaginazione *editoriale*.
 
-Postext colma questa distanza. È un motore di impaginazione che prende i tuoi contenuti (prosa in Markdown più
-risorse dichiarate, cioè immagini bitmap, diagrammi SVG, tabelle e video, inserite tramite rimando) e
-applica le stesse regole che seguirebbe un compositore professionista: niente orfane né vedove, bilanciamento delle
-colonne, testo che scorre attorno agli ostacoli, spaziature studiate. Il risultato è una geometria di impaginazione
-di qualità editoriale, resa in canvas, HTML, PDF, EPUB o come libro in 3D.
+Postext nasce per colmare questo divario. Gli affidi un manoscritto in Markdown insieme alle sue risorse
+dichiarate (immagini bitmap, diagrammi SVG, tabelle e video richiamati direttamente nel testo) e il motore
+applica gli stessi criteri di un compositore esperto: controllo di orfane e vedove, colonne bilanciate,
+scontorno pulito attorno agli elementi grafici e un ritmo verticale costante. Ne nasce una geometria di pagina
+di qualità editoriale pronta per essere resa in canvas, HTML, PDF, EPUB o in un libro interattivo in 3D.
 
-È costruito su [`@chenglou/pretext`](https://github.com/chenglou/pretext), che misura il testo senza DOM
-a velocità tali da rendere possibile tutto questo.
+Sotto il cofano, Postext poggia su [`@chenglou/pretext`](https://github.com/chenglou/pretext), una libreria che
+misura il testo fuori dal DOM con una rapidità tale da rendere praticabile l’impaginazione iterativa in tempo reale.
 
 
 ## La distanza tra la stampa e il web
 
-Da secoli i compositori seguono regole che rendono il testo piacevole da leggere. Non sono
-preferenze estetiche: sono principi conquistati con fatica e affinati da generazioni di libri stampati,
-giornali e riviste:
+Da secoli i tipografi seguono regole affinate su generazioni di libri, quotidiani e riviste. Non sono vezzi
+ornamentali, ma accorgimenti concreti perché l’occhio possa scorrere da una riga all’altra e da una pagina
+all’altra senza fatica:
 
-- Niente orfane (una sola riga di un paragrafo rimasta isolata in cima a una colonna).
-- Niente vedove (una sola riga di un paragrafo rimasta isolata in fondo).
-- Colonne bilanciate (altezza più o meno uguale per tutte le colonne di una doppia pagina).
-- Testo che scorre attorno a figure, citazioni in evidenza e immagini inserite.
-- Note collocate correttamente in fondo alla colonna in cui sono richiamate.
-- Note a margine allineate al paragrafo che le cita.
-- Spaziature coerenti e studiate attorno a titoli, citazioni in blocco e figure.
-- Una sillabazione che evita i canali di bianco e un margine destro troppo frastagliato.
+- **Niente orfane**: nessuna riga finale di un paragrafo resta isolata in cima alla colonna successiva.
+- **Niente vedove**: nessuna riga iniziale di un paragrafo resta isolata in fondo a una colonna.
+- **Colonne bilanciate**: tutte le colonne di una doppia pagina chiudono più o meno alla stessa altezza.
+- **Scontorno del testo**: la prosa scorre con naturalezza attorno a figure, citazioni in evidenza e illustrazioni inserite nella gabbia.
+- **Note a piè di colonna**: ogni nota compare in fondo alla colonna in cui viene richiamata.
+- **Note a margine allineate**: le note laterali restano in asse con il paragrafo che le cita.
+- **Ritmo verticale coerente**: le spaziature attorno a titoli, citazioni in blocco e figure mantengono proporzioni costanti.
+- **Sillabazione disciplinata**: le parole vanno a capo con criterio, evitando canali di bianco nel testo giustificato e margini a bandiera troppo frastagliati.
 
-Oltre a queste regole, due grandezze concrete e misurabili mostrano quanto il web si allontani dalla stampa:
+Due grandezze fondamentali mostrano subito quanto il web resti distante dalla tradizione della stampa:
 
-- **Giustezza della riga.** Bringhurst indica come intervallo comodo **45–75 caratteri** per riga in una
+- **Giustezza della riga.** Robert Bringhurst indica come misura comoda **45–75 caratteri** per riga su una
   sola colonna (e **40–50** su più colonne); la linea guida di accessibilità
   [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html)
-  la limita a 80. La maggior parte dei siti lascia che le righe arrivino a 100, 120 o più, ben oltre
-  il punto in cui l’occhio riesce a seguire una riga senza perdere il segno.
-- **Interlinea.** La tradizione consiglia **da 1,3 a 1,5 volte il corpo del carattere**, e
+  la limita a 80 caratteri. Molti siti lasciano invece che le righe superino i 100 o 120 caratteri, ben oltre
+  la soglia in cui l’occhio riesce a tornare a capo senza perdere il segno.
+- **Interlinea.** La tradizione tipografica consiglia **da 1,3 a 1,5 volte il corpo del carattere**, e
   [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) chiede che i contenuti
-  restino utilizzabili a 1,5× o più. Ma il valore giusto dipende dalla giustezza: un’interlinea che
-  si legge bene a 50 caratteri risulta stretta a 90. I compositori regolano l’una in funzione dell’altra; il CSS
-  non offre alcun modo automatico per farlo.
+  restino fruibili a 1,5× o oltre. Ma il valore giusto dipende dalla giustezza: un’interlinea equilibrata a 50
+  caratteri diventa subito stretta a 90. I compositori regolano l’una in funzione dell’altra; il CSS non offre
+  alcun modo automatico per legarle insieme.
 
-E qui il CSS si ferma: hai `column-count` e poco altro. Nessun controllo sulla collocazione delle
-risorse, nessuna gestione del testo che eccede, nessuna prevenzione di orfane o vedove tra una colonna e l’altra, nessun modo nativo
-per far scorrere il testo attorno a un ostacolo qualsiasi. Sul web le impaginazioni editoriali a più colonne restano
-fatte a mano: progetti statici che si rompono appena cambia la dimensione dello schermo.
+Qui il CSS si ferma quasi subito: mette a disposizione `column-count` e poco altro. Nessuna gestione dei
+traboccamenti, nessun controllo sulla collocazione delle risorse, nessuna prevenzione di orfane e vedove tra
+una colonna e l’altra, né un modo nativo per far scorrere il testo attorno a un ostacolo arbitrario. Per questo,
+sul web, le gabbie editoriali a più colonne restano impaginazioni artigianali e rigide, destinate a spezzarsi non
+appena cambia la dimensione dello schermo.
 
-Il web ha il layout responsive da più di dieci anni: flexbox, grid, contenitori che si adattano a qualsiasi
-schermo. Quello che non ha mai avuto è un’impaginazione *editoriale* responsive: quella in cui il contenuto si ridistribuisce
-in modo intelligente nelle colonne, attorno alle immagini, oltre le note, rispettando le regole che rendono il testo
-*piacevole da leggere*.
+Da oltre dieci anni il CSS ci ha abituati a contenitori responsivi grazie a flexbox e grid. Ciò che è sempre
+mancato è un’impaginazione *editoriale* davvero responsiva: una composizione capace di ridistribuire il testo tra
+le colonne, attorno alle figure e accanto alle note, rispettando le regole che rendono piacevole la lettura.
 
 <Illustration name="CssGapVsEditorial" data='{"title": "La distanza tra il multicolonna CSS e l’impaginazione editoriale", "desc": "Il CSS offre column-count e poco altro; l’impaginazione editoriale richiede il controllo di orfane e vedove, lo scontorno degli ostacoli, il bilanciamento delle colonne, la collocazione delle note e un affinamento per convergenza.", "caption": "Che cosa ti dà il CSS e che cosa richiede davvero l’impaginazione editoriale.", "cssTitle": "Che cosa ti dà il CSS", "cssLead": "column-count", "cssMore": "…e tutto qui.", "cssCons": ["Nessun controllo di orfane e vedove", "Nessuno scontorno degli ostacoli", "Nessun bilanciamento delle colonne", "Nessuna collocazione delle note", "Nessuna convergenza né affinamento"], "gap": "la distanza", "editorialTitle": "Che cosa serve all’impaginazione editoriale", "editorialPros": ["Prevenzione di orfane e vedove", "Testo che scorre attorno alle risorse", "Colonne bilanciate", "Collocazione delle note", "Controllo della sillabazione", "Affinamento per convergenza"], "equals": "= Postext"}' />
 
 
 ## Dieci anni alla ricerca del pezzo mancante
 
-Il progetto [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
-è nato nel 2014 come primo tentativo di portare sul web la qualità dell’impaginazione editoriale.
-Impaginazioni a colonne, esperimenti sullo scorrimento del testo, un prototipo dopo l’altro, e sempre lo stesso muro:
-**non puoi prendere buone decisioni di impaginazione senza sapere esattamente quanto spazio occuperà il
-testo.**
+Nel 2014 il progetto [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
+provò per la prima volta a portare sul web la qualità della composizione editoriale. Un prototipo dopo l’altro —
+flussi multicolonna, scontorni dinamici, piazzamento delle figure — ci si scontrava sempre contro lo stesso
+ostacolo: **non si possono prendere buone decisioni di impaginazione senza sapere prima, con esattezza, quanto
+spazio occuperà il testo.**
 
-Sembra semplice, ma è tutto il problema. Ogni volta che chiedi al browser «quanto è alto questo
-paragrafo a questa larghezza?», scateni un reflow completo del layout. Fallo qualche centinaio di volte per un
-documento complesso a più colonne e la pagina si blocca. Il browser non è mai stato pensato per questo tipo
-di misurazione speculativa: provare dieci larghezze di colonna diverse per trovare la migliore, verificare dove
-spezzare un paragrafo, controllare se un’immagine entra qui o deve passare alla colonna successiva.
+Sembra un dettaglio, ma è il cuore del problema tecnico. Ogni volta che domandi al browser «quanto è alto
+questo paragrafo a questa larghezza?», inneschi un reflow completo del DOM. Ripeti la domanda qualche centinaio di
+volte per comporre un capitolo su più colonne e la pagina si inchioda. I browser non sono mai stati progettati
+per la composizione speculativa: provare dieci larghezze di colonna per scegliere la più equilibrata, testare
+possibili punti di rottura o verificare se una figura entra in questa colonna o deve scivolare alla successiva.
 
-Mancava un modo per misurare il testo abbastanza in fretta da poter sperimentare liberamente, senza bloccare
-il thread principale. Per dieci anni quello strumento non è esistito.
+Mancava uno strumento capace di misurare il testo abbastanza velocemente da esplorare soluzioni diverse senza
+bloccare il thread principale. Per dieci anni quello strumento non c’è stato.
 
 
 ## Il pezzo mancante
 
-Nel 2025 Cheng Lou ha pubblicato [`Pretext`](https://github.com/chenglou/pretext): una libreria di misurazione
-del testo senza DOM, da 300 a 600 volte più veloce del reflow del browser e precisa al pixel in Chrome,
-Safari e Firefox. Usa le metriche dei font del canvas e pura aritmetica per calcolare l’altezza del testo e
-le interruzioni di riga senza mai toccare il DOM.
+Nel 2025 Cheng Lou ha pubblicato [`Pretext`](https://github.com/chenglou/pretext): una libreria per misurare il
+testo fuori dal DOM, da 300 a 600 volte più rapida del reflow del browser e precisa al pixel su Chrome, Safari e
+Firefox. Sfruttando le metriche dei font su canvas e pura aritmetica, calcola le interruzioni di riga e
+l’altezza dei blocchi senza mai toccare il DOM.
 
-Con Pretext, il collo di bottiglia che ha bloccato questo lavoro per dieci anni scompare. Misuri migliaia
-di blocchi di testo in pochi millisecondi, provi dieci configurazioni di colonne diverse e tieni la migliore, esegui
-l’intero algoritmo di impaginazione a ogni ridimensionamento della finestra senza bloccare il thread principale.
+Quel singolo progresso spazza via il collo di bottiglia che frenava il settore da un decennio. Ora è possibile
+misurare migliaia di blocchi di testo in pochi millisecondi, confrontare diverse configurazioni di colonne per
+tenere la migliore o ricalcolare l’intera impaginazione a ogni ridimensionamento della finestra, sempre senza
+bloccare il thread principale.
 
-Postext è il passo successivo.
+Postext è ciò che diventa possibile subito dopo.
 
 
 ## Pretext + Postext
 
-Il nome non è casuale: sono le due metà della stessa operazione. Tenerle separate conta perché
-sono responsabilità distinte (una misura, l’altra decide) e isolare la misurazione
-permette a qualsiasi backend di usarla senza legarsi alle regole editoriali.
+I due nomi raccontano le due metà dello stesso mestiere. Tenere separata la misurazione dalle decisioni di
+impaginazione è una scelta precisa: uno strato calcola le geometrie, l’altro applica il giudizio tipografico, così
+qualsiasi backend di rendering può condividere le stesse misure senza legarsi alle regole editoriali.
 
-**Pretext** è ciò che avviene *prima* che il testo venga collocato: misurare quanto spazio gli servirà.
-Senza DOM, basato sul canvas, lavora solo con numeri.
-
-**Postext** è ciò che avviene *dopo* la misurazione: le decisioni editoriali. Note le dimensioni esatte
-di ogni blocco di testo a qualsiasi larghezza, il motore decide dove va ogni elemento: in quale colonna, in
-quale posizione, attorno a quali risorse scorre, quali regole tipografiche rispetta.
+- **Pretext** lavora *prima* che il testo venga posizionato: misura quanto spazio gli occorre, fuori dal DOM e su canvas, operando soltanto su numeri.
+- **Postext** entra in gioco *dopo* la misurazione: note le dimensioni esatte di ogni blocco a qualsiasi larghezza, stabilisce dove va ogni elemento — in quale colonna, a quali coordinate, attorno a quali risorse scorre il testo e quali regole tipografiche governano ogni stacco.
 
 ```ts
 import { prepare, layout } from '@chenglou/pretext';
@@ -140,66 +139,65 @@ const html = renderToHtml(vdt);                             // selectable DOM fo
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 ```
 
-Pretext ti dà le misure. Postext ti dà l’impaginazione.
+Pretext fornisce le misure; Postext compone la pagina.
 
 <Illustration name="PretextPostextPipeline" data='{"title": "Pretext misura, Postext decide", "desc": "Pretext misura il testo su un canvas, senza DOM. Postext usa quelle dimensioni esatte per decidere la colonna e la posizione di ogni blocco, il testo attorno alle risorse e le regole su orfane, vedove e bilanciamento.", "caption": "Le due metà della stessa operazione: Pretext prima, Postext dopo.", "pretextTitle": "Pretext", "pretextSubtitle": "misura", "pretextBullets": ["Senza DOM, basato sul canvas", "300-600 volte più veloce del reflow", "a capo precisi al pixel"], "bridge": ["dimensioni", "esatte"], "postextTitle": "Postext", "postextSubtitle": "decide", "postextBullets": ["Quale colonna, quale posizione", "Testo attorno alle risorse", "Orfane, vedove, bilanciamento"]}' />
 
-*Pretext è stato creato da [Cheng Lou](https://github.com/chenglou). Postext si basa su di esso.*
+*Pretext è stato creato da [Cheng Lou](https://github.com/chenglou). Postext costruisce su quelle fondamenta.*
 
 
 ## Come funziona
 
-Il processo ha tre fasi:
+Una pubblicazione in Postext attraversa tre fasi:
 
-1. **Tu fornisci il contenuto.** Prosa in Markdown più risorse dichiarate: immagini bitmap, diagrammi
-   SVG, tabelle e video. Un `:ref{id="..."}` in linea numera una risorsa e insieme la fa flottare in una fascia
-   in alto o in basso vicino al suo primo rimando, come fa un compositore tipografico con le figure. Il contenuto
-   resta puramente semantico: descrive *che cosa* presentare, non *come*; le decisioni di impaginazione non sono mai
-   scritte nel sorgente. La sezione Risorse della pagina
-   [Formato del documento](/it/docs/document-format) descrive tutta la sintassi.
+1. **Scrivi contenuti semantici.** Produci il testo in Markdown insieme alle risorse dichiarate: immagini bitmap,
+   diagrammi SVG, tabelle e video. Inserendo nel testo un rimando in linea `:ref{id="..."}` numeri la risorsa e,
+   al tempo stesso, la fai flottare in una fascia superiore o inferiore vicino alla prima citazione, proprio come
+   fa un tipografo con le figure. Poiché il sorgente descrive *che cosa* dire e mai *dove* collocarlo, le scelte di
+   impaginazione non sporcano mai il manoscritto. La sintassi completa è raccolta nella sezione Risorse della guida
+   [Formato del documento](/it/docs/document-format).
 
-2. **Il motore prende le decisioni.** Postext analizza il contenuto, chiama Pretext per misurare il testo
-   al pixel senza toccare il DOM e poi esegue una pipeline di impaginazione in più passate: bilancia
-   le colonne, numera e fa flottare le risorse, evita vedove e orfane, allinea le linee di base,
-   affina le spaziature. Ogni decisione dipende dalla configurazione: geometria della pagina e dell’impaginazione, testo
-   corrente e titoli, più `tableStyle` per la tipografia delle celle delle tabelle, `captionStyle` per le didascalie
-   delle figure e `diagramStyle` con `singleInk`, che ricolora i diagrammi SVG in tinte di un solo inchiostro
-   mappate sulla luminanza, per la stampa con un solo colore speciale. Tu controlli le regole, il motore le
-   applica.
+2. **Lascia che il motore componga le pagine.** Postext analizza il manoscritto, interroga Pretext per misurare
+   il testo al pixel fuori dal DOM ed esegue una pipeline di impaginazione in più passate: bilancia le colonne,
+   numera e colloca gli elementi flottanti, evita vedove e orfane, allinea le righe alla griglia di base e affina
+   le spaziature. Ogni decisione riflette la tua configurazione: gabbia e geometria delle colonne, testo corrente e
+   titoli, più `tableStyle` per la tipografia delle celle, `captionStyle` per le didascalie delle figure e
+   `diagramStyle` con `singleInk`, che rimappa i diagrammi SVG in gradazioni di un singolo colore in base alla
+   luminanza per la stampa a un solo inchiostro speciale. Tu definisci le regole della casa editrice; il motore
+   le applica.
 
-3. **Ottieni un’impaginazione completa.** Coordinate e dimensioni precise per ogni elemento di ogni
-   pagina. I renderer traducono questa geometria nel formato di destinazione: **canvas** per un’anteprima bitmap
-   precisa al pixel (`renderToCanvas`, `renderPage`), **HTML** per una tipografia selezionabile e sensibile al ridimensionamento
-   sul web (`renderToHtml`, `renderToHtmlIndexed`), **PDF** per un output pronto per la stampa con i font
-   incorporati (`renderToPdf`, dal pacchetto `postext-pdf`), **EPUB 3** per i lettori di ebook
-   (`renderToEpub`, da `postext-epub`), **pacchetti SCORM** i cui esercizi inviano i risultati a una
-   piattaforma di apprendimento (`renderToScorm`, da `postext-scorm`) e un **libro in 3D** che si sfoglia nel browser
-   (`createFolioFromDocument`, da `postext-folio`). Tutti gli output nascono dalla stessa impaginazione.
+3. **Esporta qualsiasi formato da un’unica impaginazione.** Il motore restituisce coordinate e dimensioni esatte
+   per ogni elemento di ciascuna pagina, e renderer dedicati traducono la stessa geometria nel formato di
+   destinazione:
+   - **Canvas** (`renderToCanvas`, `renderPage`) per un’anteprima bitmap precisa al pixel;
+   - **HTML** (`renderToHtml`, `renderToHtmlIndexed`) per una lettura sul web selezionabile e sensibile al ridimensionamento;
+   - **PDF** (`renderToPdf`, nel pacchetto `postext-pdf`) per file pronti per la stampa con i font incorporati;
+   - **EPUB 3** (`renderToEpub`, in `postext-epub`) per i lettori di ebook;
+   - **SCORM** (`renderToScorm`, in `postext-scorm`) per pacchetti didattici interattivi i cui esercizi inviano i risultati a una piattaforma LMS;
+   - **Libro in 3D** (`createFolioFromDocument`, in `postext-folio`) da sfogliare direttamente nel browser.
 
 <Illustration name="LayoutProcess" data='{"title": "Impaginazione in tre fasi", "desc": "Il Markdown arricchito e la configurazione entrano nel motore, che misura il testo con Pretext, lo impagina in più passate e produce HTML o PDF.", "caption": "Contenuto in ingresso, geometria in uscita, poi il rendering nel formato di destinazione.", "inputTitle": "Markdown arricchito", "inputSubtitle": "+ configurazione", "parse": "analisi", "engineTitle": "Motore Postext", "engineSub1": "misurazione Pretext all’interno", "engineSub2": "impaginazione in più passate", "render": "rendering", "outputTitle": "HTML / PDF", "outputSubtitle": "output finale"}' />
 
-Per uno sguardo dettagliato all’interno del motore (l’albero virtuale del documento, la pipeline in più passate
-e il ciclo di convergenza) leggi il documento [Architettura](/it/docs/architecture). Per un riferimento
-completo di ogni opzione di configurazione, dalla geometria della pagina allo stile di tabelle, didascalie e
-diagrammi, vedi la pagina [Configurazione](/it/docs/configuration). E per provare tutto dal vivo (un
-editor di testo per capitolo, un pannello Risorse con un editor di tabelle e il caricamento di immagini e SVG, un pannello Grafica
-che presenta ogni impostazione in termini editoriali, le anteprime in tempo reale in canvas, PDF, Folio (3D), HTML ed EPUB e un’esportazione SCORM) apri
-la [Sandbox](/it/docs/sandbox).
+Vuoi scendere più in profondità? Leggi [Architettura](/it/docs/architecture) per scoprire l’albero virtuale del
+documento, la pipeline in più passate e il ciclo di convergenza, oppure consulta [Configurazione](/it/docs/configuration)
+per il riferimento completo di ogni opzione, dalla gabbia allo stile di tabelle, didascalie e diagrammi. Se invece
+preferisci mettere subito le mani in pasta, apri la [Sandbox](/it/docs/sandbox): vi trovi un editor di capitoli
+dal vivo, il pannello Risorse con editor di tabelle e caricamento di immagini o SVG, un pannello Grafica pensato in
+termini editoriali, anteprime istantanee in canvas, PDF, Folio (3D), HTML ed EPUB e l’esportazione SCORM.
 
 
 ## Ringraziamenti
 
-**[Pretext](https://github.com/chenglou/pretext)** di Cheng Lou: la libreria di misurazione del testo
-che sta alla base di Postext e lo rende possibile. Senza una misurazione senza DOM, precisa al pixel e in meno di un millisecondo,
-niente di tutto questo sarebbe praticabile.
+- **[Pretext](https://github.com/chenglou/pretext)** di Cheng Lou: la libreria di misurazione del testo che rende
+  possibile Postext. Senza una misura precisa al pixel, fuori dal DOM e in meno di un millisecondo, nulla di tutto
+  questo sarebbe praticabile.
+- **Content First** (~2014): la prima esplorazione di una vera impaginazione editoriale sul web. Dieci anni
+  trascorsi a mettere alla prova le idee, a scontrarsi con i limiti dei browser e a maturare la convinzione che il
+  web meritasse una composizione degna di questo nome.
 
-**Content First** (~2014): la prima esplorazione dell’impaginazione editoriale di qualità sul web.
-Dieci anni passati a sbattere contro i muri, a capire che cosa non funziona e a convincersi che questo
-problema merita una soluzione vera.
-
-Postext poggia su secoli di tradizione tipografica. Le regole che applica non sono inventate: sono
-ereditate dal lavoro di compositori, tipografi e grafici che hanno affinato il mestiere di
-rendere leggibile il testo molto prima che esistessero gli schermi. Dai caratteri mobili di Gutenberg alla tipografia
-asimmetrica di Tschichold fino agli *Elements of Typographic Style* di Bringhurst, il mestiere di disporre il testo
-sulla pagina si evolve da più di cinquecento anni. Postext porta questo sapere accumulato sul
-web, dove finora è stato vistosamente assente.
+Soprattutto, Postext si appoggia a cinque secoli di tradizione tipografica. Nessuna di queste regole è inventata
+dal nulla: provengono da generazioni di punzonisti, compositori e grafici editoriali che hanno affinato l’arte
+di rendere chiara e invitante la parola stampata molto prima degli schermi. Dai caratteri mobili di Gutenberg alla
+tipografia asimmetrica di Jan Tschichold fino agli *Elements of Typographic Style* di Robert Bringhurst, il mestiere
+di disporre il testo sulla pagina si evolve da mezzo millennio. Postext porta sul web quella disciplina discreta e
+conquistata sul campo.

@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuration: exercises',
   sidebarTitle: 'Exercise settings',
-  description: 'Exercise styles (exerciseStyles) and the book\'s exercise settings (exercises): number badges, instruction type, option labels and markers, blanks, true/false answers, matching, word banks, writing areas, grids, long division, difficulty marks, icons, the answers\' colour, where solutions print, the teacher\'s edition and the screen editions',
+  description: 'Configure exercise styles (exerciseStyles) and book-wide exercise behaviour (exercises): number badges, instruction typography, option labels, fill-in blanks, true/false prompts, matching columns, word banks, writing areas, puzzle grids, column arithmetic, difficulty marks, icons, teacher overprints, answer keys, and interactive assessment limits',
   lang: 'en',
   lastUpdated: '2026-10-25',
   readingTime: '12 min',
   order: 17,
   parent: 'configuration',
-  plainSummary: "This page lists every setting for the look of exercises. An exercise style decides how the number is printed, how the options are labelled, what a blank to fill in looks like, how the lines to write on are ruled and how grids and sums are drawn. The book settings decide where the solutions are printed and whether the book is the pupil's edition or the teacher's. They also decide how readers answer the exercises on screen. The Exercises page explains how to write the exercises themselves.",
+  plainSummary: "This reference documents every setting that controls how textbook and workbook exercises look and behave. Exercise styles govern visual design—from number badges, option markers, and fill-in blanks to ruled writing lines, puzzle grids, and regional long-division layouts. Book-wide settings choose between student and teacher editions, decide where solution keys print, and set a deterministic shuffle seed. For interactive HTML, EPUB, and SCORM outputs, you can also configure live answer checking, attempt limits, and passing scores. See the Exercises guide to learn how to author exercises in Markdown.",
 };
 
 # Configuration: exercises
 
+<Illustration name="ExercisesVariants" data='{"title":"How output changes with the configured edition variant","desc":"A single configuration switch decides whether exercises print blank for students or solved for teachers.","caption":"Flip one edition setting to switch from the student workbook to the teacher’s edition.","sourceTitle":"Same manuscript","sourceSub":"exercises.md","studentTitle":"Student mode","studentLines":["• Writing lines and blank answer boxes","• Unsolved word searches and crosswords","• Clean for photocopying, print, or screen"],"teacherTitle":"Teacher mode","teacherLines":["• Highlighted solutions over every gap","• Marking keys visible at a glance","• Zero risk of editions drifting out of sync"]}' />
 
 ## Exercise styles
 
-The `exerciseStyles` property declares the named styles an exercise picks with `:::exercise{style="…"}`. A style is the form of a family of exercises; the questions and the answers stay in the Markdown (see [Exercises](/en/docs/exercises)). One style, `exercise`, ships by default, so the fence works with no configuration; declaring `exerciseStyles` replaces it, and the first style declared is the one an exercise without `style` takes. Every field is optional, and the defaults follow the document language where schools differ: option labels, true/false letters, the long division layout, the words printed.
+The `exerciseStyles` array defines the named visual styles an exercise selects via `:::exercise{style="…"}`. Keeping visual design in `exerciseStyles` lets your questions and answers stay clean in Markdown (see [Exercises](/en/docs/exercises)) while you restyle an entire textbook series in one place.
+
+Postext ships with one built-in default style, `exercise`, so `:::exercise` blocks work out of the box with zero configuration. Declaring your own `exerciseStyles` replaces that default, and the first style in the array becomes the fallback for any exercise that omits `style`. Every field is optional, and locale-sensitive conventions—option labels, true/false letters, long-division notation, and default headings—adapt automatically to the document's language.
 
 ```ts
 const config: PostextConfig = {
@@ -48,34 +51,34 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Identifier selected by <code>:::exercise&#123;style="…"&#125;</code>. An unknown id falls back to the first style and is reported (<code>exerciseUnknownStyle</code>).</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Human-readable name (editor UI only).</td></tr>
-    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>The id of a style this one is based on. Each group (<code>number</code>, <code>options</code>, <code>blank</code>…) is merged field by field, <code>icons</code> by id.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>A <a href="/en/docs/configuration-callouts#callout-styles"><code>calloutStyles</code></a> id for the exercise's frame: background, border, stripe, padding, placement, splitting. Unset, the exercise is set in the running text with no frame and is kept together on one page.</td></tr>
-    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>How the number prints. See <a href="#number">Number</a>.</td></tr>
-    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>The type of the instruction. See <a href="#instruction">Instruction</a>.</td></tr>
-    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>The options of a choice question. See <a href="#options">Options</a>.</td></tr>
-    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>How a <code>[[…]]</code> prints. See <a href="#blanks">Blanks</a>.</td></tr>
-    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>The answers of a true/false statement. See <a href="#true-or-false">True or false</a>.</td></tr>
-    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Two columns to join. See <a href="#match">Match</a>.</td></tr>
-    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>The word bank. See <a href="#word-bank">Word bank</a>.</td></tr>
-    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Writing areas. See <a href="#writing-area">Writing area</a>.</td></tr>
-    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>The cells of word searches, crosswords and operations. See <a href="#grids">Grids</a>.</td></tr>
-    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Operations in columns. See <a href="#arithmetic">Arithmetic</a>.</td></tr>
-    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Difficulty marks. See <a href="#difficulty">Difficulty</a>.</td></tr>
-    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Activity icons by id, named by a fence's <code>icon</code>. See <a href="#icons">Icons</a>.</td></tr>
-    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>How answers print in a teacher's edition, in a model item and in the solutions. See <a href="#answers">Answers</a>.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>The book's <a href="#solutions"><code>exercises.solutions</code></a> for this style's exercises: only the fields set here change.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Colours of the screen editions. See <a href="#screen-colours">Screen colours</a>.</td></tr>
-    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Room above an exercise without a <code>box</code>.</td></tr>
-    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Room below an exercise without a <code>box</code>.</td></tr>
-    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Room between two items: options, questions, statements, pairs.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Identifier referenced by <code>:::exercise&#123;style="…"&#125;</code>. An unrecognised ID falls back to the first declared style and emits an <code>exerciseUnknownStyle</code> warning.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Human-readable label shown in the editor UI.</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>ID of a parent style to inherit from. Each nested group (<code>number</code>, <code>options</code>, <code>blank</code>, etc.) merges field by field, and <code>icons</code> merges by icon ID.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>A <a href="/en/docs/configuration-callouts#callout-styles"><code>calloutStyles</code></a> ID defining the exercise container (background, border, accent stripe, padding, placement, and page-splitting rules). When omitted, the exercise flows inline without a frame and stays kept together on one page.</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Exercise numbering and badge styling. See <a href="#number">Number</a>.</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>Typography of the opening instruction prompt. See <a href="#instruction">Instruction</a>.</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>Multiple-choice option labels, markers, and layout. See <a href="#options">Options</a>.</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Visual styling of <code>[[…]]</code> fill-in blanks. See <a href="#blanks">Blanks</a>.</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>True/false answer labels and placement. See <a href="#true-or-false">True or false</a>.</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Two-column matching exercises. See <a href="#match">Match</a>.</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>Word bank box and ordering. See <a href="#word-bank">Word bank</a>.</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Ruled or gridded writing areas. See <a href="#writing-area">Writing area</a>.</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>Cell styling for word searches, crosswords, and column arithmetic. See <a href="#grids">Grids</a>.</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Columnar addition, subtraction, multiplication, and long division. See <a href="#arithmetic">Arithmetic</a>.</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Difficulty indicators. See <a href="#difficulty">Difficulty</a>.</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Activity icons keyed by ID and invoked via a fence's <code>icon</code> attribute. See <a href="#icons">Icons</a>.</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Styling for solutions in teacher editions, worked examples, and answer keys. See <a href="#answers">Answers</a>.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Per-style overrides on top of the book's <a href="#solutions"><code>exercises.solutions</code></a> (only fields specified here are overridden).</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Feedback colours and attempt rules for interactive screen editions. See <a href="#screen-colours">Screen colours</a>.</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Vertical space above an unframed exercise (when <code>box</code> is unset).</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Vertical space below an unframed exercise (when <code>box</code> is unset).</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Vertical space between individual items (options, sub-questions, statements, or pairs).</td></tr>
   </tbody>
 </table>
 
 ### Number
 
-`number` sets the exercise number. A bare number is bold, in the main colour, with a full stop after it; a shaped one is a white figure in a disc, a square or a rounded square of the main colour, with nothing after it.
+`number` styles the exercise counter. By default, a bare number sets bold in the book's main colour followed by a full stop (`1.`). Giving it a `shape` switches it to white numerals inside a coloured disc, square, or rounded badge with no trailing punctuation.
 
 <table>
   <thead>
@@ -87,25 +90,25 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Print the number. The count goes on either way.</td></tr>
-    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>A word before the number: <code>true</code> takes the document language's word (Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…), a string is the word itself (<code>'Activity'</code>).</td></tr>
-    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>The shape the number is set in.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>white on a shape, else the main colour</td><td>The number's colour.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>the main colour</td><td>The shape's fill.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>the text around it</td><td>The number's family.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>The number's size, an em being the instruction's.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>600 or more sets it bold.</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>, none on a shape</td><td>Printed after a bare number and its label: <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
-    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>What the number reads: <code>&#123;n&#125;</code> the exercise's count, <code>&#123;h1&#125;</code> and <code>&#123;h2&#125;</code> the chapter's and the section's numbers (<code>'&#123;h1&#125;.&#123;n&#125;'</code> prints 3.4).</td></tr>
-    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>The heading level that starts the count again; <code>'never'</code> counts through the book.</td></tr>
-    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>The counter the style advances. Styles naming one counter share it; a style with a counter of its own (<code>'review'</code>) numbers its exercises apart.</td></tr>
-    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>The numerals of <code>&#123;n&#125;</code>, as a resource counter has them: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Display the exercise number. The counter still increments when hidden.</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Optional word preceding the number: <code>true</code> uses the document language's default (Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…), or pass a custom string such as <code>'Activity'</code>.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>Badge shape drawn behind the numeral.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>white on a shape, otherwise the main colour</td><td>Text colour of the number.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>the main colour</td><td>Fill colour of the badge shape.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>inherits surrounding text</td><td>Typeface for the number.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Size of the number, where <code>1em</code> equals the instruction font size.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>Weight (values of 600 or higher render bold).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code> (empty on a shape)</td><td>Punctuation printed after a bare number and its label (for example, <code>'.'</code>, <code>')'</code>, or <code>'、'</code>).</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>Number format template: <code>&#123;n&#125;</code> is the exercise count, and <code>&#123;h1&#125;</code> / <code>&#123;h2&#125;</code> insert chapter and section numbers (for example, <code>'&#123;h1&#125;.&#123;n&#125;'</code> prints 3.4).</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>Heading level that resets the counter back to 1; <code>'never'</code> numbers continuously across the book.</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>Named counter sequence advanced by this style. Styles sharing a counter name increment together; a dedicated name such as <code>'review'</code> tracks its own independent sequence.</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Numeral style for <code>&#123;n&#125;</code>, supporting all resource counter formats: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>, and more.</td></tr>
   </tbody>
 </table>
 
 ### Instruction
 
-`instruction` sets the leading paragraphs of the exercise. Unset fields take the body text's.
+`instruction` styles the opening prompt paragraphs of an exercise. Any omitted property inherits from body text.
 
 <table>
   <thead>
@@ -117,17 +120,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Set the instruction in bold.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Set it in italic. An exercise's number stays upright.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>the text's</td><td>Its colour, bold runs included.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>the text's</td><td>Its family: a sans-serif instruction over a serif text is common in school books.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>the text's</td><td>Its size.</td></tr>
+    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Set the instruction text in bold.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Set the instruction text in italic (the exercise number itself stays upright).</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>inherits body text</td><td>Instruction text colour, applied to bold spans as well.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>inherits body text</td><td>Instruction typeface—pairing a crisp sans-serif prompt with serif body copy is a classic textbook convention.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>inherits body text</td><td>Instruction font size.</td></tr>
   </tbody>
 </table>
 
 ### Options
 
-`options` sets the options of a choice question (<code>- [ ] …</code>).
+`options` controls how multiple-choice options (`- [ ] …`) are labelled, marked, and arranged.
 
 <table>
   <thead>
@@ -139,21 +142,21 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>by language</td><td>How the options are counted: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> in Chinese (A, B, C), <code>'katakana'</code> in Japanese (ア, イ, ウ), <code>'abjad'</code> in Arabic (أ, ب, ج). Also <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>… <code>'none'</code> prints no label.</td></tr>
-    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Before the label: <code>'('</code> for (a).</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>; <code>'.'</code> in Chinese, none in Japanese</td><td>After the label.</td></tr>
-    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>A box or a ring before each option, to tick. With <code>'none'</code> the reader rings the label.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>: one option a line, its turnover lines hung under its text. <code>'row'</code>: the options side by side. A fence's <code>columns=n</code> sets them in rows too.</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td>all of them</td><td>Options to a row in the <code>'row'</code> layout (up to 6).</td></tr>
-    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Print the options in a shuffled order, the same in every output and in the key.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>The options' indent from the text's edge, for a question without a stem.</td></tr>
-    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A bracket <code>（　）</code> at the end of each question's stem to write the letter in, as Chinese and Japanese tests print it. A teacher's edition writes the letter in it.</td></tr>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>by language</td><td>Sequence used to label options: defaults to <code>'alpha-lower'</code> (a, b, c) in Latin scripts, <code>'alpha-upper'</code> (A, B, C) in Chinese, <code>'katakana'</code> (ア, イ, ウ) in Japanese, and <code>'abjad'</code> (أ, ب, ج) in Arabic. Also accepts <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>, and more; <code>'none'</code> omits labels entirely.</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Character printed before the label—for example, <code>'('</code> to produce (a).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code> (<code>'.'</code> in Chinese; empty in Japanese)</td><td>Character printed after the label.</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Draws a tickable square or circle before each option. With <code>'none'</code>, students circle the letter itself.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code> places one option per line with hanging turnover lines; <code>'row'</code> arranges options side by side. A fence's <code>columns=n</code> attribute also triggers row layout.</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>all options on one row</td><td>Number of options per row in <code>'row'</code> layout (up to 6).</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Deterministically shuffle option order across print, digital previews, and the answer key using <code>exercises.seed</code>.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Indent from the text margin for option lists that have no question stem.</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Appends an answer bracket <code>（　）</code> at the end of each question stem, following East Asian exam conventions. In teacher mode, the correct letter prints inside the bracket.</td></tr>
   </tbody>
 </table>
 
 ### Blanks
 
-`blank` sets how a `[[…]]` prints in the pupil's text: room the size of the answer with a line, dots or a box, the answer itself not painted.
+`blank` controls how inline fill-in gaps (`[[…]]`) appear in the student edition—reserving writing space sized to the hidden answer as a solid rule, dotted line, box, or open gap.
 
 <table>
   <thead>
@@ -165,18 +168,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>A line to write on, a dotted line, a box, or empty room.</td></tr>
-    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>: every blank of the exercise as wide as its longest answer, so no blank gives its answer away. <code>'answer'</code>: each as wide as its own answer. A length: that width for all. A gap's <code>&#123;width=N&#125;</code> wins over it.</td></tr>
-    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Room added to the answer's width, in whole ems.</td></tr>
-    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>The narrowest blank.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>black</td><td>The colour of the line, the dots or the box. Set, it also colours the boxes and rings to tick and the frames of the bank's words, which are otherwise in the main colour.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>The line's weight.</td></tr>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Visual cue for the gap: a ruled baseline, dotted line, enclosed box, or clean empty space.</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code> sizes every blank in the exercise to its longest answer so gap length never hints at the solution. <code>'answer'</code> sizes each blank to its own answer. Passing a <code>Dimension</code> sets a uniform fixed width. An explicit <code>&#123;width=N&#125;</code> on a gap always takes precedence.</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Extra handwriting breathing room added to the measured answer width (in whole ems).</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>Minimum width for short answers so blanks stay legible and writable.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>black</td><td>Colour of the blank line, dots, or box. When explicitly set, it also colours tickable option boxes/circles and word-bank chip frames (which otherwise use the main colour).</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Stroke thickness of the blank rule or box.</td></tr>
   </tbody>
 </table>
 
 ### True or false
 
-`trueFalse` sets the answers of a statement, at its end or before it.
+`trueFalse` configures how true/false prompts display their response controls beside each statement.
 
 <table>
   <thead>
@@ -188,15 +191,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>by language</td><td>The two answers: <code>['T', 'F']</code> in English; V F in Spanish, Catalan, French, Italian and Portuguese; R F in German; √ × in Chinese; ○ × in Japanese; صح خطأ in Arabic; Σ Λ in Greek; В Н in Russian; and theirs in the other Slavic languages written in Cyrillic.</td></tr>
-    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>: each label with a box to tick, at the end of the line. <code>'bracket'</code>: one blank to write the answer in.</td></tr>
-    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>Where the boxes or the bracket stand: <code>'end'</code>, flush with the end of the line; <code>'start'</code>, before the statement, as Brazilian books print <code>( ) frase</code>.</td></tr>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>by language</td><td>Localized true/false pair: <code>['T', 'F']</code> in English; V / F in Spanish, Catalan, French, Italian, and Portuguese; R / F in German; √ / × in Chinese; ○ / × in Japanese; صح / خطأ in Arabic; Σ / Λ in Greek; В / Н in Russian; and corresponding letters in other Cyrillic Slavic languages.</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code> prints both labels with tickable checkboxes at the end of the line; <code>'bracket'</code> prints a single blank for writing the letter.</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td><code>'end'</code> aligns checkboxes or brackets flush with the end of the line; <code>'start'</code> places them before the statement, as in Brazilian workbooks (<code>( ) frase</code>).</td></tr>
   </tbody>
 </table>
 
 ### Match
 
-`match` sets an exercise of pairs.
+`match` styles two-column pairing exercises.
 
 <table>
   <thead>
@@ -208,16 +211,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>: two columns with a dot by each item, to join with a line. <code>'letters'</code>: the right column lettered, a blank by each left item for the letter.</td></tr>
-    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Room between the two columns.</td></tr>
-    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>The dots' diameter.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>the main colour</td><td>The dots, and the word bank's frame.</td></tr>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code> places connection dots beside each item for drawing lines across; <code>'letters'</code> labels the right column with letters and prints an answer blank next to each left-hand item.</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Horizontal space separating the left and right columns.</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>Diameter of the connection dots.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>the main colour</td><td>Colour of the connection dots (and the default border colour of the word bank box).</td></tr>
   </tbody>
 </table>
 
 ### Word bank
 
-`bank` sets the box of words of a gaps exercise with `bank` or <code>::bank[…]</code>, and of every sort exercise. The box stands where a `::bank` line is written, else under the instruction.
+`bank` configures the word-bank box used by fill-in-the-blank exercises with `bank` or `::bank[…]`, as well as all sorting exercises. The box appears wherever you place `::bank`, or directly beneath the instruction by default.
 
 <table>
   <thead>
@@ -229,15 +232,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>a frame in the match colour</td><td>A <code>calloutStyles</code> id for the bank's box.</td></tr>
-    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>The words shuffled (seeded), in alphabetical order in the document language, or as written.</td></tr>
-    <tr><td><code>separator</code></td><td><code>string</code></td><td>an em space</td><td>Between two words. Each word is set in a chip with a thin frame.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>a subtle frame in the match colour</td><td>A <code>calloutStyles</code> ID for the word-bank container.</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>Display order of words: seeded shuffle, alphabetical order using the document locale, or original authored order.</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>an em space</td><td>Spacing or separator between chips (each word renders inside a lightly framed chip).</td></tr>
   </tbody>
 </table>
 
 ### Writing area
 
-`area` sets the space under an open question, under a scrambled sentence and in the columns of a sort exercise.
+`area` controls the handwriting space printed below open-ended questions, scrambled sentences, and inside sorting columns.
 
 <table>
   <thead>
@@ -249,17 +252,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Ruled lines, a row of dots, squared paper, French Seyès ruling, 田字格 squares, an empty frame, or blank room. A fence's <code>area</code> overrides it.</td></tr>
-    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>How many lines tall. A fence's <code>lines</code> overrides it.</td></tr>
-    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1.35 times the text's line height (1.2 for grids)</td><td>The distance between two lines.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a light grey</td><td>The ruling's colour.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>The ruling's weight.</td></tr>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Ruling style: horizontal lines, dotted guides, squared grid, French Seyès calligraphy ruling, Chinese 田字格 character squares, an open frame, or unruled blank space. Overridden by a fence's <code>area</code> attribute.</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Height of the writing area in lines. Overridden by a fence's <code>lines</code> attribute.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1.35× text line height (1.2× for grids)</td><td>Vertical distance between ruled lines.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a light grey</td><td>Colour of the ruling lines or grid.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>Stroke weight of the ruling lines.</td></tr>
   </tbody>
 </table>
 
 ### Grids
 
-`grid` sets the cells of word searches, crosswords and operations in columns.
+`grid` sets the cell geometry and lettering for word searches, crosswords, and columnar arithmetic.
 
 <table>
   <thead>
@@ -271,20 +274,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>A cell's side. The cells of operations in columns are 0.8 of it.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>the text's</td><td>The letters' and digits' family, and that of a dotted match's items.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0.58 of the cell's side</td><td>The size of the letters and digits, an em being the text's.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>the text's</td><td>The letters' and digits' colour.</td></tr>
-    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>a mid grey</td><td>The cells' rules.</td></tr>
-    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Their weight.</td></tr>
-    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>The fill of the crossword's cells that no word takes. Unset, the grid prints only the cells of its words.</td></tr>
-    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Set the letters of word searches and crosswords in capitals, in the document language's case rules.</td></tr>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>Width and height of one square cell. Columnar arithmetic scales this down to 0.8× automatically.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>inherits body text</td><td>Typeface for grid letters and digits (also used for items in dotted matching exercises).</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0.58× cell side</td><td>Size of letters and digits inside cells, where <code>1em</code> equals the body text size.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>inherits body text</td><td>Colour of grid letters and digits.</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>a mid grey</td><td>Colour of cell borders.</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Stroke width of cell borders.</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>Fill colour for unused crossword squares. When omitted, only active word cells are drawn.</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Convert word-search and crossword letters to uppercase using the document language's casing rules.</td></tr>
   </tbody>
 </table>
 
 ### Arithmetic
 
-`arithmetic` sets operations in columns.
+`arithmetic` adapts columnar calculations and long division to regional classroom conventions.
 
 <table>
   <thead>
@@ -296,16 +299,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>by language</td><td>Long division. <code>'bracket'</code>: the divisor left of the dividend, a bracket over it, the quotient on top (English, Chinese, Japanese, Arabic, and any language without its own). <code>'potence'</code>: the divisor right of the dividend under an L, the quotient under the divisor (Spanish, Catalan, French, Italian, Portuguese). <code>'inline'</code>: <code>864 : 4 =</code> with the quotient on the line and the steps under it (German).</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Operations to a row, fewer when the column is too narrow.</td></tr>
-    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>A multiplication by a number of two digits or more prints a row for each partial product, one for each digit of the multiplier that is not zero and each a place further left, then the result under a second rule. <code>false</code> leaves only the result.</td></tr>
-    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>by language</td><td>The rows kept under a long division for the working. <code>'products'</code>: the product of each step and what is left, two rows a step. <code>'remainders'</code>: what is left only, the subtraction done in the head, one row a step (Spanish, Catalan and Italian). A step whose quotient digit is 0 takes no row.</td></tr>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>by language</td><td>Long-division layout. <code>'bracket'</code> places the divisor left of the dividend under an overbar with the quotient on top (English, Chinese, Japanese, Arabic, and default fallback). <code>'potence'</code> places the divisor to the right inside an L-bracket with the quotient beneath (Spanish, Catalan, French, Italian, and Portuguese). <code>'inline'</code> sets <code>864 : 4 =</code> with the quotient inline and working steps underneath (German).</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Maximum operations arranged side by side per row (automatically reduced if the text measure is narrower).</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>For multi-digit multiplication, reserves one stepped row per non-zero multiplier digit followed by a second rule for the final total. Set to <code>false</code> to leave space for the final result only.</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>by language</td><td>Working rows reserved below long division. <code>'products'</code> reserves two rows per step (product and remainder); <code>'remainders'</code> reserves one row per step for mental subtraction (Spanish, Catalan, and Italian). Steps whose quotient digit is <code>0</code> take no row.</td></tr>
   </tbody>
 </table>
 
 ### Difficulty
 
-`level` sets the marks a fence's `level` prints after the number, in a smaller size.
+`level` configures the compact difficulty pips rendered after the exercise number whenever a fence specifies `level`.
 
 <table>
   <thead>
@@ -317,16 +320,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>A level reached: <code>'★'</code>, <code>'■'</code>.</td></tr>
-    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>A level not reached; <code>''</code> prints none.</td></tr>
-    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>The highest level: <code>level=2</code> with <code>max: 3</code> prints ●●○.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>the main colour</td><td>The marks' colour.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Filled symbol representing each reached level (for example, <code>'★'</code> or <code>'■'</code>).</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Unfilled symbol for remaining levels; set to <code>''</code> to print filled symbols only.</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>Maximum scale value (for instance, <code>level=2</code> with <code>max: 3</code> renders ●●○).</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>the main colour</td><td>Colour of the difficulty marks.</td></tr>
   </tbody>
 </table>
 
 ### Icons
 
-`icons` maps an id to an activity icon (oral, written, pair work, listening, calculator), printed after the number when a fence names it: `icon="pair"`.
+`icons` defines a lookup table of pedagogical activity icons (speaking, writing, pair work, audio, calculator) that any exercise can display after its number via `icon="pair"`.
 
 <table>
   <thead>
@@ -338,20 +341,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>A character to print: <code>'✎'</code>, <code>'🎧'</code>, a glyph of an icon font.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>The family of an icon font.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>The icon's colour.</td></tr>
-    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>A bitmap or SVG resource printed as the icon, in place of a glyph.</td></tr>
-    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>What the icon stands for, for screen readers and the tagged PDF.</td></tr>
-    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>The icon's height in ems of the instruction: the height of a capital by default. Beside a number in a shape (<code>number.shape</code>), an icon is as tall as the shape and sits on the same band; one with its own size is centred on it.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Character or emoji to render (such as <code>'✎'</code>, <code>'🎧'</code>, or a symbol from an icon font).</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>Typeface for an icon font glyph.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>Icon colour.</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>ID of a bitmap or SVG image resource to display instead of a glyph.</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>Accessible description read by screen readers and embedded in tagged PDFs.</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>Icon height in ems of the instruction font (roughly cap height by default). Next to a shaped number badge (<code>number.shape</code>), an unsized icon matches the badge height and aligns on its band; a custom size centres vertically on that band.</td></tr>
   </tbody>
 </table>
 
-An icon prints as an inline symbol after the number: the picture of `resourceId` when it names one, else the `glyph` set in `fontFamily`, in `color` (the text's when unset). It stands on the instruction's baseline, `size` ems tall, and its `alt` is read in its place.
+Icons set inline right after the exercise number, resting on the instruction baseline at `size` ems tall. If `resourceId` is set, Postext draws that image; otherwise it sets `glyph` in `fontFamily` using `color` (inheriting body text colour when unset), substituting `alt` for assistive technology.
 
 ### Answers
 
-`answers` sets the answers wherever they show: a teacher's edition, the model item of an `example` exercise, rings and filled boxes, lines drawn between pairs, letters and digits in grids.
+`answers` controls the visual appearance of filled-in answers wherever solutions are displayed: teacher editions, worked `example` items, circled or ticked choices, matching lines, and solved puzzle or arithmetic grids.
 
 <table>
   <thead>
@@ -363,15 +366,15 @@ An icon prints as an inline symbol after the number: the picture of `resourceId`
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>, a magenta red</td><td>The answers' colour, as a teacher's book overprints them.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>the text's</td><td>A face for the answers: a handwriting face is common.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Set answers in blanks in italic.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code> (magenta red)</td><td>Overprint colour for answers, echoing traditional teacher's annotated editions.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>inherits body text</td><td>Typeface for printed answers—a crisp handwriting font works especially well.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Set answers inside fill-in blanks in italic.</td></tr>
   </tbody>
 </table>
 
 ### Screen colours
 
-`digital` sets how the HTML viewer, EPUB books and SCORM packages show a checked answer, and the limits of an attempt for the style's exercises, over the book's (see [Assessment](#assessment)).
+`digital` customises feedback colours for interactive HTML, EPUB, and SCORM editions, and lets a specific style override the book's attempt limits (see [Assessment](#assessment)).
 
 <table>
   <thead>
@@ -383,15 +386,15 @@ An icon prints as an inline symbol after the number: the picture of `resourceId`
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>a green (<code>#1e8e3e</code>)</td><td>A right answer.</td></tr>
-    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>a red (<code>#c5221f</code>)</td><td>A wrong answer.</td></tr>
-    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>the book's</td><td>The limits of an attempt for the style's exercises: a style for a test beside the book's practice. See <a href="#assessment">Assessment</a>.</td></tr>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>green (<code>#1e8e3e</code>)</td><td>Highlight colour for a correct response.</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>red (<code>#c5221f</code>)</td><td>Highlight colour for an incorrect response.</td></tr>
+    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>inherits book settings</td><td>Per-style attempt rules—for example, giving a graded exam style stricter limits than everyday practice exercises. See <a href="#assessment">Assessment</a>.</td></tr>
   </tbody>
 </table>
 
 ## Book settings
 
-The `exercises` property holds the settings of the whole book: the edition, where solutions print, the seed of every shuffle and the screen editions. A book that sets neither `exercises` nor `exerciseStyles` lays out and hashes as before.
+The top-level `exercises` object controls book-wide behaviour: switching between student and teacher editions, placing answer keys, seeding deterministic shuffles, and configuring digital interactivity. If a publication omits both `exercises` and `exerciseStyles`, layout and output hashing remain completely untouched.
 
 ```ts
 const config: PostextConfig = {
@@ -414,16 +417,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code> prints every answer in its slot in the <code>answers</code> colour: a teacher's book from the pupil's text.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Where and how the solutions print. See <a href="#solutions">Solutions</a>.</td></tr>
-    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>What every shuffle is drawn from: options, right columns, order items, scrambled words, banks, word-search fillers. Change it for another version of a test; print, screen and key stay in agreement.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>The HTML viewer and EPUB books. See <a href="#screen-editions">Screen editions</a>.</td></tr>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td>Flip to <code>'teacher'</code> to overprint every answer directly in place using the <code>answers</code> colour—generating a teacher's edition from the exact same manuscript.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Controls where and how answer keys appear. See <a href="#solutions">Solutions</a>.</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>Deterministic seed driving every shuffle across the book: multiple-choice options, matching columns, ordering items, scrambled sentences, word banks, and word-search filler letters. Change the seed to generate an alternate exam form while keeping print, digital, and answer keys perfectly aligned.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Interactivity and assessment settings for HTML, EPUB, and SCORM outputs. See <a href="#screen-editions">Screen editions</a>.</td></tr>
   </tbody>
 </table>
 
 ### Solutions
 
-`exercises.solutions`, and a style's `solutions` over it for that style's exercises.
+Configure printed answer keys book-wide via `exercises.solutions`, or override individual fields per exercise style via `exerciseStyles[].solutions`.
 
 <table>
   <thead>
@@ -435,16 +438,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>: no solutions in print. <code>'after'</code>: after each exercise, in smaller type. <code>'inverted'</code>: after each exercise, turned upside down. <code>'chapterEnd'</code>: at the end of the chapter, under <code>heading</code>. <code>'directive'</code>: where a <code>:::solutions</code> line stands.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>a frameless box in smaller type</td><td>A <code>calloutStyles</code> id for a solution's box, and for the list of a chapter's solutions.</td></tr>
-    <tr><td><code>heading</code></td><td><code>string</code></td><td>the document language's word</td><td>The heading of the solutions at the end of a chapter: Solutions, Soluciones, Solucions, Corrigés, Lösungen, Soluzioni, Gabarito, 参考答案, 解答, الحلول. A <code>:::solutions&#123;title="…"&#125;</code> line sets its own.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>: the answers alone (1 b · 2 water). <code>'full'</code>: the key, then the exercise's <code>:::solution</code>.</td></tr>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code> omits printed solutions. <code>'after'</code> prints them immediately below each exercise in smaller type. <code>'inverted'</code> prints them upside down right after each exercise. <code>'chapterEnd'</code> collects them at the end of the chapter under <code>heading</code>. <code>'directive'</code> outputs them wherever a <code>:::solutions</code> fence appears.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>frameless smaller-type block</td><td>A <code>calloutStyles</code> ID used to frame inline solutions and chapter-end solution lists.</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>by language</td><td>Heading above chapter-end solutions (defaults to Solutions, Soluciones, Solucions, Corrigés, Lösungen, Soluzioni, Gabarito, 参考答案, 解答, الحلول). A <code>:::solutions&#123;title="…"&#125;</code> directive overrides this per placement.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code> prints concise answers only (<code>1 b · 2 water</code>). <code>'full'</code> prints the key followed by the exercise's full <code>:::solution</code> explanation.</td></tr>
   </tbody>
 </table>
 
 ### Screen editions
 
-`exercises.digital` sets how exercises behave in the HTML viewer, in EPUB books and in SCORM packages.
+`exercises.digital` governs how exercises work when readers interact with them in the HTML viewer, EPUB books, and SCORM packages.
 
 <table>
   <thead>
@@ -456,18 +459,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exercises the reader can answer. <code>false</code> shows them as printed.</td></tr>
-    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Keep the reader's answers in the browser, per book.</td></tr>
-    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>: answers are checked when the reader asks. <code>'instant'</code>: each answer is checked as it is given.</td></tr>
-    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Check presses an attempt allows. <code>0</code>: no limit. See <a href="#assessment">Assessment</a>.</td></tr>
-    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Offer Try again, which clears the answers and starts a new attempt.</td></tr>
-    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Try again uses allowed. <code>0</code>: no limit.</td></tr>
-    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>When the bar offers the solution.</td></tr>
-    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>The percentage of graded answers right that passes; a SCORM package reports passed or failed against it. <code>0</code>: none.</td></tr>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Enable interactive inputs so learners can answer directly on screen. Set to <code>false</code> to display static print-style exercises.</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Save learner responses locally in the browser per book.</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code> checks answers when the learner clicks Check; <code>'instant'</code> grades each entry as soon as it is entered.</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Maximum Check clicks allowed per attempt (<code>0</code> means unlimited). See <a href="#assessment">Assessment</a>.</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Show a Try again button that clears answers and starts a fresh attempt.</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Maximum number of resets allowed (<code>0</code> means unlimited).</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>Controls when the toolbar reveals the solution button.</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>Minimum percentage of graded items required to pass in SCORM reporting (<code>0</code> disables pass/fail thresholds).</td></tr>
   </tbody>
 </table>
 
-The screen can have its own exercise settings: `htmlViewer.overrides` takes `exercises` and `exerciseStyles` too, merged over the book's before the HTML viewer lays out, so print keeps its solutions at the end of the chapter while the screen hides them, or the screen drops the writing areas a reader has no use for.
+You can tailor screen editions independently from print via `htmlViewer.overrides`, which accepts both `exercises` and `exerciseStyles` and merges them before web layout runs. For instance, you can keep chapter-end answer keys in the printed book while hiding them in the interactive web reader, or drop ruled handwriting lines that screen readers do not need:
 
 ```ts
 const config: PostextConfig = {
@@ -482,7 +485,7 @@ const config: PostextConfig = {
 
 ### Assessment
 
-By default an exercise is practice: the reader checks as often as they like, starts again and looks at the solution. Four settings make it a test, for the book in `exercises.digital` and for a style in its `digital`, which wins for that style's exercises:
+Out of the box, exercises behave as low-stakes practice: learners can check as many times as they want, reset freely, and inspect solutions at any moment. Four settings turn practice into formal assessment—configurable book-wide under `exercises.digital` or selectively per style under `exerciseStyles[].digital` (which takes precedence for exercises using that style):
 
 ```ts
 const config: PostextConfig = {
@@ -494,9 +497,9 @@ const config: PostextConfig = {
 };
 ```
 
-- **`maxChecks`** counts the Check presses of an attempt. The button shows how many are left ("Check (2 left)"); once they are spent it reads "No checks left", the answers lock and the score stays on the bar.
-- **`reset`** and **`maxResets`**: Try again clears the answers and starts a new attempt, with its checks back. `maxResets: 1` allows one fresh start, two attempts in all, and the button shows how many are left; `reset: false` takes the button away.
-- **`showSolution`**: `'always'`; `'afterCheck'`, once the attempt has been checked; `'noChecksLeft'`, once its checks are spent or its answers checked all right; `'never'`. While checks are limited, showing the solution ends the attempt.
-- **`passingScore`** is what a SCORM package reports passed or failed against (see [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm)).
+- **`maxChecks`** caps how many times a learner can click **Check** in a single attempt. The button displays the remaining count (`Check (2 left)`); once exhausted, it switches to `No checks left`, locks the inputs, and keeps the final score visible on the toolbar.
+- **`reset`** and **`maxResets`**: Clicking **Try again** clears current responses and begins a new attempt with a fresh check allowance. Setting `maxResets: 1` allows one reset (two attempts total) and shows remaining resets on the button; setting `reset: false` hides the button altogether.
+- **`showSolution`** controls when the solution becomes accessible: `'always'`, `'afterCheck'` (after at least one check), `'noChecksLeft'` (once checks are spent or every answer is correct), or `'never'`. Whenever `maxChecks` is active, revealing the solution automatically closes the current attempt.
+- **`passingScore`** defines the percentage threshold a SCORM package uses to report passed vs. failed to an LMS (see [SCORM packages](/en/docs/configuration-html-folio-epub#scorm-packages-postext-scorm)).
 
-The words on the buttons follow the document language. With `check: 'instant'` there is no Check button, so `maxChecks` does not apply; the other settings do. The checks and fresh starts used are kept with the answers: in an LMS, a SCORM package keeps them in the LMS, so they hold on any device; in an HTML page or an EPUB book they live in the reader's browser, and a reader who clears its storage starts again.
+All button labels localize automatically to the document language. When `check: 'instant'` is active, there is no Check button so `maxChecks` does not apply, though the other assessment settings still take effect. Used checks and resets persist alongside learner answers: inside an LMS, SCORM stores them on the platform so limits follow the learner across devices; in standalone HTML or EPUB, they live in browser storage (clearing site storage resets them).

@@ -3,64 +3,48 @@
 export const metadata = {
   title: 'WebMCP: un agent treballant al Sandbox',
   sidebarTitle: 'WebMCP',
-  description: "Què pot fer un agent d'IA al navegador amb les 71 eines WebMCP del Sandbox (mirar les pàgines, canviar qualsevol paràmetre, editar el text, afegir imatges, taules i fonts, fer les revisions, exportar) i com es crida cadascuna, amb arguments i respostes reals",
+  description: "Tot el que un agent d'IA pot fer dins del Sandbox amb les 71 eines WebMCP —inspeccionar pàgines, ajustar el disseny, editar text, gestionar recursos i exportar— explicat amb crides i respostes reals.",
   lang: 'ca',
   lastUpdated: '2026-11-27',
   readingTime: '14 min',
   order: 55,
-  plainSummary: "Aquesta pàgina és per a qui vol que un assistent d'intel·ligència artificial li faci la feina en un llibre del Sandbox. Mentre el Sandbox és obert, dona a l'assistent un joc d'eines per mirar qualsevol pàgina, canviar el disseny, editar el text, afegir imatges i taules, trobar problemes i desar fitxers. Li demanes les coses amb les teves paraules, per exemple «fes la lletra una mica més grossa i comprova que el llibre encara cap en 40 pàgines», i l'assistent fa servir les eines i et mostra les pàgines. Tot es queda al teu navegador. La pàgina explica com connectar-hi un assistent, què pot fer i com es crida cada eina.",
+  plainSummary: "Aquesta guia explica com connectar un assistent d'intel·ligència artificial al Sandbox perquè treballi directament sobre el teu llibre. Mentre tens el Sandbox obert, el navegador posa a disposició de l'agent un conjunt d'eines per revisar pàgines, retocar el disseny, editar el text, afegir imatges o taules, comprovar avisos i exportar fitxers. N'hi ha prou de demanar-li les coses en llenguatge natural —per exemple, fer la lletra una mica més grossa sense passar de 40 pàgines— perquè faci els canvis i t'ensenyi el resultat, sempre dins del teu navegador. Al llarg de la pàgina veuràs com establir la connexió, quin cicle de treball segueix l'agent i com es crida cada eina.",
 };
 
 # WebMCP
 
-**Un agent al teu navegador treballa en el llibre obert al Sandbox: en mira les pàgines, les canvia i les torna a mirar.**
+**Un agent d'IA treballa directament sobre el llibre que tens obert al Sandbox: n'examina les pàgines, aplica canvis i en verifica el resultat.**
 
-El [Sandbox](/ca/docs/sandbox) dona a un agent eines pròpies mitjançant
-[WebMCP](https://webmachinelearning.github.io/webmcp/), un esborrany d'estàndard
-web que permet a una pàgina oferir eines al model d'IA amb què parla el
-navegador. Amb aquestes eines l'agent no va fent clic per la interfície: llegeix
-el llibre, demana una imatge de la pàgina 12, posa `bodyText.fontSize` a 10,5 pt,
-veu que el capítol ha passat de 18 a 19 pàgines i ho torna a deixar com estava.
-Fa el que tu fas a ull, i ho fa amb el teu llibre, al teu navegador.
+El [Sandbox](/ca/docs/sandbox) exposa un conjunt d'eines estructurades mitjançant [WebMCP](https://webmachinelearning.github.io/webmcp/), un esborrany d'estàndard web que permet a qualsevol pàgina oferir accions directes al model d'IA del navegador. Gràcies a aquestes eines, l'agent no necessita anar clicant botons a cegues per la interfície: llegeix l'estat del llibre, demana una captura de la pàgina 12, ajusta `bodyText.fontSize` a 10,5 pt, comprova si el capítol ha passat de 18 a 19 pàgines i, si no convé, desfà el canvi. Treballa amb el mateix criteri visual que un maquetista, sobre el teu propi llibre i sense sortir del navegador.
 
-Hi ha 71 eines amb un nom que comença per `sandbox_`, registrades mentre el Sandbox
-és a la pantalla, i 8 eines del lloc, `site_*`, a totes les pàgines de
-postext.dev. Aquesta pàgina les ordena segons el que demanaries a un agent i
-dona la crida de cadascuna.
+Mentre el Sandbox és obert a la pantalla, s'hi registren 71 eines amb el prefix `sandbox_`, que se sumen a les 8 eines generals del lloc (`site_*`), disponibles a tot postext.dev. En aquesta pàgina trobaràs totes les eines ordenades segons el que demanaries a un assistent, amb exemples reals de crides i respostes.
+
+<Illustration name="WebMcpArchitecture" data='{"title":"Com interactua un agent d’IA amb Postext mitjançant WebMCP","desc":"L’agent descobreix eines estructurades a la mateixa pàgina, consulta documentació o obre projectes al Sandbox i rep JSON net.","caption":"WebMCP converteix el navegador en un pont directe i segur entre agents d’IA i el motor de Postext.","agentTitle":"Agent d’IA","agentSub":"Al navegador","toolsTitle":"Eines WebMCP","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"Lloc i Sandbox","siteSub":"Motor Postext en viu","reqLabel":"crida","resLabel":"JSON"}' />
 
 ## Connectar un agent
 
 ### En un navegador amb WebMCP
 
-Les eines es registren a `document.modelContext` quan es munta el Sandbox i es
-retiren quan en surts. Qualsevol agent al qual el navegador doni les eines de la
-pàgina les hi troba. A Postext no cal instal·lar ni configurar res.
+Tan bon punt s'obre el Sandbox, les eines es registren automàticament a `document.modelContext`, i es retiren en sortir-ne. Qualsevol agent integrat al navegador amb accés a les eines de la pàgina les descobrirà de seguida, sense que hagis d'instal·lar ni configurar res a Postext.
 
-WebMCP encara és un esborrany. Chrome l'ofereix com a prova d'origen i darrere
-de l'indicador `chrome://flags/#enable-webmcp-testing`. Les eines depenen de la
-pàgina: a la pàgina d'inici o a la documentació, l'agent té les eines `site_*`;
-quan el Sandbox és a la pantalla, apareixen també les 71 eines `sandbox_*`.
+Com que WebMCP encara és en fase d'esborrany, Chrome l'ofereix com a prova d'origen i darrere de l'indicador `chrome://flags/#enable-webmcp-testing`. El conjunt d'eines s'adapta a la pàgina activa: a la portada o a la documentació només hi ha les eines `site_*`, mentre que en obrir el Sandbox s'hi afegeixen les 71 eines `sandbox_*`.
 
 ### En qualsevol altre navegador: `window.postextWebMcp`
 
-La pàgina també posa les mateixes eines a `window.postextWebMcp`, hi hagi WebMCP
-o no. Les pot fer servir qualsevol agent capaç d'executar codi a la pàgina: una
-eina d'automatització com Puppeteer o Playwright, un servidor MCP que controla
-el navegador i avalua codi (Chrome DevTools MCP), una extensió del navegador o
-tu mateix, a la consola de desenvolupament:
+Tinguis o no suport natiu de WebMCP, la pàgina publica exactament les mateixes eines a `window.postextWebMcp`. Això permet connectar-hi qualsevol flux capaç d'executar JavaScript dins la pestanya: eines d'automatització com Puppeteer o Playwright, un servidor MCP de control del navegador (com Chrome DevTools MCP), una extensió pròpia o la mateixa consola de desenvolupament:
 
 ```js
-// Què hi ha en aquesta pàgina
+// Llista totes les eines disponibles a la pàgina actual
 postextWebMcp.listTools().map((t) => t.name);
 
-// Executar una eina: el nom i, després, un objecte amb els seus arguments
+// Executa una eina: el nom seguit de l'objecte d'arguments
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-El mateix des d'un script de Puppeteer, que desa una pàgina com a imatge:
+Aquí tens un exemple complet amb Puppeteer que obre el Sandbox i desa la primera pàgina com a imatge PNG:
 
 ```js
 import fs from 'node:fs';
@@ -80,15 +64,11 @@ fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
 await browser.close();
 ```
 
-Un perfil de navegador nou té un emmagatzematge propi, així que comença
-amb els exemples i no amb els teus projectes. Per treballar en els teus
-llibres, fes servir el navegador on els has fet.
+Tingues en compte que un perfil de navegador nou arrenca amb un emmagatzematge buit, de manera que només hi veuràs els llibres d'exemple. Si vols que l'agent treballi sobre els teus projectes, connecta'l al mateix navegador i perfil on els has creat.
 
 ### Com són les respostes
 
-Una eina respon amb un objecte JSON: `ok: true` i el que s'ha demanat, o
-`ok: false` i un `error` que diu què no anava bé i què cal demanar en lloc
-d'això:
+Totes les eines retornen un objecte JSON previsible: quan tot va bé inclou `ok: true` amb les dades sol·licitades; quan alguna cosa falla, retorna `ok: false` i un camp `error` pensat per orientar l'agent sobre com corregir la crida:
 
 ```json
 {
@@ -97,36 +77,24 @@ d'això:
 }
 ```
 
-Els arguments es comproven amb l'esquema de l'eina abans d'executar res, de
-manera que un paràmetre mal escrit es rebutja amb la llista dels correctes. Una
-eina que retorna imatges (`sandbox_render_page`) respon amb la forma de MCP, `{ content: [...] }`: una
-part de text amb un JSON que descriu les pàgines i, després, una part d'imatge
-per pàgina, codificada en base64.
+Abans d'executar cap acció, els arguments es validen contra l'esquema de l'eina, així que un nom de paràmetre erroni es rebutja a l'instant tot indicant les opcions vàlides. Les eines que retornen imatges (`sandbox_render_page`) segueixen el format estàndard d'MCP `{ content: [...] }`: primer una part de text en JSON que descriu les pàgines renderitzades i, a continuació, una part d'imatge en base64 per cada pàgina.
 
 ## El cicle de treball
 
-Totes les eines que canvien el llibre esperen que la maquetació s'actualitzi
-abans de respondre, i diuen quantes pàgines ocupa cada capítol. Així, el que l'agent
-mira a continuació són sempre les pàgines noves, i l'agent pot treballar com ho fa un
-dissenyador:
+Perquè l'agent pugui iterar amb criteri, tota eina que modifica el llibre espera que la maquetació s'actualitzi abans de respondre i indica quantes pàgines ocupa cada capítol. D'aquesta manera, la inspecció següent sempre reflecteix l'estat nou i l'agent segueix el mateix cicle que un dissenyador editorial:
 
-1. **Veure com està tot**: `sandbox_get_state` dona el llibre, els
-   capítols amb les pàgines, el capítol i la pàgina que hi ha a la pantalla i
-   el tauler obert.
-2. **Mirar**: `sandbox_render_page` pinta una pàgina, `sandbox_inspect_pages`
-   la descriu com a dades i `sandbox_get_warnings` llista el que ha trobat la
-   revisió.
-3. **Canviar**: `sandbox_set_config`, `sandbox_edit_text`,
-   `sandbox_save_resource`…
-4. **Tornar a mirar**, i mantenir el canvi o desfer-lo.
+1. **Situar-se**: amb `sandbox_get_state` consulta quin llibre és obert, quants capítols i pàgines té, què es mostra a la pantalla i quin tauler lateral és actiu.
+2. **Inspeccionar**: amb `sandbox_render_page` observa la pàgina com a imatge, amb `sandbox_inspect_pages` n'analitza l'estructura en dades i amb `sandbox_get_warnings` repassa els avisos de revisió.
+3. **Editar**: aplica canvis precisos amb `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource` o la resta d'eines d'edició.
+4. **Verificar**: torna a mirar les pàgines afectades i decideix si consolida el canvi o el desfà.
 
-La pàgina es maqueta i es pinta per a l'eina sigui quin sigui el visor a la
-pantalla, de manera que l'agent pot mirar el capítol 7 mentre tu llegeixes el
-capítol 2.
+A més, la composició i el renderitzat per a l'agent funcionen al marge del visor que tinguis obert: l'agent pot examinar el capítol 7 mentre tu estàs llegint tranquil·lament el capítol 2.
 
 ## Què es pot demanar i com es fa
 
 ### Saber què hi ha obert
+
+Abans de tocar res, l'agent necessita saber en quin llibre treballa i si la maquetació ja està llesta:
 
 ```jsonc
 // sandbox_get_state
@@ -149,44 +117,36 @@ capítol 2.
 }
 ```
 
-`ready: false` arriba amb `waitingFor`, que en diu el motiu (un llibre que encara
-es carrega). `question` i `notice` apareixen quan el Sandbox espera alguna cosa
-de tu; vegeu [Preguntes i avisos](#preguntes-i-avisos).
+Quan `ready` és `false`, la resposta inclou `waitingFor` per indicar què s'està esperant (per exemple, que acabi de carregar-se el llibre). Si el Sandbox espera alguna confirmació o mostra un avís a l'usuari, apareixen els camps `question` i `notice` (vegeu [Preguntes i avisos](#preguntes-i-avisos)).
 
-Totes les eines que admeten `chapter` hi accepten la posició del capítol al
-llibre (començant per 1), el títol o l'id. Si no s'indica, és el capítol que hi ha a la
-pantalla.
+Totes les eines que accepten `chapter` admeten la posició del capítol dins el llibre (començant per 1), el títol o l'identificador (`id`). Si no s'indica, actuen sobre el capítol visible a la pantalla.
 
 ### Mirar una pàgina
 
-**Una imatge.** «Ensenya'm l'obertura del capítol 3», «com queda la doble
-pàgina 24-25?»:
+Un agent pot revisar la maquetació de tres maneres complementàries: veient la pàgina renderitzada, llegint-ne la geometria en JSON o inspeccionant un punt concret com si hi fes clic.
+
+**Com a imatge.** Ideal per a peticions visuals com «ensenya'm l'obertura del capítol 3» o «com queda la doble pàgina 24-25?»:
 
 ```jsonc
-// sandbox_render_page: una doble pàgina, 1200 px d'amplada per pàgina
+// sandbox_render_page: una doble pàgina, a 1200 px d'amplada per pàgina
 { "chapter": 3, "page": 24, "count": 2, "width": 1200 }
 ```
 
-`page` és el número imprès a la pàgina; `position` és el lloc de la pàgina
-entre les del capítol (començant per 1), per a les pàgines sense número. Sense
-cap dels dos, és la pàgina que hi ha a la pantalla. `crop` amplia una part de
-la pàgina, en fraccions de l'amplada i l'alçada comptades des de la cantonada
-superior esquerra, per jutjar de prop la lletra i els espais:
+El paràmetre `page` fa referència al número imprès a la pàgina, mentre que `position` indica el lloc dins el capítol (començant per 1), útil per a pàgines sense foli. Si no s'especifica cap dels dos, es renderitza la pàgina que hi ha a la pantalla.
+
+Per examinar de prop el gra de la lletra o un detall d'espaiat, `crop` retalla i amplia una regió expressada en fraccions de l'amplada i l'alçada des de la cantonada superior esquerra:
 
 ```jsonc
-// sandbox_render_page: el quart inferior dret, ampliat
+// sandbox_render_page: el quadrant inferior dret, ampliat
 { "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
 ```
 
-`printPreview: true` pinta la prova en pantalla del perfil d'impressió amb les
-guies de tall, sang i zona de seguretat; `trimmed: true` deixa fora el marge de
-les marques de tall.
+Si afegeixes `printPreview: true`, la captura simula la prova en pantalla del perfil d'impressió amb les guies de tall, el sang i la zona de seguretat; amb `trimmed: true`, s'omet el marge exterior de les marques de tall.
 
-**La mateixa pàgina com a dades.** «Quines línies d'aquesta pàgina queden
-fluixes?», «la segona columna és plena?»:
+**Com a dades estructurades.** Quan interessa diagnosticar problemes concrets («quines línies queden massa fluixes?», «la segona columna queda plena?»), `sandbox_inspect_pages` entrega la radiografia completa del capítol o d'una pàgina:
 
 ```jsonc
-// sandbox_inspect_pages: sense pàgina, una línia per cada pàgina del capítol
+// sandbox_inspect_pages: sense pàgina concreta, retorna un resum per pàgina del capítol
 { "chapter": 1 }
 ```
 
@@ -200,31 +160,22 @@ fluixes?», «la segona columna és plena?»:
 }
 ```
 
-Amb `page` o `position` llista tots els blocs de la pàgina: el tipus, la
-columna, el text, el nombre de línies, les línies que acaben en guionet i les
-línies justificades fluixes amb l'amplada dels espais, la caixa que ocupa
-a la pàgina i, a més, com s'omple cada columna (`fill: 0.99`).
+Si s'hi passa `page` o `position`, la resposta detalla tots els blocs de la pàgina: el tipus, la columna, el text, el nombre de línies, quines acaben amb guionet, les línies justificades fluixes amb l'amplada dels espais, la caixa que ocupa cada bloc i el grau d'ompliment de cada columna (`fill: 0.99`).
 
-**Què hi ha en un punt.** Quan l'agent veu alguna cosa en una imatge, pregunta
-què és amb les mateixes fraccions que ha fet servir per al retall:
+**Inspeccionar un punt exacte.** Quan l'agent detecta alguna anomalia en una imatge, pot preguntar què hi ha en aquelles coordenades amb les mateixes fraccions relatives del retall:
 
 ```jsonc
 // sandbox_inspect_point
 { "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
 ```
 
-La resposta dona el bloc, la línia i la columna del text font en Markdown en
-aquell punt (i la paraula), un enllaç i la pàgina on porta, la cel·la de taula
-o el peu d'un recurs. Amb `select: true` també fa el que fa un clic: s'obre el
-tauler Text amb el cursor en aquell lloc (`word: true` selecciona la paraula,
-`to` selecciona fins a un segon punt).
+La resposta identifica el bloc, la línia, la columna i la paraula corresponents al Markdown font, així com els enllaços i la pàgina de destinació, una cel·la de taula o el peu d'un recurs. Amb `select: true`, reprodueix el comportament d'un clic real: obre el tauler Text i situa el cursor en aquell punt (`word: true` selecciona la paraula sencera i `to` selecciona fins a un segon punt).
 
-La resposta també inclou `elements`: el que hi ha en aquell punt, de dins cap a fora, en l'ordre en què els tria un clic a la pàgina i en què cada clic més, o Esc, va pujant d'un a l'altre (un caràcter, el paràgraf, el requadre que l'envolta, el marc d'una pàgina composta, el grup, la pàgina i la plantilla; o un element de disseny i la zona de disseny que ocupa). Cadascun inclou l'id estable, l'origen (un tram del Markdown, una ruta de la configuració, un atribut, un recurs) i el nom que té a la ruta que mostra el Sandbox (`path`). Amb `select: true`, `level` (`block`, `frame`, `template`, `design`…) en tria un com ho faria una persona: en mode Contingut en selecciona el Markdown i en mode Disseny n'obre el marc, l'estil o la plantilla. `sandbox_get_state` informa de l'element triat a `pageSelection`.
+També retorna l'array `elements`, ordenat de dins cap a fora en la mateixa jerarquia que recorren els clics successius o la tecla Esc: el caràcter, el paràgraf, el requadre que l'envolta, el marc d'una pàgina composta, el grup, la pàgina i la plantilla (o bé un element de disseny i la seva zona). Cada entrada porta un `id` estable, l'origen (un tram del Markdown, una ruta de configuració, un atribut o un recurs) i el nom que apareix a la ruta inferior del Sandbox (`path`). En combinar `select: true` amb `level` (`block`, `frame`, `template`, `design`…), l'agent tria exactament aquell nivell: en mode Contingut en selecciona el Markdown i en mode Disseny n'obre el marc, l'estil o la plantilla. A partir d'aquí, `sandbox_get_state` reflecteix la selecció activa dins `pageSelection`.
 
 ### Canviar el disseny
 
-Qualsevol paràmetre de la [configuració](/ca/docs/configuration) es pot canviar
-indicant-ne la ruta. D'entrada, un agent poques vegades en sap la ruta, així que la busca:
+Qualsevol paràmetre de la [configuració](/ca/docs/configuration) es pot llegir i modificar a través de la seva ruta. Com que un agent no té per què saber de memòria cada ruta, primer la cerca:
 
 ```jsonc
 // sandbox_find_setting
@@ -242,19 +193,14 @@ indicant-ne la ruta. D'entrada, un agent poques vegades en sap la ruta, així qu
 }
 ```
 
-`sandbox_get_config` llegeix un paràmetre o una secció sencera: `set` és el que
-desa el llibre, i `effective`, el valor que en resulta un cop afegits els
-valors per defecte, que també mostra tots els paràmetres de la secció.
+Un cop localitzada la ruta, `sandbox_get_config` llegeix un paràmetre concret o una secció sencera. Distingeix entre `set` (el valor desat explícitament al llibre) i `effective` (el resultat final un cop aplicats els valors per defecte, que a més enumera tots els camps de la secció):
 
 ```jsonc
 // sandbox_get_config
 { "path": "headings.levels[level=2]" }
 ```
 
-Les rutes identifiquen un element d'una llista pel camp que el distingeix:
-`headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`,
-`calloutStyles[id=note].title`. Després, `sandbox_set_config` canvia tants
-paràmetres com vulguis en una sola crida:
+Per adreçar un element concret dins d'una llista, les rutes utilitzen el seu camp identificador: `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic` o `calloutStyles[id=note].title`. Amb `sandbox_set_config`, l'agent pot agrupar diversos canvis en una sola crida atòmica:
 
 ```jsonc
 // sandbox_set_config
@@ -268,10 +214,7 @@ paràmetres com vulguis en una sola crida:
 }
 ```
 
-Una longitud s'escriu `"2.5cm"`, `{ "value": 2.5, "unit": "cm" }` o com un
-nombre en la unitat del paràmetre; un color, `"#1f3a5f"`. Un valor `null` elimina
-el paràmetre, i torna a valer el que indica el disseny. La resposta dona el que cal per jutjar
-el canvi i per desfer-lo:
+Les longituds s'admeten com a cadena (`"2.5cm"`), com a objecte (`{ "value": 2.5, "unit": "cm" }`) o com a nombre en la unitat pròpia del camp; els colors, en format hexadecimal (`"#1f3a5f"`). Assignar `null` suprimeix el valor explícit i recupera el valor heretat del disseny. La resposta inclou tot el necessari per valorar l'impacte del canvi i, si cal, revertir-lo:
 
 ```json
 {
@@ -294,29 +237,13 @@ el canvi i per desfer-lo:
 }
 ```
 
-`from` és el valor desat abans del canvi (aquí `null`: el llibre no el fixava),
-de manera que la mateixa crida amb `from` com a valor el desfà. `followed`
-llista els paràmetres que depenen d'aquest i han canviat amb ell. Apareix una `note`
-quan el motor ha resolt una cosa diferent de la demanada (un límit, un paràmetre
-que depèn d'un altre), i un valor amb una forma equivocada, o una
-configuració que el motor no pot resoldre, es rebutja sense canviar res.
+El camp `from` indica el valor desat abans de la modificació (aquí `null`, perquè el llibre no en fixava cap), així que repetir la crida amb `from` torna exactament al punt de partida. L'array `followed` recull els paràmetres dependents que s'han ajustat automàticament. Si el motor ha hagut d'acotar un valor o resoldre una dependència diferent de la demanada, afegeix un camp `note`; i si el format és invàlid o la configuració resultant no es pot resoldre, la crida es rebutja intacta.
 
-Cada crida és un pas de l'historial del Sandbox: `sandbox_undo` la desfà, com Cmd/Ctrl+Z desfà un canvi fet al tauler Disseny.
+Cada invocació de `sandbox_set_config` queda enregistrada com un sol pas a l'historial del Sandbox: `sandbox_undo` la desfà exactament igual que Cmd/Ctrl+Z quan edites des del tauler Disseny.
 
-Per a canvis més grans, `patch` fusiona un objecte amb la configuració (els
-objectes es fusionen, `null` elimina i les llistes se substitueixen senceres) i
-`replace` posa una configuració sencera en lloc de la del llibre, com ara un
-`postext-config.json` exportat. `sandbox_reset_to_original` amb `part: "config"`
-restaura el disseny amb què va començar el llibre.
+Quan cal fer canvis amplis, `patch` fusiona un objecte parcial dins la configuració (els objectes es fusionen recursivament, `null` esborra camps i les llistes se substitueixen senceres), mentre que `replace` substitueix la configuració completa del llibre, per exemple amb un `postext-config.json` exportat. Si vols tornar al disseny inicial, crida `sandbox_reset_to_original` amb `part: "config"`.
 
-Un llibre en diverses llengües té uns ajustos generals que llegeixen totes les
-edicions, i cada edició conserva els camps que fixa ella mateixa (vegeu [Ajustos
-generals i ajustos propis de cada llengua](/ca/docs/configuration-bundles#ajustos-generals-i-ajustos-propis-de-cada-llengua)).
-`sandbox_get_config` i `sandbox_set_config` accepten `scope`: `"all"` llegeix o
-escriu els ajustos generals, i `"edition"`, l'edició en pantalla. Si no s'indica,
-és l'àmbit en què és el tauler Disseny. En un llibre així, `sandbox_get_config`
-respon amb `scope` i `ownFields`, les rutes que l'edició en pantalla fixa ella
-mateixa:
+**Llibres multilingües i àmbit dels canvis.** En un projecte amb diverses llengües, els ajustos generals s'apliquen a totes les edicions, mentre que cada edició pot sobreescriure els camps que necessiti (vegeu [Ajustos generals i ajustos propis de cada llengua](/ca/docs/configuration-bundles#ajustos-generals-i-ajustos-propis-de-cada-llengua)). Tant `sandbox_get_config` com `sandbox_set_config` admeten el paràmetre `scope`: `"all"` actua sobre els ajustos generals i `"edition"`, sobre la llengua oberta a la pantalla (per defecte segueix l'àmbit actiu al tauler Disseny). En aquests projectes, `sandbox_get_config` retorna `scope` i `ownFields` amb les rutes pròpies de l'edició actual:
 
 ```jsonc
 // sandbox_set_config
@@ -327,49 +254,39 @@ mateixa:
 { "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
 ```
 
-Una escriptura als ajustos generals arriba a totes les edicions que no fixen
-aquell camp elles mateixes. `keptBy` anomena les llengües que sí que el fixen, i
-que conserven el seu valor. Per canviar-les també, obre cadascuna
-(`sandbox_open_book` amb `language`) i escriu la ruta amb `scope: "edition"`: un
-valor igual al general deixa de ser propi de l'edició. En un llibre en una sola
-llengua, `scope: "all"` es rebutja, perquè tots els seus ajustos són propis.
+Quan s'escriu a `"all"`, el canvi s'estén a totes les edicions que no han fixat aquell camp pel seu compte; `keptBy` enumera les llengües que conserven el valor propi. Per actualitzar-les també, cal obrir cada edició (`sandbox_open_book` amb `language`) i escriure la ruta amb `scope: "edition"` —si el valor coincideix amb el general, deixa de ser una excepció pròpia. En un llibre monolingüe, `scope: "all"` es rebutja perquè tota la configuració ja pertany a una única edició.
 
-Les altres eines que canvien el disseny no accepten `scope`: escriuen allà on és el tauler Disseny. Són `sandbox_edit_labels` amb `action: "pointer"`, `sandbox_set_view` amb `guides`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` i `sandbox_apply_proposal`. Amb el tauler en totes les llengües, el canvi va als ajustos generals i l'edició en pantalla el pren, també on tenia un valor propi; la llengua de l'edició continua sent seva. En un llibre en diverses llengües, les seves respostes porten `scope`.
+La resta d'eines que modifiquen el disseny no accepten `scope` explícit: escriuen a l'àmbit que tingui seleccionat el tauler Disseny. Aquesta regla aplica a `sandbox_edit_labels` amb `action: "pointer"`, `sandbox_set_view` amb `guides`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` i `sandbox_apply_proposal`. Si el tauler és a l'àmbit general, el canvi passa als ajustos compartits i l'edició visible l'adopta (fins i tot on abans tenia un valor propi, excepte la llengua de l'edició). En projectes multilingües, totes aquestes respostes inclouen el camp `scope`.
 
-Un llibre els capítols del qual no són tots iguals té [estils de capítol](/ca/docs/configuration-styles#estils-de-capítol). `sandbox_chapter_styles` els llista amb els ajustos que canvia cadascun i els capítols compostos en ell, i diu d'on ve l'estil de cada capítol: del seu preàmbul (`chapter`), de la línia `:::part` amb què comença (`part`) o de la part a què pertany (`partBefore`). També crea, reanomena i elimina estils. `sandbox_get_config` i `sandbox_set_config` accepten `chapterStyle`: amb aquest paràmetre llegeixen i escriuen els ajustos d'aquell estil, com fa el tauler Disseny mentre l'estil està triat. Una ruta que comparteix tot el llibre (`page.width`, `locale`, les fonts, la impremta) s'escriu al llibre, i `notes` ho diu. `sandbox_set_chapter_style` dona a un capítol el seu estil escrivint-ne la línia `chapterStyle:`, i `style: null` la treu. Per compondre tots els capítols d'una part en un estil, s'escriu `style="…"` a la línia `:::part` de la part amb `sandbox_edit_text`.
+**Estils de capítol.** Quan un llibre combina capítols amb maquetacions diferents, recorre als [estils de capítol](/ca/docs/configuration-styles#estils-de-capítol). L'eina `sandbox_chapter_styles` els llista amb les diferències de cadascun, els capítols on s'apliquen i l'origen de l'estil en cada capítol: el seu preàmbul (`chapter`), la línia `:::part` amb què comença (`part`) o la part a la qual pertany (`partBefore`). També permet crear, reanomenar i suprimir estils.
 
-Les fonts també són paràmetres: `sandbox_list_fonts` amb `search: "Garamond"`
-troba famílies al catàleg obert, i n'hi ha prou d'escriure'n el nom en un
-paràmetre `fontFamily` perquè es carregui.
+Per llegir o editar un estil concret, passa `chapterStyle` a `sandbox_get_config` o `sandbox_set_config`, igual que quan selecciones l'estil al tauler Disseny. Si la ruta pertany a tot el llibre (`page.width`, `locale`, fonts o impremta), s'escriu a escala de llibre i s'informa a `notes`. Per assignar un estil a un capítol concret, `sandbox_set_chapter_style` escriu la línia `chapterStyle:` al preàmbul (o l'elimina amb `style: null`); si vols aplicar-lo a tota una part, afegeix `style="…"` a la línia `:::part` amb `sandbox_edit_text`.
 
-Els estils de requadre tenen una biblioteca pròpia: `sandbox_frame_styles`
-llista tots els estils de requadre, amb els llocs on els fa servir el llibre
-(marcs de plantilla, pàgines compostes, requadres `:::callout` de cada capítol),
-i les fusions d'estils gairebé iguals que proposa, igual que Disseny ›
-Requadres › Estils de marc. `sandbox_merge_styles` rep `groups`
-(`{ keep, merge }`) o `all: true` i reescriu cada marc i cada bloc que feia
-servir un estil fusionat. Amb `lookOnly: true` també compara estils amb
-requadres situats en llocs diferents. En aquest cas, l'estil conserva només la
-posició i estén l'estil que es manté (`extends`), de manera que els requadres
-no es mouen; la resposta el llista a `keptForTheirPlace`. Amb
-`keepPlaces: false` es fusiona del tot i els requadres es mouen.
-La resposta dona `undoSteps`: un pas per capítol reescrit i un altre per als estils, que `sandbox_undo` reverteix començant pels estils.
+**Fonts i biblioteca d'estils de marc.** Les famílies tipogràfiques es gestionen com qualsevol altre paràmetre: cerca al catàleg obert amb `sandbox_list_fonts` (per exemple `search: "Garamond"`) i escriu el nom de la família en qualsevol camp `fontFamily` perquè es carregui automàticament.
 
-Canviar el nom d'un element amb nom o treure'l canvia més que la seva pròpia entrada, així que aquestes accions tenen eines pròpies que treballen com el tauler Disseny. `sandbox_rename_design_item` dona un altre id a un estil, un aspecte, una plantilla de pàgina, un marc o grup d'una plantilla, o un estil de bafarada, personatge o estil de vinyeta d'un còmic. Tot el que anomena l'element el segueix: els blocs `:::callout` i `::::page`, els noms de buit de les pàgines, els ancoratges de les imatges i les línies `::label`, les taules i partitures que fan servir un estil, i el repartiment. `sandbox_remove_design_item` treu un element com el treu el tauler: els estils basats en un estil de caixa tret en prenen l'aspecte, i els ajustos que feien servir un color de la paleta conserven aquest color, ja sense enllaç a la paleta. `sandbox_language_defaults` llista els valors per al xinès, el japonès o l'àrab de Disseny › Text i els aplica amb `apply: true`. `sandbox_print_profile` puja o treu el perfil ICC propi de la secció Impremta. `sandbox_save_layout_as_template` converteix una pàgina composta ja maquetada en una plantilla de pàgina nova. Posar `layout.bitmapResolution` a `"file"` també llegeix la resolució que desa cada fitxer d'imatge ja present.
+Els estils de requadre tenen eines dedicades que reprodueixen **Disseny › Requadres › Estils de marc**:
+
+- `sandbox_frame_styles` enumera tots els estils, indica on s'utilitzen (marcs de plantilla, pàgines compostes i requadres `:::callout` de cada capítol) i proposa fusions entre estils gairebé idèntics.
+- `sandbox_merge_styles` rep `groups` (`{ keep, merge }`) o `all: true` i reescriu tots els marcs i blocs afectats. Amb `lookOnly: true`, compara també estils que col·loquen els requadres en posicions diferents; en aquest cas, l'estil fusionat conserva només la posició i hereta l'aspecte de l'estil principal (`extends`) perquè res no es mogui de lloc (s'indica a `keptForTheirPlace`). Si passes `keepPlaces: false`, la fusió és total i els requadres adopten la posició nova. La resposta retorna `undoSteps`: un pas per cada capítol reescrit i un per als estils, que `sandbox_undo` desfà començant pels estils.
+
+**Reanomenar, eliminar i altres accions estructurals.** Canviar el nom d'un element o suprimir-lo repercuteix en tot el llibre, de manera que disposa d'eines específiques que reprodueixen la lògica del tauler Disseny:
+
+- `sandbox_rename_design_item` actualitza l'`id` d'un estil, un aspecte, una plantilla de pàgina, un marc o grup d'una plantilla, o bé un estil de bafarada, un personatge o un estil de vinyeta de còmic, propagant el nom nou a tots els blocs `:::callout`, `::::page`, noms de ranura, ancoratges d'imatges, línies `::label`, taules, partitures i repartiments.
+- `sandbox_remove_design_item` suprimeix l'element de manera segura: els estils que heretaven d'un estil de caixa eliminat n'absorbeixen l'aspecte, i els ajustos vinculats a un color eliminat de la paleta mantenen el valor cromàtic ja desvinculat.
+- `sandbox_language_defaults` llista els valors tipogràfics recomanats per al xinès, el japonès o l'àrab (de **Disseny › Text**) i els aplica amb `apply: true`.
+- `sandbox_print_profile` carrega o retira un perfil ICC personalitzat a la secció Impremta, i `sandbox_save_layout_as_template` converteix una pàgina composta ja maquetada en una plantilla nova. Finalment, definir `layout.bitmapResolution` a `"file"` llegeix també la resolució incrustada de cada imatge ja present al llibre.
 
 ### Editar el text
 
-El text de cada capítol és Markdown amb les extensions de Postext (vegeu
-[Format del document](/ca/docs/document-format)). L'agent el llegeix amb
-números de línia, troba un passatge i substitueix passatges concrets, escrits exactament:
+El contingut de cada capítol és Markdown amb les extensions de Postext (vegeu [Format del document](/ca/docs/document-format)). L'agent pot llegir fragments per número de línia, localitzar ocurrències amb la seva pàgina impresa i aplicar substitucions exactes:
 
 ```jsonc
-// sandbox_read_text: les línies 40 a 80 del capítol 2
+// sandbox_read_text: llegeix les línies 40 a 80 del capítol 2
 { "chapter": 2, "fromLine": 40, "toLine": 80 }
 ```
 
 ```jsonc
-// sandbox_search_text: on apareix un passatge, i a quina pàgina
+// sandbox_search_text: cerca un fragment i indica en quina pàgina apareix
 { "query": "retícula de base", "pages": true }
 ```
 
@@ -384,58 +301,40 @@ números de línia, troba un passatge i substitueix passatges concrets, escrits 
 }
 ```
 
-Cada `find` ha de coincidir exactament amb el text font i aparèixer-hi una sola
-vegada, tret que s'indiqui `all`. O s'apliquen totes les edicions o no se
-n'aplica cap: un passatge que no hi és es rebutja amb el consell de tornar a
-llegir el capítol. Tota la crida és un sol pas per a `sandbox_undo_text`, que
-la desfà (`redo: true` la refà). `sandbox_write_text` substitueix un capítol
-sencer, a partir de `markdown` o d'un fitxer `.md`.
+Cada cadena `find` ha de coincidir exactament amb el text font i ser única dins el capítol, llevat que s'activi `all`. L'operació és atòmica —o s'apliquen totes les edicions o cap— i, si un fragment no es troba, l'error suggereix tornar a llegir el capítol. Tota la crida compta com un únic pas per a `sandbox_undo_text` (i `redo: true` la refà). Quan cal substituir el capítol complet, `sandbox_write_text` l'escriu des de `markdown` o des d'un fitxer `.md`.
 
-Per a un canvi que recorre un capítol o el llibre sencer, `sandbox_replace_text`
-fa el mateix que Reemplaça-ho tot a la barra de cerca del tauler Text, amb les
-mateixes opcions (`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). Amb
-`dryRun` llista cada reemplaçament, amb l'abans i el després, i no canvia res.
-En mode d'expressió regular, el reemplaçament interpreta `$1`, `$<name>`, `$&`,
-`$$`, `\n`, `\t` i `\\`, i escriu tota la resta tal com arriba. Un cop aplicats,
-els reemplaçaments són un sol pas de l'historial, que `sandbox_undo` desfà.
-`sandbox_search_text` accepta les mateixes opcions i troba el mateix que la
-barra.
+Per a substitucions massives en un capítol o a tot el llibre, `sandbox_replace_text` replica **Reemplaça-ho tot** del tauler Text, amb les mateixes opcions (`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). Si actives `dryRun`, retorna una previsualització de cada canvi (abans i després) sense tocar el text. En mode d'expressió regular, la cadena de substitució interpreta `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t` i `\\`, i deixa la resta literal. Un cop aplicat, el conjunt de substitucions entra com un sol pas a l'historial de `sandbox_undo`. `sandbox_search_text` comparteix exactament aquestes mateixes opcions de cerca.
 
 ```jsonc
-// sandbox_replace_text: punts decimals a comes a tot el llibre, en previsualització
+// sandbox_replace_text: converteix punts decimals en comes a tot el llibre, en mode de prova
 { "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
 ```
 
-Per ensenyar-te un lloc del text, `sandbox_select_text` obre el tauler Text amb
-aquell passatge seleccionat (per `text`, `line` o `offset`), tal com fa un clic
-sobre una troballa del tauler Revisió.
+Si l'agent vol assenyalar-te un punt concret del manuscrit, `sandbox_select_text` obre el tauler Text amb aquell fragment seleccionat (per `text`, `line` o `offset`), igual que quan fas clic en un avís del tauler Revisió.
 
 ### Organitzar els capítols
 
-`sandbox_manage_chapters` afegeix, reanomena, mou, divideix, uneix i mostra
-capítols:
+Amb `sandbox_manage_chapters`, l'agent pot afegir, reanomenar, reordenar, dividir, unir o mostrar capítols:
 
 ```jsonc
-// afegir un capítol en tercer lloc
+// Afegeix un capítol en tercera posició
 { "action": "add", "title": "Epíleg", "markdown": "# Epíleg\n\nFi.\n", "position": 3 }
 
-// dividir un capítol on comença un passatge
+// Divideix un capítol just abans d'un passatge determinat
 { "action": "split", "chapter": "Obertura", "before": "## Segona part" }
 
-// un capítol per cada títol de nivell 1
+// Separa en un capítol propi cada encapçalament de nivell 1
 { "action": "split_at_headings", "chapter": 1 }
 ```
 
-`sandbox_remove_chapter` en suprimeix un, i això no es pot desfer.
+Per esborrar un capítol hi ha `sandbox_remove_chapter`, una acció irreversible que no es pot desfer.
 
 ### Afegir imatges, taules, vídeos i fonts
 
-`sandbox_save_resource` afegeix un recurs o en canvia un, com el tauler
-Recursos. Un fitxer arriba per `url` (una adreça `https:` que la pàgina pugui
-obtenir, o una URL `data:`) o en `base64`:
+`sandbox_save_resource` crea o actualitza recursos exactament com el tauler Recursos. Els fitxers es poden lliurar mitjançant `url` (una adreça `https:` accessible des de la pàgina o una URL `data:`) o directament en `base64`:
 
 ```jsonc
-// una imatge amb el peu i el text alternatiu
+// Una imatge amb peu, text alternatiu i col·locació a amplada de pàgina
 {
   "id": "harbour",
   "image": { "url": "https://example.org/harbour.jpg" },
@@ -446,7 +345,7 @@ obtenir, o una URL `data:`) o en `base64`:
 ```
 
 ```jsonc
-// una taula a partir de files de text; la primera fila és la capçalera
+// Una taula a partir de files de text; la primera fila actua com a capçalera
 {
   "id": "prices",
   "caption": "Preus el 1850",
@@ -455,39 +354,29 @@ obtenir, o una URL `data:`) o en `base64`:
 ```
 
 ```jsonc
-// un vídeo de YouTube: se n'obtenen la portada, la mida del fotograma i el títol
+// Un vídeo de YouTube: se n'extreuen automàticament la portada, la relació d'aspecte i el títol
 { "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "L'autora treballant" }
 ```
 
-La resposta dona el registre desat i la línia que el col·loca,
-`::resource{id="prices"}`, que l'agent escriu després al text amb
-`sandbox_edit_text`. Sobre un `id` que ja existeix, la crida només canvia el
-que indica: un peu, les cel·les d'una taula, la col·locació, la zona segura
-d'una imatge. `newId` reanomena un recurs i, per defecte, totes les referències
-que en fa el llibre. `sandbox_list_resources` els llista i, amb un `id`, en
-dona un de complet (les cel·les d'una taula amb el format, el codi font
-d'un SVG).
+La resposta retorna el registre desat juntament amb la directiva llesta per inserir (`::resource{id="prices"}`), que l'agent pot col·locar al manuscrit amb `sandbox_edit_text`. Si l'`id` ja existeix, només s'actualitzen els camps enviats (un peu, les cel·les d'una taula, la col·locació o la zona segura). Amb `newId` es reanomena el recurs i, per defecte, totes les referències al llarg del llibre. Per consultar el catàleg de recursos hi ha `sandbox_list_resources`, que amb un `id` concret retorna el detall complet (les cel·les amb format d'una taula o el codi font d'un SVG).
 
-El retall d'una imatge va a `marks.crop` (`{ x, y, width, height }`, fraccions de
-la imatge sencera, com la zona segura; `null` torna a mostrar la imatge sencera):
-serveix en un mapa de bits, un SVG i el pòster d'un vídeo, i la resposta avisa
-d'una zona segura que surt del retall. `placement.pin` (`{ page, column?, slot }`,
-`page` de 0 a 3) col·loca un flotant a mà i `null` el torna a la col·locació
-automàtica; la descripció de l'eina explica per què no es recomanen els pins i
-proposa en el seu lloc `position`, `citingPage`, `keepTogether` i `shrink`
-(vegeu [Format de document › Col·locar flotants a mà no es recomana](/ca/docs/document-format-resources#collocar-flotants-a-mà-no-es-recomana)).
+**Retalls, ancoratges i marques d'imatge.** Les propietats visuals sobre una imatge es desen a `marks`:
 
-Les `marks` d'una imatge també contenen les àncores. En un mapa o un esquema, són els punts on es col·loquen les línies `::label`: un `id`, `x` i `y` (fraccions de la imatge sencera) i els camps que rep el rètol que s'hi col·loca (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). La resposta avisa d'un estil de rètol que el disseny no té, i les marques noves d'un recurs són un pas de l'historial (`sandbox_undo` respon `kind: "resource"`). En un SVG, `marks.svgSymbols` (`idPrefix`, `className`) afegeix una zona lliure (on no hi pot anar cap bafarada) sobre cada element del dibuix que indica, a més de les zones que dona la crida o que ja té la imatge (des de postext 1.43).
+- `marks.crop` (`{ x, y, width, height }`, en fraccions de la imatge completa, igual que la zona segura; `null` restaura la imatge sencera) funciona tant en mapes de bits com en SVG i en la portada d'un vídeo, i avisa si la zona segura queda fora del retall.
+- `marks.anchors` defineix els punts d'un mapa o esquema on s'ancoren les línies `::label`, amb un `id`, coordenades `x` i `y` relatives i els paràmetres del rètol (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). L'eina avisa si l'estil de rètol no existeix al disseny, i cada canvi de marques s'enregistra a l'historial de desfer (`sandbox_undo` retorna `kind: "resource"`).
+- En un SVG, `marks.svgSymbols` (`idPrefix`, `className`) crea automàticament una zona lliure —on no s'ha de posar cap rètol ni bafarada— sobre cada element coincident del dibuix, sumant-la a les zones indicades a la crida o ja existents a la imatge (des de postext 1.43).
 
 ```jsonc
-// dues àncores d'un mapa, amb els seus estils de rètol
+// Dues àncores d'un mapa, cadascuna amb el seu estil de rètol
 { "id": "map", "marks": { "anchors": [
   { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
   { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
 ] } }
 ```
 
-Les fonts que es pugen al llibre passen per `sandbox_save_font`:
+També és possible fixar un flotant a mà amb `placement.pin` (`{ page, column?, slot }`, amb `page` de 0 a 3; `null` torna a la col·locació automàtica). Tanmateix, la mateixa descripció de l'eina recorda per què convé evitar els pins i prioritzar `position`, `citingPage`, `keepTogether` i `shrink` (vegeu [Format de document › Col·locar flotants a mà no es recomana](/ca/docs/document-format-resources#collocar-flotants-a-mà-no-es-recomana)).
+
+Per incorporar tipografies pròpies al llibre, utilitza `sandbox_save_font`:
 
 ```json
 { "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
@@ -496,17 +385,11 @@ Les fonts que es pugen al llibre passen per `sandbox_save_font`:
 ### Revisar el llibre
 
 ```jsonc
-// sandbox_get_warnings: tots els capítols
+// sandbox_get_warnings: revisa tots els capítols del llibre
 { "scope": "book" }
 ```
 
-La resposta és el que diu el tauler Revisió, per a qualsevol capítol o per al
-llibre sencer, sigui quin sigui el que hi ha a la pantalla: fonts i imatges que
-falten, marcatge que el motor no ha pogut llegir, elements de disseny que no hi
-caben, text massa pàl·lid per al fons, línies fluixes, vídues, caixes que
-desborden i la verificació d'impressió (preflight). Cada avís porta la
-categoria, el capítol, la línia i les posicions, la pàgina i el paràmetre o el
-recurs a què es refereix:
+Aquesta eina retorna exactament el que mostra el tauler Revisió, per a un capítol concret o per a tot el llibre, independentment del que hi hagi a la pantalla: fonts o imatges absents, marcatge que el motor no ha pogut interpretar, elements de disseny que no hi caben, text amb contrast insuficient, línies fluixes, vídues, caixes que desborden i resultats de verificació d'impressió (preflight). Cada entrada especifica la categoria, el capítol, la línia, les posicions, la pàgina i el paràmetre o recurs implicat:
 
 ```json
 {
@@ -525,97 +408,59 @@ recurs a què es refereix:
 }
 ```
 
-A partir d'un avís, l'agent pot anar al lloc corresponent (`sandbox_select_text` amb
-`offset` i `toOffset`, o `sandbox_go_to_page`), mirar la pàgina i canviar el
-text o el paràmetre. `category` restringeix la llista; en un llibre llarg,
-`scope: "book"` maqueta tots els capítols i triga una estona.
+Amb aquestes dades, l'agent pot saltar directament al punt problemàtic (`sandbox_select_text` amb `offset` i `toOffset`, o `sandbox_go_to_page`), inspeccionar la pàgina i resoldre-ho al text o a la configuració. El filtre `category` permet centrar-se en un tipus d'avís; tingues present que, en llibres extensos, `scope: "book"` necessita compondre tots els capítols i pot trigar una estona.
 
-Un llibre amb diverses edicions (el paquet d'un exemple o un projecte importat d'un paquet) també té revisions de pàgines compostes en tots els idiomes: `sandbox_get_composed_checks` maqueta cada edició i llista les revisions per idioma, capítol, pàgina i marc, com fa el tauler Revisió a *Pàgines compostes*, i amb `language` en pots triar només un (des de postext 1.40). `sandbox_get_warnings` continua revisant un sol capítol de l'idioma que hi ha a la pantalla.
+En llibres amb diverses edicions (un paquet d'exemple o un projecte importat d'un paquet), `sandbox_get_composed_checks` maqueta cada idioma i recull les comprovacions de pàgines compostes per llengua, capítol, pàgina i marc, tal com fa la secció *Pàgines compostes* del tauler Revisió (amb `language` es pot limitar a una sola edició; des de postext 1.40). Mentrestant, `sandbox_get_warnings` continua revisant el capítol o el llibre de l'idioma obert a la pantalla.
 
 ### Mostrar-te les pàgines
 
-El que canvia l'agent, ho veus tu. Per assenyalar-te alguna cosa:
+Com que l'agent treballa sobre el mateix visor que tu veus, pot portar-te directament al punt que cal revisar o activar guies visuals:
 
 ```jsonc
-// sandbox_set_view: el Canvas amb pàgines encarades i les línies fluixes ressaltades
+// sandbox_set_view: el Canvas a doble pàgina amb les línies fluixes i la retícula de base ressaltades
 { "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
 ```
 
 ```jsonc
-// sandbox_go_to_page: on s'ha col·locat una figura
+// sandbox_go_to_page: salta a la pàgina on s'ha col·locat una figura
 { "anchor": "harbour" }
 ```
 
-`sandbox_set_view` també tria el visor (`canvas`, `pdf`, `folio`, `html`,
-`epub`, `scorm`), el mode Contingut o Disseny (`mode`), el tauler lateral, capítol o llibre sencer, el zoom, la mida de lletra
-del lector, la previsualització d'impressió, les línies de troquel (`dieLines`) i la vista de tintes especials (`finishes`: `flat`, `sheen` o `map`) del Canvas, el grup del tauler Disseny o una de les seves seccions (`settingsSection`), i a la pestanya SCORM
-el contingut (`scormLayout`), la versió (`scormVersion`) i els capítols i les
-seccions que entren al paquet (`scormPick`, ids de la llista `contents` de la pestanya).
-`sandbox_go_to_page` passa pàgines per `step`, `page`, `position`, un passatge
-de `text`, una `anchor` o una entrada `contents` del sumari d'un EPUB.
-`sandbox_run_viewer` prem un botó de la barra d'eines: `regenerate` torna a
-generar el PDF, l'EPUB o el paquet SCORM i n'espera el resultat, `print` obre el diàleg
-d'impressió perquè el confirmis tu, `check` torna a llegir el PDF en pantalla com fa **Comprova per a impremta** i respon amb el veredicte, els punts i les troballes, `download` desa el PDF, l'EPUB o un paquet SCORM acabat d'escriure, i
-`play_video` i `stop_video` reprodueixen i aturen un vídeo d'una pàgina.
+Amb `sandbox_set_view` l'agent pot triar el visor (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`), alternar entre mode Contingut i mode Disseny (`mode`), obrir un tauler lateral, canviar entre capítol i llibre sencer, ajustar el zoom o la mida de lletra del lector, activar la previsualització d'impressió, mostrar les línies de troquel (`dieLines`) i la vista de tintes especials (`finishes`: `flat`, `sheen` o `map`) al Canvas, obrir un grup o secció del tauler Disseny (`settingsSection`), i configurar la pestanya SCORM: el disseny del contingut (`scormLayout`), la versió (`scormVersion`) i els capítols o seccions inclosos (`scormPick`, amb els identificadors de la llista `contents` de la pestanya).
+
+Per navegar, `sandbox_go_to_page` avança o salta per `step`, `page`, `position`, un fragment de `text`, una `anchor` o una entrada `contents` del sumari d'un EPUB.
+
+Finalment, `sandbox_run_viewer` acciona els controls principals de la barra d'eines: `regenerate` torna a generar el PDF, l'EPUB o el paquet SCORM i espera el resultat; `print` obre el diàleg d'impressió perquè el confirmis tu; `check` analitza el PDF en pantalla com **Comprova per a impremta** i en retorna el veredicte, els punts i les troballes; `download` baixa el PDF, l'EPUB o el paquet SCORM ja generat, i `play_video` i `stop_video` controlen la reproducció de vídeos dins la pàgina.
 
 ### Pàgines de còmic
 
-`sandbox_inspect_comic` dona les vinyetes, les línies de divisió i les bafarades
-d'una pàgina de còmic amb les posicions; `sandbox_edit_comic` fa les
-edicions que una persona fa amb el punter, i les escriu al text font:
+Quan el llibre conté pàgines de còmic, `sandbox_inspect_comic` en retorna les vinyetes, les línies de divisió i les bafarades amb les coordenades exactes, i `sandbox_edit_comic` executa les mateixes edicions que faries amb el ratolí i les escriu al Markdown font:
 
 ```jsonc
-// moure el centre d'una bafarada a un punt de la imatge de la seva vinyeta, en percentatge
+// Mou el centre d'una bafarada a un punt concret de la vinyeta, en percentatge
 { "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
 
-// moure la primera línia de divisió al 45 % de la seva cel·la
+// Desplaça la primera línia de divisió fins al 45 % de la seva cel·la
 { "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
 ```
 
-La resposta avisa quan una bafarada queda sobre una cara o surt de la
-vinyeta. El format és a [Còmics](/ca/docs/comics).
+Si una bafarada acaba tapant una cara o sortint de la vinyeta, la resposta t'ho avisa al moment. Trobaràs la sintaxi completa a [Còmics](/ca/docs/comics).
 
 ### Llibres, fitxers i Word
 
-- **Obrir i desar llibres.** `sandbox_list_books` llista els exemples i els teus
-  projectes; `sandbox_open_book` n'obre un (`{ "kind": "sample", "id": "postext-guide", "language": "es" }`);
-  `sandbox_save_book` amb `action: "copy_current"` desa el llibre de la pantalla
-  com a projecte teu, i `new_blank` en comença un de buit.
-  En un projecte, `add_language` amb `language` (`"fr"`, `"zh-Hant"`) copia
-  la llengua en pantalla en una edició nova en aquella llengua i l'obre, i
-  `rename` amb `thisLanguageOnly: true` dona nom només a la llengua en pantalla;
-  `set_cover` i `remove_cover` li posen o li treuen una portada.
-- **Exportar.** `sandbox_export` escriu `pdf`, `epub`, `postext`, `docx`,
-  `idml`, `markdown` o `config`. Per defecte, el navegador baixa el fitxer; amb
-  `deliver: "data"`, un PDF, un EPUB, un fitxer de Word o un paquet IDML torna
-  a l'agent codificat en base64. Amb `idml`, `idmlLines` (`keep` o `reflow`),
-  `idmlSpreads` (`facing` o `single`), `idmlImages` (`embed` o `link`) i
-  `idmlFonts` són les opcions del diàleg d'exportació; amb imatges enllaçades
-  o amb fonts, el fitxer és un `.zip`. Amb `docx`, `variant` tria `formatted` (el valor per
-  defecte: text editable amb el disseny del llibre i les fonts incrustades) o
-  `semantic` (només el contingut, en estils de Word senzills):
+Aquest bloc d'eines cobreix tot el cicle editorial d'un projecte: crear o obrir llibres, gestionar idiomes, intercanviar fitxers amb InDesign o Word i treballar amb galeries de dissenys.
+
+- **Obrir, crear i gestionar llibres.** `sandbox_list_books` enumera els exemples i els teus projectes locals; `sandbox_open_book` n'obre qualsevol (`{ "kind": "sample", "id": "postext-guide", "language": "es" }`). Amb `sandbox_save_book` pots desar el llibre obert com a projecte propi (`action: "copy_current"`), començar-ne un de buit (`new_blank`), crear una edició nova en una altra llengua a partir de l'actual i obrir-la (`add_language` amb `language`, p. ex. `"fr"` o `"zh-Hant"`), reanomenar només la llengua visible (`rename` amb `thisLanguageOnly: true`) o assignar i retirar una portada (`set_cover`, `remove_cover`).
+- **Exportar en qualsevol format.** `sandbox_export` genera `pdf`, `epub`, `postext`, `docx`, `idml`, `markdown` o `config`. Per defecte inicia la baixada al navegador; amb `deliver: "data"`, retorna el PDF, l'EPUB, el document Word o el paquet IDML codificat en base64 directament a l'agent. Per a `idml`, accepta les opcions del diàleg d'exportació: `idmlLines` (`keep` o `reflow`), `idmlSpreads` (`facing` o `single`), `idmlImages` (`embed` o `link`) i `idmlFonts` (quan inclou imatges enllaçades o fonts, el resultat és un `.zip`). Per a `docx`, `variant` tria entre `formatted` (per defecte: text editable amb el disseny del llibre i les fonts incrustades) o `semantic` (només el contingut amb estils senzills de Word):
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
-- **Un llibre des del tauler Llibres.** `sandbox_export` amb `format` `pdf`, `epub` o `html` i `book: { "kind": "project", "id": "…", "language": "en" }` escriu un projecte com ho fa **Baixa en …** de la seva fila (des de postext 1.81): el llibre sencer en aquella llengua, maquetat a part del llibre en pantalla, que es desa abans i queda tal com és. `html` sense `book` escriu el projecte en pantalla. La resposta dona el fitxer, les seves pàgines, la llengua escrita i els avisos; `epubLayout` tria la presentació d'un EPUB.
-- **Importar un fitxer `.postext`** amb `sandbox_import_book` (`inspect: true`
-  diu quins idiomes porta sense importar-lo).
-- **Fer un llibre a partir d'un document d'InDesign** amb
-  `sandbox_import_idml`. Amb `dryRun: true` no crea res i respon amb el que
-  conté el `.idml` i amb l'informe d'importació: la maquetació que prendria i
-  per què, el veredicte, les troballes, les fonts que necessita el llibre i
-  les imatges enllaçades que encara falten. `layout` tria `pages` o `flow`, i
-  `links` lliura les imatges enllaçades, cadascuna aparellada pel seu
-  `fileName`. `file` també pot ser un paquet d'InDesign comprimit: les seves
-  imatges enllaçades i les seves fonts passen al llibre (`linksFromPackage`,
-  `fontsFromPackage`), i `document` anomena l'IDML que s'importa quan en porta
-  diversos (`documents`, a la resposta, els enumera).
-- **Portar un manuscrit de Word** amb `sandbox_import_word`. Executa'l primer
-  amb `dryRun: true`: no canvia res i respon amb l'informe de qualitat, cada
-  estil de Word amb el que esdevindria, i els capítols i els recursos que
-  crearia. Després corregeix l'assignació i executa'l de debò:
+- **Exportar un altre projecte des del tauler Llibres.** Si crides `sandbox_export` amb `format` `pdf`, `epub` o `html` i l'opció `book: { "kind": "project", "id": "…", "language": "en" }`, genera aquell projecte complet en la llengua indicada, igual que el botó **Baixa en …** de la seva fila (des de postext 1.81). El llibre actual es desa abans i es manté intacte a la pantalla. Si demanes `html` sense `book`, s'exporta el projecte obert. La resposta retorna el fitxer, el nombre de pàgines, la llengua generada i els avisos; en EPUB, `epubLayout` permet triar la presentació.
+- **Importar un paquet `.postext`.** `sandbox_import_book` carrega un arxiu `.postext`; amb `inspect: true`, en consulta els idiomes disponibles sense importar res encara.
+- **Crear un llibre des d'InDesign.** `sandbox_import_idml` importa un `.idml` o un paquet comprimit d'InDesign. Executat amb `dryRun: true`, no modifica res i entrega un informe complet: quin mode de maquetació convé i per què, el veredicte, les incidències, les fonts requerides i les imatges enllaçades que falten. Pots triar `layout` (`pages` o `flow`) i aportar les imatges que faltin via `links` (aparellades per `fileName`). Si `file` és un paquet comprimit d'InDesign, se n'incorporen automàticament les imatges i les fonts (`linksFromPackage`, `fontsFromPackage`), i quan el paquet conté diversos fitxers IDML, `documents` els enumera i `document` indica quin s'importa.
+- **Importar un manuscrit de Word.** `sandbox_import_word` funciona en dos passos: primer amb `dryRun: true` per obtenir l'informe de qualitat, la correspondència prevista per a cada estil de Word i els capítols i recursos resultants; després, un cop ajustat el `mapping`, amb la importació real:
 
   ```json
   {
@@ -626,204 +471,95 @@ vinyeta. El format és a [Còmics](/ca/docs/comics).
   }
   ```
 
-  Amb `characterSpacing` (des de postext 1.40; activat per defecte quan els
-  estils de Word tenen un espaiat entre lletres que es pugui traslladar),
-  l'espaiat entre lletres dels estils de Word en ús es copia, en em, als estils
-  de paràgraf, els estils de títol, els nivells de títol i els títols de
-  requadre del llibre que hi corresponen, sempre que el llibre no n'hi fixi cap. La simulació ho llista a `characterSpacing`.
+  Amb `characterSpacing` (des de postext 1.40; activat per defecte quan els estils de Word utilitzen un espaiat entre lletres traslladable), l'espaiat es converteix en `em` i es copia als estils de paràgraf, d'encapçalament, de nivell de títol i de títol de requadre corresponents, sempre que el llibre no n'hagi definit un de propi (la prova ho detalla a `characterSpacing`). Per gestionar les plantilles d'assignació desades, utilitza `sandbox_word_templates`.
 
-  `sandbox_word_templates` llista, llegeix, desa i suprimeix les assignacions
-  desades de la importació de Word.
-
-- **Recuperar les correccions** fetes en un fitxer de Word exportat des del
-  llibre, amb `sandbox_apply_word_edits`. Amb `dryRun: true` no canvia res i
-  enumera cada canvi trobat, `applied`, `conflict` (el mateix text també ha
-  canviat al llibre des de l'exportació, o ja no hi és) o `rejected` (un
-  número, una etiqueta o un altre text que genera el mateix llibre), amb el
-  motiu, i els comentaris deixats a Word. Sense aquesta opció, els canvis
-  aplicats van als capítols i als recursos en un sol pas, que `sandbox_undo`
-  reverteix sencer. `sandbox_import_word` rebutja un fitxer així i indica
-  aquesta eina. Des de postext 1.68.
-
-- **Dissenys.** `sandbox_list_designs` enumera la galeria del tauler Disseny (dissenys desats, els que porta el Sandbox i els dels llibres d'exemple) amb les seves parts. `sandbox_save_design` desa el disseny d'un llibre, `sandbox_try_design` en prova un al llibre en pantalla i `sandbox_end_design_trial` el conserva o el descarta (Descarta torna només el que el disseny va substituir), `sandbox_apply_design` n'aplica un de cop o com a estil de capítol, `sandbox_import_design` i `sandbox_export_design` llegeixen i escriuen fitxers de disseny, i `sandbox_delete_design` n'elimina un de desat. Totes accepten `parts`, els grups del tauler Disseny, i responen amb els estils que el text anomena i que al disseny li falten.
+- **Reintegrar correccions d'un Word exportat.** Quan un corrector ha treballat sobre un `.docx` exportat des del mateix llibre, `sandbox_apply_word_edits` (des de postext 1.68) en recupera els canvis de manera segura. Amb `dryRun: true` no toca el llibre i classifica cada modificació com a `applied`, `conflict` (el fragment també ha canviat al llibre o ha desaparegut) o `rejected` (text autogenerat com números o etiquetes), juntament amb el motiu i els comentaris deixats a Word. En aplicar-ho de debò, tots els canvis entren als capítols i recursos en un sol pas que `sandbox_undo` reverteix íntegrament. Si passes un fitxer d'aquesta mena a `sandbox_import_word`, l'eina el rebutja i t'adreça a aquesta.
+- **Galeria de dissenys.** `sandbox_list_designs` mostra tots els dissenys disponibles (els teus, els integrats al Sandbox i els dels llibres d'exemple) amb les seves parts. A partir d'aquí, `sandbox_save_design` desa el disseny actual, `sandbox_try_design` el posa a prova sobre el llibre obert i `sandbox_end_design_trial` confirma o descarta la prova (en descartar, només es reverteix el que el disseny havia sobreescrit). També disposa de `sandbox_apply_design` (per aplicar-lo directament o com a estil de capítol), `sandbox_import_design`, `sandbox_export_design` i `sandbox_delete_design`. Totes admeten `parts` (els grups del tauler Disseny) i informen dels estils citats al text que falten al disseny.
 
 ### Cobertes per a impremta
 
-Les versions impreses i el disseny de la coberta són paràmetres: `sandbox_set_config`
-escriu `production.versions`, `production.collection` i `cover`
-(`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Sis eines llegeixen, escriuen i exporten la resta, com fa el tauler Coberta:
+Les versions d'impressió i el disseny base de coberta es configuren amb `sandbox_set_config` a través de `production.versions`, `production.collection` i `cover` (`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Per a la resta d'operacions del tauler Coberta —llegir plecs, editar textos, ajustar caixes o exportar arts finals— disposes de sis eines dedicades:
 
-- `sandbox_cover_get` llegeix la coberta d'una versió (`version`, la primera per
-  defecte) i un dels seus plecs (`sheet`: `cover`, `jacket`,
-  `endpaperFront` o `endpaperBack`): les versions, la mida i el llom del plec
-  en mm amb les pàgines de què surten, el rectangle de cada zona, els buits
-  on va el text de la coberta amb el text que té cadascun (i `sheetText`, el
-  text que unes tapes, una sobrecoberta o una guarda tenen només per a si), el
-  disseny amb què es dibuixa el plec (`design.uses`: `book` o el nom del seu a
-  `cover.sheets`; `design.choices`: els dissenys propis que pot prendre), els
-  elements del disseny situats al plec, la col·lecció (`collection`) i les
-  revisions.
-- `sandbox_cover_write_text` escriu el Markdown d'un buit, una zona o una caixa
-  de text pel seu nom; `text: null` el treu, i la coberta i el llom tornen al
-  títol, el subtítol i l'autor de les metadades. Un mateix text serveix a
-  totes les versions i plecs; amb `thisSheetOnly: true` s'escriu només per a
-  unes tapes, una sobrecoberta o una guarda, i allà ocupa el lloc del text
-  compartit. És un pas de l'historial de desfer.
-- `sandbox_cover_export` escriu el plec com a PDF per a la impremta
-  (`format: "pdf"`, amb els resultats del preflight), una zona com a JPEG
-  (`format: "jpeg"`, `zone`, `longSide`) o una prova del plec sencer a 300 ppp
-  amb les guies dibuixades (`format: "proof"`, `guides`: `trim`, `folds`,
-  `safe`, `barcode`, i `bleed`, la vora del sang del plec, que només es dibuixa si es nomena), baixat o, amb `deliver: "data"`, retornat codificat en
-  base64.
-- `sandbox_cover_sheet_design` tria el disseny amb què es dibuixa un plec d'un
-  cartoné, com fa «Disseny d'aquest plec»: `design: "book"` (el disseny de
-  coberta del llibre), `"own"` (el de les tapes o la sobrecoberta, o el d'aquesta
-  guarda sola) o `"endpapers"` (un per a les dues guardes), que comença com a
-  còpia del del llibre. Després, `patch` canvia camps d'aquest disseny
-  (`background`, `image`, `elements`, `textBoxes`…; `null` en treu un). És un
-  pas de l'historial de desfer.
-- `sandbox_cover_set_collection` escriu la col·lecció a què pertany el llibre:
-  `name`, `isbn`, `catalogue` (els títols en ordre, cadascun
-  `{ id, title, resource? }`, que substitueix la llista sencera) i `volume`
-  (l'identificador del catàleg que és aquest llibre, `null` per a cap). Un camp
-  que no es passa queda com és. `::catalogue` al text de la coberta compon els
-  títols com a llista, i un element de coberta de tipus `catalogue` hi col·loca
-  les imatges. És un pas de l'historial de desfer.
-- `sandbox_cover_text_box` afegeix o canvia una caixa de text del disseny amb
-  què es dibuixa el plec, pel seu `name`: el seu `rect`, el seu `anchor` a una
-  zona o una altra caixa (`to`, `edge`, `x`, `y`), la caixa on continua el
-  text (`next`), l'alçada fins on creix (`maxHeight`), com es redueix el text
-  (`fit`), `rotate` i `verticalAlign`; `null` treu un camp i `remove: true` la
-  caixa. Respon amb la caixa, on queda al plec i les comprovacions. És un pas
-  de l'historial de desfer.
+- **`sandbox_cover_get`**: consulta la coberta d'una versió (`version`, la primera per defecte) i d'un dels seus plecs (`sheet`: `cover`, `jacket`, `endpaperFront` o `endpaperBack`). Retorna la llista de versions, les mides i el llom en mm amb el recompte de pàgines de què surten, els rectangles de cada zona, els buits de text amb el contingut actual (i `sheetText` per al text exclusiu de tapes, sobrecoberta o guarda), el disseny aplicat (`design.uses`: `book` o el nom del plec a `cover.sheets`, i `design.choices`), els elements situats al plec, la col·lecció (`collection`) i les comprovacions.
+- **`sandbox_cover_write_text`**: escriu el Markdown d'un buit, zona o caixa de text pel seu nom (`text: null` l'elimina i recupera el títol, subtítol i autor de les metadades per a la coberta i el llom). Per defecte el text es comparteix entre totes les versions i plecs; amb `thisSheetOnly: true` queda restringit a unes tapes, sobrecoberta o guarda concretes. Entra a l'historial de desfer.
+- **`sandbox_cover_export`**: exporta el plec com a PDF llest per a impremta (`format: "pdf"`, amb informe de preflight), una zona concreta en JPEG (`format: "jpeg"`, `zone`, `longSide`) o una prova completa a 300 ppp amb guies (`format: "proof"`, `guides`: `trim`, `folds`, `safe`, `barcode`, i `bleed` —la vora del sang del plec, que només es dibuixa si s'indica explícitament). Es baixa directament o retorna en base64 amb `deliver: "data"`.
+- **`sandbox_cover_sheet_design`**: tria quin disseny utilitza un plec de cartoné, igual que «Disseny d'aquest plec»: `design: "book"` (el disseny de coberta del llibre), `"own"` (un disseny propi per a les tapes, la sobrecoberta o aquesta guarda) o `"endpapers"` (compartit entre totes dues guardes), partint d'una còpia del del llibre. Opcionalment, `patch` ajusta camps concrets del disseny (`background`, `image`, `elements`, `textBoxes`…; `null` n'elimina un). Entra a l'historial de desfer.
+- **`sandbox_cover_set_collection`**: defineix la col·lecció editorial del llibre: `name`, `isbn`, `catalogue` (llista ordenada d'entrades `{ id, title, resource? }` que substitueix l'anterior) i `volume` (l'identificador que correspon a aquest volum, o `null`). Els camps omesos no canvien. Al text de coberta, `::catalogue` imprimeix els títols en llista, i un element de coberta de tipus `catalogue` hi col·loca les miniatures. Entra a l'historial de desfer.
+- **`sandbox_cover_text_box`**: crea, edita o elimina (`remove: true`) una caixa de text del plec pel seu `name`: `rect`, `anchor` respecte a una zona o una altra caixa (`to`, `edge`, `x`, `y`), caixa de continuació (`next`), `maxHeight`, reducció automàtica (`fit`), `rotate` i `verticalAlign` (`null` suprimeix un camp). Retorna la caixa resultant, la posició al plec i les comprovacions. Entra a l'historial de desfer.
 
 ```json
 { "slot": "back", "text": "Una ciutat que guarda els seus llibres sota terra.\n\nI la noia que els llegeix en veu alta." }
 ```
 
-Vegeu [Cobertes per a impremta](/ca/docs/print-covers).
+Trobaràs tots els detalls a [Cobertes per a impremta](/ca/docs/print-covers).
 
 ### Preguntes i avisos
 
-Quan un enllaç obre un llibre que ja tens en una versió pròpia, el Sandbox et
-pregunta si vols substituir la teva còpia, i `sandbox_get_state` ho indica com a
-`question` amb `ready: false`. `sandbox_answer` hi respon: `replaceCopy: false`
-conserva la teva, i `true` la substitueix pel llibre publicat i esborra la teva
-còpia. `dismissNotice: true` tanca el missatge del tauler Llibres.
+Si un enllaç intenta obrir un llibre del qual ja tens una còpia pròpia, el Sandbox demana confirmació abans de sobreescriure-la; en aquest estat, `sandbox_get_state` retorna `ready: false` juntament amb el camp `question`. L'agent hi respon amb `sandbox_answer`: `replaceCopy: false` conserva la teva còpia, mentre que `replaceCopy: true` la substitueix pel llibre publicat i esborra la versió local. Per tancar un missatge informatiu del tauler Llibres, passa `dismissNotice: true`.
 
 ## Tres sessions de principi a fi
 
-**«Fes la lletra una mica més grossa, però que el llibre no passi de 220
-pàgines.»** `sandbox_get_state` (212 pàgines) → `sandbox_set_config` amb
-`bodyText.fontSize` a `"10.5pt"` (219 pàgines) → `sandbox_render_page` d'una
-pàgina densa per jutjar-la → `sandbox_get_warnings` amb
-`category: "typesetting"` per si hi ha vídues noves → si alguna cosa ha anat
-malament, `sandbox_set_config` un altre cop amb els valors `from` de la primera
-resposta.
+Aquests tres recorreguts mostren com s'encadenen les eines en tasques habituals:
 
-**«Corregeix el que ha trobat la revisió al capítol 4.»** `sandbox_get_warnings`
-amb `chapter: 4` → per a cada avís, `sandbox_read_text` al voltant de la
-`line` i `sandbox_render_page` de la `page` → `sandbox_edit_text` o
-`sandbox_set_config` → `sandbox_get_warnings` un altre cop fins que torni buit.
-Quan el text no cap en un marc d'una pàgina composta, l'avís inclou possibles solucions (`proposals`): `sandbox_apply_proposal`, amb el `frame` i el número d'una solució, l'aplica, torna a maquetar el capítol i respon `fits`.
-
-**«Fes un llibre amb aquest fitxer de Word i dona'm el PDF.»**
-`sandbox_save_book` amb `action: "new_blank"` → `sandbox_import_word` amb
-`dryRun: true` → `mapping` corregit i, després, la importació real amb
-`destination: "book"` → `sandbox_get_warnings` amb `scope: "book"` →
-`sandbox_export` amb `format: "pdf"` i `scope: "book"`.
+- **«Fes la lletra una mica més grossa, però sense passar de 220 pàgines.»**
+  `sandbox_get_state` (212 pàgines) → `sandbox_set_config` amb `bodyText.fontSize` a `"10.5pt"` (219 pàgines) → `sandbox_render_page` d'una pàgina densa per valorar-ne el gris tipogràfic → `sandbox_get_warnings` amb `category: "typesetting"` per comprovar si han aparegut vídues → si cal recular, repetir `sandbox_set_config` amb el valor `from` de la primera resposta.
+- **«Corregeix tots els avisos del capítol 4.»**
+  `sandbox_get_warnings` amb `chapter: 4` → per a cada troballa, `sandbox_read_text` al voltant de la `line` i `sandbox_render_page` de la `page` → `sandbox_edit_text` o `sandbox_set_config` → tornar a cridar `sandbox_get_warnings` fins que la llista quedi neta. Quan un marc d'una pàgina composta desborda, l'avís inclou propostes automàtiques (`proposals`): `sandbox_apply_proposal`, indicant el `frame` i el número de solució, l'aplica, remaqueta el capítol i respon amb `fits`.
+- **«Converteix aquest Word en un llibre i exporta'n el PDF.»**
+  `sandbox_save_book` amb `action: "new_blank"` → `sandbox_import_word` amb `dryRun: true` → revisar i ajustar el `mapping` i executar la importació definitiva amb `destination: "book"` → `sandbox_get_warnings` amb `scope: "book"` → `sandbox_export` amb `format: "pdf"` i `scope: "book"`.
 
 ## El que necessita el teu consentiment
 
-Set eines fan coses que no es poden desfer i van marcades com a irreversibles
-(`consequentialHint`), perquè el navegador et pugui preguntar abans
-d'executar-les: `sandbox_remove_chapter`, `sandbox_delete_resource`,
-`sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (pot
-substituir el llibre sencer) i `sandbox_answer` (pot suprimir la teva còpia
-d'un llibre). Si tens dubtes, demana a l'agent que abans n'exporti una còpia
-`.postext`.
+Set eines executen accions irreversibles que no es poden desfer, de manera que estan anotades amb `consequentialHint` perquè el navegador et demani permís abans d'executar-les: `sandbox_remove_chapter`, `sandbox_delete_resource`, `sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (pot sobreescriure el llibre sencer) i `sandbox_answer` (pot eliminar la teva còpia local d'un llibre). Si tens dubtes abans d'autoritzar un canvi gran, demana a l'agent que exporti primer una còpia `.postext`.
 
-Les eines que només llegeixen van marcades amb `readOnlyHint`, i les que
-retornen text que no ha escrit la pàgina (el text del llibre mateix, un fitxer
-obtingut d'una adreça) van marcades amb `untrustedContentHint`, perquè el
-navegador pugui evitar que aquest text es prengui per instruccions.
+A més, les eines de només lectura porten l'etiqueta `readOnlyHint`, i les que retornen contingut extern o escrit per l'usuari (el text del llibre o un fitxer obtingut d'una URL) porten `untrustedContentHint`, perquè el navegador pugui impedir que aquest contingut s'interpreti com a instruccions per a l'agent.
 
 ## Límits
 
-- **Tot es queda al teu navegador.** Les eines no poden accedir a res a què el
-  Sandbox mateix no accedeixi: els teus llibres són a l'emmagatzematge d'aquest
-  navegador, i un fitxer indicat per `url` l'obté la pàgina, de manera que el
-  servidor ho ha de permetre (CORS). Una URL `data:` o `base64` sempre
-  funcionen.
-- **La feina llarga triga.** Una eina espera la maquetació abans de respondre;
-  `wait: false` respon de seguida. Un PDF o un EPUB d'un llibre llarg triga
-  minuts.
-- **Desfer**: `sandbox_undo` desfà l'últim canvi, del text o del disseny, en l'ordre en què es van fer, com Cmd/Ctrl+Z al Sandbox: el que s'ha escrit al tauler Text, les edicions de les eines i les fetes damunt de les previsualitzacions, els paràmetres canviats amb `sandbox_set_config` o al tauler Disseny, els marcs arrossegats. `redo: true` el refà. `sandbox_undo_text` només desfà una edició del text, i ho diu quan l'últim canvi va ser del disseny. Els capítols afegits, suprimits o moguts, els recursos i les fonts no són a l'historial; obrir un altre llibre el buida, i tornar a carregar la pàgina també. `sandbox_get_state` diu què desfaria cadascuna (`history`).
-- **El llibre de la pantalla.** Les eines treballen sobre el llibre obert.
-  Només `sandbox_export` d'un fitxer `.postext`, `sandbox_save_book` amb
-  `duplicate`, `rename` o una portada, `sandbox_delete_book` i
-  `sandbox_reset_to_original` amb `sample` arriben a un altre llibre sense
-  obrir-lo.
+- **Tot transcorre dins el teu navegador.** Les eines tenen exactament els mateixos límits d'accés que el Sandbox: els projectes viuen a l'emmagatzematge local del navegador, i qualsevol fitxer carregat via `url` passa per les regles de CORS del servidor d'origen. Les URL `data:` i els fitxers en `base64` funcionen sempre.
+- **Algunes operacions requereixen temps.** Per defecte, una eina espera que la maquetació acabi abans de respondre (pots passar `wait: false` per obtenir resposta immediata). Generar el PDF o l'EPUB d'un llibre llarg pot trigar uns minuts.
+- **Historial de desfer.** `sandbox_undo` reverteix l'última acció —sigui de text o de disseny— en l'ordre exacte en què es va fer, igual que Cmd/Ctrl+Z al Sandbox (edicions al tauler Text, canvis d'eines, edicions directes sobre la pàgina, ajustos de `sandbox_set_config` o del tauler Disseny i marcs arrossegats); `redo: true` la refà. `sandbox_undo_text` només desfà edicions de text i avisa si l'últim canvi va ser de disseny. Els canvis de capítols (afegir, suprimir o moure), els recursos i les fonts no entren a l'historial, i tant canviar de llibre com recarregar la pestanya el buiden. Pots consultar què desfaria cada eina a `history` dins `sandbox_get_state`.
+- **Àmbit del llibre obert.** Gairebé totes les eines operen sobre el llibre carregat a la pantalla. Les úniques excepcions capaces d'actuar sobre un altre projecte sense obrir-lo són `sandbox_export` (per a fitxers `.postext` o amb l'opció `book`), `sandbox_save_book` (`duplicate`, `rename` o portada), `sandbox_delete_book` i `sandbox_reset_to_original` amb `sample`.
 
 ## Les eines del lloc
 
-A totes les pàgines de postext.dev, el Sandbox inclòs:
+Disponibles a qualsevol pàgina de postext.dev, inclòs el Sandbox:
 
-- `site_get_context`: la pàgina de la pantalla, l'idioma i el tema, les
-  seccions i totes les pàgines de la documentació.
-- `site_search`: la documentació i el Receptari, per paraules, per noms
-  de paràmetres (`bodyText.avoidOrphans`) o per directives (`::resource`).
-- `site_read_page`: una pàgina del lloc com a Markdown, sense sortir de la
-  pàgina de la pantalla.
-- `site_open_page`: mostrar una pàgina, amb `#títol` per anar a parar a una
-  secció.
-- `site_list_recipes` i `site_open_recipe_in_sandbox`: trobar una recepta del
-  Receptari i obrir-la al Sandbox com un llibre que pots editar.
-- `site_lookup_term`: un terme del glossari (vídua, kerning, kinsoku…).
-- `site_set_preferences`: l'idioma i el tema del lloc.
+- `site_get_context`: retorna la pàgina actual, la llengua, el tema visual, les seccions i l'índex complet de la documentació.
+- `site_search`: cerca a la documentació i al Receptari per paraules clau, rutes de configuració (`bodyText.avoidOrphans`) o directives (`::resource`).
+- `site_read_page`: obté el contingut d'una pàgina del lloc en Markdown sense moure't de la pàgina actual.
+- `site_open_page`: navega fins a una pàgina concreta (admet `#títol` per saltar a una secció).
+- `site_list_recipes` i `site_open_recipe_in_sandbox`: permeten explorar el Receptari i obrir qualsevol recepta directament al Sandbox com a llibre editable.
+- `site_lookup_term`: consulta un terme tipogràfic al glossari (vídua, kerning, kinsoku…).
+- `site_set_preferences`: canvia la llengua i el tema del lloc.
 
-Un agent que comença a la pàgina d'inici pot, doncs, cercar al Receptari, obrir
-una recepta al Sandbox i continuar-hi amb les eines `sandbox_*`.
+Això fa possible que un agent que arrenca a la portada busqui una recepta al Receptari, l'obri al Sandbox i continuï treballant-hi amb les eines `sandbox_*`.
 
 ## Totes les eines
 
-Agrupades tal com les registra el Sandbox. La descripció completa i l'esquema
-de cadascuna s'obtenen amb `postextWebMcp.listTools()`.
+Aquest és l'inventari complet, agrupat tal com el registra el Sandbox. Per consultar la descripció detallada i l'esquema JSON de cadascuna, crida `postextWebMcp.listTools()`.
 
-- **Què hi ha obert**: `sandbox_get_state`.
-- **Les pàgines**: `sandbox_render_page`, `sandbox_inspect_pages`,
-  `sandbox_inspect_point`.
-- **El text**: `sandbox_read_text`, `sandbox_write_text`, `sandbox_edit_text`,
-  `sandbox_undo_text`, `sandbox_select_text`, `sandbox_search_text`,
-  `sandbox_replace_text`,
-  `sandbox_manage_chapters`, `sandbox_remove_chapter`.
-- **El disseny**: `sandbox_get_config`, `sandbox_set_config`,
-  `sandbox_find_setting`, `sandbox_reset_to_original`,
-  `sandbox_frame_styles`, `sandbox_merge_styles`,
-  `sandbox_chapter_styles`, `sandbox_set_chapter_style`.
-- **Dissenys**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
-- **Desfer**: `sandbox_undo`.
-- **Com es mostra**: `sandbox_set_view`, `sandbox_go_to_page`,
-  `sandbox_run_viewer`.
-- **Recursos i fonts**: `sandbox_list_resources`, `sandbox_save_resource`,
-  `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+- **Estat general**: `sandbox_get_state`.
+- **Inspecció de pàgines**: `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`.
+- **Text i capítols**: `sandbox_read_text`, `sandbox_write_text`, `sandbox_edit_text`, `sandbox_undo_text`, `sandbox_select_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_manage_chapters`, `sandbox_remove_chapter`.
+- **Disseny i estils**: `sandbox_get_config`, `sandbox_set_config`, `sandbox_find_setting`, `sandbox_reset_to_original`, `sandbox_frame_styles`, `sandbox_merge_styles`, `sandbox_chapter_styles`, `sandbox_set_chapter_style`.
+- **Galeria de dissenys**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
+- **Historial**: `sandbox_undo`.
+- **Visualització**: `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
+- **Recursos i fonts**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Còmics**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Pàgines compostes**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
 - **Cobertes per a impremta**: `sandbox_cover_get`, `sandbox_cover_write_text`, `sandbox_cover_export`, `sandbox_cover_sheet_design`, `sandbox_cover_set_collection`, `sandbox_cover_text_box`.
-- **Llibres i fitxers**: `sandbox_list_books`, `sandbox_open_book`,
-  `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`, `sandbox_import_chapters`,
-  `sandbox_export`.
+- **Llibres i fitxers**: `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_export`.
 - **Word**: `sandbox_import_word`, `sandbox_apply_word_edits`, `sandbox_word_templates`.
-- **Importar capítols** de llibres `.postext` (una part del llibre feta a part) i de fitxers Markdown, diversos alhora (`files`), amb `sandbox_import_chapters`. Cada capítol conserva el número que li dona la maquetació (`{startAt=N}` o, si no en té, el següent al del capítol numerat anterior; en un Markdown el títol del qual no l'indica, el del nom del fitxer, `03-…`): substitueix el capítol del llibre amb aquest número o s'afegeix al seu lloc. Un capítol sense número es col·loca per posició (`at`, el capítol del llibre que substitueix o després del qual va, comptat des d'1; `0` el posa el primer): al lloc del capítol sense número del llibre que té el mateix títol o, si no n'hi ha cap, on el posa el seu fitxer (des de postext 1.116). Amb `inspect: true` no canvia res i respon amb el que proposa per a cada capítol i amb els recursos amb un nom que xoca, amb el que prendria cadascun; `chapters` i `renames` ho canvien. El disseny continua essent el del llibre.
+- **Importar capítols**: quan una part del llibre s'ha treballat per separat, `sandbox_import_chapters` fusiona dins el projecte obert capítols provinents de paquets `.postext` i de fitxers Markdown, fins i tot diversos alhora mitjançant `files`. Cada capítol conserva el número que li assigna la maquetació (`{startAt=N}` o, si no en porta, el següent al del capítol numerat anterior; en un Markdown el títol del qual no n'indica cap, el del nom del fitxer, `03-…`), substituint el capítol existent amb aquell número o afegint-se al seu lloc. Un capítol sense número es col·loca per posició (`at`, l'índex del capítol del llibre que substitueix o darrere del qual s'insereix, comptat des d'1; `0` el situa el primer): ocupa el lloc del capítol sense número del llibre que comparteixi el mateix títol o, si no n'hi ha cap, va on indiqui el seu fitxer (des de postext 1.116). Amb `inspect: true` no aplica res i mostra el pla proposat per a cada capítol juntament amb els recursos que entren en conflicte i el nom que prendria cadascun; `chapters` i `renames` permeten ajustar-lo. El disseny continua sent el del llibre actual.
 - **InDesign**: `sandbox_import_idml`.
-- **Preguntes**: `sandbox_answer`.
-- **La revisió**: `sandbox_get_warnings`, `sandbox_get_composed_checks`, `sandbox_apply_proposal`.
+- **Confirmacions**: `sandbox_answer`.
+- **Revisió i propostes**: `sandbox_get_warnings`, `sandbox_get_composed_checks`, `sandbox_apply_proposal`.
 
 ## Quan incrustes el Sandbox
 
-`<PostextSandbox>` registra les eines mentre està muntat; `webmcp={false}` les
-deixa fora (vegeu [Props](/ca/docs/sandbox-embedding#props)). Una pàgina amfitriona hi pot
-afegir eines pròpies amb el mateix mòdul:
+Quan integres `<PostextSandbox>` dins la teva aplicació, les eines WebMCP es registren automàticament mentre el component és muntat; si prefereixes desactivar-les, passa `webmcp={false}` (vegeu [Props](/ca/docs/sandbox-embedding#props)). També pots registrar eines pròpies de la teva aplicació amb el mateix mecanisme:
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -841,12 +577,11 @@ registerWebMcpTools([
 // controller.abort() les retira
 ```
 
-Es registren a WebMCP on el navegador l'ofereix i sempre a
-`window.postextWebMcp`, amb els arguments comprovats amb `inputSchema`.
+Les eines registrades així apareixen a WebMCP en navegadors compatibles i sempre a `window.postextWebMcp`, amb validació automàtica dels arguments contra `inputSchema`.
 
 ## Revisions que accepta una persona (`postext/review`)
 
-El subpath `postext/review` ofereix el que proposen les seccions Sistema d'escriptura i Estils de requadre del Sandbox, com a funcions pures d'una configuració (i del Markdown dels capítols), sense DOM ni estat del Sandbox: els ajustos amb què se sol compondre un llibre en xinès, japonès o àrab, i els estils de requadre que s'assemblen, fusionats en el que es conserva. Un altre amfitrió, un agent entre ells, pot mostrar el resultat i aplicar-lo quan una persona l'accepta. Des de postext 1.102.
+De vegades vols oferir les mateixes propostes intel·ligents del Sandbox —els valors tipogràfics recomanats per al xinès, el japonès o l'àrab, o la fusió d'estils de requadre repetits— dins d'una altra interfície o d'un flux d'agent que demana confirmació abans d'aplicar res. El subpath `postext/review` (des de postext 1.102) exposa tota aquesta lògica com a funcions pures sobre una configuració i el Markdown dels capítols, sense dependre del DOM ni de l'estat del Sandbox:
 
 ```ts
 import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
@@ -854,7 +589,7 @@ import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, m
 const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
 // zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
 //   customised: false, required: false, applied: true }, …]
-// zh.config: config with the rows applied
+// zh.config: configuració amb les files aplicades
 
 const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
 const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
@@ -862,11 +597,11 @@ const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
 const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
 // library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
 const merged = mergeFrameStyles(config, chapters, library.suggestions);
-// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+// merged.config, merged.chapters (només els reescrits: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** i **`arabicDefaults(config, options)`** retornen `{ changes, config }` (el xinès, també el `locale` que rep el llibre). Cada canvi porta el seu `id`, el valor actual (`from`) i el que prendria (`to`), tipats (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, una longitud, una alineació…), i si és `required` (s'aplica sempre), `customised` (un valor propi de l'autor, que queda fora tret que `include` el nomeni) i `applied`. `include` enumera les files opcionals que s'apliquen; sense ell, totes les que l'autor no ha personalitzat.
-- Les files porten identificadors, no paraules: l'amfitrió les anomena a la seva pròpia interfície. `japaneseDefaults` i `arabicDefaults` reben `fontSubsets(family)`, els subconjunts d'una família, en lloc de descarregar-los; sense ell, només les fonts pròpies del motor compten com a mancades de l'escriptura. **`undoDefaults(current, before, after)`** desfà una aplicació, llevat dels ajustos canviats després.
-- **`frameStyleLibrary(config, chapters, options)`** dona els estils de requadre del llibre (`styles`, `resolved`), on s'usa cadascun (`usage`), les fusions que suggereix (`suggestions`: l'estil que es conserva, els que es fusionen i els ajustos en què difereixen) i els estils que només canvien de color o hereten d'un altre (`kinds`). `maxFields` (2 per defecte) és en quants ajustos poden diferir dos estils; `ignorePosition` compara també, només pel seu aspecte, requadres que van en llocs diferents.
-- **`mergeFrameStyles(config, chapters, groups, options)`** fusiona els estils `merge` de cada grup en el seu estil `keep`: reescriu les tanques `:::callout`, els marcs de les plantilles i els ajustos d'exercicis que els anomenen, i retorna la nova `config` i els `chapters` que ha reescrit (`{ id, markdown }`). Amb `ignorePosition`, `keepPlaces` (true per defecte) conserva un estil per al lloc dels seus requadres, basat en el que es conserva, de manera que cap requadre no es mou. Un estil que el llibre no té llança un error.
-- Un amfitrió que escriu a través del seu propi historial pot prendre el pla: **`planMerges`**, **`placesToKeep`** i **`rewrittenTexts`** donen les edicions de cada capítol com a intervals `TextChange`, tal com les aplica el Sandbox.
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** i **`arabicDefaults(config, options)`** retornen `{ changes, config }` (en xinès, també el `locale` resultant). Cada entrada de `changes` inclou el seu `id`, el valor actual (`from`) i el proposat (`to`) amb tipus explícit (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, longitud, alineació…), juntament amb les marques `required` (s'aplica sempre), `customised` (valor personalitzat per l'autor, exclòs llevat que consti a `include`) i `applied`. El paràmetre `include` permet triar quines files opcionals s'apliquen; si s'omet, s'apliquen totes les que l'autor no ha personalitzat.
+- Com que cada fila porta un identificador en lloc de text fix, l'aplicació amfitriona pot etiquetar-la en el seu propi idioma i estil. Tant `japaneseDefaults` com `arabicDefaults` admeten `fontSubsets(family)` per consultar els subconjunts d'una família sense haver-la de descarregar; si no es proporciona, només les fonts pròpies del motor es marquen com a mancats d'aquella escriptura. Per revertir una aplicació sense trepitjar canvis posteriors, crida **`undoDefaults(current, before, after)`**.
+- **`frameStyleLibrary(config, chapters, options)`** analitza els estils de requadre del llibre (`styles`, `resolved`), en mapeja l'ús (`usage`), proposa fusions (`suggestions`, amb l'estil conservat, els fusionables i les diferències) i agrupa els estils que només varien de color o que hereten d'un altre (`kinds`). Accepta `maxFields` (2 per defecte) i `ignorePosition` (compara també requadres ubicats en posicions diferents fixant-se només en l'aspecte).
+- **`mergeFrameStyles(config, chapters, groups, options)`** consolida els estils `merge` de cada grup dins el seu estil `keep`: reescriu totes les tanques `:::callout`, els marcs de plantilla i els ajustos d'exercicis afectats, i retorna la nova `config` i només els `chapters` modificats (`{ id, markdown }`). Quan `ignorePosition` és actiu, `keepPlaces` (`true` per defecte) conserva un estil mínim basat en `keep` per preservar la posició dels requadres sense moure'ls. Si s'indica un estil inexistent, llança un error.
+- Si l'amfitrió gestiona el seu propi historial d'edició, **`planMerges`**, **`placesToKeep`** i **`rewrittenTexts`** exposen el pla detallat com a intervals `TextChange` per capítol, exactament igual que els aplica el Sandbox.

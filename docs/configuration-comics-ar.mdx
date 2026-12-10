@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'الإعدادات: القصص المصورة',
   sidebarTitle: 'إعدادات القصص المصورة',
-  description: 'إعدادات القصص المصورة: الإطار العام لصفحاتها والفواصل بين إطاراتها، وأنماط الإطارات، وكتابة الحوار، وأنماط الفقاعات، وقائمة الشخصيات',
+  description: 'مرجع إعدادات القصص المصورة في Postext: الإطار العام للصفحة والفواصل بين الإطارات، أنماط الإطارات، تنضيد الحوار وقواعد الدار الطباعية، أنماط الفقاعات، وقائمة الشخصيات.',
   lang: 'ar',
   lastUpdated: '2026-10-19',
   readingTime: '8 دقائق',
   order: 18,
   parent: 'configuration',
-  plainSummary: "تتناول هذه الصفحة إعدادات صفحات القصص المصورة. تضبط الإطار العام للصفحة والفواصل بين الإطارات. وتختار خط كتابة الحوار وحجمه. وتعرّف طريقة رسم فقاعات الحوار ومربعات السرد والمؤثرات الصوتية. ويمكنك أيضًا سرد الشخصيات، ليتكلم كل منها بنمطه الخاص. ويشرح دليل القصص المصورة طريقة كتابة الصفحات نفسها.",
+  plainSummary: "تشرح هذه الصفحة جميع الإعدادات التي تتحكم في تصميم صفحات القصص المصورة داخل Postext. تضبط منها الإطار العام للصفحة والفواصل بين الإطارات، وتختار خط الحوار وحجمه وتفاصيل تنضيده. كما تعرّف شكل فقاعات الحوار ومربعات السرد والمؤثرات الصوتية بدقة. ويمكنك أيضًا تعريف قائمة الشخصيات ليحمل كل متحدث نمطه ولونه الخاصين. أما طريقة كتابة السيناريو والصفحات نفسها فتجدها في دليل القصص المصورة.",
 };
 
 # الإعدادات: القصص المصورة
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## القصص المصورة
 
-تضبط الخاصية `comics` صفحات القصص المصورة (`:::page`) والشرائط المصورة (`:::strip`) والصفحات المتقابلة: الإطار العام والفواصل التي تُقطع منها الإطارات، وأنماط الإطارات، وكتابة الحوار، وأنماط الفقاعات، وقائمة الشخصيات. ولا يقرؤها إلا المستند الذي فيه قصص مصورة؛ فالمستند الذي ليس فيه شيء منها يُخرَج كما كان يُخرَج تمامًا، والمستند الذي فيه قصص مصورة وليس فيه قسم `comics` يأخذ القيم الافتراضية للغته. ويشرح دليل [القصص المصورة](/ar/docs/comics) الترميز وطريقة كتابة حوار الصفحات.
+يتحكم قسم `comics` في الإخراج البصري لصفحات القصص المصورة (`:::page`) والشرائط المصورة (`:::strip`) والصفحات المتقابلة: بدءًا من الإطار العام والفواصل التي تقسم الإطارات، مرورًا بأنماط الإطارات وقواعد كتابة الحوار، وصولًا إلى أشكال الفقاعات وقائمة الشخصيات. ولا يقرأ المحرّك هذا القسم إلا حين يتضمّن المستند قصصًا مصورة؛ فالمستندات الخالية منها لا تتأثر به إطلاقًا، أما المستند الذي يحتوي على قصص مصورة دون قسم `comics` فيكتسب تلقائيًا القيم الافتراضية الملائمة للغته. للاطّلاع على صياغة الترميز وكتابة الحوار في Markdown، راجع دليل [القصص المصورة](/ar/docs/comics).
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +47,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>ترتيب الإطارات في الصف. <code>'auto'</code> يقرأ من اليمين إلى اليسار في المستند المكتوب من اليمين إلى اليسار وفي المستند العمودي وفي اليابانية والصينية التقليدية، وفي اتجاه <code>artDirection</code> فيما سواه (ومنه الصينية المبسطة والكورية). وسمة <code>direction</code> في الصفحة تتقدّم عليه. ومع <code>page.binding: 'auto'</code> يُجلَّد على اليمين الكتاب الذي تُقرأ قصصه المصورة من اليمين إلى اليسار.</td>
+      <td>اتجاه تتابع الإطارات داخل الصف. تقرأ <code>'auto'</code> من اليمين إلى اليسار في المستندات العربية وسائر المستندات المكتوبة من اليمين إلى اليسار، وفي المستندات العمودية واليابانية والصينية التقليدية، بينما تتبع <code>artDirection</code> فيما عدا ذلك (بما فيه الصينية المبسطة والكورية). تتقدّم سمة <code>direction</code> في الصفحة على هذا الخيار. ومع <code>page.binding: 'auto'</code>، يُجلَّد الكتاب من اليمين تلقائيًا متى كانت قصصه تُقرأ من اليمين إلى اليسار.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>اتجاه القراءة الذي رُسمت له الرسوم: <code>'rtl'</code> للمانغا.</td>
+      <td>اتجاه القراءة الأصلي الذي أُنجِزت له الرسوم؛ يُضبط على <code>'rtl'</code> لأعمال المانغا.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>اقلب رسوم الصفحة التي تُقرأ بعكس اتجاه <code>artDirection</code>. ويبقي الإطار رسمه كما رُسم مع <code>mirror=false</code>.</td>
+      <td>يعكس رسوم الصفحة أفقيًا حين تُقرأ بعكس اتجاه <code>artDirection</code>، مع إمكانية استثناء أي إطار وإبقائه على أصله عبر <code>mirror=false</code>.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>هوامش الصفحة</td>
-      <td>هوامش خاصة بصفحات القصص المصورة (<code>top</code> و<code>bottom</code> و<code>left</code> و<code>right</code> و<code>mirror</code>). تُقطع الإطارات من المستطيل الذي تتركه هذه الهوامش؛ وإن لم تُحدَّد فمن منطقة النص في الصفحة.</td>
+      <td>هوامش مخصّصة لصفحات القصص المصورة (<code>top</code> و<code>bottom</code> و<code>left</code> و<code>right</code> و<code>mirror</code>). تُقطَّع الإطارات داخل المستطيل الذي تحدّه هذه الهوامش؛ وإن لم تُحدَّد استُخدمت منطقة النص القياسية في الصفحة.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>المسافة بين الصفوف. وسمة <code>gutter</code> في الصفحة تتقدّم عليها.</td>
+      <td>الفاصل الرأسي بين صفوف الإطارات. وتتقدّم عليه سمة <code>gutter</code> في الصفحة نفسها.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>المسافة بين الإطارات المتجاورة في الصف.</td>
+      <td>الفاصل الأفقي بين الإطارات المتجاورة في الصف الواحد.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>انظر أدناه</td>
-      <td>نمط الإطار الافتراضي.</td>
+      <td>النمط الافتراضي الذي ترثه جميع الإطارات.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>أنماط إطارات مسمّاة، تُختار بـ<code>:::page&#123;style=…&#125;</code> أو <code>::panel&#123;style=…&#125;</code>. لكل منها <code>id</code>، و<code>name</code> اختياري (لواجهات التحرير وحدها)، وحقول نمط الإطار؛ والحقول غير المحددة تتبع <code>panel</code>.</td>
+      <td>أنماط إطارات مسمّاة تُستدعى عبر <code>:::page&#123;style=…&#125;</code> أو <code>::panel&#123;style=…&#125;</code>. يحمل كل نمط معرّفًا <code>id</code> واسمًا اختياريًا <code>name</code> (لواجهات التحرير وحدها) وحقول نمط الإطار، وترث الحقول غير المذكورة قيمها من <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>انظر أدناه</td>
-      <td>خط كل فقاعات الكتاب وحجمها وقواعد الدار فيها.</td>
+      <td>إعدادات الخط والحجم وتنضيد الحوار وقواعد الدار في جميع فقاعات الكتاب.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>الأنماط المدمجة التسعة</td>
-      <td>أنماط الفقاعات بحسب نوعها. الأنماط المدمجة موجودة دائمًا؛ والمدخل الذي له معرّف أحدها يغيّره، والمدخل الذي له معرّف جديد يضيف نمطًا يُطبَّق فوق <code>speech</code>.</td>
+      <td>أنماط الفقاعات حسب نوعها. تبقى الأنماط المدمجة متاحةً دائمًا؛ فالمدخل الذي يحمل معرّف أحدها يعدّل خصائصه، بينما ينشئ المعرّف الجديد نمطًا مبنيًا فوق <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>الشخصيات (انظر <a href="#الشخصيات">الشخصيات</a>).</td>
+      <td>قائمة الشخصيات وأنماطها الخاصة (راجع <a href="#الشخصيات">الشخصيات</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>اطبع الترويسات وأرقام الصفحات في صفحات القصص المصورة. وحين يكون معطّلًا تكون صفحة القصة كلها إطارات، ويظل رقمها محسوبًا.</td>
+      <td>يُظهر الترويسات وأرقام الصفحات في صفحات القصص المصورة. وعند تعطيله تمتد الإطارات على الصفحة كاملةً مع بقاء رقمها محسوبًا في ترقيم الكتاب.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
-      <td>غير محدد</td>
-      <td>للتطبيقات المضيفة التي لا تكون صفحاتها أوراقًا: يُخرج صفحات القصص المصورة على ورقة طباعة (<code>width</code> و<code>height</code> و<code>margins</code>) مصغّرة إلى <code>fitWidth</code> px (وبارتفاع لا يزيد على <code>fitHeight</code> px) في أعلى الصفحة. يضبطه عارض HTML في Sandbox، ولا يُحفظ أبدًا مع المستند.</td>
+      <td>غير محدّد</td>
+      <td>خيار مخصّص للتطبيقات المضيفة التي لا تعتمد صفحات ورقية ثابتة: يُخرج صفحات القصص المصورة على ورقة طباعة (<code>width</code> و<code>height</code> و<code>margins</code>) مصغَّرةً لتلائم <code>fitWidth</code> px (وبارتفاع لا يتجاوز <code>fitHeight</code> px) في أعلى الصفحة. يضبطه عارض HTML في Sandbox تلقائيًا ولا يُحفظ أبدًا داخل ملف المستند.</td>
     </tr>
   </tbody>
 </table>
 
 ### أنماط إطارات القصص المصورة
 
-`comics.panel` وكل مدخل في `comics.panelStyles`:
+تنطبق الخصائص التالية على الإطار الافتراضي `comics.panel` وعلى كل نمط مسمًّى داخل `comics.panelStyles`:
 
 <table>
   <thead>
@@ -142,50 +142,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>سُمك الحدّ؛ والقيمة <code>0</code> لا ترسم حدًّا. ويُخطّ الحدّ على محيط الإطار.</td>
+      <td>سُمك حدّ الإطار؛ والقيمة <code>0</code> تلغي رسم الحدّ تمامًا. يُرسم الحدّ على محيط الإطار.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>أسود</td>
-      <td>لون الحدّ (يمكن ربطه بلوحة الألوان).</td>
+      <td>لون حدّ الإطار، ويمكن ربطه بأحد مداخل لوحة الألوان.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>نصف قطر زوايا الإطار المستطيل، ولا يتجاوز نصف ضلعه الأقصر. والإطار الذي يقطعه خط مائل تبقى زواياه حادة.</td>
+      <td>نصف قطر استدارة زوايا الإطار المستطيل، بحدّ أقصى لا يتجاوز نصف ضلعه الأقصر. أما الإطار المقصوص بخط مائل فتظل زواياه حادة.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>خط نظيف، أو خط مرسوم باليد يهتز قليلًا (يُشتق اهتزازه من الإطار نفسه، فيبقى كما هو في كل بناء)، أو بلا حدّ.</td>
+      <td>إما خط مستقيم نظيف، أو خط مرسوم باليد باهتزاز لطيف (يُشتق من معرّف الإطار نفسه ليظل ثابتًا في كل بناء)، أو من دون حدّ.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>أبيض</td>
-      <td>التعبئة تحت الرسم: لون الإطار الفارغ، ولون الأشرطة حول الرسم المعروض كاملًا.</td>
+      <td>لون الخلفية أسفل الرسم: يظهر داخل الإطار الفارغ وفي الفراغات المحيطة بالرسم عند عرضه كاملًا.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> يقصّ الرسم ليملأ الإطار، ولا يقصّ داخل منطقته الآمنة أبدًا؛ و<code>contain</code> يعرضه كاملًا.</td>
+      <td>يقصّ <code>cover</code> الرسم ليملأ الإطار كاملًا دون المساس بمنطقته الآمنة أبدًا، بينما يعرض <code>contain</code> الرسم بأكمله داخل الإطار.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>الإطارات التي بهذا النمط تتجاوز الإطار العام إلى حدّ القصّ ومنطقة النزف من كل جانب يلامسه.</td>
+      <td>عند تفعيله تمتد الإطارات التي تحمل هذا النمط خارج الإطار العام لتصل إلى حدّ القصّ ومنطقة النزف من كل جانب تلامسه.</td>
     </tr>
   </tbody>
 </table>
 
 ### كتابة الحوار
 
-يضبط `comics.lettering` كل فقاعات الكتاب. للحوار حجم واحد: يمكن لنمط الفقاعة أن يغيّره بنسبة (`fontScale`)، ولا يُصغَّر النص أبدًا ليتسع في فقاعة.
+يضبط القسم `comics.lettering` المظهر الموحّد لجميع فقاعات الكتاب. ويحافظ المحرّك على حجم نصّ ثابت طوال الحوار — فلا يصغّر حجم الحروف قسرًا لحشرها داخل فقاعة — مع إتاحة تعديل الحجم نسبيًا لكل نمط فقاعة عبر `fontScale`.
 
 <table>
   <thead>
@@ -201,92 +201,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>حسب اللغة</td>
-      <td>خط كتابة الحوار. إن لم يُحدَّد: <code>Comic Neue</code>؛ و<code>Zen Antique</code> في اليابانية، و<code>Noto Sans SC</code> في الصينية المبسطة، و<code>LXGW WenKai TC</code> في الصينية التقليدية، و<code>Playpen Sans Arabic</code> في العربية والفارسية والأردية، و<code>Comic Relief</code> في اليونانية والسيريلية (<code>defaultComicFont(locale)</code>).</td>
+      <td>خط كتابة الحوار. في حال تركه فارغًا يُختار تلقائيًا حسب اللغة: <code>Comic Neue</code> للاتينية، و<code>Zen Antique</code> لليابانية، و<code>Noto Sans SC</code> للصينية المبسطة، و<code>LXGW WenKai TC</code> للصينية التقليدية، و<code>Playpen Sans Arabic</code> للعربية والفارسية والأردية، و<code>Comic Relief</code> لليونانية والسيريلية (<code>defaultComicFont(locale)</code>).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>حجم نص الفقاعات. ويُكتب حوار القصص المصورة عادةً بحجم 7 إلى 9 نقاط على الصفحة المطبوعة.</td>
+      <td>حجم خط الحوار؛ ويجري العرف الطباعي في القصص المصورة على نطاق يتراوح بين 7 و9 نقاط على الورق.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>المسافة بين الأسطر، مضاعفًا للحجم. وإذا تُرك على قيمته الافتراضية أخذت الفقاعات العمودية والصينية واليابانية 1.5، والعربية 1.45.</td>
+      <td>تباعد الأسطر مضاعفًا لحجم الخط. وعند تركه على قيمته الافتراضية يأخذ تلقائيًا 1.5 في الفقاعات العمودية والصينية واليابانية، و1.45 في العربية لمنح التشكيل والروابط متنفسًا مريحًا.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>أسود</td>
-      <td>لون النص.</td>
+      <td>لون نص الحوار.</td>
     </tr>
     <tr>
       <td><code>bold</code>، <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>اجعل كتابة الحوار كلها عريضة أو مائلة. ولا يُمال حوار الصينية واليابانية والعربية أبدًا.</td>
+      <td>يجعلان حوار الكتاب كاملًا عريضًا أو مائلًا. وتُستثنى العربية والصينية واليابانية تلقائيًا من الإمالة.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>مسافة إضافية بين الحروف؛ و<code>em</code> نسبةً إلى حجم النص. ولا تُطبَّق على العربية أبدًا. ولا تغيّر أشكال الحروف: تبقى الحروف المركّبة (ligatures).</td>
+      <td>تباعد إضافي بين الحروف (وتُقاس وحدة <code>em</code> نسبةً إلى حجم النص). لا يُطبَّق أبدًا على العربية صونًا لاتصال حروفها، كما يحافظ في اللغات الأخرى على الحروف المركّبة (ligatures).</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> يكتب حوار اليابانية والصينية التقليدية، وحوار أي مستند منضَّد بالكتابة العمودية، في أعمدة، وكل ما سوى ذلك أفقيًا. وتنضّد علامة <code>vertical</code> أو <code>horizontal</code> في سطر الحوار ذلك السطر على خلاف ذلك (انظر <a href="/ar/docs/comics#كتابة-الحوار">القصص المصورة › كتابة الحوار</a>).</td>
+      <td>تنضّد <code>'auto'</code> حوار اليابانية والصينية التقليدية — وحوار أي مستند منضَّد عموديًا — في أعمدة عمودية، وسائر اللغات أفقيًا. ويمكن مخالفة ذلك في سطر محدّد بوسم <code>vertical</code> أو <code>horizontal</code> (راجع <a href="/ar/docs/comics#كتابة-الحوار">القصص المصورة › كتابة الحوار</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>الحروف الكبيرة كلها، وهو المظهر التقليدي لكتابة الحوار في القصص الأمريكية والأوروبية. وأنظمة الكتابة التي لا تميّز بين الحروف الكبيرة والصغيرة تبقى كما هي.</td>
+      <td>يحوّل الحروف إلى أحرف كبيرة، وهو الطابع الكلاسيكي للقصص المصورة الأمريكية والأوروبية. أما أنظمة الكتابة التي لا تفرّق بين الحروف الكبيرة والصغيرة فتبقى كما هي.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>احذف النقطة التي تُنهي الفقاعة (<code>。</code> في المانغا). <code>'auto'</code>: في اليابانية والصينية فقط.</td>
+      <td>يحذف النقطة الختامية في نهاية الفقاعة (مثل <code>。</code> في المانغا). وتفعّلها قيمة <code>'auto'</code> لليابانية والصينية وحدهما.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>اكتب الشرطة الطويلة على هيئة <code>--</code>، وهي عادة في كتابة حوار القصص الأمريكية.</td>
+      <td>يرسم الشرطة الطويلة على هيئة <code>--</code>، جريًا على عرف تنضيد الحوار في القصص المصورة الأمريكية.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>المسافة المتروكة بين الفقاعة وحدّ إطارها. ومربع السرد الملاصق للحدّ لا يلتزم بها.</td>
+      <td>الهامش الداخلي الفاصل بين الفقاعة وحدّ إطارها، ولا يلتزم به مربع السرد الملاصق للحدّ.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>فقاعتان متتاليتان للشخصية نفسها: جسمان مدموجان في محيط واحد، أو موصولان بعنق ضيق، أو منفصلان. ويطلب سطر الحوار ما يريد بـ<code>join</code> أو <code>join=false</code>.</td>
+      <td>كيفية ربط فقاعتين متتاليتين للشخصية نفسها: دمجهما في محيط واحد متصل، أو وصلهما بعنق ضيّق، أو فصلهما تمامًا. ويمكن التحكّم في سطر بعينه عبر <code>join</code> أو <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>في الكتابة العمودية: أكبر عدد من الحروف في عمود واحد من الفقاعة. والمؤثرات الصوتية تنكسر بعد خمسة.</td>
+      <td>الحد الأقصى لعدد المحارف في العمود الواحد داخل الفقاعات العمودية، بينما تنكسر المؤثرات الصوتية بعد خمسة محارف.</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>الفقاعة التي يتغيّر شكلها لتدخل في إطارها لا تقطع كلمة صينية لأجل ذلك: كل كلمة تقطعها أسطرها الجديدة، ويتركها شكلها المفضَّل كاملة، تكلّف أكثر من فقاعة تُقرأ في غير ترتيبها، فتُحرَّك الفقاعة أو يتغيّر الترتيب أولًا. أما كتابة الحوار اليابانية، وهي تنكسر عند العبارات، فلا تتأثر. ومع <code>false</code> تُكتب الحوارات كما في postext 1.27؛ والمستند المحفوظ قبل 1.28 وفيه قصة مصورة يُقرأ بهذه القيمة.</td>
+      <td>يمنع تقطيع الكلمات الصينية عندما يتغيّر شكل الفقاعة لتتّسع داخل إطارها؛ إذ تُعطى كل كلمة مقتطعة كلفةً أعلى من خروج الفقاعة عن ترتيب القراءة، فيفضّل المحرّك تحريك الفقاعة أو تعديل الترتيب أولًا. ولا تتأثر اليابانية لأنها تنكسر عند حدود العبارات. ومع <code>false</code> يعود السلوك إلى ما كان عليه في postext 1.27 (وهو ما يُقرأ به تلقائيًا أي مستند قصص مصورة محفوظ قبل الإصدار 1.28).</td>
     </tr>
   </tbody>
 </table>
 
 ### أنماط الفقاعات
 
-كل مدخل في `comics.balloonStyles` يُطبَّق فوق النمط المدمج الذي له المعرّف نفسه (`speech` و`thought` و`whisper` و`shout` و`radio` و`caption` و`inner` و`note` و`sfx`)، أو فوق `speech` إن كان معرّفه جديدًا. والقيم الافتراضية أدناه قيم `speech`؛ وتسرد [صفحة القصص المصورة](/ar/docs/comics#أنماط-الفقاعات) ما يغيّره كل نمط مدمج. والأطوال بوحدة `em` نسبةً إلى حجم نص الفقاعة.
+يُدمَج كل مدخل في `comics.balloonStyles` فوق النمط المدمج الذي يحمل المعرّف نفسه (`speech` و`thought` و`whisper` و`shout` و`radio` و`caption` و`inner` و`note` و`sfx`)، أو فوق `speech` إذا كان المعرّف جديدًا. تمثّل القيم الافتراضية في الجدول التالي قيم النمط `speech`، بينما تستعرض [صفحة القصص المصورة](/ar/docs/comics#أنماط-الفقاعات) الفروق بين الأنماط المدمجة التسعة. وتُقاس جميع الأطوال بوحدة `em` نسبةً إلى حجم نص الفقاعة.
 
 <table>
   <thead>
@@ -302,194 +302,194 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>مطلوب</td>
-      <td>الكلمة التي يُذكر بها النمط في سطر الحوار: <code>ben&#123;whisper&#125;: …</code> أو <code>style=whisper</code>.</td>
+      <td>المعرّف الذي يُستدعى به النمط في سطر الحوار، مثل <code>ben&#123;whisper&#125;: …</code> أو <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>اسم مقروء، لواجهات التحرير وحدها.</td>
+      <td>اسم مقروء للعرض في واجهات التحرير فقط.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>المحيط المرسوم حول النص. و<code>'none'</code> ينضّد النص على الرسم مباشرة.</td>
+      <td>الشكل الهندسي لمحيط الفقاعة؛ وتنضّد القيمة <code>'none'</code> النصَّ فوق الرسم مباشرة دون محيط.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>أبيض</td>
-      <td>تعبئة الفقاعة.</td>
+      <td>لون تعبئة الفقاعة من الداخل.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>أسود</td>
-      <td>لون المحيط.</td>
+      <td>لون خط محيط الفقاعة.</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>سُمك المحيط.</td>
+      <td>سُمك خط محيط الفقاعة.</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>محيط متقطّع (الهمس).</td>
+      <td>يرسم محيطًا متقطّعًا، وهو الشكل المألوف للهمس.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>محيط مزدوج.</td>
+      <td>يرسم محيطًا مزدوجًا حول الفقاعة.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>اهتزاز المحيط كأنه مرسوم باليد، من 0 إلى 1، مشتق من الفقاعة فلا يتغير أبدًا بين تنضيد وآخر.</td>
+      <td>درجة اهتزاز المحيط لمحاكاة الرسم اليدوي، بين 0 و1؛ وتُشتق بذرته من الفقاعة ذاتها ليبقى ثابتًا بين تنضيد وآخر.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>أُسّ القطع الناقص الفائق (superellipse) في الشكل البيضاوي: 2 قطع ناقص، والقيم الأعلى أقرب إلى المربع.</td>
+      <td>أُسّ القطع الناقص الفائق (superellipse) في الشكل البيضاوي: القيمة 2 تعطي قطعًا ناقصًا خالصًا، وكلما ارتفعت اقترب الشكل من المربع ذي الزوايا المستديرة.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>عدد رؤوس الانفجار؛ و<code>0</code> يحسبها من طول المحيط.</td>
+      <td>عدد الرؤوس المدبّبة في شكل الانفجار؛ وعند ضبطه على <code>0</code> يُحسب تلقائيًا من طول المحيط.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>عمق رؤوس الانفجار، كسرًا من نصف قطر الجسم.</td>
+      <td>عمق رؤوس الانفجار كنسبة من نصف قطر جسم الفقاعة.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>الهواء بين النص والمحيط.</td>
+      <td>الحاشية الداخلية الفاصلة بين كتلة النص ومحيط الفقاعة.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>نسبة العرض إلى الارتفاع التي يسعى إليها تقسيم الأسطر في كتلة النص (الكتابة الأفقية).</td>
+      <td>نسبة العرض إلى الارتفاع المستهدفة عند تقسيم أسطر النص في الكتابة الأفقية.</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>الذيل.</td>
+      <td>شكل ذيل الفقاعة المتّجه نحو المتحدّث.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>عرض الذيل حيث يخرج من المحيط.</td>
+      <td>عرض قاعدة الذيل عند اتصاله بمحيط الفقاعة.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>مدى امتداد الذيل نحو الشخصية المتكلمة، كسرًا من المسافة بين المحيط والفم.</td>
+      <td>مدى امتداد الذيل نحو الشخصية المتحدثة، كنسبة من المسافة بين المحيط ونقطة الفم.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>ما يتجه إليه الذيل: نقطة الفم في نقاط الارتكاز، أو نقطة الرأس (فقاعات التفكير).</td>
+      <td>نقطة الارتكاز التي يشير إليها الذيل: الفم للحديث العادي، أو الرأس لفقاعات التفكير.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>موضع الفقاعة حين لا يحدّد سطرها موضعًا: تضعها كتابة الحوار، أو في زاوية من الإطار أو عند حافة منه.</td>
+      <td>الموضع الافتراضي للفقاعة عندما لا يحدّده السطر نفسه: إما تلقائيًا عبر محرّك الحوار، أو مثبتًا في زاوية أو عند حافة من الإطار.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>ألصق فقاعة الزاوية أو الحافة بحدّ الإطار (مربعات السرد).</td>
+      <td>يلصق فقاعة الزاوية أو الحافة بحدّ الإطار مباشرة، كما في مربعات السرد.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>خط كتابة الحوار</td>
-      <td>خط هذا النمط. ويأخذ <code>sfx</code> افتراضيًا خط المؤثرات الصوتية في اللغة: <code>Bangers</code>، و<code>Dela Gothic One</code> في اليابانية واليونانية والسيريلية، و<code>ZCOOL KuaiLe</code> في الصينية المبسطة، و<code>LXGW WenKai TC</code> في الصينية التقليدية، و<code>Lalezar</code> في العربية (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>الخط المخصّص لهذا النمط. ويأخذ <code>sfx</code> افتراضيًا خط المؤثرات الصوتية الملائم للغة: <code>Bangers</code> للاتينية، و<code>Dela Gothic One</code> لليابانية واليونانية والسيريلية، و<code>ZCOOL KuaiLe</code> للصينية المبسطة، و<code>LXGW WenKai TC</code> للصينية التقليدية، و<code>Lalezar</code> للعربية (<code>defaultComicSfxFont(locale)</code>).</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>حجم النص، مضاعفًا لحجم كتابة الحوار.</td>
+      <td>معامل تكبير أو تصغير النص بالنسبة إلى حجم خط الحوار العام.</td>
     </tr>
     <tr>
       <td><code>bold</code>، <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>قيمة كتابة الحوار</td>
-      <td>نص عريض أو مائل.</td>
+      <td>تفعيل الخط العريض أو المائل لهذا النمط.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>قيمة كتابة الحوار</td>
-      <td>لون النص.</td>
+      <td>لون النص داخل هذا النمط.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>قيمة كتابة الحوار</td>
-      <td>الأحرف الكبيرة كلها لهذا النمط.</td>
+      <td>التحويل إلى أحرف كبيرة لهذا النمط وحده.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>قيمة كتابة الحوار</td>
-      <td>مسافة إضافية بين الحروف.</td>
+      <td>تباعد إضافي بين الحروف لهذا النمط.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>محاذاة الأسطر داخل الفقاعة.</td>
+      <td>محاذاة الأسطر داخل الفقاعة (توسيط أو محاذاة للبداية).</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>بلا</td>
-      <td>سُمك خط يُرسم حول الحروف ليُقرأ النص فوق الرسم (المؤثرات الصوتية).</td>
+      <td>سُمك الهالة المرسومة حول الحروف لضمان وضوح النص فوق الرسوم المزدحمة، خصوصًا في المؤثرات الصوتية.</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>أبيض</td>
-      <td>لون الهالة.</td>
+      <td>لون الهالة المحيطة بالحروف.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>الدوران بالدرجات، في اتجاه عقارب الساعة. وسمة <code>rotate</code> في السطر تتقدّم عليه.</td>
+      <td>زاوية الدوران بالدرجات في اتجاه عقارب الساعة، وتتقدّم عليها سمة <code>rotate</code> في السطر نفسه.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>ميل الحروف بالدرجات، ويُطبَّق قبل <code>rotate</code>: الموجب يميلها إلى الأمام كالخط المائل، والسالب إلى الخلف. والكتابة على شيء مرسوم بالمنظور (لافتة، غلاف كتاب) تتبع حافته العليا بـ<code>rotate</code> وجانبيه بـ<code>skew</code>. وسمة <code>skew</code> في السطر تتقدّم عليه.</td>
+      <td>زاوية إمالة الحروف بالدرجات، وتُطبَّق قبل <code>rotate</code>: القيم الموجبة تميلها للأمام كالخط المائل، والسالبة للخلف. وللكتابة بمنظور فوق سطح مرسوم (كلافتة أو غلاف كتاب)، اضبط <code>rotate</code> بموازاة الحافة العليا و<code>skew</code> بموازاة الجانبين. وتتقدّم سمة <code>skew</code> في السطر عليه.</td>
     </tr>
   </tbody>
 </table>
 
 ### الشخصيات
 
-كل مدخل في `comics.cast` يصف شخصية:
+يعرّف كل مدخل في مصفوفة `comics.cast` شخصيةً من شخصيات العمل، ما يمنحها هويةً بصريةً متسقةً تلقائيًا عبر الصفحات:
 
 <table>
   <thead>
@@ -505,19 +505,19 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>مطلوب</td>
-      <td>مفتاح الشخصية في السيناريو وفي نقاط الارتكاز على الرسوم.</td>
+      <td>مفتاح الشخصية المستعمل في السيناريو وفي نقاط الارتكاز على الرسوم.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>الاسم الذي يُطبع في مخرجات HTML وكتاب EPUB القابل لإعادة التدفق قبل أسطر الشخصية، وتعرضه واجهات التحرير.</td>
+      <td>الاسم الظاهر الذي يُطبع قبل أسطر الشخصية في مخرجات HTML وكتاب EPUB القابل لإعادة التدفق، ويُعرض في واجهات التحرير.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>نمط أسطر الشخصية التي لا تحدّد نمطًا.</td>
+      <td>نمط الفقاعة الافتراضي لأسطر هذه الشخصية متى لم يُذكر نمط آخر.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -529,7 +529,7 @@ const config: PostextConfig = {
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>قيمة النمط</td>
-      <td>تعبئة فقاعات الشخصية.</td>
+      <td>لون تعبئة فقاعات الشخصية.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
@@ -540,15 +540,15 @@ const config: PostextConfig = {
   </tbody>
 </table>
 
-يتقدّم `color` و`font` في السطر نفسه على قائمة الشخصيات، وتتقدّم قائمة الشخصيات على نمط الفقاعة. ويجوز أن يكون كل لون في القصص المصورة مدخلًا من لوحة الألوان، فيتبعها كأي لون مربوط بها.
+تسري أولوية الخصائص من الأخصّ إلى الأعمّ: تتقدّم سمات `color` و`font` المكتوبة على السطر نفسه على إعدادات الشخصية في `cast`، وتتقدّم إعدادات الشخصية بدورها على نمط الفقاعة. ويمكن ربط أي لون في إعدادات القصص المصورة بمدخل من لوحة الألوان، فيستجيب لتغييراتها تلقائيًا كسائر الألوان المربوطة بها.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => كل الحقول مملوءة؛ والخطان Zen Antique وDela Gothic One
+// => جميع الحقول مستكملة؛ والخطان Zen Antique وDela Gothic One
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => undefined حين يكون كل شيء على قيمته الافتراضية
+// => undefined حين تكون جميع الإعدادات على قيمها الافتراضية
 
-const shout = pickBalloonStyle(resolved, 'shout'); // نمط الصراخ المدمج مع تغييرات الكتاب
-const night = pickPanelStyle(resolved, 'night');   // نمط إطار مسمّى، وإلا فالإطار الافتراضي
+const shout = pickBalloonStyle(resolved, 'shout'); // نمط الصراخ المدمج مع تعديلات الكتاب
+const night = pickPanelStyle(resolved, 'night');   // نمط إطار مسمّى، وإلا فالنمط الافتراضي
 ```

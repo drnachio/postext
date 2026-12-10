@@ -3,27 +3,29 @@
 export const metadata = {
   title: 'Quadrinhos',
   sidebarTitle: 'Quadrinhos',
-  description: 'Como o Postext compõe quadrinhos e mangás a partir de Markdown: páginas de quadrinhos cortadas por uma árvore de divisões, desenhos dos quadros recortados em torno da área segura, letreiramento gerado a partir de um roteiro (fala, pensamento, sussurro, grito, rádio, recordatórios, onomatopeias), estilos de balão, âncoras dos personagens nos desenhos, tiras no meio do texto, páginas duplas, leitura da direita para a esquerda e letreiramento vertical, traduções e as saídas em canvas, PDF, HTML e EPUB',
+  description: 'Como o Postext diagrama e letreira quadrinhos e mangás a partir de Markdown: divisão da página em árvore, recorte de quadros com área segura, letreiramento automático a partir do roteiro, estilos de balão, âncoras de personagens, tiras em prosa, páginas duplas, leitura da direita para a esquerda e vertical, traduções e exportação para canvas, PDF, HTML e EPUB',
   lang: 'pt',
   lastUpdated: '2026-10-19',
   readingTime: '41 min',
   order: 36,
-  plainSummary: "Esta página explica como fazer uma história em quadrinhos com o Postext. Os desenhos são os quadros, e tudo o que os personagens dizem, pensam ou ouvem é escrito como texto no arquivo Markdown. O Postext coloca os quadros na página e desenha sozinho os balões, os recordatórios e as onomatopeias em volta das palavras. Para traduzir a HQ, você reescreve só as palavras, e o Postext faz o letreiramento de novo no outro idioma: o japonês em colunas, o árabe da direita para a esquerda. A página trata também das tiras dentro de um livro, das páginas que ocupam duas páginas lado a lado, das saídas e dos limites que ainda existem.",
+  plainSummary: "Este guia explica como compor e letreirar histórias em quadrinhos e mangás no Postext. Você fornece os desenhos limpos dos quadros, enquanto falas, pensamentos, recordatórios e onomatopeias vivem como texto simples no Markdown. O Postext diagrama os quadros na página, recorta cada arte preservando a área segura e desenha automaticamente balões, rabichos, legendas e onomatopeias. Para traduzir a obra, basta substituir o texto que o motor refaz todo o letreiramento no novo idioma — em colunas verticais no japonês ou da direita para a esquerda no árabe. A página também aborda tiras inseridas em livros de prosa, páginas duplas, formatos de exportação e limitações atuais.",
 };
 
 # Quadrinhos
 
-**Os desenhos são os quadros; tudo o que é dito, pensado, narrado ou ouvido é texto no Markdown.**
+**Você entra com a arte limpa dos quadros; tudo o que é falado, pensado, narrado ou ouvido vive como texto no Markdown.**
 
-Uma história em quadrinhos no Postext é um conjunto de desenhos e um roteiro. Os desenhos são recursos bitmap ou SVG comuns, feitos sem nenhum texto por cima. O roteiro fica no Markdown do capítulo: um bloco `:::page` corta uma página em quadros, dá a cada quadro o desenho e lista, linha por linha, os balões, os recordatórios e as onomatopeias daquele quadro. O Postext distribui os quadros, recorta cada desenho para a célula dele sem cortar o que importa, compõe o texto na fonte de letreiramento do livro em um único corpo, desenha um balão em volta dele, aponta o rabicho para quem fala e posiciona os balões na ordem de leitura onde não cubram nenhum rosto. Uma tradução é outro arquivo Markdown com os mesmos quadros e outras palavras; o Postext refaz o letreiramento do zero, em colunas para o japonês e da direita para a esquerda para o árabe.
+No Postext, uma história em quadrinhos separa o desenho do letreiramento. As ilustrações são recursos bitmap ou SVG comuns, finalizadas sem texto sobreposto. O roteiro fica no Markdown do capítulo: um bloco `:::page` divide a página em quadros, associa uma arte a cada célula e lista, linha por linha, os balões, recordatórios e onomatopeias da cena.
 
-Os quadrinhos só entram em ação quando usados: um documento sem `:::page` nem `:::strip` é diagramado exatamente como antes. As configurações ficam na [seção `comics` da configuração](/pt/docs/configuration-comics#quadrinhos), e a marcação está resumida em [Formato do documento › Quadrinhos](/pt/docs/document-format-directives#quadrinhos).
+A partir desse roteiro, o Postext distribui os quadros, recorta cada ilustração sem cortar o essencial e compõe todas as falas em um corpo único na fonte de letreiramento do livro. Em seguida, desenha os balões em torno do texto, aponta os rabichos para quem fala e organiza tudo na ordem de leitura sem cobrir nenhum rosto. Traduzir a HQ significa apenas criar outro arquivo Markdown com os mesmos quadros e falas no novo idioma — o motor refaz o letreiramento do zero, inclusive em colunas verticais para o japonês ou da direita para a esquerda para o árabe.
+
+Esse fluxo só entra em cena quando você o utiliza: documentos sem `:::page` nem `:::strip` são diagramados exatamente como antes. As opções de configuração ficam na [seção `comics` da configuração](/pt/docs/configuration-comics#quadrinhos), e você encontra um resumo da sintaxe em [Formato do documento › Quadrinhos](/pt/docs/document-format-directives#quadrinhos).
 
 <YouTubeVideo film="comics" />
 
 ## Páginas de quadrinhos
 
-Um bloco `:::page` é uma página de quadrinhos. Ele abre com uma linha `:::page{…}`, contém uma linha `::panel` por quadro, cada uma seguida do roteiro daquele quadro, e fecha com um `:::` sozinho:
+Cada bloco `:::page` representa uma página inteira de quadrinhos. Ele abre com uma linha `:::page{…}`, traz uma linha `::panel` para cada quadro (seguida do roteiro daquele quadro) e fecha com um `:::` isolado:
 
 ```md
 :::page{split="30 [30 | 20 | *] / *" gutter=4mm}
@@ -41,11 +43,11 @@ tomas{shout}: Hold on to the rail!
 :::
 ```
 
-O bloco sempre começa em uma página nova e ocupa a página inteira. O texto depois da linha de fechamento começa na página seguinte; por isso, dois blocos `:::page` seguidos formam duas páginas de quadrinhos, e um `:::pagebreak` entre eles não acrescenta nenhuma página. O motor lê o corpo por conta própria, linha por linha, como lê `:::verse`: blocos Markdown, contêineres e outras diretivas não são reconhecidos dentro dele, e `<!-- comments -->` são ignorados, inclusive quando ocupam várias linhas.
+Todo bloco `:::page` abre em uma página nova e a ocupa por completo. O texto após o fechamento `:::` recomeça na página seguinte; assim, dois blocos `:::page` seguidos formam páginas consecutivas de quadrinhos, sem que um `:::pagebreak` entre eles crie páginas em branco extras. Como acontece em `:::verse`, o motor lê o conteúdo linha a linha: blocos padrão de Markdown, contêineres e outras diretivas não são interpretados ali dentro, enquanto comentários `<!-- comments -->` (inclusive os de várias linhas) são ignorados.
 
-O papel da página é `'comic'` (`VDTPage.role`). Ela não leva cabeços nem fólio, já que uma página de quadrinhos é só quadros, mas conta na numeração das páginas; `comics.runningHeads: true` os imprime. Os quadros são cortados a partir da **moldura**, que é a área de conteúdo da página dentro das margens, a não ser que `comics.frame.margins` dê às páginas de quadrinhos margens próprias.
+A página recebe a função `'comic'` (`VDTPage.role`). Por padrão, ela não exibe cabeços nem fólio para deixar o espaço livre aos quadros, mas entra normalmente na contagem das páginas; para exibi-los, defina `comics.runningHeads: true`. Os quadros são recortados a partir da **moldura**, que equivale à área de conteúdo dentro das margens — a menos que `comics.frame.margins` defina margens próprias para os quadrinhos.
 
-Os atributos da linha de abertura:
+Atributos da linha de abertura:
 
 <table>
   <thead>
@@ -55,18 +57,20 @@ Os atributos da linha de abertura:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>split="…"</code></td><td>Como a moldura é cortada em células (veja <a href="#dividir-a-página">Dividir a página</a>). Sem ele, os quadros são empilhados em fileiras de mesma altura.</td></tr>
-    <tr><td><code>gutter=4mm</code>, <code>gutter="4mm 2mm"</code></td><td>O espaço entre as fileiras e, quando há um segundo valor, entre quadros lado a lado. Um número sem unidade está em milímetros. Sem ele: <code>comics.gutter</code> (4 mm e 2 mm).</td></tr>
-    <tr><td><code>style=…</code></td><td>Um estilo de quadro nomeado para todos os quadros da página (<code>comics.panelStyles</code>).</td></tr>
-    <tr><td><code>bleed</code></td><td>Todo quadro que toca a moldura se estende até o refile e entra na sangria.</td></tr>
-    <tr><td><code>direction=rtl</code>, <code>dir=ltr</code></td><td>O sentido de leitura desta página, seja qual for o da configuração (veja <a href="#sentido-de-leitura">Sentido de leitura</a>).</td></tr>
-    <tr><td><code>spread</code></td><td>Distribui a página por duas páginas lado a lado (veja <a href="#páginas-duplas">Páginas duplas</a>).</td></tr>
+    <tr><td><code>split="…"</code></td><td>Define como a moldura é dividida em células (veja <a href="#dividir-a-página">Dividir a página</a>). Quando omitido, os quadros se empilham em fileiras de mesma altura.</td></tr>
+    <tr><td><code>gutter=4mm</code>, <code>gutter="4mm 2mm"</code></td><td>Define a sarjeta entre as fileiras e, havendo um segundo valor, entre quadros lado a lado. Números sem unidade são lidos em milímetros. Padrão: <code>comics.gutter</code> (4 mm e 2 mm).</td></tr>
+    <tr><td><code>style=…</code></td><td>Aplica um estilo nomeado de <code>comics.panelStyles</code> a todos os quadros da página.</td></tr>
+    <tr><td><code>bleed</code></td><td>Estende todo quadro que encosta na moldura até o refile e pela área de sangria.</td></tr>
+    <tr><td><code>direction=rtl</code>, <code>dir=ltr</code></td><td>Sobrescreve o sentido de leitura configurado apenas nesta página (veja <a href="#sentido-de-leitura">Sentido de leitura</a>).</td></tr>
+    <tr><td><code>spread</code></td><td>Distribui o layout por duas páginas lado a lado (veja <a href="#páginas-duplas">Páginas duplas</a>).</td></tr>
   </tbody>
 </table>
 
 ## Dividir a página
 
-O atributo `split` descreve a página como uma árvore de cortes. Uma lista de tamanhos separados por `/` empilha células de cima para baixo (fileiras); uma lista separada por `|` as coloca lado a lado, a partir do lado por onde a página é lida. Um tamanho seguido de uma lista entre colchetes corta essa célula de novo no outro eixo. A página do exemplo acima, `30 [30 | 20 | *] / *`, é uma fileira com 30 % da altura da moldura, cortada em quadros com 30 % e 20 % da largura dela e um terceiro que fica com o resto, sobre uma segunda fileira que ocupa o resto da página:
+O atributo `split` descreve a grade da página como uma árvore de cortes. Tamanhos separados por `/` empilham células de cima para baixo (fileiras); tamanhos separados por `|` dispõem células lado a lado, a partir do lado inicial de leitura da página. Um tamanho seguido de outra lista entre colchetes subdivide aquela célula no eixo oposto.
+
+No exemplo do farol acima, `30 [30 | 20 | *] / *` cria uma fileira superior com 30 % da altura da moldura — dividida em três quadros de 30 %, 20 % e o restante da largura — sobre uma segunda fileira de largura total que ocupa o resto da página:
 
 <Illustration name="ComicSplit" data='{"title": "A divisão 30 [30 | 20 | *] / *", "desc": "A moldura de uma página cortada pela divisão 30 [30 | 20 | *] / *. Uma primeira fileira ocupa 30 % da altura e é cortada em três quadros: 30 % da largura, 20 % e o resto. Uma segunda fileira, abaixo, ocupa o resto da página como um único quadro. As sarjetas ficam centradas nas linhas de divisão. Ao lado da página, a divisão aparece desenhada como uma árvore: uma lista de fileiras com dois itens; o primeiro contém uma lista entre colchetes de três colunas. As folhas são os quadros 1 a 4 na ordem de leitura.", "caption": "Os tamanhos são porcentagens da célula mãe; * fica com o que sobra. Os quadros são numerados na ordem de leitura, que é a ordem da árvore.", "split": "30 [30 | 20 | *] / *", "rows": "/ fileiras, de cima para baixo", "columns": "| colunas, a partir do início", "rest": "* o resto", "order": "quadros na ordem de leitura", "gutter": "sarjeta"}' />
 
@@ -79,12 +83,12 @@ item  := size [ "[" list "]" ]
 size  := number ["%"] [ "~" number ["%"] ]  |  "*"  |  (nothing)
 ```
 
-- **Tamanhos** são porcentagens da célula mãe ao longo do eixo da lista; `30` e `30%` são a mesma coisa. Um `*`, ou um tamanho vazio, fica com uma parte igual do que os tamanhos escritos deixam. O último item de uma lista sempre vai até o fim, seja qual for o tamanho indicado.
-- **Um separador por lista.** Misturar `/` e `|` na mesma lista, deixar um `[` sem fechar ou pôr uma lista entre colchetes no mesmo eixo da mãe é um erro de sintaxe (`comicSplitSyntax`): a parte legível é usada.
-- **Passou do total.** Tamanhos que somam mais de 100 % são reduzidos de modo que cada `*` mantenha 5 %, e a página informa `comicSplitOverflow`.
-- **A ordem de leitura** é a ordem da árvore: as fileiras de cima para baixo e, dentro de cada fileira, os quadros a partir do lado inicial. As linhas `::panel` preenchem as células nessa ordem. Uma página com mais quadros do que células deixa de fora os quadros que sobram; uma com menos deixa as últimas células vazias (`comicPanelCount`, informado só quando há um `split` escrito).
+- **Tamanhos** representam porcentagens da célula-mãe ao longo do eixo da lista (`30` e `30%` são equivalentes). Um `*`, ou um tamanho omitido, divide igualmente o espaço deixado pelos tamanhos fixos. O último item da lista sempre alcança a borda final da célula-mãe, seja qual for o valor informado.
+- **Um único separador por lista.** Misturar `/` e `|` na mesma lista, deixar um `[` aberto ou aninhar uma lista entre colchetes no mesmo eixo da célula-mãe gera um erro de sintaxe (`comicSplitSyntax`); o motor aproveita a parte legível da expressão.
+- **Tamanhos acima de 100 %.** Quando a soma ultrapassa 100 %, os valores são reduzidos proporcionalmente para que cada `*` preserve pelo menos 5 %, e a página emite o aviso `comicSplitOverflow`.
+- **A ordem de leitura** acompanha a árvore: fileiras de cima para baixo e, dentro de cada fileira, quadros a partir do lado inicial. As linhas `::panel` preenchem as células exatamente nessa ordem. Quadros excedentes além do número de células ficam de fora; quadros a menos deixam as últimas células vazias (emitindo `comicPanelCount` sempre que houver um `split` explícito).
 
-Algumas divisões:
+Alguns exemplos de divisão:
 
 <table>
   <thead>
@@ -94,33 +98,33 @@ Algumas divisões:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#42;</code></td><td>Uma página splash: um único quadro.</td></tr>
-    <tr><td><code>33 / 33 / &#42;</code></td><td>Três fileiras.</td></tr>
-    <tr><td><code>&#42; / &#42; / &#42; / &#42;</code></td><td>Quatro fileiras iguais, o yonkoma de uma tira cômica de quatro quadros.</td></tr>
+    <tr><td><code>&#42;</code></td><td>Página <em>splash</em>: um único quadro ocupando tudo.</td></tr>
+    <tr><td><code>33 / 33 / &#42;</code></td><td>Três fileiras iguais.</td></tr>
+    <tr><td><code>&#42; / &#42; / &#42; / &#42;</code></td><td>Quatro fileiras iguais, o clássico <em>yonkoma</em> de tira cômica.</td></tr>
     <tr><td><code>50 [&#42; | &#42;] / 50 [&#42; | &#42; | &#42;]</code></td><td>Dois quadros sobre três.</td></tr>
-    <tr><td><code>30 / 35 [&#42; | &#42; | &#42;] / &#42;</code></td><td>Um quadro largo, três em linha, um quadro largo.</td></tr>
-    <tr><td><code>60 | &#42; [50 / &#42;]</code></td><td>Um quadro alto no lado inicial e dois empilhados ao lado.</td></tr>
-    <tr><td><code>&#42; [40&#126;55 | &#42;] / 35</code></td><td>Uma fileira de ação cortada por uma linha inclinada, sobre uma fileira com 35 % de altura.</td></tr>
+    <tr><td><code>30 / 35 [&#42; | &#42; | &#42;] / &#42;</code></td><td>Um quadro largo de abertura, três intermediários em linha e um quadro largo de fechamento.</td></tr>
+    <tr><td><code>60 | &#42; [50 / &#42;]</code></td><td>Um quadro alto no lado inicial ao lado de dois quadros empilhados.</td></tr>
+    <tr><td><code>&#42; [40&#126;55 | &#42;] / 35</code></td><td>Uma fileira de ação partida por uma diagonal sobre uma fileira inferior de 35 %.</td></tr>
   </tbody>
 </table>
 
 ### Cortes inclinados
 
-Um tamanho escrito `a~b` produz uma linha inclinada: a borda final da célula vai de `a` % no início do eixo transversal até `b` % na outra ponta. Para quadros lado a lado, o início é o topo; por isso, `40~55 | *` traça uma linha de 40 % da largura no alto até 55 % embaixo; para fileiras, o início é o lado por onde a página é lida. Os tamanhos se somam em cada ponta separadamente, e as células continuam sendo polígonos convexos. Os cantos arredondados valem só para quadros retangulares; um quadro inclinado mantém os cantos vivos.
+Escrever um tamanho como `a~b` cria um corte diagonal: a borda final da célula vai de `a` % no início do eixo transversal até `b` % na outra extremidade. Em quadros lado a lado, esse eixo começa no topo — logo, `40~55 | *` corta de 40 % no alto até 55 % na base; em fileiras, começa pelo lado de início da leitura da página. Os tamanhos somam-se de forma independente em cada extremidade, mantendo todas as células como polígonos convexos. Cantos arredondados aplicam-se apenas a quadros retangulares; quadros inclinados mantêm cantos vivos.
 
 ### Sarjetas
 
-A sarjeta fica centrada em cada linha de divisão, metade de cada lado, de modo que uma linha escrita a 30 % fica exatamente a 30 % da célula. As linhas inclinadas mantêm a sarjeta do eixo delas, medida na perpendicular à linha. Os valores padrão seguem a página habitual: 4 mm entre fileiras e 2 mm entre os quadros de uma fileira (`comics.gutter.horizontal` e `vertical`, ou o atributo `gutter` da página).
+A sarjeta fica centrada sobre cada linha de divisão — metade para cada lado —, garantindo que um corte em 30 % permaneça exatamente nos 30 % da célula. Cortes inclinados mantêm a largura da sarjeta do seu eixo, medida na perpendicular à diagonal. Por padrão, as medidas seguem o ritmo tradicional da página: 4 mm entre fileiras e 2 mm entre quadros na mesma fileira (`comics.gutter.horizontal` e `vertical`, ou o atributo `gutter` da página).
 
 ### Sangria
 
-Um quadro com sangria passa da moldura: cada lado dele que toca a moldura é levado até o refile, e até a sangria além dele quando a página tem uma (`page.cutLines.bleed`). O atributo `bleed` da página aplica sangria a todos os quadros; o `bleed` de um quadro aplica só a ele, `bleed="top start"` só a esses lados (`top`, `bottom`, `start`, `end`, `left`, `right`), e `bleed=false` a impede. Um estilo de quadro com `bleed: true` aplica sangria aos quadros dele.
+Um quadro com sangria ultrapassa os limites da moldura: cada borda sua que encosta na moldura estende-se até o refile e avança pela margem de sangria quando ativada (`page.cutLines.bleed`). O atributo `bleed` em `:::page` aplica sangria a todos os quadros da página; em `::panel`, aplica apenas àquele quadro (`bleed`, lados específicos como `bleed="top start"` usando `top`, `bottom`, `start`, `end`, `left`, `right`, ou `bleed=false` para desativar). Um estilo de quadro com `bleed: true` aplica sangria a todos os quadros que o utilizam.
 
 ### Recuo interno e quadros sobrepostos
 
-`pad` deixa um quadro menor do que a célula: de um a quatro valores, na ordem das margens do CSS com lados lógicos (superior, final, inferior, inicial), cada um uma medida ou uma porcentagem da célula. `::panel{art=x pad="0 15%"}` dá um quadro mais estreito que a fileira, centralizado nela.
+`pad` reduz o quadro para dentro de sua célula. Aceita de um a quatro valores na ordem lógica do CSS (superior, final, inferior, inicial), em unidades de medida ou porcentagens da célula. Por exemplo, `::panel{art=x pad="0 15%"}` centraliza um quadro mais estreito dentro da fileira.
 
-Um quadro com `inset="x y w h"` não ocupa uma célula: ele é colocado sobre o quadro anterior, naquela posição e tamanho em porcentagens da caixa desse quadro, como um pequeno retrato num canto ou um close sobre um plano geral. O roteiro dele é letreirado dentro dele.
+Já `inset="x y w h"` faz o quadro flutuar sobre o quadro anterior em vez de ocupar uma célula própria — ideal para um detalhe ou retrato no canto de um plano geral. As quatro medidas são porcentagens da caixa do quadro de fundo, e o roteiro do quadro sobreposto é letreirado dentro dele mesmo:
 
 ```md
 :::page{split="*"}
@@ -133,7 +137,7 @@ maya{whisper}: Grandpa?
 
 ## Quadros e desenhos
 
-Uma linha `::panel{…}` inicia um quadro; o roteiro dele vai até a próxima linha `::panel` ou até a linha de fechamento. Um quadro sem `art` é desenhado vazio na cor de fundo dele, que é como se faz um quadro só de texto. O texto antes do primeiro `::panel` é letreirado como recordatório do primeiro quadro e informado como `comicStrayText`.
+Cada linha `::panel{…}` inicia um novo quadro, cujo roteiro segue até o próximo `::panel` ou até o `:::` final. Omitir `art` desenha um quadro vazio preenchido com sua cor de fundo, recurso útil para quadros só de texto. Qualquer texto que apareça antes do primeiro `::panel` é letreirado como recordatório do primeiro quadro e gera o aviso `comicStrayText`.
 
 <table>
   <thead>
@@ -143,43 +147,43 @@ Uma linha `::panel{…}` inicia um quadro; o roteiro dele vai até a próxima li
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>art=&lt;id&gt;</code></td><td>O desenho do quadro: o id de um recurso bitmap ou SVG. Um id desconhecido deixa o quadro vazio e informa <code>comicUnknownArt</code>.</td></tr>
-    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td><code>cover</code> recorta o desenho para preencher a célula, nunca dentro da área segura; <code>contain</code> o mostra inteiro, com faixas do fundo do quadro. Sem ele: o do estilo de quadro (<code>cover</code>).</td></tr>
-    <tr><td><code>focus="70% 40%"</code></td><td>O ponto do desenho que fica centralizado quando a área segura deixa margem para escolher.</td></tr>
-    <tr><td><code>style=…</code></td><td>Um estilo de quadro nomeado para este quadro.</td></tr>
-    <tr><td><code>border=none</code>, <code>border=0.5mm</code></td><td>Sem borda, ou uma borda com essa espessura.</td></tr>
-    <tr><td><code>bg=#1b1b2f</code></td><td>O fundo do quadro: uma cor, um id da paleta ou <code>none</code>.</td></tr>
-    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Veja <a href="#sangria">Sangria</a>.</td></tr>
-    <tr><td><code>pad="…"</code></td><td>Veja <a href="#recuo-interno-e-quadros-sobrepostos">Recuo interno e quadros sobrepostos</a>.</td></tr>
-    <tr><td><code>inset="x y w h"</code></td><td>Coloca este quadro sobre o anterior em vez de lhe dar uma célula.</td></tr>
-    <tr><td><code>pop=&lt;id&gt;</code></td><td>Um recorte desenhado por cima da borda (veja <a href="#desenho-que-sai-do-quadro">Desenho que sai do quadro</a>).</td></tr>
-    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Espelha o desenho deste quadro, ou o mantém como foi desenhado quando a página espelha os desenhos (veja <a href="#sentido-de-leitura">Sentido de leitura</a>).</td></tr>
-    <tr><td><code>alt="…"</code></td><td>O texto alternativo do quadro, para o PDF marcado, o HTML e o EPUB. Sem ele: o <code>altText</code> do recurso.</td></tr>
-    <tr><td><code>id=…</code></td><td>Um id para o quadro, que as saídas HTML e EPUB usam como âncora.</td></tr>
-    <tr><td><code>text</code></td><td>O corpo do quadro é Markdown composto no bloco do quadro em vez de um roteiro de letreiramento (veja <a href="#quadros-de-texto">Quadros de texto</a>).</td></tr>
-    <tr><td><code>box=&lt;id&gt;</code></td><td>Veste o quadro com um estilo de boxe (veja <a href="#estilos-de-boxe">Estilos de boxe</a>).</td></tr>
-    <tr><td><code>valign=middle</code>, <code>valign=bottom</code></td><td>Onde fica o texto de um quadro de texto no bloco. Sem ele: no alto.</td></tr>
-    <tr><td><code>shrink</code>, <code>shrink=0.7</code></td><td>Compõe o texto de um quadro de texto menor até caber no bloco, até a metade do tamanho ou a escala indicada (também <code>shrink=70%</code>). Sem ele: até 90 %, e depois cortado.</td></tr>
+    <tr><td><code>art=&lt;id&gt;</code></td><td>Identificador do recurso bitmap ou SVG do quadro. Um id desconhecido deixa o quadro vazio e emite <code>comicUnknownArt</code>.</td></tr>
+    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td><code>cover</code> recorta o desenho para preencher a célula sem invadir a área segura; <code>contain</code> exibe a imagem inteira sobre o fundo do quadro. Padrão: o do estilo do quadro (<code>cover</code>).</td></tr>
+    <tr><td><code>focus="70% 40%"</code></td><td>Ponto focal mantido ao centro sempre que a área segura deixar folga para deslocar o recorte.</td></tr>
+    <tr><td><code>style=…</code></td><td>Aplica um estilo de quadro nomeado a este quadro.</td></tr>
+    <tr><td><code>border=none</code>, <code>border=0.5mm</code></td><td>Remove a borda ou define uma espessura explícita.</td></tr>
+    <tr><td><code>bg=#1b1b2f</code></td><td>Fundo do quadro: cor hexadecimal, id da paleta ou <code>none</code>.</td></tr>
+    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Controla a sangria nas bordas (veja <a href="#sangria">Sangria</a>).</td></tr>
+    <tr><td><code>pad="…"</code></td><td>Recua o quadro dentro da célula (veja <a href="#recuo-interno-e-quadros-sobrepostos">Recuo interno e quadros sobrepostos</a>).</td></tr>
+    <tr><td><code>inset="x y w h"</code></td><td>Posiciona este quadro sobre o anterior em vez de consumir uma célula da divisão.</td></tr>
+    <tr><td><code>pop=&lt;id&gt;</code></td><td>Recorte transparente desenhado acima da borda (veja <a href="#desenho-que-sai-do-quadro">Desenho que sai do quadro</a>).</td></tr>
+    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Espelha horizontalmente este desenho ou o protege do espelhamento da página (veja <a href="#sentido-de-leitura">Sentido de leitura</a>).</td></tr>
+    <tr><td><code>alt="…"</code></td><td>Texto alternativo do quadro para PDF marcado, HTML e EPUB. Padrão: o <code>altText</code> do recurso.</td></tr>
+    <tr><td><code>id=…</code></td><td>Identificador explícito do quadro, usado como âncora em HTML e EPUB.</td></tr>
+    <tr><td><code>text</code></td><td>Trata o corpo do quadro como Markdown corrido dentro do bloco em vez de roteiro de letreiramento (veja <a href="#quadros-de-texto">Quadros de texto</a>).</td></tr>
+    <tr><td><code>box=&lt;id&gt;</code></td><td>Aplica um estilo de boxe ao quadro (veja <a href="#estilos-de-boxe">Estilos de boxe</a>).</td></tr>
+    <tr><td><code>valign=middle</code>, <code>valign=bottom</code></td><td>Alinhamento vertical dentro de um quadro de texto. Padrão: no alto.</td></tr>
+    <tr><td><code>shrink</code>, <code>shrink=0.7</code></td><td>Reduz o texto excedente num quadro de texto até caber, até metade do corpo ou até a escala indicada (aceita também <code>shrink=70%</code>). Sem ele, reduz até 90 % antes de cortar.</td></tr>
   </tbody>
 </table>
 
 ### Recortar o desenho para a célula
 
-Os desenhos dos quadros são feitos sem levar em conta a forma da célula em que vai parar: a página pode ser dividida de novo, um divisor pode ser arrastado, uma tradução pode pedir uma fileira mais alta. A **área segura** do desenho (`Resource.safeArea`, veja [Formato do documento › Área segura](/pt/docs/document-format-resources#área-segura)) indica o que precisa continuar visível, e o recorte é calculado para cada célula:
+Uma ilustração de quadrinhos não deveria ser refeita toda vez que a grade muda, uma sarjeta se desloca ou uma tradução exige uma fileira mais alta. Ao marcar a **área segura** do recurso (`Resource.safeArea`, veja [Formato do documento › Área segura](/pt/docs/document-format-resources#área-segura)), você indica o que nunca pode ser cortado, e o Postext calcula o recorte ideal para cada célula:
 
-1. Com `fit=cover`, a janela visível tem as proporções da célula e é tão grande quanto o desenho permite.
-2. Ela é posicionada de modo que a área segura fique dentro dela. Onde isso deixa margem, a janela é centralizada em `focus` quando o quadro define um; caso contrário, as margens fora da área segura são cortadas na proporção dos tamanhos delas, de modo que um tema à esquerda do centro continua à esquerda do centro.
-3. Se nenhuma janela com as proporções da célula consegue conter a área segura (uma célula muito larga para um tema alto), o desenho é mostrado com a área segura inteira e o resto da célula é preenchido com o fundo do quadro. A página informa `comicPanelLetterbox`. Uma célula mantém inteira a área segura de um desenho W × H enquanto a largura dela dividida pela altura fica entre `sw·W/H` e `W/(sh·H)`, onde `sw` e `sh` são a largura e a altura da área segura em frações.
+1. Com `fit=cover`, o motor escolhe a maior janela com as proporções da célula que caiba na imagem.
+2. Essa janela é posicionada para conter toda a área segura. Quando sobra margem, o recorte se centraliza em `focus` (se houver); caso contrário, as margens externas à área segura são aparadas na mesma proporção, preservando um sujeito deslocado do centro.
+3. Se nenhuma janela com as proporções da célula conseguir abranger a área segura (por exemplo, um retrato alto dentro de uma faixa panorâmica larga), a imagem é exibida com a área segura inteira sobre faixas do fundo do quadro, e a página emite `comicPanelLetterbox`. Para um desenho de dimensões `W × H` com área segura fracionária `sw` e `sh`, a célula mantém a área segura intacta sem faixas enquanto sua razão largura/altura permanecer entre `sw·W/H` e `W/(sh·H)`.
 
-Um desenho sem área segura é recortado em torno do centro, ou em torno de `focus`. Um SVG sem tamanho intrínseco preenche a célula tal como é. Os renderizadores recortam no polígono da célula e desenham o desenho inteiro no tamanho dele, sem recorte; por isso, o recorte nunca reamostra a imagem.
+Desenhos sem área segura são recortados em torno do centro (ou de `focus`). Já SVGs sem tamanho intrínseco preenchem a célula diretamente. Os renderizadores recortam pelo polígono da célula e desenham a arte na resolução original, sem nunca reamostrar pixels.
 
 ### Estilos de quadro
 
-A aparência de um quadro vem de `comics.panel` (uma borda preta de 1 pt, fundo branco, `cover`), de um estilo nomeado em `comics.panelStyles` que uma página ou um quadro escolhe com `style=`, e do `border` e do `bg` do próprio quadro. Uma borda pode ser `solid`, `none` ou `rough`: um traço feito à mão que treme um pouco, igual em todas as compilações, já que o tremor é gerado a partir do quadro. Veja [Configuração › Quadrinhos](/pt/docs/configuration-comics#quadrinhos) para todos os campos.
+A aparência de um quadro resulta de uma cascata: parte de `comics.panel` (por padrão borda preta de 1 pt, fundo branco e ajuste `cover`), passa pelo estilo nomeado de `comics.panelStyles` escolhido com `style=` na página ou no quadro, e termina nos atributos individuais `border` e `bg`. A borda pode ser `solid`, `none` ou `rough` — um traço orgânico feito à mão cujo tremor determinístico é gerado a partir do próprio quadro, repetindo-se idêntico a cada compilação. Veja todos os campos em [Configuração › Quadrinhos](/pt/docs/configuration-comics#quadrinhos).
 
 ### Desenho que sai do quadro
 
-Uma borda rompida, quando um personagem ou um objeto sai do quadro, exige dois desenhos: o desenho do quadro, recortado na célula como de costume, e um recorte transparente da parte que sai, indicado com `pop`. O recorte é cortado e posicionado exatamente como o desenho (ele deve ter o mesmo tamanho do desenho) e desenhado depois da borda, sem recorte, de modo que cobre a borda e a sarjeta. Os recortes de uma página são desenhados depois de todos os quadros; por isso, o que alcança o quadro ao lado também aparece sobre ele, e sob todos os balões.
+Para fazer um personagem ou objeto romper a borda do quadro, combine duas imagens de mesmas dimensões: a arte normal em `art` (recortada na célula como de costume) e um recorte transparente apenas da parte saliente em `pop`. O Postext aplica exatamente o mesmo recorte ao `pop` e o desenha sem máscara acima da borda e da sarjeta. Como todos os recortes `pop` são pintados depois de todos os quadros da página — e abaixo de todos os balões —, o elemento que salta cobre inclusive o quadro vizinho sem jamais tapar o letreiramento:
 
 ```md
 ::panel{art=gull-sky pop=gull-cutout bleed="top"}
@@ -188,13 +192,17 @@ sfx{at="70% 20%"}: SKRAAW
 
 ## Letreiramento
 
-Abaixo de cada linha `::panel` vem o roteiro do quadro, um balão por linha:
+Logo abaixo de cada linha `::panel` vem o roteiro do quadro, com um balão ou indicação por linha:
 
 ```md
 key{attributes}: text
 ```
 
-A **chave** é um id de personagem (letras, algarismos, `_`, `.` e `-`), o mesmo em todas as traduções; ela corresponde às âncoras dos desenhos e ao [elenco](#o-elenco). Três chaves são reservadas: `caption` (um recordatório de narração), `sfx` (uma onomatopeia, sem balão) e `note` (uma nota do editor). Os dois-pontos podem ser o `：` de largura total que um método de entrada chinês ou japonês digita. O texto é Markdown em linha: `*emphasis*` e `**strong**` saem em negrito itálico, a convenção do letreiramento (só negrito nas escritas sem itálico), `:tcy[12]` compõe algarismos atravessados numa coluna vertical, `:ruby` compõe a leitura em meio corpo sobre a base (ao lado dela numa coluna), e `:ltr` / `:rtl` mantêm um trecho no próprio sentido dentro de um balão do sentido oposto. Uma linha recuada com dois espaços ou uma tabulação continua o balão de cima (unida por um espaço, ou sem nenhum entre dois caracteres chineses ou japoneses); uma barra invertida no fim de uma linha quebra ali o texto do balão. Linhas em branco são ignoradas, e uma linha que não é uma linha de roteiro é letreirada como recordatório e informada como `comicStrayText`.
+A **chave** identifica quem fala (letras, algarismos, `_`, `.` e `-`) de forma estável em todas as traduções, ligando a fala às âncoras do desenho e ao [elenco](#o-elenco). Três chaves são reservadas: `caption` (recordatório de narração), `sfx` (onomatopeia sem balão) e `note` (nota editorial). Os dois-pontos podem ser também o caractere de largura total `：` digitado por teclados chineses ou japoneses.
+
+O texto aceita Markdown em linha: `*emphasis*` e `**strong**` saem em negrito itálico, seguindo a tradição do letreiramento (ou apenas negrito em escritas sem itálico); `:tcy[12]` compõe algarismos na horizontal atravessando uma coluna vertical; `:ruby` posiciona leituras em meio corpo sobre ou ao lado da base; e `:ltr` / `:rtl` preservam trechos no seu sentido próprio dentro de balões do sentido oposto.
+
+Para continuar um balão na linha seguinte, recue a continuação com dois espaços ou uma tabulação (unida por espaço, ou diretamente entre caracteres chineses e japoneses); para forçar uma quebra de linha explícita dentro do balão, termine a linha com `\`. Linhas em branco são ignoradas, e qualquer linha não reconhecida é composta como recordatório com o aviso `comicStrayText`.
 
 ```md
 ::panel{art=lh-radio}
@@ -205,7 +213,7 @@ biscuit{to="40% 70%"}: Mrrp?
 note: Valve radios warm up for a minute before they speak.
 ```
 
-Os atributos de uma linha de roteiro:
+Atributos das linhas do roteiro:
 
 <table>
   <thead>
@@ -215,46 +223,50 @@ Os atributos de uma linha de roteiro:
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#123;whisper&#125;</code>, <code>style=whisper</code></td><td>O estilo de balão. Uma palavra solta entre as chaves indica um estilo: <code>thought</code>, <code>whisper</code>, <code>shout</code>, <code>radio</code>, <code>inner</code>, ou um dos estilos do próprio livro. Um nome desconhecido informa <code>comicUnknownBalloonStyle</code>, e a linha fica com o estilo da chave dela.</td></tr>
-    <tr><td><code>at="62% 40%"</code></td><td>Fixa o centro do balão nesse ponto do desenho do quadro (da célula, quando o quadro não tem desenho). O ponto está em frações do desenho; por isso, continua no mesmo lugar do desenho apesar de recortes e de arrastos dos divisores.</td></tr>
-    <tr><td><code>at=top-start</code></td><td>Coloca o balão num canto ou numa borda do quadro: <code>top-start</code>, <code>top-end</code>, <code>bottom-start</code>, <code>bottom-end</code>, <code>top</code>, <code>bottom</code>. Recordatórios e notas ficam encostados na borda.</td></tr>
-    <tr><td><code>to="40% 70%"</code></td><td>Aponta o rabicho para esse ponto do desenho em vez da âncora do personagem. O rabicho se volta para ele e para antes de chegar, como faz diante de uma boca.</td></tr>
-    <tr><td><code>tail=none</code>, <code>tail=start</code></td><td>Sem rabicho, ou um rabicho em direção a um personagem fora do quadro, daquele lado (<code>top</code>, <code>bottom</code>, <code>start</code>, <code>end</code>, <code>left</code>, <code>right</code>). <code>start</code> e <code>end</code> seguem o sentido de leitura da página; <code>left</code> e <code>right</code> são lados do desenho do quadro. <code>tail=auto</code> é o padrão.</td></tr>
-    <tr><td><code>join</code>, <code>join=false</code></td><td>Une este balão ao anterior do mesmo personagem, ou o mantém separado, independentemente do que <code>comics.lettering.joinSameSpeaker</code> indique.</td></tr>
-    <tr><td><code>break</code></td><td>Deixa o balão atravessar a borda do quadro para a sarjeta ou o quadro seguinte. A travessia não é informada como transbordamento, já que foi pedida; o que o balão cobre do outro lado (um rosto, o balão de outro quadro) continua sendo, e o centro dele fica dentro do próprio quadro.</td></tr>
-    <tr><td><code>rotate=-8</code></td><td>Gira o balão ou a onomatopeia, em graus, no sentido horário.</td></tr>
-    <tr><td><code>skew=-8</code></td><td>Inclina as letras esse número de graus (positivo para a frente, como o itálico; negativo para trás), antes de qualquer giro: texto escrito sobre um objeto visto em perspectiva, o título na capa de um livro, uma placa. Com <code>rotate</code>, o letreiramento acompanha ao mesmo tempo a borda superior do objeto e as laterais. Um estilo de balão o define para todas as linhas dele com <code>skew</code>.</td></tr>
-    <tr><td><code>size=1.5</code></td><td>Muda a escala do letreiramento de uma onomatopeia.</td></tr>
-    <tr><td><code>color=#c0392b</code></td><td>A cor do letreiramento: uma cor hexadecimal ou um id da paleta.</td></tr>
-    <tr><td><code>font="…"</code></td><td>A fonte desta linha.</td></tr>
-    <tr><td><code>vertical</code>, <code>horizontal</code>, <code>mode=vertical</code></td><td>O modo de escrita desta linha, acima do modo do livro: <code>vertical</code> a compõe numa coluna numa edição horizontal (um <code>ドン</code> não traduzido), <code>horizontal</code> numa linha numa edição vertical (uma placa escrita na horizontal). Uma coluna num livro de outro idioma segue as regras do próprio texto (com kana, as do japonês) e usa a entrelinha do letreiramento vertical. Num livro vertical, uma linha sem caracteres chineses ou japoneses é composta na horizontal mesmo assim, a não ser que diga <code>vertical</code>.</td></tr>
+    <tr><td><code>&#123;whisper&#125;</code>, <code>style=whisper</code></td><td>Define o estilo do balão. Uma palavra isolada entre chaves escolhe um estilo embutido (<code>thought</code>, <code>whisper</code>, <code>shout</code>, <code>radio</code>, <code>inner</code>) ou personalizado. Um nome desconhecido emite <code>comicUnknownBalloonStyle</code> e usa o estilo padrão da chave.</td></tr>
+    <tr><td><code>at="62% 40%"</code></td><td>Fixa o centro do balão nessas coordenadas fracionárias do desenho (ou da célula, se não houver arte), mantendo-o no mesmo ponto visual mesmo com recortes ou arrastos de divisores.</td></tr>
+    <tr><td><code>at=top-start</code></td><td>Encaixa o balão num canto ou borda do quadro: <code>top-start</code>, <code>top-end</code>, <code>bottom-start</code>, <code>bottom-end</code>, <code>top</code> ou <code>bottom</code>. Recordatórios e notas apoiam-se rente à borda.</td></tr>
+    <tr><td><code>to="40% 70%"</code></td><td>Aponta o rabicho para esse ponto do desenho em vez da âncora do personagem, parando um pouco antes do alvo como faria diante de uma boca.</td></tr>
+    <tr><td><code>tail=none</code>, <code>tail=start</code></td><td>Omite o rabicho ou o direciona a um personagem fora do quadro por aquela borda (<code>top</code>, <code>bottom</code>, <code>start</code>, <code>end</code>, <code>left</code>, <code>right</code>). <code>start</code> e <code>end</code> acompanham o sentido de leitura; <code>left</code> e <code>right</code> referem-se aos lados do desenho. Padrão: <code>tail=auto</code>.</td></tr>
+    <tr><td><code>join</code>, <code>join=false</code></td><td>Força a união com o balão anterior do mesmo personagem — ou os mantém separados — sobrescrevendo <code>comics.lettering.joinSameSpeaker</code>.</td></tr>
+    <tr><td><code>break</code></td><td>Permite que o balão ultrapasse a borda do quadro para a sarjeta ou o quadro vizinho. A travessia autorizada não gera aviso de transbordamento, embora encobrir um rosto ou outro balão do outro lado continue gerando; o centro do balão permanece dentro do próprio quadro.</td></tr>
+    <tr><td><code>rotate=-8</code></td><td>Gira o balão ou a onomatopeia no sentido horário, em graus.</td></tr>
+    <tr><td><code>skew=-8</code></td><td>Inclina as letras nesse ângulo em graus (positivo para a frente, negativo para trás) antes de qualquer rotação — ideal para textos em perspectiva sobre capas de livro ou placas. Combinado a <code>rotate</code>, o texto acompanha ao mesmo tempo a borda superior e as laterais. Estilos de balão também aceitam um <code>skew</code> padrão.</td></tr>
+    <tr><td><code>size=1.5</code></td><td>Multiplica o corpo do letreiramento de uma onomatopeia.</td></tr>
+    <tr><td><code>color=#c0392b</code></td><td>Cor do letreiramento: valor hexadecimal ou id da paleta.</td></tr>
+    <tr><td><code>font="…"</code></td><td>Sobrescreve a família de fonte apenas nesta linha.</td></tr>
+    <tr><td><code>vertical</code>, <code>horizontal</code>, <code>mode=vertical</code></td><td>Sobrescreve o modo de escrita do livro nesta linha: <code>vertical</code> compõe uma coluna numa edição horizontal (como um <code>ドン</code> não traduzido), enquanto <code>horizontal</code> compõe em linha numa edição vertical (como uma placa horizontal). Linhas verticais seguem as regras da própria escrita (as do japonês quando há kana) e usam entrelinha vertical. Em livros verticais, linhas sem ideogramas chineses ou japoneses saem na horizontal a menos que recebam <code>vertical</code>.</td></tr>
   </tbody>
 </table>
 
 ### Como um balão é feito
 
-O letreiramento segue os hábitos do letreiramento de quadrinhos, e não os de uma caixa de texto:
+O motor de letreiramento do Postext segue o ofício tradicional dos letristas de quadrinhos, e não o comportamento genérico de caixas de texto:
 
-- **Um corpo por livro.** Todo balão é composto em `comics.lettering.fontFamily` no corpo `comics.lettering.fontSize` (7,5 pt por padrão), alterado só pelo `fontScale` do estilo (um sussurro a 0,9, um grito a 1,15). O texto nunca é reduzido para caber: um balão que não cabe muda de forma, muda de lugar, atravessa a borda ou é informado.
-- **Primeiro o texto, depois o balão.** As palavras são quebradas em linhas primeiro, buscando um losango: linhas curtas em cima e embaixo, a mais longa no meio, nenhuma última linha muito mais curta que as outras, nenhuma linha terminando em artigo ou preposição quando outra quebra é igualmente boa. Depois o contorno é desenhado em volta das linhas, com a mesma folga de todos os lados.
-- **Regras da casa.** Três pontos viram reticências (continuam três pontos numa fonte que desenha as reticências como um ponto só); `textTransform: 'uppercase'` compõe o texto em maiúsculas (as escritas sem caixa ficam como estão, e o ß alemão vira SS); em japonês e chinês, o ponto final que fecha um balão é retirado (`dropFinalStop`) e os `!` e `?` ASCII viram as formas de largura total nas colunas, dois deles numa só célula (`!?` como ⁉); `doubleDash` letreira um travessão como `--`, como fazem os quadrinhos americanos.
-- **Posicionamento.** Os balões de um quadro são posicionados na ordem de leitura dentro do quadro, a `comics.lettering.inset` da borda (1,5 mm). O primeiro fica perto do topo, no lado inicial, e cada um dos seguintes não deve ficar mais alto que o anterior, a menos que esteja mais adiante no sentido de leitura. Os balões ficam longe dos rostos e das zonas a evitar que os desenhos marcam, longe das bocas dos personagens e uns dos outros, ficam acima ou ao lado do personagem em vez de abaixo, e os rabichos deles não devem se cruzar. Um rabicho nunca atravessa o letreiramento de outro balão. Um balão que sai do quadro, com `break` ou com um `at=`, respeita o que os quadros em volta protegem como respeita o que é do próprio quadro: os recordatórios e balões deles, os rabichos desses balões e os rostos e zonas a evitar dos desenhos; o balão de um quadro que tem outro inserido por cima não cobre o inserido. Os recordatórios e as notas com canto vêm primeiro, depois os balões fixados, depois o resto. O posicionamento é determinístico: a mesma página sempre dá os mesmos balões.
-- **Na folha.** O letreiramento nunca passa do refile. Num quadro com sangria, os balões ficam na parte do quadro dentro da moldura, onde o refile não pode cortá-los; só uma onomatopeia fixada com `at=` ou marcada com `break` pode entrar na sangria ao lado do quadro.
-- **Quando não cabe.** Um balão que não pode ser posicionado sem problemas pode primeiro atravessar a borda (só com `break`), depois cobrir uma zona a evitar (nunca um rosto), depois assumir uma forma mais larga ou mais estreita. A forma assumida para caber não parte uma palavra chinesa (`comics.lettering.strictPlacement`, ligado por padrão): uma palavra cortada em duas linhas custa mais do que um balão lido fora de ordem; por isso, o balão se move antes. Uma fala longa numa célula estreita é composta mais ou menos com a largura da célula e invade a sarjeta, em vez de ficar como uma coluna fina sobre o rosto do personagem. Se o balão ainda se sobrepõe a algo, ele é colocado onde faz menos estrago e a página informa `comicBalloonOverflow`, indicando o quadro e o que ele cobre. Uma travessia pedida, com `break` ou com um `at=`, não conta como uma dessas falhas: o aviso então indica só o que o balão cobre. Uma fala mais curta, um quadro maior ou um `at=` resolvem o problema.
+- **Um único corpo no livro inteiro.** Todo balão usa `comics.lettering.fontFamily` em `comics.lettering.fontSize` (7,5 pt por padrão), alterado apenas pelo `fontScale` do estilo (0,9 para sussurros, 1,15 para gritos). O texto nunca é encolhido para caber à força: se faltar espaço, o balão muda de proporção, muda de lugar, atravessa a borda (se permitido) ou emite um aviso.
+- **Primeiro o texto, depois o contorno.** As palavras são quebradas buscando um desenho em losango equilibrado: linhas mais curtas no alto e embaixo, linha mais cheia no centro, evitando finais curtos demais ou artigos e preposições soltos no fim da linha sempre que houver quebra equivalente. Só então o contorno envolve o bloco de texto com folga uniforme em todos os lados.
+- **Regras da casa.** Três pontos viram reticências (mantendo-se três pontos se a fonte desenhar reticências como um único ponto). `textTransform: 'uppercase'` converte escritas com caixa para maiúsculas (transformando o `ß` alemão em `SS` e preservando escritas sem caixa). Em japonês e chinês, o ponto final ao término do balão é suprimido (`dropFinalStop`), e os sinais `!` e `?` ASCII passam a formas verticais de largura total, combinando-se em pares numa só célula (`!?` como `⁉`). Já `doubleDash` converte travessões em `--`, seguindo a tradição dos quadrinhos norte-americanos.
+- **Posicionamento determinístico na ordem de leitura.** Os balões respeitam a margem interna `comics.lettering.inset` (1,5 mm) em relação à borda do quadro. O primeiro busca o canto superior inicial, e cada balão seguinte evita ficar mais alto que o anterior a menos que avance mais na direção de leitura. Todos desviam de rostos, zonas a evitar, bocas e outros balões; dão preferência a ficar acima ou ao lado de quem fala (em vez de abaixo), evitam cruzar rabichos e nunca passam um rabicho por dentro do texto de outro balão. Um balão que ultrapassa a própria borda com `break` ou `at=` respeita também recordatórios, balões, rabichos, rostos e zonas a evitar dos quadros vizinhos; quadros que carregam um quadro sobreposto (`inset`) também mantêm seus balões fora dele. A ordem de colocação é fixa — primeiro recordatórios e notas de canto, depois balões fixados e por fim os automáticos — garantindo resultados idênticos a cada compilação.
+- **Segurança na folha refilada.** O letreiramento nunca ultrapassa a linha de refile. Em quadros com sangria, os balões permanecem dentro da área segura da moldura; apenas onomatopeias explicitamente fixadas com `at=` ou marcadas com `break` podem avançar pela sangria.
+- **Alternativas quando falta espaço.** Se não houver posição livre, o Postext tenta primeiro cruzar a borda (somente com `break`), depois cobrir uma zona a evitar que não seja rosto e, em seguida, estreitar ou alargar o balão. Sob `comics.lettering.strictPlacement` (ativo por padrão), esse ajuste nunca parte uma palavra chinesa entre linhas — o balão muda de posição antes, pois quebrar uma palavra prejudica mais a leitura do que uma pequena inversão de ordem. Falas longas em células estreitas quebram perto da largura da célula e avançam pela sarjeta em vez de virarem uma coluna espremida sobre o rosto do personagem. Se ainda restar sobreposição, o motor escolhe o menor prejuízo e emite `comicBalloonOverflow` indicando o quadro e o elemento coberto (travessias pedidas com `break` ou `at=` não são listadas como falha). Encurtar a fala, alargar o quadro ou fixar com `at=` resolve o aviso.
 
 ### Rabichos
 
-O rabicho de um balão de fala aponta para a boca do personagem, e as bolhas de um balão de pensamento, para a cabeça (veja [Personagens e âncoras](#personagens-e-âncoras)). Ele sai do contorno voltado para o personagem, faz uma leve curva e para antes da boca. Quando a âncora do personagem fica fora do quadro por causa do recorte, ou o desenho não marca nenhuma âncora para esse personagem, o rabicho aponta para fora do quadro, em direção à âncora ou à borda mais próxima, e termina na borda. Um balão assim fica junto à borda de onde vem a voz, com um rabicho curto: um rabicho que atravessa o quadro inteiro é lido como uma seta; por isso, é o balão que se move, em vez de o rabicho crescer. `to="x% y%"` aponta um rabicho para outro ponto do desenho, e `tail=start` (ou `top`, `bottom`, `end`, `left`, `right`) para um personagem fora do quadro daquele lado. Recordatórios, notas e onomatopeias não têm rabicho.
+O rabicho de um balão de fala aponta para a boca do personagem, e as bolhas de um balão de pensamento apontam para a cabeça (veja [Personagens e âncoras](#personagens-e-âncoras)). Ele parte do contorno na direção do personagem, faz uma curva suave e para logo antes da boca.
+
+Quando o recorte deixa a âncora fora do quadro — ou quando não há âncora definida para aquele personagem —, o rabicho aponta para fora, em direção à âncora ou à borda mais próxima, terminando rente à linha da borda. Balões de personagens fora de quadro tendem a ficar perto dessa borda para que o rabicho seja curto e natural, sem atravessar o quadro como uma seta. Use `to="x% y%"` para mirar qualquer ponto específico do desenho, ou `tail=start` (`top`, `bottom`, `end`, `left`, `right`) para indicar uma voz fora de quadro daquele lado. Recordatórios, notas e onomatopeias não levam rabicho.
 
 ### Balões unidos
 
-Duas falas seguidas do mesmo personagem são unidas, como se letreira a pausa de quem fala: com `joinSameSpeaker: 'butt'` (o padrão), os dois corpos se sobrepõem e compartilham um só contorno; com `'connector'`, um gargalo estreito liga os dois; com `'none'`, eles continuam sendo dois balões com dois rabichos. Só o primeiro balão de um grupo tem rabicho. Uma linha pode pedir um comportamento próprio com `join` ou `join=false`.
+Falas consecutivas do mesmo personagem unem-se automaticamente para marcar pausas naturais na fala. Com `joinSameSpeaker: 'butt'` (padrão), os dois balões se encavalham compartilhando um único contorno contínuo; `'connector'` liga ambos por um pescoço estreito; `'none'` os mantém separados com rabichos independentes. Apenas o primeiro balão de uma sequência unida leva rabicho. Qualquer linha pode sobrescrever o padrão com `join` ou `join=false`.
 
 ### Onomatopeias
 
-Uma linha `sfx` não tem balão: o texto é composto em tamanho grande (2,4 vezes o corpo do letreiramento) na fonte de onomatopeias do idioma do documento, em negrito se essa fonte tiver negrito (Bangers, Dela Gothic One, ZCOOL KuaiLe e Lalezar não têm e ficam no peso regular), com um halo branco em volta das letras para que se leia sobre o desenho. Ela é posicionada perto da âncora `sfx` do quadro quando o desenho marca uma (uma âncora cujo id é `sfx`) ou, se não, onde não cubra nenhum rosto. `rotate`, `size`, `color` e `font` a alteram, e `at` a fixa. No letreiramento vertical, ela é composta numa coluna de no máximo cinco caracteres. As onomatopeias são pintadas depois de todos os balões da página.
+Uma linha `sfx` dispensa balão: o texto sai ampliado (2,4× o corpo base do letreiramento) na fonte de onomatopeias do idioma do documento, em negrito quando a fonte dispõe desse peso (Bangers, Dela Gothic One, ZCOOL KuaiLe e Lalezar permanecem no peso regular) e cercado por um halo branco que garante leitura sobre desenhos carregados. Ela procura uma âncora chamada `sfx` no recurso ou, na ausência dela, acomoda-se onde não cubra nenhum rosto.
 
-Uma linha pode definir um modo de escrita próprio. Uma edição horizontal de um mangá que mantém uma onomatopeia em japonês a compõe numa coluna:
+Atributos como `rotate`, `size`, `color`, `font` e `at` ajustam qualquer onomatopeia. No letreiramento vertical, os caracteres se empilham em coluna de no máximo cinco caracteres. Todas as onomatopeias são pintadas por cima dos balões da página.
+
+Linhas individuais também podem misturar modos de escrita — por exemplo, mantendo em coluna uma onomatopeia japonesa original dentro de uma edição horizontal:
 
 ```md
 sfx{vertical size=2.6 font="Dela Gothic One"}: ドン
@@ -262,7 +274,7 @@ sfx{vertical size=2.6 font="Dela Gothic One"}: ドン
 
 ### Configurações de letreiramento
 
-`comics.lettering` reúne a fonte, o corpo, a entrelinha, a cor e as regras da casa do livro inteiro. Por padrão, a fonte segue o idioma do documento, e a fonte das onomatopeias também:
+`comics.lettering` centraliza família tipográfica, corpo, entrelinha, cor e regras da casa para o livro inteiro. Por padrão, tanto a fonte de diálogo quanto a de onomatopeias adaptam-se automaticamente ao idioma do documento:
 
 <table>
   <thead>
@@ -273,7 +285,7 @@ sfx{vertical size=2.6 font="Dela Gothic One"}: ドン
     </tr>
   </thead>
   <tbody>
-    <tr><td>Latim e os demais</td><td>Comic Neue</td><td>Bangers</td></tr>
+    <tr><td>Latim e demais escritas</td><td>Comic Neue</td><td>Bangers</td></tr>
     <tr><td>Japonês</td><td>Zen Antique</td><td>Dela Gothic One</td></tr>
     <tr><td>Chinês simplificado</td><td>Noto Sans SC</td><td>ZCOOL KuaiLe</td></tr>
     <tr><td>Chinês tradicional</td><td>LXGW WenKai TC</td><td>LXGW WenKai TC</td></tr>
@@ -282,11 +294,11 @@ sfx{vertical size=2.6 font="Dela Gothic One"}: ドン
   </tbody>
 </table>
 
-Todas estão no Google Fonts e são carregadas pelo nome, como qualquer outra fonte. Com a altura de linha padrão, os balões verticais e os chineses ou japoneses são compostos com entrelinha de 1,5, e os árabes com 1,45. O letreiramento japonês, chinês e árabe nunca é inclinado, seja qual for o estilo, e o árabe nunca recebe espaçamento entre letras.
+Todas essas famílias vêm do Google Fonts e são carregadas pelo nome como qualquer outra fonte. Com entrelinha padrão, balões verticais e em CJK usam 1,5, e os árabes usam 1,45. O letreiramento japonês, chinês e árabe nunca é inclinado (seja qual for o estilo), e o árabe nunca recebe espaçamento entre letras.
 
 ### O elenco
 
-`comics.cast` lista os personagens: um id (a chave do personagem), um `name` e, opcionalmente, o estilo de balão em que ele fala (`balloonStyle`, um robô que sempre fala em `radio`), a `color` do texto e o `fill` do balão que o distinguem, e uma `fontFamily`. O nome é o que as saídas anunciam: o visualizador HTML e o EPUB refluível imprimem “Nome: palavras” em cada fala. Um personagem que está no elenco nunca é informado como desconhecido.
+`comics.cast` declara os personagens recorrentes do livro: cada entrada associa o `id` (a chave usada no roteiro) a um `name` de exibição e pode definir estilo padrão (`balloonStyle`, como um robô que sempre fala em `radio`), `color` do texto, `fill` do balão e `fontFamily`. Saídas acessíveis — como o visualizador HTML e o EPUB refluível — anunciam cada fala no formato “Nome: texto”. Todo personagem registrado no elenco é reconhecido na obra inteira e nunca dispara aviso de personagem desconhecido.
 
 ```ts
 comics: {
@@ -300,7 +312,7 @@ comics: {
 
 ## Estilos de balão
 
-Um estilo de balão é um tipo de balão: o contorno, o rabicho e o letreiramento dele. Há nove embutidos, e uma linha de roteiro escolhe um com uma palavra solta entre chaves (`ben{whisper}: …`). As chaves reservadas tiram o estilo do próprio nome (`caption:`, `sfx:`, `note:`), e todas as outras linhas usam `speech`, ou o `balloonStyle` do personagem no elenco.
+Um estilo de balão controla a forma do contorno, o tipo de rabicho e o visual do texto. Nove estilos embutidos cobrem os casos clássicos; para aplicá-los, basta colocar a palavra-chave entre chaves (`ben{whisper}: …`). Chaves reservadas assumem o estilo correspondente (`caption:`, `sfx:`, `note:`), enquanto os demais personagens usam `speech` ou o `balloonStyle` declarado em `comics.cast`.
 
 <table>
   <thead>
@@ -312,19 +324,19 @@ Um estilo de balão é um tipo de balão: o contorno, o rabicho e o letreirament
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>speech</code></td><td>oval</td><td>curvo</td><td>A base de todos os estilos: preenchimento branco, contorno preto de 0,6 pt, 0,55 em de folga.</td></tr>
+    <tr><td><code>speech</code></td><td>oval</td><td>curvo</td><td>Estilo-base: preenchimento branco, contorno preto de 0,6 pt e folga interna de 0,55 em.</td></tr>
     <tr><td><code>thought</code></td><td>nuvem</td><td>bolhas</td><td>As bolhas apontam para a cabeça, não para a boca.</td></tr>
-    <tr><td><code>whisper</code></td><td>oval, tracejado</td><td>curvo</td><td>Texto a 0,9.</td></tr>
-    <tr><td><code>shout</code></td><td>explosão</td><td>cunha</td><td>Texto a 1,15, em negrito; contorno de 0,8 pt.</td></tr>
-    <tr><td><code>radio</code></td><td>elétrico (zigue-zague)</td><td>zigue-zague</td><td>Uma voz que vem de um rádio, de um telefone ou de uma máquina.</td></tr>
-    <tr><td><code>caption</code></td><td>retângulo</td><td>nenhum</td><td>Amarelo-claro, encostado no canto superior inicial, texto alinhado pelo início.</td></tr>
-    <tr><td><code>inner</code></td><td>caixa arredondada</td><td>nenhum</td><td>Preenchimento cinza, itálico: a voz interior de um personagem.</td></tr>
-    <tr><td><code>note</code></td><td>retângulo</td><td>nenhum</td><td>Encostado no canto inferior final, texto a 0,8.</td></tr>
-    <tr><td><code>sfx</code></td><td>nenhum</td><td>nenhum</td><td>Texto a 2,4 na fonte de onomatopeias, em negrito se ela tiver, com um halo branco de 1,5 pt.</td></tr>
+    <tr><td><code>whisper</code></td><td>oval, tracejado</td><td>curvo</td><td>Texto em escala 0,9×.</td></tr>
+    <tr><td><code>shout</code></td><td>explosão</td><td>cunha</td><td>Texto em negrito, escala 1,15×; contorno de 0,8 pt.</td></tr>
+    <tr><td><code>radio</code></td><td>elétrico (zigue-zague)</td><td>zigue-zague</td><td>Voz vinda de rádio, telefone ou máquina.</td></tr>
+    <tr><td><code>caption</code></td><td>retângulo</td><td>nenhum</td><td>Fundo amarelo-claro, encostado no canto <code>top-start</code>, texto alinhado pelo início.</td></tr>
+    <tr><td><code>inner</code></td><td>caixa arredondada</td><td>nenhum</td><td>Fundo cinza, itálico: voz interior do personagem.</td></tr>
+    <tr><td><code>note</code></td><td>retângulo</td><td>nenhum</td><td>Encostado no canto <code>bottom-end</code>, texto em escala 0,8×.</td></tr>
+    <tr><td><code>sfx</code></td><td>nenhum</td><td>nenhum</td><td>Texto em escala 2,4× na fonte de onomatopeias (em negrito se houver), com halo branco de 1,5 pt.</td></tr>
   </tbody>
 </table>
 
-`comics.balloonStyles` os altera e acrescenta outros. Uma entrada com o id de um estilo embutido é aplicada por cima desse estilo; uma entrada com um id novo parte de `speech`:
+Use `comics.balloonStyles` para personalizar estilos embutidos ou criar novos. Reutilizar um `id` existente mescla suas propriedades sobre o estilo padrão; um `id` inédito herda de `speech`:
 
 ```ts
 comics: {
@@ -342,13 +354,13 @@ ghost{eerie}: Leave this house…
 caption{at=bottom-end}: Three streets away.
 ```
 
-Os contornos são `oval` (uma superelipse ajustada às linhas, `roundness` 2,2), `rounded`, `rectangle`, `cloud` (recortes arredondados contados a partir do perímetro), `burst` (`burstPoints` pontas, com profundidade `burstDepth`), `wavy`, `electric` e `none`. `dash` desenha um contorno tracejado, `double` um contorno duplo, e `wobble` (0–1) o faz tremer como se fosse feito à mão, sempre do mesmo jeito para o mesmo balão. Os rabichos são `curved`, `wedge`, `bubbles`, `zigzag` e `none`. Todos os campos, com os valores padrão, estão em [Configuração › Quadrinhos](/pt/docs/configuration-comics#quadrinhos).
+Os contornos disponíveis são `oval` (uma superelipse ajustada ao bloco de texto com `roundness` 2,2), `rounded`, `rectangle`, `cloud` (arcos proporcionais ao perímetro), `burst` (com `burstPoints` pontas e profundidade `burstDepth`), `wavy`, `electric` e `none`. `dash` cria contorno tracejado, `double` desenha traço duplo e `wobble` (0–1) acrescenta um tremor manual idêntico a cada compilação. Os rabichos são `curved`, `wedge`, `bubbles`, `zigzag` e `none`. Todos os campos e padrões estão documentados em [Configuração › Quadrinhos](/pt/docs/configuration-comics#quadrinhos).
 
-Os renderizadores desenham um balão do jeito que um letrista o arte-finaliza: todos os contornos de um grupo são traçados primeiro com o dobro da espessura, depois preenchidos, e depois o texto é composto. Por isso, dois corpos unidos e o rabicho deles saem como uma só forma, sem nenhuma linha entre eles.
+Todos os renderizadores arte-finalizam os balões pelo método tradicional de camadas: primeiro traçam todos os contornos de um grupo unido com o dobro da espessura, depois aplicam o preenchimento por cima e, por último, compõem o texto — fundindo balões unidos e seu rabicho numa silhueta única sem emendas internas.
 
 ## Personagens e âncoras
 
-Os rabichos apontam para as pessoas, e os balões ficam longe dos rostos, porque os desenhos indicam onde estão as pessoas. Um recurso bitmap ou SVG pode levar **âncoras**: um ponto por personagem, escrito uma vez, em frações do desenho (de 0 a 1 a partir do canto superior esquerdo), como a área segura.
+Para apontar rabichos com precisão e manter rostos descobertos, cada recurso bitmap ou SVG pode declarar **âncoras** — uma entrada por personagem, gravada uma única vez em coordenadas fracionárias do desenho (`0` a `1` a partir do canto superior esquerdo), exatamente como a área segura:
 
 ```ts
 const arrive: Resource = {
@@ -365,20 +377,20 @@ const arrive: Resource = {
 };
 ```
 
-- `id` é a chave de personagem que o roteiro usa (`maya: …`). Uma âncora cujo id é `sfx` posiciona as onomatopeias do quadro.
-- `x`, `y` é a boca, para onde aponta o rabicho de um balão de fala.
-- `head` é para onde apontam as bolhas de um balão de pensamento. Sem ele: a boca.
-- `face` é um retângulo que nenhum balão cobre. Uma âncora sem ele recebe uma caixa de proteção de alguns ems acima e em volta da boca, para que os balões continuem longe de um rosto que não foi delimitado.
-- `avoid` (no recurso) lista outros retângulos que nenhum balão cobre: uma mão, um objeto-chave, uma placa. Sob pressão, um balão pode cobrir uma zona a evitar, nunca um rosto.
-- `faces` (no recurso) lista, como retângulos, os rostos de quem não fala: alguém que passa, as pessoas atrás dos personagens. Cada um tem a regra do rosto de um personagem. Nenhum balão o cobre em nenhum último recurso, e o que mesmo assim o cobre (um balão fixado) é avisado como `comicBalloonOverflow`; o cabelo acima dele fica protegido; nenhum rabicho é desenhado sobre ele nem sobre a figura que está embaixo quando há outro caminho. Uma âncora da qual nenhuma linha fala também protege o rosto, mas continua sendo um personagem para todo o resto (a boca é um ponto em que nenhum balão toca, e ela é conferida com a área segura): `faces` é a marca para quem só está na cena.
+- `id`: chave do personagem usada no roteiro (`maya: …`). Uma âncora com `id: 'sfx'` indica o ponto preferencial para as onomatopeias do quadro.
+- `x`, `y`: posição da boca, alvo dos rabichos de fala.
+- `head`: ponto da cabeça para onde apontam as bolhas de pensamento (se omitido, usa a boca).
+- `face`: retângulo protegido que nenhum balão pode cobrir. Se omitido, o motor cria automaticamente uma pequena caixa de proteção acima e ao redor da boca.
+- `avoid` (no recurso): zonas secundárias a preservar — uma mão, um objeto importante, uma placa. Em último caso, se faltar espaço, um balão pode cobrir uma zona `avoid`, mas nunca um rosto.
+- `faces` (no recurso): retângulos para os rostos de figurantes silenciosos ao fundo. Eles recebem exatamente a mesma proteção estrita dos rostos principais: nenhum balão os cobre automaticamente (sobreposições fixadas à mão emitem `comicBalloonOverflow`), o cabelo acima do rosto é preservado e os rabichos contornam tanto o rosto quanto a silhueta logo abaixo sempre que houver caminho livre. Embora uma âncora de personagem sem falas também proteja o rosto, ela continua atuando como personagem (mantendo a boca livre e sendo checada contra a área segura); use `faces` para quem apenas compõe a cena.
 
-Como as âncoras são frações do desenho, elas acompanham o recorte: o motor leva cada uma, através do recorte e do espelhamento do quadro, até a página, de modo que arrastar um divisor, mudar a divisão ou traduzir nunca tira um rabicho do personagem dele. Uma âncora que o recorte deixa fora do quadro faz o rabicho apontar para fora do quadro, na direção dela. A área segura protege as âncoras disso: uma âncora fora dela é informada como `comicAnchorOutsideSafeArea`, uma dica de autoria, já que um recorte pode cortá-la. Uma chave de personagem que nenhum desenho da página marca e nenhuma entrada do elenco cita é informada como `comicUnknownSpeaker`, o que costuma revelar um id digitado errado; páginas cujos desenhos não marcam nenhuma âncora não informam nada, de modo que uma HQ pode ser letreirada sem âncoras.
+Como vivem em coordenadas fracionárias da arte, as âncoras acompanham automaticamente recortes, trocas de quadro, arrastos de divisores e espelhamentos — mantendo cada rabicho preso ao seu personagem em qualquer diagramação ou idioma. Se o recorte deixar a âncora fora do quadro, o rabicho aponta para fora na direção certa. Para evitar cortes acidentais, qualquer âncora fora de `safeArea` gera a dica de autoria `comicAnchorOutsideSafeArea`. Já uma chave sem âncora na página nem entrada em `comics.cast` emite `comicUnknownSpeaker` para ajudar a flagrar erros de digitação — porém páginas sem nenhuma âncora nas artes não emitem o aviso, permitindo letreirar livremente sem âncoras.
 
-As âncoras e as zonas a evitar pertencem ao desenho e são as mesmas em todos os idiomas. No Sandbox, elas são marcadas no editor de imagens do [painel Recursos](/pt/docs/sandbox#painel-recursos): o campo **Área segura e letreiramento** abre um diálogo com três modos, Área segura, Personagens e Zonas a evitar. Um clique no desenho adiciona ali um personagem; a boca, a cabeça e o rosto são arrastados até o lugar certo e o id é digitado ao lado; arrastar sobre uma parte vazia do desenho traça uma zona a evitar. O modo Zonas a evitar também marca os rostos de quem não fala: um botão adiciona um, e uma chave em cada linha transforma uma zona num rosto assim, ou o contrário. Cada marca pode ser movida com as setas do teclado (Shift para passos maiores) e excluída com Delete, e o diálogo tem um desfazer próprio.
+Âncoras e zonas a evitar pertencem à ilustração e valem para todas as edições. No Sandbox, marque-as visualmente no editor de imagens do [painel Recursos](/pt/docs/sandbox#painel-recursos): clique em **Área segura e letreiramento** para alternar entre Área segura, Personagens e Zonas a evitar. Um clique na imagem cria um personagem; arraste boca, cabeça e rosto para o lugar e digite o id ao lado. Arrastar em espaço vazio traça uma zona a evitar; no mesmo modo, um botão adiciona rostos de figurantes e um interruptor converte qualquer zona entre rosto e zona a evitar. Todas as marcas aceitam ajuste fino com as setas do teclado (Shift para passos maiores), remoção com Delete e histórico de desfazer próprio no diálogo.
 
 ## Tiras
 
-Um bloco `:::strip` tem o corpo de uma página de quadrinhos, mas fica no meio do texto, como uma caixa da largura de uma coluna ou da página, cortada em quadros: a tira diária de um jornal, uma piada de quatro quadros numa revista, uma HQ curta dentro de um livro em prosa.
+Um bloco `:::strip` usa a mesma sintaxe de quadros e roteiro de uma página de quadrinhos, mas entra no fluxo normal do texto — ocupando a largura de uma coluna ou da página inteira, como tiras de jornal, gags de quatro quadros em revistas ou sequências curtas num livro de prosa:
 
 ```md
 :::strip{split="* | * | * | *" aspect=4 span=page placement=top}
@@ -400,20 +412,20 @@ sfx: SPLOSH
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>span=column</code>, <code>span=page</code></td><td>Ocupa a coluna em que cai (o padrão) ou a área de conteúdo.</td></tr>
-    <tr><td><code>placement=here</code></td><td>O padrão: composta no texto onde está escrita. Uma tira nunca é dividida; uma que não cabe passa inteira para a coluna ou a página seguinte, levando junto um título logo acima dela. Uma tira da largura da página escrita <code>here</code> numa página de várias colunas corta as colunas onde está, como faz uma caixa da largura da página: o texto acima dela termina nivelado em todas as colunas, a tira atravessa a página, e o texto continua nas colunas abaixo dela. Quando o resto da página não comporta a tira, ela abre a página seguinte.</td></tr>
-    <tr><td><code>placement=top</code>, <code>bottom</code>, <code>auto</code></td><td>Flutua como uma figura para o alto ou o pé da primeira página com espaço a partir desse ponto.</td></tr>
-    <tr><td><code>width=60%</code>, <code>width=12cm</code></td><td>A largura da tira: uma fração da medida que ela ocupa (a coluna, ou a área de conteúdo com <code>span=page</code>) ou uma medida (um número sem unidade está em milímetros). Nunca mais larga que essa medida. Sem ela, a tira ocupa a medida inteira.</td></tr>
-    <tr><td><code>align=start</code>, <code>center</code>, <code>end</code></td><td>Onde uma tira mais estreita fica dentro da medida. O padrão é <code>center</code>. <code>start</code> e <code>end</code> seguem o sentido do texto: o início é a borda direita numa página da direita para a esquerda e o alto de uma coluna numa página vertical.</td></tr>
-    <tr><td><code>height=4cm</code></td><td>A altura da tira (um número sem unidade está em milímetros).</td></tr>
-    <tr><td><code>aspect=4</code>, <code>aspect=4/1</code></td><td>Largura dividida pela altura, sendo a largura a da própria tira. Sem ele, a tira assume as proporções que deixam os quadros dela quadrados (quatro quadros em linha: 4).</td></tr>
-    <tr><td><code>caption="…"</code></td><td>Uma legenda abaixo da tira (ou acima, com <code>captionStyle.position: 'above'</code>), composta na largura da tira com o estilo de legenda das figuras. O texto é Markdown em linha, escrito no idioma de cada edição.</td></tr>
-    <tr><td><code>type=figure</code></td><td>Numera uma tira com legenda como recurso desse tipo: a legenda começa com o rótulo e o número do tipo (“Figura 3.”), e a tira conta na sequência desse tipo, na ordem de leitura, junto com os recursos do tipo. Sem <code>type</code>, ou com um tipo que nenhum tipo de recurso tem, a legenda é simples e a tira não é contada.</td></tr>
-    <tr><td><code>id=…</code></td><td>Dá nome a uma tira numerada: <code>:ref&#123;id="…"&#125;</code> imprime o rótulo e o número dela, como faz com uma figura, e cria um link para ela.</td></tr>
+    <tr><td><code>span=column</code>, <code>span=page</code></td><td>Ocupa a largura da coluna atual (padrão) ou toda a área de conteúdo da página.</td></tr>
+    <tr><td><code>placement=here</code></td><td>Padrão: insere a tira no ponto exato do texto onde foi escrita. Uma tira nunca é dividida; se não couber ali, passa inteira para a coluna ou página seguinte, levando consigo um título imediatamente anterior. Em páginas de várias colunas, uma tira <code>span=page</code> com <code>here</code> nivela as colunas acima dela, atravessa a página e retoma as colunas abaixo — ou abre a página seguinte se não houver espaço.</td></tr>
+    <tr><td><code>placement=top</code>, <code>bottom</code>, <code>auto</code></td><td>Faz a tira flutuar, como uma figura, para o alto ou o pé da primeira página disponível.</td></tr>
+    <tr><td><code>width=60%</code>, <code>width=12cm</code></td><td>Define a largura da tira como porcentagem da medida ocupada (a coluna, ou a área de conteúdo com <code>span=page</code>) ou como medida explícita (números sem unidade são lidos em mm), limitada a essa medida. Padrão: a medida inteira.</td></tr>
+    <tr><td><code>align=start</code>, <code>center</code>, <code>end</code></td><td>Alinha uma tira mais estreita dentro da medida (padrão: <code>center</code>). <code>start</code> e <code>end</code> seguem o sentido do texto: borda direita em páginas da direita para a esquerda e topo da coluna em páginas verticais.</td></tr>
+    <tr><td><code>height=4cm</code></td><td>Altura explícita da tira (números sem unidade são lidos em milímetros).</td></tr>
+    <tr><td><code>aspect=4</code>, <code>aspect=4/1</code></td><td>Proporção largura/altura calculada a partir da largura da própria tira. Quando omitido, assume a razão que deixa seus quadros quadrados (por exemplo, 4 para quatro quadros em linha).</td></tr>
+    <tr><td><code>caption="…"</code></td><td>Adiciona uma legenda abaixo da tira (ou acima, com <code>captionStyle.position: 'above'</code>), composta na largura da tira com o estilo de legenda de figuras. Aceita Markdown em linha no idioma da edição.</td></tr>
+    <tr><td><code>type=figure</code></td><td>Numera uma tira legendada como recurso daquele tipo: a legenda abre com o rótulo e o número do tipo (“Figura 3.”), acompanhando a sequência na ordem de leitura junto aos demais recursos. Sem um <code>type</code> reconhecido, a legenda sai sem numeração.</td></tr>
+    <tr><td><code>id=…</code></td><td>Associa um identificador à tira numerada para que <code>:ref&#123;id="…"&#125;</code> imprima e crie link para seu rótulo e número, como numa figura.</td></tr>
   </tbody>
 </table>
 
-Uma tira sem `split` coloca os quadros lado a lado. A caixa da tira é a moldura dela: as sarjetas, os estilos de quadro e o letreiramento são os da configuração, e nada tem sangria. Uma tira mais alta que uma coluna é reduzida à altura da coluna, legenda incluída. Depois dela, o texto continua na linha seguinte da grade de linhas de base, com o espaço que `layout.inlineResourceGap` pede, como depois de uma figura no texto. Numa página vertical, a tira é diagramada na caixa dela, girada; por isso, um yonkoma `* / * / * / *` com `aspect=0.25` desce por uma coluna vertical, e a legenda vem depois dela como uma coluna de texto.
+Sem `split`, a tira dispõe seus quadros lado a lado numa única fileira. A caixa da tira atua como moldura — herdando sarjetas, estilos de quadro e letreiramento da configuração, sem sangria. Tiras mais altas que a coluna são reduzidas para caber na altura disponível, incluindo a legenda. Abaixo da tira, o texto retoma na próxima linha da grade de linhas de base após `layout.inlineResourceGap`, exatamente como após uma figura inserida no fluxo. Em páginas verticais, a tira gira para acompanhar a coluna, permitindo que um *yonkoma* (`* / * / * / *` com `aspect=0.25`) desça pela coluna vertical seguido da legenda em coluna de texto.
 
 ```md
 :::strip{split="* | * | *" width=70% caption="Pip and Otto on the ice." type=figure id=pip-ice}
@@ -425,13 +437,13 @@ Uma tira sem `split` coloca os quadros lado a lado. A caixa da tira é a moldura
 As :ref{id="pip-ice"} shows, the ice was thin.
 ```
 
-A legenda recebe tudo o que o estilo de legenda define: a fonte e o corpo, as cores do rótulo e do texto, o peso e a inclinação do rótulo, o espaço entre a tira e a legenda, o alinhamento e a barra por trás dela. O `captionStyle` próprio de um tipo se aplica às tiras numeradas nele.
+A legenda respeita todas as propriedades de `captionStyle` — fonte, corpo, cores de rótulo e texto, peso e inclinação do rótulo, espaçamento, alinhamento e barra de fundo — além de qualquer `captionStyle` específico do tipo quando numerada.
 
-No VDT, uma tira é um bloco de `type: 'resource'` com um campo `comic` e sem `resourceBlock`; as coordenadas dela são relativas à caixa do bloco na folha, e uma tira mais estreita, ou uma que fica sob a legenda, fica dentro dessa caixa (nesse caso `comic.frame` não começa no canto dela). A legenda são as próprias `lines` do bloco, compostas nas fontes e cores da legenda, e `stripCaption` indica quais linhas são essas, onde ficam, o tipo e o número, e a barra. `pageComics(page)` dá a HQ de uma página e as tiras das colunas e dos flutuantes dela, todas transpostas para a folha.
+No VDT, uma tira aparece como um bloco `type: 'resource'` trazendo o campo `comic` sem `resourceBlock`. Suas coordenadas são relativas à caixa do bloco na folha (assim, numa tira estreita ou abaixo de uma legenda superior, `comic.frame` desloca-se dentro dessa caixa). A legenda fica nas `lines` do próprio bloco com as fontes e cores configuradas, enquanto `stripCaption` registra quais são essas linhas, sua posição, tipo, número e barra. Chame `pageComics(page)` para obter a HQ de página inteira e todas as tiras das colunas e flutuantes da página já convertidas em coordenadas da folha.
 
 ## Páginas duplas
 
-`:::page{spread}` distribui uma única árvore de divisões por duas páginas lado a lado, para um panorama ou uma batalha que precisa do livro aberto inteiro. A moldura são as duas áreas de conteúdo unidas através da lombada, sem as margens internas; a divisão, as sarjetas e o recorte funcionam como numa página simples, e um quadro ou um desenho pode atravessar a lombada.
+`:::page{spread}` estende uma única árvore de divisões por duas páginas abertas lado a lado — perfeito para panoramas amplos ou cenas de ação que pedem o livro aberto inteiro. A moldura une as duas áreas de conteúdo através da lombada, suprimindo as margens internas; divisões, sarjetas e recortes funcionam como em páginas simples, permitindo que quadros e ilustrações atravessem a dobra sem cortes:
 
 ```md
 :::page{spread split="25 [* | * | *] / *" bleed}
@@ -443,26 +455,28 @@ caption: The Saturday market, from the clock tower.
 :::
 ```
 
-Uma página dupla começa num verso, a página par, para que as duas metades fiquem frente a frente: uma página em branco é acrescentada antes dela quando a HQ começaria num recto, inclusive bem no início de um livro, onde a página 1 fica sozinha. Num livro com encadernação à esquerda, o verso é a página da esquerda; num livro com encadernação à direita (árabe, japonês e chinês verticais, uma HQ lida da direita para a esquerda), é a da direita. Cada página leva a própria metade: os quadros que chegam ao lado dela, cortados na lombada, e o desenho de um quadro que atravessa a lombada aparece nas duas páginas. Os quadros com sangria sangram pela cabeça, pelo pé e pelas bordas externas, nunca na lombada. Nada é letreirado numa faixa de 8 mm em volta da lombada, onde a encadernação o engoliria: um balão fixado ali desliza para o lado mais próximo. Cada balão fica na página que contém o centro dele.
+Toda página dupla abre sempre num verso (página par) para que as duas metades fiquem frente a frente. Se a sequência cair num recto — inclusive logo na página 1 de abertura do livro — o Postext insere automaticamente uma página em branco antes dela. Em livros com encadernação à esquerda, o verso é a página da esquerda; em livros com encadernação à direita (árabe, japonês ou chinês verticais e quadrinhos da direita para a esquerda), o verso é a da direita.
+
+Cada metade recebe os quadros que alcançam seu lado, aparados na lombada, e ilustrações que cruzam a dobra são desenhadas nas duas páginas. Quadros com sangria sangram na cabeça, no pé e nas bordas externas — nunca pela lombada. Para impedir que o texto suma na dobra da encadernação, o Postext mantém uma faixa livre de 8 mm sem letreiramento ao longo da lombada (deslocando para o lado mais próximo qualquer balão fixado ali) e atribui cada balão à página que contém o centro dele.
 
 ## Sentido de leitura
 
-Uma HQ ocidental é lida da esquerda para a direita: o primeiro quadro de uma fileira fica à esquerda. Mangás e quadrinhos árabes são lidos da direita para a esquerda. O Postext obtém o sentido de `comics.readingDirection`:
+Quadrinhos ocidentais leem-se da esquerda para a direita, abrindo cada fileira à esquerda; mangás e quadrinhos árabes leem-se da direita para a esquerda. O Postext define a ordem dos quadros a partir de `comics.readingDirection`:
 
-- `'auto'` (o padrão): o sentido do idioma da edição. Da direita para a esquerda num documento da direita para a esquerda, de modo que uma edição árabe espelha as páginas; num documento vertical; e em japonês e chinês tradicional (`ja`, `zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`), de modo que uma edição japonesa de uma HQ ocidental é lida da direita para a esquerda, como os mangás. Em qualquer outro idioma, incluídos o chinês simplificado e o coreano (manhua e manhwa hoje são lidos da esquerda para a direita), é o sentido para o qual os desenhos foram feitos, `comics.artDirection` (`'ltr'` por padrão): um mangá, com `artDirection: 'rtl'`, é lido da direita para a esquerda em qualquer idioma.
-- `'ltr'` ou `'rtl'` impõe um sentido ao livro inteiro, e o atributo `direction` de uma página o impõe a essa página.
+- **`'auto'` (padrão):** acompanha o idioma da edição. Escolhe direita para a esquerda em escritas RTL (espelhando edições árabes), em documentos verticais e em japonês e chinês tradicional (`ja`, `zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`), fazendo com que a edição japonesa de uma HQ ocidental seja lida como mangá. Nos demais idiomas — incluindo chinês simplificado e coreano, já que *manhua* e *manhwa* modernos leem-se da esquerda para a direita — segue `comics.artDirection` (padrão `'ltr'`). Um mangá com `artDirection: 'rtl'` lê-se da direita para a esquerda em qualquer idioma.
+- **`'ltr'` ou `'rtl'`:** fixa o sentido de leitura no livro inteiro; o atributo `direction` em uma página sobrescreve o valor apenas nela.
 
-A encadernação acompanha os quadrinhos. Com `page.binding: 'auto'`, um livro cuja seção `comics` é lida da direita para a esquerda é encadernado à direita: a página 1 fica sozinha à esquerda da lombada, as páginas duplas são lidas `[3 | 2]`, os visualizadores viram as páginas para a esquerda, o PDF pede a ordem de páginas da direita para a esquerda e o EPUB declara uma progressão de páginas da direita para a esquerda. A seção `comics` decide pelo livro inteiro; por isso, um capítulo sem páginas de quadrinhos é encadernado como os outros; a `direction` própria de uma página não muda a lombada de lugar. Um documento cujas páginas de quadrinhos seguem os valores padrão, sem seção `comics`, mantém a encadernação do texto (basta `comics: {}` para encaderná-lo no sentido de leitura dos quadrinhos). `page.binding: 'left'` ou `'right'` continua tendo prioridade. Veja [Encadernação](/pt/docs/configuration-page-layout#encadernação).
+A encadernação acompanha o sentido da obra. Com `page.binding: 'auto'`, um livro cuja seção `comics` lê da direita para a esquerda é encadernado à direita: a página 1 fica isolada à esquerda da lombada, páginas duplas organizam-se como `[3 | 2]`, visualizadores viram páginas para a esquerda, o PDF registra ordem de leitura da direita para a esquerda e o EPUB declara progressão da direita para a esquerda. Como a encadernação vale para o livro todo, capítulos de prosa no mesmo volume seguem o mesmo lado, e o `direction` isolado de uma página nunca inverte a lombada. Documentos sem a chave `comics` mantêm a encadernação do texto (basta declarar `comics: {}` para herdar a encadernação dos quadrinhos), e `page.binding: 'left'` ou `'right'` explícitos sempre prevalecem. Veja [Encadernação](/pt/docs/configuration-page-layout#encadernação).
 
-O mesmo texto de origem gera as duas diagramações. Uma página da direita para a esquerda distribui os quadros de cada fileira a partir da direita; por isso, o quadro 1 fica no alto à direita; as inclinações se espelham junto, assim como os lados lógicos de `bleed`, `pad` e as palavras-chave de canto (um recordatório em `top-start` fica no alto à direita). As fileiras mantêm a ordem de cima para baixo, e a ordem de leitura do roteiro não muda. O letreiramento também espelha as regras: o primeiro balão de um quadro tende para a direita, e o seguinte só pode ficar mais alto se estiver mais à esquerda.
+O mesmo Markdown de origem gera os dois sentidos. Numa página da direita para a esquerda, cada fileira distribui seus quadros a partir da direita (colocando o quadro 1 no alto à direita), espelha cortes inclinados e adapta os lados lógicos de `bleed`, `pad` e cantos (`top-start` passa a ser alto à direita). As fileiras seguem de cima para baixo e a ordem do roteiro não muda. O letreiramento acompanha a inversão: o primeiro balão busca o canto superior direito, e os seguintes só sobem se avançarem mais à esquerda.
 
-Os desenhos não são espelhados, a não ser que se peça: `comics.mirrorArt: true` vira cada desenho de uma página lida no sentido oposto ao de `artDirection`, que é o que as edições ocidentais de mangá fizeram durante muito tempo, e `::panel{mirror=false}` mantém um desenho como foi feito (texto desenhado no próprio desenho, um espadachim destro). As âncoras e as áreas seguras acompanham a virada. Um rabicho que sai do quadro apontado com `tail=left` ou `tail=right` também: esses valores indicam um lado do desenho, enquanto `tail=start` e `tail=end` seguem o sentido de leitura da página. Com o desenho como foi feito, `tail=right` termina na borda direita em todas as edições; com o desenho virado, na esquerda. Em geral, é melhor deixar o espelhamento desligado: a ordem dos quadros já segue o leitor, e um desenho virado muda o que o artista desenhou.
+Os desenhos nunca são espelhados a menos que você peça explicitamente. `comics.mirrorArt: true` espelha horizontalmente as artes sempre que a edição ler no sentido oposto a `artDirection` (como faziam as antigas edições ocidentais de mangá), e `::panel{mirror=false}` protege quadros específicos — como placas escritas no desenho ou personagens destros. Âncoras, áreas seguras e alvos `tail=left`/`tail=right` acompanham o espelhamento da arte, enquanto `tail=start` e `tail=end` sempre acompanham o sentido de leitura da página. Na maioria das edições atuais, convém manter o espelhamento desligado: a ordem dos quadros já guia o leitor sem alterar o traço original do artista.
 
-A escrita dos balões segue o idioma, não a ordem dos quadros. Com `comics.lettering.writingMode: 'auto'`, o japonês e o chinês tradicional são letreirados em colunas verticais lidas da direita para a esquerda, com no máximo `maxColumnChars` caracteres (8), com as regras de kinsoku do japonês, os algarismos atravessados na coluna com `:tcy` e a pontuação nas formas verticais; um documento composto em escrita vertical é letreirado na vertical em qualquer idioma. O chinês simplificado, o coreano e todos os outros idiomas são letreirados na horizontal, e `'horizontal'` ou `'vertical'` impõe um ou outro. O árabe é letreirado da direita para a esquerda, com as palavras latinas e os algarismos no próprio sentido, nunca inclinado e nunca com espaçamento entre letras.
+A escrita dentro dos balões segue o **idioma**, não a ordem dos quadros. Com `comics.lettering.writingMode: 'auto'`, o japonês e o chinês tradicional são letreirados em colunas verticais da direita para a esquerda com até `maxColumnChars` caracteres (padrão `8`), regras de *kinsoku* do japonês, algarismos horizontais via `:tcy` e pontuação vertical; qualquer livro em modo vertical também letreira na vertical independentemente do idioma. Chinês simplificado, coreano e demais idiomas são letreirados na horizontal, a menos que `'horizontal'` ou `'vertical'` force um modo. O árabe é composto da direita para a esquerda, mantendo palavras latinas e números no seu sentido próprio, sem inclinação nem espaçamento entre letras.
 
 ## Traduzir uma história em quadrinhos
 
-Uma tradução é um arquivo Markdown com as mesmas linhas `:::page` e `::panel` e as mesmas chaves de personagem, e outras palavras. Os desenhos, com as áreas seguras, as âncoras e as zonas a evitar, as divisões e as fixações (os pontos `at=` estão em frações dos desenhos) são compartilhados por todas as edições. Cada edição faz o próprio letreiramento: o texto é medido no idioma e na fonte dela, quebrado em linhas próprias, e cada balão é moldado e posicionado de novo em volta dele.
+Traduzir uma HQ no Postext dispensa programas de diagramação e retoques na arte. Basta duplicar o arquivo Markdown mantendo intactos os blocos `:::page`, os atributos `::panel` e as chaves dos personagens, e traduzir apenas falas, recordatórios e onomatopeias. Ilustrações, áreas seguras, âncoras, zonas a evitar, árvores de divisão e posições `at=` permanecem compartilhados entre todas as edições. O Postext remede cada texto na fonte do novo idioma, refaz as quebras de linha e redesenha e reposiciona cada balão do zero:
 
 ```md
 :::page{split="30 [30 | 20 | *] / *"}
@@ -475,11 +489,11 @@ tomas: y viene tormenta.
 :::
 ```
 
-O que muda de uma edição para outra decorre do `locale` do documento: as fontes padrão de letreiramento e de onomatopeias, o letreiramento vertical para o japonês e o chinês tradicional, os pontos finais retirados do chinês e do japonês, a entrelinha e o sentido das páginas de uma edição árabe. O texto fica cerca de um quinto mais longo em espanhol ou francês do que em inglês, e bem mais curto em chinês ou japonês; os balões crescem e encolhem com ele, e `comicBalloonOverflow` indica os quadros em que uma tradução precisa de uma fala mais curta ou de uma fixação. Onomatopeias são palavras como quaisquer outras: traduza-as, ou mantenha a original e acrescente uma pequena embaixo, como legenda.
+Alterar o `locale` adapta automaticamente todas as convenções tipográficas: fontes padrão de letreiramento e onomatopeias, colunas verticais para japonês e chinês tradicional, supressão de pontos finais em CJK, entrelinha própria e leitura da direita para a esquerda no árabe. Como idiomas latinos como português, espanhol e francês costumam ficar cerca de 20 % mais longos que o inglês — enquanto chinês e japonês encurtam bastante —, os balões redimensionam-se sozinhos, e `comicBalloonOverflow` sinaliza exatamente os quadros em que a tradução precisa de um corte no texto ou de ajuste com `at=`. Onomatopeias podem ser traduzidas como qualquer outra linha, ou mantidas na arte original acompanhadas de uma pequena legenda traduzida logo abaixo.
 
 ## Páginas de quadrinhos e páginas compostas
 
-Uma página de quadrinhos é uma [página composta](/pt/docs/composed-pages) cujo modelo é escrito pela divisão: o valor de `split` é uma forma abreviada que gera os blocos da página. Cada célula da divisão, tirado o `pad` do quadro, é um bloco, e também o é cada quadro `inset`, uma camada acima do bloco em que se apoia. Um bloco leva o desenho, a borda e o fundo do quadro; o letreiramento continua a ser posicionado quadro a quadro, como descrito acima. Uma página de desenhos e roteiro é composta exatamente como antes.
+Por baixo dos panos, toda página de quadrinhos é uma [página composta](/pt/docs/composed-pages) cujo modelo nasce diretamente da árvore `split`: o atributo funciona como uma sintaxe abreviada que gera os blocos da página. Cada célula da divisão (descontado o `pad`) vira um bloco, e cada quadro `inset` vira um bloco extra empilhado acima do quadro que lhe serve de base. Cada bloco carrega a arte, a borda e o fundo do quadro, enquanto o letreiramento continua sendo calculado quadro a quadro. Páginas puras de desenho e roteiro mantêm exatamente a mesma composição de antes.
 
 <table>
   <thead>
@@ -489,17 +503,17 @@ Uma página de quadrinhos é uma [página composta](/pt/docs/composed-pages) cuj
     </tr>
   </thead>
   <tbody>
-    <tr><td>Blocos</td><td>Um por célula, na ordem de leitura; o bloco de um quadro sobreposto vem depois do bloco em que se apoia.</td></tr>
-    <tr><td>Nomes</td><td>O <code>id</code> do quadro, senão <code>p1</code>, <code>p2</code>… na ordem dos quadros.</td></tr>
-    <tr><td>Identificadores</td><td>Os quadrinhos são <code>cm&lt;n&gt;</code>, sendo <code>n</code> o ordinal do bloco de quadrinhos no capítulo (páginas e tiras contadas juntas, a partir de 0); um bloco é <code>cm&lt;n&gt;:&lt;nome&gt;</code>; um balão é <code>cm&lt;n&gt;:&lt;nome&gt;:b&lt;k&gt;</code>, sendo <code>k</code> a linha dele no roteiro do quadro. São os mesmos em todos os idiomas do capítulo e depois de qualquer nova paginação.</td></tr>
-    <tr><td>Contorno</td><td>Um bloco cortado por uma linha inclinada mantém o polígono da célula: o conteúdo dele é recortado nesse polígono, e um ponto só atinge o bloco do lado de dentro.</td></tr>
-    <tr><td>No VDT</td><td><code>page.comic.frames</code>: registros <code>VDTFrame</code>, cada um com <code>panel</code>, o índice do quadro que leva, e um <code>configPath</code> vazio, porque o bloco vem do Markdown e não da configuração.</td></tr>
+    <tr><td>Blocos</td><td>Um por célula, na ordem de leitura; blocos de quadros sobrepostos vêm logo após o bloco que lhes serve de base.</td></tr>
+    <tr><td>Nomes</td><td>Usa o <code>id</code> explícito do quadro ou, na falta dele, <code>p1</code>, <code>p2</code>… em sequência.</td></tr>
+    <tr><td>Identificadores</td><td>Blocos de quadrinhos são <code>cm&lt;n&gt;</code> (onde <code>n</code> conta páginas e tiras juntos no capítulo, a partir de 0); cada quadro é <code>cm&lt;n&gt;:&lt;nome&gt;</code>; cada balão é <code>cm&lt;n&gt;:&lt;nome&gt;:b&lt;k&gt;</code> (sendo <code>k</code> a linha do roteiro). Esses identificadores permanecem estáveis entre traduções e repaginações.</td></tr>
+    <tr><td>Contorno</td><td>Quadros cortados por diagonais preservam seu polígono exato: o conteúdo é recortado nele e testes de clique respondem apenas dentro do polígono.</td></tr>
+    <tr><td>No VDT</td><td><code>page.comic.frames</code> guarda registros <code>VDTFrame</code> ligados ao índice <code>panel</code> do quadro e com <code>configPath</code> vazio, pois os blocos nascem no Markdown e não na configuração.</td></tr>
   </tbody>
 </table>
 
 ### Quadros de texto
 
-Um quadro com a marca `text` recebe Markdown em vez de um roteiro de letreiramento, e o corpo dele é despejado no bloco do quadro como um slot é despejado num bloco de uma página composta:
+Adicionar a marca `text` transforma um quadro em bloco de prosa: em vez de roteiro de letreiramento, o corpo aceita Markdown comum despejado dentro do quadro como um slot de página composta:
 
 ```md
 :::page{split="30 / *"}
@@ -512,47 +526,51 @@ maya: Vovô?
 :::
 ```
 
-O corpo é composto no estilo de texto do livro, dentro da borda do quadro e da margem do letreiramento (`comics.lettering.inset`), a partir do alto do bloco (`valign=middle` ou `valign=bottom` o descem). É texto de verdade: parágrafos, títulos, listas, ênfase, links e chips, que o leitor pode selecionar e buscar, que um leitor de tela lê e para o qual aponta o mapa de origem. O corpo vai até a próxima linha `::panel`; por isso, não pode conter blocos `:::`; essas linhas são omitidas. O texto é pintado sobre o fundo e o desenho do quadro e sob o letreiramento da página. Um PDF marcado o lê dentro dos quadrinhos, no lugar do quadro, antes do desenho do quadro seguinte; o EPUB refluível o lê depois dos quadros da página.
+O texto herda a tipografia do corpo do livro dentro da borda do quadro e da margem interna (`comics.lettering.inset`), começando no topo a menos que receba `valign=middle` ou `valign=bottom`. Trata-se de texto real — parágrafos, títulos, listas, ênfases, links e chips — que o leitor pode selecionar e buscar, leitores de tela leem na íntegra e o mapa de origem rastreia. Como o quadro termina na próxima linha `::panel`, blocos cercados com `:::` não podem entrar ali e são omitidos. O conteúdo é pintado acima do fundo e da arte do quadro e abaixo do letreiramento da página. PDFs marcados leem esses quadros em ordem logo antes da figura do quadro seguinte; EPUBs refluíveis os colocam após os quadros da página.
 
-O texto que não cabe no bloco é composto menor, até 90 %, e depois cortado na borda do bloco e avisado como `comicPanelFrame` (motivo `textOverflow`). Com `shrink`, o texto é composto menor até caber, até a metade do tamanho ou a escala indicada (`shrink=0.7`, `shrink=70%`). Num livro da direita para a esquerda o texto é composto no bloco a partir da direita, e num livro vertical na vertical, como o próprio texto do livro (até o postext 1.38 era composto no fluxo depois dos quadrinhos). Numa tira, os quadros de texto são compostos nos blocos como numa página de quadrinhos (desde o postext 1.40): o texto é colocado quando a tira já tem lugar na página, e por isso fica no quadro dele quer a tira esteja na coluna, em toda a largura da página ou flutuando numa faixa. Numa página dupla (`:::page{spread}`), um quadro de texto é composto na página que contém a maior parte dele, e o texto deixa livres os 8 mm em torno da lombada.
+Se o texto ultrapassar o espaço do bloco, o Postext reduz o corpo até 90 %, recorta o excedente na borda e emite `comicPanelFrame` (motivo `textOverflow`). Com `shrink`, reduz continuamente até caber, até metade do corpo ou até a escala informada (`shrink=0.7` ou `shrink=70%`). Em livros da direita para a esquerda ou verticais, os quadros de texto seguem naturalmente o sentido do livro (até o postext 1.38 eram jogados no fluxo após os quadrinhos). Tiras também comportam quadros de texto em suas células (desde o postext 1.40), compondo o texto assim que a tira ocupa seu lugar na página — na coluna, em largura total ou flutuando. Em páginas duplas (`:::page{spread}`), o quadro de texto é composto na página que contém a maior parte da sua área, mantendo livres os 8 mm ao redor da lombada.
 
 ### Estilos de boxe
 
-`box=<id>` veste um quadro com um estilo de boxe de `calloutStyles`, os estilos com que as páginas compostas desenham os blocos: o quadro toma o fundo do estilo, a cor e a espessura da borda e o raio dos cantos, e os `border` e `bg` próprios do quadro continuam valendo. Num quadro de texto a caixa é desenhada em volta do texto como a de um bloco, com o recuo interno do estilo, e o quadro não desenha borda nem fundo próprios. Numa célula inclinada, um texto com caixa se limita à caixa de lados retos mais larga que cabe na célula; um texto sem caixa ocupa a célula inteira, e cada linha fica mais curta onde a diagonal a cruza: composto a partir do alto, desde o postext 1.39; centralizado ou no pé, desde o postext 1.40 (a diagonal é então lida onde as linhas ficam depois de alinhadas). Um texto que não consegue se assentar assim, porque a diagonal deixa pouco espaço às linhas, se limita à caixa de lados retos. Um `box` que não corresponde a nenhum estilo de boxe deixa o quadro no estilo de quadro dele e é avisado como `comicPanelFrame` (motivo `unknownBox`).
+`box=<id>` aplica ao quadro um estilo de `calloutStyles`, os mesmos estilos usados nos blocos de páginas compostas. O quadro herda fundo, cor e espessura de borda e arredondamento dos cantos, mantendo prioridade para eventuais `border` e `bg` próprios do quadro. Num quadro de texto, a caixa do boxe envolve o texto diretamente com o recuo interno do estilo, substituindo a borda e o fundo padrão do quadro.
+
+Em células inclinadas, textos dentro de um boxe restringem-se ao maior retângulo de lados retos que caiba na célula. Já textos sem boxe preenchem o polígono inteiro, encurtando cada linha onde a diagonal cruza: a partir do alto desde o postext 1.39, e também centralizados ou alinhados ao pé desde o postext 1.40 (calculando a diagonal na altura final das linhas alinhadas). Se a inclinação estreitar demais as linhas, o motor recua para o retângulo reto. Citar um `box` inexistente mantém o estilo de quadro padrão e emite `comicPanelFrame` (motivo `unknownBox`).
 
 ### Os blocos no mapa de origem e no Sandbox
 
-`sourceAt`, `elementsForSource` e `findElement` ([Páginas compostas › Mapa de origem](/pt/docs/composed-pages#mapa-de-origem)) respondem também pelos quadrinhos: o glifo de um balão, o balão (nível `box`), o desenho de um quadro (`resource`), o bloco dele (`frame`) e os quadrinhos (`template`), com os identificadores acima. As palavras de um quadro de texto respondem como o resto do texto, depois a linha, o parágrafo e a caixa, o bloco e os quadrinhos. No Sandbox as palavras de um quadro de texto recebem o cursor e a seleção como o resto do texto, um clique num quadro de texto fora das palavras leva o cursor ao texto dele, e um duplo clique seleciona uma palavra, como em qualquer texto. Linhas da divisão, quadros e balões se editam como antes.
+`sourceAt`, `elementsForSource` e `findElement` ([Páginas compostas › Mapa de origem](/pt/docs/composed-pages#mapa-de-origem)) atendem também aos quadrinhos, localizando glifos de balões, balões (`box`), artes dos quadros (`resource`), blocos (`frame`) e conjuntos de quadrinhos (`template`) pelos identificadores estáveis acima. As palavras dentro de um quadro de texto respondem pela hierarquia habitual do texto (palavra, linha, parágrafo, caixa, bloco e quadrinhos).
+
+No Sandbox, quadros de texto comportam-se como prosa viva: um clique posiciona o cursor, arrastar seleciona o texto e um clique duplo seleciona uma palavra, enquanto divisores, quadros e balões seguem diretamente editáveis na página.
 
 ## Saída dos quadrinhos
 
-Todas as saídas pintam a mesma HQ: fundos dos quadros, desenhos recortados nos quadros, bordas, desenhos que saem do quadro, depois os balões de cada grupo unido (contornos traçados, depois preenchidos, depois o texto) e, por último, as onomatopeias.
+Todos os formatos de exportação pintam exatamente as mesmas camadas na mesma ordem: fundos dos quadros, ilustrações recortadas nos polígonos, bordas, recortes `pop` por cima das bordas, grupos de balões (contornos traçados juntos, preenchimento e texto) e onomatopeias no topo.
 
-- **Canvas.** O canvas do Sandbox, as páginas 3D do Folio e as miniaturas pintam todos por meio de `renderPageToCanvas`.
-- **PDF.** O `postext-pdf` pinta as páginas de quadrinhos com contornos vetoriais e as fontes de letreiramento incorporadas, e os desenhos SVG com uma matriz de impressão em PDF (`svg.pdfFileId`) são incorporados como essa matriz. Um PDF marcado dá a cada página de quadrinhos um `Div`, a cada quadro um `Figure` com o texto alternativo (o `alt` do quadro ou, se não houver, o `altText` do recurso) e a cada balão um `P` depois da figura do quadro, na ordem de leitura; uma onomatopeia é um `Span` cujo `/ActualText` são as palavras dela. Fundos, bordas e contornos são artefatos. A saída passa nas verificações PDF/UA-1 do veraPDF.
-- **HTML.** Cada quadro é um `<figure>` com um SVG em linha (o recorte, o desenho, a borda, o desenho que sai do quadro) com o texto alternativo do quadro, seguido dos balões como elementos `<p>` na ordem de leitura. Um balão de fala começa com o nome do personagem num span visualmente oculto, para que um leitor de tela diga “Maya: Grandpa! I'm here!”; uma onomatopeia é anunciada como uma imagem cujo rótulo são as palavras dela. O visualizador HTML do Sandbox, cujas páginas têm a largura de uma tela e a altura de uma rolagem, compõe uma página de quadrinhos como a página impressa ajustada à janela (`comics.viewerLeaf`), nunca refluída.
-- **EPUB de layout fixo.** As páginas são as do livro impresso. O livro também traz **navegação por regiões** (`regions.xhtml`, EPUB Region-Based Navigation 1.0): uma região `panel` por quadro na ordem de leitura, com os balões, recordatórios e onomatopeias aninhados nela, para que um sistema de leitura possa percorrer o livro quadro a quadro. A progressão das páginas segue o sentido de leitura dos quadrinhos. A opção `kindlePanelView: true` de `renderToEpub` acrescenta o Kindle Panel View: uma área de toque por quadro e uma cópia ampliada que preenche a tela, com os metadados que o Kindle exige.
-- **EPUB refluível.** Uma página de quadrinhos não tem ali uma página a manter; por isso, cada quadro vira o desenho dele, recortado exatamente como na página, seguido das falas como texto: “**Maya**: Grandpa! I'm here!”, os recordatórios como parágrafos, as onomatopeias em itálico.
+- **Canvas.** A visualização do Sandbox, as páginas 3D do Folio e as miniaturas renderizam todas via `renderPageToCanvas`.
+- **PDF.** O `postext-pdf` desenha contornos vetoriais nítidos com as fontes de letreiramento incorporadas e substitui qualquer SVG que possua matriz de impressão em PDF (`svg.pdfFileId`) por essa matriz. Em PDFs marcados, cada página de quadrinhos vira um `Div`, cada quadro vira um `Figure` com texto alternativo (`alt` do quadro ou `altText` do recurso), cada balão vira um `P` na ordem de leitura após a figura do quadro e cada onomatopeia vira um `Span` com `/ActualText`, enquanto fundos, bordas e traços decorativos são marcados como artefatos. A saída passa na validação PDF/UA-1 do veraPDF.
+- **HTML.** Cada quadro sai como um `<figure>` contendo um SVG em linha (recorte, desenho, borda e camada `pop`) com texto alternativo, seguido de elementos `<p>` para os balões na ordem de leitura. Balões de fala trazem o nome do personagem num span visualmente oculto para que leitores de tela anunciem “Maya: Grandpa! I'm here!”; onomatopeias são anunciadas como imagens rotuladas com suas palavras. No visualizador HTML do Sandbox, páginas de quadrinhos escalam inteiras para caber na janela (`comics.viewerLeaf`), sem nunca refluir.
+- **EPUB de layout fixo.** Preserva exatamente a paginação impressa e inclui **navegação por regiões** (`regions.xhtml`, EPUB Region-Based Navigation 1.0), criando uma região `panel` por quadro na ordem de leitura com seus balões, recordatórios e onomatopeias aninhados para leitura guiada quadro a quadro. A progressão de páginas acompanha o sentido de leitura da HQ. Ativar `kindlePanelView: true` em `renderToEpub` adiciona áreas de toque por quadro, cópias ampliadas em tela cheia e os metadados exigidos pelo Kindle.
+- **EPUB refluível.** Como leitores refluíveis não possuem página fixa, cada quadro exporta sua arte recortada exatamente como na página, seguida do roteiro como texto acessível: “**Maya**: Grandpa! I'm here!”, recordatórios como parágrafos e onomatopeias em itálico.
 
-A legenda de uma tira é pintada com o texto, como a de uma figura. Num PDF marcado, ela é o `Caption` do `Div` da tira, lido depois dos quadros (antes deles quando fica acima da tira). No HTML, no EPUB de layout fixo e no EPUB refluível, a tira e a legenda formam um único `<figure>`, e a legenda é o `<figcaption>` dele; numa página vertical ou da direita para a esquerda, onde o desenho da tira fica sobre a folha, o HTML mantém a legenda no texto, à parte.
+A legenda de uma tira acompanha o texto como a de qualquer figura. Em PDF marcado, vira o `Caption` do `Div` da tira (após ou antes dos quadros, conforme sua posição visual). Em HTML e nos dois formatos de EPUB, tira e legenda formam um `<figure>` e seu `<figcaption>` — exceto em páginas HTML verticais ou da direita para a esquerda, onde a tira flutua sobre a folha e a legenda permanece no fluxo normal do texto.
 
 ## Editar quadrinhos no Sandbox
 
-No canvas, nas páginas HTML e no modo de seleção do Folio, uma página de quadrinhos pode ser editada com o ponteiro, e cada edição é gravada de volta no Markdown do capítulo (o [guia do Sandbox](/pt/docs/sandbox-books-saving#editar-quadrinhos) tem os detalhes):
+No canvas, nas páginas HTML e no modo de seleção do Folio, você pode manipular páginas de quadrinhos diretamente com mouse ou teclado, gravando cada ajuste de volta no Markdown do capítulo (veja o fluxo completo no [guia do Sandbox](/pt/docs/sandbox-books-saving#editar-quadrinhos)):
 
-- **Divisores.** Sobre uma sarjeta, o ponteiro vira um cursor de redimensionamento. Arrastá-lo move a linha de divisão; ao soltar, a nova porcentagem é gravada no valor `split` da página (o atributo é acrescentado quando a página não tem um), e a página é diagramada de novo. Shift prende a passos de 5 %, Alt move só a ponta mais próxima, inclinando a linha, e nenhuma célula fica mais estreita que 5 %. Durante o arrasto, um quadro cujo desenho ficaria com faixas é marcado. Cada divisor também é um separador focalizável: as setas do teclado o movem 1 % (5 % com Shift), Enter grava a posição e Escape a desfaz.
-- **Quadros.** Uma pequena barra de ferramentas sobre um quadro o divide com uma linha horizontal ou vertical, acrescentando depois dele um `::panel` vazio para a nova célula, ou o junta com o próximo quadro: a linha de divisão some, e o quadro resultante fica com o desenho do primeiro e com os dois roteiros.
-- **Balões.** Arrastar um balão o fixa: a linha de roteiro dele recebe `at="x% y%"` em porcentagens do desenho do quadro, e um grupo unido se move inteiro. Enquanto ele se move, o balão fica laranja onde cobriria um rosto ou uma zona a evitar ou sairia do quadro, e a dica indica qual. As setas do teclado deslocam um balão em foco 1 %, e um clique duplo num balão fixado remove a fixação.
-- **Rabichos.** Arrastar a ponta de um rabicho grava na linha `to="x% y%"`, o ponto para onde o rabicho aponta; um clique duplo na ponta o remove, e o rabicho volta a apontar para o personagem. A partir de um balão em foco, T passa para o rabicho dele, cujo alvo as setas do teclado movem.
-- **Teclado.** Um quadro em foco é dividido com H (uma linha horizontal) ou V (uma linha vertical) e juntado com o próximo quadro com M.
-- **Tiras.** Todas as ferramentas também funcionam em blocos `:::strip`, numa coluna, flutuando ou na largura da página, mais estreitos que a medida ou sob uma legenda, e gravam na linha de abertura da própria tira.
-- **Desenhos.** A área segura, os personagens e as zonas a evitar de um desenho são marcados no painel Recursos (veja [Personagens e âncoras](#personagens-e-âncoras)).
-- **Configurações.** O painel Design tem um grupo **Quadrinhos**: sentido de leitura, moldura e sarjetas, o quadro padrão e os estilos de quadro, o letreiramento e os estilos de balão, cada um com uma visualização.
-- **Editor.** O editor de texto colore `:::page`, `::panel` e as linhas de roteiro, e o painel Verificações lista os avisos de quadrinhos nas linhas a que se referem.
+- **Divisores.** Passar o ponteiro sobre uma sarjeta exibe a alça de redimensionamento. Arrastar atualiza a porcentagem do `split` ao soltar (criando o atributo caso não exista) e repagina a folha. Segure **Shift** para travar em passos de 5 % ou **Alt** para mover só a extremidade mais próxima, inclinando o corte; nenhuma célula encolhe abaixo de 5 %, e quadros que entrariam em modo com faixas destacam-se durante o arrasto. Divisores também aceitam foco por teclado: as setas movem 1 % (5 % com Shift), **Enter** confirma e **Escape** cancela.
+- **Quadros.** Ao passar o mouse sobre um quadro, uma barra compacta permite dividi-lo horizontal ou verticalmente (inserindo um `::panel` vazio logo após ele) ou uni-lo ao quadro seguinte (removendo a linha divisória, preservando o desenho do primeiro e juntando os dois roteiros).
+- **Balões.** Arrastar um balão o fixa com coordenadas fracionárias `at="x% y%"` relativas à arte (grupos unidos movem-se juntos). Durante o movimento, o balão fica laranja com uma dica explicando se ele encobre um rosto, uma zona a evitar ou sai da borda. Um balão em foco desloca-se em 1 % com as setas do teclado, e um clique duplo num balão fixado remove o `at=` e devolve o posicionamento automático.
+- **Rabichos.** Arrastar a ponta de um rabicho grava `to="x% y%"` na linha; um clique duplo na ponta remove a mira e devolve o rabicho ao personagem. Com um balão focado, **T** leva o foco para a ponta do rabicho para ajustá-la com as setas.
+- **Atalhos de teclado.** Com um quadro focado, **H** divide na horizontal, **V** divide na vertical e **M** une ao quadro seguinte.
+- **Tiras.** Todas essas ferramentas funcionam da mesma forma em blocos `:::strip` — em coluna, flutuantes, em largura total, estreitados ou com legenda — gravando diretamente na linha de abertura da tira.
+- **Metadados das artes.** Áreas seguras, personagens, rostos e zonas a evitar são marcados visualmente no painel Recursos (veja [Personagens e âncoras](#personagens-e-âncoras)).
+- **Configurações.** O grupo **Quadrinhos** do painel Design reúne sentido de leitura, moldura, sarjetas, estilo padrão e estilos nomeados de quadro, letreiramento e estilos de balão com visualização imediata.
+- **Editor de código.** O editor destaca `:::page`, `::panel` e linhas de roteiro, enquanto o painel Verificações liga cada aviso diretamente à linha correspondente.
 
 ## Avisos de quadrinhos
 
-Cada aviso indica a linha ou o atributo a que se refere, e o painel Verificações do Sandbox o lista ali, com o título da primeira coluna.
+Cada aviso aponta diretamente a linha ou o atributo responsável no Markdown e aparece no painel Verificações do Sandbox sob o título da primeira coluna:
 
 <table>
   <thead>
@@ -563,40 +581,40 @@ Cada aviso indica a linha ou o atributo a que se refere, e o painel Verificaçõ
     </tr>
   </thead>
   <tbody>
-    <tr><td>Divisão de quadros ilegível<br /><code>comicSplitSyntax</code></td><td>Um valor de <code>split</code> não pode ser lido por inteiro: um caractere solto, um <code>[</code> sem fechar, <code>/</code> e <code>|</code> misturados numa lista, ou uma lista entre colchetes no mesmo eixo da mãe. A parte legível é usada; um valor sem nada legível dá um único quadro.</td><td>Corrija o valor de acordo com a <a href="#dividir-a-página">gramática</a>: um só tipo de separador por lista, e colchetes para mudar de eixo.</td></tr>
-    <tr><td>Tamanhos de quadro acima de 100 %<br /><code>comicSplitOverflow</code></td><td>Os tamanhos de uma lista somam mais de 100 %. Eles são reduzidos, e cada <code>&#42;</code> mantém 5 %.</td><td>Diminua os tamanhos, ou troque um deles por <code>&#42;</code>.</td></tr>
-    <tr><td>Quadros e células não correspondem<br /><code>comicPanelCount</code></td><td>A página tem mais linhas <code>::panel</code> do que a divisão dela tem células (os quadros que sobram ficam de fora), ou menos (as últimas células ficam vazias).</td><td>Acrescente ou remova células na divisão, ou quadros no roteiro. Uma linha <code>::panel</code> vazia dá uma célula vazia de propósito.</td></tr>
-    <tr><td>Texto fora de uma linha do roteiro<br /><code>comicStrayText</code></td><td>Texto antes da primeira linha <code>::panel</code>, ou uma linha sem <code>key:</code> que não continua a linha de cima. Ele é letreirado como recordatório.</td><td>Comece a linha com uma chave (<code>caption:</code>, <code>maya:</code>), ou recue-a com dois espaços para continuar o balão de cima.</td></tr>
-    <tr><td>Estilo de balão desconhecido<br /><code>comicUnknownBalloonStyle</code></td><td>Uma linha indica entre chaves um estilo que nem os estilos embutidos nem <code>comics.balloonStyles</code> definem, muitas vezes um erro de digitação (<code>&#123;wisper&#125;</code>). A linha fica com o estilo da chave dela.</td><td>Corrija o nome, ou acrescente o estilo a <code>comics.balloonStyles</code>.</td></tr>
-    <tr><td>Desenho do quadro não encontrado<br /><code>comicUnknownArt</code></td><td>O <code>art</code> ou o <code>pop</code> de um quadro não corresponde a nenhum recurso, ou corresponde a um recurso que não é bitmap nem SVG. O quadro é desenhado vazio.</td><td>Corrija o id, ou acrescente o desenho aos recursos do livro.</td></tr>
-    <tr><td>Desenho mostrado inteiro no quadro<br /><code>comicPanelLetterbox</code></td><td>As proporções da célula estão longe demais das do desenho: nenhum recorte com essa forma contém a área segura inteira; por isso, o desenho é mostrado com a área segura inteira, entre faixas do fundo do quadro.</td><td>Mova o divisor para dar outras proporções à célula (o Sandbox marca essas posições durante o arrasto), desenhe uma área segura menor ou use outro desenho.</td></tr>
-    <tr><td>Ponto de personagem fora da área segura<br /><code>comicAnchorOutsideSafeArea</code></td><td>A âncora de um desenho fica fora da área segura dele; por isso, um recorte pode deixar o personagem de fora e o rabicho passaria a apontar para fora do quadro.</td><td>Aumente a área segura para incluir a boca, ou mova a âncora. Não há nada a corrigir se a intenção é que o personagem às vezes fique fora do quadro.</td></tr>
-    <tr><td>O balão não cabe<br /><code>comicBalloonOverflow</code></td><td>Depois de todas as alternativas, um balão ainda cobre um rosto, outro balão, uma zona a evitar ou uma boca, o rabicho dele atravessa outro balão, ou ele sai do quadro (uma travessia pedida com <code>break</code> ou com um <code>at=</code> não conta). O aviso indica o quadro e o que está coberto. Enquanto um balão é arrastado no Sandbox, o rosto ou a zona a evitar que ele cobriria, ou a borda que ele ultrapassaria, aparece antes de soltá-lo.</td><td>Encurte a fala ou divida-a em duas, dê mais espaço ao quadro, fixe o balão com <code>at=</code> ou deixe-o atravessar a borda com <code>break</code>. O texto nunca é reduzido.</td></tr>
-    <tr><td>Personagem sem ponto<br /><code>comicUnknownSpeaker</code></td><td>Uma chave de personagem que nenhum desenho da página marca com uma âncora e nenhuma entrada do elenco cita, quase sempre uma chave digitada errado. Os rabichos dela apontam para fora do quadro. Só aparece em páginas cujos desenhos marcam âncoras; é apenas informativo.</td><td>Corrija a chave, marque o personagem no desenho ou acrescente uma entrada em <code>comics.cast</code> para um personagem que nunca aparece.</td></tr>
-    <tr><td>O quadro não sai como definido<br /><code>comicPanelFrame</code></td><td><code>reason</code> indica qual: <code>unknownBox</code>, um <code>box</code> não corresponde a nenhum estilo de boxe (o quadro mantém o estilo de quadro dele); <code>textOverflow</code>, o texto de um quadro de texto é mais alto que o bloco (o resto é cortado, e o aviso dá o excesso em mm); <code>strip</code> ou <code>spread</code>, um quadro de texto numa tira ou numa página dupla, só até o postext 1.39; <code>flow</code>, um quadro de texto num documento vertical ou da direita para a esquerda, só até o postext 1.38.</td><td>Corrija o nome ou acrescente o estilo de boxe; encurte o texto, acrescente <code>shrink</code> ou dê ao quadro uma célula maior.</td></tr>
+    <tr><td>Divisão de quadros ilegível<br /><code>comicSplitSyntax</code></td><td>Uma expressão <code>split</code> contém erro de sintaxe: caractere solto, <code>[</code> sem fechar, <code>/</code> e <code>|</code> misturados na mesma lista ou lista entre colchetes no mesmo eixo da célula-mãe. O motor aproveita a parte legível ou gera um quadro único se nada puder ser lido.</td><td>Ajuste a expressão à <a href="#dividir-a-página">gramática</a>: use um só tipo de separador por lista e colchetes para mudar de eixo.</td></tr>
+    <tr><td>Tamanhos de quadro acima de 100 %<br /><code>comicSplitOverflow</code></td><td>Os tamanhos explícitos de uma lista somam mais de 100 %. Eles são reduzidos proporcionalmente para que cada <code>&#42;</code> preserve 5 %.</td><td>Diminua as porcentagens ou troque uma delas por <code>&#42;</code>.</td></tr>
+    <tr><td>Quadros e células não correspondem<br /><code>comicPanelCount</code></td><td>A página tem mais linhas <code>::panel</code> que células no <code>split</code> (os excedentes ficam de fora) ou menos (as últimas células ficam vazias).</td><td>Adicione ou remova células no <code>split</code> ou quadros no roteiro. Use uma linha <code>::panel</code> vazia para criar uma célula vazia intencional.</td></tr>
+    <tr><td>Texto fora de uma linha do roteiro<br /><code>comicStrayText</code></td><td>Apareceu texto antes do primeiro <code>::panel</code>, ou uma linha sem prefixo <code>key:</code> não foi recuada como continuação. Ela é letreirada como recordatório.</td><td>Inicie a linha com uma chave (<code>caption:</code>, <code>maya:</code>) ou recue-a com dois espaços para continuar o balão acima.</td></tr>
+    <tr><td>Estilo de balão desconhecido<br /><code>comicUnknownBalloonStyle</code></td><td>Uma linha pede entre chaves um estilo que não existe nos embutidos nem em <code>comics.balloonStyles</code> (em geral erro de digitação como <code>&#123;wisper&#125;</code>). Assume o estilo padrão da chave.</td><td>Corrija o nome ou adicione o estilo em <code>comics.balloonStyles</code>.</td></tr>
+    <tr><td>Desenho do quadro não encontrado<br /><code>comicUnknownArt</code></td><td>O atributo <code>art</code> ou <code>pop</code> aponta para um recurso inexistente ou que não é bitmap nem SVG. O quadro é desenhado vazio.</td><td>Corrija o id ou adicione a imagem aos recursos da publicação.</td></tr>
+    <tr><td>Desenho mostrado inteiro no quadro<br /><code>comicPanelLetterbox</code></td><td>As proporções da célula estão distantes demais das do desenho: nenhum recorte com essa forma comporta toda a área segura, exibindo o desenho inteiro sobre faixas do fundo do quadro.</td><td>Arraste o divisor para ajustar a proporção da célula (o Sandbox destaca faixas válidas durante o arrasto), reduza a área segura ou escolha outra arte.</td></tr>
+    <tr><td>Ponto de personagem fora da área segura<br /><code>comicAnchorOutsideSafeArea</code></td><td>A âncora de um personagem fica fora da área segura da arte; um recorte pode deixá-lo de fora do quadro e forçar o rabicho para a borda.</td><td>Amplie a área segura para incluir a boca ou reposicione a âncora. Pode ser ignorado se o personagem ficar fora de quadro intencionalmente em cortes fechados.</td></tr>
+    <tr><td>O balão não cabe<br /><code>comicBalloonOverflow</code></td><td>Mesmo após alternativas, um balão cobre um rosto, outro balão, uma zona a evitar ou uma boca, cruza outro balão com seu rabicho ou escapa do quadro (travessias pedidas com <code>break</code> ou <code>at=</code> não entram na conta). O aviso indica o quadro e o conflito. Ao arrastar no Sandbox, colisões destacam-se antes de soltar.</td><td>Encurte ou divida a fala, amplie o quadro, fixe o balão com <code>at=</code> ou autorize cruzar a borda com <code>break</code>. O tamanho da letra nunca é reduzido automaticamente.</td></tr>
+    <tr><td>Personagem sem ponto<br /><code>comicUnknownSpeaker</code></td><td>Uma chave de personagem não corresponde a nenhuma âncora na página nem a uma entrada em <code>comics.cast</code> (quase sempre um erro de digitação). Seus rabichos apontam para fora do quadro. Emitido apenas em páginas cujas artes definem âncoras; apenas informativo.</td><td>Corrija a chave, marque o personagem na arte ou cadastre em <code>comics.cast</code> um personagem que só fala fora de cena.</td></tr>
+    <tr><td>O quadro não sai como definido<br /><code>comicPanelFrame</code></td><td><code>reason</code> indica a causa: <code>unknownBox</code> quando <code>box</code> aponta para um estilo de boxe indefinido (mantém o estilo padrão do quadro); <code>textOverflow</code> quando o texto excede o quadro de texto (cortado, informando o excesso em mm); <code>strip</code> ou <code>spread</code> em quadros de texto antes do postext 1.39; <code>flow</code> em quadros de texto verticais ou da direita para a esquerda antes do postext 1.38.</td><td>Corrija ou defina o estilo de boxe; encurte o texto, adicione <code>shrink</code> ou dê uma célula maior ao quadro.</td></tr>
   </tbody>
 </table>
 
-Os avisos voltam no `contentWarnings` do documento, com o intervalo de origem da linha ou do atributo a que se referem (veja [Configuração › Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
+Todos os avisos são devolvidos em `contentWarnings` com o intervalo exato da linha ou atributo no Markdown (veja [Configuração › Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
 
-Uma configuração de quadrinhos que aceita uma entre poucas palavras e recebe outra, como `shape: 'ovl'` num estilo de balão ou `readingDirection: 'rlt'`, é lida com o valor padrão e aparece no painel Verificações como **Valor de configuração desconhecido** (`unknownConfigValue`), com o valor que o motor usou e a palavra mais próxima. As configurações verificadas são `readingDirection`, `artDirection`, o `borderStyle` e o `fit` de um estilo de quadro, o `writingMode`, o `textTransform`, o `dropFinalStop` e o `joinSameSpeaker` do letreiramento, e o `shape`, o `tail`, o `target`, o `position`, o `align` e o `textTransform` de um estilo de balão.
+Qualquer opção de quadrinhos baseada em palavras-chave que receba um valor não reconhecido — como `shape: 'ovl'` em um estilo de balão ou `readingDirection: 'rlt'` — assume o padrão e aparece no painel Verificações como **Valor de configuração desconhecido** (`unknownConfigValue`), mostrando o valor adotado e a palavra válida mais próxima. Os campos validados incluem `readingDirection`, `artDirection`, `borderStyle` e `fit` dos estilos de quadro, `writingMode`, `textTransform`, `dropFinalStop` e `joinSameSpeaker` do letreiramento, e `shape`, `tail`, `target`, `position`, `align` e `textTransform` dos estilos de balão.
 
 ## A partir do código
 
-Uma HQ não precisa de nada além de `buildDocument`: os recursos trazem os desenhos com as áreas seguras, as âncoras e as zonas a evitar, e a configuração pode trazer `comics`. O letreiramento mede o texto com as fontes carregadas; por isso, as fontes de letreiramento precisam ser carregadas antes da diagramação, como qualquer fonte: `comicFontFamilies(config, markdown)` lista as fontes de que os quadrinhos de um documento precisam (a fonte de letreiramento, as fontes de cada estilo de balão, as do elenco e as que as linhas do roteiro indicam com `font=`), e `markdownHasComics(markdown)` indica se um texto tem páginas de quadrinhos ou tiras. No PDF, o provedor de fontes recebe o pedido dessas fontes como de qualquer outra.
+Compor quadrinhos via código exige apenas `buildDocument`: inclua áreas seguras, âncoras e zonas a evitar nos recursos e adicione a seção `comics` à configuração. Como o letreiramento mede glifos nas fontes reais, carregue as famílias necessárias antes da diagramação: `comicFontFamilies(config, markdown)` lista todas as fontes usadas pelos quadrinhos do documento (letreiramento base, estilos de balão, elenco e atributos `font=` no roteiro), e `markdownHasComics(markdown)` verifica rapidamente se um capítulo contém páginas de quadrinhos ou tiras. Na exportação em PDF, o `fontProvider` recebe a solicitação dessas famílias como de qualquer outra fonte do livro.
 
-A HQ diagramada fica no VDT: `page.comic` (`VDTComicPage`) guarda a moldura, o sentido de leitura, os quadros na ordem de leitura (polígono, borda, fundo, o recorte do desenho como `art.source` e `art.box`), os divisores (com o intervalo de origem do valor `split` em que gravam) e os balões (caminho do contorno, blocos de texto, ponta do rabicho, tipo, personagem). A gramática das divisões é exportada para editores: `parseComicSplit`, `serializeComicSplit`, `moveComicSplitLine`, `splitComicCell` e `mergeComicCells` leem e reescrevem um valor `split`, mantendo os `*` sempre que possível. `comicArtCrop` e `comicCropFeasibleRange` calculam um recorte, e `comicArtPointToPage` leva um ponto de um desenho até a página.
+A geometria final fica disponível no VDT em `page.comic` (`VDTComicPage`), expondo moldura, sentido de leitura, quadros ordenados (polígono, borda, fundo e recorte calculado em `art.source` / `art.box`), divisores interativos (com o intervalo de origem do `split` editado por eles) e balões (caminho do contorno, blocos de texto, ponta do rabicho, tipo e personagem). Editores e ferramentas próprias também podem importar diretamente os utilitários de divisão e recorte: `parseComicSplit`, `serializeComicSplit`, `moveComicSplitLine`, `splitComicCell` e `mergeComicCells` leem e reescrevem strings `split` preservando `*` sempre que possível, enquanto `comicArtCrop`, `comicCropFeasibleRange` e `comicArtPointToPage` calculam recortes e projetam coordenadas fracionárias da arte na página.
 
 ## Limites conhecidos
 
-- **Só árvores de divisão.** Uma divisão corta cada célula em duas com uma linha que a atravessa inteira; por isso, não é possível escrever diagramações em que nenhuma linha cruza a página toda, como um cata-vento de quatro quadros em volta de um quinto. Os quadros sobrepostos e os desenhos que saem do quadro cobrem a maior parte do que essas diagramações pretendem.
-- **Formas de quadro.** Os quadros são polígonos convexos; quadros redondos ou irregulares, quadros sem borda, desenhos girados ou ampliados e linhas de movimento são feitos nos próprios desenhos, não pelo Postext.
-- **Letreiramento.** O rubi sobre uma base da direita para a esquerda fica de fora, e as outras anotações saem como texto simples dentro dos balões. O posicionamento é por quadro: os rabichos são impedidos de se cruzar por custo, não desviados uns dos outros, e o fluxo de um quadro para o seguinte não é equilibrado. Falas longas em células muito pequenas são informadas, não resolvidas. A proteção sobre um rosto não marcado é dimensionada a partir da boca e do ponto da cabeça (alguns ems quando a âncora não tem cabeça); por isso, num close, ela pode proteger mais a boca do que o rosto; marque o rosto.
-- **As tiras** não podem ocupar um número de colunas menor que o da página (`columns=2` numa página de três), e só são lidas no nível superior de um capítulo (não dentro de um boxe, de uma tabela ou de uma nota de rodapé). Uma citação na legenda de uma tira sai como foi escrita.
-- **Páginas duplas.** Um quadro arredondado cortado na lombada perde todos os cantos arredondados. Uma HQ da direita para a esquerda num livro com encadernação à esquerda continua abrindo na página da esquerda; por isso, o primeiro quadro dela cai na segunda página da página dupla.
-- **O desenho que sai do quadro** usa o recorte do desenho do quadro; por isso, o recorte transparente precisa ter o mesmo tamanho do desenho.
-- **Quadros de texto** numa página dupla: um quadro que cruza a lombada tem o texto na página que contém a maior parte dele, sem levá-lo para o outro lado da dobra. Um texto centralizado ou no pé de uma célula inclinada cuja diagonal deixa pouco espaço se limita à caixa de lados retos mais larga que cabe na célula.
-- **Saídas.** O texto alternativo de reserva de um quadro sem `alt` e sem `altText` é “Panel N”, em inglês. A navegação por regiões descreve os quadros inclinados pelas caixas delimitadoras. O Kindle Panel View copia a HQ de uma página uma vez por quadro, o que aumenta o arquivo, e não foi verificado no Kindle Previewer.
+- **Apenas árvores de divisão.** Todo corte atravessa a célula de ponta a ponta; por isso, grades não hierárquicas sem nenhuma linha contínua — como um cata-vento de quatro quadros em torno de um quadrado central — não podem ser descritas só com `split`. Quadros sobrepostos (`inset`) e recortes `pop` resolvem a maioria desses casos na prática.
+- **Formas convexas de quadro.** Os quadros são sempre polígonos convexos; quadros redondos, irregulares ou sem borda, desenhos rotacionados ou com zoom e linhas de velocidade devem ser feitos na própria ilustração.
+- **Casos extremos de letreiramento.** Anotações `:ruby` sobre texto da direita para a esquerda são omitidas, e outras anotações personalizadas saem como texto simples dentro dos balões. O posicionamento roda quadro a quadro: rabichos que se cruzam recebem penalidade de custo em vez de desvio geométrico explícito, e o ritmo visual não é equilibrado entre quadros vizinhos. Falas longas demais em células minúsculas disparam um aviso sem encolher o texto. Quando uma âncora omite a caixa `face`, a proteção automática em torno da boca e da cabeça (apenas alguns emes quando não há `head`) pode ficar justa demais em closes fechados — delimite o rosto explicitamente para obter o melhor resultado.
+- **Tiras.** Tiras não podem atravessar um subconjunto de colunas (como duas colunas de uma página de três) e só são reconhecidas no nível principal do capítulo (nunca dentro de boxes, tabelas ou notas de rodapé). Citações inseridas na legenda de uma tira saem exatamente como escritas.
+- **Páginas duplas.** Um quadro com cantos arredondados partido pela lombada perde o arredondamento em todos os cantos. Uma HQ da direita para a esquerda colocada dentro de um livro encadernado à esquerda ainda abre na página par esquerda, fazendo o quadro 1 cair na segunda página da dupla.
+- **Desenho que sai do quadro.** Como o recorte `pop` reutiliza exatamente a janela calculada para `art`, ambas as imagens precisam ter exatamente as mesmas dimensões em pixels.
+- **Quadros de texto.** Em páginas duplas, um quadro de texto que cruza a lombada é composto inteiro na página que abriga a maior parte da sua área, sem fluir pela dobra. Em células inclinadas, textos centralizados ou alinhados ao pé recuam para o maior retângulo reto sempre que as diagonais deixam largura insuficiente.
+- **Saídas.** Quadros sem `alt` nem `altText` recebem o texto alternativo padrão `"Panel N"`, em inglês. A navegação por regiões do EPUB representa quadros inclinados pelas respectivas caixas delimitadoras retangulares. O Kindle Panel View embute uma cópia da página de quadrinhos por quadro, aumentando o tamanho do arquivo, e ainda não foi verificado no Kindle Previewer.
 
 ## Referências
 

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Konfiguration: Kopf- und Fußzeilen',
   sidebarTitle: 'Kopf- und Fußzeilen',
-  description: 'Was oben und unten auf jeder Seite steht – Text mit Platzhaltern, Linien, Kästen, Bilder und Vektorpfade, getrennt für gerade und ungerade Seiten – und wie jedes Element platziert wird',
+  description: 'Kopf- und Fußzeilen mit Platzhaltern, Linien, Kästen, Bildern und Vektorpfaden gestalten – getrennt nach Seitenparität und -rolle sowie präzise verankert',
   lang: 'de',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 6,
   parent: 'configuration',
-  plainSummary: "Diese Seite behandelt, was oben und unten auf jeder Seite steht. Eine Kopf- oder Fußzeile kann die Seitenzahl, den Titel des Buchs oder des Kapitels, eine Linie, einen Kasten oder ein kleines Bild enthalten. Linke und rechte Seiten können Verschiedenes zeigen. Jedes Element kann links, in der Mitte oder rechts stehen oder im Rand neben dem Text. Kopf- und Fußzeile liegen innerhalb der Ränder und machen den Textbereich deshalb nie kleiner.",
+  plainSummary: "Diese Seite zeigt, wie Sie Kopf- und Fußzeilen sowie lebende Kolumnentitel auf jeder Buchseite gestalten. Sie können Text mit dynamischen Platzhaltern wie Seitenzahlen oder Kapitelüberschriften mit Linien, Hintergrundkästen, Bildern und eigenen Vektorpfaden frei kombinieren. Über Filter für Seitenparität und Seitenrolle steuern Sie genau, was auf linken Seiten, rechten Seiten und Kapitelauftakten erscheint. Da Kopf- und Fußzeilen innerhalb der bestehenden Seitenränder sitzen, bleibt Ihr Satzspiegel jederzeit gleich groß.",
 };
 
 # Konfiguration: Kopf- und Fußzeilen
@@ -17,20 +17,26 @@ export const metadata = {
 
 ## Kopf- und Fußzeilen
 
-Die Eigenschaften `header` und `footer` steuern die Felder für Kopf- und Fußzeile jeder Seite. Kopf- und Fußzeilen werden **innerhalb der vorhandenen Seitenränder** dargestellt – sie reservieren keinen zusätzlichen Platz und verkleinern den Satzspiegel nicht.
+Die Eigenschaften `header` und `footer` gestalten die lebenden Kolumnentitel, Paginas und begleitenden Linien am oberen und unteren Rand jeder Seite. Kopf- und Fußzeilen liegen **innerhalb der vorhandenen Seitenränder** – sie beanspruchen keinen zusätzlichen vertikalen Raum und verkleinern Ihren Satzspiegel nie.
 
-**Container-Rahmen.** Ein Element, das an `'container'` verankert ist, wird in den Randbereich zwischen dem Satzspiegel und der Schnittkante gesetzt und erstreckt sich über die Breite des Satzspiegels. Der Container der Kopfzeile reicht von der **oberen Schnittkante** bis zur Oberkante des Satzspiegels; der Container der Fußzeile von der Unterkante des Satzspiegels bis zur **unteren Schnittkante**. Anker `top-*` der Kopfzeile und Anker `bottom-*` der Fußzeile messen also von der Schnittkante aus, Anker `bottom-*` der Kopfzeile und Anker `top-*` der Fußzeile dagegen von der Kante des Satzspiegels. Der Container schließt nie den Anschnitt oder den Streifen der Schnittmarken ein, sodass eine Kopf- oder Fußzeile auf der beschnittenen Seite an derselben Stelle steht, ob `page.cutLines` ein- oder ausgeschaltet ist. Verankern Sie an `'page'` (dem Endformat) oder `'bleed'`, um über die Breite des Satzspiegels hinaus oder in den Anschnitt zu reichen.
+<Illustration name="HeadersFootersZones" data='{"title":"Kopf- und Fußzeilenbereiche auf geraden und ungeraden Seiten","desc":"Gerade Seiten zeigen meist Seitenzahl links und Buchtitel; ungerade Seiten zeigen Kapitel und Seitenzahl am Außenrand.","caption":"Kopf- und Fußzeilen passen sich automatisch an gerade, ungerade und Kapitelanfangsseiten an.","evenPage":"Gerade Seite (links)","oddPage":"Ungerade Seite (rechts)","headerZone":"Fußzeile · {section}","footerZone":"Fußzeile · {date}","bookTitle":"Buchtitel","chapterTitle":"{chapter}","leftFolio":"{page}","rightFolio":"{page}","bodyArea":"Satzspiegel"}' />
 
-Die Felder verwenden das einheitliche Modell der **Gestaltungsfelder**: Jedes Element hat eine `placement` mit einem `anchor` (am Container oder über `#id` an einem anderen Element), einem optionalen `offset` und einer optionalen `size`. Die alten flachen Felder `align`, `marginFromBody`, `marginFromEdge` und `width: 'full'` werden bei der Eingabe weiterhin akzeptiert und automatisch in die neue Form überführt; die entsprechende Beschreibung in der neuen Form ist unten dokumentiert.
+**Container-Rahmen.** Verankern Sie ein Element an `'container'`, sitzt es im Steg über bzw. unter dem Satzspiegel und erstreckt sich über dessen Breite:
+- Der **Kopfzeilen-Container** reicht von der **oberen Schnittkante** bis zur Oberkante des Satzspiegels.
+- Der **Fußzeilen-Container** reicht von der Unterkante des Satzspiegels bis zur **unteren Schnittkante**.
 
-Jedes Feld enthält eine Liste von Elementen der Arten **Text**, **Linie**, **Kasten**, **Bild** und **Pfad** (die Dekoration einer zusammengesetzten Seite nimmt außerdem **Verbinder** auf, siehe [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages#verbinder)). Die Reihenfolge im Array ist die Zeichenreihenfolge (das erste Element wird zuerst gezeichnet, das letzte obenauf). Das gilt unabhängig von den Ankern: Ein Element kann an einem später aufgeführten verankert sein (`anchor.to: '#ttl'`), sodass ein Hintergrundkasten zuerst kommen und trotzdem an dem Text ausgerichtet werden kann, hinter dem er liegt.
+Anker mit `top-*` in der Kopfzeile und `bottom-*` in der Fußzeile messen daher von der Schnittkante aus; umgekehrt messen `bottom-*` in der Kopfzeile und `top-*` in der Fußzeile von der Kante des Satzspiegels. Keiner der beiden Container umfasst Anschnitt oder Schnittmarken – ein Kolumnentitel steht auf der beschnittenen Seite also immer an derselben Stelle, gleichgültig ob `page.cutLines` aktiviert ist oder nicht. Um bis in die äußeren Stege, über das Endformat hinaus oder in den Anschnitt zu ragen, verankern Sie stattdessen an `'page'` (Endformat) oder `'bleed'`.
 
-**Mitgelieferte Standardwerte.** Wenn `header` oder `footer` `undefined` ist, wendet postext einen sinnvollen mitgelieferten Standard an statt eines leeren Felds:
+Jedes Kopf- und Fußzeilenfeld folgt dem einheitlichen Modell der **Gestaltungsfelder**: Jedes Element beschreibt seine Position über `placement` mit einem `anchor` (am Container, einem Seitenrahmen oder über `#id` an einem anderen Element), einem optionalen `offset` und einer optionalen `size`. Die früheren flachen Felder `align`, `marginFromBody`, `marginFromEdge` und `width: 'full'` werden bei der Eingabe weiterhin akzeptiert und automatisch in `placement` überführt.
 
-- **Standard-Kopfzeile:** `{title}` rechtsbündig auf ungeraden Seiten, `{chapterTitle}` linksbündig auf geraden Seiten und eine Linie über die ganze Breite – alles in der Hauptfarbe der Palette, Open Sans 8 pt/600, `marginFromBody` `16pt` (Text) / `13pt` (Linie).
-- **Standard-Fußzeile:** `{pageNumber}` zentriert auf jeder Seite in der Hauptfarbe der Palette, Open Sans 8 pt/600, `marginFromBody` `16pt`.
+Ein Feld nimmt eine geordnete Liste aus fünf Elementarten auf: **Text**, **Linie**, **Kasten**, **Bild** und **Pfad** (die Dekoration einer zusammengesetzten Seite unterstützt darüber hinaus **Verbinder**, siehe [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages#verbinder)). Die Reihenfolge im Array bestimmt die Zeichenreihenfolge von hinten nach vorn (das erste Element liegt ganz unten, das letzte obenauf) – unabhängig von den Verankerungen. Ein Element kann sich durchaus an einem später aufgeführten Element verankern (`anchor.to: '#ttl'`); so liegt etwa ein Hintergrundkasten sauber hinter einem Titel und richtet sich dennoch an ihm aus.
 
-Um auf die mitgelieferten Standardwerte zu verzichten, setzen Sie `header: { elements: [] }` (oder `footer: { elements: [] }`). Ein ausdrücklich leeres Array `elements` bleibt als „keine Elemente“ erhalten – nur `undefined` löst die Standardwerte aus.
+**Mitgelieferte Standardwerte.** Bleibt `header` oder `footer` auf `undefined`, wendet Postext statt leerer Ränder eine praxisnahe Buchtypografie an:
+
+- **Standard-Kopfzeile:** `{title}` rechtsbündig auf ungeraden Seiten, `{chapterTitle}` linksbündig auf geraden Seiten und eine Linie über die gesamte Satzspiegelbreite – alles in der Hauptfarbe der Palette, Open Sans 8 pt / 600, `marginFromBody` `16pt` (Text) bzw. `13pt` (Linie).
+- **Standard-Fußzeile:** `{pageNumber}` zentriert auf jeder Seite in der Hauptfarbe der Palette, Open Sans 8 pt / 600, `marginFromBody` `16pt`.
+
+Um ganz ohne Kopf- oder Fußzeile zu setzen, übergeben Sie ausdrücklich ein leeres Array: `header: { elements: [] }` oder `footer: { elements: [] }`. Nur `undefined` aktiviert die mitgelieferten Standardwerte.
 
 <table>
   <thead>
@@ -45,17 +51,17 @@ Um auf die mitgelieferten Standardwerte zu verzichten, setzen Sie `header: { ele
     <tr>
       <td><code>elements</code></td>
       <td><code>HeaderFooterElement[]</code></td>
-      <td>mitgelieferte Standardwerte bei <code>undefined</code>; <code>[]</code> schaltet ab</td>
-      <td>Geordnete Liste von Text-, Linien-, Kasten-, Bild- und Pfadelementen.</td>
+      <td>mitgelieferte Standardwerte bei <code>undefined</code>; <code>[]</code> deaktiviert</td>
+      <td>Geordnete Liste aus Text-, Linien-, Kasten-, Bild- und Pfadelementen, von hinten nach vorn gezeichnet.</td>
     </tr>
   </tbody>
 </table>
 
 ### Textelemente
 
-Textelemente stellen eine Vorlagenzeichenkette dar, in der Platzhalter ersetzt werden. Platzhalter verwenden die Syntax `{name}`; `{{` und `}}` geben wörtliche geschweifte Klammern aus.
+Textelemente geben eine Vorlage aus, in der dynamische Platzhalter (`{name}`) durch aktuelle Werte ersetzt werden; doppelte geschweifte Klammern (`{{` und `}}`) drucken wörtliche Klammern.
 
-Die Standardwerte in der folgenden Tabelle sind die eines Textelements, das Sie selbst hinzufügen. Die oben unter **Mitgelieferte Standardwerte** beschriebene Kopf- und Fußzeile sind fertige Elemente mit eigenen Werten (Open Sans 8 pt/600 in der Hauptfarbe der Palette), nicht die Standardwerte der Elemente.
+Die Standardwerte der folgenden Tabelle gelten für Textelemente, die Sie selbst anlegen. Die oben beschriebenen mitgelieferten Standards für Kopf- und Fußzeile sind fertige Voreinstellungen (Open Sans 8 pt / 600 in der Hauptfarbe der Palette), keine rohen Element-Standardwerte.
 
 <table>
   <thead>
@@ -71,49 +77,49 @@ Die Standardwerte in der folgenden Tabelle sind die eines Textelements, das Sie 
       <td><code>kind</code></td>
       <td><code>'text'</code></td>
       <td>—</td>
-      <td>Unterscheidungsmerkmal.</td>
+      <td>Typkennung des Elements.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Stabile ID, eindeutig innerhalb des Felds. Andere Elemente verankern sich daran mit <code>anchor.to: '#id'</code>. Die Sandbox vergibt beim Anlegen eine.</td>
+      <td>Stabile, innerhalb des Felds eindeutige ID, über die sich Geschwisterelemente mit <code>anchor.to: '#id'</code> verankern. Die Sandbox vergibt beim Anlegen automatisch eine ID.</td>
     </tr>
     <tr>
       <td><code>content</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Vorlagenzeichenkette. Unterstützt die unten aufgeführten Platzhalter sowie <code>{'{attr.<key>}'}</code> – ein Attribut, das in der H1-Zeile des aktuellen Kapitels steht (<code># Title {'{author="I. Zango"}'}</code>). Ein fehlendes Attribut wird ohne Warnung zu einer leeren Zeichenkette aufgelöst. Ein Zeilenumbruch – oder die beiden Zeichen <code>\n</code>, in der Vorlage oder in einem Attributwert geschrieben – beginnt immer eine neue Zeile, gleich welcher <code>overflow</code> gilt. Text, den ein Platzhalter aus dem Dokument übernimmt (ein Titel, ein Feld des Frontmatters), wird so ausgegeben, wie er geschrieben ist: Dort beginnt nur ein echter Zeilenumbruch, etwa ein Titelumbruch, eine neue Zeile.</td>
+      <td>Vorlagenzeichenkette mit Unterstützung für alle unten aufgeführten Platzhalter sowie <code>{'{attr.<key>}'}</code> für eigene Attribute an der H1-Zeile des aktiven Kapitels (<code># Title {'{author="I. Zango"}'}</code>); fehlende Attribute werden ohne Warnung als leerer String aufgelöst. Ein echter Zeilenumbruch – oder die Zeichenfolge <code>\n</code> in der Vorlage oder einem Attributwert – erzwingt unabhängig von <code>overflow</code> immer eine neue Zeile. Text aus dem Dokumentinhalt (Überschriften oder Frontmatter-Felder) wird wörtlich übernommen und bricht nur an echten Zeilenumbrüchen wie einem Titelumbruch um.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>Horizontale Ausrichtung der Zeilen im Kasten des Elements. <code>'justify'</code> dehnt die Wortzwischenräume jeder umbrochenen Zeile außer der letzten jedes Absatzes, sodass die Zeile den Kasten füllt; die Zeilen neben einer Initiale füllen den Platz daneben. Mit <code>hyphenate</code> wird ein Wort, das nicht in den Rest einer Blocksatzzeile passt, zusätzlich an einer Silbe getrennt, um sie zu füllen. Die letzte Zeile eines Absatzes, eine Zeile ohne dehnbaren Zwischenraum und ein Text, der nicht umbricht, werden linksbündig gesetzt. Text im Blocksatz wird Absatz für Absatz umbrochen, sodass Leerzeilen zwischen Absätzen als eine zählen. Canvas und PDF setzen jedes Wort dorthin, wo das Layout es platziert hat; das HTML vergrößert die Zwischenräume mit <code>word-spacing</code>. <code>'start'</code> und <code>'end'</code> folgen der <code>direction</code> des Texts: rechts und links bei einem Text von rechts nach links. <code>'left'</code> und <code>'right'</code> sind die eigenen Seiten des Kastens; in einer Gestaltung, die im Fluss einer Seite von rechts nach links gesetzt wird (ein Auftaktband, eine Überschriftengestaltung), ist der Fluss gespiegelt, sodass sie dessen Anfang und Ende sind, wie im Fließtext.</td>
+      <td>Horizontale Ausrichtung der Zeilen innerhalb des Elementkastens. <code>'justify'</code> setzt im Blocksatz und dehnt die Wortzwischenräume jeder umbrochenen Zeile außer der letzten jedes Absatzes (einschließlich der Zeilen neben einer Initiale). Ist zusätzlich <code>hyphenate</code> aktiviert, werden überlaufende Wörter an Silbengrenzen getrennt, um die Zeile sauber zu füllen. Absatzendzeilen, Zeilen ohne dehnbaren Zwischenraum und nicht umbrochene Texte bleiben linksbündig; Leerzeilen trennen Absätze (aufeinanderfolgende zählen als eine). Canvas und PDF platzieren jedes Wort exakt an seiner berechneten Position, HTML passt <code>word-spacing</code> an. <code>'start'</code> und <code>'end'</code> richten sich nach der <code>direction</code> des Texts (rechts bzw. links bei Schreibrichtung von rechts nach links). <code>'left'</code> und <code>'right'</code> bezeichnen die physischen Seiten des Kastens – außer in flussgespiegelten Feldern einer Rechts-nach-links-Seite (Auftaktbänder, Überschriftengestaltungen), wo sie sich wie im Fließtext als Anfang und Ende verhalten.</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'ltr' | 'rtl' | 'auto'</code></td>
       <td>die des Dokuments</td>
-      <td>Grundrichtung des Texts: wohin seine neutralen Zeichen gehen, in welcher Reihenfolge seine Folgen auf einer Zeile stehen und welche Seiten <code>'start'</code> und <code>'end'</code> bedeuten. <code>'auto'</code> liest den ersten stark gerichteten Buchstaben des aufgelösten Texts und greift sonst auf die <a href="/de/docs/configuration-language#schreibrichtung"><code>direction</code></a> des Dokuments zurück. Arabische und hebräische Folgen laufen unabhängig von der Grundrichtung von rechts nach links. Ein Text, der einen arabischen Buchstaben enthält, wird nie gesperrt (<code>letterSpacing</code> wird für den ganzen Text ignoriert), und seine Wörter werden beim Umbrechen oder Kürzen nie getrennt; ein Wort, das breiter als der Kasten ist, läuft über und wird als <code>unbreakableWordOverflow</code> gemeldet.</td>
+      <td>Grundschreibrichtung des Texts: Sie steuert die Platzierung neutraler Zeichen, die Reihenfolge bidirektionaler Textläufe auf einer Zeile und die Bedeutung von <code>'start'</code> und <code>'end'</code>. <code>'auto'</code> prüft den ersten stark gerichteten Buchstaben des aufgelösten Texts und fällt sonst auf die <a href="/de/docs/configuration-language#schreibrichtung"><code>direction</code></a> des Dokuments zurück. Arabische und hebräische Textläufe fließen unabhängig von der Grundrichtung stets von rechts nach links. Enthält ein Element arabische Buchstaben, wird <code>letterSpacing</code> für das gesamte Element ignoriert und kein Wort beim Umbrechen oder Kürzen getrennt; ein zu breites Wort läuft über und löst die Warnung <code>unbreakableWordOverflow</code> aus.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>Auf welchen Seiten das Element erscheint (Parität der Seitenzahl: Seite 1 ist ungerade).</td>
+      <td>Steuert die Sichtbarkeit nach Seitenparität (Seite 1 ist ungerade).</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Auf welchen <em>Seitenrollen</em> das Element erscheint, kombiniert mit <code>parity</code>. Nach der Platzierung wird jede Seite eingeordnet als <code>'blank'</code> (Vakatseite für die Parität oder als Trennseite oder ohne Inhalt), <code>'part'</code> (eine Teiltitelseite), <code>'opener'</code> (ihr erster Block ist eine Überschrift, deren Ebene über die ganze Seite reicht oder einen Seitenumbruch davor erzwingt – die erste Seite eines Kapitels), <code>'comic'</code> (eine Comicseite, <code>:::page</code>), <code>'composed'</code> (eine zusammengesetzte Seite, oder die <code>role</code>, die ihre Vorlage nennt) oder <code>'body'</code> (alles andere). <code>pages: 'body'</code> blendet einen Kolumnentitel auf Kapitelauftakten aus; <code>pages: 'opener'</code> zeigt eine Pagina nur dort. Eine Seite, die eine Tafel bis zum Endformat oder in den Anschnitt deckt (<code>placement.plate: 'trim' | 'bleed'</code>), ist <code>'plate'</code>: Dort wird nur ein Element gezeichnet, dessen <code>pages</code> diese Rolle nennt, auch keines mit <code>'all'</code>.</td>
+      <td>Steuert die Sichtbarkeit nach <em>Seitenrolle</em>, kombiniert mit <code>parity</code>. Nach dem Umbruch erhält jede Seite eine Rolle: <code>'blank'</code> (Vakatseite zur Paritätswahrung, als Trennseite oder ohne Inhalt), <code>'part'</code> (Teiltitelseite), <code>'opener'</code> (ihr erster Block ist eine seitenbreite oder einen Umbruch erzwingende Überschrift – der Kapitelauftakt), <code>'comic'</code> (eine Comicseite <code>:::page</code>), <code>'composed'</code> (eine zusammengesetzte Seite oder deren benutzerdefinierte <code>role</code>) oder <code>'body'</code> (alle übrigen Seiten). So blendet <code>pages: 'body'</code> Kolumnentitel auf Kapitelauftakten aus, während <code>pages: 'opener'</code> etwa eine besondere Fußzeile nur dort setzt. Ganzseitige Tafeln bis Endformat oder Anschnitt (<code>placement.plate: 'trim' | 'bleed'</code>) erhalten die Rolle <code>'plate'</code>: Auf ihnen erscheinen ausschließlich Elemente, deren <code>pages</code> ausdrücklich <code>'plate'</code> nennt (<code>'all'</code> wird dort ignoriert).</td>
     </tr>
     <tr>
       <td><code>when</code>, <code>unless</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Kopf- und Fußzeilen und die Dekoration einer Seitenvorlage: zeichnet das Element nur auf einer zusammengesetzten Seite, deren Seitenblock dieses Attribut setzt (<code>when</code>), oder lässt es dort weg (<code>unless</code>). Jede Elementart nimmt sie an. Siehe <a href="/de/docs/configuration-composed-pages#gezeichnet-wenn-die-seite-es-sagt">Gezeichnet, wenn die Seite es sagt</a>. Seit postext 1.50.</td>
+      <td>Für Kopf- und Fußzeilen sowie Dekorationen zusammengesetzter Seitenvorlagen: zeigt das Element nur an, wenn der Seitenblock dieses Attribut setzt (<code>when</code>), oder blendet es genau dann aus (<code>unless</code>). Funktioniert bei jeder Elementart. Siehe <a href="/de/docs/configuration-composed-pages#gezeichnet-wenn-die-seite-es-sagt">Gezeichnet, wenn die Seite es sagt</a>. Seit postext 1.50.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
@@ -124,8 +130,8 @@ Die Standardwerte in der folgenden Tabelle sind die eines Textelements, das Sie 
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
-      <td>die der Schrift</td>
-      <td>Die Ziffern des Elements: Seitenzahlen in <code>'oldstyle'</code> neben einem Text in Mediävalziffern. Das Element nennt eine eigene Familie, daher erreichen es die Ziffern des Grundtexts nicht. Siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten).</td>
+      <td>der Standard der Schrift</td>
+      <td>Ziffernart des Elements – etwa Paginas in <code>'oldstyle'</code> passend zu einem Grundtext mit Mediävalziffern. Da Gestaltungselemente ihre eigene Schriftfamilie benennen, erben sie die Zifferneinstellung des Grundtexts nicht automatisch. Siehe [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -143,7 +149,7 @@ Die Standardwerte in der folgenden Tabelle sind die eines Textelements, das Sie 
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Ob kursiv gesetzt wird.</td>
+      <td>Setzt den Text bei <code>true</code> kursiv.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -155,133 +161,133 @@ Die Standardwerte in der folgenden Tabelle sind die eines Textelements, das Sie 
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'ellipsis-start' | 'ellipsis-middle' | 'ellipsis-end' | 'clip'</code></td>
       <td><code>'wrap'</code> in Überschriften-, Teil- und Kastengestaltungen, sonst <code>'ellipsis-end'</code></td>
-      <td>Wie die Engine Text behandelt, der die verfügbare Breite des Elements überschreitet. <code>'wrap'</code> bricht die Zeile in mehrere Zeilen um; die Varianten mit Auslassungspunkten halten jede Zeile auf einer Zeile und kürzen sie mit <code>…</code> am Anfang, in der Mitte oder am Ende; <code>'clip'</code> schneidet hart am umschließenden Rechteck des Elements ab, ohne ein Zeichen einzufügen. Zeilenumbrüche im Inhalt gelten in jedem Modus: Die Modi mit Auslassungspunkten und Abschneiden kürzen bzw. beschneiden jede Zeile für sich. Ein Element, das <code>overflow</code> weglässt, übernimmt den Standardwert seines Felds: In einer Überschriftengestaltung (<code>advancedDesign.slot</code>), auf einer Teiltitelseite (<code>parts.design</code>, <code>parts.versoDesign</code>) oder in der <a href="/de/docs/configuration-callouts#gestaltung-im-kasten">Gestaltung eines Kastens</a> (<code>calloutStyles[].design</code>) bricht es um, in einem Kolumnentitel, einer Pagina oder einer Teilzeile des Inhaltsverzeichnisses (<code>toc.parts.design</code>, eine Zeile fester Höhe) endet es mit <code>…</code>. Setzen Sie <code>'wrap'</code> bei einem Kolumnentitel, der mehrere Zeilen lang werden kann (eine Adresse), oder Auslassungspunkte bei einer Dachzeile, die in einem Auftakt auf einer Zeile bleiben muss. Eine durch Auslassungspunkte gekürzte Zeile oder eine, deren Farbe über den Kasten hinaus abgeschnitten wird, wird als Inhaltswarnung <code>designTextTruncated</code> gemeldet, einmal pro Element und Seite (bei einem Kolumnentitel oder einer Pagina einmal pro Element und Kapitel). Eine Konfiguration, die vor postext 1.24 gespeichert wurde (<code>configVersion</code> 9 oder älter), wird bei jedem Überschriften- und Teiltext, der keinen Wert setzt, mit <code>'ellipsis-end'</code> gelesen, damit sich ihre Seiten nicht verschieben. Ein Text mit einer <code>dropCap</code> bricht unabhängig von dieser Einstellung um; mit <code>'clip'</code> werden seine Zeilen weiterhin am Rand eines Kastens fester Höhe abgeschnitten. <code>'ellipsis-end'</code> und <code>'ellipsis-start'</code> kürzen an einer Wortgrenze – <em>The history of…</em>, nicht <em>The history of th…</em> –, und kein Leerzeichen und kein verbindendes Satzzeichen (Komma, Doppelpunkt, Strich, Schrägstrich, öffnende Klammer) berührt die Auslassungspunkte. Ein Wort wird nur dann an beliebiger Stelle gekürzt, wenn die Wortgrenze ohne dieses Satzzeichen weniger als die Hälfte dessen behielte, was passt: ein einziges langes Wort oder eine URL (<em>http://exampl…</em>, nicht <em>http…</em>). Ein geschütztes Leerzeichen oder ein geschützter Bindestrich (U+2011, wie in <em>MS‑DOS</em>) ist keine Wortgrenze; <code>'ellipsis-middle'</code> kürzt an beliebiger Stelle, verwirft aber die Leerzeichen daneben. Bis postext 1.4 kürzte jeder Modus beim letzten Zeichen, das passte, Leerzeichen eingeschlossen.</td>
+      <td>Legt fest, wie überschüssige Textbreite behandelt wird: <code>'wrap'</code> bricht auf mehrere Zeilen um; die Auslassungsmodi kürzen jede Zeile mit <code>…</code> am Anfang, in der Mitte oder am Ende; <code>'clip'</code> schneidet hart am Elementkasten ab, ohne Auslassungszeichen einzufügen. Explizite Zeilenumbrüche im Inhalt wirken zuerst, sodass Auslassungs- und Schnittmodi jede Zeile einzeln behandeln. Die Standardwerte richten sich nach dem Feld: Überschriftengestaltungen (<code>advancedDesign.slot</code>), Teiltitelseiten (<code>parts.design</code>, <code>parts.versoDesign</code>) und <a href="/de/docs/configuration-callouts#gestaltung-im-kasten">Kastengestaltungen</a> (<code>calloutStyles[].design</code>) brechen standardmäßig um, während Kolumnentitel, Paginas und Teilzeilen im Inhaltsverzeichnis (<code>toc.parts.design</code> mit fester Zeilenhöhe) mit <code>…</code> gekürzt werden. Setzen Sie <code>'wrap'</code> bei mehrzeiligen Kolumnentiteln (wie einer Adresse) bzw. einen Auslassungsmodus bei einer einzeiligen Dachzeile im Kapitelauftakt. Jede gekürzte oder sichtbar beschnittene Zeile löst eine Inhaltswarnung <code>designTextTruncated</code> aus (einmal pro Element und Seite bzw. pro Element und Kapitel bei Kopf- und Fußzeilen). Konfigurationen, die vor postext 1.24 gespeichert wurden (<code>configVersion</code> 9 oder älter), verwenden überall <code>'ellipsis-end'</code>, damit sich bestehende Umbrüche nicht verschieben. Texte mit <code>dropCap</code> brechen immer um (wobei <code>'clip'</code> weiterhin gegen eine feste Höhe beschneidet). <code>'ellipsis-end'</code> und <code>'ellipsis-start'</code> trennen sauber an Wortgrenzen – <em>The history of…</em> statt <em>The history of th…</em> – und entfernen anliegende Leerzeichen sowie verbindende Satzzeichen (Komma, Doppelpunkt, Strich, Schrägstrich, öffnende Klammer). Mitten im Wort wird nur gekürzt, wenn eine Wortgrenze weniger als die Hälfte des verfügbaren Raums übrig ließe, etwa bei einem überlangen Einzelwort oder einer URL (<em>http://exampl…</em> statt <em>http…</em>). Geschützte Leerzeichen und geschützte Bindestriche (U+2011, wie in <em>MS‑DOS</em>) bleiben untrennbar; <code>'ellipsis-middle'</code> schneidet an beliebiger Stelle und entfernt angrenzende Leerzeichen. (Bis postext 1.4 kürzte jeder Modus hart am letzten passenden Zeichen einschließlich Leerzeichen.)</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>Wo der Text in einem Kasten steht, der höher ist als seine Zeilen – eine feste <code>placement.size.height</code> oder ein Kasten, den ein verankerter Nachbar streckt. Sind die Zeilen höher als der Kasten (eine große Ziffer in einem Kasten fester Höhe, ein knapper <code>lineHeight</code>), laufen sie auf der Seite hinaus, die die Ausrichtung frei lässt, wie bei der Flex-Ausrichtung in CSS: <code>'bottom'</code> hält den Fuß des letzten Zeilenkastens auf dem Fuß des Kastens und läuft oben hinaus, <code>'middle'</code> läuft an beiden Enden gleichmäßig hinaus, <code>'top'</code> am Fuß. Bis postext 1.4 hingen solche Zeilen unabhängig von der Ausrichtung immer am oberen Rand. Eine <code>dropCap</code> bewegt sich mit ihren Zeilen (bis postext 1.4 blieb sie oben in einem Kasten, in dem <code>'middle'</code> oder <code>'bottom'</code> die Zeilen nach unten verschob).</td>
+      <td>Vertikale Positionierung innerhalb eines Kastens, der höher als seine Textzeilen ist (über eine feste <code>placement.size.height</code> oder einen gestreckten Anker). Übersteigt die Textgesamthöhe den Kasten – etwa bei einer großen Displayziffer oder knappem <code>lineHeight</code> –, ragt der Überlauf analog zur CSS-Flex-Ausrichtung an der freien Seite hinaus: <code>'bottom'</code> hält die letzte Zeile am unteren Rand und läuft nach oben über, <code>'middle'</code> verteilt den Überlauf gleichmäßig nach oben und unten, <code>'top'</code> läuft nach unten über. Eine <code>dropCap</code> wandert mit ihren Zeilen mit. (Bis postext 1.4 hingen überlaufende Zeilen und Initialen immer oben.)</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number | Dimension</code></td>
       <td><code>1.2</code></td>
-      <td>Zeilenabstand der Zeilen des Elements. Eine Zahl ist ein Vielfaches von <code>fontSize</code>. Eine <code>Dimension</code> wird ebenfalls akzeptiert, so wie jeder andere Zeilenabstand der Konfiguration geschrieben wird: <code>em</code> / <code>rem</code> ist dasselbe Vielfache, und eine absolute Länge (<code>pt</code>, <code>mm</code>, <code>px</code> …) ist der Abstand zwischen den Grundlinien – <code>{"{ value: 15.5, unit: 'pt' }"}</code> setzt 15,5 pt Zeilenabstand unabhängig von der Schriftgröße. Alles andere (null, eine negative Zahl, eine fehlerhafte Dimension) erhält den Standardwert. Bis postext 1.4 machte eine <code>Dimension</code> hier die Höhe der Gestaltung unmessbar: Ein Auftakt reservierte dann überhaupt keinen Platz, nicht einmal seine <code>minHeight</code>, und der Fließtext lief unter den Titel.</td>
+      <td>Zeilenabstand bzw. Durchschuss. Akzeptiert ein einheitenloses Vielfaches von <code>fontSize</code> oder eine <code>Dimension</code>: <code>em</code> / <code>rem</code> wirkt wie dasselbe Vielfache, während absolute Längen (<code>pt</code>, <code>mm</code>, <code>px</code> …) den festen Abstand von Grundlinie zu Grundlinie angeben – etwa setzt <code>{"{ value: 15.5, unit: 'pt' }"}</code> einen Durchschuss von 15,5 pt unabhängig von der Schriftgröße. Null, negative Werte oder fehlerhafte Angaben fallen auf den Standardwert zurück. (Bis postext 1.4 machte eine <code>Dimension</code> die Gestaltungshöhe unmessbar, sodass Kapitelauftakte keinen Platz reservierten und der Fließtext in den Titel lief.)</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Laufweite: zusätzlicher Vorschub nach jedem Zeichen, Leerzeichen eingeschlossen, genau wie bei <code>letter-spacing</code> in CSS. Gemessene Breiten wachsen mit, sodass ein Kasten mit automatischer Breite eng bleibt. Die Glyphen ändern sich nie: Die Ligaturen der Schrift bleiben im Canvas, im HTML, im EPUB und im PDF erhalten (bis postext 1.27 verwarfen Canvas und HTML sie in gesperrtem Gestaltungstext, der dadurch breiter ausfiel als gemessen). Eine hebräische Folge wird wie lateinischer Text gesperrt; nur ein Text mit arabischen Buchstaben nicht. Die Sperrung nach dem letzten Zeichen einer Zeile bleibt bei ihrer Ausrichtung und bei einem Kasten mit automatischer Breite unberücksichtigt, sodass ein zentrierter gesperrter Titel auf seinen Buchstaben zentriert ist, ein rechtsbündiger an der Kante endet und der letzte Buchstabe einer Blocksatzzeile die Kante erreicht (bis postext 1.4 standen sie eine halbe oder ganze Sperreinheit weiter links, und ein Element, das rechts an einem gesperrten verankert war, stand eine Sperreinheit weiter entfernt). Ein negativer Wert rückt die Buchstaben enger zusammen – ein Displaytitel in 36 pt erhält oft <code>&#123; value: -0.3, unit: 'pt' &#125;</code> –, und die Breiten schrumpfen entsprechend; Canvas, HTML und PDF zeichnen ihn gleich (bis postext 1.4 wurde ein negativer Wert ohne Warnung als <code>0</code> gesetzt).</td>
+      <td>Laufweite (Sperrung): zusätzlicher horizontaler Vorschub nach jedem Zeichen einschließlich Leerzeichen, genau wie <code>letter-spacing</code> in CSS. Gemessene Kastenbreiten wachsen mit, sodass Elemente mit automatischer Breite eng anliegen; OpenType-Ligaturen bleiben im Canvas, HTML, EPUB und PDF vollständig erhalten (bis postext 1.27 verwarfen Canvas und HTML sie bei gesperrtem Gestaltungstext, was zu Breitenabweichungen führte). Hebräische Textläufe werden wie lateinischer Text gesperrt, nur Texte mit arabischen Buchstaben ignorieren <code>letterSpacing</code>. Der Vorschub nach dem letzten Zeichen einer Zeile fließt nicht in Ausrichtung und Breitenmessung ein – zentrierte Titel sitzen optisch genau in der Mitte, rechtsbündige und Blocksatzzeilen schließen sauber an der Kante ab (bis postext 1.4 verschob der letzte Vorschub Ausrichtung und rechts verankerte Nachbarelemente). Negative Werte rücken Displaytypen enger zusammen – bei einem 36-pt-Titel oft <code>&#123; value: -0.3, unit: 'pt' &#125;</code> – und liefern in Canvas, HTML und PDF identische Ergebnisse (bis postext 1.4 wurden negative Werte stillschweigend auf <code>0</code> gesetzt).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Umwandlung der Groß- und Kleinschreibung, angewendet auf den aufgelösten Text, Platzhalter eingeschlossen – etwa ein Teiltitel, der im Inhaltsverzeichnis in Versalien gesetzt wird.</td>
+      <td>Schreibweisenumwandlung auf dem aufgelösten Text einschließlich Platzhaltern – praktisch etwa für Kolumnentitel oder Teiltitel im Inhaltsverzeichnis in Versalien.</td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td><code>ElementBoxStyle</code></td>
       <td>—</td>
-      <td>Optionaler Hintergrund und Kontur, die hinter dem Text gezeichnet werden: <code>backgroundColor</code>, <code>borderColor</code>, <code>borderWidth</code>, <code>borderRadius</code> und ein <code>padding</code> pro Seite, das den Kasten über den Text hinaus vergrößert (die Felder siehe <a href="#kastenelemente">Kastenelemente</a>).</td>
+      <td>Optionaler Hintergrund und Rahmen direkt hinter dem Text: unterstützt <code>backgroundColor</code>, <code>borderColor</code>, <code>borderWidth</code>, <code>borderRadius</code> und ein seitenspezifisches <code>padding</code>, das den Kasten um den Text erweitert (Details siehe <a href="#kastenelemente">Kastenelemente</a>).</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>&#123; lines, fontFamily, fontWeight, fontSize, color, gap &#125;</code></td>
       <td>—</td>
-      <td>Initiale: der erste Buchstabe groß neben den ersten <code>lines</code> Zeilen gesetzt (Standardwert 2), in eigener Schrift, Schriftstärke und Farbe, im Abstand <code>gap</code> vom Text. Der Buchstabe steht auf der Grundlinie der letzten Zeile, die er überspannt, und <code>fontSize</code> ist standardmäßig die Größe, die seine Oberkante auf die Höhe der Versalien der ersten Zeile bringt: die Textgröße plus <code>lines</code> − 1 Zeilenabstände, wobei die Versalhöhe als 0,72 der Schriftgröße angenommen wird (eine Schrift, deren Versalien deutlich höher oder niedriger sind, braucht eine eigene <code>fontSize</code>). Ein Text mit einer Initiale bricht unabhängig von seinem <code>overflow</code> um; mit <code>'clip'</code> werden seine Zeilen weiterhin am Rand eines Kastens fester Höhe abgeschnitten. Eine mit der Palette verknüpfte <code>color</code> folgt wie der Rest der Gestaltung den Paletten von Teilen und Abschnitten. In einer Überschriftengestaltung reserviert der Buchstabe keinen Platz unter dem Text: Der Teil seines Zeilenkastens unter seiner Grundlinie schiebt den Fließtext nicht nach unten. Ein Buchstabe mit Unterlänge (ein Q oder ein J in vielen Schriften) kann dann in den Raum unter der Gestaltung reichen: Geben Sie der Überschrift dafür einen <code>marginBottom</code>. Bis postext 1.4 machte die Standardgröße den Buchstaben so hoch wie alle Zeilenkästen, die er überspannt, sodass seine Oberkante über der ersten Zeile stand; ein <code>overflow</code> außer <code>'wrap'</code> ließ den Buchstaben ohne Warnung weg; eine Palette eines Abschnitts oder Teils ließ seine Farbe unverändert; und ein Buchstabe, der so tief war wie der Text daneben, konnte den Fließtext eine Rasterlinie tiefer schieben. Früher gespeicherte Konfigurationen behalten die Größe von 1.4, ausgeschrieben als <code>fontSize</code> (siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>). Eine Initiale im laufenden Text wird stattdessen über die Absatz- und Überschriftenformate eingestellt (siehe <a href="/de/docs/configuration-text#initialen">Initialen</a>), wobei ihre Versalhöhen aus den Schriften gemessen werden.</td>
+      <td>Setzt den ersten Buchstaben als Initiale über die ersten <code>lines</code> Zeilen (Standard <code>2</code>) mit eigener Schrift, Stärke, Farbe und <code>gap</code> zum Fließtext. Die Initiale steht auf der Grundlinie ihrer letzten überspannten Zeile; fehlt <code>fontSize</code>, berechnet Postext die Größe so, dass ihre Oberkante mit den Versalien der ersten Zeile abschließt (Textgröße plus <code>lines</code> − 1 Zeilenabstände bei angenommener Versalhöhe von 0,72 der Schriftgröße – bei Schriften mit auffällig hohen oder niedrigen Versalien geben Sie eine eigene <code>fontSize</code> an). Text mit Initiale bricht unabhängig von <code>overflow</code> um (wobei <code>'clip'</code> weiterhin an einer festen Kastenhöhe abschneidet), und palettengebundene Farben folgen Teil- und Abschnittspaletten. In Überschriftengestaltungen erhöht die Unterlänge einer Initiale unter ihrer Grundlinie die reservierte Höhe nicht – geben Sie Buchstaben mit Unterlänge wie Q oder J bei Bedarf etwas mehr <code>marginBottom</code>. (Bis postext 1.4 umfasste die Standardgröße alle überspannten Zeilenkästen und ragte über die erste Zeile hinaus, andere <code>overflow</code>-Werte als <code>'wrap'</code> unterdrückten die Initiale stillschweigend, Palettenwechsel griffen nicht, und tiefe Initialen konnten den Text um eine Rasterzeile verschieben; ältere Pakete schreiben die 1.4-Größe explizit als <code>fontSize</code> fest – siehe <a href="/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat">Pakete, die postext 1.4 oder früher geschrieben hat</a>.) Für Initialen im laufenden Fließtext verwenden Sie stattdessen die Absatz- und Überschriftenformate (siehe <a href="/de/docs/configuration-text#initialen">Initialen</a>), die echte Versalhöhen direkt aus den Schriften messen.</td>
     </tr>
     <tr>
       <td><code>paragraphIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Erstzeileneinzug jedes Absatzes nach dem ersten. Ein Zeilenumbruch im Inhalt – oder die beiden Zeichen <code>\n</code> bei Text aus einem Attributwert – trennt Absätze; aufeinanderfolgende Zeilenumbrüche zählen als einer.</td>
+      <td>Erstzeileneinzug für jeden Absatz ab dem zweiten. Zeilenumbrüche im Inhalt – oder wörtliches <code>\n</code> in Attributwerten – trennen Absätze (aufeinanderfolgende Zeilenumbrüche zählen als einer).</td>
     </tr>
     <tr>
       <td><code>hyphenate</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Bei <code>true</code> und umbrechendem Text (<code>overflow: 'wrap'</code> oder eine <code>dropCap</code>, die immer umbricht) werden lange Wörter, die nach einem regulären Zeilenumbruch immer noch überlaufen würden, an Silbengrenzen getrennt (in der Silbentrennungssprache des Dokuments), mit einem weichen Trennstrich an der Trennstelle. In einem Text im Blocksatz (<code>align: 'justify'</code>) wird ein Wort, das nicht in den Rest einer Zeile passt, zusätzlich an seiner letzten passenden Trennstelle getrennt, um die Zeile zu füllen.</td>
+      <td>Bei <code>true</code> auf umbrechendem Text (<code>overflow: 'wrap'</code> oder bei einer <code>dropCap</code>) trennt die Engine überlaufende Wörter anhand der Silbentrennungssprache des Dokuments mit einem weichen Trennstrich. Bei Blocksatz (<code>align: 'justify'</code>) trennt sie zusätzlich Wörter an der letzten passenden Silbe, um zu lockere Zeilen zu schließen.</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Liest den aufgelösten Text – Platzhalterwerte eingeschlossen – als Inline-Markdown: <code>**bold**</code>, <code>*italic*</code>, <code>^superscript^</code>, <code>~subscript~</code>. Ist die Option ausgeschaltet, werden die Auszeichnungszeichen so ausgegeben, wie sie geschrieben sind. In einer Überschriftengestaltung behält <code>{'{titleText}'}</code> dann die eigenen fetten, kursiven, hoch- und tiefgestellten Folgen der Überschrift (<code>*Pneumocystis*</code>, <code>CO~2~</code>), während ihre übrigen Zeichen maskiert werden, damit sie so ausgegeben werden, wie sie geschrieben sind (seit postext 1.19). Siehe <a href="#inline-auszeichnungen-und-konturen">Inline-Auszeichnungen und Konturen</a>.</td>
+      <td>Parst den aufgelösten Text (einschließlich Platzhalterwerten) als Inline-Markdown: <code>**bold**</code>, <code>*italic*</code>, <code>^superscript^</code> und <code>~subscript~</code>. Bei <code>false</code> erscheinen die Syntaxzeichen wörtlich. Seit postext 1.19 behält <code>{'{titleText}'}</code> in Überschriftengestaltungen dadurch eigene fette, kursive, hoch- und tiefgestellte Passagen der Überschrift (wie <code>*Pneumocystis*</code> oder <code>CO~2~</code>), während übrige Zeichen sicher maskiert und wörtlich gedruckt werden. Siehe <a href="#inline-auszeichnungen-und-konturen">Inline-Auszeichnungen und Konturen</a>.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>&#123; width, color?, hollow? &#125;</code></td>
       <td>—</td>
-      <td>Kontur um die Buchstaben: <code>width</code> (eine <code>Dimension</code>, auf den Glyphenkanten zentriert), <code>color</code> (Standardwert: die Textfarbe; eine Initiale nimmt ihre eigene Farbe) und <code>hollow</code> (<code>true</code> zeichnet nur die Kontur). Siehe <a href="#inline-auszeichnungen-und-konturen">Inline-Auszeichnungen und Konturen</a>.</td>
+      <td>Zeichnet eine Kontur um jede Glyphe: <code>width</code> (eine auf den Glyphenkanten zentrierte <code>Dimension</code>), <code>color</code> (Standardwert: Textfarbe; Initialen übernehmen ihre eigene Farbe) und <code>hollow</code> (<code>true</code> zeichnet nur den Umriss ohne Füllung). Siehe <a href="#inline-auszeichnungen-und-konturen">Inline-Auszeichnungen und Konturen</a>.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Zeichnet die Buchstaben als Punktreihen entlang der Mitte ihrer Striche, zum Nachspuren für Kinder: <code>spacing</code> zwischen zwei Punkten (Standardwert <code>0.1em</code>) und <code>size</code> eines Punkts (Standardwert <code>0.05em</code>), beide relativ zur Textgröße. Das Layout ändert sich nicht. Nicht bei vertikalem Text. Siehe <a href="#inline-auszeichnungen-und-konturen">Inline-Auszeichnungen und Konturen</a>.</td>
+      <td>Stellt Buchstaben als gleichmäßige Punktreihen entlang der Strichmitte dar, etwa für Schreiblernhefte zum Nachspuren: <code>spacing</code> zwischen den Punkten (Standardwert <code>0.1em</code>) und Punktgröße <code>size</code> (Standardwert <code>0.05em</code>), jeweils relativ zur Schriftgröße. Verändert das Layout nicht; bei vertikalem Text nicht unterstützt. Siehe <a href="#inline-auszeichnungen-und-konturen">Inline-Auszeichnungen und Konturen</a>.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; gap?, count? &#125;</code></td>
       <td>—</td>
-      <td>Setzt einen einzeiligen Text hinter sich selbst noch einmal, im Abstand <code>gap</code> (Standardwert <code>1em</code>), so oft ganz, wie sein Platz fasst, oder höchstens <code>count</code>-mal: eine Reihe von Kopien eines Worts zum Nachspuren. Die Kopien bilden eine Zeile, werden als Ganzes ausgerichtet und beginnen auf der Seite, auf der die Textrichtung beginnt. Ein umbrechender Text, ein vertikaler oder einer mit Initiale wird nur einmal gesetzt.</td>
+      <td>Wiederholt einen einzeiligen Text waagerecht über die verfügbare Breite im Abstand <code>gap</code> (Standardwert <code>1em</code>), bis der Platz gefüllt oder höchstens <code>count</code> Wiederholungen erreicht sind – ideal für Schreibübungszeilen. Alle Kopien bilden zusammen eine Zeile und beginnen auf der Startseite der Schreibrichtung. Umbrechender Text, vertikaler Text und Initialen werden nur einmal gesetzt.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code> setzt den Text von oben nach unten, die Zeilen von rechts nach links, die Zeichen aufrecht: ein Kolumnentitel am Vorderschnitt entlang, ein senkrechter Titel neben einem waagerecht gesetzten Kapitel. Siehe <a href="#vertikale-textelemente">Vertikale Textelemente</a>.</td>
+      <td><code>'vertical-rl'</code> setzt Text von oben nach unten in von rechts nach links laufenden Spalten mit aufrechten CJK-Zeichen – ideal für Kolumnentitel am Vorderschnitt oder senkrechte Titel neben waagerecht gesetzten Kapiteln. Siehe <a href="#vertikale-textelemente">Vertikale Textelemente</a>.</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Nur Überschriften- und Kastengestaltungen: ob das Element zur Höhe zählt, die die Überschrift im Textfluss reserviert, oder zur Höhe des Bands einer Kastengestaltung (<code>calloutStyles[].design</code>). <code>false</code> für Dekoration, die unter dem Text liegen darf (ein Siegel am Seitenfuß, eine Umrandung, ein seitliches Band). Siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>. Kopfzeilen-, Fußzeilen- und Teilgestaltungen ignorieren es.</td>
+      <td>Nur in Überschriften- und Kastengestaltungen: steuert, ob das Element zur Höhe zählt, die die Überschrift (bzw. das Band unter <code>calloutStyles[].design</code>) im Textfluss reserviert. Auf <code>false</code> setzen für reine Dekoration unter oder neben dem Text (Ecksiegel, Rahmen, Randband). Siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>. In Kopfzeilen, Fußzeilen und Teilgestaltungen ohne Wirkung.</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>Absoluter Abstand zwischen der dem Satzspiegel zugewandten Kante des Elements und der Kante des Satzspiegels. Unabhängig von anderen Elementen. Wird in <code>placement.offset.y</code> überführt.</td>
+      <td>Veraltetes flaches Feld: Abstand von der dem Satzspiegel zugewandten Kante des Elements zur Satzspiegelkante, unabhängig von anderen Elementen. Wird automatisch in <code>placement.offset.y</code> überführt.</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Horizontaler Einzug von der ausgerichteten Inhaltskante. Gilt nur, wenn <code>align</code> <code>'left'</code> oder <code>'right'</code> ist. Wird in <code>placement.offset.x</code> überführt.</td>
+      <td>Veraltetes flaches Feld: horizontaler Einzug von der ausgerichteten Kante bei <code>align: 'left'</code> oder <code>'right'</code>. Wird automatisch in <code>placement.offset.x</code> überführt.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>abgeleitet aus <code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code></td>
-      <td>Erweiterte Platzierung (siehe unten). Wenn gesetzt, hat sie Vorrang vor den alten flachen Feldern.</td>
+      <td>Einheitliches Platzierungsmodell (siehe unten). Hat Vorrang vor den flachen Feldern, sobald es gesetzt ist.</td>
     </tr>
   </tbody>
 </table>
 
 Verfügbare Platzhalter:
 
-- `{pageNumber}` – Seitenzahl der aktuellen Seite, ab 1 gezählt.
-- `{totalPages}` – Gesamtzahl der Seiten des Dokuments. In einem Buch, das Kapitel für Kapitel gesetzt wird (die Sandbox, `buildBundle`), ist jedes Kapitel ein Dokument, dies ist also die eigene Seitenzahl des Kapitels.
-- `{bookTotalPages}` – Gesamtzahl der Seiten des ganzen Buchs: jedes Kapitel, Vakatseiten eingeschlossen. Bei einem für sich allein gesetzten Dokument entspricht sie `{totalPages}`. Siehe [Seitenzahl des ganzen Buchs](#seitenzahl-des-ganzen-buchs) unten.
-- `{title}`, `{subtitle}`, `{author}`, `{publishDate}` – Werte aus `content.metadata`. Unbekannte oder leere Metadaten ergeben eine leere Zeichenkette (und lösen in der Sandbox eine Warnung aus).
-- `{chapterTitle}` – Text der letzten H1 auf oder vor der aktuellen Seite. Eine H1, deren [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) `runningChapter: false` setzt (eine Tafel, eine Karte), wird übergangen.
-- `{chapterNumber}` – die Nummer dieses Kapitels: die Nummer seiner H1, wenn die Ebene oder ihr Überschriftenstil eine `numberingTemplate` hat, sonst die Ordnungszahl des Kapitels (`1`, `2`…). Leer bei einem Kapitel ohne Nummer.
-- `{chapterTitleAtTop}`, `{chapterNumberAtTop}` – Titel und Nummer des Kapitels, das am Kopf der Seite gilt; sie unterscheiden sich von `{chapterTitle}` und `{chapterNumber}` auf einer Seite, auf der ein neues Kapitel unterhalb anderen Texts beginnt. Siehe [Kapitel am Kopf der Seite](#kapitel-am-kopf-der-seite) unten.
-- `{partTitle}`, `{partNumber}` – Titel und Nummer des aktuellen Teils (die letzte `:::part`-Seite auf oder vor der aktuellen Seite; Vakatseiten für die Parität direkt vor einer Teiltitelseite gehören bereits zu ihr). Leer vor dem ersten Teil.
-- `{firstMark.<key>}`, `{lastMark.<key>}` – das erste und letzte Leitwort der Seite: eine Überschrift einer Ebene (`h1`–`h6`) oder ein Eintrag eines Absatzformats. Siehe [Leitwörter](#leitwörter-erste-und-letzte-marke) unten.
+- `{pageNumber}` – fortlaufende Seitenzahl der aktuellen Seite, beginnend bei 1.
+- `{totalPages}` – Gesamtseitenzahl des aktuellen Dokuments. Wird ein Buch kapitelweise gesetzt (etwa in der Sandbox oder über `buildBundle`), bildet jedes Kapitel ein eigenes Dokument – dieser Platzhalter liefert dann die Seitenzahl des jeweiligen Kapitels.
+- `{bookTotalPages}` – Gesamtseitenzahl über das ganze Buch hinweg, einschließlich Vakatseiten. Bei einem einzeln gesetzten Dokument identisch mit `{totalPages}`. Siehe [Seitenzahl des ganzen Buchs](#seitenzahl-des-ganzen-buchs) unten.
+- `{title}`, `{subtitle}`, `{author}`, `{publishDate}` – Werte aus `content.metadata`. Fehlende oder leere Metadaten liefern einen leeren String (und lösen in der Sandbox eine Warnung aus).
+- `{chapterTitle}` – Titel der letzten H1 auf oder vor der aktuellen Seite. H1-Überschriften, deren [Überschriftenstil](/de/docs/configuration-styles#überschriftenstile) `runningChapter: false` setzt (etwa ganzseitige Tafeln oder Karten), werden übersprungen.
+- `{chapterNumber}` – Nummer des aktiven Kapitels: die formatierte H1-Nummer, sofern die Ebene oder ihr Überschriftenstil eine `numberingTemplate` definiert, sonst die Ordnungszahl des Kapitels (`1`, `2`…); leer bei unnummerierten Kapiteln.
+- `{chapterTitleAtTop}`, `{chapterNumberAtTop}` – Titel und Nummer des Kapitels, das am oberen Seitenrand gilt; sie weichen von `{chapterTitle}` und `{chapterNumber}` ab, wenn ein neues Kapitel erst weiter unten auf der Seite beginnt. Siehe [Kapitel am Kopf der Seite](#kapitel-am-kopf-der-seite) unten.
+- `{partTitle}`, `{partNumber}` – Titel und Nummer des aktuellen Teils (die letzte `:::part`-Seite auf oder vor der aktuellen Seite; Paritäts-Vakatseiten unmittelbar vor einer Teiltitelseite zählen bereits dazu). Vor dem ersten Teil leer.
+- `{firstMark.<key>}`, `{lastMark.<key>}` – erstes und letztes Leitwort der Seite, gewonnen aus einer Überschriftenebene (`h1`–`h6`) oder aus fett gesetzten Stichwörtern eines Absatzformats. Siehe [Leitwörter](#leitwörter-erste-und-letzte-marke) unten.
 
 #### Seitenzahl des ganzen Buchs
 
-`{bookTotalPages}` gibt die Seitenzahl des ganzen Buchs aus, die Zahl, die ein Leser in „Seite 12 von 348“ sieht. Sie zählt physische Seiten, Vakatseiten eingeschlossen, wie `{totalPages}`, aber über alle Kapitel hinweg:
+`{bookTotalPages}` gibt die gesamte physische Seitenzahl des Buchs aus – also die zweite Zahl in „Seite 12 von 348“ – und zählt dabei wie `{totalPages}` auch Vakatseiten über alle Kapitel hinweg mit:
 
-- **Ein für sich allein gesetztes Dokument** (`buildDocument` ohne `continuation`) ist das ganze Buch: `{bookTotalPages}` entspricht `{totalPages}`.
-- **`buildBundle`** setzt das Buch, addiert die Seiten aller Kapitel und setzt es mit dieser Summe ein weiteres Mal, sodass jedes Kapitel dieselbe Zahl ausgibt. Die Zahl verschiebt nie einen Seitenumbruch, deshalb genügt eine weitere Runde; eine Konfiguration, die `{bookTotalPages}` nicht verwendet, kostet nichts.
-- **Die Sandbox** übergibt jedem Kapitel die Summe, sobald die Seiten aller Kapitel bekannt sind. Bis dahin gibt ein Kapitel die Seiten bis zu seinem eigenen Ende aus. Der Export des ganzen Buchs im Tab PDF zählt die Seiten, die er setzt: Hat ein Kapitel eine andere Zahl ausgegeben, weil die übrigen Seiten noch nicht bekannt waren, setzt er das Buch ein weiteres Mal mit der Zahl, auf die die Kapitel gekommen sind.
-- **Eine Host-Anwendung, die Kapitel selbst setzt,** übergibt die Summe als `continuation.bookPageCount` (auch dem ersten Kapitel). Ohne sie zählt `{bookTotalPages}` die Seiten bis zum Ende des Dokuments (`continuation.pageIndexOffset` plus seine eigenen Seiten), was nur für das letzte Kapitel stimmt.
+- **Einzeln gesetztes Dokument** (`buildDocument` ohne `continuation`): Das Dokument ist zugleich das ganze Buch, `{bookTotalPages}` entspricht `{totalPages}`.
+- **`buildBundle`**: setzt zunächst alle Kapitel, addiert ihre Seitenzahlen und lässt einen kurzen zweiten Durchlauf mit der ermittelten Gesamtzahl folgen, sodass jedes Kapitel exakt denselben Wert ausgibt. Da diese Zahl keinen Seitenumbruch verschiebt, genügt ein einziger Zusatzdurchlauf – Konfigurationen ohne `{bookTotalPages}` verursachen keinerlei Mehraufwand.
+- **Sandbox**: übermittelt jedem Kapitel die Gesamtsumme, sobald alle Kapitel umbrochen sind (bis dahin zeigt jedes Kapitel den Stand bis zu seinem eigenen Ende). Beim Gesamtbuch-Export im Tab PDF erkennt Postext Kapitel mit vorläufiger Zahl und setzt sie automatisch mit dem endgültigen Gesamtwert neu.
+- **Eigene Host-Anwendungen**: übergeben Sie die Gesamtsumme in `continuation.bookPageCount` an jedes Kapitel (einschließlich Kapitel 1). Fehlt dieser Wert, zählt `{bookTotalPages}` nur bis zum Ende des jeweiligen Kapitels (`continuation.pageIndexOffset` plus eigene Seiten) – was einzig beim letzten Kapitel stimmt.
 
 ```ts
 footer: {
@@ -293,16 +299,16 @@ footer: {
 }
 ```
 
-`configUsesPlaceholder(config, 'bookTotalPages')` teilt einer Host-Anwendung mit, ob sich die Berechnung der Zahl lohnt.
+Mit `configUsesPlaceholder(config, 'bookTotalPages')` prüfen Sie vorab, ob Ihre Konfiguration den Platzhalter überhaupt nutzt und ein Zähldurchlauf nötig ist.
 
 #### Leitwörter: erste und letzte Marke
 
-Ein Wörterbuch setzt das erste und letzte Stichwort jeder Seite in ihren Kolumnentitel („Aback – Anchor“), ein Nachschlagewerk den ersten und letzten Abschnitt. `{firstMark.<key>}` und `{lastMark.<key>}` geben sie aus. Der Schlüssel legt fest, was auf einer Seite als Marke gilt:
+Wörterbücher drucken das erste und letzte Stichwort einer Seite als Kolumnentitel („Aback – Anchor“), Nachschlagewerke zeigen oft den ersten und letzten Abschnitt der Doppelseite. `{firstMark.<key>}` und `{lastMark.<key>}` erzeugen diese Leitwörter automatisch. Der `<key>` bestimmt, welche Elemente als Marke gelten:
 
-- **`h1` bis `h6`**: eine Überschrift dieser Ebene. Die Marke ist ihr Text, ohne die Nummer.
-- **Die ID eines Absatzformats** (`entry`): ein Absatz eines Containers `:::paragraphs{style="entry"}`. Die Marke ist die fette Folge, mit der der Absatz beginnt, das Stichwort, ohne das schließende Satzzeichen: `**Aback.** Said of…` markiert `Aback`. Ein Absatz, der nicht mit fettem Text beginnt, setzt keine Marke.
+- **`h1` bis `h6`**: jede Überschrift dieser Ebene, verwendet wird ihr Titeltext ohne Kapitelnummer.
+- **ID eines Absatzformats** (`entry`): jeder Absatz innerhalb eines Containers `:::paragraphs{style="entry"}`. Postext übernimmt die eröffnende fette Textfolge als Stichwort und streift abschließende Satzzeichen ab (`**Aback.** Said of…` setzt die Marke `Aback`). Absätze ohne fett gesetzten Anfang erzeugen keine Marke.
 
-`{firstMark.<key>}` ist die erste Marke, die auf der Seite beginnt, und `{lastMark.<key>}` die letzte. Eine Seite, auf der keine Marke beginnt (ein langer Eintrag, der weiterläuft), gibt für beide die geltende Marke aus, also die letzte davor. Seiten vor der ersten Marke geben nichts aus; in einem Buch, das Kapitel für Kapitel gesetzt wird, ist das die erste Marke des Kapitels, da Marken nicht von einem Kapitel ins nächste übernommen werden. Eine Überschrift oder ein Absatz, der über Seiten geteilt ist, markiert nur die Seite, auf der er beginnt. Der Schlüssel wird nach dem Punkt aus Buchstaben, Ziffern, `_` und `-` geschrieben und beginnt mit einem Buchstaben oder `_`; ein unbekannter Schlüssel ergibt nichts.
+`{firstMark.<key>}` liefert die erste Marke, die auf der Seite *beginnt*, und `{lastMark.<key>}` die letzte. Läuft ein langer Eintrag über eine ganze Seite weiter, ohne dass dort eine neue Marke startet, geben beide Platzhalter die fortgeführte aktive Marke von früheren Seiten aus. Seiten vor der ersten Marke bleiben leer (bei kapitelweiser Verarbeitung werden Marken an Kapitelgrenzen zurückgesetzt). Eine Überschrift oder ein Eintrag über einen Seitenumbruch hinweg markiert nur die Seite, auf der er beginnt. Schlüssel erlauben Buchstaben, Ziffern, `_` sowie `-` und beginnen mit einem Buchstaben oder `_`; unbekannte Schlüssel bleiben leer.
 
 ```md
 :::paragraphs{style="entry"}
@@ -322,16 +328,18 @@ header: {
 }
 ```
 
-Leitwörter sind Kolumnentitel: Sie werden in den Feldern von Kopf- und Fußzeile aufgelöst (einschließlich `header` und `footer` eines Überschriftenstils) und ergeben in Überschriften-, Teil- und Inhaltsverzeichnisgestaltungen nichts; in Überschriften- und Teilgestaltungen markiert das Bedienfeld Prüfungen sie als unbekannte Platzhalter. Um das erste Stichwort auf linken und das letzte auf rechten Seiten zu zeigen, geben Sie zwei Elementen `parity: 'even'` und `parity: 'odd'`. Eine H1, deren Überschriftenstil `runningChapter: false` setzt, setzt keine Marke `h1`.
+Leitwörter gehören ausschließlich in lebende Kolumnentitel: Sie werden in Kopf- und Fußzeilenfeldern aufgelöst (einschließlich der Überschreibungen `header` und `footer` eines Überschriftenstils), bleiben in Überschriften-, Teil- und Inhaltsverzeichnisgestaltungen leer und lösen dort im Bedienfeld Prüfungen eine Warnung über unbekannte Platzhalter aus. Um das erste Stichwort auf geraden (linken) und das letzte auf ungeraden (rechten) Seiten auszugeben, kombinieren Sie zwei Elemente mit `parity: 'even'` und `parity: 'odd'`. Eine H1 mit `runningChapter: false` in ihrem Überschriftenstil erzeugt keine `h1`-Marke.
 
 #### Kapitel am Kopf der Seite
 
-`{chapterTitle}` und `{chapterNumber}` nennen das letzte Kapitel, das auf oder vor der Seite begonnen hat. In einem Buch, dessen Kapitel ohne Seitenumbruch dazwischen fortlaufend gesetzt sind, trägt eine Seite, die ein Kapitel abschließt und das nächste nahe ihrem Fuß beginnt, dann den Titel des neuen Kapitels über Text, der noch zum alten gehört. `{chapterTitleAtTop}` und `{chapterNumberAtTop}` nennen stattdessen das Kapitel, das am Kopf der Seite gilt, wie es Romane mit fortlaufenden Kapiteln und viele Nachschlagewerke tun:
+`{chapterTitle}` und `{chapterNumber}` melden stets das *zuletzt* auf oder vor der Seite begonnene Kapitel. Bei Büchern mit fortlaufenden Kapiteln – in denen ein neues Kapitel ohne Seitenumbruch mitten auf der Seite ansetzt – stünde damit im Kolumnentitel bereits der neue Titel über Absätzen, die noch das vorherige Kapitel abschließen.
 
-- Eine Seite, deren erster Block die H1 eines Kapitels ist, nennt dieses Kapitel;
-- jede andere Seite nennt das Kapitel, aus dem sie weiterläuft, auch wenn weiter unten ein neues Kapitel beginnt;
-- eine zur Parität eingefügte Vakatseite gehört zur Seite danach, die Trennseite der Modi `always-*` zur Seite davor (siehe [Zugehörigkeit leerer Seiten](/de/docs/configuration-headings#zugehörigkeit-leerer-seiten)); beginnt die Seite nach einer Paritäts-Vakatseite mit dem Ende eines Kapitels statt mit seiner H1, behält auch die Vakatseite dieses Kapitel;
-- eine H1 mit `runningChapter: false` wird übergangen.
+`{chapterTitleAtTop}` und `{chapterNumberAtTop}` lösen dieses klassische Satzproblem nach der Regel von Romanen und Nachschlagewerken, indem sie das am Seitenkopf aktive Kapitel ausgeben:
+
+- Beginnt eine Seite unmittelbar mit der H1 eines Kapitels, nennt sie dieses neue Kapitel.
+- Jede andere Seite nennt das Kapitel, das aus der Vorseite weiterläuft – auch wenn weiter unten ein neues Kapitel folgt.
+- Leere Seiten folgen der [Zugehörigkeit leerer Seiten](/de/docs/configuration-headings#zugehörigkeit-leerer-seiten): Paritäts-Vakatseiten gehören zur Folgeseite (und behalten das auslaufende Kapitel, falls diese mit dem Schluss eines Kapitels statt mit einer neuen H1 beginnt), während Trennseiten der `always-*`-Modi zur vorangehenden Seite gehören.
+- Eine H1 mit `runningChapter: false` wird übersprungen.
 
 ```ts
 header: {
@@ -343,26 +351,26 @@ header: {
 }
 ```
 
-Wie Leitwörter sind beide Kolumnentitel: Sie werden in den Feldern von Kopf- und Fußzeile aufgelöst und ergeben in Überschriften-, Teil- und Inhaltsverzeichnisgestaltungen nichts. `{attr.<key>}` liest immer das zuletzt begonnene Kapitel.
+Wie Leitwörter greifen beide Platzhalter nur in Kopf- und Fußzeilenfeldern und bleiben in Überschriften-, Teil- und Inhaltsverzeichnisgestaltungen leer. `{attr.<key>}` liest Attribute immer aus dem zuletzt begonnenen Kapitel.
 
 #### Aus der Kante abgeleitete Ausrichtung
 
-Wenn `placement.anchor.to` eines Textelements über `#id` auf ein anderes Element verweist, legt die Ankerkante eine Standardausrichtung für umbrochene Zeilen nahe:
+Verankert sich ein Textelement über `#id` an einem anderen Element, legt die gewählte Ankerkante eine natürliche Standardausrichtung für umbrochene Zeilen nahe:
 
-- `right-of` und `align-left` bedeuten Text mit `align: 'left'` – umbrochene Zeilen laufen vom Anker aus nach rechts.
-- `left-of` und `align-right` bedeuten `align: 'right'` – umbrochene Zeilen schmiegen sich an die Seite, die dem Ankerziel am nächsten liegt.
+- `right-of` und `align-left` legen `align: 'left'` nahe, sodass umbrochene Zeilen nach rechts vom Anker weg laufen.
+- `left-of` und `align-right` legen `align: 'right'` nahe, damit umbrochene Zeilen sauber an der dem Ankerziel zugewandten Seite anliegen.
 
-Der Überschrifteneditor der Sandbox wendet diese abgeleiteten Ausrichtungen automatisch an, wenn Sie Ankerkante oder Ankerziel ändern. Sie halten mehrzeiligen umbrochenen Text optisch an dem Element verankert, auf das er sich bezieht (sodass z. B. das „P“ eines umbrochenen „Postext“ senkrecht unter dem „I“ von „Introduction“ steht).
+Der Überschrifteneditor der Sandbox übernimmt diese abgeleiteten Ausrichtungen automatisch, sobald Sie Ankerkante oder Ziel ändern. So bleiben mehrzeilige Titel sauber an verwandten Elementen ausgerichtet – etwa steht das „P“ eines umbrochenen „Postext“ exakt unter dem „I“ von „Introduction“.
 
 #### Inline-Auszeichnungen und Konturen
 
-Ein Textelement setzt seinen Text standardmäßig in einer einzigen Schrift: `**`, `^` und die anderen Markdown-Zeichen werden so ausgegeben, wie sie geschrieben sind. Mit `inlineMarks: true` wird der aufgelöste Text als Inline-Markdown gelesen, mit denselben Auszeichnungen, die der Fließtext annimmt (siehe **Dokumentformat → Inline-Formatierung**):
+Standardmäßig setzt ein Textelement seinen aufgelösten String in einer einzigen Schrift: Zeichen wie `**` oder `^` werden wörtlich gedruckt. Mit `inlineMarks: true` greift stattdessen derselbe Inline-Markdown-Parser wie im Fließtext (siehe **Dokumentformat → Inline-Formatierung**):
 
-- `**bold**` setzt die Schriftstärke 700 (oder die eigene `fontWeight` des Elements, wenn diese kräftiger ist); `*italic*` kehrt die Neigung des Elements um, sodass eine Hervorhebung in einem kursiven Element aufrecht erscheint; `***both***` tut beides. Die Formen mit Unterstrich (`__bold__`, `_italic_`) funktionieren ebenfalls.
-- `^superscript^` und `~subscript~` werden in 58 % der Größe gesetzt, hochgestellt um ein Drittel davon angehoben und tiefgestellt um 0,15 davon abgesenkt; ein tief- und ein hochgestelltes Zeichen, die aneinanderstoßen (`T~0~^2^`), werden übereinander gestapelt, wie im Fließtext.
-- Ein Backslash setzt ein Auszeichnungszeichen als solches (`\*`, `\_`, `\^`, `\~`). Ein Link behält seinen Text; Backticks für Code werden verworfen.
+- `**bold**` (oder `__bold__`) schaltet auf Schriftstärke 700 um (bzw. behält eine noch kräftigere `fontWeight` des Elements bei); `*italic*` (oder `_italic_`) kehrt die Neigung des Elements um, sodass eine Hervorhebung in einem ohnehin kursiven Element wieder aufrecht steht; `***both***` kombiniert beides.
+- `^superscript^` und `~subscript~` verkleinern auf 58 % der `fontSize`, um ein Drittel davon angehoben bzw. um 0,15 abgesenkt; unmittelbar aufeinanderfolgende Tief- und Hochstellungen (`T~0~^2^`) stehen wie im Fließtext sauber übereinander.
+- Maskierungen mit Backslash (`\*`, `\_`, `\^`, `\~`) geben die Zeichen wörtlich aus; Links behalten ihren Anzeigetext, und Backticks für Inline-Code werden entfernt.
 
-Auszeichnungen werden gelesen, nachdem die Platzhalter ausgefüllt sind, sodass ein Wert sie enthalten kann: Eine Autorenzeile in einem Überschriftenattribut erhält ihre Zugehörigkeitsnummern hochgestellt. Umbruch, Blocksatz, die Modi mit Auslassungspunkten, `dropCap` und `paragraphIndent` funktionieren alle mit ausgezeichnetem Text; jede Folge behält die Farbe des Elements.
+Die Auszeichnungen werden *nach* der Platzhalterersetzung ausgewertet – dynamische Werte wie eine Autorenzeile aus einem Kapitelattribut können also problemlos hochgestellte Zugehörigkeitsziffern tragen. Zeilenumbruch, Blocksatz, Auslassungsmodi, `dropCap` und `paragraphIndent` arbeiten nahtlos über formatierte Textläufe hinweg und behalten dabei die Elementfarbe bei.
 
 ```json
 { "kind": "text", "id": "authors", "content": "{attr.authors}", "inlineMarks": true, "overflow": "wrap",
@@ -374,18 +382,18 @@ Auszeichnungen werden gelesen, nachdem die Platzhalter ausgefüllt sind, sodass 
 # Snow cover and river flow {authors="Ana Ruiz^1^, Luis Gil^2^ and Marta Sanz^1,3^"}
 ```
 
-`stroke` zeichnet eine Kontur um die Buchstaben: `width` ist die Linienstärke, auf den Glyphenkanten zentriert (die Hälfte fällt in die Buchstaben, die Hälfte nach außen; die gemessene Textbreite ändert sich nicht), `color` ist standardmäßig die Textfarbe, und `hollow: true` lässt die Buchstaben ungefüllt, sodass nur die Kontur sichtbar ist – eine konturierte Displayziffer, ein Titel, der sich von einem Foto abhebt. Die Kontur wird über die Füllung gezeichnet, auf dieselbe Weise im Canvas, im HTML (`-webkit-text-stroke`) und im PDF (Textdarstellungsmodus 2, oder 1 bei hohlen Buchstaben).
+**Konturen (`stroke`).** Zeichnet eine Kontur entlang der Glyphenkanten, wobei `width` je zur Hälfte nach innen und nach außen fällt (die gemessene Textbreite bleibt unverändert). `color` übernimmt standardmäßig die Textfarbe, und `hollow: true` lässt das Innere der Buchstaben ungefüllt – ideal für konturierte Displayziffern oder Titel über Fotos. Die Kontur liegt in Canvas, HTML (`-webkit-text-stroke`) und PDF (Textdarstellungsmodus 2 bzw. 1 bei hohlen Buchstaben) identisch über der Füllung.
 
 ```json
 { "kind": "text", "id": "year", "content": "1863", "fontFamily": "Bitter", "fontSize": { "value": 120, "unit": "pt" }, "fontWeight": 700,
   "color": { "hex": "#1d3557", "model": "hex" },
-  "stroke": { "width": { "value": 1.5, "unit": "pt" }, "hollow": true },
+  "stroke": { "width": { "value": 1.5, "unit: "pt" }, "hollow": true },
   "placement": { "anchor": { "to": "page", "edge": "bottom-right" }, "offset": { "x": { "value": -15, "unit": "mm" }, "y": { "value": -20, "unit": "mm" } } } }
 ```
 
-`dotted` zeichnet die Buchstaben als Punktreihen, die ein Kind nachspurt, die Übung eines Schreiblernhefts. Der Text wird gemessen und platziert, als wäre er gefüllt; der Browser zeichnet ihn auf ein kleines Canvas, und die Punkte liegen entlang der Mitte jedes Strichs im Abstand `spacing`, sodass eine verbundene Schulschrift ihre Verbindungen behält und ein arabisches Wort seine Formen. Ein Zeichen, das für eine Reihe zu klein ist (der i-Punkt, ein Akzent, ein Vokalzeichen), wird zu einem einzelnen Punkt. Jede Strichstärke funktioniert; der dünnste Schnitt einer Schrift ergibt die gleichmäßigsten Reihen. Die Punkte nehmen die Textfarbe an und ersetzen Füllung und `stroke`. Canvas, HTML (ein SVG über dem Text, der transparent bleibt) und PDF zeichnen dieselben Punkte; das PDF behält den Text unsichtbar darunter (Textdarstellungsmodus 3), damit er durchsuchbar, kopierbar und getaggt bleibt.
+**Nachspurpunkte (`dotted`).** Wandelt Buchstaben in gleichmäßige Punktreihen entlang der Strichmitte um – ideal für Schreiblernhefte. Das Layout wird identisch zu gefülltem Text berechnet; der Browser rastert die Glyphen auf ein kleines Offscreen-Canvas und setzt Punkte im Abstand `spacing` entlang der Strichmittellinie. So bleiben verbundene Schulschriften und arabische Wortformen erhalten, während kleine Zeichen (i-Punkt, Akzent, Vokalzeichen) als Einzelpunkt erscheinen. Jede Strichstärke funktioniert, doch der feinste Schnitt ergibt die gleichmäßigsten Punktreihen. Die Punkte nutzen die Textfarbe und ersetzen sowohl Füllung als auch `stroke`. Canvas, HTML (ein SVG über transparentem, auswählbarem Text) und PDF zeichnen identische Punkte; im PDF liegt unsichtbarer Text (Darstellungsmodus 3) darunter, sodass der Inhalt durchsuchbar, kopierbar und getaggt bleibt.
 
-`repeat` setzt einen einzeiligen Text so lange hinter sich selbst, bis sein Platz voll ist: Mit `{boxText}` als Inhalt und der Breite `fill` druckt ein Kastenstil eine Reihe von Kopien des Worts, das der Kasten im Markdown enthält, und wer das Wort ändert, ändert jede Kopie samt ihren Punkten.
+**Wiederholungszeilen (`repeat`).** Wiederholt einen einzeiligen Text waagerecht, bis der verfügbare Raum gefüllt ist. Kombiniert mit `content: "{boxText}"` und `width: "fill"` in einem Kastenstil entsteht daraus eine ganze Übungszeile aus dem jeweiligen Wort im Markdown – wer das Wort im Text ändert, aktualisiert automatisch sämtliche Nachspurkopien.
 
 ```json
 { "kind": "text", "id": "copies", "content": "{boxText}", "fontFamily": "Playwrite ES", "fontWeight": 100,
@@ -395,49 +403,50 @@ Auszeichnungen werden gelesen, nachdem die Platzhalter ausgefüllt sind, sodass 
   "placement": { "anchor": { "to": "container", "edge": "top-left" }, "size": { "width": "fill" } } }
 ```
 
-Im PDF betten fette und kursive Folgen die passenden Schnitte der Schriftfamilie des Elements ein, der Schriftanbieter muss sie also liefern.
+Für den PDF-Export sollte Ihr Schriftanbieter passende fette und kursive Schnitte der Familie liefern, da jede Auszeichnung bei `inlineMarks` ihren eigenen Schriftschnitt einbettet.
 
 #### Standardwerte für Text und Fallstricke beim Verankern
 
-Ein Textelement, das Sie selbst schreiben, beginnt mit diesen Werten, von denen einige überraschen:
+Selbst definierte Textelemente starten mit einigen Standardwerten, die auf den ersten Blick überraschen können:
 
-- **`overflow` folgt dem Feld.** In einer Überschriftengestaltung, auf einer Teiltitelseite oder in der Gestaltung eines Kastens bricht ein langer Titel auf weitere Zeilen um; in einem Kolumnentitel, einer Pagina oder einer Teilzeile des Inhaltsverzeichnisses wird ein Text, der für sein Feld zu breit ist, mit `…` auf eine Zeile gekürzt. Setzen Sie `overflow: 'wrap'` bei einem Kolumnentitel, der lang werden kann (eine Adresse, eine Autorenzeile), und sehen Sie sich die Warnungen `designTextTruncated` für die gekürzten Texte an. Ein Zeilenumbruch im Inhalt (ein Zeilenumbruchzeichen oder `\n` in der Vorlage oder in einem Attributwert) beginnt in jedem Modus eine neue Zeile; die Modi mit Auslassungspunkten kürzen jede Zeile für sich.
-- **`align` ist `'center'` und `verticalAlign` ist `'middle'`.** Ein Element mit automatischer Breite schmiegt sich an seine längste Zeile, sodass seine Zeilen zueinander zentriert sind; setzen Sie `align: 'left'` für einen linksbündigen Block (ein Element mit automatischer Breite, das an einem anderen Element verankert ist, richtet seine Zeilen von selbst auf der Seite seines Ankers aus, siehe oben).
-- **Die Schrift ist EB Garamond 8 pt, schwarz, `lineHeight` 1,2**, gleich was der Fließtext verwendet. Anders als die übrigen Zeilenabstände der Konfiguration ist der `lineHeight` eines Gestaltungstexts meist ein einfaches Vielfaches (`1.2`); eine `Dimension` funktioniert ebenfalls (siehe oben).
+- **`overflow` richtet sich nach dem Feld.** Überschriften-, Teil- und Kastengestaltungen brechen lange Texte um; Kolumnentitel, Paginas und Teilzeilen im Inhaltsverzeichnis kürzen auf eine Zeile mit `…`. Setzen Sie `overflow: 'wrap'` für mehrzeilige Kolumnentitel (etwa eine Adresse oder Autorenzeile) und achten Sie auf `designTextTruncated`-Warnungen. Echte Zeilenumbrüche (oder `\n` in Vorlagen und Attributen) beginnen immer eine neue Zeile, auf der dann die Auslassung pro Zeile greift.
+- **`align` ist standardmäßig `'center'` und `verticalAlign` `'middle'`.** Ein Kasten mit automatischer Breite umschließt seine längste Zeile eng und zentriert kürzere Zeilen dazu – setzen Sie `align: 'left'` für einen linksbündigen Stapel (über `#id` verankerte Elemente übernehmen die Ausrichtung der Kante automatisch, siehe oben).
+- **Die Grundformatierung ist unabhängig vom Fließtext.** Ohne eigene Angaben startet jedes neue Textelement in EB Garamond, 8 pt, Schwarz, `lineHeight: 1.2` (wahlweise als einheitenloses Vielfaches oder als `Dimension`).
 
-Ein Element ohne `placement.size.width` (oder mit `'auto'`) passt seine Größe an seinen Text an, aber nur innerhalb des Platzes zwischen seinem Ankerpunkt und der Kante des Containers, zu der hin es wächst – bei einem Anker `top` oder `bottom` das Doppelte des Abstands zur näheren Kante. Sein `offset` zählt mit. Ein Versatz weg von dieser Kante kostet nichts: Ein Kolumnentitel mit Anker `top-left` und negativem `x` (der in den linken Rand hängt) verliert keinen Platz, denn er wächst nach rechts. Ein Versatz zu dieser Kante hin verkleinert den Platz um denselben Betrag (bei einem Anker `top` oder `bottom` um das Doppelte), und einer, der den Anker über die Kante hinausschiebt, lässt keinen übrig: ein Anker `top-right`, dessen `x` unter minus der Containerbreite liegt, oder ein Anker `top`, der um mehr als die halbe Breite seitlich verschoben ist. Bleibt kein Platz, gibt ein Modus mit Auslassungspunkten nichts aus, und `'wrap'` stapelt ein Zeichen pro Zeile. Drei Auswege:
+**Automatische Breitenbegrenzung im Blick behalten.** Fehlt `placement.size.width` (oder steht sie auf `'auto'`), passt Postext die Breite an den Text an – jedoch begrenzt durch den Abstand zwischen Ankerpunkt (einschließlich `offset`) und jener Containerkante, in deren Richtung das Element wächst (bei zentriertem `top`- oder `bottom`-Anker das Doppelte des Abstands zur näheren Kante). Ein Versatz *weg* von dieser Kante kostet keinen Raum: Ein Kolumnentitel an `top-left` mit negativem `x` hängt in den linken Steg und behält volle Breite, weil er nach rechts wächst. Ein Versatz *auf die Kante zu* schmälert dagegen die Breite entsprechend; schiebt der Versatz den Anker hinter die Kante, bleibt gar keine Breite mehr übrig – Auslassungsmodi drucken nichts mehr, und `'wrap'` stapelt ein einziges Zeichen pro Zeile (etwa bei `top-right` mit einem negativen `x`, das größer ist als der Container, oder bei zentriertem `top` mit einem seitlichen Versatz über die halbe Breite hinaus).
 
-- Geben Sie dem Element eine feste `size.width` – feste Breiten werden nie begrenzt;
-- verankern Sie es an `'page'` oder `'bleed'`, wodurch die Seite (oder der Anschnitt) seinen Platz einrahmt;
-- verankern Sie es an der gegenüberliegenden Kante des Containers.
+Drei saubere Auswege, wenn diese Begrenzung greift:
 
-Der Container einer Kopfzeile reicht von der oberen Schnittkante bis zum Satzspiegel, der einer Fußzeile vom Satzspiegel bis zur unteren Schnittkante: In einer Kopfzeile messen Anker `top-*` von der Schnittkante und Anker `bottom-*` vom Satzspiegel aus, in einer Fußzeile umgekehrt (siehe **Container-Rahmen** oben). Eine Kopf- oder Fußzeile verschiebt den Fließtext nie und wird über ihn gezeichnet, sodass ein Element, das in den Bereich des Satzspiegels geschoben wird, den Text verdeckt. Ein Auftaktband dagegen wird unter den Fließtext gezeichnet; wie viel Platz es im Fluss einnimmt, ist unter [Reservierte Höhe](/de/docs/configuration-headings#reservierte-höhe) beschrieben.
+- geben Sie eine feste `size.width` an (feste Breiten werden nie beschnitten);
+- verankern Sie an `'page'` oder `'bleed'`, um den Bezugsrahmen über die Textspalte hinaus zu erweitern;
+- verankern Sie an der gegenüberliegenden Kante des Containers.
+
+Behalten Sie außerdem die vertikale Ausrichtung der Container im Blick: Der Kopfzeilen-Container reicht von der oberen Schnittkante bis zum Satzspiegel (`top-*` misst von der Schnittkante, `bottom-*` vom Satzspiegel), der Fußzeilen-Container umgekehrt vom Satzspiegel bis zur unteren Schnittkante (siehe **Container-Rahmen** oben). Kopf- und Fußzeilen liegen *über* dem Fließtext, ohne ihn zu verdrängen – zu große Versätze überdecken daher den Text. Auftaktbänder wirken umgekehrt: Sie liegen *unter* dem Fließtext und reservieren vertikalen Raum gemäß [Reservierte Höhe](/de/docs/configuration-headings#reservierte-höhe).
 
 ### Vertikale Textelemente
 
-Ein Textelement mit `writingMode: 'vertical-rl'` wird senkrecht in einem Feld gesetzt, dessen Text waagerecht läuft: die Kolumnentitel und Paginas jedes Buchs, die auf dem Blatt bleiben, und jede Gestaltung einer horizontalen Seite. Es wird als waagerechter Text in einem eigenen Rahmen gesetzt, der eine Vierteldrehung im Uhrzeigersinn gedreht ist, und dann zurück auf die Seite gedreht:
+Mit `writingMode: 'vertical-rl'` setzen Sie vertikalen ostasiatischen Text selbst in horizontalen Feldern – etwa für am Vorderschnitt stehende Kolumnentitel und Paginas in jedem Buch oder für dekorative vertikale Titel auf einer waagerecht gesetzten Seite. Intern legt Postext den Text in einem waagerechten Rahmen an, dreht diesen um 90° im Uhrzeigersinn und platziert das gedrehte Rechteck auf der Seite:
 
-- Sein Kasten bleibt dort, wo die Platzierung ihn hinsetzt. Seine Höhe ist die Länge einer Zeile: `size.height` legt sie fest (oder `'auto'`, die Länge des Texts; `'fill'`, bis zur Kante des Containers), `size.width` legt fest, wie viele Zeilen nebeneinander passen, und `size.maxWidth` begrenzt die Länge einer Zeile.
-- `align` setzt die Zeilen entlang des Kastens (`'left'` oben), `verticalAlign` quer dazu (`'top'` rechts, wo die erste Zeile steht), und der Innenabstand eines Kastens bleibt auf der Seite, für die er geschrieben ist.
-- Die Zeichen werden wie auf einer vertikalen Seite gemessen und gezeichnet: Han-Zeichen aufrecht, je ein Geviert, Satzzeichen in ihrer vertikalen Form, lateinische Wörter seitwärts, kurze Zahlen in einer Zelle (`cjk.uprightDigits`). Canvas, PDF und HTML setzen es in dasselbe Rechteck.
-- Mit `inlineMarks: true` heben die Ausrichtungsauszeichnungen eine Folge wie im Fließtext ab: `第:tcy[3.0]回` setzt 3.0 in eine Zelle, `:upright[GDP]` stellt die Buchstaben aufrecht untereinander, `:sideways[…]` dreht eine Folge; innerhalb einer solchen bricht eine Zeile nie um. Ein horizontales Element ignoriert sie.
-- Auf einem vertikalen Element wird keine Initiale gesetzt.
-- Im Fluss einer vertikalen Seite (ein Auftakt, eine Teiltitelseite, ein Kastentitel) läuft Text bereits nach unten, und `writingMode` ändert dort nichts.
+- **Abmessungen:** Die Position des Kastens bleibt genau dort, wo `placement` ihn verankert. `size.height` bestimmt die Zeilenlänge (`'auto'` passt sich der Textlänge an, `'fill'` reicht bis zur Containerkante), `size.width` die Breite gestapelter Spalten und `size.maxWidth` die maximale Länge einzelner Zeilen.
+- **Ausrichtung und Innenabstand:** `align` richtet den Text entlang jeder Spalte aus (`'left'` = oben), `verticalAlign` positioniert die Spalten quer dazu (`'top'` = rechte Kante, an der die erste Zeile beginnt), und `box.padding` verbleibt an den angegebenen physischen Seiten.
+- **Vertikale Glyphenregeln:** Zeichen werden exakt wie auf einer vertikalen Seite gemessen und gezeichnet – aufrechte Han-Zeichen von einem Geviert, vertikale Satzzeichenformen, gedrehte lateinische Wörter und Tate-chū-yoko-Ziffern (`cjk.uprightDigits`) landen in Canvas, PDF und HTML auf denselben Koordinaten.
+- **Inline-Ausrichtungsmarken:** Bei `inlineMarks: true` packt `:tcy[3.0]` kurze Werte in eine Zelle (`第:tcy[3.0]回`), `:upright[GDP]` stellt Buchstaben aufrecht untereinander und `:sideways[…]` dreht eine Passage (innerhalb dieser Marken bricht keine Zeile um). Horizontale Elemente ignorieren sie.
+- **Einschränkungen:** Auf vertikalen Elementen wird keine Initiale (`dropCap`) gesetzt. In Bereichen, deren Seitenfluss ohnehin vertikal verläuft (Auftakte, Teiltitelseiten oder Kastentitel eines vertikalen Buchs), läuft Text bereits von oben nach unten, sodass `writingMode` dort nichts ändert.
 
-Vertikal gesetzte chinesische Bücher stellen ihre Kolumnentitel und Paginas an eine von drei Stellen ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers) für Japanisch):
+Traditionell vertikal gesetzte chinesische und japanische Bücher platzieren Kolumnentitel und Paginas an einer von drei Stellen ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers)):
 
 <table>
   <thead>
-    <tr><th>Konvention</th><th>Wo</th><th>Einstellung</th></tr>
+    <tr><th>Konvention</th><th>Position</th><th>Einstellung</th></tr>
   </thead>
   <tbody>
-    <tr><td>Horizontaler Kopf und Fuß</td><td>Über und unter dem Satzspiegel, wie in horizontalen Büchern; am häufigsten.</td><td>Kopf- und Fußzeile, wie sie sind.</td></tr>
-    <tr><td>Vorderschnitt (Stil 中缝, in Taiwan 邊峰)</td><td>Den Außensteg hinunter: der Kapitel- oder Buchtitel ab etwa vier Zeichen unter dem Kopf des Satzspiegels, die Pagina etwa fünf Zeichen über seinem Fuß endend, in chinesischen Zahlzeichen, in etwa 80 % der Grundschriftgröße.</td><td>Zwei vertikale Elemente, verankert an <code>'outer'</code>, siehe unten.</td></tr>
-    <tr><td>Äußere untere Ecke</td><td>Die Pagina am Fuß der Seite, in der äußeren Ecke (die Regeln Taiwans für Bücher im Stil 中式).</td><td>Ein horizontales Element in der Fußzeile bei <code>'bottom-left'</code> mit <code>parity: 'odd'</code> und eines bei <code>'bottom-right'</code> mit <code>parity: 'even'</code> in einem rechts gebundenen Buch (in einem links gebundenen umgekehrt).</td></tr>
+    <tr><td>Horizontaler Kopf und Fuß</td><td>Über und unter dem Satzspiegel wie bei westlichen Büchern – heute am weitesten verbreitet.</td><td>Normale horizontale Kopf- und Fußzeilenelemente.</td></tr>
+    <tr><td>Vorderschnitt (Stil 中缝, in Taiwan 邊峰)</td><td>Am Außensteg entlang: Kapitel- oder Buchtitel etwa vier Zeichen unter der Oberkante des Satzspiegels, die Pagina rund fünf Zeichen über der Unterkante in chinesischen Ziffern bei etwa 80 % der Grundschriftgröße.</td><td>Zwei vertikale Elemente, verankert an <code>'outer'</code> (siehe Beispiel unten).</td></tr>
+    <tr><td>Äußere untere Ecke</td><td>Die Pagina waagerecht am Fuß der Seite in der äußeren Ecke (taiwanische Konvention für Bücher im Stil 中式).</td><td>Horizontale Fußzeilenelemente bei <code>'bottom-left'</code> für <code>parity: 'odd'</code> und <code>'bottom-right'</code> für <code>parity: 'even'</code> in einem rechts gebundenen Buch (bei Linksbindung umgekehrt).</td></tr>
   </tbody>
 </table>
 
-Die Kolumnentitel am Vorderschnitt, wie die Sandbox sie hinzufügt (**Kopfzeile › Kolumnentitel am Außenrand (vertikal)**), hier für einen Fließtext von 10 pt (die Sandbox setzt sie in 80 % der Grundschriftgröße):
+Die Voreinstellung der Sandbox für vertikale Kolumnentitel am Vorderschnitt (**Kopfzeile › Kolumnentitel am Außenrand (vertikal)**) sieht bei 10 pt Grundschrift so aus (in der Sandbox automatisch auf 80 % der Grundschriftgröße skaliert):
 
 ```json
 {
@@ -453,13 +462,13 @@ Die Kolumnentitel am Vorderschnitt, wie die Sandbox sie hinzufügt (**Kopfzeile 
 }
 ```
 
-`anchor.to: 'outer'` (siehe [Platzierung von Elementen](#platzierung-von-elementen)) ist der Außensteg jeder Seite, sodass die beiden Elemente in einem rechts gebundenen Buch (`page.binding`) am linken Rand einer rechten Seite und am rechten Rand einer linken Seite hinunterlaufen. `{pageNumber}` wird im Nummernformat der Seiten ausgegeben: `trad-chinese-informal` ergibt auf Seite 103 一百零三, `cjk-decimal` 一〇三. Die Regeln pro Feld gelten weiterhin: `pages: 'body'` hält einen Kolumnentitel von den Kapitelauftakten fern. Ein kurzes Ornament zwischen Kolumnentitel und Pagina (ein Fischschwanz ︻, eine Linie) ist ein gewöhnliches Element, das am selben Rahmen verankert ist.
+Da `anchor.to: 'outer'` (siehe [Platzierung von Elementen](#platzierung-von-elementen)) stets den äußeren Steg jeder Doppelseite anspricht, sitzen diese beiden Elemente bei Rechtsbindung (`page.binding`) am linken Rand der rechten Seite und am rechten Rand der linken Seite. `{pageNumber}` übernimmt das konfigurierte Nummernformat – `trad-chinese-informal` ergibt auf Seite 103 一百零三, `cjk-decimal` 一〇三. Die üblichen Sichtbarkeitsfilter gelten weiter (`pages: 'body'` blendet den Kolumnentitel auf Kapitelauftakten aus), und schmückende Trennzeichen wie ein Fischschwanz (︻) oder eine feine Linie lassen sich direkt daneben verankern.
 
-Im VDT hat ein vertikaler Block `vertical` (`VDTDesignTextBlock.vertical`: die Region, die aufrechten Ziffern und die zentrale Achse jeder Familie); seine Zeilen liegen im eigenen gedrehten Rahmen des Blocks, `xOffset` von der Oberkante des Kastens nach unten, `baselineY` von seinem rechten Rand nach links. Eine Folge einer ausgezeichneten Zeile hat `tcy` oder `orientation`, wie ein Segment des Fließtexts.
+Im VDT-Ausgabeformat tragen vertikale Textblöcke ein `vertical`-Objekt (`VDTDesignTextBlock.vertical` mit Region, aufrechten Ziffern und zentraler Achse pro Schriftfamilie); ihre Zeilen liegen im gedrehten Koordinatensystem des Blocks (`xOffset` von der Oberkante nach unten, `baselineY` von der rechten Kante nach links), und formatierte Läufe führen wie im Fließtext `tcy` oder `orientation`.
 
 ### Linienelemente
 
-Linienelemente zeichnen eine Linie: waagerecht über das Feld oder senkrecht an ihm hinunter.
+Linienelemente zeichnen eine gerade Linie – waagerecht über das Feld oder senkrecht an ihm entlang.
 
 <table>
   <thead>
@@ -475,19 +484,19 @@ Linienelemente zeichnen eine Linie: waagerecht über das Feld oder senkrecht an 
       <td><code>kind</code></td>
       <td><code>'rule'</code></td>
       <td>—</td>
-      <td>Unterscheidungsmerkmal.</td>
+      <td>Typkennung des Elements.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Stabile ID, eindeutig innerhalb des Felds, für Verweise mit <code>anchor.to: '#id'</code>.</td>
+      <td>Stabile, innerhalb des Felds eindeutige ID für Verweise mit <code>anchor.to: '#id'</code>.</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'horizontal' | 'vertical'</code></td>
       <td><code>'horizontal'</code></td>
-      <td>Eine waagerechte Linie verläuft entlang <code>placement.size.width</code> (<code>'fill'</code> = bis zur Kante des Containers) und ist <code>thickness</code> hoch. Eine senkrechte Linie verläuft entlang <code>placement.size.height</code> nach unten (<code>'fill'</code> oder nicht gesetzt = bis zur Kante des Containers) und ist <code>thickness</code> breit – eine Trennlinie zwischen Kolumnentitel und Pagina.</td>
+      <td>Eine waagerechte Linie läuft über <code>placement.size.width</code> (<code>'fill'</code> reicht bis zur Kante des Containers) in der Höhe <code>thickness</code>. Eine senkrechte Linie läuft über <code>placement.size.height</code> nach unten (<code>'fill'</code> oder weggelassen reicht bis zur Containerkante) in der Breite <code>thickness</code> – ideal als Trennstrich zwischen Kolumnentitel und Pagina.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -499,62 +508,62 @@ Linienelemente zeichnen eine Linie: waagerecht über das Feld oder senkrecht an 
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Linienstärke. Eine Linie, die sie weglässt, wird mit dem Standardwert gezeichnet (bis postext 1.4 zeichnete sie nichts).</td>
+      <td>Linienstärke. Fehlt sie, zeichnet Postext mit dem Standardwert von 0,5 pt (bis postext 1.4 blieb die Linie unsichtbar).</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | 'full'</code></td>
       <td><code>'full'</code></td>
-      <td><code>'full'</code> reicht über den Satzspiegel; eine Dimension begrenzt die Linie auf eine feste Länge, die über <code>align</code> positioniert wird.</td>
+      <td>Veraltetes flaches Feld: <code>'full'</code> überspannt den Satzspiegel; eine <code>Dimension</code> setzt eine feste Länge, ausgerichtet über <code>align</code>.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'center'</code></td>
-      <td>Ausrichtung, wenn <code>width</code> nicht <code>'full'</code> ist.</td>
+      <td>Veraltete horizontale Ausrichtung, wenn <code>width</code> nicht <code>'full'</code> ist.</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>Absoluter Abstand zwischen der dem Satzspiegel zugewandten Kante der Linie und der Kante des Satzspiegels. Unabhängig von anderen Elementen.</td>
+      <td>Veraltetes flaches Feld: Abstand von der dem Satzspiegel zugewandten Linienkante zur Satzspiegelkante, unabhängig von anderen Elementen.</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Horizontaler Einzug von der ausgerichteten Inhaltskante. Gilt nur, wenn <code>width</code> eine feste <code>Dimension</code> und <code>align</code> <code>'left'</code> oder <code>'right'</code> ist.</td>
+      <td>Veraltetes flaches Feld: horizontaler Einzug von der ausgerichteten Kante, wenn <code>width</code> eine feste <code>Dimension</code> und <code>align</code> <code>'left'</code> oder <code>'right'</code> ist.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>Auf welchen Seiten die Linie erscheint.</td>
+      <td>Filter nach Seitenparität.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Seitenrollen, auf denen die Linie erscheint (siehe das Feld <code>pages</code> der Textelemente).</td>
+      <td>Filter nach Seitenrollen (siehe die Eigenschaft <code>pages</code> bei den Textelementen).</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Nur Überschriftengestaltungen: ob die Linie zur Höhe zählt, die die Überschrift im Textfluss reserviert (siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>).</td>
+      <td>Nur in Überschriftengestaltungen: ob die Linie zur reservierten Höhe der Überschrift im Textfluss beiträgt (siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>).</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>abgeleitet aus <code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code></td>
-      <td>Erweiterte Platzierung (siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a>). <code>size.width</code> / <code>size.height</code> legen die Linienlänge fest; <code>width: 'fill'</code> ist das alte <code>'full'</code>.</td>
+      <td>Einheitliche Platzierung (siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a>). Steuert die Linienlänge über <code>size.width</code> bzw. <code>size.height</code>; <code>width: 'fill'</code> ersetzt das frühere <code>'full'</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Kastenelemente
 
-Kastenelemente zeichnen ein abgerundetes Rechteck in das Feld – nützlich als Hintergrund hinter Text in Kapitelauftakten, Randspalten oder Fußzeilen. Kastenelemente werden ausschließlich über das Feld `placement` positioniert; sie haben keine alte flache Kurzform. Füllung, Kontur und Eckenradius stehen im verschachtelten Objekt `style` (`ElementBoxStyle`), wie im JSON-Beispiel unter „Platzierung von Elementen“.
+Kastenelemente zeichnen Rechtecke und abgerundete Flächen in ein Feld – ideal für farbige Hintergründe hinter Kapitelauftakten, Akzentfelder oder getönte Fußzeilen. Kastenelemente nutzen ausschließlich `placement` (ohne veraltete flache Kurzform); Füllung, Kontur und Eckenradius stehen gebündelt im Objekt `style` (`ElementBoxStyle`), wie im JSON-Beispiel unter [Platzierung von Elementen](#platzierung-von-elementen).
 
 <table>
   <thead>
@@ -570,19 +579,19 @@ Kastenelemente zeichnen ein abgerundetes Rechteck in das Feld – nützlich als 
       <td><code>kind</code></td>
       <td><code>'box'</code></td>
       <td>—</td>
-      <td>Unterscheidungsmerkmal.</td>
+      <td>Typkennung des Elements.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Stabile ID, eindeutig innerhalb des Felds. Benachbarte Elemente verankern sich daran mit <code>anchor.to: '#id'</code>. Die Sandbox vergibt beim Anlegen eine.</td>
+      <td>Stabile, innerhalb des Felds eindeutige ID, an der sich Geschwisterelemente über <code>anchor.to: '#id'</code> ausrichten. Die Sandbox vergibt beim Anlegen automatisch eine ID.</td>
     </tr>
     <tr>
       <td><code>style.backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>Füllfarbe. Setzen Sie <code>transparent</code> für einen Kasten nur mit Kontur.</td>
+      <td>Füllfarbe. Für einen reinen Rahmen auf <code>transparent</code> belassen.</td>
     </tr>
     <tr>
       <td><code>style.borderColor</code></td>
@@ -594,50 +603,50 @@ Kastenelemente zeichnen ein abgerundetes Rechteck in das Feld – nützlich als 
       <td><code>style.borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Konturstärke. Konturen werden an der Innenseite des Begrenzungsrechtecks des Kastens gezeichnet, damit die Außenmaße gleich bleiben: Die Außenkante der Kontur verläuft entlang der Kastenkante, und ein abgerundeter Kasten behält seinen äußeren Radius. Eine Kontur, die so breit ist wie der Kasten, füllt ihn. Canvas, HTML und PDF zeichnen sie gleich (bis postext 1.4 zentrierten Canvas und PDF die Kontur auf der Kante, zur Hälfte außerhalb des Kastens).</td>
+      <td>Konturstärke. Konturen werden streng <em>innerhalb</em> des Kastenumrisses gezeichnet, sodass Außenmaße und äußerer Eckenradius exakt erhalten bleiben (eine Kontur in Kastenbreite füllt den Kasten vollständig). In Canvas, HTML und PDF identisch (bis postext 1.4 zentrierten Canvas und PDF die Kontur auf der Kante).</td>
     </tr>
     <tr>
       <td><code>style.borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0 pt</code></td>
-      <td>Eckenradius. Wird beim Zeichnen auf die Hälfte der kürzeren Seite begrenzt. Seit postext 1.48 gibt ein Objekt jeder Ecke ihren eigenen Radius, und eine nicht angegebene Ecke bleibt eckig: ein Band, das nur an den oberen Ecken abgerundet ist.</td>
+      <td>Eckenradius, beim Zeichnen auf die Hälfte der kürzeren Seite begrenzt. Seit postext 1.48 lässt sich per Objekt jede Ecke einzeln abrunden (nicht genannte Ecken bleiben rechtwinklig – ideal für ein Register oder ein Band mit abgerundeter Oberkante).</td>
     </tr>
     <tr>
       <td><code>style.borderSides</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
-      <td>jede Seite</td>
-      <td>Die Kontur Seite für Seite, jede <code>&#123; enabled?, color?, width? &#125;</code> über <code>borderColor</code> und <code>borderWidth</code>. Eine Seite wird gezeichnet, wenn sie eine Farbe und eine Breite hat, außer sie gibt <code>enabled: false</code> an: Ein Band mit einer Linie nur an seinem Fuß ist <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>. Seit postext 1.48.</td>
+      <td>alle Seiten</td>
+      <td>Kontur Seite für Seite über <code>&#123; enabled?, color?, width? &#125;</code> auf Basis von <code>borderColor</code> und <code>borderWidth</code>. Jede Seite mit Farbe und Breite wird gezeichnet, sofern nicht <code>enabled: false</code> gesetzt ist: Ein Band mit Linie nur am unteren Rand schreibt <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>. Seit postext 1.48.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Erforderlich. Siehe „Platzierung von Elementen“ unten.</td>
+      <td>Erforderlich. Siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a> unten.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>Auf welchen Seiten der Kasten erscheint.</td>
+      <td>Filter nach Seitenparität.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Seitenrollen, auf denen der Kasten erscheint (siehe das Feld <code>pages</code> der Textelemente).</td>
+      <td>Filter nach Seitenrollen (siehe die Eigenschaft <code>pages</code> bei den Textelementen).</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Nur Überschriftengestaltungen: ob der Kasten zur Höhe zählt, die die Überschrift im Textfluss reserviert (siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>).</td>
+      <td>Nur in Überschriftengestaltungen: ob der Kasten zur reservierten Höhe der Überschrift im Textfluss beiträgt (siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>).</td>
     </tr>
   </tbody>
 </table>
 
 ### Bildelemente
 
-Ein Element `image` zeichnet eine Bitmap- oder SVG-Ressource des Dokuments – das Verlagslogo auf einer Titelseite, ein Zeichen in einem Kolumnentitel. Seine Größe ergibt sich aus seiner `placement.size`: Bleibt eine von `width` / `height` auf `'auto'` (dem Standardwert), folgt die andere Seite dem Seitenverhältnis des Bilds; sind beide gesetzt, wird das Bild in den Kasten eingepasst und zentriert. Eine fehlende Ressource oder eine, die kein Bild ist, zeichnet nichts.
+Ein Element `image` platziert eine Bitmap- oder SVG-Ressource aus Ihrem Dokument – etwa ein Verlagssignet auf dem Schmutztitel, ein Zeichen im Kolumnentitel oder ein Foto hinter einem Kapitelauftakt. Die Größe folgt `placement.size`: Bleibt `width` oder `height` auf `'auto'` (dem Standardwert), skaliert die zweite Seite proportional im Seitenverhältnis; setzen Sie beide Seiten, wird das Bild eingepasst oder zugeschnitten. Fehlende oder bildfremde Ressourcen zeichnen nichts.
 
 ```ts
 {
@@ -646,7 +655,7 @@ Ein Element `image` zeichnet eine Bitmap- oder SVG-Ressource des Dokuments – d
 }
 ```
 
-`resourceId` nimmt dieselben Platzhalter an wie `content` eines Textelements, sodass eine Gestaltung für jede Überschrift ein anderes Bild zeichnen kann. Mit `resourceId: '{attr.vignette}'` in einem Überschriftenstil zeichnet `# Chapter I {style="opener" vignette="log"}` die Ressource `log` und `# Chapter II {style="opener" vignette="wig"}` die Ressource `wig`: Die Kapitel teilen sich den Stil, statt für jedes Bild eine Kopie zu brauchen. Eine Kopf- oder Fußzeile liest die Attribute des Kapitels der Seite, wie es `{attr.<key>}` in einem Kolumnentitel tut, und auch andere Platzhalter funktionieren (`'map-{chapterNumber}'`). Eine ID, die leer ausfällt, etwa bei einer Überschrift ohne das Attribut, zeichnet nichts. Seit postext 1.8.
+Seit postext 1.8 akzeptiert `resourceId` dieselben Platzhalter wie `content` eines Textelements, sodass ein einziger Stil je Kapitel oder Seite ein eigenes Motiv einbinden kann. Mit `resourceId: '{attr.vignette}'` im Überschriftenstil zeichnet `# Chapter I {style="opener" vignette="log"}` beispielsweise die Ressource `log` und `# Chapter II {style="opener" vignette="wig"}` die Ressource `wig`, ohne dass Sie den Stil doppelt anlegen müssen. Auch Kopf- und Fußzeilen lösen aktive Kapitelattribute sowie nummerische Platzhalter wie `'map-{chapterNumber}'` auf. Fällt ein Platzhalter leer aus (etwa bei einem Kapitel ohne dieses Attribut), wird nichts gezeichnet.
 
 <table>
   <thead>
@@ -662,60 +671,60 @@ Ein Element `image` zeichnet eine Bitmap- oder SVG-Ressource des Dokuments – d
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Stabiler Bezeichner; andere Elemente können sich daran als <code>#id</code> verankern.</td>
+      <td>Stabile ID, an der sich andere Elemente mit <code>#id</code> verankern können.</td>
     </tr>
     <tr>
       <td><code>resourceId</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>ID einer Bitmap- oder SVG-<code>Resource</code> des Dokuments. Sie darf Platzhalter enthalten, darunter <code>&#123;attr.&lt;key&gt;&#125;</code>, die pro Überschrift, Teil, Kasten oder Seite ausgefüllt werden.</td>
+      <td>ID einer Bitmap- oder SVG-<code>Resource</code> des Dokuments. Unterstützt Platzhalter – einschließlich <code>&#123;attr.&lt;key&gt;&#125;</code> – aufgelöst pro Überschrift, Teil, Kasten oder Seite.</td>
     </tr>
     <tr>
       <td><code>decorative</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Das Bild ist reine Dekoration (ein Ornament, ein Band): Es gibt keinen Alternativtext an die Ausgabe weiter, auch wenn seine Ressource einen hat (siehe unten).</td>
+      <td>Kennzeichnet das Bild als rein dekorativ (Ornament, Zierband) und unterdrückt den Alternativtext in HTML und getaggtem PDF, selbst wenn die Ressource einen hinterlegt hat (siehe unten).</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'contain' | 'cover'</code></td>
       <td><code>'contain'</code></td>
-      <td>Mit gesetzter <code>width</code> und <code>height</code>: <code>'contain'</code> passt das ganze Bild zentriert in den Kasten ein; <code>'cover'</code> füllt den Kasten und beschneidet, was übersteht, wie ein randabfallendes Foto. Der Zuschnitt von <code>'cover'</code> lässt den Sicherheitsbereich der Ressource ganz (siehe <a href="/de/docs/document-format-resources">Ressourcen</a>); kann die Form des Kastens ihn nicht fassen, wird das kleinste Fenster gezeigt, das ihn fasst, und der Kasten bleibt in einer Richtung ungefüllt. Wird ignoriert, wenn eine Seite <code>'auto'</code> ist. Seit postext 1.38. Ein Bild, das im Fluss einer vertikalen Seite aufrecht steht (die Gestaltung einer Überschrift in einem vertikalen Buch), wird so beschnitten, wie das Blatt es zeigt, seit postext 1.39; bis 1.38 wurde es ganz eingepasst.</td>
+      <td>Greift, wenn sowohl <code>width</code> als auch <code>height</code> gesetzt sind: <code>'contain'</code> passt das gesamte Bild zentriert ein; <code>'cover'</code> füllt den gesamten Kasten und beschneidet Überstände – ideal für randabfallende Fotos. Der Beschnitt wahrt stets den Sicherheitsbereich der Ressource (siehe <a href="/de/docs/document-format-resources">Ressourcen</a>); lässt das Seitenverhältnis des Kastens den Sicherheitsbereich nicht füllend zu, zeigt Postext den engsten Ausschnitt mit ganzem Sicherheitsbereich und lässt eine Richtung offen. Wird ignoriert, sobald eine Seite auf <code>'auto'</code> steht. Seit postext 1.38. (Aufrechte Bilder in Überschriftengestaltungen vertikaler Bücher werden seit postext 1.39 in Bogenausrichtung beschnitten, statt vollständig eingepasst zu werden.)</td>
     </tr>
     <tr>
       <td><code>focus</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>—</td>
-      <td>Der Punkt des Bildes, auf den der <code>'cover'</code>-Zuschnitt zentriert, in Bruchteilen des Bildes: <code>&#123; x: 0.5, y: 0.3 &#125;</code> für ein Gesicht im oberen Drittel. Der Sicherheitsbereich bleibt dabei sichtbar. Ohne ihn werden die Ränder um den Sicherheitsbereich im Verhältnis ihrer Größe beschnitten, sonst wird das Bild zentriert. In der Sandbox zeigt der <strong>Fokuspunkt</strong> des Bild-Editors das Bild mit dem Teil, den der Beschnitt behält, umrandet; ein Klick darauf oder die Pfeiltasten setzen den Punkt (seit postext 1.39).</td>
+      <td>Normierter Fokuspunkt (0–1), auf den ein <code>'cover'</code>-Beschnitt zentriert – etwa <code>&#123; x: 0.5, y: 0.3 &#125;</code> für ein Gesicht im oberen Drittel bei gewahrtem Sicherheitsbereich. Fehlt er, beschneidet Postext die Ränder um den Sicherheitsbereich proportional bzw. zentriert das Bild. Seit postext 1.39 zeigt der <strong>Fokuspunkt</strong>-Wähler im Bildeditor der Sandbox den aktiven Beschnittrahmen direkt an und lässt sich per Klick oder Pfeiltasten verschieben.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Anker, Versatz und Größe (siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a>). Eine Seite mit <code>'fill'</code> reicht bis zur Kante des Containers.</td>
+      <td>Anker, Versatz und Größe (siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a>). Der Wert <code>'fill'</code> erstreckt die Seite bis zur Containerkante.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code></td>
       <td>wie oben</td>
       <td><code>'all'</code></td>
-      <td>Auf welchen Seiten das Bild erscheint.</td>
+      <td>Filter nach Seitenparität und Seitenrolle.</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Nur Überschriftengestaltungen: ob das Bild zur Höhe zählt, die die Überschrift im Textfluss reserviert (siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>).</td>
+      <td>Nur in Überschriftengestaltungen: ob das Bild zur reservierten Höhe der Überschrift im Textfluss beiträgt (siehe <a href="/de/docs/configuration-headings#reservierte-höhe">Reservierte Höhe</a>).</td>
     </tr>
   </tbody>
 </table>
 
-Das PDF-Backend bettet die Ressource wie eine Abbildung ein (ein SVG mit einer Druckvorlage verwendet diese); der HTML-Betrachter löst sie über <code>resourceImageUrl</code> auf.
+Das PDF-Backend bettet die Ressource wie eine Abbildung ein (sofern vorhanden, über die PDF-Druckvorlage eines SVGs); der HTML-Betrachter löst sie über `resourceImageUrl` auf.
 
-Ein Bild, das eine Gestaltung zeichnet, ist Inhalt, wenn seine Ressource es beschreibt: Der `altText` der Ressource, sonst ihre Legende als reiner Text (ein Chip gelesen über seine Beschriftung, ein `:ref` über seinen `text`, wenn er einen hat), kommt in den VDT (`VDTDesignImageBlock.altText`), wird zum `alt` seines `<img>` im HTML und zu einer `Figure` mit `/Alt` in einem getaggten PDF, gelesen direkt nach dem Text seiner Gestaltung (die Tafel eines Kapitels nach dessen Überschrift). Ein Bild, dessen Ressource beides nicht hat, und eines, das als `decorative` gekennzeichnet ist, ist Dekoration: `alt=""` mit `role="presentation"` und ein Artefakt im PDF. Das Bild eines Kolumnentitels oder einer Fußzeile wiederholt sich auf jeder Seite und gehört daher zu den Seitenelementen, gleich was seine Ressource angibt: kein `altText` im VDT, `alt=""` mit `role="presentation"` im HTML, ein Artefakt der Seite im PDF.
+**Barrierefreiheit und PDF-Tagging.** Ein Bild in einer Gestaltung zählt als inhaltlich relevant, sobald seine Ressource eine Beschreibung besitzt – über `altText` oder hilfsweise über ihre Bildlegende als reiner Text (Chips lesen ihr Label, `:ref` liest seinen `text`, falls vorhanden). Dieser Text wandert in `VDTDesignImageBlock.altText`, wird in HTML als `<img alt="...">` ausgegeben und in getaggten PDFs direkt nach dem Text des Gestaltungsfelds als `Figure` mit `/Alt` markiert (etwa eine Kapiteltafel unmittelbar nach dem Kapiteltitel). Bilder ohne Beschreibung oder mit `decorative: true` gelten als reine Dekoration (`alt=""` mit `role="presentation"` in HTML, Artefakt im PDF). Da sich Bilder in Kopf- und Fußzeilen auf jeder Seite wiederholen, behandelt Postext sie unabhängig von ihren Ressourcen-Metadaten stets als Seitendekoration (kein `altText` im VDT, `alt=""` und `role="presentation"` in HTML, Seitenartefakt im PDF).
 
 ### Pfadelemente
 
-Ein Element `path` zeichnet eine Vektorform, die ein Kasten nicht zeichnen kann: einen Balken, der mit schrägem Ende in den Bund läuft, ein Band mit einer Kerbe, die Winkel neben einem Kolumnentitel, den Dorn einer Sprechblase an einer Karte. Der Umriss sind SVG-Pfaddaten, standardmäßig in Bruchteilen des eigenen Rechtecks des Elements geschrieben; die Form dehnt sich also mit dem Rechteck und folgt ihm, wenn es sich verschiebt: Ein Band mit der Größe `{ to: '#title', edge: 'right' }` ist in jeder Sprache so lang wie der Titel. Jedes Gestaltungsfeld nimmt es auf: Kolumnentitel, Gestaltungen von Überschriften und Teilen, Teilzeilen des Inhaltsverzeichnisses, Kastengestaltungen und die Dekoration einer zusammengesetzten Seite. Seit postext 1.48.
+Seit postext 1.48 zeichnen `path`-Elemente freie Vektorformen, die mit Rechtecken und geraden Linien nicht darstellbar sind – etwa einen abgeschrägten Balken bis in den Bund, ein Titelband mit Kerbe, Winkel neben einem Kolumnentitel oder den Dorn einer Sprechblase. Der Umriss nutzt klassische SVG-Pfaddaten, standardmäßig normiert auf den eigenen Kasten (`viewBox: [1, 1]`). Dadurch dehnt sich die Form dynamisch mit und folgt verankerten Zielen über alle Sprachfassungen hinweg: Ein Band mit `size.width: { to: '#title', edge: 'right' }` passt sich in jeder Sprache exakt der Titellänge an. Alle Gestaltungsfelder unterstützen Pfade – Kopf- und Fußzeilen, Überschriften- und Teilgestaltungen, Teilzeilen im Inhaltsverzeichnis, Kastengestaltungen und Dekorationen zusammengesetzter Seiten.
 
 ```ts
 {
@@ -740,58 +749,58 @@ Ein Element `path` zeichnet eine Vektorform, die ein Kasten nicht zeichnen kann:
       <td><code>kind</code>, <code>id</code></td>
       <td><code>'path'</code>, <code>string</code></td>
       <td>—</td>
-      <td>Unterscheidungsmerkmal und eine stabile ID, an der andere Elemente sich verankern können.</td>
+      <td>Typkennung und eindeutige ID für Geschwisteranker.</td>
     </tr>
     <tr>
       <td><code>d</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>SVG-Pfaddaten: <code>M L H V C S Q T A Z</code>, absolut und relativ, in den Einheiten von <code>viewBox</code>. Daten, die sich nicht lesen lassen (keine anfängliche Bewegung, ein Buchstabe, der kein Befehl ist, ein Befehl, dem Zahlen fehlen), zeichnen nichts und werden als <code>unknownConfigValue</code> gemeldet; das Rechteck des Elements bleibt für die an ihm verankerten Elemente bestehen.</td>
+      <td>SVG-Pfadbefehle (<code>M L H V C S Q T A Z</code>, absolut oder relativ) in Einheiten von <code>viewBox</code>. Fehlerhafte Pfaddaten (fehlender Anfangs-Move, unbekannter Befehl oder zu wenige Parameter) zeichnen nichts und lösen <code>unknownConfigValue</code> aus; der Umrisskasten bleibt für verankerte Geschwister dennoch erhalten.</td>
     </tr>
     <tr>
       <td><code>viewBox</code></td>
       <td><code>[number, number]</code></td>
       <td><code>[1, 1]</code></td>
-      <td>Breite und Höhe des Raums, in dem <code>d</code> geschrieben ist. Mit dem Standardwert ist <code>1</code> die ganze Breite oder Höhe des Rechtecks. Ein aus einer Zeichnung kopierter Pfad behält hier die Größe seiner Zeichnung (<code>[24, 24]</code>).</td>
+      <td>Breite und Höhe des Koordinatenraums für <code>d</code>. Beim Standardwert <code>[1, 1]</code> entspricht <code>1</code> genau 100 % der Kastenbreite bzw. -höhe; für direkt aus einem Vektorprogramm kopierte Icons setzen Sie deren Zeichenfläche, etwa <code>[24, 24]</code>.</td>
     </tr>
     <tr>
       <td><code>preserveAspectRatio</code></td>
       <td><code>'none' | 'meet'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> dehnt die <code>viewBox</code> auf jeder Achse auf das Rechteck; <code>'meet'</code> skaliert sie gleichmäßig, bis sie hineinpasst, zentriert: ein Symbol, das nicht gestaucht werden darf.</td>
+      <td><code>'none'</code> streckt die <code>viewBox</code> unabhängig auf beiden Achsen bis an den Kasten; <code>'meet'</code> skaliert proportional und zentriert, sodass Symbole nie verzerrt werden.</td>
     </tr>
     <tr>
       <td><code>fill</code>, <code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>schwarze Füllung</td>
-      <td>Füllung und Kontur. Ohne beides wird die Form schwarz gefüllt, wie ein SVG-Pfad; mit <code>stroke</code> allein hat sie keine Füllung. An die Palette gebundene Farben folgen den Paletten der Seite und des Teils.</td>
+      <td>Füll- und Konturfarbe. Fehlen beide, füllt Postext den Pfad wie bei SVG üblich schwarz; mit alleinigem <code>stroke</code> bleibt das Innere ungefüllt. Palettengebundene Farben folgen automatisch Seiten- und Teilpaletten.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>dash</code></td>
       <td><code>Dimension</code>, <code>Dimension[]</code></td>
       <td><code>0.5pt</code>, durchgezogen</td>
-      <td>Stärke und Strichmuster der Kontur, Längen auf der Seite, die sich nicht mit dem Rechteck dehnen, sodass eine gedehnte Form eine gleichmäßige Linie behält.</td>
+      <td>Konturstärke und Strichmuster in echten Seitenmaßen – sie skalieren beim Dehnen des Kastens nicht mit, sodass Linien sauber und gleichmäßig bleiben.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Platziert und bemessen wie ein Kastenelement (siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a>): Eine nicht angegebene Seite oder <code>'fill'</code> reicht bis zur Kante des Containers.</td>
+      <td>Positionierung und Größe genau wie bei Kastenelementen (siehe <a href="#platzierung-von-elementen">Platzierung von Elementen</a>): Weggelassene Maße oder <code>'fill'</code> reichen bis zur Containerkante.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code>, <code>pin</code>, <code>reserve</code></td>
       <td>wie bei Kastenelementen</td>
       <td><code>'all'</code>, <code>false</code>, <code>true</code></td>
-      <td>Auf welchen Seiten es erscheint, ob es dort bleibt, wo die Vorlage seinen Rahmen zeichnet (Dekoration einer zusammengesetzten Seite), und ob es zur reservierten Höhe einer Überschrift zählt.</td>
+      <td>Sichtbarkeitsfilter nach Seite, Anheften am Vorlagenrahmen (bei Dekoration zusammengesetzter Seiten) sowie Einrechnung in die reservierte Überschriftenhöhe.</td>
     </tr>
   </tbody>
 </table>
 
-Ein Pfad wird als Vektorform gezeichnet: im Canvas, im PDF, im HTML-Betrachter und im EPUB mit festem Layout, als Layout-Artefakt in einem getaggten PDF; im umfließenden EPUB entfällt er mit den übrigen Seitenelementen. Ein Klick trifft nur die gezeichnete Form, nicht ihr leeres Rechteck. Ein Schlüssel, den das Element nicht hat, ist ein `unknownConfigKey`. Pfade werden in dieser Version nicht gedreht.
+Pfade werden im Canvas, im PDF, im HTML-Betrachter und im Fixed-Layout-EPUB als echte Vektoren gezeichnet, in getaggten PDFs als Layout-Artefakt markiert und entfallen im umfließenden EPUB gemeinsam mit den übrigen Seitenelementen. Treffertests reagieren ausschließlich auf die tatsächlich gezeichnete Form, nicht auf das leere Begrenzungsrechteck. Unbekannte Eigenschaften lösen `unknownConfigKey` aus; Drehungen von Pfaden werden in dieser Version nicht unterstützt.
 
 ### Platzierung von Elementen
 
-`ElementPlacement` ist das einheitliche Positionierungsmodell, das jeder Elementtyp (Text, Linie, Kasten, Bild, Pfad) in jedem Gestaltungsfeld verwendet – Kopfzeile, Fußzeile oder das erweiterte Gestaltungsfeld einer Überschriftenebene. Drei Zustandsangaben beschreiben eine Platzierung:
+`ElementPlacement` ist das einheitliche Positionierungsmodell für jede Elementart (`text`, `rule`, `box`, `image`, `path`) in jedem Gestaltungsfeld – von Kopf- und Fußzeilen über Überschriften- und Teilgestaltungen bis hin zu Kästen und Dekorationen zusammengesetzter Seiten. Es gliedert die Positionierung in drei klare Bausteine:
 
 ```ts
 interface ElementPlacement {
@@ -813,53 +822,53 @@ interface ElementPlacement {
 }
 ```
 
-`AnchorEdge` akzeptiert:
+`AnchorEdge` unterscheidet zwei Gruppen von Kanten:
 
-- **Containerkanten** (wenn `anchor.to` `'container'`, `'page'`, `'bleed'` oder `'outer'` ist): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` und `center`, die Mitte des Rahmens.
-- **Kanten relativ zu einem Element** (wenn `anchor.to === '#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left`, `align-right`.
+- **Rahmenkanten** (wenn `anchor.to` `'container'`, `'page'`, `'bleed'` oder `'outer'` ist): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` sowie `center` für die Rahmenmitte.
+- **Elementrelative Kanten** (wenn `anchor.to === '#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left` und `align-right`.
 
-Jede elementrelative Kante setzt eine Ecke des Elements auf eine Ecke des Elements, an dem es verankert ist, und `offset` verschiebt es von dort:
+Jede elementrelative Kante rastet vor Anwendung von `offset` eine Ecke des Elements exakt an einer Ecke des Zielelements ein:
 
-- `right-of`: seine obere linke Ecke auf die obere rechte Ecke des Ziels (daneben, Oberkanten auf gleicher Höhe); `left-of`: seine obere rechte Ecke auf die obere linke Ecke des Ziels;
-- `below`: seine obere linke Ecke auf die untere linke Ecke des Ziels (darunter, linke Kanten bündig); `above`: seine untere linke Ecke auf die obere linke Ecke des Ziels;
-- `align-top` und `align-left`: seine obere linke Ecke auf die obere linke Ecke des Ziels. Beide Namen ergeben dieselbe Platzierung: Sowohl die Ober- als auch die linken Kanten fluchten;
-- `align-bottom`: seine untere linke Ecke auf die untere linke Ecke des Ziels;
-- `align-right`: seine obere rechte Ecke auf die obere rechte Ecke des Ziels.
+- `right-of` / `left-of`: Oberkanten bündig nebeneinander (`right-of` legt die linke obere Ecke an die rechte obere Ecke des Ziels; `left-of` die rechte obere an dessen linke obere Ecke).
+- `below` / `above`: linke Kanten bündig untereinander (`below` legt die linke obere Ecke an die linke untere Ecke des Ziels; `above` die linke untere an dessen linke obere Ecke).
+- `align-top` und `align-left`: legen beide die linke obere Ecke auf die linke obere Ecke des Ziels – Ober- und linke Kanten fluchten gemeinsam.
+- `align-bottom`: legt die linke untere Ecke auf die linke untere Ecke des Ziels.
+- `align-right`: legt die rechte obere Ecke auf die rechte obere Ecke des Ziels.
 
-Eine elementrelative Kante zusammen mit `'container'`, `'page'` oder `'bleed'` und eine Containerkante zusammen mit `'#id'` werden als obere linke Ecke gelesen.
+Wer beide Gruppen mischt (etwa eine elementrelative Kante auf `'container'`, `'page'` oder `'bleed'` anwendet oder eine Rahmenkante auf `'#id'`), landet standardmäßig an der linken oberen Ecke.
 
-**Ein Punkt entlang einer Seite.** Bei einem Anker an `'#id'` (einem anderen Element oder, auf einer zusammengesetzten Seite, einem Rahmen oder einer Gruppe) wählt `at` einen Punkt entlang der Seite, die die Kante nennt: `'start'`, `'center'`, `'end'` oder einen Bruchteil der Seite ab ihrem Anfang, `0` bis `1`. Entlang der Seite wird das Element auf diesem Punkt zentriert; quer dazu behält die Kante ihren Platz, sodass `below` mit `at: 'center'` einen Strich unter die Mitte eines Rahmens hängt und `right-of` mit `at: 0.5` eine Marke auf halber Höhe seiner Seite setzt. Eine waagerechte Seite (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom` und die Ecken, als ihre Seite gelesen) beginnt dort, wo die Zeilen der Seite beginnen: auf einer Seite von rechts nach links rechts. Eine senkrechte Seite (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) beginnt oben. Eine Zahl außerhalb von 0 bis 1 wird auf das nähere Ende gesetzt; ein anderes Wort als die drei wird als `unknownConfigValue` gemeldet und ignoriert, ebenso `at` an `'container'`, `'page'`, `'bleed'`, `'outer'` und an `center`. Seit postext 1.48; ohne `at` behält die Kante wie bisher ihren eigenen Punkt.
+**Punkt entlang einer Seite (`at`).** Seit postext 1.48 wählt `at` bei Ankern auf `'#id'` (auf ein anderes Element oder auf einer zusammengesetzten Seite auf einen Rahmen bzw. eine Gruppe) einen Punkt entlang der gewählten Seite: `'start'`, `'center'`, `'end'` oder ein Anteil von `0` bis `1` ab Seitenanfang. Das Element zentriert sich auf diesem Punkt entlang der Seite und bleibt quer dazu bündig an der Kante – so hängt `below` mit `at: 'center'` einen kleinen Strich genau mittig unter eine Karte, und `right-of` mit `at: 0.5` setzt eine Marke auf halber Höhe daneben. Waagerechte Seiten (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom` und Ecken in deren Richtung) starten dort, wo die Zeilen der Seite beginnen (bei Rechts-nach-links-Satz rechts); senkrechte Seiten (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) starten oben. Zahlen außerhalb von `0`–`1` werden auf das nächste Ende geklemmt; unbekannte Schlüsselwörter – oder `at` auf `'container'`, `'page'`, `'bleed'`, `'outer'` oder `center` – lösen `unknownConfigValue` aus und werden ignoriert. Ohne `at` gilt das gewohnte Eckenverhalten.
 
 ```json
 { "kind": "rule", "id": "tick", "direction": "vertical", "placement": { "anchor": { "to": "#card", "edge": "below", "at": "center" }, "size": { "height": { "value": 4, "unit": "mm" } } } }
 ```
 
-**Anfangs- und Endkanten.** `top-start`, `start`, `bottom-start`, `top-end`, `end` und `bottom-end` (mit `'container'`, `'page'`, `'bleed'` oder `'outer'`) sowie `align-start` und `align-end` (mit `'#id'`) nennen die Seite, an der die Zeilen der Seite beginnen, statt einer festen Seite. Auf einer Seite von links nach rechts ist `top-start` gleich `top-left`; auf einer Seite von rechts nach links und auf einer vertikalen Seite, deren Zeilen von rechts aufeinander folgen, ist es `top-right`. Mit diesen Kanten läuft das `x` des Versatzes von der Anfangs- zur Endseite: Auf einer Seite von rechts nach links schiebt ein positives `x` das Element nach links, das Element ist das Spiegelbild der Fassung von links nach rechts. Die Dekoration einer Vorlage und die Kolumnentitel werden auf dem Blatt gesetzt, also steht eine Dachzeile mit `top-start` in einer arabischen wie in einer deutschen Ausgabe über dem Rahmen des Titels. Ein Rahmen wird im Fluss der Seite gesetzt, der schon gespiegelt oder gedreht ist; dort ist `start` immer seine linke Seite, wie `left`. In der Gestaltung einer Überschrift, die ebenfalls im Fluss liegt, ist `start` gleich `left`. In der Sandbox hat die Liste **Ausrichtung** des Feldeditors **Anfang** und **Ende**, und die Kantenlisten haben die Anfangs- und Endseiten. Seit postext 1.39; bis 1.38 galten diese Wörter als `top-left`.
+**Logische Anfangs- und Endkanten.** Seit postext 1.39 benennen `top-start`, `start`, `bottom-start`, `top-end`, `end` und `bottom-end` (für Rahmenanker) sowie `align-start` und `align-end` (für `'#id'`) den Anfang und das Ende der Leserichtung statt starrer linker und rechter Seiten. Auf einer Seite von links nach rechts entspricht `top-start` genau `top-left`; auf einer Rechts-nach-links-Seite oder einer vertikalen Seite (deren Zeilen von rechts nach links folgen) entspricht es `top-right`. Bei diesen logischen Kanten läuft auch `offset.x` vom Anfang zum Ende: Auf einer Rechts-nach-links-Seite verschiebt ein positives `x` nach *links* und spiegelt das gesamte Layout automatisch. Da Vorlagendekorationen und Kolumnentitel auf dem physischen Bogen sitzen, steht eine Dachzeile mit `top-start` in einer arabischen Ausgabe genauso über dem Titelrahmen wie in einer deutschen. Innerhalb bereits flussgespiegelter Räume (Rahmen zusammengesetzter Seiten und Überschriftengestaltungen) bezeichnet `start` stets die linke Seite wie `left`. Im Feldeditor der Sandbox stehen **Anfang** und **Ende** im Auswahlfeld **Ausrichtung** sowie in den Kantenlisten bereit. (Bis postext 1.38 galten diese Begriffe als `top-left`.)
 
-`anchor.to: 'page'` verankert das Element am **Endformat** (der physischen Seite nach dem Beschnitt) und `'bleed'` am Endformat, das auf jeder Seite um `cutLines.bleed` vergrößert ist (identisch mit dem Endformat, solange Schnittmarken ausgeschaltet sind). Beide Rechtecke werden außerdem zum Bezug für `size: 'fill'` und für die automatische Breitenbegrenzung, sodass ein farbiges Band unabhängig von den Seitenrändern von Kante zu Kante laufen kann:
+**Endformat (`'page'`) und Anschnitt (`'bleed'`).** `anchor.to: 'page'` verankert am **Endformat** (dem beschnittenen Blatt), `'bleed'` am Endformat zuzüglich `cutLines.bleed` auf jeder Seite (solange Schnittmarken ausgeschaltet sind, identisch mit `'page'`). Beide Rahmen dienen zudem als Bezug für `size: 'fill'` und die automatische Breitenbegrenzung – so laufen randabfallende Farbbänder sauber über die Seitenränder hinweg bis an die Kante:
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "value": 6, "unit": "cm" } } }, "style": { "backgroundColor": { "hex": "#1d3557", "model": "hex" } } }
 ```
 
-Eine Größe kann auch bis zu einer Kante eines anderen Kastens reichen: `{ to, edge }`, wobei `to` den Kasten wie ein Anker benennt (`'container'`, `'page'`, `'bleed'`, `'outer'` oder `'#id'` eines anderen Elements und, in der Dekoration einer zusammengesetzten Seite, eines Rahmens oder einer Gruppe) und `edge` welche seiner Kanten: `'top'` oder `'bottom'` für eine Höhe, `'left'` oder `'right'` für eine Breite, oder `'center'` für ihre Mitte auf beiden Achsen (seit postext 1.48): ein Band von der linken Kante eines Rahmens bis zur Mitte des Rahmens daneben, eine senkrechte Linie von unter einer Karte bis zur Mitte der Reihe darunter. Die Länge reicht vom Ankerpunkt des Elements bis zu dieser Kante, in der Richtung, in die das Element wächst; eine Kante hinter dem Ankerpunkt ergibt 0, eine Kante der anderen Achse oder ein Kasten, den es nicht gibt, wird als `'fill'` gelesen. Ein Grund vom Fuß eines Bandes bis zum Anschnitt bleibt so in der Vorlage und folgt dem Band, wenn es sich verschiebt. Seit postext 1.38:
+**Größe bis zur Kante eines anderen Kastens (`{ to, edge }`).** Seit postext 1.38 lässt sich jedes Maß in `size` dynamisch bis zur Kante eines anderen Rahmens oder Elements ziehen: `{ to, edge }`, wobei `to` das Ziel benennt (`'container'`, `'page'`, `'bleed'`, `'outer'` oder `'#id'`, einschließlich Rahmen und Gruppen zusammengesetzter Seiten) und `edge` die Zielkante (`'top'` oder `'bottom'` für Höhen, `'left'` oder `'right'` für Breiten, seit postext 1.48 auf beiden Achsen auch `'center'`). So spannt sich etwa ein Band von der linken Kante eines Rahmens bis zur Mitte des Nachbarrahmens, eine senkrechte Linie bis in die Mitte der Zeile darunter oder ein farbiger Hintergrund vom Fuß eines Titelbands bis an den unteren Anschnitt – und wandert automatisch mit, sobald sich das Band verschiebt. Die Länge misst vom Ankerpunkt in Wachstumsrichtung des Elements; liegt die Zielkante hinter dem Ankerpunkt, beträgt sie `0`; eine Kante der anderen Achse oder ein unbekanntes Ziel fällt auf `'fill'` zurück:
 
 ```json
 { "kind": "box", "id": "ground", "placement": { "anchor": { "to": "#band", "edge": "below" }, "size": { "width": "fill", "height": { "to": "bleed", "edge": "bottom" } } }, "style": { "backgroundColor": { "hex": "#f6efe0", "model": "hex" } } }
 ```
 
-`minHeight` (seit postext 1.64) ist eine Untergrenze für eine feste Höhe oder eine, die bis zu einer Kante reicht: Das Element wird nie niedriger und wächst darüber hinaus, wenn die Kante, bis zu der es reicht, nach unten rückt. Das Band einer Kapiteleröffnung, das bis einige Millimeter unter den Vorspann reicht (eine leere Box `leadPad` unter ihm), behält die Höhe des Designs, solange der Titel kurz ist, und wächst mit einem Titel, der mehr Zeilen braucht; was unter dem Band hängt, folgt ihm. Auf eine Höhe `'auto'` oder `'fill'` wirkt es nicht.
+**Mindesthöhe (`minHeight`).** Seit postext 1.64 legt `size.minHeight` eine Untergrenze für feste oder kantenbezogene Höhen fest: Das Element fällt nie kleiner aus und wächst geschmeidig mit, wenn die Zielkante weiter nach unten rückt. So hält das Titelband eines Kapitelauftakts bis zu einem Abstandshalter `#leadPad` unter dem Vorspann bei kurzen Titeln exakt die vorgesehene Mindesthöhe, streckt sich bei mehrzeiligen Titeln aber mit und nimmt angehängte Elemente sauber mit nach unten. Auf `'auto'` oder `'fill'` wirkt `minHeight` nicht.
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "to": "#leadPad", "edge": "bottom" }, "minHeight": { "value": 101, "unit": "mm" } } }, "style": { "backgroundColor": { "hex": "#2b4acb", "model": "hex" } } }
 ```
 
-Bei eingeschalteten Schnittmarken wird alles, was ein Element über die Anschnittbox hinaus zeichnet, abgeschnitten (siehe [Schnittmarken](/de/docs/configuration-page-layout#schnittmarken)).
+Bei aktiven Schnittmarken wird alles, was über den Anschnitt hinaus gezeichnet wird, sauber abgeschnitten (siehe [Schnittmarken](/de/docs/configuration-page-layout#schnittmarken)).
 
-`anchor.to: 'outer'` (Felder von Kopf- und Fußzeile) verankert das Element am **Außensteg** der Seite: von der Kante des Satzspiegels bis zur Schnittkante auf der vom Bund abgewandten Seite und vom Kopf des Satzspiegels bis zu seinem Fuß. Er liegt in einem links gebundenen Buch rechts auf einer rechten und links auf einer linken Seite, in einem rechts gebundenen umgekehrt (`page.binding`), sodass ein Element beiden Seiten einer Doppelseite dient: ein Kolumnentitel am Vorderschnitt entlang (siehe [Vertikale Textelemente](#vertikale-textelemente)). In jedem anderen Feld gilt es als `'container'`. Der `offset` eines Textelements kann in `em` angegeben werden, Geviert seiner eigenen `fontSize`: vier Zeichen unter dem Kopf des Satzspiegels sind `{ "y": { "value": 4, "unit": "em" } }`.
+**Außensteg (`'outer'`).** In Kopf- und Fußzeilenfeldern verankert `anchor.to: 'outer'` am **Außensteg** (Vorderschnitt) der Seite – horizontal von der Außenkante des Satzspiegels bis zur Schnittkante, vertikal von Kopf bis Fuß des Satzspiegels. Bei Linksbindung liegt er rechts auf rechten (ungeraden) und links auf linken (geraden) Seiten, bei Rechtsbindung gemäß `page.binding` umgekehrt. Eine einzige Definition bedient also beide Seiten einer Doppelseite – ideal für senkrechte Kolumnentitel am Vorderschnitt (siehe [Vertikale Textelemente](#vertikale-textelemente)). In anderen Feldern wirkt `'outer'` wie `'container'`. Der `offset` von Textelementen akzeptiert hier `em`-Einheiten relativ zur eigenen `fontSize` (etwa setzt `{ "y": { "value": 4, "unit": "em" } }` vier Zeichen unter die Oberkante des Satzspiegels).
 
-Im erweiterten Gestaltungsfeld einer Überschrift vergrößern Elemente, die an Seite oder Anschnitt verankert sind, die für die Überschrift reservierte Höhe nicht, es sei denn, sie reichen unter die Oberkante der Überschrift (ein Band über den Kopf der Seite liegt hinter dem Auftakt; ein Band, das unter die Überschrift reicht, schiebt den Fließtext nach unten). Verwenden Sie `advancedDesign.minHeight`, um unabhängig davon eine feste Auftakthöhe zu reservieren, und `reserve: false` bei einem Element, das den Text überhaupt nicht verschieben soll. Die vollständigen Regeln stehen unter [Reservierte Höhe](/de/docs/configuration-headings#reservierte-höhe).
+**Zusammenspiel mit der reservierten Überschriftenhöhe.** Im erweiterten Gestaltungsfeld einer Überschrift vergrößern Elemente an `'page'` oder `'bleed'` die reservierte Höhe nur dann, wenn sie unter die Oberkante der Überschrift hinabreichen (ein Band am oberen Seitenrand liegt hinter dem Auftakt, ein Band darunter schiebt den Fließtext nach unten). Nutzen Sie `advancedDesign.minHeight` für eine feste Auftakthöhe oder `reserve: false` bei rein dekorativen Elementen, die den Text nie verdrängen sollen. Alle Details stehen unter [Reservierte Höhe](/de/docs/configuration-headings#reservierte-höhe).
 
-Jedes Element hat eine stabile `id` (von der Sandbox automatisch vergeben; Sie können sie auch von Hand setzen). Elemente, die an anderen Elementen verankert sind, bilden einen kleinen Abhängigkeitsgraphen, den die Engine vor dem Messen auflöst, sodass ein Element sich ohne manuelle Koordinaten an ein anderes anhängen kann.
+Jedes Element besitzt eine stabile `id` (von der Sandbox automatisch vergeben oder selbst gewählt). Vor dem Ausmessen löst die Engine alle Element-zu-Element-Anker als Abhängigkeitsgraph auf, sodass Sie Beschriftungen, Linien und Hintergründe ganz ohne starre Seitenkoordinaten miteinander verketten können.
 
-Die alte Form aus `align` + `marginFromBody` + `marginFromEdge` wird bei der Eingabe geparst und beim Auflösen der Konfiguration in eine Platzierung umgeschrieben, sodass bestehende Konfigurationen unverändert weiter funktionieren.
+Die früheren flachen Felder (`align`, `marginFromBody`, `marginFromEdge`) bleiben vollständig unterstützt und werden beim Einlesen automatisch in eine `placement` überführt, sodass bestehende Konfigurationen unverändert weiterlaufen.

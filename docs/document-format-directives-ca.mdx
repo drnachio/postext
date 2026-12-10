@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Format del document: directives',
   sidebarTitle: 'Directives',
-  description: 'Les directives que comencen amb ::: (contenidors, columnes, paper, salts de pàgina, numeració, espai, vers, índex general i índex analític, salts de línia) i el marcatge de les pàgines de còmic',
+  description: 'Guia de les directives que comencen amb ::: (contenidors, columnes, paper, troquels, salts de pàgina, numeració, espai, vers, índexs i salts de línia), pàgines de còmic i pàgines compostes',
   lang: 'ca',
   lastUpdated: '2026-12-08',
   readingTime: '38 min',
   order: 27,
   parent: 'document-format',
-  plainSummary: "Una directiva és un bloc que comença amb tres signes de dos punts seguits, com ara :::callout o :::columns. Aquesta pàgina explica totes les directives i què fa cadascuna. Algunes posen el text en un requadre, el componen en columnes o l'imprimeixen en una altra classe de paper. D'altres comencen una pàgina nova, canvien la numeració, afegeixen espai, componen un poema vers a vers o imprimeixen l'índex general i l'índex analític. L'última secció explica les marques de les pàgines de còmic, de les vinyetes i de les paraules dels personatges.",
+  plainSummary: "Una directiva és una ordre que comença amb tres signes de dos punts, com ara :::callout o :::columns, per donar estructura i control editorial al teu document. Aquesta pàgina explica cada directiva i com es comporta en la composició. Algunes tanquen el text en un requadre, el reparteixen en columnes o li assignen un altre paper o un troquel. D'altres obren una pàgina nova, canvien la numeració, afegeixen espai, componen un poema vers a vers o generen l'índex general i l'índex analític. Al final també hi trobaràs el marcatge per a pàgines de còmic, tires i pàgines compostes.",
 };
 
 # Format del document: directives
 
+<Illustration name="DirectivesOverview" data='{"title":"Els tres tipus de directives en Postext Markdown","desc":"Directives de contenidor amb tres dos punts per a blocs llargs, directives de fulla amb dos punts dobles per a insercions i directives en línia amb un signe.","caption":"Tres nivells clars —bloc, inserció i en línia— cobreixen totes les peces d’un llibre sense embrutar el text.","containerTitle":"Contenidors (blocs)","containerSyntax":":::tipus{atributs} … :::","containerItems":["Requadres (:::callout)","Columnes (:::columns)","Figures i marcs (:::figure)","Portadelles i índexs (:::toc)"],"leafTitle":"Insercions (una línia)","leafSyntax":"::tipus{atributs}","leafItems":["Recursos i imatges (::resource)","Salts de pàgina (::pagebreak)","Vídeos i partitures","Marques estructurals"],"inlineTitle":"En línia (dins del text)","inlineSyntax":":tipus[text]{atributs}","inlineItems":["Referències creuades (:ref)","Xips i claus (:chip)","Estils de caràcter (:span)","Buits d’exercici (:gap)"]}' />
 
 ## Directives
 
-Les directives són ordres de control d'una sola línia, escrites com a `:::nom` o `:::nom{atributs}` en una línia pròpia. La majoria no produeix res de visible i controla la col·locació i la numeració; `:::toc`, `:::index` i `:::bibliography` imprimeixen el sumari, l'índex analític i la bibliografia allà on són.
+Quan el Markdown estàndard no arriba a expressar una decisió editorial —un salt a pàgina dreta, un canvi de numeració, un bloc en columnes o un índex automàtic—, entren en joc les directives. S'escriuen en una línia pròpia com a `:::nom` o `:::nom{atributs}`. La majoria governen la col·locació o la numeració sense imprimir res visible; en canvi, `:::toc`, `:::index` i `:::bibliography` generen al lloc on les poses el sumari, l'índex analític i la bibliografia.
 
 <table>
   <thead>
@@ -33,74 +34,74 @@ Les directives són ordres de control d'una sola línia, escrites com a `:::nom`
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="odd"&#125;</code></td>
-      <td>Igual, i a més garanteix que la pàgina nova sigui senar (la de la dreta). Si cal, insereix una pàgina en blanc.</td>
+      <td>Obre una pàgina nova i garanteix que sigui senar (pàgina dreta); si cal, hi afegeix una pàgina en blanc.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="even"&#125;</code></td>
-      <td>Igual, però amb una pàgina parella (la de l'esquerra).</td>
+      <td>Igual, però obrint una pàgina parella (pàgina esquerra).</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-odd"&#125;</code></td>
-      <td>Garanteix com a mínim una pàgina en blanc de separació abans d'arribar a una pàgina senar. La pàgina de separació pertany al contingut anterior; qualsevol altra pàgina en blanc afegida per paritat pertany al que ve després. És útil quan cada capítol ha de començar en una doble pàgina nova.</td>
+      <td>Deixa com a mínim una pàgina en blanc de separació abans d'arribar a una pàgina senar. La pàgina de separació pertany al contingut anterior; qualsevol pàgina en blanc addicional per ajustar la paritat pertany al que ve després. Ideal quan cada capítol ha d'estrenar doble pàgina.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-even"&#125;</code></td>
-      <td>Igual, però amb una pàgina parella.</td>
+      <td>Igual, però garantint una pàgina parella.</td>
     </tr>
     <tr>
       <td><code>:::numbering&#123;format="decimal" startAt=1&#125;</code></td>
-      <td>Al límit de pàgina següent, canvia la seqüència de numeració. Tots dos atributs són opcionals: omet <code>format</code> per mantenir el format, i <code>startAt</code>, per continuar el comptador.</td>
+      <td>Canvia la seqüència de numeració al límit de pàgina següent. Tots dos atributs són opcionals: omet <code>format</code> per conservar el format actual, i <code>startAt</code> per continuar el comptador.</td>
     </tr>
     <tr>
       <td><code>:::columnbreak</code></td>
-      <td>Acaba aquí la columna actual: el bloc següent comença a la columna següent de la mateixa pàgina (o en una pàgina nova quan la directiva cau a l'última columna). No fa res en una columna buida, així que mai no genera una columna o una pàgina en blanc. La columna que acaba conserva el buit inferior: l'equilibratge de columnes no l'estira. En el text d'un marc d'una pàgina composta que continua en un altre (el marc següent de la seva cadena, o una altra pàgina), el que segueix la directiva obre aquest marc encara que cabés al primer (postext 1.78); un marc que no pot continuar compon el seu text seguit.</td>
+      <td>Tanca aquí la columna actual: el bloc següent passa a la columna següent de la mateixa pàgina (o a una pàgina nova si ja érem a l'última). En una columna buida no fa res, de manera que no crea mai columnes ni pàgines buides. La columna tancada conserva l'espai buit inferior sense que l'equilibratge l'estiri. Dins d'un marc de pàgina composta que continua en un altre marc (o en una altra pàgina), el contingut posterior a la directiva obre directament el marc següent encara que cabés al primer (postext 1.78); si el marc no té continuació, el text segueix junt.</td>
     </tr>
     <tr>
       <td><code>:::space</code></td>
-      <td>Deixa aquí una línia de text en blanc: és la manera explícita de donar una mica d'aire entre dos blocs. <code>:::space&#123;lines=2&#125;</code> en deixa dues (també valen fraccions com <code>0.5</code>). Se suma al marge entre els blocs i desapareix al principi d'una columna o pàgina. Vegeu <a href="#space">més avall</a>.</td>
+      <td>Afegeix aquí una línia en blanc: és la forma explícita de donar aire entre dos blocs. <code>:::space&#123;lines=2&#125;</code> en deixa dues (també s'admeten fraccions com <code>0.5</code>). Se suma al marge entre blocs i desapareix al capdamunt d'una columna o pàgina. Vegeu <a href="#space">més avall</a>.</td>
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Imprimeix aquí l'índex general: una entrada per encapçalament dels nivells indicats (títol, número, número de pàgina i, opcionalment, els autors del capítol) i una fila per cada separador de part, compostes segons la configuració <code>toc</code>. Les entrades segueixen el document: si canvies el nom d'un capítol, el mous o el renumeres, l'índex s'actualitza.</td>
+      <td>Imprimeix aquí l'índex general: una entrada per cada encapçalament dels nivells configurats (títol, número, pàgina i, opcionalment, autoria del capítol) i una fila per cada separador de part, d'acord amb <code>toc</code>. Si canvies un títol, mous un capítol o el renumeres, el sumari s'actualitza tot sol.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
-      <td>Imprimeix aquí l'índex analític: tots els termes marcats amb <code>:index</code> al llibre, ordenats i agrupats per inicial, amb les pàgines on cauen, compostos segons la configuració <code>index</code>. <code>:::index&#123;index="nombres"&#125;</code> imprimeix un índex amb nom. Vegeu <a href="/ca/docs/document-format-notes-references#índex-analític">Índex analític</a>.</td>
+      <td>Imprimeix aquí l'índex analític: recull tots els termes marcats amb <code>:index</code> al llarg del llibre, els ordena per inicial i hi afegeix les pàgines corresponents segons <code>index</code>. <code>:::index&#123;index="nombres"&#125;</code> imprimeix un índex amb nom. Vegeu <a href="/ca/docs/document-format-notes-references#índex-analític">Índex analític</a>.</td>
     </tr>
     <tr>
       <td><code>:::bibliography</code></td>
-      <td>Imprimeix aquí la llista d'obres citades, en l'estil de citació. <code>title</code> en canvia el títol i <code>scope</code>, el que hi entra. Vegeu <a href="/ca/docs/document-format-notes-references#la-bibliografia">La bibliografia</a>.</td>
+      <td>Imprimeix aquí la llista d'obres citades seguint l'estil de citació del projecte. <code>title</code> en canvia l'encapçalament i <code>scope</code> defineix què hi entra. Vegeu <a href="/ca/docs/document-format-notes-references#la-bibliografia">La bibliografia</a>.</td>
     </tr>
     <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una pàgina de còmic: les línies <code>::panel</code> i les línies de guió que les segueixen, compostes com a vinyetes i bafarades retolades en una pàgina pròpia. Vegeu <a href="#còmics">Còmics</a>.</td>
+      <td>Una pàgina de còmic sencera: les línies <code>::panel</code> i el guió que les acompanya es componen en vinyetes i bafarades retolades dins d'una pàgina pròpia. Vegeu <a href="#còmics">Còmics</a>.</td>
     </tr>
     <tr>
       <td><code>:::strip&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una tira còmica dins del flux del text, de l'amplada d'una columna o de la pàgina. Vegeu <a href="#strip"><code>:::strip</code></a>.</td>
+      <td>Una tira còmica inserida dins del flux del text, a amplada de columna o de pàgina. Vegeu <a href="#strip"><code>:::strip</code></a>.</td>
     </tr>
     <tr>
       <td><code>:::verse</code> … <code>:::</code></td>
-      <td>Un poema, compost línia a línia tal com s'escriu (cada línia, un vers; línies en blanc entre estrofes; espais inicials com a sagnat), o a la manera àrab clàssica quan les línies separen els hemistiquis amb <code>||</code>. Vegeu <a href="#verse">més avall</a>.</td>
+      <td>Un poema compost tal com l'escrius —un vers per línia, línies en blanc entre estrofes i espais inicials per als sagnats—, o bé a la manera àrab clàssica quan separes els hemistiquis amb <code>||</code>. Vegeu <a href="#verse">més avall</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Els valors dels atributs poden anar entre cometes dobles (<code>"…"</code>), cometes simples (<code>'…'</code>) o sense cometes (<code>startAt=17</code>). Una clau sense `=` es tracta com un indicador present amb valor buit.
+Els valors dels atributs es poden escriure entre cometes dobles (<code>"…"</code>), cometes simples (<code>'…'</code>) o sense cometes (<code>startAt=17</code>). Una clau sense `=` funciona com un indicador booleà present amb valor buit.
 
-Avui només es reconeixen `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` i `bibliography` com a directives d'una sola línia (i `references`, `verse`, `page`, `strip` i `figure` com a blocs delimitats); qualsevol altra línia `:::nombre` que no sigui un contenidor (més avall) s'analitza com a paràgraf i genera un avís **Directiva desconeguda** al Sandbox. El motor també ho registra, com una entrada `unknownDirective` als `contentWarnings` del document (vegeu [Configuració › Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
+Actualment només es reconeixen `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` i `bibliography` com a directives d'una sola línia (i `references`, `verse`, `page`, `strip` i `figure` com a blocs delimitats). Qualsevol altra línia `:::nom` que no sigui un contenidor reconegut (vegeu més avall) es tracta com un paràgraf normal i aixeca un avís **Directiva desconeguda** al Sandbox; el motor també ho registra com a `unknownDirective` dins de `contentWarnings` (vegeu [Configuració › Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
 
 ### Valors dels atributs
 
-La mateixa sintaxi `clave="valor"` la fan servir els atributs d'encapçalament, les línies d'obertura de directives i contenidors (`:::nombre{…}`), les referències en línia (`:ref{…}`), els xips (`:chip[…]{…}`), les mostres de color (`:swatch{…}`) i les marques d'índex (`:index[…]{…}`). Les seves regles:
+La mateixa gramàtica `clau="valor"` serveix per a tots els blocs d'atributs de Postext: encapçalaments, obertures de directives i contenidors (`:::nom{…}`), referències en línia (`:ref{…}`), xips (`:chip[…]{…}`), mostres de color (`:swatch{…}`) i marques d'índex (`:index[…]{…}`). Aquestes en són les regles:
 
-- **Claus.** Comencen per una lletra ASCII o `_` i continuen amb lletres ASCII, dígits, `_` o `-`. S'admeten espais al voltant de l'`=`, l'`＝` d'amplada completa que escriu un mètode d'entrada xinès val com a `=`, una clau repetida es queda amb l'últim valor, i una clau sense `=` és un indicador amb valor buit. Una clau en una altra escriptura (`作者=曹雪芹`) no es llegeix i genera un avís `attributeKeyInvalid`; les altres claus del bloc s'apliquen igualment. Els valors admeten qualsevol escriptura.
-- **Valors entre cometes.** Un valor entre cometes dobles pot contenir qualsevol cosa llevat de `"`, cometes simples incloses; un entre cometes simples, qualsevol cosa llevat de `'`. Així, un valor amb cometes dobles va entre simples: `lead='Dijo "hola"'`. No hi ha seqüències d'escapament (la barra inversa és un caràcter normal), així que un valor que necessiti els dos tipus de cometes ASCII ha de fer servir cometes tipogràfiques (`«…»`, `“…”`, `’`). Un valor també es pot obrir amb la cometa `“` o el claudàtor de cantonada `「` que escriu un mètode d'entrada xinès, i llavors arriba fins a la `”` o el `」` corresponents, espais inclosos: `title=“甲戌本 眉批”`, `title=「脂批」`.
-- **Valors sense cometes** (`startAt=17`, `year=1998`) arriben fins a l'espai següent: `title=Hola mundo` és `title="Hola"` més un indicador `mundo`.
-- **Sense claus.** `{` i `}` no van mai en un valor. La primera `}` tanca el bloc: una línia d'obertura amb un valor que en contingui una deixa de ser una directiva i passa a ser un paràgraf, i, en línia, la resta del valor passa al text. En un encapçalament, una clau dins d'un valor deixa tot el bloc al títol: `# Título {nota="a {b"}` es compon tal com està escrit. (Fins a postext 1.8, una `{` després d'un espai tornava a començar el bloc i `b` es llegia com a indicador.)
-- **El signe `$` és text.** Els atributs es llegeixen abans que les fórmules en línia, així que `lead="de 5 $ a 6 $"` és només text.
-- **Una línia.** Un bloc d'atributs no ocupa mai més d'una línia.
-- **Identificadors.** `#idea-clau`, l'abreviatura de Pandoc, equival a `id="idea-clau"`: `{#sec-metode}` en un encapçalament, `:::callout{#caixa-seguretat}` en una línia d'obertura. Dona nom al bloc per a les [referències creuades](/ca/docs/document-format-notes-references#referències-creuades-i-àncores).
+- **Claus**. Comencen per una lletra ASCII o `_` i continuen amb lletres ASCII, dígits, `_` o `-`. Pots posar espais al voltant de l'`=`, i el signe `＝` d'amplada completa d'un mètode d'entrada xinès equival a `=`. Si repeteixes una clau, mana l'últim valor; una clau sense `=` és un indicador amb valor buit. Una clau escrita en un altre alfabet (`作者=曹雪芹`) no es llegeix i genera un avís `attributeKeyInvalid`, tot i que la resta de claus del bloc continuen aplicant-se. Els valors, en canvi, admeten qualsevol escriptura.
+- **Valors entre cometes**. Un valor entre cometes dobles admet qualsevol caràcter llevat de `"` (cometes simples incloses), i un entre cometes simples admet qualsevol caràcter llevat de `'`. Per això, si un valor inclou cometes dobles, només cal tancar-lo entre simples: `lead='Va dir "hola"'`. Com que no hi ha seqüències d'escapament (la barra inversa és un caràcter literal), quan necessitis tots dos tipus de cometes ASCII fes servir cometes tipogràfiques (`«…»`, `“…”`, `’`). També pots obrir un valor amb `“` o amb el claudàtor de cantonada `「` d'un mètode d'entrada xinès; llavors arriba fins a la `”` o el `」` corresponents, espais inclosos: `title=“甲戌本 眉批”`, `title=「脂批」`.
+- **Valors sense cometes** (`startAt=17`, `year=1998`). Arriben fins al primer espai: `title=Hola món` s'interpreta com `title="Hola"` seguit d'un indicador `món`.
+- **Sense claus**. Els caràcters `{` i `}` no entren mai dins d'un valor. La primera `}` tanca el bloc: si apareix en una línia d'obertura, la línia deixa de ser directiva i passa a paràgraf; en línia, la resta del valor cau al text. En un encapçalament, una clau dins d'un valor deixa tot el bloc literalment al títol: `# Títol {nota="a {b"}` es compon tal qual. (Fins a postext 1.8, una `{` després d'un espai tornava a obrir el bloc i `b` es llegia com a indicador.)
+- **El signe `$` és text**. Els atributs s'analitzen abans que les fórmules en línia, així que `lead="de 5 $ a 6 $"` es llegeix com a text normal.
+- **Una sola línia**. Un bloc d'atributs no es pot estendre mai a dues línies.
+- **Identificadors**. La drecera de Pandoc `#idea-clau` equival a `id="idea-clau"`: funciona tant en encapçalaments (`{#sec-metode}`) com en obertures de contenidor (`:::callout{#caixa-seguretat}`) per donar nom al bloc en les [referències creuades](/ca/docs/document-format-notes-references#referències-creuades-i-àncores).
 
 ```markdown
 # El llarg camí {lead='Una "novel·la de carretera", van dir' precio="18 $"}
@@ -110,11 +111,11 @@ La mateixa sintaxi `clave="valor"` la fan servir els atributs d'encapçalament, 
 :::
 ```
 
-`::resource{id="…"}` és més estricte: l'id entre cometes dobles i cap altre atribut (consulta [Recursos](/ca/docs/document-format-resources#recursos)). En una pàgina composta admet a més `slot="…"` (vegeu [Pàgines compostes](#pàgines-compostes)).
+`::resource{id="…"}` és més estricte: demana l'`id` entre cometes dobles i no admet cap altre atribut (vegeu [Recursos](/ca/docs/document-format-resources#recursos)), excepte `slot="…"` dins d'una [pàgina composta](#pàgines-compostes).
 
 ### Contenidors
 
-Un contenidor embolcalla una sèrie de blocs dins d'un bloc delimitat: una línia d'obertura `:::nombre` o `:::nombre{atributos}`, després qualsevol contingut normal (paràgrafs, encapçalaments, llistes, cites, fórmules, fins i tot altres directives) i una línia de tancament amb un `:::` sol. Els contenidors es poden niar; cada `:::` de tancament tanca el més intern dels oberts.
+Un contenidor agrupa un o més blocs dins d'un recinte delimitat: s'obre amb `:::nom` o `:::nom{atributs}`, accepta a dins qualsevol Markdown habitual (paràgrafs, encapçalaments, llistes, cites, fórmules o fins i tot altres directives) i es tanca amb una línia que només contingui `:::`. Els contenidors es poden niar; cada `:::` tanca el contenidor obert més intern.
 
 ```
 :::callout{type="note"}
@@ -125,7 +126,7 @@ Mantén la llanterna encesa **totes** les nits.
 :::
 ```
 
-Al flux del text es reconeixen cinc noms de contenidor; `:::frame` i `:::module` contenen el contingut d'un marc i d'un mòdul en una [pàgina composta](#pàgines-compostes), i `:::figure` i `:::label`, una figura i un rètol de diverses línies. El que renderitza cadascun es defineix a la seva secció de la configuració:
+Dins del flux del text es reconeixen sis noms de contenidor (`:::callout`, `:::paragraphs`, `:::part`, `:::paper`, `:::diecut` i `:::columns`); a més, `:::frame` i `:::module` delimiten marcs i mòduls en una [pàgina composta](#pàgines-compostes), i `:::figure` i `:::label` construeixen una figura i un rètol de diverses línies. L'aspecte visual de cadascun es defineix a la secció corresponent de la configuració:
 
 <table>
   <thead>
@@ -137,32 +138,32 @@ Al flux del text es reconeixen cinc noms de contenidor; `:::frame` i `:::module`
   <tbody>
     <tr>
       <td><code>:::callout&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Contingut en una caixa: una nota, un consell o una advertència separats del cos en una caixa amb vora o amb fons de color.</td>
+      <td>Contingut destacat dins d'una caixa: una nota, un consell o un avís separats del cos amb vora o fons de color.</td>
     </tr>
     <tr>
       <td><code>:::paragraphs&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una sèrie de paràgrafs composts amb un estil de paràgraf amb nom (una entradeta, un epígraf, unes notes en lletra petita) en lloc de l'estil del cos. <code>align</code>, <code>indent</code> i <code>endIndent</code> fixen l'alineació i els sagnats, amb estil o sense: <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> compon una data a un caràcter del final de la línia (地から1字上げ). <code>dropcap</code> activa o desactiva una <a href="/ca/docs/document-format#caplletres">caplletra</a> al seu primer paràgraf.</td>
+      <td>Sèrie de paràgrafs compostos amb un estil de paràgraf amb nom (una entradeta, un epígraf, notes en cos petit) en lloc de l'estil del cos. <code>align</code>, <code>indent</code> i <code>endIndent</code> en fixen l'alineació i els sagnats, amb estil o sense: <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> compon una data a un caràcter del final de línia (地から1字上げ). <code>dropcap</code> activa o desactiva la <a href="/ca/docs/document-format#caplletres">caplletra</a> al primer paràgraf.</td>
     </tr>
     <tr>
       <td><code>:::part&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una obertura de part o de secció: l'encapçalament i el text que conté formen la pàgina d'obertura d'una divisió major.</td>
+      <td>Obertura de part o de secció: l'encapçalament i el text que conté formen la portadella d'una gran divisió del llibre.</td>
     </tr>
     <tr>
       <td><code>:::paper&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una sèrie de pàgines impreses en un altre paper, com un quadern de làmines en estucat brillant dins d'un llibre en paper mat. Només ho mostra el visor Folio.</td>
+      <td>Sèrie de pàgines impreses en un paper diferent, com un quadern de làmines en estucat brillant dins d'un llibre en paper mat. Aquest efecte es visualitza al visor Folio.</td>
     </tr>
     <tr>
       <td><code>:::diecut&#123;die=…&#125;</code> … <code>:::</code></td>
-      <td>Una sèrie de pàgines tallades per un troquel de la configuració: una finestra, un forat que travessa diversos fulls. Vegeu <a href="#diecut"><code>:::diecut</code></a> més avall.</td>
+      <td>Sèrie de pàgines retallades amb un troquel de la configuració, com una finestra o un forat que travessa diversos fulls. Vegeu <a href="#diecut"><code>:::diecut</code></a> més avall.</td>
     </tr>
     <tr>
       <td><code>:::columns&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Blocs compostos en diverses columnes pròpies: dins d'un requadre, a la columna de text o a tota l'amplada d'una pàgina de diverses columnes. Vegeu <a href="#columns"><code>:::columns</code></a> més avall.</td>
+      <td>Blocs compostos en diverses columnes pròpies: dins d'un requadre, dins la columna de text o a tota l'amplada d'una pàgina multicolumna. Vegeu <a href="#columns"><code>:::columns</code></a> més avall.</td>
     </tr>
   </tbody>
 </table>
 
-Els atributs que admet cada contenidor, i com s'estilitza, es documenten a [Configuració](/ca/docs/configuration). Els valors dels atributs segueixen la mateixa gramàtica que les directives. Una línia d'obertura `:::callout` admet `type` (l'id d'un estil de requadre configurat; els tipus desconeguts o absents fan servir el primer estil), `title` (substitueix el títol per defecte de l'estil) i `span` / `placement` (`column`, `page` o `side`; `here`, `top`, `bottom` o `fixed`) per sobreescriure l'extensió i la posició de l'estil en aquella caixa:
+Tots els atributs i estils de cada contenidor es detallen a [Configuració](/ca/docs/configuration), i els seus valors segueixen la mateixa gramàtica que les directives. En particular, `:::callout` accepta `type` (l'id d'un estil de requadre; si manca o és desconegut, s'usa el primer estil), `title` (per sobreescriure el títol per defecte de l'estil) i `span` / `placement` (`column`, `page` o `side`; `here`, `top`, `bottom` o `fixed`) per ajustar l'extensió i la posició d'aquella caixa concreta:
 
 ```
 :::callout{type="objectives" title="Què aprendràs" span="page" placement="top"}
@@ -171,13 +172,27 @@ Els atributs que admet cada contenidor, i com s'estilitza, es documenten a [Conf
 :::
 ```
 
-Una caixa flotant (`placement` `auto`, `top` o `bottom`) admet a més `columns`, el nombre de columnes contigües que ocupa en una pàgina de diverses, com a `:::callout{placement="top" columns="2"}` (des de postext 1.18).
+Una caixa flotant (`placement` amb valor `auto`, `top` o `bottom`) accepta a més `columns`, que indica quantes columnes contigües ocupa en una pàgina multicolumna, com `:::callout{placement="top" columns="2"}` (des de postext 1.18).
 
-Una caixa també pot tenir al costat el text que la segueix: `wrap` (`left`, `right`, `start` o `end`), `width` (la fracció de la columna que ocupa, de 0 a 1; `layout.wrap.defaultWidth` si no s'indica) i `wrapGap` (una longitud, com `6pt`), com a `:::callout{wrap="right" width=0.4}` (vegeu [Ajust del text](/ca/docs/document-format-resources#ajust-del-text); des de postext 1.24).
+També pots fer que el text posterior envolti la caixa amb `wrap` (`left`, `right`, `start` o `end`), `width` (fracció de la columna entre 0 i 1; per defecte, `layout.wrap.defaultWidth`) i `wrapGap` (una longitud com `6pt`), per exemple `:::callout{wrap="right" width=0.4}` (vegeu [Ajust del text](/ca/docs/document-format-resources#ajust-del-text); des de postext 1.24).
 
-Un requadre es compon com una caixa: un títol opcional i després el contingut, amb la tipografia de cos i de llistes pròpia de l'estil. Per defecte es manté sencer i passa a la columna o la pàgina següent quan no hi cap (una caixa més alta que una columna sencera es parteix igualment, en lloc de desbordar); un estil amb `keepTogether: false` en permet el tall entre blocs, o entre línies, deixant com a mínim `splitMinLines` línies de text (o una figura, una taula, una fórmula en bloc o una caixa niada) a cada costat del tall (un tall dins d'un paràgraf o d'un element de llista deixa, a més, almenys `layout.boxChildSplitMinLines` de les seves línies a cada costat: dues per defecte, `splitMinLines` si és menor; els llibres desats abans de la 1.5 amb capítols que tenen requadres es llegeixen amb 1, el tall de la 1.4). Cada part posterior a la primera comença sense la icona, encara que el text conserva la columna de la icona, i sense el títol llevat que l'estil el repeteixi (`repeatTitle`: «Punts clau (cont.)»); a més, un estil pot posar una marca «Continua» sota cada part que té continuació (`continuesMarkerEnabled`); vegeu [Marques d'un requadre partit](/ca/docs/configuration-callouts#marques-dun-requadre-partit). Les caixes d'amplada completa (`span="page"`) tallen la pàgina en bandes de columnes; les caixes `span="side"` surten del flux cap a la columna lateral només per a flotants d'una disposició de columna i mitja (`layout.sideColumnRole: 'floats'`), apilades al costat del text que interrompen, i es componen com a caixes de columna on no existeix aquesta columna; les caixes `placement="fixed"` surten del flux i es fixen a coordenades de pàgina (per exemple, un distintiu d'autoavaluació a la cantonada inferior esquerra de l'última pàgina del capítol), i les columnes que cobreixen cedeixen aquella zona; les caixes flotants (`placement="top"` / `"bottom"`) surten del flux on apareixen i ocupen la primera banda lliure després d'aquella posició (el peu de la pàgina, o el capdamunt o el peu de la següent), mentre el text que les segueix omple la pàgina que han deixat. Un estil amb `floatBarrier: true` (normalment la caixa de «punts clau» que tanca el capítol) converteix la caixa en una **barrera de flotants**: totes les figures i taules citades abans es col·loquen abans que ella (als espais lliures de la pàgina, o en pàgines obertes abans de la caixa), de manera que cap flotant no passa del final del seu capítol. Una línia `:::nombre` desconeguda no és un contenidor: la línia es tracta com a text, exactament igual que una directiva desconeguda.
+Un requadre es compon amb un títol opcional seguit del seu contingut, aplicant la tipografia de cos i de llistes pròpia de l'estil. Per defecte es manté sencer i passa a la columna o pàgina següent quan no hi cap (si és més alt que una columna sencera, es parteix igualment per no desbordar).
 
-Una línia d'obertura `:::part` admet `number` (tal com el vulguis imprimir: `"I"`, `"IV"`, `"3"`; a més, s'interpreta perquè el disseny el pugui tornar a formatar) i `title`; tots dos són opcionals. Un tercer atribut, `palette="band=#hex"` (diversos parells `id=#hex` separats per comes), canvia tots els colors del disseny vinculats a aquests ids de paleta (capçaleres, banda d'obertura, dissenys de part) i els colors del flux de text que comparteixen el mateix valor base (encapçalaments, negreta, referències, vinyetes de llista, peus, taules, requadres, xips) per a la part i els capítols que la segueixen, fins a la part següent; vegeu [Configuració › Parts](/ca/docs/configuration-styles#parts). El contenidor sempre obre una pàgina pròpia: un salt de pàgina amb la paritat configurada abans, una única columna de cos als `parts.margins`, el disseny d'obertura sobre la pàgina sencera i un altre salt de pàgina després de la línia de tancament. El cos (normalment la llista dels capítols que agrupa la part, o res) es compon amb `parts.bodyStyle`:
+Si l'estil activa `keepTogether: false`, el requadre es pot partir entre blocs o entre línies, deixant almenys `splitMinLines` línies de text —o una figura, taula, fórmula destacada o caixa niada— a cada banda del tall. Quan el tall cau dins d'un paràgraf o d'un element de llista, hi deixa a més com a mínim `layout.boxChildSplitMinLines` línies seves a cada costat (2 per defecte, o `splitMinLines` si és menor; els llibres desats abans de la 1.5 que contenen requadres es llegeixen amb 1, el comportament de la 1.4). Cada fragment posterior al primer omet la icona —tot i que el text conserva la reserva de la columna de la icona— i el títol, llevat que l'estil el repeteixi (`repeatTitle`, com «Punts clau (cont.)»). També pots mostrar una marca «Continua» al peu de cada part que segueix (`continuesMarkerEnabled`); vegeu [Marques d'un requadre partit](/ca/docs/configuration-callouts#marques-dun-requadre-partit).
+
+Segons `span`, `placement` i `floatBarrier`, la caixa es comporta així dins de la pàgina:
+
+- **`span="page"`**: talla la pàgina en bandes de columnes a tota l'amplada del contingut.
+- **`span="side"`**: surt del flux cap a la columna lateral reservada a flotants d'una disposició de columna i mitja (`layout.sideColumnRole: 'floats'`), apilada al costat del text que acompanya; si la pàgina no té aquesta columna, es compon com una caixa de columna normal.
+- **`placement="fixed"`**: surt del flux i queda ancorada en coordenades fixes de pàgina (per exemple, un distintiu d'autoavaluació a la cantonada inferior esquerra de l'última pàgina del capítol), i les columnes que cobreix cedeixen aquella zona.
+- **`placement="top"` / `"bottom"`**: surt del flux on apareix i ocupa la primera banda lliure següent (el peu de la pàgina actual, o el capdamunt o el peu de la següent), mentre el text posterior omple el buit que ha deixat.
+- **`floatBarrier: true`** (a l'estil, típic de la caixa de «punts clau» que tanca un capítol): actua com a **barrera de flotants**, de manera que totes les figures i taules citades abans es col·loquen abans que la caixa (als buits lliures o en pàgines obertes prèviament) i cap flotant no s'escapa del seu capítol.
+
+Una línia `:::nom` que no correspon a cap contenidor conegut es tracta com a text normal, exactament igual que una directiva desconeguda.
+
+Pel que fa a `:::part`, la línia d'obertura admet `number` (tal com el vols imprimir: `"I"`, `"IV"`, `"3"`; a més, s'interpreta perquè el disseny el pugui reformatar) i `title`, tots dos opcionals. També admet `palette="band=#hex"` (un o diversos parells `id=#hex` separats per comes) per canviar tots els colors del disseny vinculats a aquests ids de paleta —capçaleres, banda d'obertura, dissenys de part— i els colors del flux de text que comparteixin aquell color base (encapçalaments, negreta, referències, vinyetes, peus, taules, requadres i xips) al llarg de la part i dels seus capítols, fins a la part següent (vegeu [Configuració › Parts](/ca/docs/configuration-styles#parts)).
+
+El contenidor `:::part` sempre obre pàgina pròpia: insereix un salt de pàgina amb la paritat configurada, compon una única columna dins de `parts.margins` amb el disseny d'obertura sobre tota la pàgina i tanca amb un altre salt de pàgina. El cos interior —habitualment la llista de capítols de la part, o res— es compon amb `parts.bodyStyle`:
 
 ```
 :::part{number="I" title="Fonaments"}
@@ -188,13 +203,21 @@ Una línia d'obertura `:::part` admet `number` (tal com el vulguis imprimir: `"I
 # El fanal i les seves parts
 ```
 
-Amb els valors per defecte dels encapçalaments això produeix la seqüència clàssica: pàgina de part en pàgina dreta, pàgina esquerra en blanc, capítol a la pàgina dreta següent. La pàgina es marca amb `role: 'part'` perquè les capçaleres i els peus de pàgina la puguin ometre, i `{partTitle}` / `{partNumber}` es resolen a la part actual en totes les pàgines següents. Consulta [Parts](/ca/docs/configuration-styles#parts) a la referència de configuració.
+Amb la configuració per defecte dels encapçalaments, això genera la seqüència editorial clàssica: portadella de part a la pàgina dreta, pàgina esquerra en blanc i primer capítol a la pàgina dreta següent. La pàgina rep `role: 'part'` perquè les capçaleres i els peus se la puguin saltar, i les variables `{partTitle}` i `{partNumber}` s'actualitzen per a totes les pàgines següents. Consulta [Parts](/ca/docs/configuration-styles#parts) a la referència de configuració.
 
-Una línia d'obertura o de tancament no necessita cap línia en blanc al davant: si va just a sota d'un paràgraf, d'una llista o d'una cita, acaba aquell bloc. Un contenidor que queda obert al final del document es tanca automàticament allà, i el Sandbox mostra un avís **Contenidor sense tancar** que indica la línia d'obertura. Un `:::` solt sense cap contenidor obert es deixa al text com un paràgraf visible en lloc de descartar-se en silenci.
+No cal deixar cap línia en blanc abans d'una línia d'obertura o de tancament: si la poses just sota un paràgraf, una llista o una cita, tanca aquell bloc. Si un contenidor queda obert al final del document, el motor el tanca automàticament i el Sandbox mostra l'avís **Contenidor sense tancar** assenyalant la línia d'obertura. En sentit contrari, un `:::` solt sense cap contenidor obert es queda al text com un paràgraf visible en lloc d'esborrar-se en silenci.
 
 ### `:::columns`
 
-Un grup `:::columns{count=2}` … `:::` compon els blocs que hi ha entre les línies d'obertura i de tancament en `count` columnes d'igual amplada (de 2 a 6), i el text posterior recupera l'amplada completa. Dins d'un `:::callout` les columnes es reparteixen l'amplada interior de la caixa, separades pel `columnGap` de l'estil, amb la tipografia de cos i de llistes de la caixa, i la caixa creix fins a la columna més alta. Al text corregut (des de postext 1.25) es reparteixen la columna de text, separades per una línia del cos, i els blocs conserven la tipografia del mateix text; amb `span="page"`, en una pàgina de diverses columnes, el grup talla la pàgina en una banda com una caixa a amplada completa: les columnes de sobre tanquen anivellades, el grup es compon a tota l'amplada del contingut (separat per l'espai entre columnes) i el text continua a totes les columnes per sota. En una pàgina d'una sola columna, `span="page"` el compon a la columna. Els encapçalaments dins d'un grup conserven l'estil, el número i l'entrada a l'índex general; una nota a peu de pàgina citada al grup va al peu de la columna de text, i les figures que cita floten com sempre.
+Un bloc `:::columns{count=2}` … `:::` reparteix els blocs del seu interior en `count` columnes d'igual amplada (de 2 a 6); un cop tancat, el text recupera la mesura habitual.
+
+Com es comporta depèn d'on el col·loquis:
+
+- **Dins d'un `:::callout`**: les columnes es reparteixen l'amplada interior de la caixa, separades pel `columnGap` de l'estil i amb la tipografia del requadre; l'alçada de la caixa s'ajusta a la columna més alta.
+- **Al text corregut** (des de postext 1.25): les columnes es reparteixen l'amplada de la columna de text, separades per una línia del cos, conservant la tipografia normal.
+- **Amb `span="page"` en una pàgina multicolumna**: el grup talla la pàgina en una banda completa, igual que una caixa a amplada de pàgina. Les columnes de sobre tanquen anivellades, el grup s'estén a tota la caixa de text (amb l'espai entre columnes de la pàgina) i el text continua per sota. En una pàgina d'una sola columna, `span="page"` compon el grup dins d'aquella columna.
+
+Els encapçalaments de dins d'un grup conserven l'estil, la numeració i l'entrada a l'índex general; les notes a peu de pàgina baixen al peu de la columna de text, i les figures citades floten amb normalitat.
 
 <table>
   <thead>
@@ -206,42 +229,44 @@ Un grup `:::columns{count=2}` … `:::` compon els blocs que hi ha entre les lí
   <tbody>
     <tr>
       <td><code>count</code></td>
-      <td>Quantes columnes, de 2 a 6. Per defecte, 2.</td>
+      <td>Nombre de columnes, de 2 a 6. Per defecte, 2.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
-      <td>L'espai entre les columnes, una longitud (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Per defecte: el <code>columnGap</code> de l'estil de requadre en un requadre, una línia del cos a la columna de text, <code>layout.gutterWidth</code> a tota l'amplada de la pàgina.</td>
+      <td>Separació entre columnes, expressada com a longitud (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Per defecte: el <code>columnGap</code> de l'estil dins d'un requadre, una línia del cos al text corregut o <code>layout.gutterWidth</code> a amplada de pàgina.</td>
     </tr>
     <tr>
       <td><code>rule</code></td>
-      <td>Traça un filet al llarg de cada separació, amb el color i el gruix de <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
+      <td>Dibuixa un filet vertical a cada separació amb el color i el gruix de <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>breaks</code></td>
-      <td>Els blocs que obren cada columna a partir de la segona, en lloc d'anivellar-les: <code>breaks="4"</code> obre la segona columna al quart bloc del grup (una llista separada per comes per a més columnes). Més avall s'explica com compta.</td>
+      <td>Fixa quin bloc obre cada columna a partir de la segona en lloc d'anivellar-les automàticament: <code>breaks="4"</code> obre la segona columna al quart bloc (per a més columnes, separa els números amb comes). Més avall veuràs com compta els blocs.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
-      <td>Com continua un grup que no hi cap: <code>snake</code> (el valor per defecte sense <code>breaks</code>) o <code>parallel</code> (el valor per defecte amb <code>breaks</code>). Vegeu <a href="#partir-un-grup">Partir un grup</a>.</td>
+      <td>Defineix com continua un grup que no cap sencer: <code>snake</code> (per defecte sense <code>breaks</code>) o <code>parallel</code> (per defecte amb <code>breaks</code>). Vegeu <a href="#partir-un-grup">Partir un grup</a>.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
-      <td>Només al text corregut: <code>column</code> (el valor per defecte) o <code>page</code>.</td>
+      <td>Només al text corregut: <code>column</code> (per defecte) o <code>page</code>.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
-      <td>L'espai sobre el grup, una longitud com la de <code>gap</code>. Es fon amb l'espai pendent sobre el grup; no n'hi ha cap al cap d'una columna, ni quan el grup obre el seu requadre. Des de postext 1.28.</td>
+      <td>Espai sobre el grup, en longitud com <code>gap</code>. Es fon amb l'espai pendent del bloc anterior i desapareix al capdamunt d'una columna o quan el grup obre el seu requadre. Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
-      <td>L'espai sota el grup, una longitud; <code>0</code> demana que no n'hi hagi cap. Al text corregut ocupa el lloc de la separació entre paràgrafs del cos; en un requadre és l'espai abans del bloc següent. Des de postext 1.28.</td>
+      <td>Espai sota el grup, en longitud; <code>0</code> elimina qualsevol espai. Al text corregut substitueix la separació entre paràgrafs del cos; en un requadre marca l'espai fins al bloc següent. Des de postext 1.28.</td>
     </tr>
   </tbody>
 </table>
 
-Un grup compost sencer es talla allà on millor s'anivellen les columnes (entre blocs, o entre les línies d'un paràgraf o d'un element de llista, que continua al capdamunt de la columna següent sense la vinyeta), llevat que `breaks` fixi on comença cada columna, sense tallar dins d'un paràgraf: una columna de text al costat d'una columna amb una figura. Un tall dins d'un paràgraf o element de llista deixa com a mínim `bodyText.widowMinLines` de les seves línies al peu de la columna i `bodyText.orphanMinLines` al capdamunt de la següent (dues de cada per defecte; una quan `avoidWidows` o `avoidOrphans` està desactivat), i l'espai abans d'un bloc desapareix al capdamunt d'una columna. Dels talls que aquestes regles permeten, el grup tria el que deixa més baixa la columna més alta: dos paràgrafs de sis i cinc línies queden 6 | 5, mai 5 | 1 + 5 (des de postext 1.39).
+Quan el grup cap sencer i no portes `breaks`, el motor busca el tall que anivella millor les columnes —sigui entre blocs o entre línies d'un paràgraf o d'un element de llista (que continua a la columna següent sense repetir la vinyeta). Si especifiques `breaks`, en canvi, cada columna arrenca exactament al bloc indicat sense partir mai paràgrafs: pràctic, per exemple, per posar una columna de text al costat d'una figura.
 
-**L'espai al voltant d'un grup.** Al text corregut, un grup va seguit de la separació entre paràgrafs del cos (una línia amb `bodyText.paragraphSpacing`, res sense), i dins d'un requadre de cap espai propi. `marginTop` i `marginBottom` a la línia d'obertura el fixen: `:::columns{count=3 span="page" marginBottom="0.75em"}`. Cadascun és un mínim que es fon amb l'espai que el bloc veí es reserva, com els marges d'un requadre. Al text corregut el flux torna a la retícula de base sota el grup, de manera que l'espai surt en línies senceres, i un grup dividit entre columnes o pàgines conserva el marge superior per a la primera part i l'inferior per a l'última. Un `em` és la mida del text on es troba el grup; un valor que no és una longitud, o un de negatiu, s'ignora.
+Un tall dins d'un paràgraf o element de llista deixa com a mínim `bodyText.widowMinLines` línies al peu de la columna i `bodyText.orphanMinLines` al capdamunt de la següent (2 de cada per defecte, o 1 si `avoidWidows` / `avoidOrphans` estan desactivats), i el marge superior d'un bloc desapareix al capdamunt de columna. Entre tots els talls vàlids, el motor tria el que redueix al mínim l'alçada de la columna més llarga: dos paràgrafs de sis i cinc línies queden sempre 6 | 5, mai 5 | 1 + 5 (des de postext 1.39).
+
+**Espai al voltant d'un grup**. Al text corregut, un grup duu al darrere la separació normal entre paràgrafs del cos (una línia amb `bodyText.paragraphSpacing`, cap si està desactivat); dins d'un requadre no afegeix espai propi. Pots ajustar-lo amb `marginTop` i `marginBottom` a la línia d'obertura (`:::columns{count=3 span="page" marginBottom="0.75em"}`). Cadascun actua com un mínim que es fon amb el marge del bloc veí, igual que en un requadre. Al text corregut, el flux torna a la retícula de base sota el grup (de manera que l'espai surt en línies senceres), i un grup partit entre columnes o pàgines reserva `marginTop` per al primer fragment i `marginBottom` per a l'últim. Aquí `1em` equival al cos del text del grup; els valors negatius o invàlids s'ignoren.
 
 ```md
 :::callout{type="summary"}

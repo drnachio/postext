@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Konfiguration: Listen und Mathematik',
   sidebarTitle: 'Listen und Mathematik',
-  description: 'Aufzählungen und nummerierte Listen, ihre Listenzeichen, Einzüge und Verschachtelung, Aufgabenlisten sowie Größe, Farbe und Abstände mathematischer Formeln',
+  description: 'Aufzählungen, nummerierte Listen und Aufgabenlisten mit Zeichen, Einzügen, Verschachtelung und Grundlinienausrichtung sowie Skalierung, Farbe, Abstände und Gleichungsnummerierung für LaTeX-Formeln',
   lang: 'de',
   lastUpdated: '2026-11-10',
   readingTime: '16 min',
   order: 11,
   parent: 'configuration',
-  plainSummary: "Diese Seite behandelt Listen und Formeln. Eine Aufzählung kennzeichnet jeden Punkt mit einem Zeichen, eine nummerierte Liste zählt ihre Punkte mit Zahlen oder Buchstaben. Sie legen für jede Liste das Zeichen, den Einzug und den Abstand fest und können sie für Listen in Listen ändern. Aufgabenlisten zeichnen ein Kästchen, das sich abhaken lässt. Der letzte Abschnitt legt Größe, Farbe und Abstand mathematischer Formeln fest.",
+  plainSummary: "Diese Referenz beschreibt alle Einstellungen für Listen und mathematische Formeln. Sie gestalten Aufzählungszeichen, Nummerierungssysteme, Einzüge und das Einrasten auf dem Grundlinienraster über bis zu fünf Verschachtelungsebenen sowie eigene Kontrollkästchen für Aufgabenlisten. Im mathematischen Satz legen Sie Skalierung, Farbe, vertikale Abstände und die automatische Gleichungsnummerierung für LaTeX-Formeln mit MathJax fest. Außerdem erfahren Sie, wie Sie die Mathematik-Engine gezielt laden und bestehende Bücher aus älteren Versionen satzgetreu übernehmen.",
 };
 
 # Konfiguration: Listen und Mathematik
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Aufzählungen
 
-Die Eigenschaft `unorderedLists` steuert, wie Aufzählungen (`-`, `*`, `+`) und GFM-Aufgabenlisten (`- [ ]`, `- [x]`) dargestellt werden. Bis zu fünf Verschachtelungsebenen werden unterstützt.
+Über `unorderedLists` steuern Sie die Typografie von Aufzählungen (`-`, `*`, `+`) und GitHub-Flavored-Markdown-Aufgabenlisten (`- [ ]`, `- [x]`). Postext unterstützt bis zu fünf Verschachtelungsebenen mit eigenständiger Schriftgestaltung und kaskadierenden Einzügen auf jeder Tiefe.
 
 ### Standardwerte für Aufzählungen
 
@@ -35,92 +35,94 @@ Die Eigenschaft `unorderedLists` steuert, wie Aufzählungen (`-`, `*`, `+`) und 
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>erbt <code>bodyText.fontFamily</code></td>
-      <td>Schrift des Punkttexts.</td>
+      <td>Schriftfamilie für den Text der Listenpunkte.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Hauptfarbe (<code>#295AA3</code>)</td>
-      <td>Farbe von Text und Aufzählungszeichen der Punkte. An den Eintrag <code>main-color</code> der Standardpalette gebunden.</td>
+      <td>Farbe von Listentext und Aufzählungszeichen, standardmäßig an <code>main-color</code> der Palette gebunden.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Schriftstärke des Punkttexts (100–900). Aufzählungszeichen erben diese Schriftstärke, sofern sie nicht pro Ebene überschrieben wird.</td>
+      <td>Schriftstärke des Listentexts (100–900). Aufzählungszeichen übernehmen diesen Schnitt, sofern er nicht pro Ebene überschrieben wird.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt den Punkttext kursiv.</td>
+      <td>Setzt den Text der Listenpunkte kursiv.</td>
     </tr>
     <tr>
       <td><code>bulletChar</code></td>
       <td><code>string</code></td>
       <td><code>'•'</code></td>
-      <td>Glyphe, die als Aufzählungszeichen dient.</td>
+      <td>Als Aufzählungszeichen gesetzte Glyphe.</td>
     </tr>
     <tr>
       <td><code>bulletFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>Größe der Glyphe des Aufzählungszeichens. Relative Einheiten wachsen mit der Schriftgröße des Fließtexts.</td>
+      <td>Größe des Aufzählungszeichens. Relative Einheiten skalieren mit dem Schriftgrad des Fließtexts.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Horizontaler Abstand zwischen Aufzählungszeichen und Punkttext.</td>
+      <td>Horizontaler Abstand zwischen Aufzählungszeichen und Textbeginn.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Grundeinzug der Ebene 1. Tiefere Ebenen schließen an den Textanfang der übergeordneten Ebene an, sofern nicht überschrieben (siehe unten).</td>
+      <td>Grundeinzug auf Ebene 1. Tiefere Ebenen kaskadieren automatisch vom Textbeginn ihrer übergeordneten Ebene, sofern nicht ausdrücklich überschrieben (siehe unten).</td>
     </tr>
     <tr>
       <td><code>bulletVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Feinjustierung der vertikalen Position des Aufzählungszeichens. Negative Werte schieben es nach oben, positive nach unten.</td>
+      <td>Optische vertikale Feinjustierung des Aufzählungszeichens: Negative Werte rücken es nach oben, positive nach unten.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Abstand vor und nach der Liste als Ganzes.</td>
+      <td>Vertikaler Abstand vor und nach der Liste als Ganzes.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Zusätzlicher vertikaler Abstand zwischen den Punkten, über den Zeilenabstand hinaus. Um eine Liste, die in einem Punkt einer anderen verschachtelt ist, gilt auf beiden Seiten der Abstand der äußeren Liste, vor dem ersten Punkt der verschachtelten Liste und nach ihrem letzten (bis postext 1.4 nahm der Punkt nach einer verschachtelten Liste deren Abstand an).</td>
+      <td>Zusätzlicher vertikaler Abstand zwischen zwei Punkten über den Zeilenabstand hinaus. Um eine untergeordnete Liste innerhalb eines Listenpunkts gilt auf beiden Seiten der Abstand der äußeren Liste – vor dem ersten Punkt der Teilliste wie nach ihrem letzten. (Bis postext 1.4 übernahm der nächste äußere Punkt den Abstand der verschachtelten Liste.)</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Rundet den Abstand über der Liste auf, sodass ihr erstes Aufzählungszeichen auf dem Grundlinienraster sitzt, wie der Text unter einer Überschrift; <code>marginTop</code> ist dann ein Mindestwert. Das Ende einer Liste rastet den Textfluss in jedem Fall wieder auf das Raster ein, sodass mit <code>itemSpacing</code> auf 0 jeder Punkt mit dem Text in der Spalte daneben fluchtet. Standardmäßig aus, wie bis postext 1.4: Ein <code>marginTop</code>, das keine ganze Zahl von Zeilen ist, lässt die Punkte bis zum Ende der Liste außerhalb des Rasters stehen. Listen in Kästen, deren Inneres nicht auf dem Raster liegt, sind nicht betroffen.</td>
+      <td>Rundet den Abstand über der Liste auf, sodass der erste Punkt auf dem Grundlinienraster beginnt (<code>marginTop</code> wirkt dann wie bei Überschriften als Mindestmaß). Da das Listenende ohnehin auf das Raster zurückführt, fluchtet bei <code>snapTopToGrid: true</code> und <code>itemSpacing: 0</code> jeder einzelne Punkt exakt mit der Nachbarspalte. Standardmäßig aus (wie bis postext 1.4), sodass ein <code>marginTop</code> außerhalb des Rastertakts die Punkte bis zum Listenende ungerastert lässt. Listen in Kästen bleiben unberührt, weil Kasteninnenräume kein Grundlinienraster nutzen.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Wenn aktiviert, richten sich umbrochene Zeilen am ersten Textzeichen aus statt unter dem Aufzählungszeichen.</td>
+      <td>Bei <code>true</code> richten sich umbrochene Folgezeilen am ersten Textzeichen aus statt unter dem Aufzählungszeichen.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>UnorderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>Überschreibungen pro Tiefe für die Ebenen 1–5. Siehe unten.</td>
+      <td>Überschreibungen pro Verschachtelungstiefe für die Ebenen 1–5. Siehe unten.</td>
     </tr>
   </tbody>
 </table>
 
 ### Erweiterungen für Aufgabenlisten
 
-GFM-Aufgabenpunkte (`- [ ] …`, `- [x] …`) werden als Punkte einer Aufzählung mit einem Kontrollkästchen anstelle des Aufzählungszeichens dargestellt. Die Engine zeichnet das Kästchen selbst, einen quadratischen Umriss mit einem Häkchen, wenn der Punkt erledigt ist: Dafür wird keine Schrift angefordert, es sieht also auf jedem Rechner gleich aus, im Canvas, im PDF, im HTML und im EPUB, und Hilfstechnologien lesen `☐` oder `☑` vor. Seine Seitenlänge beträgt 0,6 em in der Größe des Zeichens (`bulletFontSize` oder `fontSize` der Ebene), und so viel Platz nimmt es auch vor dem `gap` ein; in Textgröße steht es auf der Grundlinie der ersten Zeile des Punkts. Seine Strichstärke folgt dem `fontWeight` des Zeichens und seine Farbe dessen `color`. Die folgenden Felder gelten nur für Aufgabenpunkte:
+GFM-Aufgabenpunkte (`- [ ] …`, `- [x] …`) werden als Aufzählungspunkte mit einem Kontrollkästchen statt des Aufzählungszeichens gesetzt. Statt auf Schriftglyphen zu vertrauen, die je nach Betriebssystem abweichen oder ganz fehlen können, zeichnet die Engine das Kästchen direkt als scharfen quadratischen Vektorumriss – bei erledigten Aufgaben mit Häkchen. So erscheint es in Canvas, PDF, HTML und EPUB überall identisch und bleibt für Screenreader als `☐` bzw. `☑` zugänglich.
+
+Jedes gezeichnete Kästchen hat eine Seitenlänge von `0,6 em` in der Größe des Listenzeichens (`bulletFontSize` oder `fontSize` der Ebene), beansprucht genau diese Breite vor dem `gap`, sitzt auf der Grundlinie der ersten Zeile und übernimmt Strichstärke (`fontWeight`) und Farbe (`color`) des Zeichens. Die folgenden Eigenschaften gelten ausschließlich für Aufgabenpunkte:
 
 <table>
   <thead>
@@ -136,19 +138,19 @@ GFM-Aufgabenpunkte (`- [ ] …`, `- [x] …`) werden als Punkte einer Aufzählun
       <td><code>taskCheckboxChar</code></td>
       <td><code>string</code></td>
       <td><code>'☐'</code></td>
-      <td>Zeichen einer offenen Aufgabe. Der Standard wird nicht als Text gesetzt: Die Engine zeichnet das Kästchen. Jedes andere Zeichen wird als Text in der Schrift der Liste gesetzt, die es dann enthalten muss.</td>
+      <td>Zeichen für eine offene Aufgabe. Der Standardwert löst das vektorgezeichnete Kästchen der Engine aus; jedes andere Zeichen wird in der Listenschrift gesetzt, die diese Glyphe enthalten muss.</td>
     </tr>
     <tr>
       <td><code>taskCheckedChar</code></td>
       <td><code>string</code></td>
       <td><code>'☑'</code></td>
-      <td>Zeichen einer erledigten Aufgabe. Auch der Standard wird gezeichnet, als Kästchen mit Häkchen; jedes andere Zeichen wird als Text in der Schrift der Liste gesetzt.</td>
+      <td>Zeichen für eine erledigte Aufgabe. Der Standardwert zeichnet das Kästchen mit Häkchen; jedes andere Zeichen wird in der Listenschrift gesetzt.</td>
     </tr>
     <tr>
       <td><code>taskBox</code></td>
       <td><code>'drawn' | 'character'</code></td>
       <td><code>'drawn'</code></td>
-      <td>Wie die beiden Standardzeichen gesetzt werden. <code>'drawn'</code>: Die Engine zeichnet das Kästchen. <code>'character'</code>: <code>☐</code> und <code>☑</code> sind Text in der Schrift der Liste, wie bis postext 1.28; in einer Schrift, der sie fehlen, wählt der Browser eine Systemschrift, und der Text des Punkts beginnt nach der Breite, die diese Schrift ergibt. Eine vor <code>configVersion</code> 13 gespeicherte Konfiguration wird mit <code>'character'</code> gelesen (<code>pinLegacyTaskBox</code>), sodass ihre Zeilen bleiben, wo sie waren.</td>
+      <td>Legt fest, wie die beiden Standardzeichen dargestellt werden. <code>'drawn'</code> zeichnet das eingebaute Vektorkästchen. <code>'character'</code> setzt <code>☐</code> und <code>☑</code> als Textzeichen in der Listenschrift (Verhalten bis postext 1.28: Fehlen sie in der Schrift, greift der Browser auf eine Systemschrift zurück, deren Zeichenbreite den Textbeginn verschiebt). Konfigurationen vor <code>configVersion</code> 13 laden automatisch mit <code>'character'</code> (<code>pinLegacyTaskBox</code>), damit bestehende Zeilenumbrüche stabil bleiben.</td>
     </tr>
     <tr>
       <td><code>taskCompletedStrikethrough</code></td>
@@ -160,14 +162,14 @@ GFM-Aufgabenpunkte (`- [ ] …`, `- [x] …`) werden als Punkte einer Aufzählun
       <td><code>taskCompletedColor</code></td>
       <td><code>ColorValue</code></td>
       <td>erbt die Farbe des Punkts</td>
-      <td>Optionale Farbe für den Text erledigter Aufgaben. Fehlt sie, wird die normale Farbe des Punkts verwendet.</td>
+      <td>Optionale Farbe für den Text erledigter Aufgaben. Fehlt sie, bleibt es bei der regulären Textfarbe des Punkts.</td>
     </tr>
   </tbody>
 </table>
 
 ### Überschreibungen pro Ebene für Aufzählungen
 
-Jeder Eintrag in `levels` gilt für eine Tiefe (1–5) und kann jede der folgenden Eigenschaften überschreiben:
+Jeder Eintrag in `levels` adressiert eine Verschachtelungstiefe (`level: 1`–`5`) und kann folgende Eigenschaften gezielt anpassen:
 
 <table>
   <thead>
@@ -178,18 +180,18 @@ Jeder Eintrag in `levels` gilt für eine Tiefe (1–5) und kann jede der folgend
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Glyphe des Aufzählungszeichens für diese Tiefe.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Schriftfamilie der Punkte für diese Tiefe.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Größe der Glyphe des Aufzählungszeichens für diese Tiefe.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Farbe der Punkte.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Schriftstärke der Punkte.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Kursiv ein/aus.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Ausdrücklicher Einzug des Aufzählungszeichens in dieser Tiefe. Siehe die Kaskadenregel unten.</td></tr>
-    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Vertikale Feinjustierung des Aufzählungszeichens in dieser Tiefe.</td></tr>
+    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Aufzählungsglyphe für diese Tiefe.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Schriftfamilie des Listentexts für diese Tiefe.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Größe des Aufzählungszeichens für diese Tiefe.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Farbe von Listentext und Aufzählungszeichen.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Schriftstärke des Listentexts (100–900).</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Schaltet Kursivschrift für den Listentext um.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Expliziter Einzug des Aufzählungszeichens in dieser Tiefe (siehe Kaskadenregel unten).</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Optischer vertikaler Versatz des Aufzählungszeichens in dieser Tiefe.</td></tr>
   </tbody>
 </table>
 
-**Kaskade der Einzüge.** Ebene 1 beginnt immer beim allgemeinen Wert `indent` (standardmäßig `0 em` – die Aufzählungszeichen stehen an der Spaltenkante). Lassen Sie `indent` für die Ebenen 2–5 undefiniert, setzt die Engine das Aufzählungszeichen an den Textanfang der *vorigen* Ebene (Einzug der übergeordneten Ebene + Breite des Aufzählungszeichens + `gap`). Setzen Sie auf einer Ebene ein ausdrückliches `indent`, um die Kaskade zu unterbrechen und diese Tiefe an beliebiger Stelle festzulegen.
+**Wie Einzüge kaskadieren.** Ebene 1 startet stets beim allgemeinen `indent` (Standard `0 em`, sodass die Aufzählungszeichen bündig an der Spaltenkante stehen). Lassen Sie `indent` für die Ebenen 2–5 undefiniert, rückt die Engine jedes Zeichen exakt unter den Textbeginn der *übergeordneten* Ebene (`Elterneinzug + Zeichenbreite + gap`). Ein explizites `indent` auf einer Ebene durchbricht diese Kaskade und verankert die Tiefe exakt dort, wo Ihr Satzraster sie verlangt.
 
 ```ts
 unorderedLists: {
@@ -206,7 +208,7 @@ unorderedLists: {
 
 ## Nummerierte Listen
 
-Die Eigenschaft `orderedLists` steuert nummerierte Listen (`1.`, `2)` usw.). Bis zu fünf Verschachtelungsebenen werden unterstützt, und jede Tiefe kann ein anderes Zahlenformat verwenden.
+Über `orderedLists` steuern Sie nummerierte Listen (`1.`, `2)` usw.) auf bis zu fünf Verschachtelungsebenen. Jede Tiefe kann ein eigenes Nummernsystem, ein Präfix, eine individuelle Trennzeichen-Typografie und eine eigene Ausrichtung erhalten.
 
 ### Standardwerte für nummerierte Listen
 
@@ -224,49 +226,49 @@ Die Eigenschaft `orderedLists` steuert nummerierte Listen (`1.`, `2)` usw.). Bis
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>erbt <code>bodyText.fontFamily</code></td>
-      <td>Schrift des Punkttexts und der Nummer.</td>
+      <td>Schriftfamilie für den Text der Listenpunkte und die Nummern.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Hauptfarbe (<code>#295AA3</code>)</td>
-      <td>Farbe von Text und Nummer der Punkte. An den Eintrag <code>main-color</code> der Standardpalette gebunden.</td>
+      <td>Farbe von Text und Nummer der Listenpunkte, standardmäßig an <code>main-color</code> der Palette gebunden.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Schriftstärke von Punkttext und Nummern (100–900).</td>
+      <td>Schriftstärke für Text und Nummern (100–900).</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Setzt den Punkttext kursiv.</td>
+      <td>Setzt den Text der Listenpunkte kursiv.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>OrderedListNumberFormat</code></td>
       <td><code>'arabic'</code></td>
-      <td>Zahlenstil: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, dazu die ostasiatischen und arabischen Stile (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code> …) und die kyrillischen Buchstaben (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code> …). Die Schreibweisen der anderen Einstellungen funktionieren ebenfalls (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code> …; siehe <a href="/de/docs/configuration-page-layout#schreibweisen-der-nummernformate">Schreibweisen der Nummernformate</a>); ein unbekannter Wert nummeriert mit arabischen Ziffern und wird gemeldet.</td>
+      <td>Zahlenstil: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, ostasiatische und arabische Formate (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code> …) sowie kyrillische Alphabete (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code> …). Alias-Schreibweisen aus anderen Konfigurationsteilen funktionieren ebenfalls (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code> …; siehe <a href="/de/docs/configuration-page-layout#schreibweisen-der-nummernformate">Schreibweisen der Nummernformate</a>). Unbekannte Werte fallen auf arabische Ziffern zurück und lösen eine Warnung aus.</td>
     </tr>
     <tr>
       <td><code>prefix</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Text vor der Nummer, im Stil des Trenners: Mit <code>'（'</code> hier und <code>'）'</code> als Trenner lautet eine chinesische Liste （一）, （二）. Wird der Trenner als eigenes Textstück gezeichnet, gilt das auch für das Präfix, direkt vor der Nummer.</td>
+      <td>Zeichen vor der Nummer, gestaltet wie der Trenner: Mit <code>prefix: '（'</code> und <code>separator: '）'</code> entstehen traditionelle chinesische Marken wie （一）, （二）. Wird der Trenner als eigenes Textstück gesetzt, erhält auch das Präfix ein solches unmittelbar vor der Nummer.</td>
     </tr>
     <tr>
       <td><code>separator</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Zeichen zwischen Nummer und Text – typischerweise <code>'.'</code> oder <code>')'</code>.</td>
+      <td>Zeichen zwischen Nummer und Listentext – typischerweise <code>'.'</code> oder <code>')'</code>.</td>
     </tr>
     <tr>
       <td><code>separatorFontFamily</code></td>
       <td><code>string</code></td>
       <td>erbt <code>fontFamily</code></td>
-      <td>Schrift des Trenners. Weicht irgendein Stilmerkmal des Trenners von dem der Nummer ab, wird der Trenner als eigenes Textstück nach der (rechtsbündigen) Nummer gezeichnet – z. B. <code>1</code> in Optima Bold schwarz, gefolgt von <code>•</code> in DIN Pro Bold blau.</td>
+      <td>Schriftfamilie des Trenners. Weicht mindestens ein Stilmerkmal des Trenners von dem der Nummer ab, wird der Trenner als eigenes Textstück direkt hinter der ausgerichteten Nummer gesetzt – etwa <code>1</code> in Optima Bold Schwarz gefolgt von <code>•</code> in DIN Pro Bold Blau.</td>
     </tr>
     <tr>
       <td><code>separatorFontWeight</code></td>
@@ -284,73 +286,73 @@ Die Eigenschaft `orderedLists` steuert nummerierte Listen (`1.`, `2)` usw.). Bis
       <td><code>separatorColor</code></td>
       <td><code>ColorValue</code></td>
       <td>erbt <code>color</code></td>
-      <td>Farbe des Trenners. Palettenverweise werden berücksichtigt.</td>
+      <td>Farbe des Trenners (Palettenverweise werden aufgelöst).</td>
     </tr>
     <tr>
       <td><code>separatorGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Abstand zwischen Nummer und Trenner. Der Punkttext beginnt weiterhin <code>gap</code> nach dem Trenner.</td>
+      <td>Zusätzlicher horizontaler Abstand zwischen Nummer und Trenner. Der Listentext beginnt weiterhin <code>gap</code> hinter dem Trenner.</td>
     </tr>
     <tr>
       <td><code>numberFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>Größe der Nummer.</td>
+      <td>Größe des Nummernzeichens.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Horizontaler Abstand zwischen Nummer und Punkttext.</td>
+      <td>Horizontaler Abstand zwischen Nummer (samt Trenner) und Textbeginn.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Grundeinzug der Ebene 1; tiefere Ebenen schließen an den Textanfang der übergeordneten Ebene an, sofern nicht überschrieben.</td>
+      <td>Grundeinzug auf Ebene 1; tiefere Ebenen kaskadieren vom Textbeginn ihrer übergeordneten Ebene, sofern nicht überschrieben.</td>
     </tr>
     <tr>
       <td><code>numberVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Feinjustierung der vertikalen Position der Nummer.</td>
+      <td>Optische vertikale Feinjustierung der Nummer.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Abstand vor und nach der Liste als Ganzes.</td>
+      <td>Vertikaler Abstand vor und nach der Liste als Ganzes.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Zusätzlicher vertikaler Abstand zwischen den Punkten. Um eine Liste, die in einem Punkt einer anderen verschachtelt ist, gilt auf beiden Seiten der Abstand der äußeren Liste, vor dem ersten Punkt der verschachtelten Liste und nach ihrem letzten (bis postext 1.4 nahm der Punkt nach einer verschachtelten Liste deren Abstand an).</td>
+      <td>Zusätzlicher vertikaler Abstand zwischen Punkten. Um eine verschachtelte Unterliste gilt auf beiden Seiten der Abstand der äußeren Liste – vor dem ersten Punkt der Teilliste wie nach ihrem letzten. (Bis postext 1.4 übernahm der nächste äußere Punkt den Abstand der Teilliste.)</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Rundet den Abstand über der Liste auf, sodass ihre erste Nummer auf dem Grundlinienraster sitzt, wie der Text unter einer Überschrift; <code>marginTop</code> ist dann ein Mindestwert. Das Ende einer Liste rastet den Textfluss in jedem Fall wieder auf das Raster ein, sodass mit <code>itemSpacing</code> auf 0 jeder Punkt mit dem Text in der Spalte daneben fluchtet. Standardmäßig aus, wie bis postext 1.4: Ein <code>marginTop</code>, das keine ganze Zahl von Zeilen ist, lässt die Punkte bis zum Ende der Liste außerhalb des Rasters stehen. Listen in Kästen, deren Inneres nicht auf dem Raster liegt, sind nicht betroffen.</td>
+      <td>Rundet den Abstand über der Liste auf, sodass die erste Nummer auf dem Grundlinienraster steht (<code>marginTop</code> wirkt als Mindestmaß). Da das Listenende ohnehin wieder einrastet, fluchtet bei <code>snapTopToGrid: true</code> und <code>itemSpacing: 0</code> jeder Listenpunkt exakt mit der Nachbarspalte. Standardmäßig aus (wie bis postext 1.4). Listen in Kästen bleiben unberührt.</td>
     </tr>
     <tr>
       <td><code>numberWidth</code></td>
       <td><code>'run' | 'level' | 'item'</code></td>
       <td><code>'run'</code></td>
-      <td>Wie breit die Nummernspalte eines Punkts ist, was festlegt, wo sein Text beginnt; die Nummern stehen darin rechtsbündig. <code>'run'</code>: die breiteste Nummer in der Folge, zu der der Punkt gehört (die Punkte einer Tiefe, zwischen denen nur tiefere Punkte stehen). Eine Abbildung, ein Absatz oder ein Kasten zwischen zwei Punkten beginnt eine neue Folge, sodass <code>ii)</code> nach einer Tabelle seinen Text etwas weiter rechts beginnen kann als <code>i)</code> davor und eine Liste mit neun Punkten ihren Text weiter links setzt als eine mit zwölf. <code>'level'</code>: die breiteste Nummer in der Tiefe des Punkts im ganzen Dokument (in einem Buch im Kapitel), sodass jede Liste und jeder Teil einer unterbrochenen Liste ihren Text an derselben Stelle beginnt, wie es die Einzüge der tieferen Ebenen bereits tun. <code>'item'</code>: die eigene Nummer des Punkts, sodass der Text jedes Punkts einen <code>gap</code> nach seiner eigenen Bezeichnung beginnt: <span lang="ja" className="font-body">第九條</span> und <span lang="ja" className="font-body">第十一條</span> folgt jeweils derselbe Abstand, und ihre Texte beginnen an verschiedenen Stellen, wie das japanische Amtsblatt die Artikel eines Gesetzes druckt. Umbrochene Zeilen folgen <code>hangingIndent</code>: <code>false</code> führt sie auf den Einzug der Liste zurück, <code>true</code> hängt sie unter den eigenen Text des Punkts. Der Einzug einer tieferen Ebene bleibt ein Wert pro Ebene. Seit postext 1.28.</td>
+      <td>Bestimmt die reservierte Breite der Nummernspalte (und damit, wo der Listentext beginnt). <code>'run'</code> misst die breiteste Nummer der zusammenhängenden Folge auf dieser Tiefe; eine Abbildung, ein Absatz oder ein Kasten eröffnet eine neue Folge, sodass <code>ii)</code> nach einer Tabelle weiter rechts beginnen kann als <code>i)</code> davor und eine Liste mit neun Punkten weniger einrückt als eine mit zwölf. <code>'level'</code> misst die breiteste Nummer dieser Tiefe im gesamten Dokument (im Buch pro Kapitel), sodass auch unterbrochene Listen einheitlich fluchten. <code>'item'</code> bemisst die Spalte genau nach der jeweiligen Nummer, sodass der Text jedes Punkts stets einen festen <code>gap</code> hinter seiner Marke beginnt – wie in japanischen Gesetzestexten, wo auf <span lang="ja" className="font-body">第九條</span> und <span lang="ja" className="font-body">第十一條</span> exakt derselbe Abstand folgt und der Textbeginn natürlich variiert. Folgezeilen richten sich nach <code>hangingIndent</code> (<code>false</code> kehrt zum Listeneinzug zurück, <code>true</code> fluchtet am Textbeginn des jeweiligen Punkts), während tiefere Ebenen je Tiefe einen gemeinsamen Einzug behalten. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>numberAlign</code></td>
       <td><code>'end' | 'start'</code></td>
       <td><code>'end'</code></td>
-      <td>Wie eine Nummer in ihrer Spalte sitzt. <code>'end'</code>: am Text, sodass die Nummern einer Folge gemeinsam enden und <code>9.</code> und <code>10.</code> an ihren Schlusspunkten fluchten. <code>'start'</code>: am Anfang der Spalte (links auf einer Seite von links nach rechts, rechts auf einer von rechts nach links, am Zeilenkopf in senkrechtem Text), sodass Bezeichnungen unterschiedlicher Länge gemeinsam beginnen, wie die Artikel eines Gesetzes (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). Die Spalte behält die Breite, die <code>numberWidth</code> ihr gibt, sodass der Text der Punkte in beiden Fällen an derselben Stelle beginnt; bei einem Trenner in eigenem Stil folgt der Trenner seiner Nummer. Seit postext 1.26. Unter <code>numberWidth: 'item'</code> ist die Spalte die Nummer selbst, daher setzen beide Werte dieselbe Liste.</td>
+      <td>Ausrichtung der Nummer innerhalb ihrer Spalte. <code>'end'</code> setzt Nummern bündig zum Text, sodass <code>9.</code> und <code>10.</code> sauber an ihren Punkten fluchten. <code>'start'</code> richtet sie am Spaltenanfang aus (links bei LTR, rechts bei RTL, oben im vertikalen Satz), sodass verschieden lange Marken wie <span lang="ja" className="font-body">第九條</span> und <span lang="ja" className="font-body">第十一條</span> auf derselben Achse beginnen, während der Listentext dank <code>numberWidth</code> einheitlich fluchtet (ein eigenständig gestalteter Trenner folgt direkt seiner Nummer). Bei <code>numberWidth: 'item'</code> entspricht die Spalte der Nummer selbst, sodass beide Ausrichtungen identisch setzen. Seit postext 1.26.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Umbrochene Zeilen richten sich am ersten Textzeichen aus statt unter der Nummer.</td>
+      <td>Richtet umbrochene Folgezeilen am ersten Textzeichen aus statt unter der Nummer.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
@@ -363,9 +365,9 @@ Die Eigenschaft `orderedLists` steuert nummerierte Listen (`1.`, `2)` usw.). Bis
 
 ### Überschreibungen pro Ebene für nummerierte Listen
 
-Jeder Eintrag in `levels` kann `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` und den Stil des Trenners (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`) überschreiben – es gilt dieselbe Kaskade der Einzüge wie bei Aufzählungen. Der Trennerstil einer Ebene erbt den eigenen Nummernstil der Ebene, sofern keine listenweite Einstellung für den Trenner angegeben ist.
+Jeder Eintrag in `levels` kann `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` sowie alle Trenner-Eigenschaften (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`) gezielt überschreiben. Die Einzüge folgen derselben Kaskadenregel wie bei Aufzählungen. Fehlt eine listenweite Trenner-Formatierung, erbt der Trenner einer Ebene den eigenen Nummernstil dieser Ebene.
 
-**Rechtsbündige Ausrichtung.** Die Pipeline misst die breiteste formatierte Nummer innerhalb einer Folge und rückt alle Punkte dieser Folge so ein, dass die Nummern an ihrer rechten Kante fluchten. In einer Liste mit zehn Punkten, gesetzt als `1.` – `10.`, werden die einstelligen Nummern rechts aufgefüllt, sodass der Trenner in derselben Spalte bleibt.
+**Standardmäßig rechtsbündige Nummern.** Im klassischen Buchsatz richten sich Listenziffern am Punkt oder Trenner aus statt an der linken Kante. Postext misst die breiteste formatierte Nummer jeder Folge und setzt schmalere Ziffern darin rechtsbündig – so stehen in einer zehnteiligen Liste (`1.` bis `10.`) alle Punkte sauber untereinander.
 
 ```ts
 orderedLists: {
@@ -378,7 +380,7 @@ orderedLists: {
 }
 ```
 
-Das ergibt die klassische verschachtelte Mischung:
+So entsteht eine klassische dreistufige Gliederung:
 
 ```
 1. First item
@@ -388,7 +390,7 @@ Das ergibt die klassische verschachtelte Mischung:
 2. Second item
 ```
 
-Die Gliederung chinesischer Dokumente (GB/T 15834—2011, Anhang B.3) hat fünf Ebenen, 一、, dann （一）, dann 1., dann （1）, dann ①:
+Auch amtliche mehrschriftige Gliederungsnormen lassen sich direkt abbilden. Die fünfteilige chinesische Gliederung nach GB/T 15834—2011 (Anhang B.3) – 一、 → （一） → 1. → （1） → ① – benötigt nur fünf Konfigurationszeilen:
 
 ```ts
 orderedLists: {
@@ -405,7 +407,7 @@ orderedLists: {
 
 ## Mathematik
 
-Die Eigenschaft `math` steuert, wie LaTeX-Formeln zwischen den Begrenzern `$...$` (inline) und `$$...$$` (abgesetzt) eingelesen und dargestellt werden. Die zugrunde liegende Engine ist MathJax (das Paket `mathjax-full`) im SVG-Ausgabemodus, im Canvas gerastert und im PDF als skalierbare Glyphen eingebettet.
+Die Eigenschaft `math` legt fest, wie LaTeX-Formeln innerhalb von `$...$` (im Fließtext) und `$$...$$` (abgesetzt) eingelesen und gesetzt werden. Postext rendert die Formeln über MathJax (`mathjax-full`) im SVG-Modus – gestochen scharf gerastert im Canvas und als skalierbare Vektorglyphen direkt ins PDF eingebettet.
 
 ```ts
 interface MathConfig {
@@ -440,61 +442,61 @@ interface MathConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Mit false werden Bereiche `$...$` und `$$...$$` weiterhin eingelesen (sodass Warnungen über nicht geschlossene Begrenzer weiterhin ausgelöst werden), aber als ihr wörtlicher TeX-Quelltext dargestellt. Nützlich, wenn der Inhalt absichtlich Dollarzeichen enthält oder wenn Sie die Darstellung von Mathematik ganz abschalten möchten.</td>
+      <td>Bei <code>false</code> werden Bereiche zwischen <code>$...$</code> und <code>$$...$$</code> weiterhin geprüft (Warnungen über nicht geschlossene Begrenzer erscheinen also weiter), aber als wörtlicher TeX-Quelltext ausgegeben. Praktisch für Texte mit vielen Dollarzeichen oder um den Formelsatz komplett abzuschalten.</td>
     </tr>
     <tr>
       <td><code>fontSizeScale</code></td>
       <td><code>number</code></td>
       <td><code>1.0</code></td>
-      <td>Faktor, der vor dem Setzen auf die Größe des umgebenden Texts angewandt wird: Ein Geviert der TeX-Schrift der Formel ist diese Größe × `fontSizeScale` – `bodyText.fontSize` für eine abgesetzte Formel und für Inline-Mathematik im Fließtext, die Größe des umschließenden Blocks für Inline-Mathematik in einer Überschrift, einem Absatzformat, einer Legende oder einem Kastentext. 1,0 entspricht dem umgebenden Text; Werte im Bereich 0,9–1,1 sind üblich, wenn die Mathematikschrift etwas größer oder kleiner wirkt als die Textschrift. **Geändert in postext 1.5:** Bis 1.4 fielen Formeln etwa 13 % größer aus (siehe unten).</td>
+      <td>Skalierungsfaktor bezogen auf den umgebenden Schriftgrad vor dem Rendern: Ein Geviert der TeX-Schrift entspricht dieser Größe × <code>fontSizeScale</code> – also <code>bodyText.fontSize</code> für abgesetzte Formeln sowie Inline-Formeln im Fließtext, bzw. dem Schriftgrad des jeweiligen Blocks in Überschriften, Absatzformaten, Legenden oder Kästen. <code>1.0</code> entspricht dem Fließtext; Werte zwischen <code>0.9</code> und <code>1.1</code> gleichen optische Unterschiede zur Textschrift aus. <strong>Geändert in postext 1.5:</strong> Bis 1.4 fielen Formeln rund 13 % größer aus (siehe unten).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>erbt die Farbe des Fließtexts</td>
-      <td>Farbe der gesetzten Formel. Fehlt sie, gilt `bodyText.color`. Setzen Sie sie ausdrücklich, wenn Formeln anders getönt sein sollen als der Text – z. B. passend zu einer Akzentfarbe der Überschriften.</td>
+      <td>Farbe der gesetzten Formel. Fehlt sie, greift <code>bodyText.color</code>; setzen Sie sie gezielt, etwa um Formeln einer Überschriften-Akzentfarbe anzugleichen.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Abstand über einem Block abgesetzter Mathematik. Bei Inline-Mathematik ignoriert.</td>
+      <td>Vertikaler Abstand über abgesetzten Formelblöcken. Bei Inline-Formeln ignoriert.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Abstand unter einem Block abgesetzter Mathematik. Er ist ein **Mindestwert**: Das Einrasten auf das Raster kann ihn vergrößern, damit die nächste Grundlinie auf eine Rasterlinie fällt (ob <code>page.baselineGrid</code> das Raster zeichnet oder nicht).</td>
+      <td>Vertikaler Abstand unter abgesetzten Formelblöcken. Wirkt beim Raster-Einrasten als <strong>Mindestwert</strong>: Die Engine vergrößert ihn bei Bedarf, damit die nächste Textzeile sauber auf dem Grundlinienraster aufsetzt (unabhängig davon, ob <code>page.baselineGrid</code> sichtbar gezeichnet wird).</td>
     </tr>
     <tr>
       <td><code>indentAfterDisplay</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Rückt die erste Zeile eines Absatzes, der auf eine abgesetzte Formel folgt, wie jeden anderen Absatz ein. <code>false</code> setzt jeden Absatz direkt nach einer abgesetzten Formel stumpf, als Fortsetzung des Satzes, den die Formel unterbrochen hat („wobei <em>L</em> …“). Auf eine Formel, die innerhalb eines Absatzes steht – ohne Leerzeile darüber oder darunter –, folgt immer stumpfer Text: Der Text unter ihrem schließenden <code>$$</code> setzt diesen Absatz fort und wird nie eingerückt (siehe <a href="/de/docs/document-format-inline#mathematische-formeln">Mathematische Formeln</a>).</td>
+      <td>Steuert den Erstzeileneinzug des auf eine abgesetzte Formel folgenden Absatzes. <code>false</code> setzt jeden Absatz direkt nach einer Formel stumpf – ideal für fortlaufende Sätze („wobei <em>L</em> …“). Steht eine abgesetzte Formel ohne Leerzeile mitten in einem Absatz, läuft der Text hinter dem schließenden <code>$$</code> ohnehin stets stumpf weiter (siehe <a href="/de/docs/document-format-inline#mathematische-formeln">Mathematische Formeln</a>).</td>
     </tr>
     <tr>
       <td><code>keepWithLeadIn</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Hält eine abgesetzte Formel in der Spalte der Zeile, die zu ihr hinführt – die Predisplay-Penalty von TeX. Passt die Formel nicht unter die letzte Zeile des Absatzes davor, geht diese Zeile mit der Formel in die nächste Spalte oder auf die nächste Seite; blieben weniger als <code>bodyText.widowMinLines</code> Zeilen zurück (weniger als eine, wenn <code>bodyText.avoidWidows</code> aus ist), rückt ein Absatz, der in dieser Spalte beginnt, ganz weiter (unter <code>headings.keepWithNext</code> mit den Überschriften, die die Spalte darüber schließen). Die mitgenommene Zeile steht allein am Kopf der nächsten Spalte, was auch immer die Waisenregel verlangt. Mit <code>false</code> rückt die Formel allein weiter, und die Zeile, die sie einleitet, kann die Spalte darüber schließen oder über einer Abbildung stehen, die am Kopf der nächsten Spalte steht.</td>
+      <td>Hält eine abgesetzte Formel in derselben Spalte wie die einleitende Zeile davor (entspricht TeX’ Predisplay-Penalty). Passt die Formel nicht mehr unter die letzte Zeile des vorangehenden Absatzes, wandert diese letzte Zeile zusammen mit der Formel in die nächste Spalte oder auf die nächste Seite. Blieben dabei weniger als <code>bodyText.widowMinLines</code> Zeilen zurück (bzw. weniger als eine bei abgeschaltetem <code>bodyText.avoidWidows</code>), zieht ein in dieser Spalte begonnener Absatz komplett um – samt vorangehender Überschriften unter <code>headings.keepWithNext</code>. Die mitgenommene Einleitungszeile steht am Kopf der nächsten Spalte unabhängig von Waisenregeln allein. Bei <code>false</code> bricht nur die Formel um, sodass die Einleitungszeile die Spalte schließen oder über einem Kopf-Gleitobjekt stehen darf.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Ob eine abgesetzte Formel auf dem Grundlinienraster steht: Der Fluss rastet unter der Formel wieder ein. <code>false</code> behält ihre genauen Abstände. Im Sandbox: <strong>Nach Formeln aufs Raster zurück</strong>.</td>
+      <td>Rastet den Textfluss nach einer abgesetzten Formel wieder auf das Grundlinienraster ein. <code>false</code> bewahrt exakte vertikale Abstände. In der Sandbox: <strong>Nach Formeln aufs Raster zurück</strong>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lässt eine abgesetzte Formel auf einer Rasterlinie beginnen: Der Abstand darüber wird bis zur nächsten aufgerundet, wie auch immer der Block davor endete. Standardmäßig aus. Im Sandbox: <strong>Formeln auf einer Rasterlinie beginnen</strong>.</td>
+      <td>Lässt jede abgesetzte Formel auf einer Rasterlinie beginnen, indem der obere Abstand aufgerundet wird, unabhängig vom Ende des vorangehenden Blocks. Standardmäßig aus. In der Sandbox: <strong>Formeln auf einer Rasterlinie beginnen</strong>.</td>
     </tr>
     <tr>
       <td><code>equationNumbering</code></td>
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
-      <td>Wie die abgesetzten Formeln mit einem <code>\label</code> nummeriert werden (siehe <em>Nummerierte Gleichungen</em> unten). <code>numberingTemplate</code>, <code>resetOn</code> und <code>counterFormat</code> funktionieren wie bei einem Ressourcentyp: <code>'&#123;h1&#125;.&#123;n&#125;'</code> mit <code>resetOn: 'h1'</code> nummeriert (2.1), (2.2) … nach Kapitel, <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> mit <code>'h2'</code> nach Abschnitt. <code>format</code> ist die Nummer, wie die Formel und <code>\eqref</code> sie ausgeben, wobei <code>&#123;n&#125;</code> für die Nummer steht: <code>'[&#123;n&#125;]'</code> setzt [3]. <code>enabled: false</code> nummeriert nichts: Ein <code>\label</code> wird verworfen, und ein Verweis darauf gibt ihre Seite aus. Ein Token nimmt nach einem Doppelpunkt auch einen Stil an (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>: (A.1) in einem mit Buchstaben gezählten Anhang).</td>
+      <td>Steuert die automatische Nummerierung abgesetzter Formeln mit <code>\label</code> (siehe <em>Nummerierte Gleichungen</em> unten). <code>numberingTemplate</code>, <code>resetOn</code> und <code>counterFormat</code> entsprechen den Ressourcenzählern: <code>'&#123;h1&#125;.&#123;n&#125;'</code> mit <code>resetOn: 'h1'</code> zählt kapitelweise (2.1), (2.2) …, <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> mit <code>'h2'</code> abschnittsweise. <code>format</code> umklammert die Nummer sowohl an der Gleichung als auch in <code>\eqref</code> (z. B. setzt <code>'[&#123;n&#125;]'</code> [3]). Platzhalter akzeptieren nach einem Doppelpunkt einen Formatstil, etwa <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> für (A.1) in Anhängen. Mit <code>enabled: false</code> entfallen Gleichungsnummern: <code>\label</code>-Marken werden ignoriert, und Querverweise geben die Seitenzahl aus.</td>
     </tr>
   </tbody>
 </table>
@@ -509,7 +511,9 @@ math: {
 }
 ```
 
-**Formelgröße, geändert in postext 1.5.** MathJax gibt das umschließende Rechteck einer Formel in `ex` an, und ein `ex` seiner TeX-Schrift misst 0,442 em. Bis postext 1.4 nahm die Engine ein halbes Geviert dafür an, sodass jede Formel etwa 13 % größer als `bodyText.fontSize × fontSizeScale` gesetzt wurde. Formeln erscheinen jetzt in der dokumentierten Größe, und Zeilen und Seiten mit Mathematik werden neu umbrochen. Eine für 1.4 im Code geschriebene Konfiguration behält die Formelgröße von 1.4, wenn sie einmal, so wie sie geschrieben ist, an `pinLegacyMathSize` aus `postext/bundle` übergeben wird:
+**Formelgröße, geändert in postext 1.5.** MathJax gibt das umschließende Rechteck einer Formel in `ex` an, und ein `ex` seiner TeX-Schrift misst 0,442 em. Bis postext 1.4 nahm die Engine dafür näherungsweise 0,5 em an, sodass jede Formel rund 13 % größer als `bodyText.fontSize × fontSizeScale` erschien. Ab Version 1.5 werden Formeln in der dokumentierten Größe gesetzt, wodurch Seiten mit Mathematik neu umbrechen können.
+
+Möchten Sie eine für 1.4 im Code geschriebene Konfiguration exakt auf der früheren Formelgröße halten, übergeben Sie sie einmalig an `pinLegacyMathSize` aus `postext/bundle`:
 
 ```ts
 import { pinLegacyMathSize } from 'postext/bundle';
@@ -517,7 +521,7 @@ import { pinLegacyMathSize } from 'postext/bundle';
 config = pinLegacyMathSize(config); // formulas, and the space around display formulas, as 1.4 set them
 ```
 
-Auch andere Regeländerungen in 1.5 können ihre Seiten verschieben: die Umbrüche vor Überschriften, der Abstand um eine Inline-Abbildung (im Fließtext und in Kästen), die Inline-Auszeichnungen ihrer Überschriften, die Größe ihrer Initialen, der Platz, der unter einer Zeile mit Doppelpunkt für die folgende Liste freigehalten wird, die Zeilen eines Absatzes oder Listenpunkts, die ein Schnitt in einem Kasten übrig lässt, die Zeilenumbrüche nach einem Gedankenstrich, der Umbruch von Flattersatz, die Teilung eines Absatzes unter einer Überschrift, die Zeilenumbrüche nach dem Bindestrich eines Kompositums und der Abstand unter einem Container `:::paragraphs`. Führen Sie `migrateConfig` einmal mit dem Markdown aus, das mit dieser Konfiguration gesetzt wird; es fixiert die Regeln, die dieser Text braucht, die Formelgröße eingeschlossen (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)):
+Da Version 1.5 zudem mehrere weitere Umbruchregeln verfeinert hat – Umbrüche vor Überschriften, Abstände um Inline-Abbildungen (im Fließtext wie in Kästen), Inline-Auszeichnungen in Überschriften, Initialengrößen, den Schutzraum unter einer Doppelpunktzeile vor einer Liste, die Mindestzeilen an Kastenschnitten, Umbrüche nach Gedankenstrichen und Bindestrichen in Komposita, Flattersatz-Umbruch, Absatzteilungen unter Überschriften sowie den Abstand unter `:::paragraphs`-Containern –, empfiehlt sich ein einmaliger Durchlauf von `migrateConfig` mit dem Markdown Ihres Werks. Die Funktion fixiert genau die älteren Regeln, die dieser Text tatsächlich beansprucht, einschließlich der Formelgröße (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)):
 
 ```ts
 import { migrateConfig } from 'postext/bundle';
@@ -525,9 +529,21 @@ import { migrateConfig } from 'postext/bundle';
 config = migrateConfig(config, undefined, { content: markdown }); // heading breaks, formulas, inline gaps, heading marks, drop caps, colon lines, box cuts, dash breaks, compound breaks, ragged breaking, splits under a heading and container space as 1.4 set them
 ```
 
-So bleibt stehen, was diese Regeländerungen verschieben würden, aber nicht jede Seite von 1.4 bleibt erhalten. Version 1.5 behebt auch Layoutfehler, und für eine Fehlerkorrektur gibt es keine Fixierung: Eine alte Konfiguration erhält sie wie eine neue, sodass sich eine davon betroffene Seite dennoch verschieben kann. Darunter: Eine Überschrift über die ganze Seitenbreite ohne eigene Gestaltung wird über die Seite gemessen und im Zeilenabstand ihrer Ebene gesetzt; unter der Grundlinie einer Initiale in einer Überschriftengestaltung wird nichts reserviert; eine Initiale nimmt die Palettenfarbe des Abschnitts an und wird auch in einem Gestaltungstext gesetzt, dessen `overflow` nicht `'wrap'` ist, der dann umbricht; ein Absatz in einem Kasten wird mit der Laufweite gezeichnet, mit der er gemessen wurde; ein geteilter Kasten behält seine Symbolspalte in jedem Teil; eine Kastenzeile, die ihre Leerzeichen über das 3-Fache dehnen würde, wird wie im Fließtext im Flattersatz gesetzt; der Hebel für lockere Absätze setzt nie eine Blocksatzzeile breiter, als `maxWordSpacing` zulässt; ein gleitender Kasten behält ein `marginBottom` (im Kopfbereich) oder `marginTop` (im Fußbereich), das größer als der Abstand der Gleitobjekte ist; ein zentrierter oder rechtsbündiger Gestaltungstext mit Laufweite (ein Kolumnentitel, ein Auftakttitel) wird nach seinen Buchstaben platziert, ohne die Laufweite nach dem letzten; unter einem Auftakt über die ganze Seitenbreite beginnt der Text, der die zweite Spalte eröffnet, dort, wo Text direkt unter dem Auftakt beginnen würde, auch wenn eine Überschrift auf den Auftakt folgt; die Punkte des Inhaltsverzeichnisses enden vor der Seitenzahl in einer Schrift, die eine Folge von Punkten durch Unterschneidung auseinanderzieht; ein Kolumnentitel übernimmt eine Überschrift so, wie sie geschrieben ist, ohne Leerzeichen, wo eine ihrer Zeilen nach einem Bindestrich oder einem Strich oder innerhalb eines aus Breitengründen geschnittenen Worts endet (`MEDIOAMBIENTALES`, nicht `MEDIOAMBIENTALE S`), und das `{titleText}` einer Überschriftengestaltung übernimmt sie ebenso (`thousand-colour`, nicht `thousand- colour`); ein am Fuß oder an der Mitte des Bands einer Überschriftengestaltung verankerter Text hält das Band hoch genug, um ihn aufzunehmen, sodass er nicht mehr in den Text über der Überschrift hineinragt; ein Wort, das breiter als seine Zeile ist und neben einem eigenen Bindestrich geschnitten wird, wird nach diesem Bindestrich geschnitten und erhält keinen zweiten; der Punkt nach einer in einer anderen verschachtelten Liste nimmt das `itemSpacing` seiner eigenen Liste an, nicht das der verschachtelten; und der Rest eines Worts, das wegen Überbreite geschnitten wurde, behält seine eigenen Umbruchstellen, sodass eine Webadresse weiter an ihren Fugen umbricht und ein Kompositum an seinen Bindestrichen statt an den Silben des Wörterbuchs.
+Beachten Sie, dass eine Fixierung nur geänderte Regeln konserviert, keine Fehlerbehebungen. Version 1.5 enthält auch Korrekturen am Satzverhalten, die für alte wie neue Konfigurationen gleichermaßen greifen; betroffene Seiten können sich daher dennoch verschieben:
 
-`pinLegacyMathSize` multipliziert den Faktor mit 1,1312 (0,5 ÷ 0,442) und teilt die Abstände abgesetzter Formeln in `em` durch denselben Faktor. Der Faktor allein reicht für ein Buch mit abgesetzten Formeln nicht: Ihre Abstände sind Längen in der eigenen Größe der Formel, sie würden also um dieselben 13 % wachsen und den Text darunter nach unten schieben. Für die Standardabstände ausgeschrieben, lauten die drei Werte:
+- Seitenbreite Überschriften ohne eigene Gestaltung messen nun über die gesamte Seitenbreite und nutzen den Zeilenabstand ihrer eigenen Ebene.
+- Überschriftengestaltungen reservieren keinen blinden Raum mehr unter der Grundlinie einer Initiale; Initialen übernehmen die Palettenfarbe des Abschnitts und werden auch bei Gestaltungstexten gesetzt, deren `overflow` nicht `'wrap'` ist (was sauber umbricht).
+- Absätze in Kästen zeichnen mit derselben Laufweite, mit der sie gemessen wurden; geteilte Kästen behalten ihre Symbolspalte auf jedem Fragment; Kastenzeilen, die Wortabstände über das Dreifache dehnen müssten, weichen wie Fließtext in den Flattersatz aus.
+- Der Hebel für lockere Absätze dehnt eine Blocksatzzeile nie über `maxWordSpacing` hinaus, und gleitende Kästen wahren ein `marginBottom` (im Kopfbereich) bzw. `marginTop` (im Fußbereich), das größer als der Gleitobjektabstand ist.
+- Zentrierte oder rechtsbündige Gestaltungstexte mit Sperrung (Kolumnentitel, Auftakttitel) richten sich rein an ihren Buchstaben aus, ohne die Laufweite hinter dem letzten Zeichen mitzuzählen.
+- Unter einem seitenbreiten Auftakt beginnt die zweite Spalte auf derselben Grundlinie wie Text direkt unter dem Auftakt, selbst wenn unmittelbar eine Überschrift folgt.
+- Punktführungen im Inhaltsverzeichnis enden sauber vor der Seitenzahl, auch in Schriften mit weiter Punkt-Unterschneidung.
+- Kolumnentitel und das `{titleText}` von Überschriftengestaltungen übernehmen umbrochene Überschriften ohne falsche Leerzeichen nach Bindestrichen, Strichen oder bei breitenbedingten Worttrennungen (`MEDIOAMBIENTALES`, nicht `MEDIOAMBIENTALE S`; `thousand-colour`, nicht `thousand- colour`).
+- Gestaltungstexte, die an Mitte oder Fuß eines Überschriftenbands verankert sind, vergrößern das Band nach Bedarf, damit sie nicht mehr in vorangehenden Text hineinragen.
+- Überlange Wörter, die neben einem eigenen Bindestrich getrennt werden müssen, brechen sauber nach diesem Bindestrich ohne doppelten Trennstrich; der Wortrest behält seine natürlichen Umbruchstellen (Webadressen an Schrägstrichen/Punkten, Komposita an Bindestrichen statt an Wörterbuchsilben).
+- Nach einer verschachtelten Teilliste übernimmt der nächste Listenpunkt das `itemSpacing` seiner äußeren Liste statt das der inneren.
+
+Intern multipliziert `pinLegacyMathSize` `fontSizeScale` mit `1,1312` (`0,5 ÷ 0,442`) und teilt `em`-basierte Abstände abgesetzter Formeln durch denselben Faktor. Die Skalierung allein würde bei abgesetzten Gleichungen nicht genügen, da `em`-Abstände vom Schriftgrad der Formel abhängen und sonst ebenfalls um 13 % wüchsen. Mit den Standardabständen ergeben sich diese Werte:
 
 ```ts
 math: {
@@ -537,15 +553,17 @@ math: {
 } // formulas as large as 1.4 set them, with the space 1.4 left around them
 ```
 
-Kommt die Konfiguration aus einem Speicher, erkennt die Engine, dass sie alt ist, und erledigt das für Sie: `openBundle` / `readBundle` für ein `.postext`-Paket, das vor 1.5 geschrieben wurde (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)), und die Sandbox für die Bücher, die Arbeitskopie und die Dateien `postext-config.json`, die damals gespeichert wurden (siehe **Sandbox → Speichern**). Sie werden über `migrateConfig` eingelesen, das die Größe fixiert (`pinLegacyMathSize`): `fontSizeScale` wird zum gespeicherten Faktor (1, wenn nicht gesetzt) × 1,1312, und ein Abstand abgesetzter Formeln in `em` oder `rem` – eine Länge in der eigenen Größe der Formel – wird durch denselben Faktor geteilt, sodass der Abstand um eine abgesetzte Formel bleibt, wie 1.4 ihn ließ (aus dem Standard 0,8 em werden 0,7072 em). Ein Abstand in einer Seiteneinheit (`pt`, `mm` …) bleibt, wie er ist, ebenso eine Konfiguration mit `enabled: false` oder eine, deren Buch kein `$` enthält. Das alte Buch wird dann so gesetzt, wie 1.4 es setzte, und sein Abschnitt `math` zeigt die Größe, in der es gesetzt wird. Um ein solches Buch stattdessen in der heutigen Größe zu setzen, setzen Sie diese Werte zurück – **Formeln → Größenfaktor**, *Abstand oben (abgesetzt)* und *Abstand unten (abgesetzt)* in der Sandbox, oder im Code:
+Beim Laden gespeicherter Publikationen übernimmt Postext das automatisch: `openBundle` und `readBundle` erkennen `.postext`-Pakete aus Versionen vor 1.5 (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)), und die Sandbox verfährt genauso mit gespeicherten Büchern, Arbeitskopien und `postext-config.json`-Dateien (siehe **Sandbox → Speichern**). Sie laufen über `migrateConfig`, wobei `fontSizeScale` (Standard `1`) mit `1,1312` multipliziert und Abstände in `em` oder `rem` durch `1,1312` geteilt werden (aus `0,8 em` wird `0,7072 em`). Abstände in absoluten Seiteneinheiten (`pt`, `mm` …), Konfigurationen mit `enabled: false` sowie Bücher ohne `$` bleiben unverändert. Möchten Sie ein solches Buch auf die aktuelle Formelgröße umstellen, setzen Sie in der Sandbox **Formeln → Größenfaktor**, *Abstand oben (abgesetzt)* und *Abstand unten (abgesetzt)* zurück – oder im Code:
 
 ```ts
 math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // today's size and margins
 ```
 
-**Nummerierte Gleichungen.** Eine abgesetzte Formel mit Nummer überspannt ihre Satzbreite (die Spalte oder die Innenbreite des Kastens, in dem sie steht): Die Gleichung wird zentriert und ihre Nummer rechtsbündig auf die Zeile der Gleichung gesetzt, auf jede nummerierte Zeile eines `align`. Eine Nummer kommt von einem `\label{eq:x}` (seit postext 1.19): Die beschrifteten Formeln und die beschrifteten Zeilen eines `align`, `gather`, `alignat`, `flalign` oder `eqnarray` werden in Lesereihenfolge mit `equationNumbering` nummeriert, sofern eine Zeile nicht `\nonumber` oder `\notag` enthält. Umgebungen wie `equation` werden nicht von selbst nummeriert: Eine Formel ohne Label hat keine Nummer. `\tag{…}` gibt die angegebene Bezeichnung in Klammern aus und `\tag*{…}` so, wie sie geschrieben ist; keine von beiden wird gezählt, und ein `\label` daneben gibt ihr einen Namen, den Verweise verwenden können. Eine nummerierte Gleichung, die breiter als ihre Satzbreite ist, läuft wie jede abgesetzte Formel nach rechts über. (Bis postext 1.4 wurde eine Formel mit `\tag` gar nicht gezeichnet; bis 1.18 nummerierte nur `\tag` eine.)
+**Nummerierte Gleichungen.** Eine nummerierte abgesetzte Formel überspannt stets die gesamte verfügbare Satzbreite (die Spalte oder die Innenbreite des umschließenden Kastens): Die Formel bleibt zentriert, während ihre Nummer rechtsbündig auf Höhe der Gleichung sitzt – bei mehrzeiligem `align` auf jeder nummerierten Zeile.
 
-`\eqref{eq:x}` im Text gibt die Nummer in ihrem `format` aus, (3), und `\ref{eq:x}` die bloße Nummer; ebenso `:ref{id="eq:x"}` und `@eq:x` (siehe [Querverweise](/de/docs/document-format-notes-references#querverweise-und-verweisziele)), und innerhalb einer Formel gibt `\eqref` sie als Text aus. In einem Kapitel für Kapitel gesetzten Buch läuft der Zähler ab dem vorigen Kapitel weiter: `continuationAfter` überträgt ihn in `LayoutContinuation.statementCounters` (`equation`), und die Gliederung des Buchs gibt jedem Label seine Nummer (`OutlineEntry.numberLabel`), sodass auch ein Verweis auf eine Gleichung eines anderen Kapitels ihre Nummer ausgibt.
+Seit postext 1.19 löst `\label{eq:x}` die automatische Zählung aus: Alle beschrifteten Gleichungen sowie beschriftete Zeilen von `align`, `gather`, `alignat`, `flalign` oder `eqnarray` werden in Lesereihenfolge über `equationNumbering` nummeriert, sofern keine `\nonumber`- oder `\notag`-Anweisung steht. Umgebungen wie `equation` zählen nicht von selbst mit – ohne Label keine Nummer. `\tag{…}` gibt eine eigene Bezeichnung in Klammern aus und `\tag*{…}` exakt wie geschrieben; beide verändern den Zähler nicht, lassen sich aber zusammen mit `\label` normal referenzieren. Überragt eine nummerierte Gleichung die Satzbreite, läuft sie wie jede abgesetzte Formel nach rechts über. (Bis postext 1.4 wurden `\tag`-Formeln gar nicht gezeichnet; bis 1.18 vergab nur `\tag` Nummern.)
+
+Im Fließtext druckt `\eqref{eq:x}` die formatierte Nummer wie `(3)`, während `\ref{eq:x}` – ebenso wie `:ref{id="eq:x"}` und `@eq:x` (siehe [Querverweise](/de/docs/document-format-notes-references#querverweise-und-verweisziele)) – die bloße Zahl ausgibt; innerhalb von Formeln rendert `\eqref` als Text. Bei kapitelweise gesetzten Büchern laufen Gleichungszähler über Dateien hinweg nahtlos weiter: `continuationAfter` überträgt den Zählerstand in `LayoutContinuation.statementCounters` (`equation`), und die Buchgliederung hinterlegt zu jedem Label seine Nummer in `OutlineEntry.numberLabel`, sodass auch kapitelübergreifende Verweise exakt auflösen.
 
 ```ts
 math: {
@@ -553,7 +571,7 @@ math: {
 }
 ```
 
-Resolver und Stripper entsprechen denen der anderen Abschnitte:
+Wie für alle übrigen Konfigurationsbereiche stellt Postext auch hier Standardkonstanten sowie Resolver- und Stripper-Funktionen bereit:
 
 ```ts
 import {
@@ -568,7 +586,7 @@ const minimal  = stripMathDefaults(config.math);
 
 ### Die Mathematik-Engine starten
 
-MathJax wird bei Bedarf geladen, nicht mit dem Rest der Engine. Wenn Sie im Hauptthread setzen, starten Sie MathJax, bevor Sie ein Dokument mit Formeln bauen:
+Damit Bücher ohne Formeln keine unnötige Paketgröße laden, wird MathJax erst bei Bedarf nachgeladen. Wenn Sie den Satz im Hauptthread ausführen, initialisieren Sie die Engine einmal vor dem ersten Dokument mit Formeln:
 
 ```ts
 import { buildDocument, initMathEngine, renderPage } from 'postext';
@@ -578,11 +596,11 @@ const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
 document.body.append(renderPage(doc.pages[0], doc));
 ```
 
-- **Bis die Engine läuft, sind Formeln Platzhalter.** Jede wird als grauer Kasten in geschätzter Größe gesetzt. Wird ein Dokument mit Mathematik gesetzt, bevor `initMathEngine()` je aufgerufen wurde, zeigt die Konsole eine Warnung dazu.
-- **Der Layout-Worker startet sie für Sie.** Ein Build in `postext/worker` ruft `initMathEngine()` selbst auf, wenn das Markdown ein `$` enthält.
-- **Sofort setzen und erneut, sobald sie bereit ist.** `isMathReady()` sagt, ob die Engine läuft. `onMathReady(fn)` ruft `fn` auf, sobald sie läuft (sofort, wenn sie schon läuft), und gibt eine Funktion zurück, die den Aufruf abbricht. Ein Editor kann sofort Platzhalter zeigen und erneut setzen, wenn MathJax eintrifft; solange `initMathEngine()` läuft, wird keine Warnung ausgegeben.
-- **Fehlschlag.** Das Promise von `initMathEngine()` wird abgelehnt, wenn MathJax nicht geladen werden kann, und ein späterer Aufruf versucht es erneut.
-- **Jeder Bundler, Node oder ein CDN.** MathJax liegt dem Paket als ein vorgebündeltes Modul bei (etwa 1,8 MB vor der Kompression, nur von `initMathEngine` abgerufen). Das einfache `import { initMathEngine } from 'https://esm.sh/postext'` funktioniert; ein `?bundle` ist nicht nötig. Das Paket `mathjax-full` wird nur zum Bauen von postext gebraucht, die Installation von postext installiert es also nicht. MathJax und der mitgebündelte mhchem-Parser stehen unter der Apache-2.0-Lizenz: Ihre Hinweise und der Lizenztext liegen neben dem Modul, als `dist/math/THIRD_PARTY_LICENSES.txt`.
-- **Eine Engine pro Seite.** Die Engine und ihr Cache gesetzter Formeln werden von allem geteilt, was `postext` im selben JavaScript-Realm importiert (siehe [Globaler Zustand innerhalb einer Seite](/de/docs/configuration-programmatic-usage#globaler-zustand-innerhalb-einer-seite)).
+- **Platzhalter vor der Initialisierung.** Setzen Sie ein Dokument mit Formeln, bevor `initMathEngine()` abgeschlossen ist, erscheint für jede Formel ein grauer Platzhalterkasten in geschätzter Größe. Wurde `initMathEngine()` noch nie aufgerufen, gibt Postext einmalig eine Konsolenwarnung aus.
+- **Automatisch im Layout-Worker.** Builds in `postext/worker` rufen `initMathEngine()` automatisch auf, sobald das Markdown ein `$` enthält.
+- **Sofort setzen und nachziehen.** Mit `isMathReady()` prüfen Sie die Bereitschaft, mit `onMathReady(fn)` registrieren Sie einen Rückruf (wird bei bereits geladener Engine sofort ausgelöst und liefert eine Abmeldefunktion zurück). So zeigen interaktive Editoren sofort Platzhalter und setzen sauber neu, sobald MathJax bereitsteht – ganz ohne Warnung während des Ladens.
+- **Fehlerbehandlung.** Schlägt das Laden von MathJax fehl, wird das Promise von `initMathEngine()` abgelehnt; ein erneuter Aufruf startet einen frischen Versuch.
+- **Nahtlos in Bundlern, Node und CDNs.** MathJax liegt `postext` als vorgebündeltes Modul bei (rund 1,8 MB unkomprimiert, nur durch `initMathEngine()` geladen). Ein direkter CDN-Import wie `import { initMathEngine } from 'https://esm.sh/postext'` funktioniert ohne `?bundle`-Parameter, und `mathjax-full` wird lediglich beim Bauen von `postext` benötigt, nicht bei der Installation. MathJax sowie der mitgebündelte `mhchem`-Parser stehen unter der Apache-2.0-Lizenz (Hinweise und Lizenztext liegen unter `dist/math/THIRD_PARTY_LICENSES.txt`).
+- **Eine gemeinsame Engine pro Seite.** Die MathJax-Instanz und ihr Formel-Cache werden von sämtlichen `postext`-Importen im selben JavaScript-Realm geteilt (siehe [Globaler Zustand innerhalb einer Seite](/de/docs/configuration-programmatic-usage#globaler-zustand-innerhalb-einer-seite)).
 
-Die Grammatik auf der Dokumentseite (`$...$`, `$$...$$`, ein wörtliches Dollarzeichen maskieren) finden Sie unter [Dokumentformat](/de/docs/document-format-inline#mathematische-formeln).
+Die Dokument-Syntax (`$...$`, `$$...$$` sowie das Maskieren wörtlicher Dollarzeichen) finden Sie unter [Dokumentformat](/de/docs/document-format-inline#mathematische-formeln).

@@ -3,54 +3,35 @@
 export const metadata = {
   title: 'WebMCP: um agente trabalhando no Sandbox',
   sidebarTitle: 'WebMCP',
-  description: 'O que um agente de IA no navegador pode fazer no Sandbox com as 71 ferramentas WebMCP que ele oferece (olhar as páginas, mudar qualquer ajuste, editar o texto, adicionar imagens, tabelas e fontes, rodar as verificações, exportar) e como chamar cada uma, com argumentos e respostas reais',
+  description: 'Conecte um agente de IA ao Sandbox do Postext por meio de suas 71 ferramentas WebMCP para inspecionar páginas, ajustar a tipografia, editar textos, gerenciar recursos e capas, rodar verificações e exportar arquivos.',
   lang: 'pt',
   lastUpdated: '2026-11-27',
   readingTime: '14 min',
   order: 55,
-  plainSummary: "Esta página é para quem quer que um assistente de inteligência artificial trabalhe por você em um livro no Sandbox. Enquanto o Sandbox está aberto, ele entrega ao assistente um conjunto de ferramentas para olhar qualquer página, mudar o design, editar o texto, adicionar imagens e tabelas, encontrar problemas e salvar arquivos. Você pede com suas próprias palavras, por exemplo “aumente um pouco a letra e confira se o livro continua cabendo em 40 páginas”, e o assistente usa as ferramentas e mostra as páginas para você. Tudo fica no seu navegador. A página explica como conectar um assistente, o que ele pode fazer e como cada ferramenta é chamada.",
+  plainSummary: "Esta página explica como deixar um assistente de inteligência artificial trabalhar diretamente em um livro aberto no Sandbox do Postext. Enquanto o Sandbox está na tela, ele disponibiliza ao assistente um conjunto estruturado de ferramentas para inspecionar qualquer página, ajustar a diagramação, editar capítulos, incluir imagens e tabelas, rodar verificações e exportar arquivos. Basta pedir em linguagem natural, como aumentar um pouco o corpo do texto mantendo o livro abaixo de 40 páginas, e acompanhar cada ajuste ao vivo. Tudo roda localmente no seu navegador, sem enviar sua biblioteca para servidores externos. A seguir, você vê como conectar um agente, como funciona o fluxo de trabalho e como cada ferramenta é chamada.",
 };
 
 # WebMCP
 
-**Um agente no seu navegador trabalha no livro aberto no Sandbox: olha as páginas, muda o que precisa e olha de novo.**
+**Deixe um agente de IA trabalhar diretamente no livro aberto no seu Sandbox: inspecionando páginas diagramadas, ajustando tipografia ou texto e validando cada mudança em tempo real.**
 
-O [Sandbox](/pt/docs/sandbox) oferece a um agente ferramentas próprias
-por meio do [WebMCP](https://webmachinelearning.github.io/webmcp/), um rascunho
-de padrão da web que permite a uma página oferecer ferramentas ao modelo de IA
-com que o navegador conversa. Com elas o agente não sai clicando pela
-interface: ele lê o livro, pede uma imagem da página 12, define
-`bodyText.fontSize` como 10,5 pt, vê que o capítulo passou de 18 para 19
-páginas e volta ao valor anterior. Ele faz o que você faz a olho, com o seu
-livro e no seu navegador.
+O [Sandbox](/pt/docs/sandbox) expõe seus recursos por meio do [WebMCP](https://webmachinelearning.github.io/webmcp/), uma especificação web em rascunho que permite às páginas oferecer ferramentas estruturadas diretamente para agentes de IA no navegador. Em vez de clicar às cegas por menus da interface, o agente lê a estrutura do livro, solicita a imagem da página 12, ajusta `bodyText.fontSize` para `10.5pt`, percebe que o capítulo passou de 18 para 19 páginas e desfaz a alteração — trabalhando com o mesmo retorno visual de um diagramador humano, tudo dentro do seu navegador.
 
-São 71 ferramentas com nomes que começam por `sandbox_`, registradas enquanto
-o Sandbox está na tela, e 8 ferramentas do site, `site_*`, em todas as páginas
-do postext.dev. Esta página as organiza pelo que você pediria a um agente e
-mostra a chamada de cada uma.
+Quando o Sandbox está ativo, o Postext registra 71 ferramentas `sandbox_*`, somadas às 8 ferramentas `site_*` disponíveis em todas as páginas do postext.dev. A seguir, organizamos essas ferramentas pelo que você pediria ao agente, com exemplos reais de chamadas e respostas.
+
+<Illustration name="WebMcpArchitecture" data='{"title":"Como um agente de IA interage com o Postext via WebMCP","desc":"O agente descobre ferramentas estruturadas na própria página, consulta a documentação ou abre projetos no Sandbox e recebe JSON limpo.","caption":"O WebMCP transforma o navegador em uma ponte direta e segura entre agentes de IA e o motor do Postext.","agentTitle":"Agente de IA","agentSub":"No navegador","toolsTitle":"Ferramentas WebMCP","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"Site e Sandbox","siteSub":"Motor Postext ao vivo","reqLabel":"chamada","resLabel":"JSON"}' />
 
 ## Conectar um agente
 
 ### Em um navegador com WebMCP
 
-As ferramentas são registradas em `document.modelContext` quando o Sandbox é
-montado e retiradas quando você sai dele. Um agente a quem o navegador entrega
-as ferramentas da página as encontra ali. Não é preciso instalar nem
-configurar nada do lado do Postext.
+Quando o Sandbox é montado, ele registra suas ferramentas em `document.modelContext` e as remove automaticamente quando você sai dele. Qualquer agente integrado ao navegador que leia ferramentas da página as descobre na hora — não é preciso instalar nem configurar nada no Postext.
 
-O WebMCP ainda é um rascunho. O Chrome o oferece como teste de origem e atrás
-da flag `chrome://flags/#enable-webmcp-testing`. As ferramentas acompanham a
-página: na página inicial ou na documentação o agente tem as ferramentas
-`site_*`; quando o Sandbox está na tela, aparecem também as 71 ferramentas
-`sandbox_*`.
+Como o WebMCP ainda é um rascunho, o Chrome o disponibiliza atualmente por meio de um teste de origem ou pela flag `chrome://flags/#enable-webmcp-testing`. As ferramentas variam conforme a página aberta: na página inicial e na documentação ficam ativas as 8 ferramentas `site_*`; ao abrir o Sandbox, somam-se as 71 ferramentas `sandbox_*`.
 
 ### Em qualquer outro navegador: `window.postextWebMcp`
 
-A página também coloca as mesmas ferramentas em `window.postextWebMcp`, com ou
-sem WebMCP. Qualquer agente capaz de executar código na página pode usá-las:
-uma ferramenta de automação como Puppeteer ou Playwright, um servidor MCP que
-controla o navegador e avalia código (Chrome DevTools MCP), uma extensão do
-navegador ou você mesmo, no console do desenvolvedor:
+O Postext também espelha exatamente as mesmas ferramentas em `window.postextWebMcp`, tenha o navegador suporte nativo ao WebMCP ou não. Qualquer ambiente ou script capaz de executar JavaScript na página — Puppeteer, Playwright, um servidor MCP que controle o navegador (como o Chrome DevTools MCP), uma extensão ou você mesmo pelo console de desenvolvimento — pode chamá-las diretamente:
 
 ```js
 // O que há nesta página
@@ -83,14 +64,11 @@ fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
 await browser.close();
 ```
 
-Um perfil de navegador novo tem o próprio armazenamento; por isso, começa pelos
-livros de exemplo, não pelos seus projetos. Para trabalhar nos seus livros, use o
-navegador em que você os criou.
+Um perfil novo de navegador inicia com o armazenamento local vazio; por isso, enxerga apenas os livros de exemplo e não os seus projetos salvos. Para trabalhar nos seus próprios livros, execute no navegador onde você os criou.
 
 ### Como é cada resposta
 
-Uma ferramenta responde com um objeto JSON: `ok: true` e o que foi pedido, ou
-`ok: false` e um `error` que diz o que estava errado e o que pedir no lugar:
+Cada ferramenta devolve um objeto JSON com `ok: true` e os dados solicitados, ou `ok: false` acompanhado de um `error` descritivo explicando o que falhou e como corrigir a chamada:
 
 ```json
 {
@@ -99,32 +77,18 @@ Uma ferramenta responde com um objeto JSON: `ok: true` e o que foi pedido, ou
 }
 ```
 
-Os argumentos são conferidos com o esquema da ferramenta antes de qualquer
-execução, de modo que um parâmetro escrito errado é recusado com a lista dos
-corretos. Uma ferramenta que devolve imagens (`sandbox_render_page`) responde
-no formato do MCP, `{ content: [...] }`: uma parte de texto com um JSON que
-descreve as páginas e depois uma parte de imagem por página, codificada em
-base64.
+Os argumentos são validados contra o esquema da ferramenta antes de qualquer execução, de modo que um parâmetro digitado errado é recusado imediatamente com a lista das chaves válidas. Ferramentas que devolvem imagens (`sandbox_render_page`) respondem no formato padrão do MCP, `{ content: [...] }`: uma parte de texto com os metadados da página em JSON, seguida de uma parte de imagem em base64 para cada página gerada.
 
 ## O ciclo de trabalho
 
-Toda ferramenta que muda o livro espera a diagramação acompanhar antes de
-responder e informa quantas páginas cada capítulo passou a ocupar. Assim, a
-próxima olhada é sempre nas páginas novas, e o agente pode trabalhar como
-um designer:
+Toda ferramenta que modifica o livro aguarda a conclusão da nova paginação antes de responder e informa quantas páginas cada capítulo passou a ter. Assim, o agente sempre avalia páginas atualizadas e pode iterar como um tipógrafo:
 
-1. **Ver em que pé está**: `sandbox_get_state` dá o livro, os capítulos com as
-   páginas de cada um, o capítulo e a página na tela e o painel aberto.
-2. **Olhar**: `sandbox_render_page` pinta uma página, `sandbox_inspect_pages`
-   a descreve como dados, `sandbox_get_warnings` lista o que as verificações
-   encontraram.
-3. **Mudar**: `sandbox_set_config`, `sandbox_edit_text`,
-   `sandbox_save_resource`…
-4. **Olhar de novo** e manter a mudança ou desfazê-la.
+1. **Situar-se:** `sandbox_get_state` informa o livro aberto, a lista de capítulos com suas páginas, o que está visível na tela e o painel ativo.
+2. **Inspecionar:** `sandbox_render_page` gera a imagem de uma página, `sandbox_inspect_pages` devolve suas métricas estruturadas e `sandbox_get_warnings` lista os achados das verificações.
+3. **Alterar:** `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource` e outras ferramentas aplicam ajustes pontuais.
+4. **Conferir de novo:** reavaliar o resultado e manter a mudança ou desfazê-la.
 
-A página é diagramada e pintada para a ferramenta seja qual for o
-visualizador na tela; por isso, o agente pode olhar o capítulo 7 enquanto você lê
-o capítulo 2.
+Como a diagramação e a renderização para as ferramentas acontecem independentemente do visualizador aberto na tela, o agente pode inspecionar o capítulo 7 enquanto você lê o capítulo 2.
 
 ## O que você pode pedir e como é feito
 
@@ -151,40 +115,29 @@ o capítulo 2.
 }
 ```
 
-`ready: false` vem acompanhado de `waitingFor`, que diz o motivo (um livro
-ainda carregando). `question` e `notice` aparecem quando o Sandbox está
-esperando por você; veja [Perguntas e mensagens](#perguntas-e-mensagens).
+Quando `ready` é `false`, o campo `waitingFor` explica o motivo (por exemplo, um livro ainda em carregamento). Quando o Sandbox aguarda uma decisão sua ou exibe um aviso importante, `question` e `notice` aparecem na resposta; veja [Perguntas e mensagens](#perguntas-e-mensagens).
 
-Toda ferramenta que recebe um `chapter` aceita a posição dele no livro (a
-partir de 1), o título ou o id. Se ele for omitido, vale o capítulo na tela.
+Em qualquer ferramenta que aceite `chapter`, você pode informar sua posição no livro (a partir de 1), o título ou o `id`. Se `chapter` for omitido, vale o capítulo exibido na tela.
 
 ### Olhar uma página
 
-**Uma imagem.** “Mostre a abertura do capítulo 3”, “como fica a página dupla
-das páginas 24 e 25?”:
+**Uma imagem.** Ideal para revisões visuais como *“Mostre a abertura do capítulo 3”* ou *“Como ficou a página dupla das páginas 24 e 25?”*:
 
 ```jsonc
 // sandbox_render_page: uma página dupla, 1200 px de largura por página
 { "chapter": 3, "page": 24, "count": 2, "width": 1200 }
 ```
 
-`page` é o número impresso na página; `position` é o lugar da página entre as
-do capítulo (a partir de 1), para as páginas sem número. Sem nenhum dos dois,
-vale a página na tela. `crop` amplia uma parte da página, em frações da
-largura e da altura contadas a partir do canto superior esquerdo, para julgar
-de perto a letra e os espaços:
+`page` indica o número de fólio impresso na página; `position` indica a ordem da página dentro do capítulo (a partir de 1), útil para páginas sem numeração. Sem nenhum dos dois, é renderizada a página na tela. Para avaliar de perto a mancha tipográfica e o espaçamento, passe `crop` com frações de `0–1` a partir do canto superior esquerdo:
 
 ```jsonc
 // sandbox_render_page: o quarto inferior direito, ampliado
 { "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
 ```
 
-`printPreview: true` pinta a prova em tela do perfil de impressão, com as guias
-de refile, sangria e área de segurança; `trimmed: true` deixa de fora a margem
-com as marcas de corte.
+Use `printPreview: true` para simular a prova de impressão com guias de refile, sangria e área de segurança; acrescente `trimmed: true` para ocultar a margem externa com as marcas de corte.
 
-**A mesma página como dados.** “Quais linhas desta página estão frouxas?”, “a
-segunda coluna está cheia?”:
+**Dados estruturados de diagramação.** Perfeito para checagens quantitativas como *“Quais linhas desta página estão frouxas?”* ou *“Quanto a segunda coluna está preenchida?”*:
 
 ```jsonc
 // sandbox_inspect_pages: sem página, uma linha por página do capítulo
@@ -201,32 +154,22 @@ segunda coluna está cheia?”:
 }
 ```
 
-Com `page` ou `position`, ela lista cada bloco da página: o tipo, a coluna, o
-texto, o número de linhas, as linhas que terminam em hífen e as linhas
-justificadas frouxas com a largura dos espaços, a caixa do bloco na
-página e, ainda, quanto cada coluna está cheia (`fill: 0.99`).
+Passando `page` ou `position`, a resposta detalha cada bloco da página: tipo, coluna, texto, quantidade de linhas, linhas terminadas em hífen, linhas justificadas frouxas com a largura dos espaços, caixa delimitadora do bloco e taxa de preenchimento de cada coluna (`fill: 0.99`).
 
-**O que há em um ponto.** Quando o agente vê algo em uma imagem, ele pergunta
-o que é com as mesmas frações que usou no recorte:
+**Inspeção por ponto.** Ao identificar algo em uma imagem renderizada, o agente pode consultar exatamente o que está sob aquele ponto usando as mesmas frações de `0–1` do recorte:
 
 ```jsonc
 // sandbox_inspect_point
 { "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
 ```
 
-A resposta traz o bloco, a linha e a coluna do Markdown de origem naquele
-ponto (e a palavra), um link e a página aonde ele leva, a célula de tabela ou
-a legenda de um recurso. Com `select: true`, ela também faz o que um clique
-faz: o painel Texto se abre com o cursor naquele lugar (`word: true` seleciona
-a palavra, `to` seleciona até um segundo ponto).
+A resposta identifica o bloco, a linha e a coluna do Markdown original naquele ponto (junto à palavra), eventuais links e a página de destino, ou a célula de tabela e a legenda de um recurso. Com `select: true`, a chamada reproduz um clique na interface: abre o painel Texto com o cursor posicionado ali (`word: true` seleciona a palavra inteira; `to` estende a seleção até um segundo ponto).
 
-A resposta também traz `elements`: o que está naquele ponto, de dentro para fora, na ordem em que um clique na página os escolhe, subindo um nível a cada clique seguinte ou a cada Esc (um glifo, o parágrafo dele, o boxe em volta, o bloco de uma página composta, o grupo dele, a página e o modelo dela; ou um elemento de design e o slot dele). Cada um vem com o id estável, a origem (um trecho do Markdown, um caminho da configuração, um atributo, um recurso) e o nome no caminho que o Sandbox mostra (`path`). Com `select: true`, `level` (`block`, `frame`, `template`, `design`…) escolhe um deles como uma pessoa faria: no modo Conteúdo seleciona o Markdown dele, no modo Design abre o bloco, o estilo ou o modelo dele. `sandbox_get_state` informa o elemento escolhido em `pageSelection`.
+A chamada também devolve `elements`: a pilha do que está naquele ponto, de dentro para fora, na mesma ordem em que cliques sucessivos ou a tecla Esc sobem na hierarquia da página (do glifo ao parágrafo, ao boxe envolvente, ao bloco da página composta, ao grupo, à página e ao modelo; ou a um elemento de design e seu slot). Cada item traz um `id` estável, sua origem (um trecho de Markdown, caminho de configuração, atributo ou recurso) e o caminho exibido no Sandbox (`path`). Com `select: true`, `level` (`block`, `frame`, `template`, `design`…) seleciona diretamente aquele nível — destacando o Markdown no modo Conteúdo ou abrindo o bloco, estilo ou modelo no modo Design. `sandbox_get_state` informa a seleção atual em `pageSelection`.
 
 ### Mudar o design
 
-Qualquer ajuste da [configuração](/pt/docs/configuration) pode ser mudado
-pelo caminho. Um agente raramente sabe o caminho de cara; por isso, ele o
-procura:
+Qualquer opção de [configuração](/pt/docs/configuration) pode ser lida e alterada pelo seu caminho pontuado. Como um agente raramente memoriza todos os caminhos, ele começa pesquisando:
 
 ```jsonc
 // sandbox_find_setting
@@ -244,19 +187,14 @@ procura:
 }
 ```
 
-`sandbox_get_config` lê um ajuste ou uma seção inteira: `set` é o que o livro
-armazena, `effective` é o valor resultante com os padrões preenchidos, o que
-também mostra todos os ajustes que a seção tem.
+`sandbox_get_config` lê uma opção isolada ou uma seção inteira: `set` mostra o que o livro armazena explicitamente, e `effective` mostra os valores finais já com os padrões preenchidos (ótimo para descobrir todas as chaves disponíveis na seção).
 
 ```jsonc
 // sandbox_get_config
 { "path": "headings.levels[level=2]" }
 ```
 
-Num caminho, um item de uma lista é escolhido pelo campo que o distingue dos outros:
-`headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`,
-`calloutStyles[id=note].title`. Depois, `sandbox_set_config` muda quantos
-ajustes você quiser em uma só chamada:
+Em caminhos com listas, cada item é selecionado pelo campo que o identifica: `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic` ou `calloutStyles[id=note].title`. Em seguida, `sandbox_set_config` aplica quantas alterações você precisar em uma única chamada atômica:
 
 ```jsonc
 // sandbox_set_config
@@ -270,10 +208,7 @@ ajustes você quiser em uma só chamada:
 }
 ```
 
-Uma medida é `"2.5cm"`, `{ "value": 2.5, "unit": "cm" }` ou um número na
-unidade do ajuste; uma cor é `"#1f3a5f"`. Um valor `null` remove o ajuste, e o
-valor do design volta a valer. A resposta traz o que é preciso para julgar a
-mudança e para desfazê-la:
+Medidas aceitam `"2.5cm"`, `{ "value": 2.5, "unit": "cm" }` ou um número na unidade padrão do campo; cores aceitam strings como `"#1f3a5f"`. Passar `null` remove a sobrescrita explícita e devolve o controle ao padrão do design. A resposta entrega tudo o que é necessário para avaliar — ou reverter — a alteração:
 
 ```json
 {
@@ -296,29 +231,13 @@ mudança e para desfazê-la:
 }
 ```
 
-`from` é o valor armazenado antes (aqui `null`: o livro não o definia); por isso, a
-mesma chamada com `from` como valor desfaz a mudança. `followed` lista os
-ajustes que dependem deste e se moveram com ele. Aparece uma `note` quando o
-motor resolveu algo diferente do que foi pedido (um limite, um ajuste que
-depende de outro), e um valor com o formato errado, ou uma configuração que o
-motor não consegue resolver, é recusado sem mudar nada.
+`from` registra o valor armazenado anteriormente (neste exemplo `null`, pois o livro não o definia); assim, reenviar `from` restaura exatamente o estado anterior. `followed` lista os ajustes dependentes que se ajustaram automaticamente em cascata. Sempre que o motor adapta ou limita um valor solicitado (por restrição de faixa ou dependência entre campos), um campo `note` explica o motivo; formatos inválidos ou configurações impossíveis de resolver são recusados sem efeitos colaterais.
 
-Cada chamada é um passo do histórico do Sandbox: `sandbox_undo` a desfaz, como Cmd/Ctrl+Z desfaz uma mudança feita no painel Design.
+Cada chamada entra como um único passo no histórico do Sandbox: `sandbox_undo` a desfaz, assim como Cmd/Ctrl+Z no painel Design.
 
-Para mudanças maiores, `patch` mescla um objeto na configuração (os objetos se
-mesclam, `null` remove, as listas são substituídas inteiras) e `replace`
-coloca uma configuração inteira no lugar da do livro, como um
-`postext-config.json` exportado. `sandbox_reset_to_original` com
-`part: "config"` restaura o design com que o livro começou.
+Para alterações amplas, `patch` faz a mesclagem profunda de um objeto na configuração (objetos se combinam, `null` apaga chaves e listas são substituídas por completo), enquanto `replace` troca a configuração inteira por outra, como um `postext-config.json` exportado. Chamar `sandbox_reset_to_original` com `part: "config"` restaura o design original do livro.
 
-Um livro em vários idiomas tem ajustes gerais, que todas as edições leem, e
-cada edição guarda os campos que define por conta própria (veja [Ajustes gerais e
-substituições por idioma](/pt/docs/configuration-bundles#ajustes-gerais-e-substituições-por-idioma)).
-`sandbox_get_config` e `sandbox_set_config` aceitam `scope`: `"all"` lê ou
-grava os ajustes gerais, `"edition"`, a edição que está na tela. Sem ele, vale
-o escopo em que o painel Design está. Num livro assim, `sandbox_get_config`
-responde com `scope` e `ownFields`, os caminhos que a edição na tela define
-por conta própria:
+**Edições multilíngues.** Livros em vários idiomas separam os ajustes gerais — compartilhados por todas as edições — das sobrescritas próprias de cada idioma (veja [Ajustes gerais e substituições por idioma](/pt/docs/configuration-bundles#ajustes-gerais-e-substituições-por-idioma)). Tanto `sandbox_get_config` quanto `sandbox_set_config` aceitam `scope`: `"all"` lê ou grava nos ajustes gerais, e `"edition"` atua na edição visível na tela (omitir `scope` segue a seleção atual do painel Design). Em livros multilíngues, `sandbox_get_config` também devolve `scope` e `ownFields`, listando os caminhos sobrescritos pela edição atual:
 
 ```jsonc
 // sandbox_set_config
@@ -329,40 +248,26 @@ por conta própria:
 { "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
 ```
 
-Uma gravação nos ajustes gerais chega a todas as edições que não definem o
-campo por conta própria. `keptBy` indica os idiomas que o definem e mantêm o
-valor deles. Para mudá-los também, abra cada um (`sandbox_open_book` com
-`language`) e grave o caminho com `scope: "edition"`: um valor igual ao geral
-deixa de ser próprio da edição. Num livro em um só idioma, `scope: "all"` é
-recusado, porque todos os ajustes dele são próprios.
+Gravar em `"all"` atualiza todas as edições que não tenham sobrescrito aquele campo; `keptBy` lista os idiomas que mantêm seu valor próprio. Para atualizá-los também, mude para cada edição (`sandbox_open_book` com `language`) e grave com `scope: "edition"` — definir um valor idêntico ao geral remove a sobrescrita da edição. Em livros de idioma único, `scope: "all"` é recusado, pois todos os ajustes já pertencem àquela edição.
 
-As outras ferramentas que mudam o design não aceitam `scope`: gravam onde o painel Design está. São `sandbox_edit_labels` com `action: "pointer"`, `sandbox_set_view` com `guides`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` e `sandbox_apply_proposal`. Com o painel em todos os idiomas, a mudança vai para os ajustes gerais e a edição na tela fica com ela, também onde tinha um valor próprio; o idioma da edição continua sendo dela. Num livro em vários idiomas, as respostas delas trazem `scope`.
+As demais ferramentas de design não recebem `scope`: elas gravam automaticamente no escopo em que o painel Design estiver apontando. É o caso de `sandbox_edit_labels` (`action: "pointer"`), `sandbox_set_view` (`guides`), `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` e `sandbox_apply_proposal`. Quando o painel aponta para todos os idiomas, a mudança grava nos ajustes gerais e também passa a valer na edição da tela mesmo que ela tivesse um valor próprio antes (preservando o `locale` da edição). Em livros multilíngues, as respostas dessas ferramentas incluem `scope`.
 
-Um livro cujos capítulos não são todos iguais tem [estilos de capítulo](/pt/docs/configuration-styles#estilos-de-capítulo). `sandbox_chapter_styles` lista esses estilos com os ajustes que cada um muda e os capítulos compostos nele, e diz de onde vem o estilo de cada capítulo: do preâmbulo dele (`chapter`), da linha `:::part` com que ele começa (`part`) ou da parte a que pertence (`partBefore`). Também cria, renomeia e remove estilos. `sandbox_get_config` e `sandbox_set_config` aceitam `chapterStyle`: com ele, leem e gravam os ajustes desse estilo, como faz o painel Design enquanto o estilo está escolhido. Um caminho que o livro inteiro compartilha (`page.width`, `locale`, as fontes, a impressão) é gravado no livro, e `notes` avisa. `sandbox_set_chapter_style` dá a um capítulo o seu estilo gravando a linha `chapterStyle:` dele, e `style: null` tira a linha. Para compor todos os capítulos de uma parte em um estilo, escreva `style="…"` na linha `:::part` da parte com `sandbox_edit_text`.
+**Estilos de capítulo.** Quando os capítulos do livro não usam todos o mesmo layout, entram em cena os [estilos de capítulo](/pt/docs/configuration-styles#estilos-de-capítulo). `sandbox_chapter_styles` lista esses estilos com seus ajustes alterados, os capítulos vinculados a cada um e a origem da herança (`chapter` no preâmbulo do capítulo, `part` na linha `:::part` de abertura ou `partBefore` de uma parte anterior), além de criar, renomear e remover estilos. Passar `chapterStyle` para `sandbox_get_config` ou `sandbox_set_config` lê e grava as propriedades daquele estilo, como faz o painel Design quando o estilo está selecionado — caminhos compartilhados por todo o livro (`page.width`, `locale`, fontes, impressão) são encaminhados ao livro com um aviso em `notes`. Para vincular ou limpar (`style: null`) o estilo de um capítulo na linha `chapterStyle:`, use `sandbox_set_chapter_style`; para aplicar o mesmo estilo a todos os capítulos de uma parte, adicione `style="…"` à linha `:::part` com `sandbox_edit_text`.
 
-As fontes também são ajustes: `sandbox_list_fonts` com `search: "Garamond"`
-encontra famílias no catálogo aberto, e escrever o nome em um ajuste
-`fontFamily` a carrega.
+**Fontes e estilos de quadro.** `sandbox_list_fonts` (por exemplo, `{ "search": "Garamond" }`) busca famílias no catálogo aberto de fontes, e escrever o nome em um campo `fontFamily` carrega a família no projeto. Para boxes e quadros, `sandbox_frame_styles` faz o inventário de cada estilo, mostra onde ele aparece (blocos de modelo, páginas compostas e boxes `:::callout` por capítulo) e sugere fusões entre estilos quase idênticos, como em Design › Boxes › Estilos de bloco. `sandbox_merge_styles` recebe `groups` (`{ keep, merge }`) ou `all: true` e reescreve cada bloco e cerca afetados. Com `lookOnly: true`, compara também a aparência visual de boxes que ocupam posições diferentes: esses estilos passam a guardar apenas sua posição estendendo o estilo mantido (`extends`), listados em `keptForTheirPlace`, a menos que `keepPlaces: false` os funda por inteiro e desloque os boxes. A resposta informa `undoSteps` (um passo por capítulo reescrito mais um para os estilos, desfeitos a partir dos estilos com `sandbox_undo`).
 
-Os estilos de boxe têm uma biblioteca própria: `sandbox_frame_styles` lista cada
-estilo com os lugares onde o livro o usa (blocos de modelo, páginas compostas,
-boxes `:::callout` por capítulo) e as fusões de estilos quase iguais que sugere,
-como Design › Boxes › Estilos de bloco. `sandbox_merge_styles` recebe `groups`
-(`{ keep, merge }`) ou `all: true` e reescreve cada bloco e cada contêiner que
-usava um estilo fundido. Com `lookOnly: true`, compara também estilos cujos
-boxes ficam em lugares diferentes. Um estilo desse tipo passa então a guardar
-só a posição e estende o estilo mantido (`extends`), de modo que os boxes dele
-ficam onde estão; a resposta o lista em `keptForTheirPlace`. Com
-`keepPlaces: false`, ele é fundido por inteiro, e os boxes dele mudam de lugar.
-A resposta traz `undoSteps`: um passo por capítulo reescrito e outro para os estilos, que `sandbox_undo` desfaz começando pelos estilos.
+**Renomeações, remoções e predefinições seguras.** Como renomear ou apagar um item nomeado impacta referências espalhadas pelo manuscrito, ferramentas dedicadas reproduzem a limpeza do painel Design:
 
-Renomear ou remover um item com nome muda mais do que a sua própria entrada, por isso essas ações têm ferramentas próprias que trabalham como o painel Design. `sandbox_rename_design_item` dá outro id a um estilo, um aspecto, um modelo de página, uma moldura ou grupo de um modelo, ou a um estilo de balão, personagem ou estilo de quadro de um quadrinho. Tudo o que nomeia o item o acompanha: os blocos `:::callout` e `::::page`, os nomes de slot das páginas, as âncoras das imagens e as linhas `::label`, as tabelas e partituras que usam um estilo, e o elenco. `sandbox_remove_design_item` remove um item como o painel remove: os estilos baseados num estilo de caixa removido herdam o seu aspecto, e os ajustes que usavam uma cor da paleta mantêm essa cor, já sem vínculo com a paleta. `sandbox_language_defaults` lista os valores para chinês, japonês ou árabe de Design › Texto e os aplica com `apply: true`. `sandbox_print_profile` envia ou remove o perfil ICC próprio da seção Impressão. `sandbox_save_layout_as_template` transforma uma página composta já diagramada num novo modelo de página. Definir `layout.bitmapResolution` como `"file"` também lê a resolução gravada em cada arquivo de imagem já presente.
+- `sandbox_rename_design_item` renomeia um estilo, aspecto, modelo de página, moldura ou grupo de modelo, ou um estilo de balão, personagem ou quadro de quadrinhos, atualizando todas as referências (`:::callout` e `::::page`, slots de página, âncoras de imagem, linhas `::label`, tabelas, partituras e elenco).
+- `sandbox_remove_design_item` exclui um item com segurança: estilos filhos de um estilo de caixa removido herdam sua aparência, e campos ligados a uma cor apagada da paleta conservam o valor da cor já desvinculado.
+- `sandbox_language_defaults` consulta e, com `apply: true`, aplica os padrões de Design › Texto para chinês, japonês ou árabe.
+- `sandbox_print_profile` envia ou remove o perfil ICC personalizado da seção Impressão.
+- `sandbox_save_layout_as_template` transforma uma página composta já diagramada em um modelo de página reutilizável.
+- Definir `layout.bitmapResolution` como `"file"` também lê a resolução embutida em cada arquivo de imagem já presente no projeto.
 
 ### Editar o texto
 
-O texto de cada capítulo é Markdown com as extensões do Postext (veja
-[Formato do documento](/pt/docs/document-format)). O agente o lê com números
-de linha, encontra um trecho e substitui trechos exatos:
+O texto de cada capítulo é armazenado em Markdown com as extensões do Postext (veja [Formato do documento](/pt/docs/document-format)). O agente lê trechos com numeração de linhas, localiza passagens e faz substituições precisas:
 
 ```jsonc
 // sandbox_read_text: linhas 40 a 80 do capítulo 2
@@ -385,36 +290,20 @@ de linha, encontra um trecho e substitui trechos exatos:
 }
 ```
 
-Cada `find` precisa coincidir exatamente com o texto de origem e aparecer uma só
-vez, a menos que `all` esteja definido. Ou todas as edições se aplicam, ou
-nenhuma: um trecho que não está lá é recusado com a sugestão de ler o capítulo
-de novo. A chamada inteira conta como um passo para `sandbox_undo_text`, que a
-desfaz (`redo: true` a refaz). `sandbox_write_text` substitui um capítulo
-inteiro, a partir de `markdown` ou de um arquivo `.md`.
+Cada `find` precisa corresponder exatamente ao texto original e ocorrer apenas uma vez, salvo se `all: true` estiver definido. As alterações são atômicas — ou todas se aplicam, ou nenhuma — e um trecho não encontrado é recusado com a sugestão de reler o capítulo. A chamada inteira conta como um único passo de histórico para `sandbox_undo_text` (`redo: true` reaplica). Para substituir um capítulo inteiro de uma vez a partir de `markdown` ou de um arquivo `.md`, use `sandbox_write_text`.
 
-Para uma mudança que percorre um capítulo ou o livro inteiro,
-`sandbox_replace_text` faz o que Substituir tudo faz na barra de busca do painel
-Texto, com as mesmas opções (`matchCase`, `wholeWord`, `ignoreAccents`,
-`regex`). Com `dryRun` ele lista cada substituição, com o antes e o depois, e
-não muda nada. No modo de expressão regular, a substituição entende `$1`,
-`$<name>`, `$&`, `$$`, `\n`, `\t` e `\\`, e escreve todo o resto como veio.
-Aplicadas, as substituições são um único passo do histórico, que `sandbox_undo`
-desfaz. `sandbox_search_text` aceita as mesmas opções e encontra o mesmo que a
-barra.
+Para alterações amplas em um capítulo ou no livro todo, `sandbox_replace_text` reproduz o comando *Substituir tudo* da barra de busca do painel Texto, com as mesmas opções (`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). Com `dryRun: true`, lista todas as ocorrências com o antes e o depois sem alterar nada. Em modo regex, a string de substituição interpreta `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t` e `\\`, mantendo o restante literal. Quando aplicadas, todas as substituições formam um único passo para `sandbox_undo`. `sandbox_search_text` aceita as mesmas opções de busca.
 
 ```jsonc
 // sandbox_replace_text: pontos decimais viram vírgulas no livro inteiro, em prévia
 { "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
 ```
 
-Para mostrar a você um lugar do texto, `sandbox_select_text` abre o painel
-Texto com aquele trecho selecionado (por `text`, `line` ou `offset`), como faz
-um clique em um achado do painel Verificações.
+Para destacar uma passagem específica na sua tela, `sandbox_select_text` abre o painel Texto com aquele trecho selecionado (por `text`, `line` ou `offset`), exatamente como clicar em um item do painel Verificações.
 
 ### Organizar os capítulos
 
-`sandbox_manage_chapters` adiciona, renomeia, move, divide, junta e mostra
-capítulos:
+`sandbox_manage_chapters` adiciona, renomeia, reordena, divide, une e exibe capítulos:
 
 ```jsonc
 // adicionar um capítulo em terceiro lugar
@@ -427,13 +316,11 @@ capítulos:
 { "action": "split_at_headings", "chapter": 1 }
 ```
 
-`sandbox_remove_chapter` apaga um capítulo, o que não pode ser desfeito.
+`sandbox_remove_chapter` apaga um capítulo permanentemente (ação que não pode ser desfeita).
 
 ### Adicionar imagens, tabelas, vídeos e fontes
 
-`sandbox_save_resource` adiciona um recurso ou muda um existente, como faz o
-painel Recursos. Um arquivo chega por `url` (um endereço `https:` que a página
-consiga buscar, ou uma URL `data:`) ou como `base64`:
+`sandbox_save_resource` cria ou atualiza imagens, tabelas, SVGs e vídeos, exatamente como o painel Recursos. Arquivos podem ser enviados por `url` (um endereço `https:` acessível pela página ou uma URL `data:`) ou em `base64`:
 
 ```jsonc
 // uma imagem com legenda e texto alternativo
@@ -460,25 +347,11 @@ consiga buscar, ou uma URL `data:`) ou como `base64`:
 { "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "O autor trabalhando" }
 ```
 
-A resposta traz o registro armazenado e a linha que o posiciona,
-`::resource{id="prices"}`, que o agente depois escreve no texto com
-`sandbox_edit_text`. Com um `id` que já existe, a chamada muda só o que for
-passado: uma legenda, as células de uma tabela, a posição, a área segura de uma
-imagem. `newId` renomeia um recurso e, por padrão, todas as referências a ele
-no livro. `sandbox_list_resources` lista os recursos e, com um `id`, mostra um
-deles por inteiro (as células de uma tabela com a formatação, o código de
-um SVG).
+A resposta devolve o registro salvo junto à linha de inserção (`::resource{id="prices"}`), que o agente pode gravar no capítulo com `sandbox_edit_text`. Passando um `id` já existente, a chamada atualiza apenas os campos informados — legenda, células da tabela, posicionamento, área segura —, e passar `newId` renomeia o recurso atualizando por padrão todas as citações no livro. `sandbox_list_resources` lista os recursos disponíveis ou, quando recebe um `id`, mostra um deles em detalhes (como células formatadas de tabela ou código-fonte SVG).
 
-O recorte de uma imagem vai em `marks.crop` (`{ x, y, width, height }`, frações da
-imagem inteira, como a área segura; `null` volta a mostrar a imagem inteira):
-funciona num bitmap, num SVG e no pôster de um vídeo, e a resposta avisa quando
-a área segura sai do recorte. `placement.pin` (`{ page, column?, slot }`, `page`
-de 0 a 3) posiciona um flutuante à mão e `null` o devolve ao posicionamento
-automático; a descrição da ferramenta explica por que pins não são recomendados e
-indica no lugar `position`, `citingPage`, `keepTogether` e `shrink` (veja
-[Formato do documento › Posicionar flutuantes à mão não é recomendado](/pt/docs/document-format-resources#posicionar-flutuantes-à-mão-não-é-recomendado)).
+Para recortar um bitmap, SVG ou pôster de vídeo, informe `marks.crop` (`{ x, y, width, height }` em frações de `0–1` da imagem inteira, no mesmo sistema da área segura; passe `null` para restaurar o quadro completo); a resposta avisa caso a área segura fique fora do recorte. `placement.pin` (`{ page, column?, slot }`, com `page` de `0` a `3`, ou `null` para voltar ao automático) fixa um flutuante manualmente, embora a própria ferramenta alerte por que *pins* são desencorajados em favor de `position`, `citingPage`, `keepTogether` e `shrink` (veja [Formato do documento › Posicionar flutuantes à mão não é recomendado](/pt/docs/document-format-resources#posicionar-flutuantes-à-mão-não-é-recomendado)).
 
-As `marks` de uma imagem também guardam as âncoras dela. Num mapa ou num esquema, são os pontos em que ficam as linhas `::label`: um `id`, `x` e `y` (frações da imagem inteira) e os campos de rótulo que um rótulo colocado ali herda (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). A resposta avisa quando falta no design um estilo de rótulo, e marcas novas num recurso são um passo do histórico (`sandbox_undo` responde `kind: "resource"`). Num SVG, `marks.svgSymbols` (`idPrefix`, `className`) acrescenta uma zona a evitar sobre cada elemento do desenho que ele indica, além das zonas dadas pela chamada ou das que a imagem já tem (desde o postext 1.43).
+`marks` também armazena âncoras de mapas e diagramas (`marks.anchors`), isto é, os pontos nomeados (`id`, `x` e `y` em frações e os padrões herdados por linhas `::label` ali apoiadas: `style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). A resposta alerta caso falte algum estilo de rótulo no design, e alterações em marcas criam um passo no histórico (`sandbox_undo` responde com `kind: "resource"`). Em SVGs, `marks.svgSymbols` (`idPrefix`, `className`) cria zonas a evitar automáticas sobre cada elemento correspondente do desenho, somadas às zonas manuais já existentes (desde o postext 1.43).
 
 ```jsonc
 // duas âncoras de um mapa, com seus estilos de rótulo
@@ -488,7 +361,7 @@ As `marks` de uma imagem também guardam as âncoras dela. Num mapa ou num esque
 ] } }
 ```
 
-As fontes enviadas para o livro passam por `sandbox_save_font`:
+Envie fontes personalizadas para o projeto usando `sandbox_save_font`:
 
 ```json
 { "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
@@ -497,17 +370,11 @@ As fontes enviadas para o livro passam por `sandbox_save_font`:
 ### Verificar o livro
 
 ```jsonc
-// sandbox_get_warnings: todos os capítulos
+// sandbox_get_warnings: auditar todos os capítulos
 { "scope": "book" }
 ```
 
-A resposta é o que diz o painel Verificações, para qualquer capítulo ou para o
-livro inteiro, independentemente do que estiver na tela: fontes e imagens ausentes,
-marcação que o motor não conseguiu ler, elementos de design que não cabem,
-texto claro demais para o fundo, linhas frouxas, viúvas, boxes que
-transbordam e o preflight de impressão. Cada aviso traz a categoria, o
-capítulo, a linha e os deslocamentos, a página e o ajuste ou recurso que ele
-menciona:
+A resposta espelha exatamente os achados do painel Verificações para qualquer capítulo ou para o livro inteiro, independentemente do que está aberto na tela: fontes ou imagens ausentes, marcação inválida, elementos de design estourando, baixo contraste entre texto e fundo, linhas justificadas frouxas, viúvas, boxes transbordando e problemas de preflight para impressão. Cada aviso traz categoria, capítulo, linha e deslocamentos no texto, página renderizada e o ajuste ou recurso relacionado:
 
 ```json
 {
@@ -526,16 +393,13 @@ menciona:
 }
 ```
 
-A partir de um aviso, o agente pode ir até o lugar dele (`sandbox_select_text`
-com `offset` e `toOffset`, ou `sandbox_go_to_page`), olhar a página e mudar o
-texto ou o ajuste. `category` restringe a lista; em um livro longo,
-`scope: "book"` diagrama todos os capítulos e leva um tempo.
+A partir de qualquer aviso, o agente pode saltar para o trecho no texto (`sandbox_select_text` com `offset` e `toOffset`, ou `sandbox_go_to_page`), inspecionar a página e corrigir o texto ou a configuração. `category` filtra os resultados; em livros longos, `scope: "book"` diagrama todos os capítulos e pode levar algum tempo.
 
-Um livro com várias edições (o pacote de um exemplo ou um projeto importado de um) tem também as verificações das páginas compostas em cada idioma: `sandbox_get_composed_checks` diagrama cada edição e as lista por idioma, capítulo, página e bloco, como o painel Verificações faz em *Páginas compostas*, com `language` para ficar com uma só (desde o postext 1.40). `sandbox_get_warnings` continua verificando um capítulo do idioma na tela.
+Em livros com várias edições (como os pacotes de exemplo ou projetos multilíngues importados), `sandbox_get_composed_checks` diagrama cada edição e devolve as verificações das páginas compostas agrupadas por idioma, capítulo, página e bloco — reproduzindo a seção *Páginas compostas* do painel Verificações (passe `language` para filtrar um idioma; disponível desde o postext 1.40). `sandbox_get_warnings` segue verificando um capítulo no idioma exibido na tela.
 
 ### Mostrar ao leitor
 
-O que o agente muda, você vê. Para chamar a sua atenção para algo:
+Tudo o que o agente altera atualiza ao vivo na sua tela. Para direcionar sua atenção para uma página dupla ou camada de diagnóstico específica, ele também controla o visualizador:
 
 ```jsonc
 // sandbox_set_view: o Canvas em páginas duplas, com as linhas frouxas destacadas
@@ -547,23 +411,13 @@ O que o agente muda, você vê. Para chamar a sua atenção para algo:
 { "anchor": "harbour" }
 ```
 
-`sandbox_set_view` também escolhe o visualizador (`canvas`, `pdf`, `folio`,
-`html`, `epub`, `scorm`), o modo Conteúdo ou Design (`mode`), o painel lateral, capítulo ou livro inteiro, o zoom, o
-tamanho da letra do leitor, a simulação de impressão, as linhas de faca (`dieLines`) e a vista das tintas especiais (`finishes`: `flat`, `sheen` ou `map`) do Canvas, o grupo do painel Design ou uma das seções dele (`settingsSection`), e na aba SCORM
-o conteúdo (`scormLayout`), a versão (`scormVersion`) e os capítulos e
-seções que o pacote leva (`scormPick`, ids da lista `contents` da aba).
-`sandbox_go_to_page` vira as páginas por `step`, `page`, `position`, um trecho
-em `text`, uma `anchor` ou uma entrada `contents` de um EPUB.
-`sandbox_run_viewer` aperta um botão da barra de ferramentas: `regenerate`
-gera de novo o PDF, o EPUB ou o pacote SCORM e espera por ele, `print` abre a janela de
-impressão para você confirmar, `check` lê de volta o PDF na tela como faz **Verificar para impressão** e responde com o veredicto, os itens e as constatações, `download` salva o PDF, o EPUB ou um pacote SCORM recém-gerado, e
-`play_video` e `stop_video` reproduzem e param um vídeo de uma página.
+`sandbox_set_view` alterna entre visualizadores (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`), muda entre os modos Conteúdo e Design (`mode`), abre painéis laterais, escolhe entre capítulo ou livro inteiro, ajusta o zoom e o corpo de texto no leitor, ativa a simulação de impressão, linhas de faca (`dieLines`) e visualização de acabamentos e tintas especiais no Canvas (`finishes`: `flat`, `sheen` ou `map`), navega até um grupo ou `settingsSection` do painel Design e configura a aba SCORM (`scormLayout`, `scormVersion` e `scormPick` usando ids da lista `contents` da aba).
+
+`sandbox_go_to_page` navega por `step`, `page`, `position`, trecho em `text`, uma `anchor` ou uma entrada `contents` de um EPUB. `sandbox_run_viewer` aciona botões da barra de ferramentas: `regenerate` gera novamente o PDF, EPUB ou pacote SCORM e aguarda a conclusão; `print` abre a caixa de impressão do navegador para você confirmar; `check` executa **Verificar para impressão** no PDF aberto e devolve o veredicto, os itens e os achados; `download` baixa o PDF, EPUB ou pacote SCORM recém-gerado; e `play_video` / `stop_video` controlam a reprodução de vídeos na página.
 
 ### Páginas de quadrinhos
 
-`sandbox_inspect_comic` dá os quadros, as linhas de divisão e os balões de uma
-página de quadrinhos com as posições; `sandbox_edit_comic` faz as edições
-que uma pessoa faz com o ponteiro, gravadas no Markdown de origem:
+`sandbox_inspect_comic` lista todos os quadros, linhas de corte e balões de uma página de quadrinhos com suas coordenadas; `sandbox_edit_comic` aplica ajustes equivalentes aos feitos com o mouse, gravando-os de volta no Markdown original:
 
 ```jsonc
 // mover o centro de um balão para um ponto da imagem do seu quadro, em porcentagem
@@ -573,51 +427,21 @@ que uma pessoa faz com o ponteiro, gravadas no Markdown de origem:
 { "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
 ```
 
-A resposta avisa quando um balão cai sobre um rosto ou sai do quadro. Veja
-[Quadrinhos](/pt/docs/comics) para o formato.
+A resposta alerta imediatamente se algum balão cobrir um rosto detectado ou vazar para fora do quadro. Veja [Quadrinhos](/pt/docs/comics) para conhecer o formato completo.
 
 ### Livros, arquivos e Word
 
-- **Abrir e salvar livros.** `sandbox_list_books` lista os livros de exemplo e os seus
-  projetos; `sandbox_open_book` abre um deles (`{ "kind": "sample", "id":
-  "postext-guide", "language": "es" }`); `sandbox_save_book` com
-  `action: "copy_current"` salva o livro da tela como projeto seu, e
-  `new_blank` começa um vazio.
-  Num projeto, `add_language` com `language` (`"fr"`, `"zh-Hant"`) copia o
-  idioma na tela para uma nova edição nesse idioma e a abre, e `rename` com
-  `thisLanguageOnly: true` dá o nome só ao idioma na tela; `set_cover` e
-  `remove_cover` dão uma capa a ele ou a tiram.
-- **Exportar.** `sandbox_export` gera `pdf`, `epub`, `postext`, `docx`,
-  `idml`, `markdown` ou `config`. Por padrão o navegador baixa o arquivo; com
-  `deliver: "data"`, um PDF, um EPUB, um arquivo do Word ou um pacote IDML
-  volta para o agente codificado em base64. Para `idml`, `idmlLines` (`keep`
-  ou `reflow`), `idmlSpreads` (`facing` ou `single`), `idmlImages` (`embed` ou
-  `link`) e `idmlFonts` são as opções do diálogo de exportação; com imagens
-  vinculadas ou com fontes, o arquivo é um `.zip`. Para `docx`, `variant` escolhe `formatted` (o padrão:
-  texto editável com o projeto gráfico do livro e as fontes incorporadas) ou
-  `semantic` (só o conteúdo, em estilos simples do Word):
+- **Abrir e salvar livros.** `sandbox_list_books` lista os livros de exemplo e os seus projetos salvos; `sandbox_open_book` abre um deles (`{ "kind": "sample", "id": "postext-guide", "language": "es" }`); `sandbox_save_book` salva o livro atual como projeto (`action: "copy_current"`) ou cria um livro em branco (`"new_blank"`). Em um projeto, `add_language` com `language` (`"fr"`, `"zh-Hant"`) clona a edição ativa para um novo idioma e a abre; `rename` com `thisLanguageOnly: true` renomeia apenas o idioma na tela; e `set_cover` / `remove_cover` definem ou removem sua imagem de capa.
+- **Exportar publicações.** `sandbox_export` gera `pdf`, `epub`, `postext`, `docx`, `idml`, `markdown` ou `config`. Por padrão o navegador baixa o arquivo; com `deliver: "data"`, o PDF, EPUB, Word ou pacote IDML volta diretamente para o agente codificado em base64. Em `idml`, os parâmetros `idmlLines` (`keep` ou `reflow`), `idmlSpreads` (`facing` ou `single`), `idmlImages` (`embed` ou `link`) e `idmlFonts` espelham as opções do diálogo de exportação (imagens vinculadas ou fontes empacotam a saída em `.zip`). Em `docx`, `variant` escolhe `formatted` (padrão: texto editável preservando o projeto gráfico e as fontes embutidas) ou `semantic` (apenas o conteúdo com estilos simples do Word):
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
-- **Um livro a partir do painel Livros.** `sandbox_export` com `format` `pdf`, `epub` ou `html` e `book: { "kind": "project", "id": "…", "language": "en" }` grava um projeto como faz **Baixar em …** da sua linha (desde o postext 1.81): o livro inteiro nesse idioma, diagramado à parte do livro na tela, que é salvo antes e fica como está. `html` sem `book` grava o projeto na tela. A resposta traz o arquivo, suas páginas, o idioma gravado e os avisos; `epubLayout` escolhe a apresentação de um EPUB.
-- **Importar um arquivo `.postext`** com `sandbox_import_book` (`inspect: true`
-  diz quais idiomas ele traz sem importá-lo).
-- **Fazer um livro a partir de um documento do InDesign** com
-  `sandbox_import_idml`. Com `dryRun: true` ela não cria nada e responde com o
-  que o `.idml` contém e com o relatório de importação: o layout que adotaria
-  e por quê, o veredito, os achados, as fontes de que o livro precisa e as
-  imagens vinculadas que ainda faltam. `layout` escolhe `pages` ou `flow`, e
-  `links` entrega as imagens vinculadas, cada uma associada pelo `fileName`.
-  `file` também pode ser um pacote do InDesign compactado: as imagens
-  vinculadas e as fontes dele entram no livro (`linksFromPackage`,
-  `fontsFromPackage`), e `document` nomeia o IDML a importar quando ele traz
-  vários (`documents`, na resposta, lista todos).
-- **Trazer um manuscrito do Word** com `sandbox_import_word`. Execute-a
-  primeiro com `dryRun: true`: ela não muda nada e responde com o relatório de
-  qualidade, cada estilo do Word com aquilo em que se tornaria e os capítulos
-  e recursos que criaria. Depois corrija o mapeamento e execute de verdade:
+- **Exportar outro projeto pelo painel Livros.** Desde o postext 1.81, `sandbox_export` com `format` igual a `pdf`, `epub` ou `html` e `book: { "kind": "project", "id": "…", "language": "en" }` exporta aquele projeto como o comando **Baixar em …** de sua linha: o livro inteiro naquele idioma é diagramado em segundo plano sem perturbar o livro aberto na tela (que é salvo antes). Chamar `html` sem `book` exporta o projeto ativo. A resposta traz o arquivo, a contagem de páginas, o idioma gravado e os avisos; `epubLayout` escolhe o modo de apresentação de um EPUB.
+- **Importar arquivos `.postext`.** Use `sandbox_import_book` para carregar um pacote `.postext` (`inspect: true` lista os idiomas contidos no arquivo sem importá-lo).
+- **Criar um livro a partir do InDesign (`.idml`).** Chame `sandbox_import_idml` primeiro com `dryRun: true` para analisar o conteúdo e ler o relatório de importação: modo de diagramação sugerido e justificativa, veredicto, achados, fontes necessárias e imagens vinculadas ausentes. Em seguida informe `layout` (`pages` ou `flow`) e os arquivos de `links` associados por `fileName`. O parâmetro `file` também aceita um pacote compactado do InDesign, importando automaticamente vínculos e fontes (`linksFromPackage`, `fontsFromPackage`); havendo múltiplos arquivos IDML no pacote (`documents` lista todos), escolha um via `document`.
+- **Importar um manuscrito do Word (`.docx`).** Comece rodando `sandbox_import_word` com `dryRun: true` para conferir o relatório de qualidade, o mapeamento de estilos e os capítulos e recursos que seriam criados, sem modificar nada. Ajuste o `mapping` e execute a importação definitiva:
 
   ```json
   {
@@ -628,78 +452,21 @@ A resposta avisa quando um balão cai sobre um rosto ou sai do quadro. Veja
   }
   ```
 
-  Com `characterSpacing` (desde o postext 1.40; ativado por padrão quando os
-  estilos do Word têm espaçamento entre letras a transferir), o espaçamento
-  entre letras dos estilos do Word em uso passa,
-  em em, para os estilos de parágrafo, os estilos de título, os níveis de título
-  e os títulos de boxe do livro a que são atribuídos, onde o livro não define
-  nenhum. A simulação (`dryRun`) o lista em `characterSpacing`.
+  Com `characterSpacing` (desde o postext 1.40; ativado automaticamente quando estilos usados no Word trazem espaçamento entre letras), o entreletramento dos estilos do Word é convertido em `em` para os estilos de parágrafo, estilos de título, níveis de título e títulos de boxe correspondentes sempre que o livro não tiver valor próprio — também listado na prévia `dryRun` em `characterSpacing`. Use `sandbox_word_templates` para gerenciar modelos reutilizáveis de mapeamento.
 
-  `sandbox_word_templates` lista, lê, salva e apaga os mapeamentos salvos da
-  importação do Word.
-
-- **Trazer de volta as correções** feitas num arquivo do Word exportado do
-  livro com `sandbox_apply_word_edits`. Com `dryRun: true` ele não muda nada e
-  lista cada alteração encontrada, `applied`, `conflict` (o mesmo texto também
-  mudou no livro desde a exportação, ou não está mais lá) ou `rejected` (um
-  número, um rótulo ou outro texto que o próprio livro gera), com o motivo, e os
-  comentários deixados no Word. Sem isso, as alterações aplicadas vão para os
-  capítulos e os recursos num só passo, que `sandbox_undo` desfaz inteiro.
-  `sandbox_import_word` recusa um arquivo assim e indica esta ferramenta. Desde
-  o postext 1.68.
-
-- **Projetos gráficos.** `sandbox_list_designs` lista a galeria do painel Design (projetos salvos, os que vêm com o Sandbox e os dos livros de exemplo) com suas partes. `sandbox_save_design` salva o projeto de um livro, `sandbox_try_design` experimenta um no livro na tela e `sandbox_end_design_trial` o mantém ou descarta (Descartar traz de volta só o que o projeto substituiu), `sandbox_apply_design` aplica um de uma vez ou como estilo de capítulo, `sandbox_import_design` e `sandbox_export_design` leem e escrevem arquivos de projeto, e `sandbox_delete_design` exclui um salvo. Todas aceitam `parts`, os grupos do painel Design, e respondem com os estilos que o texto nomeia e que faltam ao projeto.
+- **Reaplicar revisões vindas do Word.** Desde o postext 1.68, `sandbox_apply_word_edits` importa correções feitas em um `.docx` exportado do próprio livro. Com `dryRun: true`, não altera nada e classifica cada modificação detectada como `applied`, `conflict` (o trecho também mudou ou sumiu no livro após a exportação) ou `rejected` (números, rótulos ou textos gerados automaticamente, com justificativa), além de listar os comentários deixados no Word. Sem `dryRun`, todas as edições válidas entram nos capítulos e recursos em um único passo de `sandbox_undo`. Tentar abrir um arquivo exportado do livro com `sandbox_import_word` recusa a ação e aponta para esta ferramenta.
+- **Projetos gráficos.** `sandbox_list_designs` percorre a galeria do painel Design (seus projetos salvos, os nativos do Sandbox e os dos livros de exemplo) com suas partes. `sandbox_save_design` salva o projeto do livro atual; `sandbox_try_design` testa um projeto de forma não destrutiva e `sandbox_end_design_trial` o confirma ou descarta (descartar restaura apenas o que o teste modificou); `sandbox_apply_design` aplica um projeto de uma vez ou como estilo de capítulo; `sandbox_import_design` e `sandbox_export_design` leem e exportam arquivos de projeto; e `sandbox_delete_design` exclui um projeto salvo. Todas aceitam `parts` (grupos do painel Design) e informam quais estilos citados no texto ainda faltam no projeto escolhido.
 
 ### Capas para impressão
 
-As versões impressas e o projeto da capa são configurações:
-`sandbox_set_config` grava `production.versions`, `production.collection` e
-`cover` (`cover.textBoxes`, `cover.elements`, `cover.finishes`,
-`cover.sheets`…). Seis ferramentas leem, gravam e exportam o resto, como faz
-o painel Capa:
+As versões impressas e a composição da capa fazem parte da configuração, então `sandbox_set_config` atualiza `production.versions`, `production.collection` e `cover` (`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets`…). Seis ferramentas dedicadas operam o restante, exatamente como o painel Capa:
 
-- `sandbox_cover_get` lê a capa de uma versão (`version`, a primeira por
-  padrão) e uma das suas folhas (`sheet`: `cover`, `jacket`, `endpaperFront`
-  ou `endpaperBack`): as versões, o tamanho e a lombada da folha em mm com as
-  páginas de onde vêm, o retângulo de cada painel, os espaços onde vai o texto
-  da capa com o texto de cada um (e `sheetText`, o texto que um revestimento,
-  uma sobrecapa ou uma guarda tem só para si), o projeto com que a folha é
-  desenhada (`design.uses`: `book` ou o nome do seu em `cover.sheets`;
-  `design.choices`: os projetos próprios que ela pode ter), os itens do projeto
-  posicionados na folha, a coleção (`collection`) e as verificações.
-- `sandbox_cover_write_text` grava o Markdown de um espaço, um painel ou uma
-  caixa de texto pelo nome; `text: null` o remove, e a capa e a lombada voltam
-  ao título, subtítulo e autor dos metadados. Um mesmo texto serve a todas as
-  versões e folhas; com `thisSheetOnly: true` ele é gravado só para um
-  revestimento, uma sobrecapa ou uma guarda e ali toma o lugar do texto
-  compartilhado. É um passo do histórico de desfazer.
-- `sandbox_cover_export` grava a folha como PDF para a gráfica
-  (`format: "pdf"`, com o resultado do preflight), um painel como JPEG
-  (`format: "jpeg"`, `zone`, `longSide`) ou uma prova da folha inteira a
-  300 dpi com as guias desenhadas (`format: "proof"`, `guides`: `trim`,
-  `folds`, `safe`, `barcode`, e `bleed`, a borda da sangria da folha, desenhada só quando nomeada), baixado ou, com `deliver: "data"`, devolvido
-  codificado em base64.
-- `sandbox_cover_sheet_design` escolhe o projeto com que uma folha de uma capa
-  dura é desenhada, como faz “Projeto desta folha”: `design: "book"` (o projeto
-  da capa do livro), `"own"` (o do revestimento ou da sobrecapa, ou o desta
-  guarda só) ou `"endpapers"` (um para as duas guardas), que começa como cópia
-  do projeto do livro. Depois, `patch` muda campos desse projeto (`background`,
-  `image`, `elements`, `textBoxes`…; `null` remove um). É um passo do histórico
-  de desfazer.
-- `sandbox_cover_set_collection` grava a coleção a que o livro pertence:
-  `name`, `isbn`, `catalogue` (os títulos em ordem, cada um
-  `{ id, title, resource? }`, que substitui a lista inteira) e `volume` (o
-  identificador do catálogo que é este livro, `null` para nenhum). Um campo
-  que não é passado fica como está. `::catalogue` no texto da capa compõe os
-  títulos como lista, e um elemento de capa do tipo `catalogue` dispõe as
-  imagens deles. É um passo do histórico de desfazer.
-- `sandbox_cover_text_box` acrescenta ou muda uma caixa de texto do projeto com
-  que a folha é desenhada, pelo `name`: o seu `rect`, o seu `anchor` a uma
-  zona ou outra caixa (`to`, `edge`, `x`, `y`), a caixa em que o texto
-  continua (`next`), a altura até onde cresce (`maxHeight`), como o texto se
-  reduz (`fit`), `rotate` e `verticalAlign`; `null` tira um campo e
-  `remove: true` a caixa. Responde com a caixa, onde ela fica na folha e as
-  verificações. Um passo do histórico de desfazer.
+- `sandbox_cover_get` lê a capa de uma versão (`version`, a primeira por padrão) e de uma folha (`sheet`: `cover`, `jacket`, `endpaperFront` ou `endpaperBack`). Devolve as versões, as dimensões da folha e da lombada em milímetros com a contagem de páginas de origem, os retângulos de cada painel, os espaços de texto com seu conteúdo (incluindo `sheetText`, o texto exclusivo de uma encadernação, sobrecapa ou guarda), o projeto gráfico aplicado à folha (`design.uses`: `book` ou um nome próprio em `cover.sheets`; `design.choices`: opções disponíveis), os elementos posicionados, a `collection` e as verificações de preflight.
+- `sandbox_cover_write_text` grava o Markdown de um espaço, painel ou caixa de texto pelo nome; passar `text: null` limpa o campo, devolvendo capa e lombada aos metadados de título, subtítulo e autor do livro. Por padrão o texto é compartilhado entre versões e folhas; com `thisSheetOnly: true`, grava apenas para aquela encadernação, sobrecapa ou guarda, substituindo o texto compartilhado. Conta como um passo no histórico de desfazer.
+- `sandbox_cover_export` gera o PDF fechado para gráfica (`format: "pdf"`, com resultado de preflight), um JPEG de um único painel (`format: "jpeg"`, `zone`, `longSide`) ou uma prova completa da folha em 300 dpi com guias visuais (`format: "proof"`, `guides`: `trim`, `folds`, `safe`, `barcode`, além de `bleed` quando pedido explicitamente), baixando o arquivo ou devolvendo-o em base64 com `deliver: "data"`.
+- `sandbox_cover_sheet_design` seleciona o projeto visual de uma folha em capa dura, como em *Projeto desta folha*: `design: "book"` (o projeto da capa do livro), `"own"` (exclusivo deste revestimento, sobrecapa ou guarda) ou `"endpapers"` (compartilhado entre as duas guardas), inicializado como cópia do projeto do livro. O campo `patch` altera propriedades desse projeto (`background`, `image`, `elements`, `textBoxes`…; `null` remove um campo). Conta como um passo no histórico de desfazer.
+- `sandbox_cover_set_collection` atualiza os dados da coleção a que o livro pertence: `name`, `isbn`, `catalogue` (lista ordenada de `{ id, title, resource? }`, que substitui a lista anterior) e `volume` (o identificador deste livro no catálogo, ou `null`). Campos omitidos não mudam. `::catalogue` no texto da capa compõe os títulos como lista, e um elemento de capa do tipo `catalogue` organiza suas miniaturas. Conta como um passo no histórico de desfazer.
+- `sandbox_cover_text_box` adiciona, edita ou remove (`remove: true`) uma caixa de texto nomeada (`name`) do projeto ativo da folha: `rect`, `anchor` a uma zona ou outra caixa (`to`, `edge`, `x`, `y`), continuação (`next`), altura máxima (`maxHeight`), redução automática (`fit`), `rotate` e `verticalAlign` (`null` limpa um campo). Devolve a caixa atualizada, sua posição na folha e as verificações, em um único passo do histórico.
 
 ```json
 { "slot": "back", "text": "Uma cidade que guarda os seus livros debaixo da terra.\n\nE a menina que os lê em voz alta." }
@@ -709,88 +476,49 @@ Veja [Capas para impressão](/pt/docs/print-covers).
 
 ### Perguntas e mensagens
 
-Quando um link abre um livro do qual você já tem uma versão própria, o Sandbox
-pergunta se deve substituir a sua cópia, e `sandbox_get_state` informa isso
-como `question` com `ready: false`. `sandbox_answer` responde:
-`replaceCopy: false` mantém a sua, `true` a substitui pelo livro publicado e
-apaga a sua cópia. `dismissNotice: true` fecha a mensagem do painel Livros.
+Quando um link abre um livro do qual você já tem uma versão salva, o Sandbox pergunta se deve substituir a sua cópia, e `sandbox_get_state` informa isso como `question` com `ready: false`. Use `sandbox_answer` para responder: `replaceCopy: false` preserva a sua cópia; `true` a substitui pela versão publicada e apaga a antiga. Para dispensar um aviso exibido no painel Livros, envie `dismissNotice: true`.
 
 ## Três sessões do começo ao fim
 
 **“Aumente um pouco a letra, mas mantenha o livro abaixo de 220 páginas.”**
-`sandbox_get_state` (212 páginas) → `sandbox_set_config` com
-`bodyText.fontSize` em `"10.5pt"` (219 páginas) → `sandbox_render_page` em uma
-página densa para julgá-la → `sandbox_get_warnings` com
-`category: "typesetting"` para ver se surgiram viúvas → se algo deu errado,
-`sandbox_set_config` de novo com os valores `from` da primeira resposta.
+`sandbox_get_state` (212 páginas) → `sandbox_set_config` ajustando `bodyText.fontSize` para `"10.5pt"` (219 páginas) → `sandbox_render_page` em uma página dupla densa para avaliar mancha e entrelinha → `sandbox_get_warnings` com `category: "typesetting"` para checar se surgiram viúvas → se algo fugir do esperado, chame `sandbox_set_config` novamente passando os valores `from` devolvidos no segundo passo.
 
-**“Corrija o que as verificações encontraram no capítulo 4.”**
-`sandbox_get_warnings` com `chapter: 4` → para cada aviso, `sandbox_read_text`
-em torno da `line` dele e `sandbox_render_page` da `page` dele →
-`sandbox_edit_text` ou `sandbox_set_config` → `sandbox_get_warnings` de novo,
-até a lista voltar vazia.
-Um bloco de página composta que não cabe vem com as correções propostas (`proposals`): `sandbox_apply_proposal`, com o `frame` e o número de uma delas, aplica essa correção, diagrama o capítulo de novo e responde `fits`.
+**“Corrija o que as verificações apontaram no capítulo 4.”**
+`sandbox_get_warnings` com `chapter: 4` → para cada achado, `sandbox_read_text` ao redor da `line` e `sandbox_render_page` na `page` correspondente → ajuste com `sandbox_edit_text` ou `sandbox_set_config` → rode `sandbox_get_warnings` de novo até a lista zerar. Para blocos de página composta que não cabem e trazem sugestões em `proposals`, chame `sandbox_apply_proposal` com `frame` e o número da opção para aplicar a correção, rediagramar o capítulo e confirmar `fits`.
 
-**“Faça um livro com este arquivo do Word e me dê o PDF.”** `sandbox_save_book`
-com `action: "new_blank"` → `sandbox_import_word` com `dryRun: true` →
-`mapping` corrigido e depois a importação de verdade com
-`destination: "book"` → `sandbox_get_warnings` com `scope: "book"` →
-`sandbox_export` com `format: "pdf"` e `scope: "book"`.
+**“Transforme este arquivo do Word em um livro e gere o PDF.”**
+`sandbox_save_book` com `action: "new_blank"` → `sandbox_import_word` com `dryRun: true` → ajuste `mapping` e rode a importação definitiva com `destination: "book"` → `sandbox_get_warnings` com `scope: "book"` → `sandbox_export` com `format: "pdf"` e `scope: "book"`.
 
 ## O que pede o seu consentimento
 
-Sete ferramentas fazem coisas que não podem ser desfeitas e são marcadas como consequentes
-(`consequentialHint`), para que o navegador possa perguntar a você antes de
-executá-las: `sandbox_remove_chapter`, `sandbox_delete_resource`,
-`sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word`
-(pode substituir o livro inteiro) e `sandbox_answer` (pode apagar a sua cópia
-de um livro). Na dúvida, peça ao agente que exporte antes uma cópia
-`.postext`.
+Sete ferramentas executam ações irreversíveis e levam a marcação `consequentialHint` para que o navegador peça sua confirmação antes de rodá-las: `sandbox_remove_chapter`, `sandbox_delete_resource`, `sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (que pode substituir o livro inteiro) e `sandbox_answer` (que pode apagar sua cópia local de um livro). Na dúvida, peça ao agente para exportar antes uma cópia de segurança `.postext`.
 
-As ferramentas que só leem são marcadas com `readOnlyHint`, e aquelas cuja
-resposta traz texto que a página não escreveu (o texto do próprio livro, um
-arquivo buscado) são marcadas com `untrustedContentHint`, para que o navegador
-evite que esse texto seja tomado por instruções.
+Ferramentas somente de leitura carregam `readOnlyHint`, e aquelas que devolvem conteúdo externo ou escrito pelo usuário (como texto de capítulos ou arquivos importados) carregam `untrustedContentHint`, ajudando o navegador a evitar que esse conteúdo seja interpretado como instruções.
 
 ## Limites
 
-- **Tudo fica no seu navegador.** As ferramentas não alcançam nada que o
-  próprio Sandbox não alcance: os seus livros estão no armazenamento deste
-  navegador, e um arquivo indicado por `url` é buscado pela página; por isso, o
-  servidor dele precisa permitir isso (CORS). Uma URL `data:` ou `base64`
-  sempre funciona.
-- **Trabalho longo leva tempo.** Uma ferramenta espera a diagramação antes de
-  responder; `wait: false` responde na hora. O PDF ou o EPUB de um livro longo
-  leva minutos.
-- **Desfazer**: `sandbox_undo` desfaz a última mudança, no texto ou no design, na ordem em que foram feitas, como Cmd/Ctrl+Z no Sandbox: o que foi digitado no painel Texto, as edições das ferramentas e as feitas nas visualizações, os ajustes alterados com `sandbox_set_config` ou no painel Design, os blocos arrastados. `redo: true` refaz uma mudança. `sandbox_undo_text` só desfaz uma edição do texto, e avisa quando a última mudança foi no design. Capítulos adicionados, removidos ou movidos, recursos e fontes não entram no histórico; abrir outro livro o esvazia, e recarregar a página também. `sandbox_get_state` diz o que cada uma desfaria (`history`).
-- **O livro na tela.** As ferramentas trabalham sobre o livro aberto. Só
-  `sandbox_export` de um arquivo `.postext`, `sandbox_save_book` com
-  `duplicate`, `rename` ou uma capa, `sandbox_delete_book` e
-  `sandbox_reset_to_original` com `sample` alcançam outro livro sem abri-lo.
+- **Tudo permanece local no seu navegador.** As ferramentas não acessam nada além do que o próprio Sandbox alcança: os livros ficam salvos no armazenamento local do navegador, e arquivos passados por `url` são buscados pela página — portanto o servidor de origem precisa liberar CORS (URLs `data:` e `base64` funcionam sempre).
+- **Operações extensas levam tempo.** Ferramentas que alteram o livro aguardam a diagramação concluir antes de responder; passe `wait: false` para retorno imediato. Exportar o PDF ou o EPUB de um livro longo pode levar alguns minutos.
+- **Alcance do desfazer.** `sandbox_undo` desfaz a alteração mais recente em texto ou design na ordem cronológica exata, como Cmd/Ctrl+Z no Sandbox: abrange texto digitado, edições de ferramentas, ajustes feitos nas prévias, alterações no painel Design, `sandbox_set_config` e blocos arrastados (`redo: true` refaz). `sandbox_undo_text` desfaz apenas edições de texto e avisa caso o último passo tenha sido no design. Inclusões, exclusões ou reordenações de capítulos, recursos e fontes não entram no histórico; trocar de livro ou recarregar a página também o limpa. `sandbox_get_state` informa em `history` o que cada comando irá desfazer.
+- **Escopo do livro aberto.** Quase todas as ferramentas atuam sobre o livro ativo na tela. Apenas exportar um `.postext` ou projeto via `sandbox_export`, duplicar/renomear/definir capa via `sandbox_save_book`, apagar via `sandbox_delete_book` e restaurar um exemplo via `sandbox_reset_to_original` alcançam outro livro sem abri-lo antes.
 
 ## As ferramentas do site
 
-Em todas as páginas do postext.dev, incluindo o Sandbox:
+Disponíveis em todas as páginas do postext.dev, incluindo o Sandbox:
 
-- `site_get_context`: a página na tela, o idioma e o tema dela, as seções e
-  todas as páginas da documentação.
-- `site_search`: a documentação e as Receitas, por palavras, por nomes de
-  ajustes (`bodyText.avoidOrphans`) ou por diretivas (`::resource`).
-- `site_read_page`: uma página do site como Markdown, sem sair da página na
-  tela.
-- `site_open_page`: mostrar uma página, com `#título` para cair em uma seção.
-- `site_list_recipes` e `site_open_recipe_in_sandbox`: encontrar uma receita
-  das Receitas e abri-la no Sandbox como um livro editável.
-- `site_lookup_term`: um termo do glossário (viúva, kerning, kinsoku…).
-- `site_set_preferences`: o idioma e o tema do site.
+- `site_get_context`: página atual, idioma, tema, seções de navegação e índice completo da documentação.
+- `site_search`: busca na documentação e nas Receitas por palavras-chave, caminhos de configuração (`bodyText.avoidOrphans`) ou diretivas (`::resource`).
+- `site_read_page`: lê qualquer página do site em Markdown sem sair da página atual.
+- `site_open_page`: navega até uma página (aceitando `#título` para ir direto a uma seção).
+- `site_list_recipes` e `site_open_recipe_in_sandbox`: localiza receitas das Receitas e abre qualquer uma no Sandbox como livro editável.
+- `site_lookup_term`: consulta termos no glossário de tipografia (`viúva`, `kerning`, `kinsoku`…).
+- `site_set_preferences`: altera o idioma e o tema do site.
 
-Um agente que começa na página inicial pode, portanto, buscar nas Receitas,
-abrir uma receita no Sandbox e continuar ali com as ferramentas `sandbox_*`.
+Assim, um agente pode começar na página inicial, encontrar uma receita adequada, abri-la no Sandbox e prosseguir imediatamente com as ferramentas `sandbox_*`.
 
 ## Todas as ferramentas
 
-Agrupadas como o Sandbox as registra. A descrição completa e o esquema de
-cada uma vêm com `postextWebMcp.listTools()`.
+Agrupadas conforme o Sandbox as registra. Para consultar descrições completas e esquemas JSON, chame `postextWebMcp.listTools()`.
 
 - **O que está aberto**: `sandbox_get_state`.
 - **As páginas**: `sandbox_render_page`, `sandbox_inspect_pages`,
@@ -816,16 +544,14 @@ cada uma vêm com `postextWebMcp.listTools()`.
   `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`, `sandbox_import_chapters`,
   `sandbox_export`.
 - **Word**: `sandbox_import_word`, `sandbox_apply_word_edits`, `sandbox_word_templates`.
-- **Importar capítulos** de livros `.postext` (uma parte do livro feita à parte) e de arquivos Markdown, vários de uma vez (`files`), com `sandbox_import_chapters`. Cada capítulo mantém o número que a diagramação lhe dá (`{startAt=N}` ou, se não houver, o seguinte ao do capítulo numerado anterior; em um arquivo Markdown cujo título não traz número, o do nome `03-…`): substitui o capítulo do livro com esse número ou é adicionado no seu lugar. Um capítulo sem número entra por posição (`at`, o capítulo do livro que ele substitui ou depois do qual vai, contado a partir de 1; `0` o põe em primeiro): no lugar do capítulo sem número do livro com o mesmo título, senão onde o arquivo o coloca (desde o postext 1.116). Com `inspect: true` não muda nada e responde com o que propõe para cada capítulo e com os recursos cujo nome colide, com o que cada um tomaria; `chapters` e `renames` mudam isso. O design continua a ser o do livro.
+- **Importar capítulos** de livros `.postext` (como uma parte diagramada em separado) e de arquivos Markdown — vários de uma só vez via `files` — com `sandbox_import_chapters`. Cada capítulo mantém o número atribuído pela diagramação (`{startAt=N}` ou, na ausência dele, o número seguinte ao do capítulo numerado anterior; em arquivos Markdown cujo título não indica número, usa-se o prefixo do nome como `03-…`), substituindo o capítulo de mesmo número ou entrando na posição correspondente. Capítulos sem número entram por posição via `at` (o capítulo do livro a substituir ou após o qual inserir, contado a partir de 1; `0` posiciona em primeiro lugar): por padrão, ocupam o lugar do capítulo sem número com o mesmo título ou seguem a posição indicada pelo arquivo (desde o postext 1.116). Com `inspect: true`, a ferramenta não altera nada e informa a proposta para cada capítulo, bem como os recursos cujos nomes colidem e o novo nome sugerido; `chapters` e `renames` ajustam esse plano. O projeto gráfico continua sendo o do livro de destino.
 - **InDesign**: `sandbox_import_idml`.
 - **Perguntas**: `sandbox_answer`.
 - **As verificações**: `sandbox_get_warnings`, `sandbox_get_composed_checks`, `sandbox_apply_proposal`.
 
 ## Ao incorporar o Sandbox
 
-`<PostextSandbox>` registra as ferramentas enquanto está montado;
-`webmcp={false}` as deixa de fora (veja [Props](/pt/docs/sandbox-embedding#props)). Uma
-página hospedeira pode adicionar ferramentas próprias pelo mesmo módulo:
+`<PostextSandbox>` registra suas ferramentas automaticamente enquanto está montado; passe `webmcp={false}` para desativar (veja [Props](/pt/docs/sandbox-embedding#props)). Aplicações hospedeiras também podem registrar ferramentas próprias pelo mesmo módulo:
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -843,12 +569,11 @@ registerWebMcpTools([
 // controller.abort() as retira
 ```
 
-Elas são registradas no WebMCP onde o navegador o oferece e sempre em
-`window.postextWebMcp`, com os argumentos conferidos com o `inputSchema`.
+Essas ferramentas são registradas no WebMCP sempre que o navegador oferece suporte e ficam disponíveis em `window.postextWebMcp`, com argumentos validados contra o `inputSchema`.
 
 ## Revisões que uma pessoa aceita (`postext/review`)
 
-O subpath `postext/review` oferece o que as seções Sistema de escrita e Estilos de quadro do Sandbox propõem, como funções puras de uma configuração (e do Markdown dos capítulos), sem DOM nem estado do Sandbox: os ajustes com que um livro em chinês, japonês ou árabe costuma ser composto, e os estilos de quadro parecidos, fundidos no que é mantido. Outro host, inclusive um agente, pode mostrar o resultado e aplicá-lo quando uma pessoa aceita. Desde o postext 1.102.
+Introduzido no postext 1.102, o subpath `postext/review` expõe como funções puras — apenas sobre a configuração e o Markdown dos capítulos, sem exigir DOM nem instância do Sandbox — o que oferecem as seções Sistema de escrita e Estilos de quadro: ajustes recomendados para compor livros em chinês, japonês ou árabe e a fusão de estilos de quadro semelhantes no estilo mantido. Qualquer aplicação ou agente pode gerar essa revisão, apresentá-la ao usuário e aplicá-la após aprovação.
 
 ```ts
 import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
@@ -867,8 +592,8 @@ const merged = mergeFrameStyles(config, chapters, library.suggestions);
 // merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** e **`arabicDefaults(config, options)`** devolvem `{ changes, config }` (o chinês, também o `locale` que o livro recebe). Cada mudança traz seu `id`, o valor atual (`from`) e o que tomaria (`to`), tipados (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, um comprimento, um alinhamento…), e se é `required` (aplicada sempre), `customised` (um valor próprio do autor, deixado de fora a menos que `include` o nomeie) e `applied`. `include` lista as linhas opcionais a aplicar; sem ele, todas as que o autor não personalizou.
-- As linhas trazem identificadores, não palavras: o host as nomeia na sua própria interface. `japaneseDefaults` e `arabicDefaults` recebem `fontSubsets(family)`, os subconjuntos de uma família, em vez de baixá-los; sem ele, só as fontes do próprio motor contam como sem a escrita. **`undoDefaults(current, before, after)`** desfaz uma aplicação, exceto os ajustes alterados depois.
-- **`frameStyleLibrary(config, chapters, options)`** dá os estilos de quadro do livro (`styles`, `resolved`), onde cada um é usado (`usage`), as fusões que sugere (`suggestions`: o estilo mantido, os que se fundem e os ajustes em que diferem) e os estilos que só mudam de cor ou herdam de outro (`kinds`). `maxFields` (padrão 2) é em quantos ajustes dois estilos podem diferir; `ignorePosition` compara também, só pela aparência, quadros que ficam em lugares diferentes.
-- **`mergeFrameStyles(config, chapters, groups, options)`** funde os estilos `merge` de cada grupo no seu estilo `keep`: reescreve as cercas `:::callout`, os quadros dos modelos e os ajustes de exercícios que os nomeiam, e devolve a nova `config` e os `chapters` reescritos (`{ id, markdown }`). Com `ignorePosition`, `keepPlaces` (padrão true) mantém um estilo para o lugar dos seus quadros, baseado no mantido, para que nenhum quadro se mova. Um estilo que o livro não tem lança um erro.
-- Um host que escreve por meio do seu próprio histórico pode usar o plano: **`planMerges`**, **`placesToKeep`** e **`rewrittenTexts`** dão as edições de cada capítulo como intervalos `TextChange`, como o Sandbox as aplica.
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** e **`arabicDefaults(config, options)`** retornam `{ changes, config }` (no chinês, também o `locale` resolvido para o livro). Cada alteração traz seu `id`, o valor atual (`from`) e o sugerido (`to`) em formato tipado (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, comprimento, alinhamento…), além de indicar se é `required` (sempre aplicada), `customised` (já personalizada pelo autor, ignorada a menos que `include` a cite) e `applied`. Use `include` para selecionar linhas opcionais; sem ele, todas as linhas não personalizadas são aplicadas.
+- As linhas devolvem identificadores estáveis em vez de rótulos fixos, permitindo que o host exiba seu próprio texto na interface. `japaneseDefaults` e `arabicDefaults` recebem um callback síncrono `fontSubsets(family)` para consultar os subconjuntos de uma família sem baixá-los pela rede (quando omitido, apenas as fontes nativas do motor são verificadas quanto à cobertura da escrita). **`undoDefaults(current, before, after)`** reverte uma aplicação mantendo intactos quaisquer ajustes editados depois.
+- **`frameStyleLibrary(config, chapters, options)`** lista os estilos de quadro do livro (`styles`, `resolved`), onde cada um é usado (`usage`), as fusões sugeridas (`suggestions`: estilo mantido, estilos fundidos e campos divergentes) e estilos que variam apenas na cor ou herdam de outro (`kinds`). `maxFields` (padrão `2`) limita em quantos ajustes dois estilos podem diferir; `ignorePosition` compara apenas a aparência visual, mesmo quando os quadros ficam em posições distintas.
+- **`mergeFrameStyles(config, chapters, groups, options)`** funde os estilos `merge` de cada grupo no estilo `keep` correspondente: reescreve cercas `:::callout`, molduras de modelos e configurações de exercícios que os citam, devolvendo a nova `config` e apenas os `chapters` reescritos (`{ id, markdown }`). Com `ignorePosition`, `keepPlaces` (padrão `true`) mantém um estilo auxiliar de posição estendendo o estilo mantido para que nenhum quadro mude de lugar. Passar um estilo inexistente no livro lança um erro.
+- Para hosts que gravam alterações por meio do próprio histórico de edição, **`planMerges`**, **`placesToKeep`** e **`rewrittenTexts`** devolvem as edições de cada capítulo em intervalos `TextChange`, no mesmo formato usado pelo Sandbox.

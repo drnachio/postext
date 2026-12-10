@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：断词与语言',
   sidebarTitle: '断词与语言',
-  description: '断词模式与例外词、非两端对齐文字的断词、文档语言及其数字和文字方向，以及Postext能排哪些文字',
+  description: '配置断词模式与例外词表、非两端对齐文本的断词、文档语言、数字系统、文字方向，以及各语种文字的排版规范',
   lang: 'zh',
   lastUpdated: '2026-11-12',
   readingTime: '17分钟',
   order: 8,
   parent: 'configuration',
-  plainSummary: "本页讲单词在行尾怎样拆开，以及Postext怎样知道一本书用的是什么语言。你可以打开或关闭断词，也可以列出绝不能拆开的词。你还可以让文字的右边参差不齐，不必排成一条直线。文档语言决定断词规则、图和表的名称、数字的写法和文字方向。最后几节说明Postext能排哪些文字，以及怎样处理阿拉伯文。",
+  plainSummary: "本页介绍 Postext 如何处理行尾断词，以及如何让出版物自动适配目标语言的排版习惯。你可以随时开关断词功能、保护专有名词和特定术语不被拆开，或控制非两端对齐文本的断词策略。只要设定文档主语言，引擎便会自动匹配断词规则、图与表的本地化标签、数字写法与文字方向。文末还会总览中文、日文、西里尔文、希腊文与阿拉伯文等主要文字的开箱排版支持。",
 };
 
 # 配置：断词与语言
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## 断词
 
-文字对齐设为`'justify'`时，引擎在音节边界处拆开长词，以免词间距过大。它用TeX/Liang断词模式找出音节之间自然的断点。详细说明见[断词与两端对齐](/zh/docs/justification)。非两端对齐的文字只有在你要求时才断词，见下文[非两端对齐的文字](#非两端对齐的文字)。
+当段落设为两端对齐（`textAlign: 'justify'`）时，引擎会在音节边界处适当拆开长词，以免词间距被撑得过宽、版面出现“河流”。Postext 采用经典的 TeX/Liang 断词模式来寻找自然的音节断点；完整的排版原理请参阅[断词与两端对齐](/zh/docs/justification)。
+
+非两端对齐的段落默认不作断词，只有在你明确开启后才会拆分单词（见下文[非两端对齐的文字](#非两端对齐的文字)）。
 
 <table>
   <thead>
@@ -33,136 +35,154 @@ export const metadata = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>是否允许断词。</td>
+      <td>是否允许自动断词。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>LocaleTag</code></td>
-      <td>顶层<code>locale</code>，否则为<code>'en-us'</code></td>
-      <td>按哪种语言的规则划分音节：可以是下面列出的受支持语言，也可以是任意BCP 47标签（<code>'es-ES'</code>、<code>'pt-BR'</code>）。</td>
+      <td>顶层 <code>locale</code>，未设时为 <code>'en-us'</code></td>
+      <td>划分音节所依据的语言规则：可以是下方列出的任意内置语言，也可以是任意 BCP 47 标签（如 <code>'es-ES'</code>、<code>'pt-BR'</code>）。</td>
     </tr>
     <tr>
       <td><code>ragged</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>对非两端对齐的文字（齐左、齐右或居中）也断词，受<code>zone</code>限制。见<a href="#非两端对齐的文字">非两端对齐的文字</a>。</td>
+      <td>对非两端对齐的文字（左对齐、右对齐或居中）也启用断词，受 <code>zone</code> 阈值限制。见<a href="#非两端对齐的文字">非两端对齐的文字</a>。</td>
     </tr>
     <tr>
       <td><code>zone</code></td>
       <td><code>Dimension</code></td>
       <td><code>3em</code></td>
-      <td>非两端对齐文字的断词区：放不下的词，只有整词移到下一行会留下比这更宽的空白时才拆分。<code>em</code>以该文字自身的字号为准。两端对齐的文字不使用此项。</td>
+      <td>非两端对齐文字的断词区：只有当把放不下的整词移到下一行会留下宽于此值的空白时，才拆分该词。<code>em</code> 单位以该文字自身的字号为准。两端对齐文字忽略此项。</td>
     </tr>
     <tr>
       <td><code>compounds</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>允许词典拆分复合词（两个字母之间带连字符的词，如<code>af-ter-dinner</code>）里的各个词。设为<code>false</code>时，这样的词只在自带的连字符处断开，行仍可在那里结束（<code>after-</code> · <code>dinner</code>），与TeX的做法相同。词中手动输入的软连字符处照样可以断开，比整行还宽的复合词也照样拆分。此项作用于正文、标题、列表、引用块和标注框；题注、注释、表格单元格和目录仍然拆分复合词。见<a href="/zh/docs/justification#复合词">复合词</a>。</td>
+      <td>允许词典进一步拆分带连字符的复合词（如 <code>af-ter-dinner</code>）内部的各个成分。设为 <code>false</code> 时，这类词只在自带的连字符处断开（<code>after-</code> · <code>dinner</code>），与 TeX 的行为一致。文中手动输入的软连字符仍可断开，宽于整行的复合词也照常拆分。此项作用于正文、标题、列表、引用块与标注框；题注、注释、表格单元格与目录仍会拆分复合词。见<a href="/zh/docs/justification#复合词">复合词</a>。</td>
     </tr>
     <tr>
       <td><code>exceptions</code></td>
       <td><code>string[]</code></td>
       <td>无</td>
-      <td>词典不得拆分的词，或只能在条目标明的位置拆分的词：<code>'Alice'</code>绝不拆分，<code>'You-Tube'</code>只在连字符处拆分。见<a href="#不拆分的词">不拆分的词</a>。</td>
+      <td>禁止词典拆分、或仅允许在指定位置拆分的词表：<code>'Alice'</code> 永不拆分，<code>'You-Tube'</code> 仅在连字符处拆分。见<a href="#不拆分的词">不拆分的词</a>。</td>
     </tr>
     <tr>
       <td><code>exceptionsByLanguage</code></td>
       <td><code>Record&lt;string, string[]&gt;</code></td>
       <td>无</td>
-      <td>按语言标签给出的各语言列表：读法与 <code>exceptions</code> 相同，只用于以该语言词典（文档的词典、章节样式指定的词典，或自 postext 1.82 起该语言段落的词典）拆分的文本，并优先于 <code>exceptions</code> 中的同一个词。postext 1.81 起。见<a href="#不拆分的词">不拆分的词</a>。</td>
+      <td>按语言标签组织的例外词表：解析规则与 <code>exceptions</code> 相同，但仅作用于使用对应语言词典（文档词典、章样式指定的词典，或自 postext 1.82 起的跨语言段落词典）排版的文本，并优先于 <code>exceptions</code> 中的同名条目。自 postext 1.81 起。见<a href="#不拆分的词">不拆分的词</a>。</td>
     </tr>
     <tr>
       <td><code>capitalized</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>首字母大写的词与其他词一样拆分。设为<code>false</code>时，凡以大写字母开头的词都保持完整（<code>Alice</code>、<code>Ámsterdam</code>、<code>UNESCO</code>），句首的词也不例外。见<a href="#不拆分的词">不拆分的词</a>。</td>
+      <td>是否允许拆分首字母大写的词。设为 <code>false</code> 时，所有以大写字母开头的词都会保持完整（<code>Alice</code>、<code>Ámsterdam</code>、<code>UNESCO</code>），句首单词也不例外。见<a href="#不拆分的词">不拆分的词</a>。</td>
     </tr>
     <tr>
       <td><code>minWordLength</code></td>
       <td><code>number</code></td>
-      <td>语言自身的值</td>
-      <td>断词的最短单词，以字母计。未设置时使用断词语言的值，由 <code>hyphenationLanguageLimits(locale)</code> 返回。</td>
+      <td>语言默认值</td>
+      <td>允许断词的最短单词字母数。未设置时采用断词语言自身的默认值，由 <code>hyphenationLanguageLimits(locale)</code> 返回。</td>
     </tr>
     <tr>
       <td><code>leftMin</code></td>
       <td><code>number</code></td>
-      <td>语言自身的值</td>
-      <td>断词时词首至少保留的字母数。未设置时使用语言的值。</td>
+      <td>语言默认值</td>
+      <td>断词后词首至少保留的字母数。未设置时采用语言默认值。</td>
     </tr>
     <tr>
       <td><code>rightMin</code></td>
       <td><code>number</code></td>
-      <td>语言自身的值</td>
-      <td>断词时至少带到下一行的字母数。未设置时使用语言的值。这三项限制同样适用于带撇号的词（法语、意大利语和加泰罗尼亚语的省音）。</td>
+      <td>语言默认值</td>
+      <td>断词后至少带到下一行的字母数。未设置时采用语言默认值。以上三项限制同样适用于带撇号的缩约或省音词（如法语、意大利语与加泰罗尼亚语的省音）。</td>
     </tr>
     <tr>
       <td><code>fewerHyphens</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>从词距优先（<code>0</code>）到减少连字符（<code>10</code>）：每升一级，给每个连字符（包括词本身的连字符）的惩罚加50，断行只在能省下更多词距时才断词。为 <code>0</code> 时与以往相同。仅在最优断行时有效。</td>
+      <td>在词距均匀与减少连字符之间权衡，取值从 <code>0</code>（词距优先）到 <code>10</code>（尽量少断词）。每提高 1 级，每个连字符（含词本身的连字符）的惩罚值增加 50，使断行器仅在能明显改善词距时才断词。<code>0</code> 保留标准权重。仅在最优断行模式下生效。</td>
     </tr>
     <tr>
       <td><code>ladders</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>连字符连行：段落中以连字符结尾的行连续超过 <code>maxConsecutive</code> 行。<code>'allow'</code> 按断行找到的样子排行。<code>'warn'</code> 照样排行，并为每处连行给出内容警告 <code>hyphenLadder</code>，Sandbox 在“检查”中列出。<code>'avoid'</code> 给超出上限的每一行的缺陷值加上 <code>ladderPenalty</code>，让断行在词距允许的范围内重排段落，并报告保留下来的连行。适用于正文、列表和引文；图注和表格单元格不在其内。仅在最优断行时有效。</td>
+      <td>控制“连字符梯子”，即段落中以连字符结尾的行连续超过 <code>maxConsecutive</code> 行的情况。<code>'allow'</code> 保持原样排版；<code>'warn'</code> 保持排版并为每处连行发出 <code>hyphenLadder</code> 内容警告（显示在 Sandbox 的“检查”面板中）；<code>'avoid'</code> 为超出上限的每一行叠加 <code>ladderPenalty</code> 缺陷值，促使断行器在词距允许时重排段落，并对仍未能避免的连行发出警告。作用于正文、列表与引文（不含图注与表格单元格）。仅在最优断行模式下生效。</td>
     </tr>
     <tr>
       <td><code>maxConsecutive</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td><code>ladders</code> 允许连续以连字符结尾的最多行数。为 <code>1</code> 时不会有两行连续以连字符结尾。</td>
+      <td><code>ladders</code> 允许连续以连字符结尾的最多行数。设为 <code>1</code> 时，不允许连续两行都以连字符收尾。</td>
     </tr>
     <tr>
       <td><code>ladderPenalty</code></td>
       <td><code>number</code></td>
       <td><code>30000</code></td>
-      <td><code>ladders: 'avoid'</code> 时，超过 <code>maxConsecutive</code> 的每一行给断行增加的缺陷值（计入段落），叠加在 <code>consecutiveHyphenDemerit</code>（连续两行以连字符结尾为3000）之上。默认值重于词距范围内的任何排法；调低会放过一些连行以换取更紧的行；为 <code>0</code> 时全部保留。</td>
+      <td>开启 <code>ladders: 'avoid'</code> 后，超出 <code>maxConsecutive</code> 的每一行计入段落的额外缺陷值，叠加在 <code>consecutiveHyphenDemerit</code>（连续两行断词为 3000）之上。默认值高于常规词距权衡；调小可容许少量连行以换取更紧凑的字距，设为 <code>0</code> 则不惩罚。</td>
     </tr>
     <tr>
       <td><code>lastWord</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>段落末词断开：倒数第二行以连字符结尾，最后一行只有该词的余下部分，没有词间空格。<code>'warn'</code> 为每处给出内容警告 <code>lastWordDivided</code>。<code>'avoid'</code> 给段落的缺陷值加上 <code>lastWordPenalty</code>，让断行在词距允许的范围内保持该词完整，并报告仍然断开的情况。一般的短末行由 <code>bodyText.avoidRunts</code> 处理。仅在最优断行时有效。</td>
+      <td>控制是否拆分段落的最后一个词——即倒数第二行以连字符结尾、最后一行只剩该词后半截且无词间空格。<code>'warn'</code> 对每处发出 <code>lastWordDivided</code> 警告；<code>'avoid'</code> 为段落叠加 <code>lastWordPenalty</code>，尽量在词距允许时保住末词完整，并对仍断开的情况发出警告。一般性的过短末行请改用 <code>bodyText.avoidRunts</code>。仅在最优断行模式下生效。</td>
     </tr>
     <tr>
       <td><code>lastWordPenalty</code></td>
       <td><code>number</code></td>
       <td><code>30000</code></td>
-      <td><code>lastWord: 'avoid'</code> 时，末词断开给断行增加的缺陷值（计入段落）。为 <code>0</code> 时全部保留。</td>
+      <td>开启 <code>lastWord: 'avoid'</code> 时，末词被拆开所增加的段落缺陷值。设为 <code>0</code> 则全部放行。</td>
     </tr>
   </tbody>
 </table>
 
-**受支持的语言：**`'en-us'`（英语）、`'es'`（西班牙语）、`'fr'`（法语）、`'de'`（德语）、`'it'`（意大利语）、`'pt'`（葡萄牙语）、`'ca'`（加泰罗尼亚语）、`'nl'`（荷兰语）、`'el'`（希腊语，单调正字法）、`'grc'`（希腊语，多调正字法）、`'ru'`（俄语）、`'uk'`（乌克兰语）、`'be'`（白俄罗斯语）、`'bg'`（保加利亚语）、`'sr'`（塞尔维亚语）、`'mk'`（马其顿语）、`'kk'`（哈萨克语）、`'ky'`（吉尔吉斯语）、`'tt'`（鞑靼语）、`'ba'`（巴什基尔语）、`'tg'`（塔吉克语）、`'mn'`（蒙古语）。后十二种为西里尔文（postext 1.100起；见[西里尔文排版](/zh/docs/cyrillic-layout)）：用其他文字书写的标签（`sr-Latn`、`kk-Latn`）没有模式。
+**受支持的语言**：`'en-us'`（英语）、`'es'`（西班牙语）、`'fr'`（法语）、`'de'`（德语）、`'it'`（意大利语）、`'pt'`（葡萄牙语）、`'ca'`（加泰罗尼亚语）、`'nl'`（荷兰语）、`'el'`（希腊语，单调正字法）、`'grc'`（希腊语，多调正字法）、`'ru'`（俄语）、`'uk'`（乌克兰语）、`'be'`（白俄罗斯语）、`'bg'`（保加利亚语）、`'sr'`（塞尔维亚语）、`'mk'`（马其顿语）、`'kk'`（哈萨克语）、`'ky'`（吉尔吉斯语）、`'tt'`（鞑靼语）、`'ba'`（巴什基尔语）、`'tg'`（塔吉克语）、`'mn'`（蒙古语）。后十二种均为西里尔文字（自 postext 1.100 起支持；详见[西里尔文排版](/zh/docs/cyrillic-layout)）；用其他文字拼写的标签（如 `sr-Latn`、`kk-Latn`）目前没有内置断词模式。
 
-选择断词模式时，引擎不看地区、文字和变体子标签（希腊语的`polyton`变体除外），也不区分大小写和`_`分隔符：`'es-ES'`、`'es-MX'`和`'es_419'`都用`'es'`断词，`'pt-BR'`用`'pt'`，所有英语标签（`'en'`、`'en-GB'`）都用`'en-us'`。`'en-us'`是唯一内置的英语模式，所以英式英语也按美式断词。希腊语标签（`'el'`、`'el-GR'`、`'el-CY'`）用单调正字法模式；`'el-polyton'`是为用多调符号书写的希腊语注册的变体，用`'grc'`，即古希腊语所用的多调正字法模式。`el`文本中的多调词（例如现代书中引用的一行荷马诗句）用`grc`模式断词。没有内置模式的语言（`'sv'`、`'pl'`、`'fi'`……）用`'en-us'`模式断词，断出的位置是错的，而不是干脆不断；引擎对每个标签用`console.warn`报告一次，沙盒则在“检查”面板中列出。这样的文档请设置`enabled: false`，警告也随之消失。中文、日文和韩文（`zh`、`ja`、`ko`，不论地区或文字）不需要断词模式，也不打印警告：用这些语言写的文档不断词。如果要拆分其中引用的拉丁文词语，设置`enabled: true`，并在`locale`中写明它们的语言（英语写`'en-us'`）。设置`enabled: true`但没有`locale`，或`locale`是中文、日文或韩文时，断词保持关闭，并在控制台提示一次。`matchHyphenationLocale(tag)`返回一个标签对应的内置语言（没有时返回`undefined`），`HYPHENATION_LOCALES`列出所有内置语言。解析后的配置（`doc.config.bodyText.hyphenation`）在`locale`中写明实际使用的模式；如果你给的标签与之不同，原标签保存在`tag`中。PDF后端根据顶层`locale`声明文档语言，只有在`locale`未设置时才采用这个标签（见[文档语言](#文档语言)）。
+在匹配断词模式时，引擎会忽略字母大小写、`_` 分隔符以及地区、文字和变体子标签（希腊语的 `polyton` 变体除外）：
+
+- `'es-ES'`、`'es-MX'` 与 `'es_419'` 都会匹配到 `'es'`，`'pt-BR'` 匹配到 `'pt'`。
+- 所有英语标签（如 `'en'`、`'en-GB'`）都匹配到 `'en-us'`——由于目前仅内置美式英语断词模式，英式英语文本也会按美式规则断词。
+- 希腊语标签（`'el'`、`'el-GR'`、`'el-CY'`）使用单调正字法模式；`'el-polyton'` 是专门针对多调符号希腊语的变体标签，会映射到古希腊语的多调正字法模式 `'grc'`。如果在现代希腊语（`el`）正文中夹引多调词（例如现代著作中引用的一句荷马诗），引擎会自动用 `grc` 模式为其断词。
+- 尚无内置断词模式的拼音语言（如 `'sv'`、`'pl'`、`'fi'` 等）会回退到 `'en-us'` 模式断词，而非完全不断——这可能产生错误的断点。引擎会对每个未知标签输出一次 `console.warn` 提示，并在 Sandbox 的“检查”面板中列出。针对这类文档，建议显式设置 `enabled: false` 以避免误断并消除警告。
+- 中文、日文和韩文（`zh`、`ja`、`ko`，无论带何种地区或文字子标签）无需断词模式，也不会触发警告：这类文档默认不作断词。若想只为其中夹杂的拉丁文词开启断词，请设置 `enabled: true` 并在 `locale` 中指定拉丁语言（例如英语填 `'en-us'`）。若在 `enabled: true` 时未设 `locale`，或 `locale` 仍为中日韩标签，断词会保持关闭并在控制台提示一次。
+
+你也可以通过 API 探测标签的匹配结果：`matchHyphenationLocale(tag)` 返回该标签对应的内置断词语言（不支持则返回 `undefined`），`HYPHENATION_LOCALES` 则列出所有内置语言。在解析后的配置（`doc.config.bodyText.hyphenation`）中，`locale` 记录实际采用的断词模式；若你传入的标签与之不同，原始标签会保留在 `tag` 中。PDF 后端声明文档语言时优先取顶层 `locale`，仅在未设 `locale` 时才回退采用此处的标签（见[文档语言](#文档语言)）。
 
 ```ts
 import { matchHyphenationLocale } from 'postext';
 
 matchHyphenationLocale('es-MX'); // 'es'
 matchHyphenationLocale('en-GB'); // 'en-us'
-matchHyphenationLocale('sv');    // undefined：用'en-us'断词，并在控制台警告
+matchHyphenationLocale('sv');    // undefined：回退为'en-us'断词，并在控制台警告
 ```
 
-少于5个字母的词从不断词，加泰罗尼亚语除外，4个字母即可（`ca-sa`）。断点前至少留2个字母；断点后，英语和法语至少留3个（`read-ing`），葡萄牙语4个（`ca-misa`），其他语言2个（`pa-red`、`Ta-fel`）。在英语、法语和意大利语中，撇号不计入这些字母数（不会断成`is-n't`）；在法语和意大利语中，省音前的辅音留在本词里：断成`dell’ac-qua`，不会断成`del-l’acqua`。
+默认情况下，不足 5 个字母的单词不会断开（加泰罗尼亚语例外，4 个字母即可，如 `ca-sa`）。每次断词时，行尾至少保留 2 个字母；带到下一行的字母在英语和法语中至少 3 个（`read-ing`），葡萄牙语至少 4 个（`ca-misa`），其余支持语言至少 2 个（`pa-red`、`Ta-fel`）。在英语、法语和意大利语中，撇号不计入字母数（避免断成 `is-n't`）；在法语和意大利语中，省音前的辅音会留在前一部分，断成 `dell’ac-qua` 而非 `del-l’acqua`。
 
 ### 不拆分的词
 
-词典拆分专名，与拆分其他词没有两样：`Al-ice`、`Áms-ter-dam`、`You-Tu-be`。有三项设置可以让词保持完整，默认都按词典处理。
+自动断词词典不会区分专有名词与普通词汇，常会把人名或品牌名拆成 `Al-ice`、`Áms-ter-dam`、`You-Tu-be`。为此，Postext 提供了三种保护词汇不被误拆的方式；在默认状态下，这三项都不会改动词典的常规行为。
 
-`hyphenation.exceptions`是一个词表，相当于TeX的`\hyphenation{…}`。不带连字符写出的条目绝不拆分；带连字符写出的条目只在连字符处拆分，所以`'You-Tube'`得到`You-` · `Tube`，没有别的断点。条目匹配一串连续的字母，不管前后是什么：`'Alice'`涵盖`(Alice,`和`Alice’s`，复合词则逐个部分匹配（`Blender-based`匹配`'Blender'`）。词形变化后的形式是另一个词，需要单独的条目。小写的条目匹配这个词的任何大小写写法（`'blender'`涵盖`Blender`和`BLENDER`）；首字母大写的条目只匹配以大写字母开头的出现，所以`'Rose'`让这个名字保持完整，而`rose`仍交给词典。条目只能包含字母和连字符，其余字符一律丢弃。
+**自定义例外词表**（`hyphenation.exceptions`）：用法与 TeX 的 `\hyphenation{…}` 相同。不带连字符的条目绝不拆分；带连字符的条目则只允许在指定连字符处断开（例如 `'You-Tube'` 只会排成 `You-` · `Tube`，不会再拆出其他断点）。
 
-在 Sandbox 中（postext 1.81 起），列表下方的「导入」读取一个文件，把其中的词加入上方所选的列表。可读入：每行一个词或用逗号、分号、空格分隔的文本（以 `#`、`%` 或 `//` 开头的行为注释）；TeX 文件中的 `\hyphenation{…}` 块（只读这些块，所以可以直接给出整个 `.tex` 文件）；JSON 列表；或按语言标签给出列表的 JSON 对象，其中 `"*"`（或 `""`）是所有语言的列表，其他键不论所选的是哪个列表，都填入各自语言的列表。断字位置可用连字符、软连字符、断字点（`‧`）、`=` 或 `~` 标出（`~` 是部分排版软件写出的标记；开头的 `~` 表示该词不拆分）。加泰罗尼亚语 `l·l` 中的间隔点仍属于这个词。列表中已有的词改用文件中的写法。按钮旁的一行（屏幕阅读器也会读出）说明添加了多少词、替换了多少已有条目、舍弃了多少条目：含数字或其他符号的条目，以及没有自己断字规则的语言的列表。「导出」把所选列表写成文本文件（`hyphenation-exceptions.txt`，英语列表则为 `hyphenation-exceptions-en.txt`）：先是一行注明列表的注释，然后每行一个词，另一本书可以原样导入。命令行用 `--hyphenation-exceptions` 读取同样的文件（见[命令行](/zh/docs/command-line)）。
+例外词表按连续字母序列进行匹配，不受前后标点影响：`'Alice'` 可以匹配 `(Alice,` 与 `Alice’s`，带连字符的复合词也会逐段匹配（`Blender-based` 会命中 `'Blender'`）。词形变化后的单词视作不同词汇，需单独列出。纯小写的条目匹配所有大小写写法（`'blender'` 同时保护 `Blender` 与 `BLENDER`）；首字母大写的条目则只匹配首字母大写的出现位置，因此 `'Rose'` 能保住人名完整，而普通的 `rose` 仍交由词典断词。条目内只能包含字母与连字符，其余字符一律忽略。
 
-`hyphenation.exceptionsByLanguage`（postext 1.81 起）按语言标签给出各语言的列表：`{ es: ['ca-mi-no'], en: ['Alice'] }`。每个列表的读法与 `exceptions` 相同，只用于以该语言词典拆分的文本：文档的词典，或章节样式在 `bodyText.hyphenation.locale` 中指定的词典（见[章样式](/zh/docs/configuration-styles#章样式)）。在那里，列表中的条目优先于 `exceptions` 中的同一个词。共用一部词典的标签共用一个列表（`en` 和 `en-GB` 都归入英语列表）。没有自己断字规则的语言（瑞典语、阿拉伯语、日语）没有列表，因为这些文本即使拆分，也是用英语规则拆分：它们的词写进 `exceptions`。标为其他语言的段落用该语言的词典拆分，并使用该语言的列表（postext 1.82 起；1.81 及以前沿用周围文本的词典）：包括注明语言的容器中的块（`:::paragraphs{lang=fr}`、`:::callout{lang=fr}`、诗歌的 `:::verse{lang=fr}`）和隔离段中的文字（`:ltr[…]{lang=fr}`），直到注明另一种语言的嵌套容器或隔离段为止。与周围文本语言相同的段落沿用周围文本的词典，即使这种语言没有自己的断字规则也是如此（用英语规则拆分的瑞典语书，在标为 `sv` 的段落中仍用英语规则）。其他语言的段落如果没有断字规则（西班牙语书中的瑞典语），就完全不拆分，而不是用不相符的规则拆分；其中比整行还宽的词仍会截断以放得下。书眉等版面设计文本沿用章节的词典。在 Sandbox 中，字段上方的「例外列表」选择字段、导入和导出所作用的列表：「所有语言」，或书中用到的某一语言（各个版本、章节样式指定的语言、当前打开的章节中段落指定的语言，以及已有列表的语言）。只有可选的列表多于一个时才会出现。
+**在 Sandbox 中导入与导出**：自 postext 1.81 起，点击词表下方的“导入”按钮，即可从文件中合并词汇到当前选中的列表。支持以下格式：
 
-多语言的书有通用设置和各版本自己的设置（见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)）。只在一个版本中不拆分的词，放进该版本自己的 `exceptions`：在 Sandbox 中，把版面设计面板的作用范围设为仅该版本，再编辑「所有语言」的列表，这个列表就只作用于该版本。`exceptionsByLanguage` 用于两种情况：在通用设置中把所有语言的列表放在一处，每个版本读取自己词典的列表；以及在一个版本中，章节样式用另一种语言排的章。在版本自己的设置中，只有该版本的语言已有列表时，选择框才会提供它。
+- 纯文本文件：每行一个词，或用逗号、分号、空格分隔，支持 `#`、`%`、`//` 开头的注释行。
+- `.tex` 文件：自动提取其中的 `\hyphenation{…}` 块，可直接上传整份 LaTeX 源码。
+- JSON 数组，或以语言标签为键的 JSON 对象：其中 `"*"`（或 `""`）对应“所有语言”列表，其余语言键无论当前选中哪一项，都会导入各自对应的语言列表。
 
-`hyphenation.capitalized: false`让所有以大写字母开头的词保持完整：专名、首字母缩略词，还有每句的第一个词。这相当于关闭InDesign的“Hyphenate Capitalized Words”开关，也相当于TeX的`\uchyph=0`。`exceptions`中带连字符的条目仍会在所标的连字符处拆分这个词。德语的名词都以大写字母开头，这个开关会让德语文本几乎无词可拆：这时请在`exceptions`中列出要保留的词，或使用`citations.hyphenateNames`。
+文件中的断字位置可以用连字符、软连字符、断字点（`‧`）、`=` 或 `~` 标明（`~` 是部分排版软件的记法，开头的 `~` 表示整词不拆分）；加泰罗尼亚语 `l·l` 中的间隔点仍保留在词内。若文件中出现词表里已有的词，将更新为文件中的写法。按钮旁的状态提示（同样可供屏幕阅读器朗读）会汇报新增、替换与跳过的条目数（含数字或其他符号的词，以及没有内置断词规则的语言列表会被跳过）。点击“导出”可将当前词表下载为文本文件（如 `hyphenation-exceptions.txt` 或英语列表 `hyphenation-exceptions-en.txt`），首行附带说明注释，每行一词，可直接导入其他书籍。命令行则通过 `--hyphenation-exceptions` 参数读取相同格式的文件（见[命令行](/zh/docs/command-line)）。
 
-`citations.hyphenateNames: false`让文档所引作者的姓氏保持完整，无论出现在哪里：引用中、正文中，还是参考文献表中。见[引用](/zh/docs/configuration-notes-references#引用)。
+**按语言区分的词表**（`hyphenation.exceptionsByLanguage`，自 postext 1.81 起）：按语言标签分别指定例外词表，例如 `{ es: ['ca-mi-no'], en: ['Alice'] }`。每份列表的匹配规则与 `exceptions` 完全一致，但只作用于使用该语言词典排版的文本——包括文档主词典、章样式在 `bodyText.hyphenation.locale` 中指定的词典（见[章样式](/zh/docs/configuration-styles#章样式)），以及标记了语言的局部文本——且优先级高于 `exceptions` 中的同名词条。共用同一部词典的标签会共享同一个列表（例如 `en` 与 `en-GB` 共用英语列表）。没有独立断词规则的语言（如瑞典语、阿拉伯语、日语）不设专属列表，它们的例外词请直接写入 `exceptions`。
+
+自 postext 1.82 起（1.81 及更早版本沿用外层词典），标记了其他语言的局部文本会自动切换至该语言的断词词典与例外词表。这涵盖了带语言属性的容器块（`:::paragraphs{lang=fr}`、`:::callout{lang=fr}`、诗歌 `:::verse{lang=fr}`）以及行内隔离段（`:ltr[…]{lang=fr}`），直到嵌套出现另一个改变语言的容器或隔离段为止。若局部语言与外层相同，则沿用外层词典，即使该语言没有专属规则也是如此（例如依赖英语规则断词的瑞典语书籍，在 `lang="sv"` 的段落中仍沿用英语规则）。反之，如果外层文档中夹杂了另一门没有断词规则的语言（如西班牙语书中的瑞典语段落），该段落会彻底停止断词，以免套用错误的他国规则（除非单个词宽于整行）。书眉等版面设计文本仍沿用当前章节的词典。在 Sandbox 中，输入框上方的“例外列表”下拉框可切换“所有语言”或书中实际用到的某门语言（包括各个版本、章样式、当前打开章节的局部语言以及已有列表的语言）；仅当可用列表超过一个时才会显示。
+
+在结合了通用设置与各版本覆盖的多语言图书中（见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)），只针对某个版本的词表可放入该版本自身的 `exceptions`（在 Sandbox 中把设计面板的作用范围切到该版本，再编辑“所有语言”列表即可）。而 `exceptionsByLanguage` 适合放在通用设置里，集中管理全书各语言的词表，既便于各版本按自身词典各取所需，也便于在单版本内用章样式编排其他语言的章节。当面板处于单一版本作用域时，只有当该版本所属语言已有词表，选择器才会列出它。
+
+**保护首字母大写的词**（`hyphenation.capitalized: false`）：关闭后，所有以大写字母开头的词——无论是专有名词、首字母缩略词还是句首单词——都保持完整。这等同于关闭 InDesign 的“Hyphenate Capitalized Words”选项，或 TeX 的 `\uchyph=0`。不过，`exceptions` 中显式写明断点的词条仍按断点拆分。由于德语的所有名词均以大写字母开头，在德语文本中关闭此项会导致几乎无词可断，此时更建议改用 `exceptions` 或 `citations.hyphenateNames`。
+
+**保护被引作者的姓氏**（`citations.hyphenateNames: false`）：让文中引用的作者姓氏无论出现在正文、引注还是参考文献表中都保持完整。详见[引用](/zh/docs/configuration-notes-references#引用)。
 
 ```ts
 const config: PostextConfig = {
@@ -173,43 +193,52 @@ const config: PostextConfig = {
 };
 ```
 
-这三项设置对词典拆分的所有文字都有效：正文、标题、列表、标注框、题注、表格单元格、注释、书眉和其他设计文字。范围比`compounds`更广，后者不作用于题注、注释、单元格和目录。有两点不变。在某处出现的词中手动输入软连字符，这一处的断法仍由它决定；软连字符输入在首字母之前，不用词表也能让这一处保持完整（见[行从不断开的地方](/zh/docs/justification#行从不断开的地方)）。比整个行长还宽的词也照样拆分：条目标了断点就在那些断点处拆分，否则在词典的音节处拆分。拆分的词少了，两端对齐的窄栏填满各行的办法也就少了，所以在三栏页面上关闭`capitalized`之后，要看一看词间距。流式EPUB把断词交给阅读系统，而阅读系统并不知道这些规则。
+以上三种保护机制覆盖所有执行词典断词的位置：正文、标题、列表、标注框、题注、表格单元格、注释、书眉与其他设计文本（作用范围比 `compounds` 更广，后者不涵盖题注、注释、单元格与目录）。另有两条规则始终生效：
+
+- 文中手动插入的软连字符永远优先决定该处单词的拆法；在首字母前放一个软连字符，无需写入词表也能单独保住该处不断开（见[行从不断开的地方](/zh/docs/justification#行从不断开的地方)）。
+- 宽于整行的超长单词仍会被强制拆分——若例外词表指定了断点则按断点拆，否则按词典音节拆。
+
+在窄栏且两端对齐的版面（如三栏排版）中关闭 `capitalized` 时，断行器可供调剂词距的断点会减少，请留意检查词间距是否过松。此外，流式 EPUB 会把断词工作交给阅读器自身，阅读器并不会读取这里的例外设置。
 
 ### 非两端对齐的文字
 
-默认只对两端对齐的文字断词：设置`textAlign: 'left'`时，以及在齐左、居中或齐右的段落样式中，无论行尾多么参差，每个词都保持完整，只有文中手动输入的软连字符（U+00AD）处例外。设置`hyphenation.ragged: true`，非两端对齐的文字也会断词。
+Postext 默认只对两端对齐的文本断词。当正文设为 `textAlign: 'left'`，或在左对齐、居中、右对齐的段落样式中，无论行尾参差到什么程度，单词都会保持完整，仅在手动输入软连字符（U+00AD）处断开。若希望非两端对齐的版面也适度断词，可设置 `hyphenation.ragged: true`。
 
-非两端对齐的行从不拉伸，所以如果把每个放不下的词都拆开，行尾会挂满连字符。**断词区**对此加以限制，做法与桌面出版软件的单行排版器相同。一个词在行尾放不下时，引擎看的是把它整个移到下一行会留下多大的空白。如果空白比`zone`宽，就在能放下的最后一个音节处拆分；否则整词移到下一行。以`em`表示的断词区以该文字自身的字号为准。默认值`3em`只拆分那些会留下明显短行的词。断词区越宽，连字符越少，行尾越参差；设为`0`则拆分每个放不下的词。逐行排版时，以拆开的音节结尾的行最多连续两行。硬连字符（`enseñanza-aprendizaje`）、URL的连接处、文中手动输入的软连字符，以及比整行还宽的词，都照常断开：断词区和两行限制只管词典给出的音节。
+由于非两端对齐的行从不拉伸词距，如果见词就拆，行尾就会密密麻麻挂满连字符。**断词区**（`zone`）正是为此而设，机制与桌面排版软件的单行排版器一致：当一个词在本行放不下时，引擎会评估把它整词移到下一行后本行会留出多大的空白。只有当留白宽度大于 `zone` 时，才会在能放下的最后一个音节处拆开；否则整词移至下一行。以 `em` 为单位的断词区会随该段文字自身的字号缩放。默认值 `3em` 只处理那些会留下明显大缺口的词。`zone` 越大，断词越少、右边越参差；设为 `0` 则拆分每一个放不下的词。在逐行排版模式下，连续以词典音节结尾的行最多不超过两行。至于自带的硬连字符（`enseñanza-aprendizaje`）、URL 断点、手动软连字符以及超长词，它们始终按常规断开——断词区与两行上限只约束词典自动断词。
 
-这项设置作用于整篇文档。正文和引用块不两端对齐时适用；非两端对齐的段落样式和标注框正文，只要自身的`hyphenation`开启（默认取正文的`hyphenation.enabled`），也都适用，所以设置`hyphenation: false`可以让某个样式的词保持完整。标题、题注、注释、表格单元格和目录不断词；在这些地方，和其他地方一样，只有比整个行长还宽的词才会拆分。设计文字（书眉、章首页、篇名页）遵循各个文字元素自己的`hyphenate`标志（内置的整页章首页和篇名页都设置了这个标志），同样使用文档的词典。两端对齐文字忽略`ragged`和`zone`。
+该项作用于整篇文档：涵盖非两端对齐的正文与引用块，以及自身开启了 `hyphenation`（默认继承自正文的 `hyphenation.enabled`）的非两端对齐段落样式和标注框正文——因此给某个样式单独设置 `hyphenation: false` 就能保住它的单词不被拆开。标题、题注、注释、表格单元格和目录一律不做非两端对齐断词，只有超出行宽的词才会断开。设计文本（书眉、章首页、篇名页）遵循各元素自身的 `hyphenate` 开关（内置的整页章首页与篇名页默认开启），并使用文档词典。两端对齐的段落会忽略 `ragged` 与 `zone`。
 
 ```ts
 const config: PostextConfig = {
   locale: 'es',
   bodyText: {
     textAlign: 'left',
-    // 比默认的3 em多断一点词。
+    // 比默认的 3em 多断一点词，让行尾更整齐。
     hyphenation: { ragged: true, zone: { value: 2, unit: 'em' } },
   },
 };
 ```
 
-开启`optimalRagged`（默认）时，非两端对齐的正文用Knuth-Plass断行，断词区的含义不变：只有当一个词放不进本行余下的空间，而且整词移下去会留下超过断词区的空白时，才拆分它。连续两行以拆开的音节结尾并不禁止，但代价等同于两端对齐文字中连续两行以连字符结尾，所以很少出现连续第三行。设置`optimalRagged: false`或`optimalLineBreaking: false`时，先填满一行再排下一行，与postext 1.4及更早版本相同。
+在默认开启 `optimalRagged` 时，非两端对齐的正文同样采用 Knuth-Plass 最优断行，同时遵守 `zone` 规则：只有当整词下移造成的留白大于 `zone` 时才允许拆分。此时虽然不硬性禁止连续两行断词，但其惩罚值与两端对齐文本一致，极少出现连续三行断词的情况。若设为 `optimalRagged: false` 或 `optimalLineBreaking: false`，则退回逐行贪心填满的旧版行为（postext 1.4 及更早版本）。
 
-非两端对齐文字断词时，段落改用带行内格式（粗体、斜体、链接、数学公式）的段落一直在用的那个断行器，所以开启后，连字符以外的个别断点也可能变化。在非两端对齐的行上，除了空格和词典给出的音节，这个断行器还会在两个词之间的硬连字符或破折号之后断行（`largas—separadas`；开启`breakAfterDashes`时，任何在词间紧排的破折号都算，`riddles.—I`和`riddles—*and*`也包括在内），在URL的连接处和表意文字之间断行，并把分成几个片段排的一个词保持在一起（`**Nota**:`、`(*véase*`）。不开启这项断词时，没有格式的非两端对齐段落在`optimalRagged`开启（默认）时由Knuth-Plass断行：在词间空格处、在两个字母之间的硬连字符之后（`meta-` · `analyses`），这一点与另一个断行器相同；开启`breakAfterDashes`时，还在紧排的破折号之后。逐行排时，它交给pretext的断行器处理，区别有三点：它还可能在结束插入语的破折号之前或开启插入语的破折号之后断行（`él` · `— y`），断词时可能在斜杠之后断行（`km/` · `h`），而对于比整行还宽的词，它会在任意字符处截断且不加连字符，另一个断行器则先尝试在音节处拆分。
+一旦为非两端对齐文字开启断词，普通纯文本段落就会改走富文本断行器（即含粗体、斜体、链接或数学公式的段落一直使用的断行器），因此除连字符外，个别其他断行点也可能略有变化。在非两端对齐的行上，除空格和词典音节外，该断行器还会在词间硬连字符或紧排破折号之后断行（`largas—separadas`；开启 `breakAfterDashes` 时，所有词间紧排破折号均适用，含 `riddles.—I` 与 `riddles—*and*`）、在 URL 连接处与汉字之间断行，并确保跨样式片段的同一个词不被拆开（`**Nota**:`、`(*véase*`）。
 
-在沙盒中，这个开关是**非两端对齐时也断词**，位于“正文”部分的段落对齐方式下面，断词区在它下方。正文两端对齐时，同一个开关与两端对齐设置放在一起，供非两端对齐的段落样式和标注框使用。
+而在未开启非两端对齐断词时，普通非两端对齐段落在 `optimalRagged` 开启（默认）下仍使用 Knuth-Plass 断行，在空格、字母间硬连字符（`meta-` · `analyses`）以及（开启 `breakAfterDashes` 时的）紧排破折号之后断行；若切到逐行模式，则交由 pretext 断行器处理，区别在于三点：它可能在结束插入语的破折号之前或开启插入语的破折号之后断行（`él` · `— y`），断词时可能在斜杠之后断行（`km/` · `h`），且遇到宽于整行的词时会直接在任意字符处截断而不加连字符（而非先尝试音节拆分）。
+
+在 Sandbox 中，该开关名为**非两端对齐时也断词**，位于“正文”面板段落对齐方式的下方，断词区输入框紧随其下；当正文设为两端对齐时，同一开关会归入两端对齐设置区域，方便控制非两端对齐的段落样式和标注框。
 
 
 ## 文档语言
 
-顶层`locale`是整篇文档的语言。它的取值与`hyphenation.locale`相同，并在后者未设置时作为回退值，所以一本西班牙语书只需写`locale: 'es'`就能按西班牙语断词。它还决定表格和拆分的标注框所用内置接续文字的语言（`(cont.)` / *Continued*与*Continúa*，见[比页面还高的表](/zh/docs/configuration-resources#比页面还高的表)和[拆分框的标记](/zh/docs/configuration-callouts#拆分框的标记)），以及用文字写出的标题编号的语言（*Chapter One*与*Capítulo uno*，见[以文字书写的编号](/zh/docs/configuration-headings#以文字书写的编号)），也是写入无障碍PDF的语言。未设置时，引擎假定为`'en-us'`；沙盒则回退到界面语言，并在**版面设计 › 书写系统**下设置此字段。
+顶层 `locale` 声明整部出版物的主语言。它接受与 `hyphenation.locale` 相同的语言标签，并在后者未指定时充当默认值——因此一部西班牙语图书只需配置 `locale: 'es'`，便会自动启用西班牙语断词。此外，它还决定跨页表格与拆分标注框所使用的内置接续文本（如 `(cont.)` / *Continued* 与 *Continúa*，见[比页面还高的表](/zh/docs/configuration-resources#比页面还高的表)与[拆分框的标记](/zh/docs/configuration-callouts#拆分框的标记)）、拼写形式的标题编号（如 *Chapter One* 与 *Capítulo uno*，见[以文字书写的编号](/zh/docs/configuration-headings#以文字书写的编号)），以及写入无障碍 PDF 的语言元数据。未设置时，引擎默认为 `'en-us'`；Sandbox 则默认跟随界面语言，可在**版面设计 › 书写系统**中更改。
 
-它也决定内置的资源类型。未设置`resourceTypes`时，`buildDocument`用`defaultResourceTypes(locale)`编号和生成题注，所以只写`locale: 'de'`就会得到*Abbildung 1.1*和*Tabelle 1.1*。未设置`locale`时，资源类型和表格文字都改按断词语言。显式给出的`resourceTypes`列表始终优先。早先的版本中，除非你自己传入`defaultResourceTypes(locale)`，否则无论`locale`是什么都使用英文类型；设置了`locale`又想保留英文标签的文档，可以传入`resourceTypes: defaultResourceTypes('en')`。沙盒中的书和文件包自带类型列表，所以不受影响。
+`locale` 同时也决定了默认资源类型。只要未显式传入 `resourceTypes`，`buildDocument` 就会调用 `defaultResourceTypes(locale)` 生成编号与题注标签——于是仅仅写上 `locale: 'de'`，图题与表题就会自动变为 *Abbildung 1.1* 和 *Tabelle 1.1*。若顶层 `locale` 未设置，资源类型与表格接续文本会退而采用断词语言；一旦显式配置了 `resourceTypes`，则始终以它为准。早期版本除非手动传入 `defaultResourceTypes(locale)`，否则一律使用英文标签；如果书稿设了非英语 `locale` 但仍希望保留英文图题，只需传入 `resourceTypes: defaultResourceTypes('en')`。Sandbox 中的书籍与发布包本身已存有资源类型列表，不受此变化影响。
 
-这里与`hyphenation.locale`一样接受任意BCP 47标签：`'de-AT'`得到德文的内置字符串。内置字符串有断词所支持的九种语言（古希腊语`grc`使用现代希腊语的字符串）、中文（简体和繁体）、日文和阿拉伯文；其他语言一律使用英文的。
+与 `hyphenation.locale` 一样，这里支持任意 BCP 47 标签（如 `'de-AT'` 会选用德文内置文本）。Postext 为全部二十一种支持断词的语言（古希腊语 `grc` 共用现代希腊语文本）、简体与繁体中文、日文及阿拉伯文内置了本地化文本；其余语言统一回退为英文。
 
-中文接受`zh`、`zh-Hans`、`zh-Hant`、`zh-CN`、`zh-SG`、`zh-TW`、`zh-HK`、`zh-MO`以及长形式（`zh-Hant-TW`），不区分大小写，分隔符用`-`或`_`均可。内置字符串按书写系统选择，由`Intl.Locale(tag).maximize()`判断：`zh`、`zh-CN`和`zh-SG`是简体，`zh-TW`、`zh-HK`和`zh-MO`是繁体。依语言而定的排版默认值则按地区选择，这是[clreq §1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script)的建议：CN、SG和MY算作中国大陆，TW算作台湾，HK和MO算作香港；没有地区的标签按书写系统判断（`zh-Hant`为台湾，`zh`和`zh-Hans`为中国大陆）。日文接受`ja`、`ja-JP`、`ja-Jpan`以及其他任何`ja`标签（`isJapaneseLanguage(tag)`）；从postext 1.16起，它有自己的内置字符串和自己的地区`japan`，其排版默认值遵循JLReq（见[日文排版](/zh/docs/japanese-layout)）。字符串表中没有日文条目时，给出的是英文，而不是中文。`localeScript(tag)`、`cjkRegionOf(tag)`、`stringsKeyOf(tag)`和`sameContentLocale(a, b)`给出这些判断结果，`DOCUMENT_LANGUAGES`列出带内置字符串的语言，每种语言都用它自己的语言命名（日本語排在各个中文条目和العربية之间），与沙盒“文档语言”下拉框中的显示一致。
+中文支持 `zh`、`zh-Hans`、`zh-Hant`、`zh-CN`、`zh-SG`、`zh-TW`、`zh-HK`、`zh-MO` 以及完整子标签（如 `zh-Hant-TW`），不区分大小写，`-` 或 `_` 分隔均可。内置文本按 `Intl.Locale(tag).maximize()` 解析出的书写系统选用：`zh`、`zh-CN`、`zh-SG` 为简体，`zh-TW`、`zh-HK`、`zh-MO` 为繁体。依赖地区的排版默认值则遵循 [clreq §1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script) 的建议按地区划分：`CN`、`SG`、`MY` 对应中国大陆，`TW` 对应台湾，`HK` 与 `MO` 对应香港；未写明地区的标签按文字系统推定（`zh-Hant` 归入台湾，`zh` 与 `zh-Hans` 归入中国大陆）。
+
+日文支持 `ja`、`ja-JP`、`ja-Jpan` 及任意 `ja` 标签（`isJapaneseLanguage(tag)`）。自 postext 1.16 起，日文拥有独立的内置文本与排版地区 `japan`，默认遵循 JLReq 规范（见[日文排版](/zh/docs/japanese-layout)）；若某张字符串表暂缺日文条目，引擎会回退到英文而非中文。`localeScript(tag)`、`cjkRegionOf(tag)`、`stringsKeyOf(tag)` 与 `sameContentLocale(a, b)` 对外暴露这些判定逻辑；`DOCUMENT_LANGUAGES` 则按各语言自身的本地名称列出所有内置文本语言（Ελληνικά 和 Ἀρχαία ἑλληνικά 列在其他断词语言之后，日本語排在中文条目之间，العربية 殿后），与 Sandbox“文档语言”下拉菜单的展示一致。
 
 <table>
   <thead>
@@ -249,9 +278,17 @@ const config: PostextConfig = {
   </tbody>
 </table>
 
-题注前缀是类型的名称（*Figure 1.1.*）。第三个内置类型`video`的名称：英语、德语、意大利语和荷兰语为*Video*，西班牙语、葡萄牙语和加泰罗尼亚语为*Vídeo*，法语为*Vidéo*，希腊语为Βίντεο，简体中文为视频，繁体中文为影片，日语为動画，阿拉伯语为فيديو。中文类型在章内编号，用连字符连接，即`{h1}-{n}`（图 1-1）；配合题注设置`labelNumberGap: ''`和`labelSeparator: '　'`，题注显示为“图1-1　标题”（见[题注样式](/zh/docs/configuration-resources#题注样式)）。书后索引同样跟随语言：简体中文的交叉引用前用“见”和“另见”，符号和数字条目上方的标题为“符号”和“数字”；繁体中文则为“見”“另見”“符號”和“數字”。日文类型同样这样编号，不必设置这两项，题注就排成図1-1　題，交叉引用写作第3章、2.3節和12ページ，参考文献标题为参考文献；索引在符号和数字条目上方用“記号”和“数字”作标题，交叉引用用箭头写出：*见*写作`→夏目漱石`，*另见*在页码之后写作`→夏目漱石、森鷗外も見よ`，竖排时这些标签直立。阿拉伯文类型同样按`{h1}-{n}`编号（شكل 2-3），交叉引用写作الفصل 3、القسم 2-1和ص 12，参考文献标题为المراجع，索引使用انظر / انظر أيضًا、رموز和أرقام，并用阿拉伯文逗号和分号（، ؛）。希腊语的交叉引用写作κεφάλαιο 3、ενότητα 2.1和σ. 12，索引在参见前用Βλ.和Βλ. επίσης，符号条目上方的标题为Σύμβολα。俄语的交叉引用写作глава 3、раздел 2.1和с. 12，索引使用См.、См. также和Символы；其他西里尔文语言也各有自己的用词。俄语的图题以缩写开头（*Рис. 1*），乌克兰语（*Рис.*）、白俄罗斯语（*Мал.*）和保加利亚语（*Фиг.*）也是如此。
+题注前缀默认取自资源类型的名称（如 *Figure 1.1.*）。第三个内置类型 `video` 的名称随语言而变：英语、德语、意大利语和荷兰语为 *Video*；西班牙语、葡萄牙语和加泰罗尼亚语为 *Vídeo*；法语为 *Vidéo*；希腊语为 Βίντεο；简体中文为视频；繁体中文为影片；日语为動画；阿拉伯语为 فيديو。
 
-中文、日文或韩文文档会在HTML输出中（`.pt-doc`根元素上的`lang`，`zh-Hant-TW`完整保留）以及它绘制的Canvas上（`ctx.lang`，Chrome 136及以上版本）声明语言，使浏览器绘制该地区的字形：Unicode统一了汉字编码，同一个码位在台湾字体和日文字体中的样子并不相同。postext 1.30起，其他文档也这样声明，用的是文字成形所用的语言（[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)，默认值）；设为`'host'`时，其他文档不带`lang`，每个Canvas都按宿主页面的语言绘制。PDF则对每个文档（无论是否为带标签的PDF）根据`locale`声明`/Lang`，包括其书写系统和地区。从右向左书写的语言（阿拉伯文、波斯文、乌尔都文、希伯来文等）的文档同样声明语言：字体的语言字形（`locl`）和后备字体随之选择。
+除图表标签外，`locale` 还会同步本地化编号样式、交叉引用、参考文献与书后索引的编排惯例：
+
+- **中文**：按章编号并以连字符连接（`{h1}-{n}`，如图 1-1）；搭配题注设置 `labelNumberGap: ''` 与 `labelSeparator: '　'`，即可排成标准的“图1-1　标题”（见[题注样式](/zh/docs/configuration-resources#题注样式)）。书后索引同样随简繁体切换：简体使用“见”“另见”“符号”和“数字”，繁体使用“見”“另見”“符號”和“數字”。
+- **日文**：同样采用 `{h1}-{n}` 编号，且无需额外配置即自动排成“図1-1　題”。交叉引用写作 第3章、2.3節 与 12ページ，参考文献题为 参考文献；索引分组标题使用“記号”与“数字”，交叉引用则用箭头标示（*见*写作 `→夏目漱石`，*另见*附在页码后写作 `→夏目漱石、森鷗外も見よ`，竖排时标签保持直立）。
+- **阿拉伯文**：同样按 `{h1}-{n}` 编号（شكل 2-3），交叉引用写作 الفصل 3、القسم 2-1 与 ص 12，参考文献题为 المراجع，索引使用 انظر / انظر أيضًا、رموز 与 أرقام，并使用阿拉伯文逗号和分号（، ؛）。
+- **希腊文**：交叉引用写作 κεφάλαιο 3、ενότητα 2.1 与 σ. 12，索引中分别使用 Βλ.、Βλ. επίσης 与 Σύμβολα。
+- **俄文及其他西里尔文语言**：同样各自遵循本土习惯——例如俄文交叉引用写作 глава 3、раздел 2.1 与 с. 12，索引使用 См.、См. также 与 Символы（各西里尔语种各有对应词表）；俄语（*Рис. 1*）、乌克兰语（*Рис.*）、白俄罗斯语（*Мал.*）与保加利亚语（*Фиг.*）的图题均以缩写开头。
+
+在渲染层面，中日韩文档会在 HTML 根元素（`.pt-doc` 上的 `lang`，完整保留 `zh-Hant-TW` 等地区子标签）及 2D Canvas（`ctx.lang`，Chrome 136 及以上）中声明语言，确保浏览器选用对应地区的字形变体——因为 Unicode 对汉字统一编码，同一个码位在台湾字体和日文字体中的笔画形态并不相同。自 postext 1.30 起，其余所有文档也会按当前文字成形语言声明（即默认的 [`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)）；若改设为 `'host'`，非 CJK 文档会省去 `lang` 声明并改随宿主页面语言绘制 Canvas。无论是否为带标签 PDF，PDF 导出都会依据 `locale` 写入包含书写系统与地区的 `/Lang` 属性。阿拉伯文、波斯文、乌尔都文与希伯来文等从右向左书写的文档同样会声明语言，以此驱动 OpenType `locl` 地区字形替换与后备字体选择。
 
 ```ts
 const config: PostextConfig = {
@@ -262,11 +299,23 @@ const config: PostextConfig = {
 
 ### 文档数字
 
-顶层的`numerals`决定引擎输出的所有数字所用的数字系统：页码，以及目录、索引和页码引用中的页码标签；有序列表和脚注的编号；标题和章的计数，`{chapterNumber}`；图号及其引用中的`{h1}`与`{n}`；`{totalPages}`、`{bookTotalPages}`和`{numberDecimal}`。`'latn'`输出0–9，`'arab'`输出阿拉伯-印度数字٠–٩，`'arabext'`输出波斯数字۰–۹。只有十进制格式会改变（`decimal`、列表的`arabic`，或保持默认的设置），作者明确指定的格式照原样输出：`lower-roman`仍是i、ii、iii，拉丁文文档中的`arabic-indic`仍输出١、٢、٣。文档正文从不改写。
+顶层 `numerals` 属性决定引擎自动生成的所有数字采用哪套数字系统：包括页码，目录、索引和交叉引用中的页码标签，有序列表与脚注编号，标题和章计数（`{chapterNumber}`），图号与引用中的 `{h1}`、`{n}`，以及 `{totalPages}`、`{bookTotalPages}` 和 `{numberDecimal}`：
 
-默认值`'auto'`取`locale`的数字（`defaultNumeralsFor(tag)`）：不带地区或地区不在马格里布的阿拉伯语（`ar`、`ar-EG`、`ar-SA`、`ar-AE`……）为`'arab'`；`ar-MA`、`ar-DZ`、`ar-TN`、`ar-LY`、`ar-MR`和`ar-EH`为`'latn'`；波斯语（`fa`）、普什图语（`ps`）和印度乌尔都语（`ur-IN`）为`'arabext'`；其他语言，包括巴基斯坦乌尔都语，均为`'latn'`。CLDR对不带地区的`ar`和`ar-AE`给出`latn`；马什里克和海湾地区的阿拉伯文图书印的是٠–٩，Postext以图书为准。标签中注明数字系统的（`ar-MA-u-nu-arab`）照其所注。以文档数字编号的页面把`arabic-indic`或`persian`记为`pageNumberFormat`，PDF页码标签因此显示相同的数字。未知的值按语言处理，并报告为`unknownNumerals`。
+- `'latn'`：输出西文阿拉伯数字 `0–9`。
+- `'arab'`：输出阿拉伯-印度数字 `٠–٩`。
+- `'arabext'`：输出波斯（扩展阿拉伯-印度）数字 `۰–۹`。
 
-作者输入的数字三种数字系统都能读取：列表项`٣.`从3开始，`{startAt=٥}`、`:::numbering{startAt=٥}`、`:::space{lines=٢}`和`:::part{number="٣"}`（用于`{numberDecimal}`）都能读出其值。
+该项只影响十进制类格式（`decimal`、列表的 `arabic` 或保持默认）；你在配置中显式指定的其他样式一律原样保留——例如 `lower-roman` 仍输出 `i, ii, iii`，拉丁文文档中显式指定的 `arabic-indic` 仍输出 `١, ٢, ٣`。正文里直接写下的数字也绝不会被改写。
+
+默认值 `'auto'` 会通过 `defaultNumeralsFor(tag)` 根据 `locale` 自动匹配：
+
+- **阿拉伯-印度数字**（`'arab'`）：不带地区或地区位于马格里布以外的阿拉伯语标签（如 `ar`、`ar-EG`、`ar-SA`、`ar-AE`）。虽然 CLDR 对不带地区的 `ar` 和 `ar-AE` 默认给出 `latn`，但马什里克与海湾地区图书出版历来印作 `٠–٩`，Postext 从书刊惯例。
+- **西文阿拉伯数字**（`'latn'`）：马格里布地区的阿拉伯语（`ar-MA`、`ar-DZ`、`ar-TN`、`ar-LY`、`ar-MR`、`ar-EH`），以及除下面提及语种外的其余所有语言（含巴基斯坦乌尔都语）。
+- **波斯数字**（`'arabext'`）：波斯语（`fa`）、普什图语（`ps`）与印度乌尔都语（`ur-IN`）。
+
+若语言标签中已显式指定数字系统（如 `ar-MA-u-nu-arab`），则以标签所注为准。使用非拉丁数字编排页码时，页面会把 `arabic-indic` 或 `persian` 记录为 `pageNumberFormat`，使 PDF 页码标签与版面显示保持一致。遇到不认识的 `numerals` 值时，引擎回退到语言默认值并报告 `unknownNumerals`。
+
+作者在 Markdown 源码中输入的数字则同时兼容三套数字系统：列表项 `٣.` 会从 3 开始计数，`{startAt=٥}`、`:::numbering{startAt=٥}`、`:::space{lines=٢}` 以及 `:::part{number="٣"}`（供 `{numberDecimal}` 读取）均能直接识别。
 
 ```ts
 const config: PostextConfig = { locale: 'ar' };                     // ١، ٢، ٣
@@ -276,11 +325,13 @@ const forced: PostextConfig = { locale: 'ar', numerals: 'latn' };   // 1, 2, 3
 
 ### 文本方向
 
-顶层的`direction`设定文档的基本方向：`'ltr'`、`'rtl'`或`'auto'`（默认值）。`'auto'`在`locale`的文字从右到左书写时（阿拉伯文、波斯文、乌尔都文、希伯来文、叙利亚文、塔纳文、恩科文、阿德拉姆文等，由`directionOf(tag)`判断）为`'rtl'`，否则为`'ltr'`。从右到左的文档在镜像的版框中排版：各行从右边开始，第一栏在右边，缩进、列表标记、浮动体、脚注和标注框都位于右侧，[`page.binding: 'auto'`](/zh/docs/configuration-page-layout#装订)让它在右侧装订。只有这样的文档，解析后的配置才带有`direction: 'rtl'`，所以从左到右的文档解析结果与以前相同。未知的值按`'auto'`读取，并报告为`unknownConfigValue`。Unicode双向算法（UAX #9）在两种方向中都安排每行各段的顺序：英文书中的阿拉伯文引文在原位从右到左读。
+顶层 `direction` 设定整部文档的基本行文方向：`'ltr'`（从左到右）、`'rtl'`（从右到左）或 `'auto'`（默认）。设为 `'auto'` 时，只要 `locale` 采用从右到左书写的文字（如阿拉伯文、波斯文、乌尔都文、希伯来文、叙利亚文、塔纳文、恩科文、阿德拉姆文等，由 `directionOf(tag)` 判定），即解析为 `'rtl'`，否则为 `'ltr'`。
 
-在文档内部，标题或`:::`容器可以带`{dir=ltr}`或`{dir=rtl}`，行内的`:ltr[…]`和`:rtl[…]`把一段文字隔离开（见[标记中的文本方向](/zh/docs/document-format-inline#标记中的文本方向)）；表格资源可以设`table.direction`。与文档方向相反的块保留自己的起始侧：它的缩进、列表标记和末行的齐边都移到其文字开始的一侧。
+从右到左的出版物会在镜像后的版心框架中排布：行从右边起笔，第一栏位于右侧，首行缩进、列表标记、浮动体、脚注和标注框均靠右对齐，而 [`page.binding: 'auto'`](/zh/docs/configuration-page-layout#装订) 也会自动让书在右侧装订。只有当文档真正从右到左排版时，解析后的配置才会显式带有 `direction: 'rtl'`，从而保持从左到右文档的解析结构不变。未知取值会回退为 `'auto'` 并发出 `unknownConfigValue` 警告。在每一行内部，Unicode 双向算法（UAX #9）都会保证混排文本的阅读顺序自然无误——例如英文书中引用的阿拉伯文短语会就地从右向左排印。
 
-凡是指明某一侧的设置，指的都是文字或文字流的一侧，而不是纸面的一侧，所以为英文书做的设计在书改为阿拉伯文后照样可用。`'start'`和`'end'`可以作为明确的名称使用：
+在正文章节内，标题或 `:::` 容器都可以附加 `{dir=ltr}` 或 `{dir=rtl}` 属性，行内片段可通过 `:ltr[…]` 与 `:rtl[…]` 进行方向隔离（见[标记中的文本方向](/zh/docs/document-format-inline#标记中的文本方向)），表格资源也可单独配置 `table.direction`。与整书方向相反的文本块会保留自身的起始侧——它的缩进、列表符号以及末行的齐边方向，都会自动移到自身文字起笔的那一侧。
+
+为了让你为英文书籍设计的样式模板在改排阿拉伯文后依然适用，Postext 中绝大多数表示方位的设置指的都是文字流或文字本身的逻辑侧，而非物理纸面的左右；必要时你也可以直接使用更明确的 `'start'` 与 `'end'`：
 
 <table>
   <thead>
@@ -291,44 +342,44 @@ const forced: PostextConfig = { locale: 'ar', numerals: 'latn' };   // 1, 2, 3
     </tr>
   </thead>
   <tbody>
-    <tr><td>正文、标题、段落样式、篇名页、脚注和标注框正文的<code>textAlign</code>；题注及题注注释的<code>align</code></td><td>文字的两侧：<code>'left'</code>是一行开始的一侧，阿拉伯文段落即右侧，两端对齐段落的末行也排向这一侧。</td><td><code>'left'</code>和<code>'right'</code>的同义词。解析后的配置只带<code>'left'</code> / <code>'right'</code>；保存的配置保留原来写的值。</td></tr>
-    <tr><td>表格单元格的<code>align</code></td><td>单元格文字的两侧，按表格的方向（<code>table.direction</code>）读取。</td><td>同义词，按表格的方向读取。</td></tr>
-    <tr><td><code>placement.align</code>（浮动体、窄图）</td><td>文字流的两侧：在从右到左的书中<code>'left'</code>是纸面的右侧。</td><td>同义词。</td></tr>
-    <tr><td>标注框的<code>stripe.side</code>、<code>icon.cornerSide</code>、<code>labelTab.position</code>（<code>'top-start'</code>、<code>'top-end'</code>）</td><td>文字流的两侧，对同一页上的所有标注框都相同。</td><td>标注框自身的方向（阿拉伯文书中的<code>:::callout&#123;dir=ltr&#125;</code>从纸面左侧开始）。</td></tr>
-    <tr><td>页眉和页脚的槽位；锚定在纸面上的设计元素</td><td>纸面的两侧。</td><td>仅限文本元素：元素自身<code>direction</code>的起始和结束。</td></tr>
+    <tr><td>正文、标题、段落样式、篇名页、脚注与标注框正文的 <code>textAlign</code>；题注及题注附注的 <code>align</code></td><td>文字的逻辑两侧：<code>'left'</code> 代表行首一侧，在阿拉伯文段落中即为右侧，两端对齐段落的末行也向该侧对齐。</td><td><code>'left'</code> 与 <code>'right'</code> 的同义词。解析后的配置只保留 <code>'left'</code> / <code>'right'</code>；保存的配置文件仍保留原始写法。</td></tr>
+    <tr><td>表格单元格的 <code>align</code></td><td>单元格文字的逻辑两侧，依表格自身方向（<code>table.direction</code>）解析。</td><td>同义词，依表格方向解析。</td></tr>
+    <tr><td><code>placement.align</code>（浮动体、窄图）</td><td>文字流的逻辑两侧：在从右到左的书中，<code>'left'</code> 对应纸面的右侧。</td><td>同义词。</td></tr>
+    <tr><td>标注框的 <code>stripe.side</code>、<code>icon.cornerSide</code>、<code>labelTab.position</code>（<code>'top-start'</code>、<code>'top-end'</code>）</td><td>文字流的逻辑两侧，同一页上的所有标注框保持统一。</td><td>跟随标注框自身的方向（例如阿拉伯文书中的 <code>:::callout&#123;dir=ltr&#125;</code> 会靠向纸面物理左侧）。</td></tr>
+    <tr><td>页眉与页脚槽位；锚定在纸面上的设计元素</td><td>纸面的物理左右两侧。</td><td>仅限文本元素：取该元素自身 <code>direction</code> 的起始侧与结束侧。</td></tr>
   </tbody>
 </table>
 
-`placement.rotate`在镜像页面上保持物理含义：顺时针旋转的图在纸面上也是顺时针旋转。读取版面的宿主程序可以在每页找到镜像版框（带`direction: 'rtl'`的`VDTPage.flow`，`pageIsMirrored(page)`），在`VDTLine.order`中找到每行各段的视觉顺序；`flowToPage`和`pageToFlow`在文字流与纸面之间换算。见[阿拉伯文排版](/zh/docs/arabic-layout#文字方向与双向算法)。
+注意，`placement.rotate` 在镜像页面上仍保持物理方向含义：顺时针旋转的图片在纸面上依然是顺时针旋转。集成版面数据的宿主程序可在每一页读取镜像后的流框（带有 `direction: 'rtl'` 的 `VDTPage.flow`，可用 `pageIsMirrored(page)` 判断），并在 `VDTLine.order` 中取得每行各片段的视觉排列顺序；`flowToPage` 与 `pageToFlow` 负责在文字流坐标与物理纸面坐标之间换算。详见[阿拉伯文排版](/zh/docs/arabic-layout#文字方向与双向算法)。
 
 ```ts
 const arabic: PostextConfig = { locale: 'ar' };                        // 从右到左，右侧装订
-const english: PostextConfig = { locale: 'en', direction: 'rtl' };     // 强制设定；很少需要
+const english: PostextConfig = { locale: 'en', direction: 'rtl' };     // 强制设定方向；极少需要
 ```
 
 
 ## 语言与文字
 
-Postext能排从左到右书写的拼音文字，以及横排和竖排的中文和日文。[中文排版](/zh/docs/chinese-layout)和[日文排版](/zh/docs/japanese-layout)介绍它们的排法和相关设置；对应的配置键位于[东亚排版](/zh/docs/configuration-east-asian#东亚排版)、[竖排](/zh/docs/configuration-page-layout#竖排)和[装订](/zh/docs/configuration-page-layout#装订)。各种文字的支持情况如下：
+Postext 开箱支持从左到右书写的拼音文字、从右到左书写的文字，以及横排与竖排的中文和日文。深入的排版细则可参阅[中文排版](/zh/docs/chinese-layout)与[日文排版](/zh/docs/japanese-layout)，相关配置键位于[东亚排版](/zh/docs/configuration-east-asian#东亚排版)、[竖排](/zh/docs/configuration-page-layout#竖排)和[装订](/zh/docs/configuration-page-layout#装订)。各文字系统的具体支持如下：
 
-- **中文**：段落中的CJK字符多于词间空格时，由CJK排版器处理：行在字符之间断开，遵守`cjk.lineBreak`的避头尾规则（行首不出现。、」或ー，行尾不出现「或（），——和……不拆开，数字连同其符号、拉丁文单词都保持完整；两端对齐的行在字符之间均匀分配空白以填满行长。标点宽度、标点悬挂、汉字与拉丁文之间的间距、字符网格、着重号、专名号和书名号、注音以及双行夹注，都按`locale`的地区处理，横排和竖排（`layout.writingMode: 'vertical-rl'`）都一样。只引用少量CJK词语的拉丁文段落保持最优断行，并可以在这些词语旁边断行；拉丁文中引用的CJK括号、间隔号或全角符号（〈h〉、％）不会改变任何处理。
-- **日文**：使用同一个排版器，从postext 1.16起有自己的规则，即W3C《日文排版需求》（JLReq）和JIS X 4051的规则：`ja`语言标签对应`japan`地区，该地区的auto值设定JLReq的禁则级别（小假名和ー从不出现在行首）、带相邻标点挤压的全角标点、？！之后空一个字宽、段首开括号排在缩进的后半个字宽中、文字上方的芝麻点着重号、『』书名号、按1:2:1排开的振假名、日文编号、注释以及按读音排序的索引。更早的版本按中国大陆中文的默认值排日文。
-- **韩文**：使用同一个排版器，不断词，但采用中国大陆中文的默认值：它自己的规范（KLREQ）尚未实现。韩文除了在空格处断行，也在音节之间断行。
-- **希腊文**：用自己的断词模式，单调正字法（`el`）或多调正字法（`grc`），二合字母和双元音不拆开（`ευ-χα-ρι-στώ`、`δια-δι-κα-σία`）。排成大写的文字（段落、标题和标签样式，标注框标题，书眉，设计文字，交叉引用和标签的大小写，漫画嵌字）去掉重音符（tonos）、气符、钝音符、扬抑符和下写的iota，保留分音符（dialytika）：*Καλημέρα*变为ΚΑΛΗΜΕΡΑ，*αϋπνία*变为ΑΫΠΝΙΑ，*Μοῦσα*变为ΜΟΥΣΑ。引用能识别希腊语的定位词σ.、σσ.、κεφ.、εικ.、τόμ.和σημ.。
-- **俄语和其他用西里尔字母书写的语言**（乌克兰语、白俄罗斯语、保加利亚语、塞尔维亚语、马其顿语、哈萨克语、吉尔吉斯语、鞑靼语、巴什基尔语、塔吉克语、蒙古语）用各自的模式断词，并采用各自的印刷习惯：短词、姓名缩写和数字与相邻的词连在一起，注释按页编号，表题独占一行，用字母和文字编号，书脊文字由下往上。[西里尔文排版](/zh/docs/cyrillic-layout)逐项说明，并指出哪些语言具备。
-- **阿拉伯文及其他从右到左的文字**（波斯文、乌尔都文、希伯来文等）从右到左排，具体做法见[阿拉伯文排版](/zh/docs/arabic-layout)。文档的[`direction`](#文本方向)由`locale`的文字决定，Unicode双向算法安排每行中拉丁词和数字的顺序，书在右侧装订、第一栏在右边，引擎生成的每个数字都采用该地区的[数字](#文档数字)。含阿拉伯字母的词从不断词、加字距或切开；两端对齐的阿拉伯文行在空格处拉伸，也用卡希达（kashida）拉伸。元音符号、强调、脚注和阿拉伯文的内置字符串见[阿拉伯文](#阿拉伯文)。波斯文、乌尔都文和希伯来文有方向、数字和整词规则，但没有自己的内置字符串。
+- **中文**：当段落中的 CJK 字符数多于词间空格时，引擎自动切换至 CJK 排版器：按字符边界断行，严格遵守 `cjk.lineBreak` 避头尾规则（行首不出现 `。`、`、`、`」`、`ー`，行尾不出现 `「`、`（`，而 `——`、`……`、带符号数字与拉丁单词均保持完整）；两端对齐行则将多余空白均匀分配到字间以填满行宽。标点挤压与宽度、标点悬挂、中西文混排间距、字格网格、着重号、专名号、书名号、注音及双行夹注，全部依照 `locale` 所属地区处理，横排与竖排（`layout.writingMode: 'vertical-rl'`）一视同仁。若一段拉丁文仅夹引少量汉字，它仍保持最优断行模式，并可在汉字旁断行；若在拉丁文中引用 CJK 括号、间隔号或全角符号（如 `〈h〉`、`％`），也不会误触发 CJK 模式。
+- **日文**：使用同一 CJK 排版器，并自 postext 1.16 起配备遵循 W3C《日文排版需求》（JLReq）与 JIS X 4051 的专属规则：`ja` 语言标签会自动启用 `japan` 地区预设，其 `auto` 默认值囊括 JLReq 禁则级别（小假名与长音符 `ー` 绝不置于行首）、带相邻标点挤压的全角标点、`？！` 后空一字宽、段首开括号落入缩进的后半个字格、芝麻点着重号、`『』` 书名号、按 1:2:1 分布的振假名、日文编号、注释及按读音排序的索引。更早版本曾借用中国大陆中文的默认值。
+- **韩文**：使用同一排版器，不做连字符断词，当前暂沿用中国大陆中文的默认值（专门的 KLREQ 规范尚未实现）。韩文除在空格处断行外，也可在音节间断行。
+- **希腊文**：使用专属的单调正字法（`el`）或多调正字法（`grc`）断词模式，二合字母与双元音不会被拆散（`ευ-χα-ρι-στώ`、`δια-δι-κα-σία`）。在全大写排版场景（段落、标题、标签、标注框题名、书眉、设计文本、交叉引用、漫画嵌字等）下，引擎会依规范去掉重音符（tonos）、气符、钝音符、扬抑符与下写 iota，同时保留分音符（dialytika）：*Καλημέρα* 变为 ΚΑΛΗΜΕΡΑ，*αϋπνία* 变为 ΑΫΠΝΙΑ，*Μοῦσα* 变为 ΜΟΥΣΑ。引文解析器亦能识别希腊语定位词（`σ.`、`σσ.`、`κεφ.`、`εικ.`、`τόμ.`、`σημ.`）。
+- **俄语及其他西里尔文语言**（乌克兰语、白俄罗斯语、保加利亚语、塞尔维亚语、马其顿语、哈萨克语、吉尔吉斯语、鞑靼语、巴什基尔语、塔吉克语、蒙古语）：各自配有专属断词模式与本土印刷惯例，包括将短前置词、姓名缩写及数字与相邻词连排、脚注按页重新编号、表题独立成行、西里尔字母编号与拼写数字，以及由下往上的书脊文字。详情与语种对照见[西里尔文排版](/zh/docs/cyrillic-layout)。
+- **阿拉伯文及其他从右到左文字**（波斯文、乌尔都文、希伯来文等）：整书从右到左排版，详见[阿拉伯文排版](/zh/docs/arabic-layout)。文档[`direction`](#文本方向)由 `locale` 自动推导，Unicode 双向算法负责行内拉丁词与数字的顺序，装订边与第一栏均移至右侧，引擎生成的数字自动切换为当地[数字系统](#文档数字)。含阿拉伯字母的词绝不拆词、不断词，也不加字距；阿拉伯文两端对齐时会同时利用词间空格与卡希达（kashida）优雅拉伸行长。元音符号、强调方式、脚注与阿拉伯文内置文本详见下文[阿拉伯文](#阿拉伯文)。波斯文、乌尔都文与希伯来文同样享有方向、数字与整词保护，暂未内置本地化图表字符串。
 
-断词模式内置二十一种语言（`en-us`、`es`、`fr`、`de`、`it`、`pt`、`ca`、`nl`，希腊语的单调正字法`el`和多调正字法`grc`，以及西里尔文的`ru`、`uk`、`be`、`bg`、`sr`、`mk`、`kk`、`ky`、`tt`、`ba`、`tg`和`mn`）；内置的资源类型和接续文字有这二十一种语言以及中文、日文和阿拉伯文。中文、日文、韩文和从右到左书写的语言不断词。其他语言用美式英语模式断词并在控制台警告，内置字符串用英文。这类文档请设置`hyphenation.enabled: false`，并传入用该语言写的`resourceTypes`和`tableStyle`接续文字。
+总而言之，Postext 内置了二十一种语言的断词模式（`en-us`、`es`、`fr`、`de`、`it`、`pt`、`ca`、`nl`、单调希腊语 `el`、多调希腊语 `grc`，以及十二种西里尔语言 `ru`、`uk`、`be`、`bg`、`sr`、`mk`、`kk`、`ky`、`tt`、`ba`、`tg`、`mn`），并为上述语种加上中文、日文与阿拉伯文提供了内置资源类型和接续文本。中文、日文、韩文及从右到左语言默认不断词。其他暂未覆盖的语言会回退采用美式英语断词（并在控制台警告）与英文标签——编排这类文档时，请设置 `hyphenation.enabled: false`，并自行提供本地化的 `resourceTypes` 与 `tableStyle` 接续文本。
 
 
 ## 阿拉伯文
 
-以下设置服务于阿拉伯字母文本；对用其他文字书写的文档，它们都不起作用。[阿拉伯文排版](/zh/docs/arabic-layout)把它们与阿拉伯文书籍的其余部分（方向、装订、数字、诗体、目录和索引）放在一起说明。
+以下精细配置专用于阿拉伯字母文本，对其余文字系统不产生任何影响。若想全面了解阿拉伯文书籍排版——涵盖文字方向、装订、数字、古典诗体、目录与索引——请阅读[阿拉伯文排版](/zh/docs/arabic-layout)。
 
-- **元音符号与行距。** 标注元音的文本中，元音符号（fatḥa、kasra、shadda、tanwīn、短竖alif、《古兰经》符号）叠在字母上方和下方，占用行距，行距不会因此加大。每个带元音符号的行都会记下笔画伸到多远（`VDTLine.markInk`），渲染器的栏裁剪会把每栏首行和末行的符号包含在内。某个词上方的符号碰到上一行正上方那个词下垂的字母或符号时，构建会报告该段落（`arabicMarksExceedLeading`，显示在沙盒的“检查”面板中）。只比较上下相叠的词。部分标注元音的文本宜用约1.7–1.85 em的`lineHeight`，全部标注元音的诗句宜用1.9–2.1 em。
-- **强调。** 阿拉伯文字体没有斜体，所以在`locale`用阿拉伯字母书写的文档中，`*…*`默认排成粗体（`bodyText.emphasis: 'auto'`）。`'color'`把它排成正体并用`italicColor`，`'overline'`在词上加一条线，即阿拉伯文书籍中的khaṭṭ fawqī。该设置作用于所有用正文字体排的文本：段落、列表、引用块、段落样式、标注框正文、注释和标题。题注、表格单元格、目录和索引保留各自的斜体设置。无论选哪种，引擎都不会把阿拉伯字母排斜：斜体片段中的阿拉伯文词排成正体，其中的拉丁文词保持斜体。在这类文档中，引用块默认为正体。
-- **Tashkīl。** `bodyText.tashkil: 'strip'`从排版文本中去掉元音符号和《古兰经》符号，用于由标注元音的底本制作不标元音的版本：fatḥa、ḍamma、kasra及其tanwīn、sukūn、shadda、短竖alif（هٰذا变成هذا），以及U+0656–U+065F和U+06D6–U+06ED的符号。`'strip-vowels'`保留shadda，大多数现代书籍就是这样印的。hamza和madda保留（أ إ آ是字母，用组合符号输入时也一样）。源文本保留其符号；行、标题和目录不带符号排出，每个排出的字符仍对应它在源文本中的位置。
-- **脚注。** `footnotes.markerTemplate: '({n})'`用文档数字写出注码“(١)”，`numbering: 'page'`让编号每页重新开始，`noteNumberPosition: 'inline'`把注文自己的编号排在行内。分隔线和注文编号位于栏的起始一侧，在从右到左的书中即右侧。
-- **整词。** 含阿拉伯字母的词从不断词、切开或加字距，无论是在阿拉伯文书中还是被其他语言的书引用。为阿拉伯文文本设置`letterSpacing`的样式会被报告（`joiningScriptLetterSpacing`），比所在行还宽的词会超出该行，同样会被报告（`unbreakableWordOverflow`）。见[阿拉伯文排版](/zh/docs/arabic-layout#连写成形与整词)。
-- **卡希达与诗体。** 两端对齐的阿拉伯文行除了在空格处，还用卡希达拉伸（`bodyText.kashida`，见[阿拉伯文的卡希达](/zh/docs/justification#阿拉伯文的卡希达)）；古典诗用`:::verse`排成每行一联、两个等宽的半行（见[`:::verse`](/zh/docs/document-format-directives#verse)）。
-- **索引。** 阿拉伯文索引按字母顺序排序，并忽略冠词ال（`index.ignoreArticle`）、元音符号和hamza的承载字母；见[索引](/zh/docs/configuration-notes-references#索引)。
+- **元音符号与行距**：在标注元音的文本中，元音符号（fatḥa、kasra、shadda、tanwīn、短竖 alif 与《古兰经》符号）叠落在字母上下方，占用的就是既有行距，引擎不会擅自撑高行距。每一行都会将符号笔画的实际纵向墨迹范围记录在 `VDTLine.markInk` 中，渲染器裁剪栏边界时会自动把首行与末行的上下符号包含进去。若某词上方的符号碰到了上一行正上方对应词的下伸部或下方符号，构建阶段会在 Sandbox 的“检查”面板中发出 `arabicMarksExceedLeading` 警告（仅在上下垂直对齐的词之间检测）。经验上，部分标音文本建议将 `lineHeight` 设为 `1.7–1.85em`，全标音诗句建议设为 `1.9–2.1em`。
+- **强调**：传统阿拉伯文排版不用斜体。因此当 `locale` 使用阿拉伯字母时，`bodyText.emphasis: 'auto'`（默认）会将 `*…*` 排作粗体。设为 `'color'` 会保持正体并使用 `italicColor` 着色；设为 `'overline'` 则在词语上方加一条横线，即阿拉伯文书籍传统的 *khaṭṭ fawqī*。该选项作用于所有正文字体排印的区域：段落、列表、引用块、段落样式、标注框正文、注释与标题；题注、表格单元格、目录与索引仍沿用各自的斜体设置。无论哪种模式，引擎都不会强行把阿拉伯字母倾倒成伪斜体——混排斜体片段中的阿拉伯文始终保持直立，拉丁文词则正常斜体。引用块在阿拉伯文书中也默认排作正体。
+- **Tashkīl**：设置 `bodyText.tashkil: 'strip'` 可在排版阶段剥离元音符号与《古兰经》符号，非常适合从全标音底本直接生成不标音的现代普及版。它会移除 fatḥa、ḍamma、kasra 及其 tanwīn、sukūn、shadda、短竖 alif（`هٰذا` 变成 `هذا`），以及 U+0656–U+065F 与 U+06D6–U+06ED 区间的符号。设为 `'strip-vowels'` 则会保留叠音符号 shadda，与大多数现代印本的做法一致。hamza 与 madda 始终保留（`أ`、`إ`、`آ` 即使以组合形式输入也视作独立字母）。原始 Markdown 文本保持原貌，排出的每个字符依然精准映射回源文件偏移。
+- **脚注**：使用 `footnotes.markerTemplate: '({n})'` 可按文档数字排成带括号的注码（如 `(١)`），`numbering: 'page'` 让脚注每页重新起算，`noteNumberPosition: 'inline'` 将注文前的编号排入基线行内。脚注分隔线与注码一律靠向栏的起始侧——在从右到左的书中就是右侧。
+- **整词保护**：任何包含阿拉伯字母的词在任何情况下都不会断词、从中间切开或加字距——哪怕是插在英文或其他语言书里的阿拉伯文引语。若样式强行为阿拉伯文设置了 `letterSpacing`，引擎会发出 `joiningScriptLetterSpacing` 警告；宽于所在栏宽的词会整词溢出并报告 `unbreakableWordOverflow`。详见[阿拉伯文排版](/zh/docs/arabic-layout#连写成形与整词)。
+- **卡希达与诗体**：两端对齐的阿拉伯文行除了拉伸词间空格外，还会借助卡希达（kashida）优雅拉长连笔笔画（`bodyText.kashida`，见[阿拉伯文的卡希达](/zh/docs/justification#阿拉伯文的卡希达)）；古典阿拉伯诗歌则可用 `:::verse` 排成每行一联、左右两个等宽半行的标准格律版式（见[`:::verse`](/zh/docs/document-format-directives#verse)）。
+- **索引**：阿拉伯文书后索引按字母顺序归并排序，自动忽略定冠词 `ال`（`index.ignoreArticle`）、元音符号以及 hamza 的承载字母。详见[索引](/zh/docs/configuration-notes-references#索引)。

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuración: texto base',
   sidebarTitle: 'Texto base',
-  description: 'Cómo se configura la tipografía del texto corrido: la fuente, el cuerpo y el interlineado, los colores, las sangrías, las citas, la poesía, las tabulaciones y las letras capitulares',
+  description: 'Cómo configurar la tipografía del texto corrido: fuente, cuerpo, interlineado, colores, justificación, partición de líneas, citas, verso, tabulaciones y letras capitulares.',
   lang: 'es',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "Esta página reúne los ajustes del texto principal de un libro. Eliges su tipo de letra, su tamaño y el espacio entre sus líneas, y el color de las palabras en negrita y en cursiva. Fijas la sangría de la primera línea y el espacio entre párrafos. La página también explica las citas que se separan del texto, los poemas, las tabulaciones para el texto en columnas y la letra grande con la que empiezan algunos capítulos. La separación silábica, los encabezados y las listas tienen páginas propias.",
+  plainSummary: "Esta página reúne los ajustes tipográficos del texto corrido de tu publicación. Aquí eliges la familia tipográfica, el cuerpo, el interlineado, el color del texto y de los énfasis, las sangrías y el comportamiento de la justificación y el corte de líneas. También encontrarás cómo dar estilo a citas destacadas, poemas, tabulaciones alineadas y letras capitulares de apertura. Además, incluye convenciones de composición listas para aplicar según la tradición tipográfica de cada idioma. La separación silábica, los encabezados y las listas se detallan en sus propias páginas.",
 };
 
 # Configuración: texto base
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Texto base
 
-La propiedad `bodyText` controla la tipografía de todo el texto de los párrafos.
+El bloque `bodyText` define la voz tipográfica de tu libro: cómo se ven y se componen los párrafos del texto corrido, desde la fuente y el interlineado hasta el algoritmo de justificación, las reglas contra repeticiones o cortes incómodos y las opciones de citas, verso y tabulaciones.
 
 <Illustration name="TypographyScale" data='{"title": "Escala tipográfica", "desc": "La jerarquía tipográfica, de H1 al texto pequeño, con los tamaños relativos de los encabezados, el texto base y los pies.", "caption": "Con una escala coherente, la jerarquía se lee de un vistazo.", "rows": [{"role": "H1", "sample": "Encabezado 1", "size": "32px"}, {"role": "H2", "sample": "Encabezado 2", "size": "24px"}, {"role": "H3", "sample": "Encabezado 3", "size": "20px"}, {"role": "Base", "sample": "Texto base", "size": "16px"}, {"role": "Pequeño", "sample": "Pie / nota", "size": "13px"}]}' />
 
@@ -37,91 +37,91 @@ La propiedad `bodyText` controla la tipografía de todo el texto de los párrafo
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>Familia tipográfica del texto base. Cualquier fuente de Google Fonts, del sistema o declarada en [`customFonts`](/es/docs/configuration-fonts-colors-viewers#fuentes-personalizadas). Una sola familia, no una lista de fuentes de CSS (véase más abajo).</td>
+      <td>Familia tipográfica del texto corrido. Admite cualquier fuente de Google Fonts, instalada en el sistema o registrada en <a href="/es/docs/configuration-fonts-colors-viewers#fuentes-personalizadas"><code>customFonts</code></a>. Debe ser una única familia, nunca una lista CSS con respaldos (véase más abajo).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>las de la fuente</td>
-      <td>Las cifras del texto corrido: <code>'oldstyle'</code> para la prosa de un libro. Los estilos de párrafo, las tablas, los pies, las listas y el cuerpo de los recuadros que toman la familia del cuerpo también las toman. Véase [Estilos de cifras](/es/docs/configuration-fonts-colors-viewers#estilos-de-cifras).</td>
+      <td>Estilo de cifras del texto corrido (por ejemplo, <code>'oldstyle'</code> para integrar los números en prosa editorial). Los estilos de párrafo, tablas, pies, listas y cuerpos de recuadro que hereden la familia del texto base adoptan también este estilo. Véase <a href="/es/docs/configuration-fonts-colors-viewers#estilos-de-cifras">Estilos de cifras</a>.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>8 pt</code></td>
-      <td>Cuerpo base del texto.</td>
+      <td>Cuerpo base del texto corrido.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espacio vertical entre líneas. Las unidades relativas (em, rem) se escalan con el cuerpo.</td>
+      <td>Distancia vertical entre líneas base. Las unidades relativas (<code>em</code>, <code>rem</code>) escalan proporcionalmente con <code>fontSize</code>.</td>
     </tr>
     <tr>
       <td><code>paragraphSpacing</code></td>
       <td><code>boolean | Dimension</code></td>
       <td><code>false</code></td>
-      <td>El espacio entre dos párrafos. <code>true</code> inserta una línea en blanco (igual a <code>lineHeight</code>), como hacen algunas editoriales; una medida como <code>&#123; value: 2, unit: 'mm' &#125;</code> o <code>0.33em</code> del cuerpo del texto deja exactamente ese espacio, en el texto corrido, en los recuadros y en los marcos de las páginas compuestas. Una medida que no sea un número entero de líneas saca los párrafos de la rejilla base; el siguiente bloque que se ajusta a ella (un título, el último elemento de una lista, una fórmula destacada) devuelve el texto a la rejilla. Es el mismo espacio que <code>paragraphStyles[].spaceBetween</code>, que lo sustituye dentro de un contenedor <code>:::paragraphs</code>. Un recuadro fija el suyo en <code>calloutStyles[].body.paragraphSpacing</code>.</td>
+      <td>Separación vertical entre párrafos consecutivos. Con <code>true</code> añade una línea en blanco entera (equivalente a <code>lineHeight</code>); con una medida explícita —como <code>&#123; value: 2, unit: 'mm' &#125;</code> o <code>0.33em</code>— deja exactamente ese espacio en el texto corrido, en recuadros y en marcos de páginas compuestas. Si esa medida no es un múltiplo entero del interlineado, los párrafos se despegan de la rejilla base hasta que el siguiente bloque alineado (un encabezado, el cierre de una lista o una fórmula en bloque) devuelve el flujo a la rejilla. Dentro de <code>:::paragraphs</code> prevalece <code>paragraphStyles[].spaceBetween</code>, y en recuadros, <code>calloutStyles[].body.paragraphSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Empieza cada párrafo del cuerpo y cada cita en una línea de la rejilla: el espacio de encima se redondea hasta la siguiente, termine como termine el bloque anterior (un título fuera de la rejilla, un recuadro o una figura con márgenes exactos). <code>false</code> deja el párrafo donde lo dejó el bloque anterior. Un párrafo dentro de un contenedor <code>:::paragraphs</code> sigue en su lugar el <code>snapTopToGrid</code> de su estilo, y el verso el de su estilo de párrafo, o este cuando no tiene. Para recuperar la rejilla solo bajo un título fuera de ella, usa el <code>regainGrid</code> del título. En el Sandbox: <strong>Empezar los párrafos en una línea de la rejilla</strong>.</td>
+      <td>Fuerza que cada párrafo del cuerpo y cada cita empiece sobre una línea de la rejilla base, redondeando el espacio previo hasta la siguiente línea disponible sin importar dónde acabara el bloque anterior (un título fuera de rejilla, un recuadro o una figura). Con <code>false</code>, el párrafo arranca justo donde terminó el bloque anterior. Dentro de <code>:::paragraphs</code> rige el <code>snapTopToGrid</code> de su estilo de párrafo (y en verso el de su estilo, o este si carece de uno). Si solo deseas recuperar la rejilla tras un título fuera de ella, usa <code>regainGrid</code> en el título. En el Sandbox: <strong>Empezar los párrafos en una línea de la rejilla</strong>.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Color del texto.</td>
+      <td>Color principal del texto corrido.</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color de los fragmentos en negrita. Se resuelve con la entrada <code>main-color</code> de la paleta por defecto, de modo que, al cambiar ese color, cambia el de todos los fragmentos en negrita del documento.</td>
+      <td>Color aplicado a los fragmentos en negrita. Por defecto enlaza con la entrada <code>main-color</code> de la paleta, así que cambiar el color principal actualiza automáticamente todas las negritas.</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color de los fragmentos en cursiva. Por defecto está vinculado a la paleta, igual que <code>boldColor</code>.</td>
+      <td>Color de los fragmentos en cursiva, también enlazado por defecto a la paleta igual que <code>boldColor</code>.</td>
     </tr>
     <tr>
       <td><code>referenceColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color de las etiquetas de <code>:ref</code> en línea (referencias a recursos). Por defecto está vinculado a la paleta, igual que <code>boldColor</code>. Sigue la paleta desde postext 1.5; hasta la 1.4 se quedaba en <code>#295AA3</code> fuera cual fuera el color principal.</td>
+      <td>Color de las referencias cruzadas en línea (<code>:ref</code>). Vinculado por defecto a la paleta desde postext 1.5 (hasta la 1.4 permanecía fijo en <code>#295AA3</code>).</td>
     </tr>
     <tr>
       <td><code>referenceBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compone las etiquetas de <code>:ref</code> en línea con la fuente en negrita. Una referencia conserva el énfasis del texto que la rodea (dentro de <code>***…***</code> sigue en negrita cursiva con cualquier valor); esta opción solo añade la negrita.</td>
+      <td>Pone en negrita las etiquetas <code>:ref</code> en línea. La referencia conserva además cualquier énfasis del contexto que la envuelve (dentro de <code>***…***</code> seguirá en negrita cursiva).</td>
     </tr>
     <tr>
       <td><code>referenceItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compone las etiquetas de <code>:ref</code> en línea en cursiva. Una referencia dentro de un texto en cursiva sigue en cursiva con cualquier valor.</td>
+      <td>Pone en cursiva las etiquetas <code>:ref</code> en línea (dentro de un tramo ya en cursiva seguirán en cursiva igualmente).</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'bold' | 'color' | 'overline'</code></td>
       <td><code>'auto'</code></td>
-      <td>Cómo se compone <code>*…*</code>: en cursiva, en negrita y con <code>boldColor</code>, en redonda con <code>italicColor</code> o en redonda con un filete sobre las palabras. <code>'auto'</code> es <code>'bold'</code> en un documento escrito en alfabeto árabe e <code>'italic'</code> en cualquier otro. Véase <a href="/es/docs/configuration-language#texto-árabe">Texto árabe</a>.</td>
+      <td>Cómo se representa visualmente <code>*…*</code>: en cursiva, en negrita con <code>boldColor</code>, en redonda con <code>italicColor</code> o en redonda con filete superior. En modo <code>'auto'</code> usa <code>'bold'</code> en documentos en alfabeto árabe e <code>'italic'</code> en el resto. Véase <a href="/es/docs/configuration-language#texto-árabe">Texto árabe</a>.</td>
     </tr>
     <tr>
       <td><code>tashkil</code></td>
       <td><code>'keep' | 'strip' | 'strip-vowels'</code></td>
       <td><code>'keep'</code></td>
-      <td>Signos vocálicos del árabe: como están escritos, quitados todos, o quitados salvo la shadda. Véase <a href="/es/docs/configuration-language#texto-árabe">Texto árabe</a>.</td>
+      <td>Tratamiento de los signos vocálicos en árabe: conservarlos tal como se escribieron, retirarlos todos o retirar las vocales conservando la <em>shadda</em>. Véase <a href="/es/docs/configuration-language#texto-árabe">Texto árabe</a>.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'justify'</code></td>
-      <td>Alineación del texto. <code>'left'</code> (o <code>'start'</code>) es el lado por el que empieza la línea: la derecha de un párrafo de derecha a izquierda (véase <a href="/es/docs/configuration-language#dirección-del-texto">Dirección del texto</a>). <code>'right'</code> (o <code>'end'</code>) es el lado por el que termina, y <code>'center'</code> centra cada línea. El texto justificado reparte el espacio a lo largo de cada línea para que los bordes queden rectos. Las últimas líneas de los párrafos justificados se componen en bandera, a su ancho natural, salvo cuando Knuth-Plass aceptó una última línea demasiado llena contando con la compresión del pegamento (glue): en ese caso, los espacios entre palabras se comprimen para que la línea encaje exactamente en la medida (semántica de glue-setting de TeX, aplicada de forma idéntica en los backends canvas, HTML y PDF).</td>
+      <td>Alineación de los párrafos. <code>'left'</code> (o <code>'start'</code>) alinea al inicio de línea (la derecha en párrafos RTL; véase <a href="/es/docs/configuration-language#dirección-del-texto">Dirección del texto</a>), <code>'right'</code> (o <code>'end'</code>) al final y <code>'center'</code> centra cada línea. Con <code>'justify'</code>, los espacios entre palabras se ajustan para enrasar ambos márgenes; la última línea se compone en bandera a su ancho natural, salvo si Knuth-Plass la aceptó comprimiendo el pegamento (<em>glue</em>), en cuyo caso se comprime exactamente a la medida (semántica TeX aplicada por igual en canvas, HTML y PDF).</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
@@ -139,218 +139,220 @@ La propiedad `bodyText` controla la tipografía de todo el texto de los párrafo
       <td><code>hyphenation</code></td>
       <td><code>HyphenationConfig</code></td>
       <td>activada, <code>'en-us'</code></td>
-      <td>Ajustes de la separación silábica automática. Véase más abajo.</td>
+      <td>Configuración de la separación silábica automática. Véase <a href="/es/docs/configuration-language#separación-silábica">Separación silábica</a>.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Sangría aplicada a la primera línea de cada párrafo (o a todas las líneas excepto la primera cuando la sangría francesa está activada).</td>
+      <td>Sangría aplicada a la primera línea de cada párrafo (o a todas excepto la primera si activas <code>hangingIndent</code>).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Cuando está activado, la sangría se aplica a todas las líneas excepto la primera (sangría francesa).</td>
+      <td>Activa la sangría francesa, desplazando hacia dentro todas las líneas del párrafo menos la primera.</td>
     </tr>
     <tr>
       <td><code>indentAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Cuando vale <code>false</code>, el primer párrafo inmediatamente posterior a un encabezado se compone sin sangría de primera línea, una convención tipográfica habitual en publicaciones científicas y en muchos estilos editoriales. Lo mismo vale para un párrafo justo después de una línea <a href="/es/docs/document-format-directives#space"><code>:::space</code></a>. Un recuadro que sale del texto entre ambos —en la columna lateral (<code>span: 'side'</code>), flotante en la cabeza o en el pie de una página, o fijo— y una figura flotante no cuentan: en su columna, el párrafo sigue al encabezado y se compone sin sangría. Un recuadro compuesto en el texto (<code>placement: 'here'</code>) sí cuenta, y el párrafo que lo sigue lleva sangría. No tiene efecto cuando <code>hangingIndent</code> está activado.</td>
+      <td>Con <code>false</code>, suprime la sangría de primera línea en el párrafo que sigue de inmediato a un encabezado o a una pausa <a href="/es/docs/document-format-directives#space"><code>:::space</code></a> —una norma clásica en tipografía editorial y científica—. Los recuadros sacados del flujo (laterales con <code>span: 'side'</code>, flotantes o fijos) y las figuras flotantes intermedios no rompen esa contigüidad, de modo que el párrafo sigue yendo sin sangría; en cambio, un recuadro insertado en el flujo (<code>placement: 'here'</code>) sí la interrumpe y el párrafo posterior lleva sangría. No tiene efecto cuando <code>hangingIndent</code> está activo.</td>
     </tr>
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Límite superior del espaciado entre palabras en texto justificado, expresado como multiplicador del ancho del espacio normal. Knuth-Plass mantiene dentro de él todas las líneas que el párrafo permite; para ello, primero separa una palabra con guion o reparte la holgura entre las líneas vecinas; una línea que ningún conjunto de cortes deja dentro del límite lo supera, y la que pasa de 3 veces el espacio normal se compone en bandera. Las líneas que superan esta proporción se consideran «flojas»: véase <a href="/es/docs/justification#líneas-que-el-algoritmo-no-puede-llenar">Líneas que el algoritmo no puede llenar</a>, y <code>maxJustifyTracking</code> para que tomen en su lugar un poco de espaciado entre letras.</td>
+      <td>Techo del espaciado entre palabras en líneas justificadas, como múltiplo del espacio normal. Knuth-Plass intenta mantener todo el párrafo bajo este límite dividiendo palabras o redistribuyendo la holgura en líneas vecinas; si ninguna partición evita rebasarlo la línea queda marcada como «floja», y si supera 3 veces el espacio normal se compone en bandera. Véase <a href="/es/docs/justification#líneas-que-el-algoritmo-no-puede-llenar">Líneas que el algoritmo no puede llenar</a> y <code>maxJustifyTracking</code>.</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Límite inferior del espaciado entre palabras en texto justificado, como multiplicador del ancho del espacio normal. Los dos límites acotan el cambio de cada espacio respecto a su propio ancho, contado en espacios de redonda: una línea que contiene un espacio en cursiva o en negrita, más estrecho o más ancho que el de la redonda, se pinta unas centésimas de espacio por debajo o por encima del límite dentro del cual se cortó. <code>lineWordSpacing(line)</code> da el número que acotan los límites; véase <a href="/es/docs/justification#implementación-de-postext">Separación silábica y justificación</a>.</td>
+      <td>Suelo del espaciado entre palabras en líneas justificadas, como múltiplo del espacio normal. Ambos límites acotan la variación respecto al ancho propio de cada espacio medida en espacios de redonda (por eso una línea con espacios en cursiva o negrita puede quedar unas centésimas por encima o por debajo del límite). <code>lineWordSpacing(line)</code> devuelve el valor exacto evaluado; véase <a href="/es/docs/justification#implementación-de-postext">Separación silábica y justificación</a>.</td>
     </tr>
     <tr>
       <td><code>maxJustifyTracking</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Espaciado entre letras máximo que puede tomar una línea justificada, en milésimas de cuadratín en uno u otro sentido (la unidad de InDesign: 10 = 0,01 em por carácter), cuando con solo sus espacios entre palabras se estiraría más allá de <code>maxWordSpacing</code> o se comprimiría por debajo de <code>minWordSpacing</code>. La parte del ajuste que pasa del límite va a las letras, así que los espacios de una línea floja vuelven a <code>maxWordSpacing</code> y una línea apretada cabe con <code>minWordSpacing</code>. Knuth-Plass lo tiene en cuenta al elegir los cortes, y solo en las líneas que el espaciado entre palabras llevaría por sí solo más allá de los límites: las demás líneas, la última de un párrafo (salvo que se desborde), una línea de una sola palabra y una línea con un chip no lo usan. La línea lo guarda como <code>letterSpacing</code>, y canvas, HTML y PDF lo pintan. Requiere <code>optimalLineBreaking</code>. Con <code>0</code> queda desactivado. Véase <a href="/es/docs/justification#espaciado-entre-letras-como-último-recurso">Espaciado entre letras como último recurso</a>.</td>
+      <td>Tolerancia máxima de espaciado entre letras —en milésimas de cuadratín (escala de InDesign: <code>10</code> = 0,01 em por carácter), tanto positivo como negativo— como válvula de escape en líneas justificadas que de otro modo superarían <code>maxWordSpacing</code> o bajarían de <code>minWordSpacing</code>. El exceso se absorbe entre las letras para devolver los espacios entre palabras a los límites admisibles. Knuth-Plass lo considera al buscar cortes y solo lo aplica cuando el espaciado entre palabras no basta (nunca en líneas normales, última línea salvo desborde, líneas de una palabra ni líneas con chips). Se guarda en <code>letterSpacing</code> y se dibuja igual en canvas, HTML y PDF. Requiere <code>optimalLineBreaking</code>; <code>0</code> lo desactiva. Véase <a href="/es/docs/justification#espaciado-entre-letras-como-último-recurso">Espaciado entre letras como último recurso</a>.</td>
     </tr>
     <tr>
       <td><code>kashida</code></td>
       <td><code>'auto' | 'none'</code></td>
-      <td><code>'auto'</code> en un documento en alfabeto árabe; si no, <code>'none'</code></td>
-      <td>Justificación con cachida: una línea justificada de texto en alfabeto árabe toma su holgura en los espacios entre palabras (hasta una cuarta parte de su anchura) y después en cachidas (tatweels enteros, U+0640, insertados entre dos letras enlazadas), nunca como espaciado entre letras. Knuth-Plass cuenta el alargamiento de cada palabra como estiramiento. Nunca en palabras latinas, cifras, encabezados, líneas en bandera ni en la última línea de un párrafo. Los tatweels se pintan, pero quedan fuera del texto plano y del texto copiado. Véase <a href="/es/docs/justification#cachida-en-el-texto-árabe">Cachida en el texto árabe</a>.</td>
+      <td><code>'auto'</code> en documentos en alfabeto árabe; <code>'none'</code> en el resto</td>
+      <td>Justificación árabe con cachida (<em>kashida</em>): las líneas justificadas absorben primero hasta una cuarta parte de su holgura en los espacios entre palabras y luego insertando tatweels enteros (<code>U+0640</code>) entre letras enlazadas, jamás separando letras. Knuth-Plass evalúa ese alargamiento como estiramiento elástico. No se aplica a palabras latinas, cifras, encabezados, texto en bandera ni últimas líneas de párrafo; los tatweels se pintan visualmente pero se omiten al copiar o extraer texto plano. Véase <a href="/es/docs/justification#cachida-en-el-texto-árabe">Cachida en el texto árabe</a>.</td>
     </tr>
     <tr>
       <td><code>kashidaPatterns</code></td>
       <td><code>'auto' | 'naskh' | 'simple' | 'nastaliq'</code></td>
       <td><code>'auto'</code></td>
-      <td>Qué uniones entre letras admiten cachida y en qué orden: las reglas clásicas del naskh, las prioridades de Microsoft o las reglas del naskh adaptadas al nastaʿlīq (según raqim-kashida). <code>'auto'</code> se fija en la fuente del texto base: ninguna en un tipo ruqʿa o dīwānī (Aref Ruqaa), reglas de nastaʿlīq en un tipo nastaʿlīq, naskh en los demás.</td>
+      <td>Reglas de prioridad que deciden qué uniones admiten cachida: clásicas de <em>naskh</em>, prioridades de Microsoft o reglas de <em>naskh</em> adaptadas a <em>nastaʿlīq</em> (según <code>raqim-kashida</code>). En modo <code>'auto'</code> inspecciona la fuente base: desactivado en tipos <em>ruqʿa</em> o <em>dīwānī</em> (como Aref Ruqaa), reglas <em>nastaʿlīq</em> en fuentes de ese estilo y <em>naskh</em> en el resto.</td>
     </tr>
     <tr>
       <td><code>kashidaPerWord</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Máximo de alargamientos en una palabra.</td>
+      <td>Número máximo de uniones alargadas dentro de una misma palabra árabe.</td>
     </tr>
     <tr>
       <td><code>kashidaMaxLength</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Alargamiento máximo en una unión, en em; toma tantos tatweels enteros como quepan.</td>
+      <td>Longitud máxima de alargamiento por unión (en <code>em</code>), rellenada con tantos tatweels enteros como quepan.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Usa el corte de líneas óptimo de Knuth-Plass en lugar del voraz, de primer ajuste. Produce un espaciado entre palabras más uniforme en todo el párrafo. Un párrafo en chino, japonés o coreano (véase <a href="/es/docs/configuration-east-asian#tipografía-de-asia-oriental">Tipografía de Asia oriental</a>), o con una palabra más ancha que la columna, se sigue componiendo línea a línea; un párrafo latino que cita unas pocas palabras CJK lo conserva. El texto en bandera también lo usa con <code>optimalRagged</code>. Véase <a href="/es/docs/justification">Separación silábica y justificación</a>.</td>
+      <td>Activa el algoritmo global de partición de párrafos de Knuth-Plass en lugar de cortar línea a línea, logrando un gris tipográfico mucho más uniforme. Los párrafos en chino, japonés o coreano (véase <a href="/es/docs/configuration-east-asian#tipografía-de-asia-oriental">Tipografía de Asia oriental</a>) o con palabras más anchas que la columna siguen componiéndose línea a línea, aunque un párrafo latino con citas breves en CJK sí aprovecha Knuth-Plass. Con <code>optimalRagged</code> también beneficia al texto en bandera. Véase <a href="/es/docs/justification">Separación silábica y justificación</a>.</td>
     </tr>
     <tr>
       <td><code>optimalRagged</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compone también con Knuth-Plass el texto corrido en bandera: el texto base, las citas y los elementos de lista alineados a la izquierda, a la derecha o centrados, y los estilos de párrafo, el contenido de los recuadros y el de las partes y los estilos de sección en bandera. Los espacios entre palabras no cambian de ancho. El algoritmo pondera cuánto se queda corta cada línea respecto de la medida (una línea 3 em más corta cuesta lo que una línea justificada con <code>maxWordSpacing</code>), así que empareja el margen irregular en lugar de llenar cada línea antes de pasar a la siguiente, y las reglas contra las líneas cortas (<code>avoidRunts</code>, <code>tightenRunts</code>) y <code>hyphenateAcrossColumns</code> actúan en el texto en bandera como en el justificado. Con <code>hyphenation.ragged</code>, la zona sigue decidiendo qué sílabas pueden terminar una línea (véase <a href="/es/docs/configuration-language#texto-en-bandera">Texto en bandera</a>). Los encabezados en bandera, los pies, las notas, las celdas de tabla y el índice se siguen componiendo línea a línea. Requiere <code>optimalLineBreaking</code>. <code>false</code> compone el texto en bandera línea a línea, como hasta postext 1.4; con este valor se leen las configuraciones guardadas antes que componen en bandera algún texto corrido (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>).</td>
+      <td>Extiende Knuth-Plass al texto corrido en bandera (párrafos, citas, listas, estilos de párrafo, recuadros, partes y secciones alineados a izquierda, derecha o centrados). Sin alterar los espacios entre palabras, el algoritmo penaliza las líneas demasiado cortas (una línea 3 em más corta cuesta igual que una justificada en <code>maxWordSpacing</code>) para crear un margen irregular armónico en vez de apurar cada línea al límite. Además, permite aplicar reglas contra líneas cortas (<code>avoidRunts</code>, <code>tightenRunts</code>) y <code>hyphenateAcrossColumns</code> también en bandera, respetando la zona de <code>hyphenation.ragged</code> (véase <a href="/es/docs/configuration-language#texto-en-bandera">Texto en bandera</a>). Encabezados, pies, notas, tablas e índices siguen componiéndose línea a línea. Requiere <code>optimalLineBreaking</code>. Con <code>false</code> se recupera el corte voraz de postext 1.4, valor asignado automáticamente a paquetes antiguos con texto en bandera (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>).</td>
     </tr>
     <tr>
       <td><code>breakAfterDashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite que una línea termine tras una raya o una semirraya puesta entre dos palabras sin espacios: <code>Madrid–Barcelona</code>, <code>I.—Que trata</code> (un título de capítulo a la antigua) o, en un texto en inglés, <code>say—that’s</code>, también cuando la palabra que sigue a la raya va en otro estilo (<code>calidad–*precio*</code>). Knuth-Plass la toma como un espacio entre palabras, y la línea termina en la raya sin añadir nada. Nunca tras la raya que abre un inciso o un diálogo (<code>—dijo</code>, <code>dijo "—Hola</code>, <code>sagte »—Ich</code>: con un espacio, o un espacio y unas comillas, delante de la raya; tras unas comillas que cierran una palabra, como en <code>«no»—y</code>, el alemán <code>„nein“—und</code> o el francés <code>« non »—et</code>, la línea sí puede terminar), delante de un signo de puntuación (<code>él—,</code>), delante de unas comillas o un paréntesis (<code>pensaba—» y</code>, <code>dijo—«no»</code>, <code>dijo—(no)</code>: tras una raya, unas comillas suelen cerrar la cita que la raya interrumpe), dentro de una serie de rayas ni dentro de un intervalo de números con semirraya (<code>1914–1918</code>). <code>false</code> mantiene los cortes de la 1.4: Knuth-Plass nunca corta tras una raya, y el divisor línea a línea del texto con formato o del texto en bandera con separación silábica solo corta entre dos letras; con este valor se leen las configuraciones guardadas antes cuyo texto tiene alguna de esas rayas (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Se aplica al texto corrido, los encabezados, las listas, las citas y los recuadros. Los pies, las notas, las celdas de tabla y el índice conservan los cortes de la 1.4, y un párrafo en bandera sin formato compuesto línea a línea sigue en ambos casos las reglas propias de pretext.</td>
+      <td>Autoriza terminar una línea tras una raya o semirraya pegada entre dos palabras sin espacios (<code>Madrid–Barcelona</code>, <code>I.—Que trata</code>, <code>say—that’s</code>, incluso cambiando de estilo como <code>calidad–*precio*</code>), tratándola como punto de corte limpio sin añadir nada. Protege los casos prohibidos: jamás corta tras la raya inicial de diálogo o inciso (<code>—dijo</code>, <code>dijo "—Hola</code>, <code>sagte »—Ich</code>, aunque sí tras comillas de cierre como <code>«no»—y</code>, <code>„nein“—und</code> o <code>« non »—et</code>), ante puntuación (<code>él—,</code>), ante comillas o paréntesis (<code>pensaba—» y</code>, <code>dijo—«no»</code>, <code>dijo—(no)</code>), en secuencias de rayas ni en rangos numéricos (<code>1914–1918</code>). Aplica a texto corrido, encabezados, listas, citas y recuadros (pies, notas, tablas e índice mantienen los cortes de la 1.4, y párrafos planos en bandera línea a línea siguen las reglas de pretext). Con <code>false</code> conserva el comportamiento de postext 1.4 (asignado automáticamente a paquetes anteriores que contienen estas rayas; véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>).</td>
     </tr>
     <tr>
       <td><code>breakAfterHyphens</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite que una línea termine tras el guion de un compuesto, un guion entre dos letras (<code>físico-</code> · <code>química</code>, <code>vencer-</code> · <code>se</code>), en todo párrafo que corta Knuth-Plass. La línea termina en el guion y no se añade nada; el corte cuesta lo que una sílaba. Nunca tras un guion junto a una cifra o un signo (<code>COVID-19</code>, <code>-5 °C</code>). Un párrafo justificado sin formato en línea solo corta ahí con dos letras a cada lado del guion, para que ninguna línea termine en la <code>e-</code> de <code>e-mail</code>. <code>false</code> mantiene los cortes de la 1.4: un párrafo justificado sin formato en línea nunca corta ahí, mientras que el mismo párrafo con una palabra en cursiva en cualquier parte, un párrafo en bandera y uno compuesto línea a línea sí lo hacen; con este valor se leen las configuraciones guardadas antes cuyo texto tiene algún compuesto (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Se aplica al texto corrido, los encabezados, las listas, las citas y los recuadros. Véase <a href="/es/docs/justification#palabras-compuestas">Palabras compuestas</a>.</td>
+      <td>Permite cortar una línea tras el guion interno de una palabra compuesta entre dos letras (<code>físico-</code> · <code>química</code>, <code>vencer-</code> · <code>se</code>) en todo párrafo evaluado por Knuth-Plass, con el coste de una sílaba y sin añadir guion extra. Nunca corta junto a cifras o símbolos (<code>COVID-19</code>, <code>-5 °C</code>), y en párrafos justificados sin formato exige al menos dos letras a cada lado para evitar cortes como <code>e-</code> / <code>mail</code>. Aplica a texto corrido, encabezados, listas, citas y recuadros. Con <code>false</code> mantiene el comportamiento de postext 1.4 (usado al cargar paquetes anteriores con compuestos; véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Véase <a href="/es/docs/justification#palabras-compuestas">Palabras compuestas</a>.</td>
     </tr>
     <tr>
       <td><code>breakAfterSlashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite que una línea de texto con formato termine tras una barra entre dos palabras (<code>entrada/</code> · <code>salida</code>, <code>ACC/</code> · <code>AHA</code>): cada lado con al menos tres letras o cifras seguidas, y no dos cifras, de modo que <code>km/h</code>, <code>kg/m³</code>, <code>y/o</code>, <code>1/2</code> y <code>10/03/2026</code> no se separan. La línea termina en la barra y no se añade nada. Una palabra más ancha que su línea se divide primero tras una barra. Se aplica dondequiera que se compone texto con formato: el texto corrido, los pies, las celdas, las notas y las bibliografías; un párrafo sin formato en línea corta tras cualquier barra en ambos casos. <code>false</code> mantiene los cortes de postext 1.51, tras una barra solo dentro de una dirección web; las configuraciones guardadas antes de <code>configVersion</code> 19 se leen con él (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Véase <a href="/es/docs/justification#cómo-se-integra-la-separación-silábica-con-knuth-plass">Cómo se integra la separación silábica con Knuth-Plass</a>.</td>
+      <td>Permite cortar texto con formato tras una barra entre palabras (<code>entrada/</code> · <code>salida</code>, <code>ACC/</code> · <code>AHA</code>) siempre que haya al menos tres letras o cifras a cada lado y no sean dos números, protegiendo expresiones como <code>km/h</code>, <code>kg/m³</code>, <code>y/o</code>, <code>1/2</code> o <code>10/03/2026</code>. Si una palabra supera la medida, intenta partirse primero por la barra. Aplica a texto corrido, pies, celdas, notas y bibliografías (un párrafo sin formato corta tras cualquier barra en ambos modos). Con <code>false</code> conserva el comportamiento de postext 1.51 (solo barras dentro de URLs; asignado a paquetes anteriores a <code>configVersion</code> 19; véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Véase <a href="/es/docs/justification#cómo-se-integra-la-separación-silábica-con-knuth-plass">Cómo se integra la separación silábica con Knuth-Plass</a>.</td>
     </tr>
     <tr>
       <td><code>repeatHyphen</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Empieza también con un guion la línea que sigue a un corte en el guion de un compuesto: <code>léxico-</code> · <code>-semántico</code>, como piden las normas de la Real Academia Española desde 2010, y <code>vencer-</code> · <code>-se</code>, como pide la ortografía portuguesa. El guion repetido se mide y se pinta con su línea, que lo anota como <code>repeatedHyphen</code>; su <code>plainStart</code> y su <code>sourceStart</code> apuntan detrás de él, de modo que los enlaces, los titulillos y el Sandbox leen la palabra tal como está escrita. El PDF lo pinta bajo un <code>/ActualText</code> que lo omite, así que el texto que se copia o se extrae del PDF lee la palabra una sola vez. Una dirección web nunca lo lleva. Se aplica al texto corrido, los encabezados, las listas, las citas y los recuadros; un párrafo sin formato que contiene un compuesto se corta entonces con el divisor del texto con formato.</td>
+      <td>Repite el guion al comienzo de la línea siguiente cuando se divide una palabra compuesta por su guion (<code>léxico-</code> · <code>-semántico</code> según la <em>Ortografía</em> de la RAE de 2010, o <code>vencer-</code> · <code>-se</code> en portugués). El guion repetido se mide y dibuja con la línea (marcado como <code>repeatedHyphen</code>), pero <code>plainStart</code> y <code>sourceStart</code> apuntan detrás de él y el PDF lo envuelve en <code>/ActualText</code> para que copiar, buscar, enlazar o generar titulillos lea siempre la palabra original intacta. Nunca se aplica en direcciones web. Aplica a texto corrido, encabezados, listas, citas y recuadros (los párrafos planos con compuestos pasan a usar el divisor de texto con formato).</td>
     </tr>
     <tr>
       <td><code>stacks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Repeticiones: dos líneas seguidas de un párrafo, en una misma columna, que terminan en la misma palabra, o en los mismos <code>stackMinCharacters</code> últimos caracteres, espacios incluidos (<code>-mente</code> / <code>-mente</code>, <code>en la</code> / <code>de la</code>), o que empiezan con la misma palabra o los mismos primeros caracteres (<code>de la</code> / <code>de un</code>). <code>'allow'</code> compone las líneas como las encuentra el algoritmo y no informa de nada. <code>'warn'</code> las compone igual e informa de cada repetición con un aviso de contenido <code>stack</code>, que el Sandbox lista en Revisión y marca en la página. <code>'avoid'</code> suma <code>stackPenalty</code> a los deméritos de cada repetición, de modo que el algoritmo compone el párrafo de otra forma donde el espaciado entre palabras lo permite, e informa de las repeticiones que mantiene. No cuentan las tildes ni las mayúsculas («sól» es «sol»). Las palabras solo se comparan en las escrituras que las separan con espacios: el texto en chino, japonés, tailandés, lao, jemer, birmano o tibetano no tiene repeticiones. Una fórmula, un chip o una muestra de color en el borde de una línea nunca se compara. Con <code>'avoid'</code>, los pies de figura, las notas y las celdas de tabla, justificados o en bandera, se cortan enteros con Knuth–Plass para seguir la regla; el marco de una página compuesta compone su texto sin ella. La regla vale también en los versos que pasan a la línea siguiente y en las entradas del índice general y del índice alfabético que ocupan más de una línea, que se componen igual, y en el texto en bandera sin <code>optimalRagged</code>. Un párrafo que Knuth–Plass no puede componer dentro de su medida (una palabra más ancha que la columna), y cualquier texto con <code>optimalLineBreaking</code> desactivado, se compone línea a línea: ese algoritmo corta la línea en un espacio anterior cuando el corte la haría terminar en la palabra o los caracteres en que termina la de encima, siempre que la línea más corta mantenga el espaciado dentro de <code>maxWordSpacing</code> (en bandera, al menos media medida). <code>'warn'</code> y <code>'avoid'</code> informan también de las repeticiones de los pies, las notas y las celdas de tabla, con el recurso y la parte en que están. Al portar un libro, déjala en <code>'allow'</code> o usa <code>'warn'</code> para las pruebas: el port reproduce los cortes del original.</td>
+      <td>Detecta o evita <em>repeticiones verticales</em> (<em>stacks</em>): dos líneas consecutivas de un mismo párrafo y columna que arrancan o acaban con la misma palabra o con los mismos <code>stackMinCharacters</code> caracteres incluyendo espacios (<code>-mente</code> / <code>-mente</code>, <code>de la</code> / <code>de un</code>), ignorando tildes y mayúsculas («sól» equivale a «sol»). <code>'allow'</code> no interviene; <code>'warn'</code> compone igual pero emite un aviso <code>stack</code> visible en Revisión; <code>'avoid'</code> añade <code>stackPenalty</code> en Knuth-Plass para buscar otra partición cuando el espaciado lo permite y avisa de las que resulten inevitables. Solo se aplica a escrituras que separan palabras con espacios (excluyendo chino, japonés, tailandés, lao, jemer, birmano y tibetano) e ignora fórmulas, chips o muestras en los extremos. Con <code>'avoid'</code>, los pies, notas y celdas de tabla también pasan por Knuth-Plass (no los marcos de páginas compuestas), y la regla cubre igualmente versos divididos, entradas multilínea de índices y bandera sin <code>optimalRagged</code>; si se compone línea a línea (por desborde o con <code>optimalLineBreaking: false</code>), retrocede un espacio siempre que el espaciado respete <code>maxWordSpacing</code> (o media medida en bandera). <code>'warn'</code> y <code>'avoid'</code> informan también en pies, notas y celdas indicando recurso y parte. Al portar libros existentes conviene usar <code>'allow'</code> o <code>'warn'</code> para respetar los cortes originales.</td>
     </tr>
     <tr>
       <td><code>stackMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Caracteres, espacios incluidos, que el mismo borde de dos líneas seguidas debe compartir para que haya repetición (<code>stacks</code>). La puntuación del extremo no cuenta, y la misma palabra siempre es repetición.</td>
+      <td>Mínimo de caracteres idénticos (espacios incluidos, sin contar la puntuación externa) al inicio o final de dos líneas seguidas para considerarlos una repetición en <code>stacks</code>. Una misma palabra entera cuenta siempre aunque sea más corta.</td>
     </tr>
     <tr>
       <td><code>stackPenalty</code></td>
       <td><code>number</code></td>
       <td><code>3000</code></td>
-      <td>Lo que cuesta una repetición al algoritmo con <code>stacks: 'avoid'</code>, en deméritos que se suman a los del párrafo, en la escala de <code>consecutiveHyphenDemerit</code> (dos líneas seguidas con guion cuestan 3000). Un monosílabo repetido («a», «y», «de», con las vocales de las escrituras latina, griega y cirílica) cuesta el doble. Un valor más alto evita más repeticiones a cambio de líneas más sueltas; con 0 se mantienen todas.</td>
+      <td>Penalización en deméritos de Knuth-Plass por cada repetición cuando <code>stacks</code> es <code>'avoid'</code> (en la misma escala que <code>consecutiveHyphenDemerit</code>, donde dos guiones seguidos cuestan 3000). Un monosílabo repetido («a», «y», «de» en escrituras latina, griega o cirílica) cuesta el doble. Subir el valor elimina más repeticiones a cambio de líneas más flojas; con <code>0</code> se toleran todas.</td>
     </tr>
     <tr>
       <td><code>citationBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Una línea que empieza por una cita numerada entre corchetes o paréntesis puesta tras una palabra, o por un trozo de ella: <code>autores [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code>, y la marca que un estilo numérico pone para <code>[@clave]</code> (<code>[3, p. 12]</code>). Nunca tras un número: <code>2016 (3)</code> es un año y un número de revista. <code>'allow'</code> compone las líneas como las encuentra el algoritmo y no informa de nada. <code>'warn'</code> las compone igual e informa de cada corte así con un aviso de contenido <code>citationBreak</code>, que el Sandbox lista en Revisión. <code>'avoid'</code> suma <code>citationBreakPenalty</code> a los deméritos de un corte en el espacio anterior a la cita o dentro de ella, de modo que el algoritmo compone el párrafo de otra forma donde el espaciado entre palabras lo permite, e informa de los cortes que mantiene. El espacio sigue siendo un espacio entre palabras y se estira con los demás; el texto no cambia. Párrafos, listas, citas, cajas, notas, pies y celdas de tabla compuestos en horizontal; cada cita se lee en la escritura que la rodea, y el texto de derecha a izquierda y el CJK quedan como están. Con <code>'avoid'</code> el texto en bandera, los pies, las notas y las celdas se componen con el algoritmo de Knuth–Plass para que también sigan la regla; el marco de una página compuesta compone su texto sin ella. La regla vale también en los versos que pasan a la línea siguiente y en las entradas del índice general y del índice alfabético que ocupan más de una línea, que se componen igual. Un párrafo que Knuth–Plass no puede componer dentro de su medida (una palabra más ancha que la columna), y cualquier texto con <code>optimalLineBreaking</code> desactivado, se compone línea a línea: ese algoritmo corta la línea en un espacio anterior cuando el corte dejaría una cita o un operador suelto en el borde de una línea, siempre que la línea más corta mantenga el espaciado dentro de <code>maxWordSpacing</code> (en bandera, al menos media medida). <code>'warn'</code> y <code>'avoid'</code> informan también de estos cortes en los pies, las notas y las celdas de tabla, con el recurso y la parte en que están. Para mantener juntas dos palabras concretas sea cual sea la regla, escribe un espacio de no separación.</td>
+      <td>Controla si una línea puede empezar con una cita numérica entre corchetes o paréntesis tras una palabra —o partirse dentro de ella—, como <code>autores [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code> o referencias generadas por <code>[@clave]</code> (<code>[3, p. 12]</code>). No afecta a paréntesis tras números (como <code>2016 (3)</code>). <code>'allow'</code> no interviene; <code>'warn'</code> avisa con <code>citationBreak</code> en Revisión; <code>'avoid'</code> penaliza con <code>citationBreakPenalty</code> el espacio previo e interno sin modificar el texto ni impedir que el espacio estire normalmente. Aplica a bloques horizontales en escrituras no RTL/CJK (párrafos, listas, citas, recuadros, notas, pies, celdas, versos partidos e índices multilínea); con <code>'avoid'</code>, bandera, pies, notas y celdas usan Knuth-Plass (salvo marcos de páginas compuestas), y en modo línea a línea retrocede un espacio respetando <code>maxWordSpacing</code> (o media medida en bandera). <code>'warn'</code> y <code>'avoid'</code> informan también en pies, notas y celdas. Para unir siempre dos palabras concretas, usa un espacio de no separación.</td>
     </tr>
     <tr>
       <td><code>citationBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>Lo que cuesta al algoritmo, con <code>citationBreaks: 'avoid'</code>, un corte antes de una cita o dentro de ella, en deméritos que se suman a los del párrafo. Por defecto, lo mismo que una línea estirada hasta el límite del espaciado, así que el algoritmo nunca pasa ese límite para dejar una cita con su palabra. Un valor mayor mantiene más citas a cambio de líneas más sueltas; 0 deja pasar todos los cortes.</td>
+      <td>Deméritos sumados por cortar antes o dentro de una cita con <code>citationBreaks: 'avoid'</code>. Por defecto equivale al coste de estirar una línea hasta su límite, de modo que nunca sacrifica el espaciado máximo solo por retener la cita. Subirlo evita más cortes a costa de líneas más sueltas; <code>0</code> los permite todos.</td>
     </tr>
     <tr>
       <td><code>operatorBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Una línea que termina o empieza con un signo de relación u operación puesto entre espacios (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>): <code>LR+ = 18,29</code>, <code>p &lt; 0,05</code>. Los niveles son los de <code>citationBreaks</code>, el aviso es <code>operatorBreak</code> (con el borde, final o inicio) y <code>'avoid'</code> pone precio a los espacios de ambos lados del signo, en los mismos bloques. Una configuración de postext 1.78 con <code>bindCitations: true</code> o <code>bindOperators: true</code> se lee como <code>'avoid'</code> en la regla correspondiente.</td>
+      <td>Evita o señala líneas que empiezan o terminan con un operador matemático o signo de relación rodeado de espacios (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>), como en <code>LR+ = 18,29</code> o <code>p &lt; 0,05</code>. Comparte los mismos niveles y alcance que <code>citationBreaks</code>, emite avisos <code>operatorBreak</code> (indicando inicio o final) y con <code>'avoid'</code> penaliza ambos lados del signo. Las configuraciones de postext 1.78 con <code>bindCitations: true</code> o <code>bindOperators: true</code> se traducen automáticamente a <code>'avoid'</code>.</td>
     </tr>
     <tr>
       <td><code>operatorBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>Lo que cuesta al algoritmo, con <code>operatorBreaks: 'avoid'</code>, un corte junto a un signo suelto, en deméritos que se suman a los del párrafo, en la escala de <code>citationBreakPenalty</code>.</td>
+      <td>Penalización en deméritos al cortar junto a un operador suelto con <code>operatorBreaks: 'avoid'</code>, en la misma escala que <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td><code>'avoid'</code> en un documento cuyo <code>locale</code> se escribe en cirílico; si no, <code>'allow'</code></td>
-      <td>Las palabras que esa lengua mantiene juntas: una preposición, conjunción o partícula breve con la palabra siguiente (<code>в лесу</code>), una enclítica con la anterior (<code>сказал бы</code>), las iniciales con el apellido, un número con su unidad, <code>№</code>, <code>§</code> y una abreviatura con lo que anuncian, las partes de <code>и т. д.</code>, los grupos de un número grande y una raya con la palabra anterior. Los niveles son los de <code>citationBreaks</code> y el aviso, <code>wordTie</code> (con <code>'avoid'</code> no se informa de una palabra corta que queda a final de línea). También en encabezados, pies, notas y celdas. Con <code>'avoid'</code>, la raya que abre una línea de diálogo conserva su espacio con su propio ancho. No tiene efecto en los demás idiomas. Véase <a href="/es/docs/cyrillic-layout#palabras-que-van-juntas">Palabras que van juntas</a>. Desde postext 1.100.</td>
+      <td><code>'avoid'</code> si el <code>locale</code> se escribe en cirílico; <code>'allow'</code> en los demás</td>
+      <td>Aplica las ataduras tipográficas propias de las lenguas cirílicas: mantiene unidas preposiciones, conjunciones o partículas breves con la palabra siguiente (<code>в лесу</code>), enclíticas con la anterior (<code>сказал бы</code>), iniciales con apellido, números con unidades, <code>№</code>, <code>§</code> y abreviaturas con su objeto, las partes de <code>и т. д.</code>, bloques de cifras grandes y rayas con la palabra anterior. Usa los niveles de <code>citationBreaks</code> y emite avisos <code>wordTie</code> (en modo <code>'avoid'</code> omite avisos de palabras cortas sueltas al final de línea). Aplica también en encabezados, pies, notas y celdas; además, con <code>'avoid'</code> la raya de diálogo conserva su espacio de ancho fijo. No tiene efecto fuera del cirílico. Véase <a href="/es/docs/cyrillic-layout#palabras-que-van-juntas">Palabras que van juntas</a>. Desde postext 1.100.</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
       <td><code>number</code></td>
       <td><code>50000</code></td>
-      <td>Lo que cuesta al algoritmo, con <code>wordTies: 'avoid'</code>, un corte entre dos de esas palabras, en deméritos que se suman a los del párrafo, en la escala de <code>citationBreakPenalty</code>; una palabra corta cuesta la mitad.</td>
+      <td>Penalización en deméritos al romper una atadura cirílica con <code>wordTies: 'avoid'</code> (en la escala de <code>citationBreakPenalty</code>; una palabra corta cuesta la mitad).</td>
     </tr>
     <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Lee una barra invertida al final de una línea del texto de origen, y <code>{'\\\\'}</code> ante un espacio, como un salto de línea forzado dentro de un párrafo, una cita o un elemento de lista (el salto forzado de CommonMark): las palabras siguientes empiezan una línea nueva del mismo párrafo, y la línea anterior se compone con su anchura natural, como una última línea. Una barra invertida al final del párrafo se imprime, y dos espacios al final de una línea no son un salto (véase <a href="/es/docs/document-format-directives#saltos-de-línea">Formato del documento › Saltos de línea</a>). <code>false</code> conserva la lectura de la 1.22: las barras se imprimen y las líneas se unen con un espacio; las configuraciones guardadas antes cuyo texto tiene una barra así se leen con este valor (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Los títulos, los pies, las notas y las celdas de tabla se parten en <code>{'\\\\'}</code> en ambos casos.</td>
+      <td>Interpreta una barra invertida al final de una línea —o <code>{'\\\\'}</code> seguido de espacio— como salto de línea forzado dentro de un párrafo, cita o elemento de lista (convención CommonMark): las palabras siguientes abren línea nueva dentro del mismo párrafo y la línea anterior se compone a su ancho natural. Una barra invertida al cierre del párrafo se imprime literal, y dos espacios al final de línea no fuerzan salto (véase <a href="/es/docs/document-format-directives#saltos-de-línea">Formato del documento › Saltos de línea</a>). Con <code>false</code> recupera el comportamiento de postext 1.22 (asignado a paquetes antiguos que contienen barras invertidas así; véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Títulos, pies, notas y celdas parten siempre en <code>{'\\\\'}</code>.</td>
     </tr>
     <tr>
       <td><code>justifyHardBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En texto justificado, justifica la línea anterior a un salto de línea forzado, como hacen los programas de maquetación: se compone a la medida como las líneas que corta el motor, y solo la última línea del párrafo con su anchura natural. Un libro cuyas líneas se decidieron en otro sitio (una importación que conserva los saltos de línea del original, una adaptación que sigue una edición impresa línea a línea) se lee bien con él. Una línea demasiado corta para sus espacios se deja en bandera y se avisa, como cualquier línea justificada que el motor no pudo llenar; una línea con tabulación conserva sus anchuras. El texto en bandera y el texto justificado entre caracteres (chino, japonés) se componen como sin él. Desde postext 1.76.</td>
+      <td>En párrafos justificados, justifica hasta el margen también la línea que precede a un salto forzado (igual que los programas clásicos de maquetación), dejando a su ancho natural únicamente la última línea del párrafo. Resulta muy útil al importar ediciones donde los saltos de línea vienen prefijados del original. Si la línea resulta demasiado corta para justificarse se deja en bandera con aviso; las líneas con tabulación mantienen sus anchos, y no afecta al texto en bandera ni al justificado entre caracteres CJK. Desde postext 1.76.</td>
     </tr>
     <tr>
       <td><code>plusUnderline</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lee <code>++texto++</code> como texto subrayado, además de <code>:underline[texto]</code>, que se lee siempre. Cada par de dos signos más a cada lado subraya, también <code>use ++i rather than i++</code>; <code>{'\\+\\+'}</code> escribe un par literal, una letra o una cifra pegada a los signos los deja como texto (<code>C++</code>, <code>g++</code>), y el código en línea y los bloques de código nunca se subrayan. Se aplica donde se leen las marcas en línea: el texto corrido, los títulos, las listas, los pies, las celdas de tabla, las notas y los chips. <code>false</code>: los signos más se imprimen. Consulta <a href="/es/docs/document-format-inline#subrayado">Formato del documento › Subrayado</a>.</td>
+      <td>Activa la sintaxis abreviada <code>++texto++</code> para subrayado, además de <code>:underline[texto]</code> (siempre disponible). Subraya cualquier tramo entre dobles signos más (incluido <code>use ++i rather than i++</code>); usa <code>{'\\+\\+'}</code> para escribirlos literales. Si van pegados a letras o cifras se conservan literales (<code>C++</code>, <code>g++</code>), y nunca actúan dentro de código en línea o bloques de código. Funciona en todo texto con marcas en línea (cuerpo, títulos, listas, pies, celdas, notas y chips). Con <code>false</code> los signos más se imprimen tal cual. Consulta <a href="/es/docs/document-format-inline#subrayado">Formato del documento › Subrayado</a>.</td>
     </tr>
     <tr>
       <td><code>scriptContext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compone una palabra sin letras (<code>46.</code>, <code>1367)</code>, <code>».</code>: cifras, signos de puntuación o símbolos solos) en la escritura del texto que la rodea. Una fuente puede dibujar esos signos según la escritura (Amiri compone el punto y los paréntesis latinos en texto latino y los árabes en el resto, con otros anchos), y un motor que recibe la palabra aislada elige una escritura con su propia regla, distinta entre versiones de navegador y el PDF. Con esto activado, la palabra toma la escritura de la letra más cercana anterior a ella dentro de su fragmento aislado (o, si no la hay, posterior), la de la letra de derecha a izquierda más cercana cuando se pinta de derecha a izquierda, y la de la lengua del documento si no hay letras cerca; la maquetación la mide en esa escritura, y el canvas, el HTML, el EPUB de maquetación fija y el PDF pintan esas formas con ese ancho. Actúa en contextos latino, griego, cirílico, árabe y hebreo, y solo en una fuente cuya puntuación o cuyas cifras cambian con la escritura; una palabra compuesta en la escritura árabe no lleva espaciado entre letras. Un trozo sin letras de una palabra que sí las tiene (<code>10.1006/</code> y <code>.2001</code> de un DOI que se corta a final de línea por sus junturas) toma la escritura que tiene dentro de la palabra. En un documento chino o japonés, los puntos suspensivos dobles y la raya doble (<code>……</code>, <code>——</code>) citados en una frase de otra escritura conservan las formas del texto han. No afecta a los marcadores de lista, los rótulos de las referencias cruzadas, el texto de diseño, la rotulación de cómic ni los párrafos del compositor CJK. <code>false</code> compone esa palabra por separado, como hasta postext 1.27; una configuración guardada antes de <code>configVersion</code> 12 se lee así (<code>pinLegacyScriptContext</code>). Véase <a href="/es/docs/arabic-layout#palabras-sin-letras">Palabras sin letras</a>.</td>
+      <td>Asigna a los fragmentos sin letras (<code>46.</code>, <code>1367)</code>, <code>».</code>: cifras, puntuación o símbolos aislados) la escritura del texto que los rodea. Muchas fuentes dibujan puntuación y cifras con glifos y anchos distintos según la escritura (por ejemplo, Amiri diferencia punto y paréntesis latinos y árabes), y sin contexto cada navegador o motor PDF elige una regla diferente. Con esta opción activa, el fragmento hereda la escritura de la letra más cercana anterior dentro de su tramo aislado (o posterior si no hay anterior; la letra RTL más cercana en tramos RTL; o el idioma del documento si no hay letras), unificando medición y pintado entre canvas, HTML, EPUB fijo y PDF. Opera en contextos latino, griego, cirílico, árabe y hebreo en fuentes dependientes de escritura (sin aplicar <code>letterSpacing</code> en contexto árabe), conserva la escritura de palabra en trozos de DOI partidos (<code>10.1006/</code>, <code>.2001</code>) y preserva las formas han de <code>……</code> y <code>——</code> citadas en otra escritura en libros chinos o japoneses. No afecta a viñetas, referencias cruzadas, texto de diseño, cómic ni párrafos CJK. Con <code>false</code> compone cada fragmento por separado (como hasta postext 1.27; paquetes anteriores a <code>configVersion</code> 12 cargan <code>false</code> mediante <code>pinLegacyScriptContext</code>). Véase <a href="/es/docs/arabic-layout#palabras-sin-letras">Palabras sin letras</a>.</td>
     </tr>
     <tr>
       <td><code>shapingLanguage</code></td>
       <td><code>'document' | 'host'</code></td>
       <td><code>'document'</code></td>
-      <td>El idioma en el que se compone el texto: en el que se mide, se pinta y se incrusta. Una fuente responde con otros glifos según el idioma (<code>locl</code> de OpenType): Noto Serif SC compone sus cifras de otra manera en chino, una fuente con una forma catalana dibuja <code>l·l</code> de otra manera, una con la regla turca deja <code>fi</code> sin ligar. <code>'document'</code> (el valor por defecto desde postext 1.30): el del propio documento (<code>locale</code> y, si no, el idioma de la separación silábica; un documento que no indica ninguno es inglés, <code>en-US</code>, y uno cuyo <code>locale</code> no es una etiqueta de idioma se compone sin idioma), y el de un tramo cuando este indica el suyo (<code>:ltr[…]&#123;lang=en&#125;</code>). La maquetación lo fija en cada contexto con el que mide, así que un documento parte sus líneas igual en una página en cualquier idioma y en un worker de composición; el canvas pinta en él, el visor HTML y el EPUB lo declaran en el documento y en cada página, y el PDF compone con el sistema de idioma OpenType de ese idioma. Desde postext 1.30, con este valor el texto se mide como se pinta. Una cadena tiene un solo ancho, se haya medido lo que se haya medido antes: Chrome guarda las palabras que ya ha compuesto, y Noto Serif SC compone <code>2026</code> con 2,20 cuadratines de ancho en una cadena sin caracteres por encima de U+00FF y con 2,23 en una que tiene alguno, así que las dos clases de cadena se miden en contextos distintos. Una palabra de derecha a izquierda se mide de derecha a izquierda con cualquier fuente. Una palabra que el corte de líneas puede partir (por una sílaba o por un guion) se mide entera y se compone entera cuando queda en una sola línea, en el canvas, en el visor HTML y en el PDF, en cualquier párrafo (desde postext 1.31: hasta la 1.30.1 un párrafo sin formato medía por separado cada trozo de una palabra así, de modo que lo que una fuente dibuja a través de un punto de separación silábica, la <code>ff</code> de <code>of·fice</code> en EB Garamond o el punto catalán ancho de Crimson Pro en <code>l·l</code>, aparecía en una palabra de un párrafo con una cursiva y no en la misma palabra de un párrafo sin formato). Con <code>'host'</code> un párrafo sin formato sigue midiendo por separado cada trozo de una palabra así. De una palabra partida al final de una línea, cada parte se mide como el texto que se pinta: la que abre la línea siguiente como un texto propio, y la primera parte de un <code>col·lecció</code> catalán como <code>col-</code>. Un texto de diseño (un titulillo, una apertura, el diseño de un encabezado) se mide tramo a tramo, cada tramo en la dirección en la que se pinta. El PDF compone palabra a palabra como el canvas del navegador (una palabra acaba en un espacio, una tabulación, U+3000 o U+200B, y antes de un carácter han), compone uno a uno los caracteres chinos y japoneses que la maquetación midió así, y toma cada carácter del archivo de fuente del que lo tomó el navegador cuando el proveedor de fuentes dice cuál es (véase <a href="/es/docs/configuration-pdf-output#fuentes-chinas-japonesas-y-coreanas">Fuentes chinas, japonesas y coreanas</a>). <code>'host'</code>: como hasta postext 1.28, la maquetación mide en el idioma de la página que la aloja (en ninguno dentro de un worker) y el canvas pinta en ese mismo idioma; el visor HTML declara el idioma de un documento chino, japonés, coreano o de derecha a izquierda. Un documento con <code>'host'</code> conserva los anchos y el PDF que tenía; en un párrafo con formato, su canvas y su visor HTML también componen entera la palabra que queda en una sola línea (hasta postext 1.29.2 la pintaban trozo a trozo). Con este valor, la parte de una palabra partida que abre la línea siguiente se mide como la palabra entera menos su primera parte, así que una fuente cuya forma para el idioma necesita las letras de los dos lados del corte (la <code>l·l</code> catalana de Crimson Pro, un punto ancho que solo se pone entre dos <code>l</code>) deja un hueco detrás del resto de la palabra, de un tercio de cuadratín en esa fuente, en una página en ese idioma. El valor por defecto fue <code>'document'</code> solo en postext 1.29.0, cuyo canvas y cuyo PDF no seguían la medida, <code>'host'</code> en la 1.29.1 y la 1.29.2, y vuelve a ser <code>'document'</code> desde la 1.30.0. A una configuración guardada antes de <code>configVersion</code> 14 que no incluye el ajuste se le asigna <code>'host'</code> (<code>pinLegacyShapingLanguage</code>), así que un documento guardado conserva sus líneas; la que ya tiene un valor lo conserva. Un navegador cuyo canvas no tiene <code>lang</code> (Chrome anterior a la 136, y Firefox y Safari donde falta) no recibe ningún idioma y conserva las formas que siempre midió, y la línea de comandos maqueta siempre con <code>'host'</code> (véase <a href="/es/docs/command-line#diferencias-con-el-sandbox">Diferencias con el Sandbox</a>).</td>
+      <td>Define qué etiqueta de idioma se entrega al motor tipográfico (OpenType <code>locl</code>) al medir, pintar e incrustar el texto. Muchas fuentes ajustan glifos según el idioma: Noto Serif SC cambia sus cifras en chino, las fuentes con soporte catalán moldean <code>l·l</code> y las reglas turcas evitan ligar <code>fi</code>. Con <code>'document'</code> (por defecto desde postext 1.30), Postext usa el idioma del libro (<code>locale</code> o, en su defecto, el de separación silábica; inglés <code>en-US</code> si faltan ambos, o sin idioma si <code>locale</code> no es una etiqueta válida) y respeta cambios locales en tramos como <code>:ltr[…]&#123;lang=en&#125;</code>. Al fijarlo en cada contexto de medición, el documento corta sus líneas idénticamente en cualquier navegador y dentro de Web Workers, y alinea las métricas de canvas, HTML, EPUB y PDF: mide cadenas ASCII y extendidas en contextos separados (evitando variaciones de caché en Chrome, como <code>2026</code> en Noto Serif SC: 2,20 em frente a 2,23 em), mide palabras RTL en RTL, mide enteras las palabras divisibles cuando no se parten (desde postext 1.31, preservando ligaduras como <code>ff</code> en <code>of·fice</code> de EB Garamond o el punto catalán <code>l·l</code> de Crimson Pro incluso en párrafos sin formato), mide cada mitad partida exactamente como se pinta (como <code>col-</code> en <code>col·lecció</code>), mide texto de diseño tramo a tramo y compone el PDF palabra a palabra y carácter a carácter en CJK usando el mismo archivo de fuente que el navegador (véase <a href="/es/docs/configuration-pdf-output#fuentes-chinas-japonesas-y-coreanas">Fuentes chinas, japonesas y coreanas</a>). Con <code>'host'</code> conserva el modo clásico hasta postext 1.28 —midiendo con el idioma de la página anfitriona (ninguno en workers), lo que en párrafos planos mide por trozos y puede abrir huecos tras cortes como <code>l·l</code> en catalán—. (Fue <code>'document'</code> en 1.29.0, <code>'host'</code> en 1.29.1–1.29.2 y volvió a <code>'document'</code> desde 1.30.0.) Los paquetes anteriores a <code>configVersion</code> 14 sin valor explícito reciben <code>'host'</code> (<code>pinLegacyShapingLanguage</code>) para no variar sus cortes. Navegadores sin soporte de <code>lang</code> en canvas (Chrome &lt; 136 y versiones de Firefox/Safari sin él) y la línea de comandos maquetan siempre con <code>'host'</code> (véase <a href="/es/docs/command-line#diferencias-con-el-sandbox">Diferencias con el Sandbox</a>).</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td>sin fijar</td>
-      <td>Tabulaciones de todos los párrafos, elementos de lista y citas: adónde lleva un tabulador (<code>:tab</code>, o un carácter de tabulación en el texto) las palabras que lo siguen. Un estilo de párrafo o el contenido de un recuadro que fija las suyas las sustituye. Sin fijar, un carácter de tabulación es un espacio entre palabras, como antes, y un <code>:tab</code> sin tabulación a la que ir también. Véase <a href="#tabulaciones">Tabulaciones</a>. Desde postext 1.23.</td>
+      <td>Lista de tabulaciones activas en párrafos, listas y citas para <code>:tab</code> o el carácter de tabulación literal. Cualquier estilo de párrafo o recuadro que defina sus propias tabulaciones las reemplaza. Si no se fijan, tanto el carácter de tabulación como un <code>:tab</code> sin parada disponible se comportan como un espacio normal. Véase <a href="#tabulaciones">Tabulaciones</a>. Desde postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td>sin fijar</td>
-      <td>Tabulaciones por defecto a intervalos regulares desde el principio de la medida, pasada la última de <code>tabStops</code>. Sin fijar, un tabulador más allá de la última tabulación es un espacio entre palabras. Desde postext 1.23.</td>
+      <td>Añade tabulaciones automáticas a intervalos regulares desde el principio de la línea más allá de la última parada de <code>tabStops</code>. Sin definir, cualquier tabulador posterior a la última parada se convierte en un espacio entre palabras. Desde postext 1.23.</td>
     </tr>
     <tr>
       <td><code>blockquote</code></td>
       <td><code>BlockquoteConfig</code></td>
       <td>véase más abajo</td>
-      <td>Cómo se componen las citas de Markdown (<code>&gt; …</code>): color, cursiva y sangrías. Véase <a href="#citas">Citas</a>.</td>
+      <td>Estilo de las citas en bloque de Markdown (<code>&gt; …</code>): color, cursiva y sangrías. Véase <a href="#citas">Citas</a>.</td>
     </tr>
     <tr>
       <td><code>verse</code></td>
       <td><code>VerseConfig</code></td>
       <td>véase más abajo</td>
-      <td>Cómo se componen los poemas <code>:::verse</code> que se disponen verso a verso: sangrías, versos que no caben, espacio entre estrofas y estrofas que no se parten. Véase <a href="#verso">Verso</a>.</td>
+      <td>Ajustes de composición para poemas <code>:::verse</code> dispuestos verso a verso: sangrías, quiebro de versos largos, espacio entre estrofas y cohesión estrófica. Véase <a href="#verso">Verso</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Convenciones de composición
 
-Las reglas de composición de `bodyText` (las reglas de separación silábica, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` y sus límites y penalizaciones) están desactivadas por defecto, salvo `wordTies` en una lengua escrita en cirílico. Un libro compuesto en una tradición tipográfica puede tomarlas juntas: el motor trae las reglas de seis tradiciones como convenciones de composición (desde postext 1.80), diseños que solo llevan la parte `composition` (véase [Archivos de diseño](/es/docs/configuration-bundles#archivos-de-diseño)). Cada una fija una regla solo donde la tradición la establece; las demás se quedan en sus valores por defecto, y las penalizaciones son las del motor.
+Todas las reglas editoriales finas de `bodyText` —partición silábica avanzada, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` y sus límites y penalizaciones— permanecen desactivadas por defecto (excepto `wordTies` en lenguas escritas en cirílico).
+
+Para no tener que ajustar una por una las normas de tu tradición editorial, desde postext 1.80 el motor incluye seis **convenciones de composición** predefinidas: pequeños archivos de diseño que solo tocan la capa `composition` (véase [Archivos de diseño](/es/docs/configuration-bundles#archivos-de-diseño)). Cada convención activa únicamente las reglas propias de su tradición y deja el resto en sus valores por defecto, conservando las penalizaciones estándar del motor:
 
 <table>
   <thead>
@@ -366,11 +368,16 @@ Las reglas de composición de `bodyText` (las reglas de separación silábica, `
   </tbody>
 </table>
 
-Una convención no cambia nada por sí sola. En el Sandbox las seis están en la galería de diseños, y el grupo Composición ofrece la del idioma del libro (véase [Panel Diseño](/es/docs/sandbox-design-checks)); la línea de comandos pone una con `--composition` (véase [Línea de comandos](/es/docs/command-line#design)); en código, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Aplicar una fija sus reglas y devuelve las demás reglas de composición a sus valores por defecto, y deja como están la tipografía, el idioma de la separación silábica y las excepciones de palabras. El catalán, el italiano y el portugués aún no tienen ninguna.
+Ninguna convención se activa sola sin que tú la elijas:
+- En el **Sandbox**, las seis aparecen en la galería de diseños y el grupo **Composición** te sugiere directamente la del idioma del libro (véase [Panel Diseño](/es/docs/sandbox-design-checks)).
+- En la **línea de comandos**, puedes aplicarla con `--composition` (véase [Línea de comandos](/es/docs/command-line#design)).
+- En **código**, usa `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`.
+
+Al aplicar una convención, sus reglas reemplazan las anteriores y el resto de reglas de composición vuelven a sus valores predeterminados, sin tocar tu tipografía, el idioma de separación silábica ni tu lista de excepciones de palabras. (El catalán, el italiano y el portugués aún no cuentan con una convención dedicada.)
 
 ### Citas
 
-Una cita (las líneas que empiezan por `>`) toma la familia, el cuerpo, el interlineado, los pesos, la alineación y la separación silábica del texto base. `bodyText.blockquote` fija lo demás; sin fijar, una cita se ve como hasta postext 1.4: gris, en cursiva, con la sangría de primera línea del texto base y sin sangría lateral.
+Las citas en bloque de Markdown (líneas precedidas de `>`) heredan del texto base su familia tipográfica, cuerpo, interlineado, pesos, alineación y separación silábica. Con `bodyText.blockquote` personalizas todo lo demás; si lo omites, conservan el aspecto clásico de postext 1.4: gris, en cursiva, con la misma sangría de primera línea que el cuerpo y sin sangría lateral.
 
 <table>
   <thead>
@@ -386,25 +393,25 @@ Una cita (las líneas que empiezan por `>`) toma la familia, el cuerpo, el inter
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#666666</code></td>
-      <td>Color del texto. Un color vinculado a una entrada de la paleta (<code>paletteId</code>) sigue esa entrada, como en todas partes; los colores de negrita, cursiva y referencias del texto base no se aplican dentro de una cita.</td>
+      <td>Color del texto de la cita. Si se vincula a una entrada de paleta (<code>paletteId</code>), responde a los cambios de paleta como en cualquier otro elemento; dentro de una cita no se aplican <code>boldColor</code>, <code>italicColor</code> ni <code>referenceColor</code>.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compone el texto en cursiva. Un tramo <code>*…*</code> dentro vuelve a redonda; con <code>false</code> va en cursiva, como en un párrafo.</td>
+      <td>Compone la cita en cursiva. En ese caso, un tramo marcado con <code>*…*</code> vuelve automáticamente a redonda para mantener el contraste; con <code>false</code> funciona como un párrafo normal.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sangría de todas las líneas desde el borde izquierdo de la columna o del recuadro. La medida se estrecha en esa cantidad, así que las líneas justificadas terminan en el borde derecho. <code>em</code> es el cuerpo del texto base.</td>
+      <td>Sangría de bloque aplicada a todas las líneas desde el margen inicial de la columna o recuadro. La medida se estrecha en esa misma cantidad para que las líneas justificadas sigan enrasando al borde final. La unidad <code>em</code> se refiere al cuerpo del texto base.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>la del texto base</td>
-      <td>Sangría de la primera línea de cada párrafo citado, contada desde <code>indent</code> (con el <code>hangingIndent</code> del texto base, la de todas las líneas menos la primera). Sin fijar: <code>bodyText.firstLineIndent</code>.</td>
+      <td>Sangría adicional de la primera línea de cada párrafo citado, medida a partir de <code>indent</code> (o de todas las líneas excepto la primera si <code>bodyText.hangingIndent</code> está activo). Si se omite, hereda <code>bodyText.firstLineIndent</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -412,16 +419,16 @@ Una cita (las líneas que empiezan por `>`) toma la familia, el cuerpo, el inter
 ```ts
 bodyText: {
   firstLineIndent: { value: 1.5, unit: 'em' },
-  // Versos en redonda, en el color del cuerpo, entrados 2 em y sin sangría de primera línea.
+  // Cita en redonda, con el color del texto base, sangrada 2 em y sin sangría de primera línea.
   blockquote: { color: { hex: '#241f26', model: 'hex' }, italic: false, indent: { value: 2, unit: 'em' }, firstLineIndent: { value: 0, unit: 'em' } },
 }
 ```
 
-En el Sandbox son el grupo **Citas** de la sección **Texto base**.
+En el Sandbox encontrarás estos controles en el grupo **Citas**, dentro de **Texto base**.
 
 ### Verso
 
-Un poema `:::verse` cuyas líneas no llevan separador de hemistiquios se compone línea a línea (véase [Formato del documento › `:::verse`](/es/docs/document-format-directives#verse)). `bodyText.verse` da los valores por defecto de esos poemas; un atributo del mismo nombre en la línea de apertura de un poema lo fija para ese poema.
+Un poema `:::verse` que no utiliza separadores de hemistiquios se compone verso a verso (véase [Formato del documento › `:::verse`](/es/docs/document-format-directives#verse)). `bodyText.verse` establece el estilo por defecto para todos esos poemas, y cualquier atributo con el mismo nombre en la apertura de un bloque concreto permite ajustarlo puntualmente.
 
 <table>
   <thead>
@@ -437,68 +444,68 @@ Un poema `:::verse` cuyas líneas no llevan separador de hemistiquios se compone
       <td><code>layout</code></td>
       <td><code>'auto' | 'bayt'</code></td>
       <td><code>'auto'</code></td>
-      <td>Cómo se compone un poema cuya línea de apertura no indica ninguna disposición. <code>'auto'</code>: en baits (versos de dos hemistiquios) cuando una línea tiene separador (<code>||</code>), y línea a línea si no. <code>'bayt'</code>: siempre en baits, y un poema sin separador, como hemistiquios sueltos centrados, como hasta postext 1.22.</td>
+      <td>Disposición elegida cuando la apertura del bloque no indica ninguna. En modo <code>'auto'</code> compone en <em>baits</em> (versos de dos hemistiquios) si detecta separadores <code>||</code>, y verso a verso en caso contrario. Con <code>'bayt'</code> compone siempre en <em>baits</em> (y centra como hemistiquios sueltos los poemas sin separador, comportamiento de postext 1.22).</td>
     </tr>
     <tr>
       <td><code>indentStep</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Anchura de cada espacio inicial de un verso (un tabulador cuenta cuatro, un espacio ideográfico dos); <code>em</code> es el cuerpo del poema.</td>
+      <td>Anchura de cada espacio de sangría al comienzo de un verso (un tabulador cuenta como cuatro espacios; un espacio ideográfico, como dos), con <code>em</code> relativo al cuerpo del poema.</td>
     </tr>
     <tr>
       <td><code>turnover</code></td>
       <td><code>'hang' | 'right'</code></td>
       <td><code>'hang'</code></td>
-      <td>Cómo se parte un verso más ancho que la medida: con el resto colgado en la línea siguiente, o alineado con el final de la medida tras <code>turnoverMark</code>.</td>
+      <td>Cómo se quiebra un verso más largo que la medida: colgado a la izquierda en la línea siguiente (<code>'hang'</code>) o alineado al final de la medida precedido de <code>turnoverMark</code> (<code>'right'</code>).</td>
     </tr>
     <tr>
       <td><code>hang</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Sangría del resto colgado desde el inicio de su verso, cuando el estilo de párrafo del poema no fija <code>hangingIndent</code>.</td>
+      <td>Sangría del fragmento colgado respecto al inicio de su verso cuando el estilo de párrafo del poema no define su propio <code>hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>turnoverMark</code></td>
       <td><code>string</code></td>
       <td><code>'['</code></td>
-      <td>El signo ante un resto compuesto a la derecha.</td>
+      <td>Signo editorial que precede a la continuación de un verso alineada a la derecha.</td>
     </tr>
     <tr>
       <td><code>stanzaSpace</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Espacio entre estrofas, en líneas del interlineado del poema. En la rejilla base se redondea a líneas enteras de la rejilla; un estilo de párrafo con <code>snapToGrid: false</code> lo conserva exacto.</td>
+      <td>Separación vertical entre estrofas, expresada en líneas del interlineado del poema. Sobre la rejilla base se redondea a líneas enteras de rejilla, salvo que un estilo de párrafo con <code>snapToGrid: false</code> lo conserve exacto.</td>
     </tr>
     <tr>
       <td><code>keepStanzas</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Mantiene en una sola columna toda estrofa de este número de versos o menos. <code>0</code> lo desactiva.</td>
+      <td>Mantiene indivisibles dentro de una misma columna todas las estrofas de hasta este número de versos. Con <code>0</code> queda desactivado.</td>
     </tr>
     <tr>
       <td><code>tighten</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Aprieta los espacios entre palabras de un verso un poco más ancho que la medida, hasta <code>bodyText.minWordSpacing</code> de su ancho natural, y lo mantiene en una línea; solo se parte el que sigue sin caber. Para ello nunca se espacian las letras. <code>false</code> parte todo verso más ancho que la medida, como hacía postext 1.23. El EPUB de maquetación fluida, cuyas líneas corta el sistema de lectura, no aprieta.</td>
+      <td>Cuando un verso rebasa ligeramente la medida, comprime suavemente los espacios entre palabras (hasta el límite de <code>bodyText.minWordSpacing</code>, nunca tocando el espaciado entre letras) para conservarlo en una sola línea, partiendo solo los que sigan sin caber. Con <code>false</code> quiebra de inmediato todo verso que exceda la medida (comportamiento de postext 1.23). No aplica al EPUB fluido, donde decide el lector.</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 bodyText: {
-  // Restos a la derecha tras un corchete; las tankas, enteras.
+  // Continuaciones a la derecha tras corchete; mantiene enteras las estrofas de hasta 5 versos (tankas).
   verse: { turnover: 'right', keepStanzas: 5 },
 }
 ```
 
-Una configuración guardada antes de estos ajustes (`configVersion` 8 o anterior) que compone un poema sin separador se lee con `layout: 'bayt'`, de modo que el poema conserva las líneas centradas que le daba postext 1.22. Una guardada con postext 1.23 (`configVersion` 9) que compone un poema verso a verso se lee con `tighten: false`, de modo que sus versos se parten donde los partía la 1.23.
+Por compatibilidad, los paquetes antiguos (`configVersion` 8 o anterior) con poemas sin separador se cargan con `layout: 'bayt'` para preservar las líneas centradas de postext 1.22, y los guardados con postext 1.23 (`configVersion` 9) en modo verso a verso se cargan con `tighten: false` para conservar exactamente sus quiebros originales.
 
-En el Sandbox son el grupo **Verso** de la sección **Texto base**.
+En el Sandbox encontrarás estos ajustes en el grupo **Verso**, dentro de **Texto base**.
 
 
 ### Tabulaciones
 
-`bodyText.tabStops` enumera las tabulaciones a las que va un tabulador: `:tab`, o un carácter de tabulación en un párrafo que tiene tabulaciones (el marcado y la composición de una línea se explican en [Formato del documento › Tabuladores y tabulaciones](/es/docs/document-format-inline#tabuladores-y-tabulaciones)). El `tabStops` de un estilo de párrafo las sustituye en sus párrafos, y el `body.tabStops` de un estilo de recuadro, dentro de sus recuadros; una lista vacía no fija ninguna. Cada tabulación es un `TabStop`:
+Las tabulaciones permiten alinear precios, repartos teatrales, glosarios o índices cortos sin recurrir a una tabla completa. `bodyText.tabStops` define las paradas a las que saltan los tabuladores (`:tab` o caracteres de tabulación en el texto; consulta el marcado en [Formato del documento › Tabuladores y tabulaciones](/es/docs/document-format-inline#tabuladores-y-tabulaciones)). Un estilo de párrafo (`tabStops`) o de recuadro (`body.tabStops`) puede sustituir esta lista en su ámbito, y pasar un array vacío desactiva las tabulaciones en ese estilo. Cada parada es un objeto `TabStop`:
 
 ```ts
 bodyText: {
@@ -524,46 +531,52 @@ bodyText: {
       <td><code>position</code></td>
       <td><code>{"Dimension | 'end' | `${number}%`"}</code></td>
       <td>obligatorio</td>
-      <td>Dónde está la tabulación, desde el borde inicial de la medida del párrafo (tras el <code>indent</code> de un estilo de párrafo; <code>em</code> es el cuerpo del propio párrafo): una longitud, <code>'end'</code> para el borde final de la medida, o una parte de la medida (<code>'50%'</code>). En el texto de derecha a izquierda el borde inicial es el derecho.</td>
+      <td>Ubicación de la parada medida desde el borde inicial del párrafo (después del <code>indent</code> del estilo; <code>em</code> relativo al cuerpo del párrafo): una longitud fija, <code>'end'</code> para el extremo opuesto de la medida o un porcentaje (<code>'50%'</code>). En textos RTL el borde inicial es el derecho.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'end' | 'center' | 'decimal'</code></td>
       <td><code>'start'</code></td>
-      <td>Cómo queda en la tabulación el texto que sigue al tabulador: empieza en ella, termina en ella (el texto hasta el tabulador siguiente o el final del párrafo), se centra en ella o pone en ella su separador decimal (un tramo que no lo tiene termina en ella).</td>
+      <td>Cómo se apoya el texto posterior al tabulador sobre la parada: comienza en ella (<code>'start'</code>), termina en ella (<code>'end'</code>, hasta el siguiente tabulador o final de párrafo), se centra (<code>'center'</code>) o alinea su separador decimal (<code>'decimal'</code>; si el tramo no lleva separador, termina en ella).</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Relleno que se repite en el espacio anterior a la tabulación: <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> o cualquier texto breve, en la fuente y el color del párrafo; <code>'rule'</code> traza una línea un poco por debajo de la línea base. El relleno termina a ras del final de ese espacio, de modo que los rellenos de varias líneas quedan alineados. Se mide como una tira entera, igual que la línea de puntos de una fila del índice.</td>
+      <td>Carácter o patrón de relleno repetido en el espacio previo a la parada: <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> o cualquier texto breve en la fuente y color del párrafo; el valor especial <code>'rule'</code> dibuja una línea continua ligeramente bajo la línea base. El relleno enrasa por su extremo final para que varias filas consecutivas queden perfectamente alineadas, midiéndose como una tira entera igual que las líneas guía del índice.</td>
     </tr>
     <tr>
       <td><code>leaderGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Espacio que se deja entre el relleno y el texto a cada lado, como el <code>leader.gap</code> del índice. No hay ninguno antes del relleno cuando el tabulador abre su línea, ni después cuando no le sigue nada.</td>
+      <td>Margen de respiro entre el relleno y el texto a ambos lados (análogo a <code>leader.gap</code> en el índice). Se omite al principio si el tabulador abre la línea, o al final si no hay texto detrás.</td>
     </tr>
     <tr>
       <td><code>decimalChar</code></td>
       <td><code>string</code></td>
       <td>el del idioma del documento</td>
-      <td>El separador en el que se alinea una tabulación <code>'decimal'</code>: <code>.</code> en inglés, chino, japonés y árabe, <code>,</code> en español, catalán, portugués, francés, alemán y otros.</td>
+      <td>Carácter de alineación para tabulaciones <code>'decimal'</code>: punto (<code>.</code>) en inglés, chino, japonés y árabe; coma (<code>,</code>) en español, catalán, portugués, francés, alemán y otras lenguas europeas.</td>
     </tr>
   </tbody>
 </table>
 
-`tabInterval` añade tabulaciones a intervalos regulares desde el principio de la medida, pasada la última de la lista; sin él, un tabulador más allá de la última tabulación es un espacio entre palabras. Un carácter de tabulación escrito en el texto solo es un tabulador en un párrafo cuyo estilo tiene tabulaciones o un intervalo, propios o del texto base; en los demás sigue siendo el espacio entre palabras que siempre fue, así que un documento guardado se compone como antes y no necesita ninguna fijación.
+Con `tabInterval` añades paradas automáticas a intervalos regulares desde el inicio de la medida más allá de la última entrada de `tabStops`; si lo omites, cualquier tabulador posterior a la última parada se convierte en un espacio entre palabras. Un carácter de tabulación literal en el texto solo actúa como tabulador cuando el párrafo (o el texto base) tiene paradas o intervalo definidos; en caso contrario se trata como espacio normal, manteniendo intacta la composición de documentos anteriores.
 
-Las tabulaciones se comprueban con el resto de la configuración (véase [Avisos de configuración](/es/docs/configuration-fonts-colors-viewers#avisos-de-configuración)): una clave desconocida en una tabulación (`leaders`) se notifica como `unknownConfigKey` con la clave a la que más se parece; un `align` que no es ninguno de los cuatro, como `unknownConfigValue`, y la tabulación se compone como `'start'`; una `position` que no es una longitud, `'end'` ni un porcentaje, como `unknownConfigValue` con `used: 'none'`, y la tabulación se descarta.
+Todas las tabulaciones se validan junto al resto de la configuración (véase [Avisos de configuración](/es/docs/configuration-fonts-colors-viewers#avisos-de-configuración)): una clave errónea (como `leaders`) emite `unknownConfigKey` sugiriendo la correcta; un `align` inválido genera `unknownConfigValue` y aplica `'start'`; y una `position` mal formada genera `unknownConfigValue` con `used: 'none'` descartando esa parada.
 
-El color y la fuente del relleno son los del párrafo; todavía no tienen un ajuste propio.
+Actualmente el relleno toma siempre la fuente y el color del propio párrafo.
 
 ### Letras capitulares
 
-Un párrafo del texto base puede abrirse con una capitular: su primera letra, grande, junto a sus primeras líneas, que se acortan en el ancho de la letra más un espacio y se componen como cualquier otra línea (cortadas por Knuth-Plass, justificadas, con separación silábica). Un estilo de párrafo se la da al primer párrafo de cada grupo `:::paragraphs` con ese estilo (a todos los párrafos con `each: true`, para un catálogo de entradas); un nivel de encabezado o un estilo de encabezado se la da al primer párrafo del texto base que sigue al encabezado (véase el campo `dropCap` de [Configuración por nivel](/es/docs/configuration-headings#configuración-por-nivel), [Estilos de párrafo](/es/docs/configuration-styles#estilos-de-párrafo) y [Estilos de encabezado](/es/docs/configuration-styles#estilos-de-encabezado)). El párrafo que sigue al encabezado se busca saltando las líneas de apertura y cierre de los contenedores, las directivas, los recuadros que salieron del flujo y las figuras flotantes, igual que lo busca `indentAfterHeading`; un párrafo dentro de un recuadro, de un elemento de lista, de una cita, de un poema o de una nota nunca la lleva. En el texto, `{dropcap}`, `{dropcap=false}` y `{dropcap=N}` en la línea de un encabezado o en la línea de apertura de un `:::paragraphs` la activan, la quitan o fijan sus líneas para ese capítulo o ese grupo (véase [Formato del documento › Letras capitulares](/es/docs/document-format#letras-capitulares)). Desde postext 1.23.
+Una letra capitular (disponible desde postext 1.23) realza el arranque de un capítulo o sección componiendo su primera letra en gran tamaño junto a las líneas iniciales del párrafo, que se acortan el ancho de la inicial más un respiro y mantienen el mismo tratamiento tipográfico del resto (Knuth-Plass, justificación y separación silábica).
 
-Un marco de una página compuesta no es un recuadro: es texto corrido, y sus párrafos llevan capitular como los del flujo, por un grupo `:::paragraphs`, por un estilo de párrafo o por el nivel de un encabezado que está en el mismo marco (un encabezado que la plantilla manda a un marco propio, `takes: 'h1'`, da la capitular de su nivel al párrafo que lo sigue en el Markdown cuando ese párrafo abre el texto del marco de flujo, desde postext 1.39). Un grupo que pide capitular dentro de un recuadro `:::callout` se compone sin ella y da un aviso `dropCap` (`inBox`). Desde postext 1.38. Un párrafo que abre una capitular nunca se corta antes de la última línea de la inicial, ni en una cadena de marcos (`next`) ni en un marco que sigue en otra página, igual que en el flujo: pasa entero, y solo se corta ahí cuando abre un marco demasiado bajo para esas líneas, con un aviso `dropCap` (`split`). Desde postext 1.39.
+Puedes activarlas desde dos lugares:
+- **En un estilo de párrafo** ([Estilos de párrafo](/es/docs/configuration-styles#estilos-de-párrafo)): se aplica al primer párrafo de cada bloque `:::paragraphs` con ese estilo (o a todos los párrafos con `each: true`, muy útil en catálogos o repertorios).
+- **En un nivel o estilo de encabezado** ([Configuración por nivel](/es/docs/configuration-headings#configuración-por-nivel) y [Estilos de encabezado](/es/docs/configuration-styles#estilos-de-encabezado)): se aplica automáticamente al primer párrafo de texto corrido que sigue al encabezado. Igual que `indentAfterHeading`, el motor salta directivas, recuadros fuera del flujo y figuras flotantes hasta hallar ese primer párrafo; los párrafos dentro de recuadros, listas, citas, poemas o notas nunca reciben capitular.
+
+También puedes controlarlas puntualmente desde el Markdown añadiendo `{dropcap}`, `{dropcap=false}` o `{dropcap=N}` en la línea de un encabezado o en la apertura de `:::paragraphs` (véase [Formato del documento › Letras capitulares](/es/docs/document-format#letras-capitulares)).
+
+En las **páginas compuestas**, los marcos forman parte del texto corrido, por lo que sus párrafos sí admiten capitular mediante `:::paragraphs`, estilos de párrafo o encabezados dentro del mismo marco —e incluso desde un encabezado enviado por la plantilla a un marco propio con `takes: 'h1'` si el párrafo siguiente abre el marco de flujo (desde postext 1.39)—. En cambio, pedir una capitular dentro de un `:::callout` se ignora con aviso `dropCap` (`inBox`, desde postext 1.38). Al igual que en el flujo normal, ningún párrafo con capitular se divide antes de completar las líneas de la inicial ni al pasar por una cadena de marcos (`next`) ni al cambiar de página: salta entero y solo se corta con aviso `dropCap` (`split`) si abre un marco demasiado bajo para alojarla (desde postext 1.39).
 
 ```ts
 headings: {
@@ -587,89 +600,89 @@ headings: {
       <td><code>lines</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Líneas que abarca la capitular, desde la parte alta de sus mayúsculas hasta su línea base. <code>1</code> con un <code>fontSize</code> mayor es una capitular alzada, apoyada en la primera línea base.</td>
+      <td>Altura de la capitular en número de líneas, desde la cabeza de sus mayúsculas hasta su línea base. Usar <code>1</code> junto con un <code>fontSize</code> mayor produce una capitular alzada, apoyada sobre la primera línea base.</td>
     </tr>
     <tr>
       <td><code>sink</code></td>
       <td><code>number</code></td>
       <td><code>lines</code></td>
-      <td>Líneas que la capitular baja dentro del texto: se apoya en la línea base de la línea <code>sink</code>, y esas líneas se acortan. Un valor menor que <code>lines</code> la alza por encima de la primera línea.</td>
+      <td>Cuántas líneas se hunde la capitular dentro del párrafo (apoyándose en la línea base de la línea <code>sink</code> y acortando esas líneas). Fijar un valor menor que <code>lines</code> la eleva parcialmente sobre la primera línea.</td>
     </tr>
     <tr>
       <td><code>characters</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Grupos de grafemas que se componen en grande: <em>É</em>, una letra con un signo combinado o un carácter fuera del plano multilingüe básico cuentan como uno. Nunca más allá de la primera palabra.</td>
+      <td>Número de grupos de grafemas que se componen en grande (<em>É</em>, letras con diacríticos combinados o caracteres fuera del plano básico cuentan como uno). Nunca rebasa la primera palabra.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code>, <code>italic</code></td>
       <td><code>string</code>, <code>number</code>, <code>boolean</code></td>
       <td>los del párrafo; <code>false</code></td>
-      <td>Fuente de la capitular. Se carga y se incrusta con las demás fuentes del documento.</td>
+      <td>Tipografía de la inicial. Se carga e incrusta junto con el resto de fuentes del documento.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>véase más abajo</td>
-      <td>Cuerpo de la capitular. Sin fijar: el cuerpo que enrasa la parte alta de sus mayúsculas con las mayúsculas de la primera línea mientras se apoya <code>lines</code> líneas más abajo.</td>
+      <td>Cuerpo explícito de la capitular. Si lo omites, Postext calcula automáticamente el tamaño exacto para enrasar la altura de sus mayúsculas con las de la primera línea apoyándose <code>lines</code> líneas más abajo.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el del párrafo</td>
-      <td>Un color vinculado a la paleta sigue las paletas de la parte y de la sección.</td>
+      <td>Color de la inicial; si apunta a una entrada de paleta, sigue los cambios de paleta de parte y sección.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Espacio entre la capitular y las líneas acortadas; <code>em</code> es el cuerpo del texto.</td>
+      <td>Separación horizontal entre la capitular y las líneas acortadas (<code>em</code> relativo al cuerpo del texto).</td>
     </tr>
     <tr>
       <td><code>punctuation</code></td>
       <td><code>'with-cap' | 'hang' | 'text'</code></td>
       <td><code>'with-cap'</code></td>
-      <td>Una comilla de apertura, <code>¿</code>, <code>¡</code> o un paréntesis delante de la letra: se compone en grande como parte de la capitular, se cuelga al cuerpo del texto fuera de la medida delante de ella, o se compone al cuerpo del texto al principio de la primera línea, tras la capitular.</td>
+      <td>Qué hacer cuando el párrafo abre con comillas, <code>¿</code>, <code>¡</code> o paréntesis: incorporarlos en grande junto a la capitular (<code>'with-cap'</code>), colgarlos al cuerpo del texto fuera del margen (<code>'hang'</code>) o componerlos al cuerpo normal al inicio de la primera línea tras la inicial (<code>'text'</code>).</td>
     </tr>
     <tr>
       <td><code>leadIn</code></td>
       <td><code>&#123; words, smallCaps, uppercase &#125;</code></td>
       <td>ninguno</td>
-      <td>Las primeras <code>words</code> palabras tras la capitular, en versalitas (por defecto) o en mayúsculas (<code>uppercase: true</code>); <code>words: 'line'</code> toma las palabras de la primera línea. Las palabras de la primera línea se cuentan en una primera composición y se marcan en una segunda: en versalitas la línea puede admitir entonces una palabra más, que se compone tal como está escrita.</td>
+      <td>Aplica versalitas (por defecto) o mayúsculas (<code>uppercase: true</code>) a las primeras <code>words</code> palabras tras la capitular. Con <code>words: 'line'</code> marca todas las palabras de la primera línea (evaluadas en una primera pasada y estilizadas en la segunda; si en versalitas cabe una palabra adicional, esa entra con su estilo original).</td>
     </tr>
     <tr>
       <td><code>shortParagraph</code></td>
       <td><code>'reserve' | 'shrink' | 'skip'</code></td>
       <td><code>'reserve'</code></td>
-      <td>Un párrafo de menos líneas que <code>sink</code>: mantener el bloque con <code>sink</code> líneas de alto para que el bloque siguiente quede libre de la capitular, componer la capitular sobre las líneas que tiene el párrafo, o componer el párrafo sin ella. Cada caso da un aviso de contenido <code>dropCap</code>.</td>
+      <td>Comportamiento cuando el párrafo tiene menos líneas que <code>sink</code>: reservar la altura completa de <code>sink</code> líneas para que el bloque siguiente no choque con la capitular (<code>'reserve'</code>), encoger la capitular a las líneas disponibles (<code>'shrink'</code>) u omitirla (<code>'skip'</code>). En todos los casos se emite un aviso <code>dropCap</code>.</td>
     </tr>
     <tr>
       <td><code>each</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Solo en estilos de párrafo: todos los párrafos del grupo se abren con capitular, no solo el primero.</td>
+      <td>Solo en estilos de párrafo: aplica la capitular a todos los párrafos del bloque, no solo al primero.</td>
     </tr>
   </tbody>
 </table>
 
-Cómo se compone la letra:
+**Detalles de composición de las capitulares:**
 
-- **Cuerpo.** Las dos alturas de mayúsculas, la del texto y la de la capitular, se miden en sus fuentes (la tinta de una `H`; en texto chino o japonés, la de la propia capitular), y una fuente que no da medidas de tinta cuenta sus mayúsculas como 0,72 de su cuerpo. El cuerpo por defecto sirve para cualquier pareja de fuentes, así que no hace falta una corrección por fuente. El `dropCap` de un texto de diseño conserva su 0,72 fijo (véase [Elementos de texto](/es/docs/configuration-headers-footers#elementos-de-texto)).
-- **La letra y su palabra.** La capitular toma grupos de grafemas enteros. El resto de la primera palabra sigue tras ella sin espacio; una palabra de una sola letra (*A*, *Y*) conserva su espacio al principio de la primera línea. Se quita la sangría de primera línea del propio párrafo. Al copiar, al buscar, en el mapa de origen y con el cursor del Sandbox el párrafo se lee tal como está escrito: el texto plano del bloque incluye la letra, el `plainStart` de la primera línea cuenta a partir de ella, y `VDTBlock.dropCap` guarda su rango y su geometría en el fragmento que tiene la primera línea.
-- **Una capitular alzada** (`lines: 1` con un `fontSize` mayor, o un `sink` menor que `lines`) sobresale por encima de la primera línea, y el párrafo deja libre esa altura por encima, en líneas enteras de la rejilla, para no pisar el texto anterior.
-- **Cortes.** El párrafo nunca se corta antes de la línea `sink`: pasa entero a la columna o la página siguiente, salvo que esté solo en una columna vacía que no admite esas líneas; entonces se corta de todos modos y da un aviso `dropCap`. Un encabezado que se mantiene con su texto se lleva esas líneas consigo. La parte que sigue en la columna siguiente no lleva capitular y tiene las líneas a ancho completo; si se vuelve a cortar para una columna de otro ancho, las primeras líneas conservan su sangría. El equilibrado de columnas puede componer el párrafo más flojo o más apretado como cualquier otro, y nunca añade espacio entre las líneas acortadas.
-- **Escrituras.** Las líneas se acortan por el lado inicial: la izquierda en texto latino, la derecha en árabe y hebreo. Una letra que se enlaza con la siguiente (árabe, siríaco, n'ko) no se separa, y el párrafo da un aviso `dropCap`; el chino y el japonés horizontales llevan una capitular de un carácter (首字下沉). El texto vertical no lleva ninguna (con aviso). Un párrafo que no empieza por una letra o una cifra (una referencia, una fórmula, una llamada de nota) tampoco (con aviso).
-- **Salidas.** El canvas, el visor HTML y el EPUB de maquetación fija pintan la capitular junto a las líneas; el HTML la escribe justo antes del texto de la primera línea, sin nada en medio, para que un lector de pantalla lea la palabra entera. En un PDF etiquetado la capitular forma parte del `P` del párrafo y, con el resto de su palabra, de un `Span` cuyo `/ActualText` es la palabra: la extracción de texto lee *Mucho antes*, nunca *M ucho antes*. Un EPUB de maquetación fluida la compone como `initial-letter` de CSS (líneas, hundimiento), y como flotante donde el sistema de lectura no lo admite.
+- **Cálculo del cuerpo:** Postext mide directamente en ambas fuentes la altura real de las mayúsculas (la tinta de `H`, o la del propio carácter en chino y japonés; si la fuente no expone métricas de tinta, usa 0,72 del cuerpo). Así cualquier combinación de fuentes enrasa limpiamente sin ajustes manuales. (El `dropCap` de elementos de texto de diseño conserva su factor fijo 0,72; véase [Elementos de texto](/es/docs/configuration-headers-footers#elementos-de-texto).)
+- **Integridad de la primera palabra:** la inicial extrae grupos de grafemas completos y el resto de la palabra continúa pegado a ella sin espacio (una palabra de una sola letra como *A* o *Y* conserva su espacio al arrancar la primera línea), suprimiéndose la sangría de primera línea. Al copiar, buscar o navegar con el cursor del Sandbox el texto permanece íntegro: el texto plano incluye la letra, `plainStart` cuenta desde ella y `VDTBlock.dropCap` registra su rango y geometría en el fragmento inicial.
+- **Capitulares alzadas:** si `lines: 1` con un `fontSize` mayor o `sink` es menor que `lines`, la letra sobresale por arriba y el párrafo reserva automáticamente el espacio superior necesario en múltiplos enteros de la rejilla para no invadir el bloque anterior.
+- **Saltos de columna y equilibrado:** el párrafo nunca se parte antes de la línea `sink`, pasando entero a la siguiente columna o página (salvo que arranque en una columna vacía demasiado baja, en cuyo caso corta y emite aviso `dropCap`), y un encabezado con regla de cohesión se lleva consigo esas líneas. La continuación en la columna siguiente fluye sin capitular a ancho completo, y si se recompone para otra medida las líneas iniciales conservan su recorte. El equilibrado de columnas puede apretar o soltar el párrafo como cualquier otro, pero jamás inserta interlineado extra entre las líneas acortadas.
+- **Sistemas de escritura:** las líneas se recortan por el borde inicial (izquierda en latino, derecha en árabe y hebreo). En escrituras enlazadas (árabe, siríaco, n'ko) una letra conectada a la siguiente no se despega y emite aviso `dropCap`; en chino y japonés horizontales compone una capitular de un carácter (首字下沉); en texto vertical o en párrafos que no abren con letra ni cifra (una referencia, fórmula o llamada de nota) se omite con aviso.
+- **Salidas y accesibilidad:** canvas, HTML y EPUB fijo dibujan la inicial junto a las líneas; HTML la sitúa inmediatamente antes del resto de la palabra para que los lectores de pantalla la pronuncien entera; los PDF etiquetados la integran en el `P` del párrafo envuelta junto a su palabra en un `Span` con `/ActualText` (de modo que al copiar siempre obtienes *Mucho antes* y nunca *M ucho antes*); y el EPUB fluido utiliza CSS `initial-letter` con respaldo flotante en lectores sin soporte.
 
-Los ajustes se comprueban con el resto de la configuración (véase [Avisos de configuración](/es/docs/configuration-fonts-colors-viewers#avisos-de-configuración)): una clave desconocida en una capitular o en sus primeras palabras se notifica como `unknownConfigKey`; un `punctuation` o un `shortParagraph` que no es ninguno de sus valores, o un `lines`, `sink` o `characters` que no es un número entero desde 1, como `unknownConfigValue`, y se usa el valor por defecto. Las capitulares están desactivadas por defecto, así que ningún documento guardado cambia.
+La validación comprueba también estos ajustes (véase [Avisos de configuración](/es/docs/configuration-fonts-colors-viewers#avisos-de-configuración)): claves desconocidas generan `unknownConfigKey`, mientras que valores no válidos en `punctuation`, `shortParagraph` o enteros menores que 1 en `lines`, `sink` o `characters` generan `unknownConfigValue` y revierten al valor por defecto. Al venir desactivadas de serie, ningún documento anterior se ve afectado.
 
 ### Una sola familia por `fontFamily`
 
-`fontFamily` (aquí y en cualquier otro campo de familia tipográfica: `headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, el `fontFamily` de un estilo de chip o de un elemento de diseño…) indica **una** familia. El canvas, la salida HTML y el PDF tienen que componer con la misma fuente, y el PDF incrusta una fuente por familia, sin cadena de respaldo, así que una lista de fuentes CSS no tiene a qué recurrir. Una lista se compone en su primera familia y se notifica como [aviso de configuración](/es/docs/configuration-fonts-colors-viewers#avisos-de-configuración):
+En Postext, cualquier campo de familia tipográfica (`bodyText.fontFamily`, `headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, chips, elementos de diseño…) debe declarar **una sola familia**, nunca una cadena CSS con fuentes de respaldo. El motivo es que canvas, HTML y PDF deben compartir exactamente la misma métrica, y el generador de PDF incrusta un único archivo de fuente por familia sin cascada de respaldo. Si pasas una lista separada por comas, Postext usa únicamente la primera familia y emite un [aviso de configuración](/es/docs/configuration-fonts-colors-viewers#avisos-de-configuración):
 
 ```ts
-bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // se compone en EB Garamond
+bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // se compone únicamente con EB Garamond
 ```
 
-Carga esa familia antes de componer (consulta [Fuentes personalizadas](/es/docs/configuration-fonts-colors-viewers#fuentes-personalizadas) y el proveedor de fuentes en [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf)); si falta, el navegador mide con su fuente por defecto, diga lo que diga el resto de la lista. Una coma entre comillas forma parte del nombre (`'"Foo, Bar"'` es una sola familia).
+Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personalizadas](/es/docs/configuration-fonts-colors-viewers#fuentes-personalizadas) y el proveedor de fuentes en [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf)); si no está disponible, el navegador medirá con su fuente genérica e ignorará el resto de la lista. Si el nombre oficial de una familia contiene una coma, basta escribirlo entre comillas (`'"Foo, Bar"'` se interpreta como una sola familia).
 

@@ -3,32 +3,24 @@
 export const metadata = {
   title: 'Integração: âncoras e edições',
   sidebarTitle: 'Âncoras e edições',
-  description: 'textAnchor e resolveAnchor mantêm um comentário sobre as suas palavras enquanto o Markdown é reescrito (exata, movida, ambígua, órfã); applyEdits e mapOffset escrevem as correções no Markdown e levam as outras âncoras junto; os tipos TextAnchor, AnchorResolution, TextEdit, OffsetMap e EditResult, um esquema de armazenamento para o sistema, e a política para revisões que o sistema não fez e para os capítulos de um livro',
+  description: 'Mantenha comentários e realces presos ao texto entre revisões com textAnchor, resolveAnchor, applyEdits e mapOffset, além de esquemas de banco de dados e políticas para livros com vários capítulos.',
   lang: 'pt',
   lastUpdated: '2026-12-07',
   readingTime: '11 min',
   order: 60,
   parent: 'integration',
-  plainSummary: "Esta página é para desenvolvedores. Um comentário aponta para algumas palavras, mas o autor continua mudando o texto, e as palavras saem do lugar. A página mostra como salvar um comentário junto com as palavras que ele cobre e algumas palavras de cada lado. Depois o sistema reencontra essas palavras, ou diz com clareza que não conseguiu. Ela também mostra como escrever correções no texto sem tirar os outros comentários do lugar, e como montar as tabelas que guardam tudo isso em um banco de dados.",
+  plainSummary: "Este guia é para desenvolvedores que estão integrando comentários, realces e edições em seus próprios aplicativos. Como o autor continua revisando o manuscrito, posições numéricas simples rapidamente ficam desatualizadas. Você vai aprender a salvar cada comentário como uma âncora de texto — guardando as palavras selecionadas junto com um pouco do contexto ao redor — para que o Postext reencontre o trecho com segurança ou avise quando ele se tornar ambíguo ou órfão. A página também mostra como aplicar correções aceitas deslocando as demais âncoras automaticamente, além de apresentar um esquema limpo de banco de dados para livros com vários capítulos.",
 };
 
 # Âncoras e edições
 
-**Guarde uma âncora, não uma posição: as palavras de um comentário e um pouco de contexto, reencontradas na revisão seguinte do texto.**
+**Guarde uma âncora, não uma posição fixa: salve as palavras comentadas junto com o contexto ao redor para que o Postext possa reencontrá-las nas revisões seguintes.**
 
-Uma posição só vale para o texto de onde foi tirada. Se o autor acrescenta
-uma frase no começo do capítulo, todos os comentários abaixo passam a
-apontar 80 caracteres antes do lugar certo. Um sistema de conteúdo precisa
-levar os comentários de uma revisão para a seguinte, e `postext/annotate` dá
-a ele as chamadas para isso.
+Uma posição numérica só vale para a versão exata do texto de onde foi extraída. Basta o autor inserir uma frase de 80 caracteres no início do capítulo para que todos os comentários abaixo passem a apontar para o lugar errado. Qualquer sistema editorial ou de anotações precisa que os comentários sobrevivam às revisões — e `postext/annotate` oferece as funções exatas para isso.
 
-Elas são puro trabalho com strings: sem diagramação, sem página e sem DOM. Um
-navegador, um worker e um servidor fazem a mesma busca sobre o mesmo texto e
-encontram o mesmo lugar, então o sistema pode resolver as âncoras onde as
-guarda. As posições são índices UTF-16 no arquivo Markdown do capítulo,
-contando o front matter, do mesmo jeito que
-[`rangeRects`](/pt/docs/integration-geometry) e a seleção do visualizador as
-contam.
+Essas operações trabalham apenas com strings: não dependem de motor de diagramação, modelo de página nem DOM. Um navegador, um Web Worker e um servidor executam exatamente a mesma lógica de busca sobre o mesmo texto, permitindo que seu aplicativo resolva as âncoras no próprio lugar onde as armazena. As posições contam unidades de código UTF-16 no arquivo Markdown do capítulo — incluindo o front matter —, exatamente como [`rangeRects`](/pt/docs/integration-geometry) e a seleção do visualizador fazem.
+
+<Illustration name="GeometryAnchorsMarks" data='{"title":"Como as âncoras sobrevivem quando o design da página muda","desc":"As âncoras apontam para o texto lógico no documento e se projetam nas coordenadas reais da página atual mesmo mudando margens ou fonte.","caption":"Salve marcadores e seleções por âncora semântica: continuam funcionando mesmo que mude o número da página.","sourceTitle":"Âncora estável no conteúdo","anchorLabel":"AnchorRef (independente do layout)","pageTitle":"Projeção na página atual","hitTestLabel":"seleção → âncora","markLayerLabel":"âncora → posição atual"}' />
 
 ```js
 import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
@@ -39,22 +31,15 @@ import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annota
 ```js
 import { textAnchor } from 'postext/annotate';
 
-const range = { start: 32, end: 41 }; // de uma seleção no visualizador
+const range = { start: 32, end: 41 }; // obtido de uma seleção no visualizador
 const anchor = textAnchor(markdown, range);
 // { start: 32, end: 41, text: 'the hives',
 //   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
-A âncora guarda o intervalo, o texto que ele cobria e até 32 caracteres de
-cada lado (`DEFAULT_ANCHOR_CONTEXT`; `{ context: 64 }` para mais, `0` para
-nenhum). É JSON simples: guarde-a como está na linha do comentário. Um
-intervalo invertido é posto na ordem certa, e posições além do fim do arquivo
-são cortadas nele. Um contexto nunca parte um par substituto, então emojis e
-caracteres fora do plano multilíngue básico vão e voltam do banco de dados
-intactos.
+`textAnchor` captura o intervalo, o trecho exato selecionado e até 32 caracteres de contexto de cada lado (`DEFAULT_ANCHOR_CONTEXT`; passe `{ context: 64 }` para ampliar o contexto ou `0` para não guardar nenhum). O objeto retornado é JSON puro, pronto para ser salvo diretamente junto ao registro do comentário. Intervalos invertidos são normalizados automaticamente, e posições além do fim do arquivo são ajustadas ao limite do texto. Os recortes de contexto nunca partem um par substituto UTF-16, garantindo que emojis e caracteres fora do plano multilíngue básico sobrevivam intactos às idas e vindas do banco de dados.
 
-Um ponto de inserção é uma âncora com `start === end` e `text` vazio: ele é
-encontrado só pelo contexto.
+Um ponto de inserção é simplesmente uma âncora com `start === end` e `text` vazio; nesse caso, ele é reencontrado exclusivamente pelo contexto `before` e `after`.
 
 ## Reencontrá-la: `resolveAnchor`
 
@@ -63,115 +48,97 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* found.start, found.end: as mesmas posições, com o mesmo texto */ break;
-  case 'moved':     /* found.start, found.end: o único lugar em que ela se encaixa */ break;
-  case 'ambiguous': /* found.candidates: vários lugares, uma pessoa decide */ break;
-  case 'orphaned':  /* o texto dela sumiu */ break;
+  case 'exact':     /* found.start, found.end: mesmas posições e mesmo texto */ break;
+  case 'moved':     /* found.start, found.end: único ponto onde há correspondência */ break;
+  case 'ambiguous': /* found.candidates: vários trechos compatíveis, cabe à pessoa escolher */ break;
+  case 'orphaned':  /* o texto ancorado não existe mais */ break;
 }
 ```
 
-A busca vai do mais estrito ao mais frouxo e para no primeiro passo que
-encontra o texto:
+`resolveAnchor` pesquisa da estratégia mais estrita para a mais flexível e para na primeira etapa que encontrar correspondência:
 
-1. No lugar: o texto e todo o contexto continuam nas posições guardadas. `exact`.
-2. O texto com todo o contexto, em qualquer ponto do arquivo.
-3. O mesmo com um contexto mais curto, cortado pela metade a cada vez enquanto tiver pelo menos `minContext` caracteres de cada lado (4 por padrão): com 32 caracteres, 16, 8 e 4.
-4. O texto sozinho (não para um ponto de inserção).
+1. **No mesmo lugar**: o texto exato e todo o contexto continuam nas posições guardadas (`exact`).
+2. **Contexto completo em qualquer ponto**: o texto junto com `before` e `after` inteiros aparece em outro lugar do arquivo.
+3. **Contexto reduzido**: a mesma busca reduzindo o contexto pela metade a cada tentativa, parando antes de cair abaixo de `minContext` caracteres de cada lado (`4` por padrão — ou seja, para 32 caracteres, testa 16, 8 e 4).
+4. **Apenas o texto**: somente o trecho ancorado, sem contexto (etapa ignorada para pontos de inserção vazios).
 
-Nos passos 2 a 4, um só lugar dá `exact` quando está nas posições guardadas e
-`moved` quando está em outro ponto. Então `exact` quer dizer as mesmas
-posições e o mesmo texto; o contexto em volta pode ter mudado (uma palavra
-alterada alguns caracteres depois do intervalo). Dois ou mais lugares dão
-`ambiguous` com os candidatos, e a busca para ali. `resolveAnchor` nunca
-escolhe às cegas entre dois lugares que se encaixam igualmente bem: um
-comentário sobre "a rainha" em um capítulo em que "a rainha" aparece seis
-vezes continua ambíguo até que o contexto as diferencie. Quando nenhum passo
-encontra o texto, a resposta é `orphaned`.
+Nas etapas 2 a 4, uma única correspondência devolve `exact` se ainda cair nas posições originais, ou `moved` se tiver se deslocado para outro trecho. Repare no que isso significa: `exact` garante as mesmas posições e as mesmas palavras, mesmo que uma palavra vizinha fora do intervalo tenha sido editada.
 
-`moved` não diz que passo encontrou o lugar. Uma âncora encontrada só pelo
-texto, sem nada do seu contexto, é `moved` como uma encontrada com todo ele.
-Um sistema que só quer correspondências próximas compara ele mesmo o texto em
-volta do novo intervalo com `anchor.before` e `anchor.after`, e pede a uma
-pessoa que olhe quando restar pouco dele. Um `minContext` mais alto encerra
-antes os passos de contexto mais curto; o passo do texto sozinho continua
-sendo tentado para toda âncora que tem texto.
+Quando dois ou mais trechos se encaixam igualmente bem, `resolveAnchor` devolve `ambiguous` com a lista de `candidates` e interrompe a busca. A função nunca arrisca escolher no escuro: um comentário sobre `"a rainha"` em um capítulo em que `"a rainha"` aparece seis vezes permanece ambíguo até que o contexto ao redor permita diferenciá-los. Se nenhuma etapa encontrar o trecho, o retorno é `orphaned`.
 
-O que fazer com cada resposta é escolha do sistema. Algumas comuns:
+Vale lembrar que `moved` não informa *qual* etapa obteve sucesso — tanto uma âncora encontrada com o contexto completo quanto uma encontrada apenas pelo texto devolvem `moved`. Se o seu aplicativo exige alta confiança, compare você mesmo o trecho ao redor do novo intervalo com `anchor.before` e `anchor.after` e peça revisão humana sempre que restar pouco contexto. Aumentar `minContext` encerra mais cedo o laço de redução de contexto, embora a busca apenas pelo texto continue sendo tentada para toda âncora com texto não vazio.
+
+A reação a cada status fica a critério do aplicativo. Este é o padrão mais comum:
 
 <table>
   <thead>
     <tr>
       <th>Status</th>
-      <th>Um sistema típico</th>
+      <th>Comportamento típico do aplicativo</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>Mostra o comentário, e guarda <code>textAnchor(newMarkdown, found)</code> quando o contexto mudou.</td>
+      <td>Exibe o comentário normalmente e atualiza a âncora salva com <code>textAnchor(newMarkdown, found)</code> se o contexto ao redor tiver mudado.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Mostra o comentário no novo intervalo e guarda a nova âncora (<code>textAnchor(newMarkdown, found)</code>).</td>
+      <td>Exibe o comentário no novo intervalo e salva a âncora atualizada (<code>textAnchor(newMarkdown, found)</code>).</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>Põe o comentário na lista "sem lugar", com os candidatos realçados, e mantém a âncora antiga até que uma pessoa escolha um.</td>
+      <td>Marca o comentário como pendente de posicionamento, destaca os trechos em <code>candidates</code> e preserva a âncora anterior até que alguém escolha o local correto.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>Mantém o comentário na conversa, marcado como solto do texto, com as palavras sobre as quais foi feito (<code>anchor.text</code>).</td>
+      <td>Mantém o comentário visível na barra lateral ou na conversa, marcado como solto, exibindo as palavras originais de <code>anchor.text</code>.</td>
     </tr>
   </tbody>
 </table>
 
-A receita [Âncoras após uma revisão](/pt/cookbook/anchors-through-a-revision)
-mostra as quatro respostas sobre duas versões de um capítulo.
+A receita [Âncoras após uma revisão](/pt/cookbook/anchors-through-a-revision) mostra as quatro respostas na prática, comparando duas versões de um capítulo.
 
 ## Escrever alterações: `applyEdits`
 
-Quando o sistema aceita correções e as escreve no Markdown, as âncoras dos
-outros comentários se movem com o texto, sem nenhuma busca:
+Quando o próprio aplicativo grava correções aceitas no Markdown, você já conhece as coordenadas exatas de cada alteração. `applyEdits` escreve essas mudanças e desloca todas as outras âncoras de forma determinística, sem precisar fazer nenhuma busca textual:
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 const edits = [
   { start: 87, end: 92, text: 'young bees' },  // substitui "brood"
-  { start: 140, end: 140, text: ' gently' },   // inserção
+  { start: 140, end: 140, text: ' gently' },   // inserção de texto
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
-// anchors[i] = { anchor, touched }: storedAnchors[i] com posições, texto e contexto
-// como estão em `next`; touched quando uma edição mudou o próprio texto dela
+// anchors[i] = { anchor, touched }: storedAnchors[i] atualizado com posições, texto e
+// contexto em `next`; `touched` é true quando alguma edição alterou o próprio texto da âncora
 ```
 
-- As edições são dadas em posições do texto anterior a todas elas; a ordem não importa. Duas inserções no mesmo ponto entram na ordem dada.
-- Edições sobrepostas lançam um `RangeError`, e uma edição fora do arquivo também. Duas correções que se sobrepõem precisam que uma pessoa escolha, ou têm de ser aplicadas uma depois da outra (com as posições da segunda levadas através da primeira com `mapOffset`).
-- Uma âncora que fica antes ou depois de todas as edições mantém as suas palavras e se desloca o tanto que as edições acrescentaram ou tiraram.
-- Uma âncora cujo próprio texto uma edição muda fica `touched`: passa a cobrir todo o trecho alterado, e o `text` dela é o que está lá agora. O sistema decide se o comentário ainda vale.
-- Uma inserção exatamente na borda de uma âncora fica fora dela. Um ponto de inserção fica antes do texto inserido nele.
-- As âncoras levadas mantêm o comprimento de contexto que tinham (o maior dos seus dois lados), refeito sobre o texto novo.
-- `anchors` pode ficar de fora; a resposta traz então uma lista vazia.
+- **Posições independentes da ordem**: informe todas as edições com base no Markdown *original*, antes de qualquer alteração; a ordem no array não importa. Duas inserções no mesmo ponto entram na ordem em que foram passadas.
+- **Sem sobreposições silenciosas**: edições sobrepostas — assim como posições fora dos limites do arquivo — lançam um `RangeError`. Quando duas correções colidem, peça que alguém resolva o conflito ou aplique-as em sequência, convertendo as posições da segunda pelo mapa da primeira com `mapOffset`.
+- **Âncoras intactas se deslocam com precisão**: qualquer âncora que fique estritamente antes ou depois das edições preserva exatamente suas palavras e se move pelo saldo líquido de caracteres adicionados ou removidos.
+- **Âncoras atingidas são sinalizadas**: se uma edição alterar parte do texto dentro de uma âncora, ela é marcada com `touched: true`, amplia o intervalo para cobrir todo o trecho modificado e atualiza seu `text` com o novo conteúdo. Cabe ao aplicativo decidir se o comentário original continua válido.
+- **Regras de borda**: uma inserção exatamente na borda inicial ou final de uma âncora fica do lado de fora dela. Um ponto de inserção (`start === end`) permanece antes do texto inserido naquela mesma posição.
+- **Contexto preservado**: as âncoras transportadas reconstroem `before` e `after` sobre o novo Markdown, mantendo o comprimento de contexto anterior (o maior entre os dois lados).
+- **`anchors` é opcional**: se você omitir esse argumento, o retorno traz simplesmente um array vazio.
 
-`map` converte qualquer outra posição do texto antigo na nova:
+O `map` devolvido converte qualquer outra posição do texto antigo para a nova coordenada:
 
 ```js
 import { mapOffset } from 'postext/annotate';
-mapOffset(map, 200);           // onde a posição 200 está agora
-mapOffset(map, 140, 'before'); // em um ponto de inserção: antes do texto inserido
+mapOffset(map, 200);           // onde a posição 200 foi parar após as edições
+mapOffset(map, 140, 'before'); // em um ponto de inserção: fica antes do texto inserido
 ```
 
-- Em um ponto de inserção, `'after'` (o padrão) põe a posição depois do texto inserido e `'before'`, antes dele.
-- Uma posição dentro de um trecho substituído, incluindo o primeiro caractere dele, vai para o fim da substituição (`'after'`) ou para o começo dela (`'before'`). Uma posição no fim de um trecho substituído vai para o fim da substituição.
+- Em um ponto de inserção, `'after'` (padrão) empurra a posição para depois do texto inserido, enquanto `'before'` a mantém antes da inserção.
+- Uma posição dentro de um trecho substituído — incluindo o primeiro caractere — vai para o fim da substituição (`'after'`) ou para o início dela (`'before'`). Uma posição exatamente no fim do trecho substituído vai sempre para o fim da substituição.
 
-Use-o para a seleção do visualizador, o ponto em que um leitor parou, um
-cursor desenhado pelo sistema ou posições guardadas fora das âncoras. Um
-`map` só vale para o texto a partir do qual foi feito: leve uma posição por
-um mapa por revisão, em ordem.
+Use `mapOffset` para atualizar a seleção do visualizador, o marcador de onde o leitor parou, um cursor próprio do aplicativo ou qualquer posição armazenada fora de uma âncora. Lembre-se de que cada `OffsetMap` vale apenas para a transição daquela revisão para a seguinte: para avançar por várias edições do aplicativo, passe a posição por cada mapa em sequência.
 
 ## Tipos
 
-Todos são exportados por `postext/annotate`.
+Todos os tipos e constantes são exportados por `postext/annotate`.
 
 <table>
   <thead>
@@ -183,35 +150,35 @@ Todos são exportados por `postext/annotate`.
   <tbody>
     <tr>
       <td><code>AnchorRange</code></td>
-      <td><code>&#123; start, end &#125;</code>: um intervalo de um arquivo Markdown, com <code>end</code> excluído.</td>
+      <td><code>&#123; start, end &#125;</code>: intervalo semiaberto em um arquivo Markdown (<code>end</code> é exclusivo).</td>
     </tr>
     <tr>
       <td><code>TextAnchor</code></td>
-      <td><code>AnchorRange</code> e <code>text</code> (o Markdown no intervalo quando a âncora foi criada), <code>before</code> e <code>after</code> (até <code>context</code> caracteres de cada lado).</td>
+      <td>Estende <code>AnchorRange</code> com <code>text</code> (o trecho Markdown capturado na criação da âncora), além de <code>before</code> e <code>after</code> (até <code>context</code> caracteres de cada lado).</td>
     </tr>
     <tr>
       <td><code>TextAnchorOptions</code></td>
-      <td><code>context?</code>: caracteres guardados de cada lado. Padrão <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
+      <td><code>context?</code>: quantidade de caracteres capturados de cada lado. O padrão é <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
     </tr>
     <tr>
       <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
-      <td>O número <code>32</code>.</td>
+      <td>A constante <code>32</code>.</td>
     </tr>
     <tr>
       <td><code>AnchorResolution</code></td>
-      <td><code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> ou <code>&#123; status: 'orphaned' &#125;</code>. Um switch sobre <code>status</code> estreita o tipo em TypeScript.</td>
+      <td>União discriminada de <code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> ou <code>&#123; status: 'orphaned' &#125;</code>. Um <code>switch</code> em <code>status</code> estreita o tipo automaticamente no TypeScript.</td>
     </tr>
     <tr>
       <td><code>ResolveAnchorOptions</code></td>
-      <td><code>minContext?</code>: o contexto mais curto, por lado, tentado antes do texto sozinho. Padrão 4.</td>
+      <td><code>minContext?</code>: comprimento mínimo de contexto por lado tentado antes do recuo para a busca apenas pelo texto. Padrão <code>4</code>.</td>
     </tr>
     <tr>
       <td><code>TextEdit</code></td>
-      <td><code>AnchorRange</code> e <code>text</code>: substitui <code>[start, end)</code> por <code>text</code>. Uma inserção quando <code>start === end</code>, uma exclusão quando <code>text</code> está vazio.</td>
+      <td>Estende <code>AnchorRange</code> com <code>text</code>: substitui <code>[start, end)</code> por <code>text</code>. Representa uma inserção quando <code>start === end</code> e uma exclusão quando <code>text</code> está vazio.</td>
     </tr>
     <tr>
       <td><code>OffsetMap</code></td>
-      <td><code>&#123; steps &#125;</code>: as edições aplicadas, na ordem do texto, cada uma <code>&#123; start, oldLength, newLength &#125;</code>. JSON simples: um sistema pode guardá-lo junto da revisão a que ele leva.</td>
+      <td><code>&#123; steps &#125;</code>: edições aplicadas na ordem do documento, cada uma no formato <code>&#123; start, oldLength, newLength &#125;</code>. É JSON puro, então pode ser salvo junto com a revisão que gerou.</td>
     </tr>
     <tr>
       <td><code>OffsetBias</code></td>
@@ -223,12 +190,12 @@ Todos são exportados por `postext/annotate`.
     </tr>
     <tr>
       <td><code>EditResult</code></td>
-      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>, com as âncoras na ordem dada.</td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>, com as âncoras devolvidas na mesma ordem em que foram fornecidas.</td>
     </tr>
   </tbody>
 </table>
 
-As assinaturas:
+Assinaturas das funções:
 
 ```ts
 textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
@@ -239,40 +206,37 @@ mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
 
 ## Custos
 
-- `textAnchor` copia o intervalo e o contexto dele: a âncora tem o comprimento do texto mais até duas vezes o contexto.
-- `resolveAnchor` verifica primeiro o lugar guardado, o que custa algumas comparações curtas. Quando o texto se moveu, cada um dos passos seguintes é uma passada de `indexOf` pelo arquivo: com os 32 caracteres padrão, no máximo cinco passadas (32, 16, 8 e 4 caracteres de contexto, depois o texto sozinho). Ela conta no máximo 64 lugares, então `candidates` traz no máximo 64 intervalos.
-- `applyEdits` constrói o texto novo em uma passada e leva cada âncora através das edições.
-- `mapOffset` percorre as edições do mapa até a posição.
+- `textAnchor` recorta apenas o trecho selecionado e seu contexto: o tamanho em memória corresponde ao texto selecionado mais até o dobro do comprimento do contexto.
+- `resolveAnchor` verifica primeiro as posições guardadas (apenas algumas comparações curtas de strings). Se o texto mudou de lugar, cada etapa seguinte faz uma varredura com `indexOf` pelo arquivo: com o padrão de 32 caracteres de contexto, são no máximo cinco passadas (32, 16, 8 e 4 caracteres de contexto e, por fim, apenas o texto). A varredura para ao atingir 64 ocorrências, então `candidates` nunca passa de 64 intervalos.
+- `applyEdits` monta o novo Markdown em uma única passada linear e desloca todas as âncoras fornecidas no mesmo percurso.
+- `mapOffset` percorre as etapas do mapa até alcançar a posição de destino.
 
 ## Guardar as âncoras
 
-O sistema mantém os próprios registros (um comentário, uma correção, a nota
-de um leitor) e guarda a âncora junto de cada um, com a revisão do capítulo
-sobre a qual ela foi criada. Um esquema para um banco de dados relacional,
-com o texto do capítulo guardado por revisão:
+Seu aplicativo é dono dos registros editoriais — comentários, sugestões de alteração, notas de leitura — e guarda uma âncora junto de cada um, marcada com a revisão do capítulo em que foi criada. Veja um esquema relacional prático que versiona o Markdown de cada capítulo:
 
 ```sql
 create table chapter_revision (
   id          uuid primary key,
   chapter_id  uuid not null references chapter(id),
-  parent_id   uuid references chapter_revision(id),  -- a revisão a partir da qual foi feita
-  markdown    text not null,                         -- exatamente como foi passado ao Postext
-  edit_map    jsonb,                                 -- OffsetMap a partir de parent_id, quando o sistema a fez
-  made_by     text not null,                         -- 'host' (applyEdits) ou 'outside' (uma importação, um merge)
+  parent_id   uuid references chapter_revision(id),  -- revisão da qual esta derivou
+  markdown    text not null,                         -- Markdown exato passado ao Postext
+  edit_map    jsonb,                                 -- OffsetMap a partir de parent_id (quando criada pelo aplicativo)
+  made_by     text not null,                         -- 'host' (applyEdits) ou 'outside' (importação, merge)
   created_at  timestamptz not null default now()
 );
 
 create table chapter (
   id          uuid primary key,
   book_id     uuid not null,
-  position    int not null,                          -- o seu lugar no livro, para ownChapter
+  position    int not null,                          -- posição do capítulo no livro, para ownChapter
   current_id  uuid references chapter_revision(id)
 );
 
 create table comment_anchor (
-  comment_id  uuid primary key references comment(id), -- o registro do próprio sistema
+  comment_id  uuid primary key references comment(id), -- registro próprio do aplicativo
   chapter_id  uuid not null references chapter(id),
-  revision_id uuid not null references chapter_revision(id), -- a âncora vale para esta
+  revision_id uuid not null references chapter_revision(id), -- revisão em que esta âncora é válida
   anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
   state       text not null default 'placed', -- placed | touched | ambiguous | detached
   candidates  jsonb                -- AnchorRange[] enquanto ambígua
@@ -280,60 +244,58 @@ create table comment_anchor (
 create index on comment_anchor (chapter_id, revision_id);
 ```
 
-Os mesmos campos servem para um banco de documentos: um documento por
-registro com `chapterId`, `revisionId`, `anchor`, `state` e `candidates`.
+Os mesmos campos se adaptam diretamente a um banco de documentos: salve um documento por registro com `chapterId`, `revisionId`, `anchor`, `state` e `candidates`.
 
-- Guarde o Markdown exatamente como foi diagramado e ancorado. Um sistema que muda as quebras de linha (CRLF para LF), apara o arquivo ou descarta o front matter entre uma coisa e outra move todas as posições.
-- `revision_id` diz em que texto contam as posições guardadas. Uma âncora cujo `revision_id` é o atual do capítulo é desenhada como está, sem busca.
-- Guarde `anchor.text`: quando uma âncora fica solta, é tudo o que resta das palavras sobre as quais o comentário foi feito.
-- As posições são unidades UTF-16. Um servidor em uma linguagem que conta pontos de código (Python) ou bytes (Rust, Go) não recorta o Markdown guardado com elas; resolve as âncoras com o Postext (Node, Bun, Deno), ou converte.
+Quatro cuidados evitam erros sutis de deslocamento:
 
-O que o sistema faz com cada estado:
+- **Guarde o Markdown exatamente como foi diagramado e ancorado.** Normalizar quebras de linha (CRLF para LF), aparar espaços das pontas ou remover o front matter entre o armazenamento e a diagramação desloca todas as posições.
+- **Vincule cada âncora a um `revision_id`.** Esse campo indica sobre qual versão do texto as coordenadas são válidas. Qualquer âncora cujo `revision_id` coincida com a revisão atual do capítulo pode ser desenhada imediatamente, sem nenhuma busca.
+- **Sempre preserve `anchor.text`.** Quando uma âncora se solta, essas palavras salvas são o único registro do trecho que originou o comentário.
+- **Respeite a indexação UTF-16.** As posições contam unidades de código UTF-16. Um backend escrito em uma linguagem que indexa por pontos de código Unicode (Python) ou bytes UTF-8 (Rust, Go) não deve recortar o Markdown diretamente com esses números — resolva as âncoras via Postext (Node, Bun, Deno) ou faça a conversão de índices explicitamente.
+
+Como o aplicativo atualiza cada estado:
 
 <table>
   <thead>
     <tr>
       <th>Estado</th>
       <th>Definido quando</th>
-      <th>Depois</th>
+      <th>O que o aplicativo faz</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>placed</code></td>
-      <td><code>exact</code> ou <code>moved</code>, ou uma âncora que <code>applyEdits</code> levou sem tocar</td>
-      <td>Guardar <code>textAnchor(markdown, found)</code> e a revisão atual. Desenhá-la.</td>
+      <td><code>resolveAnchor</code> retorna <code>exact</code> ou <code>moved</code>, ou <code>applyEdits</code> transporta uma âncora sem tocá-la</td>
+      <td>Salva <code>textAnchor(markdown, found)</code> com a revisão atual e renderiza a marca.</td>
     </tr>
     <tr>
       <td><code>touched</code></td>
-      <td><code>applyEdits</code> respondeu <code>touched: true</code></td>
-      <td>Guardar a âncora levada e a revisão nova. Desenhá-la, e mostrar o registro como "o texto mudou por baixo dele" até que uma pessoa o mantenha ou o feche.</td>
+      <td><code>applyEdits</code> retorna <code>touched: true</code></td>
+      <td>Salva a âncora transportada e a nova revisão. Renderiza a marca e sinaliza o comentário ("o texto mudou sob esta nota") até que alguém o confirme ou resolva.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td><code>ambiguous</code></td>
-      <td>Manter a âncora antiga e a sua revisão antiga; guardar <code>candidates</code>. Quando uma pessoa escolhe um, guardar <code>textAnchor(markdown, picked)</code> e a revisão atual.</td>
+      <td><code>resolveAnchor</code> retorna <code>ambiguous</code></td>
+      <td>Mantém a âncora anterior e sua revisão original; salva <code>candidates</code>. Quando alguém escolher uma opção, salva <code>textAnchor(markdown, picked)</code> na revisão atual.</td>
     </tr>
     <tr>
       <td><code>detached</code></td>
-      <td><code>orphaned</code></td>
-      <td>Manter a âncora antiga e a sua revisão antiga. Mostrar o registro junto do texto com <code>anchor.text</code>. Uma pessoa pode posicioná-lo de novo com uma seleção nova.</td>
+      <td><code>resolveAnchor</code> retorna <code>orphaned</code></td>
+      <td>Mantém a âncora anterior e sua revisão original. Exibe o comentário junto ao texto com <code>anchor.text</code> e permite que alguém o reancore em uma nova seleção.</td>
     </tr>
   </tbody>
 </table>
 
-Manter a âncora antiga nos registros `ambiguous` e `detached` importa: uma
-revisão posterior pode trazer as palavras de volta (um desfazer, um merge
-revertido), e o contexto guardado ainda as encontra ali.
+Preservar a âncora original em registros `ambiguous` e `detached` compensa: se uma revisão futura restaurar o trecho apagado (por exemplo, ao desfazer uma alteração ou reverter um merge), as palavras e o contexto guardados ainda conseguirão reencontrá-lo automaticamente.
 
-Uma correção que o sistema aceita, escrita com as outras âncoras em uma
-transação:
+Veja como o aplicativo grava uma correção aceita e atualiza todas as âncoras ativas em uma única transação de banco de dados:
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 async function acceptCorrection(chapterId, correction) {
-  const chapter = await db.chapters.get(chapterId);              // a API do próprio sistema
+  const chapter = await db.chapters.get(chapterId);              // API própria do aplicativo
   const current = await db.revisions.get(chapter.currentId);
   const rows = await db.anchors.list({ chapterId, revisionId: current.id });
 
@@ -356,30 +318,24 @@ async function acceptCorrection(chapterId, correction) {
       });
     }
   });
-  return markdown; // diagramar de novo, depois dispor as marcas de novo
+  return markdown; // rediagramar o capítulo e depois redesenhar as marcas
 }
 ```
 
-Só as âncoras da revisão atual passam por `applyEdits`. As âncoras deixadas
-em revisões mais antigas (as ambíguas ou soltas) mantêm o seu texto antigo e
-são resolvidas de novo na próxima vez que forem mostradas.
+Repare que apenas as âncoras da revisão atual passam por `applyEdits`. As âncoras deixadas em revisões mais antigas (`ambiguous` ou `detached`) preservam sua versão original e são resolvidas novamente na próxima vez que o capítulo for aberto.
 
-A receita [Aplicar as alterações aceitas](/pt/cookbook/applying-accepted-edits)
-escreve as correções desse jeito.
+A receita [Aplicar as alterações aceitas](/pt/cookbook/applying-accepted-edits) mostra esse fluxo completo em funcionamento.
 
 ## Revisões que o sistema não fez
 
-`applyEdits` é para as alterações que o sistema escreve. Quando o Markdown
-mudou por outro caminho (o editor de um autor, um merge do Git, uma
-importação, uma ferramenta de tradução), não existe lista de edições: chame
-`resolveAnchor` para cada âncora guardada sobre o texto novo.
+`applyEdits` serve para edições controladas pelo próprio aplicativo. Sempre que o Markdown mudar por fora — no editor local de um autor, em um merge do Git, em uma importação de CMS ou em uma ferramenta de tradução —, você não terá uma lista de edições. Nesse caso, execute `resolveAnchor` para cada âncora salva contra o novo texto:
 
 ```js
 import { resolveAnchor, textAnchor } from 'postext/annotate';
 
 function reanchor(markdown, revisionId, rows) {
   return rows.map((row) => {
-    if (row.revisionId === revisionId) return row;            // já está sobre este texto
+    if (row.revisionId === revisionId) return row;            // já está ancorada nesta revisão
     const found = resolveAnchor(markdown, row.anchor);
     switch (found.status) {
       case 'exact':
@@ -394,28 +350,26 @@ function reanchor(markdown, revisionId, rows) {
 }
 ```
 
-Uma política para essas revisões:
+Algumas práticas recomendadas para lidar com revisões externas:
 
-- **Quando resolver.** A cada revisão nova, para um capítulo com poucas âncoras; ao abrir o capítulo, para um com muitas, o que deixa as linhas de revisões antigas intactas até que alguém olhe. De um jeito ou de outro, cada linha diz em que revisão contam as suas posições.
-- **A partir de que texto.** Resolva diretamente contra o texto atual, a partir das palavras e do contexto guardados na âncora. Uma âncora várias revisões atrás é resolvida em um passo; não precisa das revisões intermediárias.
-- **Históricos mistos.** Quando algumas revisões foram do sistema (com um `edit_map`) e outras não, uma posição guardada fora de uma âncora (o ponto em que um leitor parou) pode passar pelos mapas das revisões do sistema, em ordem, com `mapOffset`; na primeira revisão feita por fora, ela vira uma busca e precisa de uma âncora. Um sistema que pode encontrar revisões feitas por fora guarda âncoras, não posições soltas, para tudo o que precisa reencontrar.
-- **Uma revisão que muda muito** (um capítulo reescrito, traduzido ou reordenado) deixa muitas âncoras `orphaned` ou `ambiguous`. Mostre-as como uma lista para que uma pessoa as posicione de novo; não as mova por código para o candidato mais próximo.
-- **Nunca descarte um registro solto.** O comentário é do sistema; a âncora só diz onde ele é desenhado.
+- **Quando resolver: imediato ou sob demanda.** Em capítulos com poucos comentários, resolva todas as âncoras a cada nova revisão. Em capítulos com centenas de âncoras, resolva sob demanda ao abrir o capítulo — como cada registro guarda seu `revision_id`, as linhas antigas permanecem válidas até serem exibidas.
+- **Vá direto ao texto mais recente.** Resolva sempre contra a revisão atual usando as palavras e o contexto guardados na âncora. Uma âncora de cinco revisões atrás é reencontrada em uma única passada, sem precisar passar pelas versões intermediárias.
+- **Históricos mistos.** Quando parte das revisões veio do próprio aplicativo (com um `edit_map`) e parte veio de fora, uma posição avulsa (como o marcador de leitura de um usuário) pode avançar pelos mapas do aplicativo com `mapOffset` — mas, ao encontrar a primeira revisão externa, ela precisa de busca por âncora. Qualquer sistema sujeito a edições externas deve guardar âncoras, e não posições soltas, para tudo o que precisar reencontrar.
+- **Reescritas profundas.** Quando um capítulo é muito reescrito, traduzido ou reorganizado, espere que várias âncoras retornem como `orphaned` ou `ambiguous`. Liste-as para que uma pessoa faça o reposicionamento manual; nunca force a escolha pelo candidato mais próximo via código.
+- **Nunca apague um registro solto.** O comentário pertence ao seu aplicativo; a âncora apenas indica em que ponto da página ele deve ser desenhado.
 
 ## Entre capítulos
 
-As âncoras contam dentro do Markdown de um capítulo. Um sistema que guarda
-comentários de um livro inteiro guarda o capítulo junto de cada âncora e a
-resolve contra o arquivo desse capítulo.
+Cada âncora aponta para posições dentro do Markdown de um único capítulo. Em livros com vários capítulos, guarde o identificador do capítulo junto de cada âncora e resolva-a sempre contra o arquivo daquele capítulo.
 
-- **Identifique os capítulos pelo id, não pela posição.** As chamadas de geometria e o visualizador recebem `chapter` e `ownChapter` como posições no livro (veja [O texto na página](/pt/docs/integration-geometry#capítulos-e-livros)). Guarde o id do capítulo do sistema com a âncora e converta-o em posição quando o livro for diagramado, para que um capítulo movido dentro do livro mantenha os seus comentários.
-- **Texto trazido.** Quando o visualizador mostra um capítulo que traz texto de outro, o `chapter` de `caretAt` e da seleção diz em que arquivo estão as posições. Uma âncora criada ali é guardada com o id desse capítulo, não com o do capítulo que está na tela.
-- **Texto movido para outro capítulo.** O Postext busca em um arquivo por vez: um parágrafo recortado do capítulo 3 e colado no capítulo 5 deixa as suas âncoras `orphaned` no capítulo 3. Um sistema que quer encontrá-las pode chamar `resolveAnchor` sobre os outros capítulos do livro e, quando exatamente um der `exact` ou `moved`, propor a mudança a uma pessoa.
-- **Capítulos divididos ou unidos.** Trate cada arquivo novo como uma revisão própria: resolva as âncoras dos capítulos antigos contra cada um dos novos, e mantenha como soltas as linhas que nenhum deles posiciona.
+- **Identifique capítulos por um ID estável, não pelo índice.** As funções de geometria e o visualizador usam `chapter` e `ownChapter` como posições numéricas no livro (veja [O texto na página](/pt/docs/integration-geometry#capítulos-e-livros)). Salve o ID estável do capítulo no seu banco junto à âncora e traduza-o para a posição numérica na hora de diagramar — assim, reordenar capítulos nunca embaralha os comentários.
+- **Texto transportado entre capítulos.** Quando um capítulo renderizado traz texto vindo de outro arquivo, o campo `chapter` retornado por `caretAt` e pelas seleções do visualizador indica o arquivo real onde estão aquelas posições. Salve a âncora sob o ID *desse* capítulo de origem, não do capítulo exibido na tela.
+- **Trechos movidos para outro capítulo.** Como o Postext busca em um arquivo por vez, recortar um parágrafo do capítulo 3 e colá-lo no capítulo 5 deixa suas âncoras `orphaned` no capítulo 3. Se você quiser oferecer recuperação entre capítulos, execute `resolveAnchor` nos demais arquivos do livro; quando exatamente um capítulo retornar `exact` ou `moved`, sugira a transferência para confirmação humana.
+- **Capítulos divididos ou unificados.** Trate cada arquivo resultante como uma revisão nova: resolva as âncoras dos capítulos antigos contra cada novo arquivo e mantenha como `detached` os registros que nenhum deles conseguir posicionar.
 
 ## Nas Receitas
 
 - [Âncoras após uma revisão: movidas, ambíguas ou órfãs](/pt/cookbook/anchors-through-a-revision)
 - [Aplicar as alterações aceitas e levar junto as outras notas](/pt/cookbook/applying-accepted-edits)
-- [Dois cursores em uma página](/pt/cookbook/two-carets-on-one-page): um cursor levado através de cada mudança com `mapOffset`.
+- [Dois cursores em uma página](/pt/cookbook/two-carets-on-one-page): um cursor transportado por cada alteração com `mapOffset`.
 - [As edições da página no seu próprio modelo](/pt/cookbook/edits-into-your-own-model)

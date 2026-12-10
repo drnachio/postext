@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Dokumentformat: Direktiven',
   sidebarTitle: 'Direktiven',
-  description: 'Die :::-Direktiven: Container, Spalten, Papier, Seitenumbrüche, Nummerierung, Abstand, Verse, Inhaltsverzeichnis und Register, Zeilenumbrüche und die Auszeichnung von Comicseiten',
+  description: 'Die :::-Direktiven im Postext-Markdown: Container, Spaltenblöcke, Papierwechsel und Stanzformen, Seiten- und Spaltenumbrüche, Seitenzahlen, Abstände, Verse, Inhaltsverzeichnis und Register, harte Zeilenumbrüche sowie Comicseiten und zusammengesetzte Seiten',
   lang: 'de',
   lastUpdated: '2026-12-08',
   readingTime: '34 min',
   order: 27,
   parent: 'document-format',
-  plainSummary: "Eine Direktive ist ein Block, der mit drei Doppelpunkten beginnt, etwa :::callout oder :::columns. Diese Seite führt jede Direktive auf und sagt, was sie tut. Manche setzen den Text in einen Kasten oder in Spalten oder drucken ihn auf einer anderen Papiersorte. Andere beginnen eine neue Seite, ändern die Nummerierung, fügen Abstand ein, setzen ein Gedicht Zeile für Zeile oder setzen das Inhaltsverzeichnis und das Register. Der letzte Abschnitt behandelt die Zeichen für Comicseiten, Panels und die Worte der Figuren.",
+  plainSummary: "Direktiven sind Markdown-Steuerbefehle mit drei Doppelpunkten wie :::callout oder :::columns, die Struktur und Umbruch eines Buchs regeln, ohne Ihren Text zu überladen. Diese Referenz stellt jede verfügbare Direktive vor und erklärt ihr Verhalten beim Seitenumbruch. Manche setzen Inhalte in Kästen oder Spalten, wechseln zwischen Papiersorten oder definieren Stanzungen für ganze Seitenfolgen. Andere erzwingen Umbrüche, starten die Seitenzählung neu, schaffen gezielten Weißraum, setzen Gedichte zeilengetreu oder erzeugen lebende Inhaltsverzeichnisse und Register. Die letzten Abschnitte widmen sich der speziellen Syntax für Comicseiten, Strips und frei komponierte Seitenvorlagen.",
 };
 
 # Dokumentformat: Direktiven
 
+<Illustration name="DirectivesOverview" data='{"title":"Die drei Arten von Direktiven in Postext-Markdown","desc":"Container-Direktiven mit drei Doppelpunkten für lange Blöcke, Blatt-Direktiven mit zwei für Einfügungen und Inline-Direktiven mit einem.","caption":"Drei klare Ebenen – Block, Einfügung und Inline – decken jedes Buchelement ab, ohne den Text zu überladen.","containerTitle":"Container (Blöcke)","containerSyntax":":::typ{attribute} … :::","containerItems":["Kästen (:::callout)","Spalten (:::columns)","Abbildungen (:::figure)","Verzeichnisse (:::toc)"],"leafTitle":"Einfügungen (eine Zeile)","leafSyntax":"::typ{attribute}","leafItems":["Ressourcen & Bilder (::resource)","Seitenumbrüche (::pagebreak)","Videos und Partituren","Strukturmarken"],"inlineTitle":"Inline (im Fließtext)","inlineSyntax":":typ[text]{attribute}","inlineItems":["Querverweise (:ref)","Chips und Stichwörter (:chip)","Zeichenformate (:span)","Übungslücken (:gap)"]}' />
 
 ## Direktiven
 
-Direktiven sind einzeilige Steuerbefehle, die als `:::name` oder `:::name{attrs}` auf einer eigenen Zeile stehen. Die meisten erzeugen keine sichtbare Ausgabe und steuern die Platzierung und die Nummerierung; `:::toc`, `:::index` und `:::bibliography` setzen an ihrer Stelle das Inhaltsverzeichnis, das Register und das Literaturverzeichnis.
+Direktiven sind Block-Befehle, die als `:::name` oder `:::name{attrs}` auf einer eigenen Zeile stehen. Die meisten greifen unsichtbar in Satz, Umbruch und Nummerierung ein; `:::toc`, `:::index` und `:::bibliography` hingegen setzen an ihrer Stelle lebende Verzeichnisse – das Inhalts-, Stichwort- und Literaturverzeichnis.
 
 <table>
   <thead>
@@ -29,78 +30,78 @@ Direktiven sind einzeilige Steuerbefehle, die als `:::name` oder `:::name{attrs}
   <tbody>
     <tr>
       <td><code>:::pagebreak</code></td>
-      <td>Der nächste Block beginnt auf einer neuen Seite.</td>
+      <td>Beginnt den nächsten Block auf einer neuen Seite.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="odd"&#125;</code></td>
-      <td>Ebenso, und die neue Seite ist zudem ungerade (rechte Seite). Fügt bei Bedarf eine Vakatseite ein.</td>
+      <td>Beginnt auf einer ungeraden (rechten) Seite und fügt bei Bedarf eine Vakatseite ein.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="even"&#125;</code></td>
-      <td>Ebenso, aber mit einer geraden (linken) Seite als Ziel.</td>
+      <td>Dasselbe mit einer geraden (linken) Seite als Ziel.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-odd"&#125;</code></td>
-      <td>Garantiert mindestens eine verpflichtende Vakatseite als Trennseite, bevor eine ungerade Seite erreicht wird. Diese Trennseite gehört zum vorangehenden Inhalt, jede weitere Vakatseite für die Parität zum folgenden. Nützlich, wenn jedes Kapitel auf einer neuen Doppelseite beginnen muss.</td>
+      <td>Erzwingt mindestens eine verpflichtende Vakatseite als Trennblatt vor der nächsten ungeraden Seite. Dieses Trennblatt gehört zum vorangehenden Abschnitt; eine eventuelle weitere Vakatseite für die Parität gehört zum folgenden Inhalt. Ideal, wenn jedes Kapitel auf einer neuen Doppelseite beginnen soll.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-even"&#125;</code></td>
-      <td>Ebenso, aber mit einer geraden Seite als Ziel.</td>
+      <td>Dasselbe mit einer geraden Seite als Ziel.</td>
     </tr>
     <tr>
       <td><code>:::numbering&#123;format="decimal" startAt=1&#125;</code></td>
-      <td>Wechselt an der nächsten Seitengrenze die Folge der Seitenzahlen. Beide Attribute sind optional – ohne <code>format</code> bleibt das Format erhalten, ohne <code>startAt</code> zählt der Zähler weiter.</td>
+      <td>Wechselt an der nächsten Seitengrenze das Format oder den Startwert der Seitenzahlen. Beide Attribute sind optional: Ohne <code>format</code> bleibt das bisherige Format erhalten, ohne <code>startAt</code> läuft die Zählung nahtlos weiter.</td>
     </tr>
     <tr>
       <td><code>:::columnbreak</code></td>
-      <td>Beendet die aktuelle Spalte an dieser Stelle: Der nächste Block beginnt in der nächsten Spalte derselben Seite (oder auf einer neuen Seite, wenn die Direktive in der letzten Spalte steht). In einer leeren Spalte wirkungslos, sodass nie eine leere Spalte oder Seite entsteht. Die beendete Spalte behält ihren Leerraum am Fuß – der Spaltenausgleich dehnt sie nicht. Im Text eines Rahmens einer komponierten Seite, der in einem anderen weiterläuft (im nächsten Rahmen seiner Kette oder auf einer anderen Seite), beginnt das, was auf die Direktive folgt, in jenem Rahmen, auch wenn es in den ersten gepasst hätte (postext 1.78); ein Rahmen, der nicht weiterlaufen kann, setzt seinen Text durch.</td>
+      <td>Beendet die laufende Spalte sofort, sodass der nächste Block oben in der folgenden Spalte beginnt (oder auf einer neuen Seite, falls es die letzte Spalte war). In einer noch leeren Spalte bleibt der Befehl wirkungslos, damit nie leere Spalten oder Seiten entstehen. Beim Spaltenausgleich bleibt der offene Leerraum am Fuß der beendeten Spalte erhalten, statt gestreckt zu werden. Innerhalb einer verketteten Rahmenfolge auf einer zusammengesetzten Seite beginnt der nachfolgende Inhalt im nächsten Rahmen (oder auf einer anderen Seite), selbst wenn er noch in den ersten gepasst hätte (seit postext 1.78); unverkettete Rahmen setzen ihren Text normal durch.</td>
     </tr>
     <tr>
       <td><code>:::space</code></td>
-      <td>Lässt an dieser Stelle eine leere Zeile des Grundtexts frei – der ausdrückliche Weg, zwischen zwei Blöcken etwas Luft zu schaffen. <code>:::space&#123;lines=2&#125;</code> lässt zwei frei (auch Bruchteile wie <code>0.5</code> sind möglich). Der Raum kommt zum Abstand zwischen den Blöcken hinzu und entfällt am Kopf einer Spalte oder Seite. Siehe <a href="#space">unten</a>.</td>
+      <td>Fügt an dieser Stelle eine Leerzeile im Grundtextabstand ein – der bewusste Weg, zwischen zwei Blöcken etwas Luft zu schaffen. <code>:::space&#123;lines=2&#125;</code> lässt zwei Zeilen frei (auch Bruchteile wie <code>0.5</code> sind zulässig). Der Abstand addiert sich zum umliegenden Blockabstand und entfällt am Kopf einer Spalte oder Seite. Siehe <a href="#space">unten</a>.</td>
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Setzt hier das Inhaltsverzeichnis: ein Eintrag je Überschrift der aufgeführten Ebenen (Titel, Nummer, Seitenzahl, wahlweise die Autoren des Kapitels) und eine Zeile je Teiltitel, gesetzt nach der Konfiguration <code>toc</code>. Die Einträge folgen dem Dokument – wird ein Kapitel umbenannt, verschoben oder neu nummeriert, folgt das Verzeichnis.</td>
+      <td>Gibt hier das Inhaltsverzeichnis aus: ein Eintrag pro Überschrift der konfigurierten Ebenen (Titel, Nummer, Seitenzahl und optional Kapitelautoren) sowie Trennzeilen für Buchteile gemäß Ihrer <code>toc</code>-Konfiguration. Das Verzeichnis folgt jeder Änderung automatisch – wenn Sie Kapitel umbenennen, verschieben oder neu nummerieren, ziehen alle Einträge mit.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
-      <td>Setzt hier das Register: jeden im Buch mit <code>:index</code> ausgezeichneten Begriff, sortiert und nach Buchstaben gruppiert, mit den Seiten, auf denen er vorkommt, gesetzt nach der Konfiguration <code>index</code>. <code>:::index&#123;index="names"&#125;</code> setzt ein benanntes Register. Siehe <a href="/de/docs/document-format-notes-references#register">Register</a>.</td>
+      <td>Gibt hier das Register aus: jeden im Buch mit <code>:index</code> ausgezeichneten Begriff, sortiert und nach Buchstaben oder Lesung gruppiert, samt aktuellen Seitenzahlen gemäß Ihrer <code>index</code>-Konfiguration. Mit <code>:::index&#123;index="names"&#125;</code> rufen Sie ein benanntes Teilregister ab. Siehe <a href="/de/docs/document-format-notes-references#register">Register</a>.</td>
     </tr>
     <tr>
       <td><code>:::bibliography</code></td>
-      <td>Setzt hier das Verzeichnis der zitierten Werke im Zitierstil. <code>title</code> ändert die Überschrift, <code>scope</code> den Umfang. Siehe <a href="/de/docs/document-format-notes-references#das-literaturverzeichnis">Das Literaturverzeichnis</a>.</td>
+      <td>Gibt hier das Literaturverzeichnis im aktiven Zitierstil aus. Über <code>title</code> ändern Sie die Überschrift, über <code>scope</code> den Geltungsbereich. Siehe <a href="/de/docs/document-format-notes-references#das-literaturverzeichnis">Das Literaturverzeichnis</a>.</td>
     </tr>
     <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Eine Comicseite: ihre Zeilen <code>::panel</code> und deren Skriptzeilen, gesetzt als Panels und geletterte Sprechblasen auf einer eigenen Seite. Siehe <a href="#comics">Comics</a>.</td>
+      <td>Definiert eine eigene Comicseite samt <code>::panel</code>-Zeilen und geletterten Sprechblasen. Siehe <a href="#comics">Comics</a>.</td>
     </tr>
     <tr>
       <td><code>:::strip&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Ein Comicstrip im Textfluss, so breit wie eine Spalte oder eine Seite. Siehe <a href="#strip"><code>:::strip</code></a>.</td>
+      <td>Bettet einen Comicstrip spalten- oder seitenbreit direkt in den Fließtext ein. Siehe <a href="#strip"><code>:::strip</code></a>.</td>
     </tr>
     <tr>
       <td><code>:::verse</code> … <code>:::</code></td>
-      <td>Ein Gedicht, Zeile für Zeile so gesetzt, wie es geschrieben ist (jede Zeile ein Vers, Leerzeilen zwischen den Strophen, führende Leerzeichen als Einzug), oder im klassischen arabischen Layout, wenn seine Zeilen die Halbverse mit <code>||</code> trennen. Siehe <a href="#verse">unten</a>.</td>
+      <td>Setzt Gedichte zeilengetreu (mit eigenen Verszeilen, Strophenabständen und führenden Einzügen) oder im klassischen arabischen Zweispaltensatz, sobald Zeilen ihre Halbverse mit <code>||</code> trennen. Siehe <a href="#verse">unten</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Attributwerte können in doppelten (<code>"…"</code>) oder einfachen Anführungszeichen (<code>'…'</code>) stehen oder ohne (<code>startAt=17</code>). Ein Schlüssel ohne `=` gilt als gesetztes, aber leeres Attribut (ein Attribut ohne Wert).
+Attributwerte lassen sich in doppelte (`"…"`) oder einfache Anführungszeichen (`'…'`) einschließen oder ohne Anführungszeichen schreiben (`startAt=17`). Ein Schlüssel ohne `=` wirkt wie ein Schalter mit leerem Wert.
 
-Derzeit werden nur `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` und `bibliography` als einzeilige Direktiven erkannt (und `references`, `verse`, `page`, `strip` und `figure` als Blöcke) – jede andere Zeile `:::name`, die kein Container ist (siehe unten), wird als Absatz gelesen und löst in der Sandbox die Warnung **Unbekannte Direktive** aus. Auch die Engine vermerkt sie, als Eintrag `unknownDirective` in den `contentWarnings` des Dokuments (siehe [Konfiguration › Warnungen im Dokument](/de/docs/configuration-programmatic-usage#warnungen-im-dokument)).
+Derzeit erkennt Postext `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` und `bibliography` als einzeilige Direktiven (sowie `references`, `verse`, `page`, `strip` und `figure` als umgrenzte Blöcke). Jede andere `:::name`-Zeile, die kein bekannter Container ist (siehe unten), wird als gewöhnlicher Absatz gelesen und löst in der Sandbox die Warnung **Unbekannte Direktive** aus. Die Engine protokolliert sie zudem als Eintrag `unknownDirective` in den `contentWarnings` des Dokuments (siehe [Konfiguration › Warnungen im Dokument](/de/docs/configuration-programmatic-usage#warnungen-im-dokument)).
 
 ### Attributwerte
 
-Dieselbe Syntax `key="value"` gilt für Attribute von Überschriften, für die öffnenden Zeilen von Direktiven und Containern (`:::name{…}`), Querverweise im Text (`:ref{…}`), Chips (`:chip[…]{…}`), Farbfelder (`:swatch{…}`) und Registermarken (`:index[…]{…}`). Es gelten folgende Regeln:
+Überschriftenattribute, öffnende Zeilen von Direktiven und Containern (`:::name{…}`), Querverweise (`:ref{…}`), Chips (`:chip[…]{…}`), Farbfelder (`:swatch{…}`) und Registermarken (`:index[…]{…}`) folgen alle derselben kompakten Syntax `key="value"`:
 
-- **Schlüssel** beginnen mit einem ASCII-Buchstaben oder `_` und setzen sich mit ASCII-Buchstaben, Ziffern, `_` oder `-` fort. Leerzeichen um `=` sind erlaubt, das vollbreite `＝`, das eine chinesische Eingabemethode tippt, wirkt wie `=`, ein wiederholter Schlüssel behält seinen letzten Wert, und ein Schlüssel ohne `=` ist ein Attribut ohne Wert. Ein Schlüssel in einer anderen Schrift (`作者=曹雪芹`) wird nicht gelesen und löst die Warnung `attributeKeyInvalid` aus; die übrigen Schlüssel des Blocks gelten weiterhin. Werte dürfen in jeder Schrift stehen.
-- **Werte in Anführungszeichen.** Ein Wert in doppelten Anführungszeichen darf alles außer `"` enthalten, einfache Anführungszeichen eingeschlossen; ein Wert in einfachen alles außer `'`. Ein Wert mit doppelten Anführungszeichen steht also in einfachen: `lead='He said "hi"'`. Escape-Sequenzen gibt es nicht – ein Backslash ist ein gewöhnliches Zeichen –, daher verwendet ein Wert, der beide ASCII-Anführungszeichen braucht, typografische (`“…”`, `’`). Ein Wert darf auch mit dem typografischen `“` oder der Eckklammer `「` beginnen, die eine chinesische Eingabemethode tippt, und reicht dann, Leerzeichen eingeschlossen, bis zum passenden `”` bzw. `」`: `title=“甲戌本 眉批”`, `title=「脂批」`.
-- **Werte ohne Anführungszeichen** (`startAt=17`, `year=1998`) reichen bis zum nächsten Leerzeichen: `title=Hello world` ergibt `title="Hello"` und dazu ein Attribut `world` ohne Wert.
-- **Keine geschweiften Klammern.** `{` und `}` stehen nie in einem Wert. Die erste `}` beendet den Block: Eine öffnende Zeile, deren Wert eine enthält, ist keine Direktive mehr, sondern ein Absatz, und im Fließtext läuft der Rest des Werts in den Text über. In einer Überschrift bleibt bei einer Klammer in einem Wert der ganze Block im Titel: `# Title {note="a {b"}` wird so gesetzt, wie es geschrieben ist. (Bis postext 1.8 begann ein `{` nach einem Leerzeichen den Block neu, und `b` wurde als Attribut ohne Wert gelesen.)
-- **Dollarzeichen sind gewöhnlicher Text.** Attribute werden vor den Formeln im Text gelesen, daher ist `lead="from $5 to $6"` einfach Text.
-- **Eine Zeile.** Ein Attributblock erstreckt sich nie über mehrere Zeilen.
-- **Kennungen.** `#key-idea`, die Kurzform aus Pandoc, steht für `id="key-idea"`: `{#sec-method}` an einer Überschrift, `:::callout{#box-safety}` an einer öffnenden Zeile. Sie benennt den Block für [Querverweise](/de/docs/document-format-notes-references#querverweise-und-verweisziele).
+- **Schlüssel.** Ein Schlüssel beginnt mit einem ASCII-Buchstaben oder `_` und setzt sich mit ASCII-Buchstaben, Ziffern, `_` oder `-` fort. Leerzeichen rund um `=` sind erlaubt; auch das vollbreite Gleichheitszeichen `＝` aus chinesischen Eingabemethoden wirkt wie `=`. Wird ein Schlüssel wiederholt, gilt der letzte Wert; ohne `=` bleibt er ein gesetztes Attribut ohne Wert. Schlüssel in anderen Schriften (`作者=曹雪芹`) übergeht der Parser mit der Warnung `attributeKeyInvalid`, während alle übrigen Attribute des Blocks wirksam bleiben. Werte hingegen dürfen in beliebiger Schrift stehen.
+- **Werte in Anführungszeichen.** Ein doppelt angeführter Wert akzeptiert jedes Zeichen außer `"` (einfache Anführungszeichen sind also erlaubt); ein einfach angeführter Wert akzeptiert jedes Zeichen außer `'`. Braucht ein Wert doppelte Anführungszeichen, setzen Sie ihn in einfache: `lead='He said "hi"'`. Da der Parser keine Escape-Sequenzen kennt – der Backslash bleibt ein normales Zeichen –, nutzen Sie typografische Anführungszeichen (`“…”`, `’`), wenn beide ASCII-Varianten nötig sind. Ein Wert darf zudem mit einem typografischen `“` oder der Eckklammer `「` (chinesischer/japanischer Eingabemethoden) beginnen und läuft samt Leerzeichen bis zum schließenden `”` bzw. `」`: `title=“甲戌本 眉批”`, `title=「脂批」`.
+- **Werte ohne Anführungszeichen** (`startAt=17`, `year=1998`) enden am ersten Leerzeichen: `title=Hello world` ergibt `title="Hello"` sowie ein separates leeres Attribut `world`.
+- **Keine geschweiften Klammern.** `{` und `}` dürfen nie in einem Wert vorkommen. Schon die erste schließende `}` beendet den Block: Bei einer Direktive macht das den gesamten Block zu einem einfachen Absatz, im Fließtext läuft der Rest des Werts in den Text über. Steht in einer Überschrift eine Klammer im Wert, bleibt der ganze Block als wörtlicher Text in der Überschrift: `# Title {note="a {b"}` erscheint exakt wie getippt. (Bis postext 1.8 startete ein `{` nach einem Leerzeichen den Block neu und las `b` als leeres Attribut.)
+- **Dollarzeichen bleiben Text.** Attribute werden vor mathematischen Inline-Formeln eingelesen, daher bleibt `lead="from $5 to $6"` gewöhnlicher Text.
+- **Einzeilig.** Ein Attributblock erstreckt sich nie über mehrere Zeilen.
+- **Kurzkennungen.** Die aus Pandoc bekannte Kurzform `#key-idea` entspricht `id="key-idea"` und funktioniert sowohl an Überschriften (`{#sec-method}`) als auch an Containern (`:::callout{#box-safety}`), um Zielmarken für [Querverweise](/de/docs/document-format-notes-references#querverweise-und-verweisziele) anzulegen.
 
 ```markdown
 # The Long Road {lead='A "road novel", they said' price="$18"}
@@ -110,11 +111,11 @@ Dieselbe Syntax `key="value"` gilt für Attribute von Überschriften, für die �
 :::
 ```
 
-`::resource{id="…"}` ist strenger: die ID in doppelten Anführungszeichen und kein weiteres Attribut (siehe [Ressourcen](/de/docs/document-format-resources#ressourcen)). Auf einer zusammengesetzten Seite nimmt es außerdem `slot="…"` an (siehe [Zusammengesetzte Seiten](#zusammengesetzte-seiten)).
+`::resource{id="…"}` ist strenger: Die ID muss in doppelten Anführungszeichen stehen und erlaubt keine weiteren Attribute (siehe [Ressourcen](/de/docs/document-format-resources#ressourcen)) – mit Ausnahme von `slot="…"` auf einer [zusammengesetzten Seite](#zusammengesetzte-seiten).
 
 ### Container
 
-Ein Container fasst eine Folge von Blöcken zu einem Block zusammen: eine öffnende Zeile `:::name` oder `:::name{attrs}`, danach beliebiger gewöhnlicher Inhalt – Absätze, Überschriften, Listen, Zitate, Formeln, sogar weitere Direktiven – und eine schließende Zeile, die nur `:::` enthält. Container lassen sich verschachteln; jedes schließende `:::` schließt den innersten offenen.
+Ein Container fasst mehrere Blöcke zu einer logischen Einheit zusammen: Er beginnt mit `:::name` oder `:::name{attrs}`, nimmt beliebige Inhalte auf – Absätze, Überschriften, Listen, Zitate, Formeln oder weitere Direktiven – und endet mit einer Zeile, die ausschließlich `:::` enthält. Container lassen sich beliebig verschachteln; jedes schließende `:::` beendet den innersten noch offenen Container.
 
 ```
 :::callout{type="note"}
@@ -125,7 +126,7 @@ Keep the lantern lit **every** night.
 :::
 ```
 
-Im Textfluss werden fünf Containernamen erkannt; `:::frame` und `:::module` nehmen den Inhalt eines Rahmens und eines Moduls auf einer [zusammengesetzten Seite](#zusammengesetzte-seiten) auf, `:::figure` und `:::label` eine Abbildung und eine mehrzeilige Beschriftung. Was jeder davon darstellt, legt ein eigener Abschnitt der Konfiguration fest:
+Im laufenden Text erkennt Postext sechs Container; für [zusammengesetzte Seiten](#zusammengesetzte-seiten) kommen `:::frame` und `:::module` sowie für beschriftete Abbildungen `:::figure` und `:::label` hinzu. Die konkrete Gestaltung jedes Containers regelt Ihre Konfiguration:
 
 <table>
   <thead>
@@ -137,32 +138,34 @@ Im Textfluss werden fünf Containernamen erkannt; `:::frame` und `:::module` neh
   <tbody>
     <tr>
       <td><code>:::callout&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Inhalt im Kasten – ein Hinweis, Tipp oder eine Warnung, vom Grundtext abgesetzt in einem umrandeten oder getönten Kasten.</td>
+      <td>Hebt Hinweise, Tipps, Lernziele oder Warnungen in einem umrandeten oder getönten Kasten vom Grundtext ab.</td>
     </tr>
     <tr>
       <td><code>:::paragraphs&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Eine Folge von Absätzen, die statt im Format des Grundtexts in einem benannten Absatzformat gesetzt werden (ein Vorspann, ein Motto, eine Reihe kleingedruckter Anmerkungen). <code>align</code>, <code>indent</code> und <code>endIndent</code> legen Ausrichtung und Einzüge fest, mit oder ohne Format: <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> setzt ein Datum ein Zeichen vor dem Zeilenende (地から1字上げ). <code>dropcap</code> schaltet eine <a href="/de/docs/document-format#initialen">Initiale</a> für den ersten Absatz ein.</td>
+      <td>Setzt eine Folge von Absätzen in einem benannten Absatzformat – etwa für Vorspänne, Mottos oder kleingedruckte Hinweise. Mit <code>align</code>, <code>indent</code> und <code>endIndent</code> steuern Sie Ausrichtung und Einzüge auch ohne benanntes Format: <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> rückt etwa ein Datum ein Zeichen vom Zeilenende ab (地から1字上げ). Mit <code>dropcap</code> erhält der erste Absatz eine <a href="/de/docs/document-format#initialen">Initiale</a>.</td>
     </tr>
     <tr>
       <td><code>:::part&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Der Auftakt eines Teils oder Abschnitts: Die eingeschlossene Überschrift und der Text bilden die Auftaktseite eines Hauptteils.</td>
+      <td>Gestaltet eine eigene Auftaktseite für einen Hauptteil oder Abschnitt des Buchs.</td>
     </tr>
     <tr>
       <td><code>:::paper&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Eine Folge von Seiten, die auf einem anderen Papier gedruckt werden, etwa ein Bildteil auf Glanzpapier in einem Buch auf mattem Papier. Nur der Folio-Betrachter zeigt das an.</td>
+      <td>Wechselt für eine Seitenfolge die Papiersorte – etwa einen Bildteil auf Glanzpapier in einem Band auf Werkdruckpapier (sichtbar im Folio-Betrachter).</td>
     </tr>
     <tr>
       <td><code>:::diecut&#123;die=…&#125;</code> … <code>:::</code></td>
-      <td>Eine Folge von Seiten, die eine Stanzform der Konfiguration schneidet: ein Fenster, ein Loch durch mehrere Blätter. Siehe <a href="#diecut"><code>:::diecut</code></a> unten.</td>
+      <td>Stanzt über eine konfigurierte Stanzform ein Fenster oder Loch durch die Seiten des eingeschlossenen Inhalts. Siehe <a href="#diecut"><code>:::diecut</code></a> unten.</td>
     </tr>
     <tr>
       <td><code>:::columns&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Blöcke in eigenen Spalten: in einem Kasten, in der Textspalte oder über eine Seite mit mehreren Spalten hinweg. Siehe <a href="#columns"><code>:::columns</code></a> unten.</td>
+      <td>Führt die eingeschlossenen Blöcke in gleich breiten Spalten – innerhalb eines Kastens, in der Textspalte oder über mehrere Seitenspalten hinweg. Siehe <a href="#columns"><code>:::columns</code></a> unten.</td>
     </tr>
   </tbody>
 </table>
 
-Welche Attribute jeder Container annimmt und wie er gestaltet wird, beschreibt die [Konfiguration](/de/docs/configuration). Attributwerte folgen derselben Grammatik wie bei Direktiven. Ein `:::callout` nimmt `type` (die ID eines konfigurierten Kastenstils – unbekannte oder fehlende Typen fallen auf den ersten Stil zurück), `title` (ersetzt den Standardtitel des Stils) sowie `span` / `placement` (`column`, `page` oder `side`; `here`, `top`, `bottom` oder `fixed`), um Ausdehnung und Position des Stils für diesen Kasten zu überschreiben:
+Alle Attribute und Gestaltungsregeln der Container finden Sie in der [Konfiguration](/de/docs/configuration); die Attribut-Syntax entspricht exakt jener der einzeiligen Direktiven.
+
+**Optionen für `:::callout`.** Mit `type` wählen Sie einen definierten Kastenstil (bei fehlendem oder unbekanntem Typ greift der erste Stil), mit `title` überschreiben Sie den Standardtitel. Über `span` (`column`, `page` oder `side`) und `placement` (`here`, `top`, `bottom` oder `fixed`) passen Sie Breite und Positionierung gezielt für diesen einen Kasten an:
 
 ```
 :::callout{type="objectives" title="What you will learn" span="page" placement="top"}
@@ -171,19 +174,25 @@ Welche Attribute jeder Container annimmt und wie er gestaltet wird, beschreibt d
 :::
 ```
 
-Ein gleitender Kasten (`placement` `auto`, `top` oder `bottom`) nimmt außerdem `columns` an, die Zahl der benachbarten Spalten, über die er sich auf einer mehrspaltigen Seite erstreckt, wie in `:::callout{placement="top" columns="2"}` (seit postext 1.18).
+Gleitende Kästen (`placement` auf `auto`, `top` oder `bottom`) akzeptieren zusätzlich `columns`, um auf mehrspaltigen Seiten mehrere benachbarte Spalten zu überspannen, wie in `:::callout{placement="top" columns="2"}` (seit postext 1.18). Soll nachfolgender Text den Kasten umfließen, setzen Sie `wrap` (`left`, `right`, `start` oder `end`), `width` (Anteil an der Spalte zwischen 0 und 1; Standard ist `layout.wrap.defaultWidth`) und `wrapGap` (etwa `6pt`), zum Beispiel `:::callout{wrap="right" width=0.4}` (siehe [Textumfluss](/de/docs/document-format-resources#textumfluss); seit postext 1.24).
 
-Ein Kasten kann den Text nach ihm auch neben sich laufen lassen: `wrap` (`left`, `right`, `start` oder `end`), `width` (sein Anteil an der Spalte, 0 bis 1; ohne Angabe `layout.wrap.defaultWidth`) und `wrapGap` (eine Länge wie `6pt`), wie in `:::callout{wrap="right" width=0.4}` (siehe [Textumfluss](/de/docs/document-format-resources#textumfluss); seit postext 1.24).
+**Teilen und Fortsetzen von Kästen.** Standardmäßig bleibt ein `:::callout` ungeteilt und rückt geschlossen in die nächste Spalte oder auf die nächste Seite, wenn der Platz nicht reicht (Kästen, die höher als eine ganze Spalte sind, werden dennoch geteilt, um Überlauf zu vermeiden). Erlaubt der Stil `keepTogether: false`, darf der Kasten zwischen Blöcken oder innerhalb von Absätzen und Listenpunkten umbrechen: Auf jeder Seite des Schnitts bleiben mindestens `splitMinLines` Zeilen (oder eine Abbildung, Tabelle, abgesetzte Formel bzw. ein verschachtelter Kasten). Ein Schnitt mitten in einem Absatz oder Listenpunkt bewahrt zusätzlich auf beiden Seiten mindestens `layout.boxChildSplitMinLines` Zeilen (Standard `2`, oder `splitMinLines`, falls kleiner; Bücher vor 1.5 mit Kästen bewahren das alte Minimum von `1`).
 
-Ein `:::callout` wird als Kasten gesetzt – ein optionaler Titel, danach der Inhalt in der Grundtext- und Listentypografie des Stils. Standardmäßig bleibt er zusammen und wandert als Ganzes in die nächste Spalte oder auf die nächste Seite, wenn er nicht passt (ein Kasten, der höher ist als eine ganze Spalte, wird trotzdem geteilt, statt überzulaufen); ein Stil mit `keepTogether: false` erlaubt die Teilung zwischen seinen Blöcken oder zwischen Zeilen, wobei auf jeder Seite des Schnitts mindestens `splitMinLines` Textzeilen bleiben – oder eine Abbildung, eine Tabelle, eine abgesetzte Formel bzw. ein verschachtelter Kasten (ein Schnitt innerhalb eines Absatzes oder Listenpunkts lässt zudem auf jeder Seite mindestens `layout.boxChildSplitMinLines` seiner Zeilen stehen: standardmäßig zwei, `splitMinLines`, wenn dieser Wert kleiner ist; vor 1.5 gespeicherte Bücher, deren Kapitel einen Kasten enthalten, werden mit 1 gelesen, dem Schnitt von 1.4).
+Jedes Fortsetzungsstück lässt das Kastensymbol weg (behält aber den Texteinzug bei) und unterdrückt den Titel, sofern der Stil nicht `repeatTitle` aktiviert (etwa *„Key points (cont.)“*). Zusätzlich kann ein Stil unter jedem weiterlaufenden Teil einen Vermerk wie *„Fortsetzung“* ausgeben (`continuesMarkerEnabled`, siehe [Vermerke an einem geteilten Kasten](/de/docs/configuration-callouts#vermerke-an-einem-geteilten-kasten)).
 
-Jeder Teil nach dem ersten beginnt ohne das Symbol, wobei sein Text die Spalte des Symbols beibehält, und ohne den Titel, sofern der Stil ihn nicht wiederholt (`repeatTitle`: „Key points (cont.)“); ein Stil kann außerdem unter jeden Teil, der weitergeht, einen Vermerk „Fortsetzung“ setzen (`continuesMarkerEnabled`) – siehe [Vermerke an einem geteilten Kasten](/de/docs/configuration-callouts#vermerke-an-einem-geteilten-kasten).
+**Breite, Gleiten und Sperren.** Je nach Ausrichtung und Platzierung verhält sich ein Kasten unterschiedlich:
 
-Seitenbreite Kästen (`span="page"`) teilen die Seite in Spaltenbereiche. Kästen mit `span="side"` verlassen den Fluss und kommen in die Randspalte eines anderthalbspaltigen Layouts, die nur Gleitobjekte aufnimmt (`layout.sideColumnRole: 'floats'`), gestapelt neben dem Text, den sie unterbrechen; wo es keine solche Spalte gibt, werden sie als Spaltenkästen gesetzt. Kästen mit `placement="fixed"` verlassen den Fluss und werden an Seitenkoordinaten fixiert (etwa ein Selbsttest-Abzeichen in der unteren linken Ecke der letzten Seite eines Kapitels); die überdeckten Spalten geben diesen Bereich frei. Gleitende Kästen (`placement="top"` / `"bottom"`) verlassen den Fluss an ihrer Stelle und nehmen den ersten freien Platz nach dieser Stelle ein – am Fuß der Seite oder am Kopf bzw. Fuß der nächsten –, während der Text nach ihnen die verlassene Seite füllt.
+- `span="page"` teilt mehrspaltige Seiten horizontal in einzelne Spaltenbereiche.
+- `span="side"` setzt den Kasten in die reine Gleitobjekt-Randspalte eines anderthalbspaltigen Layouts (`layout.sideColumnRole: 'floats'`), gestapelt neben dem begleitenden Text (ohne eine solche Spalte wird er als normaler Spaltenkasten gesetzt).
+- `placement="fixed"` verankert den Kasten an festen Seitenkoordinaten – etwa für ein Selbsttest-Abzeichen unten links auf der letzten Kapitelseite – und spart diesen Bereich in den darunterliegenden Spalten aus.
+- `placement="top"` oder `"bottom"` löst den Kasten aus dem Textfluss und setzt ihn in den nächsten freien Bereich (am Fuß derselben Seite oder am Kopf bzw. Fuß der nächsten), während der Fließtext den frei gewordenen Raum auffüllt.
+- Stile mit `floatBarrier: true` (typisch für abschließende Zusammenfassungen am Kapitelende) wirken als **Gleitobjektsperre**: Alle zuvor referenzierten Abbildungen und Tabellen werden vor dem Kasten ausgegeben, damit kein Gleitobjekt in das nächste Kapitel rutscht.
 
-Ein Stil mit `floatBarrier: true` (typischerweise der abschließende Kasten „Key points“ eines Kapitels) macht den Kasten zu einer **Gleitobjektsperre**: Jede vor ihm referenzierte Abbildung oder Tabelle wird vor ihm platziert – auf den freien Plätzen der Seite oder auf Seiten, die vor dem Kasten geöffnet werden –, sodass kein Gleitobjekt über das Ende seines Kapitels hinausrutscht. Ein unbekanntes `:::name` ist kein Container – die Zeile wird als Text behandelt, genau wie eine unbekannte Direktive.
+Ein unbekanntes `:::name` gilt nicht als Container – die Zeile erscheint wie eine unbekannte Direktive als gewöhnlicher Text.
 
-Ein `:::part` nimmt `number` (die Nummer so, wie sie erscheinen soll – `"I"`, `"IV"`, `"3"`; sie wird zudem ausgewertet, damit die Gestaltung sie umformatieren kann) und `title`; beide sind optional. Ein drittes Attribut, `palette="band=#hex"` (mehrere Paare `id=#hex`, durch Kommas getrennt), färbt jede Gestaltungsfarbe um, die mit diesen Paletten-IDs verknüpft ist – Kolumnentitel, Auftaktband, Gestaltungen der Teile –, und die Farben des Textflusses mit demselben Grundwert (Überschriften, Fettes, Querverweise, Aufzählungszeichen, Legenden, Tabellen, Kästen, Chips), und zwar für den Teil und die folgenden Kapitel bis zum nächsten Teil; siehe [Konfiguration › Teile](/de/docs/configuration-styles#teile). Der Container öffnet stets eine eigene Seite: davor ein Seitenumbruch mit der konfigurierten Parität, eine einzige Textspalte mit den Rändern `parts.margins`, die Auftaktgestaltung über die ganze Seite und nach der schließenden Zeile ein weiterer Seitenumbruch. Der Inhalt – meist die Liste der Kapitel, die der Teil zusammenfasst, oder gar nichts – wird mit `parts.bodyStyle` gesetzt:
+**Auftaktseiten mit `:::part`.** Ein `:::part`-Container eröffnet einen Hauptteil des Buchs auf einer eigenen Seite. Er nimmt optional `number` (wie gedruckt – etwa `"I"`, `"IV"`, `"3"` –, zugleich numerisch ausgewertet für Umformatierungen) und `title` an. Über `palette="band=#hex"` (mehrere Paare `id=#hex` kommagetrennt) färben Sie alle verknüpften Gestaltungselemente – Kolumnentitel, Auftaktband, Teilgrafiken – sowie die passenden Textfarben (Überschriften, Auszeichnungen, Querverweise, Aufzählungszeichen, Legenden, Tabellen, Kästen, Chips) für diesen Teil und alle folgenden Kapitel bis zum nächsten `:::part` um (siehe [Konfiguration › Teile](/de/docs/configuration-styles#teile)).
+
+Vor dem Container fügt Postext einen Seitenumbruch mit der konfigurierten Parität ein, setzt eine einzelne Spalte innerhalb der Ränder `parts.margins` über die ganzseitige Auftaktgestaltung, formatiert den optionalen Inhalt (meist eine Kapitelübersicht, sonst leer) mit `parts.bodyStyle` und bricht nach dem schließenden `:::` erneut um:
 
 ```
 :::part{number="I" title="Foundations"}
@@ -194,13 +203,16 @@ Ein `:::part` nimmt `number` (die Nummer so, wie sie erscheinen soll – `"I"`, 
 # The lantern and its parts
 ```
 
-Mit den Standardeinstellungen für Überschriften ergibt das die klassische Folge: Teiltitelseite rechts, leere linke Seite, Kapitel auf der nächsten rechten Seite. Die Seite wird als `role: 'part'` gemeldet, damit Kopf- und Fußzeilen sie auslassen können, und `{partTitle}` / `{partNumber}` lösen sich auf jeder folgenden Seite in den aktuellen Teil auf. Siehe [Teile](/de/docs/configuration-styles#teile) in der Konfigurationsreferenz.
+Mit den Standardeinstellungen für Überschriften entsteht so der klassische Buchrhythmus: Teiltitelseite auf der rechten Seite, leere linke Vakatseite, erstes Kapitel auf der nächsten rechten Seite. Solche Seiten tragen die Rolle `role: 'part'`, sodass Kopf- und Fußzeilen sie aussparen können; `{partTitle}` und `{partNumber}` füllen sich auf allen Folgeseiten automatisch mit dem aktuellen Teil (siehe [Teile](/de/docs/configuration-styles#teile)).
 
-Vor einem Block braucht es keine Leerzeile: Eine öffnende oder schließende Zeile direkt unter einem Absatz, einer Liste oder einem Zitat beendet diesen Absatz, diese Liste oder dieses Zitat. Ein Container, der am Ende des Dokuments noch offen ist, wird dort automatisch geschlossen, und die Sandbox meldet die Warnung **Nicht geschlossener Container** mit Verweis auf die öffnende Zeile. Ein einzelnes `:::` ohne offenen Container bleibt als sichtbarer Absatz im Text, statt stillschweigend zu verschwinden.
+**Umgang mit Begrenzungszeilen.** Vor und nach `:::` ist keine Leerzeile nötig: Eine öffnende oder schließende Zeile direkt unter einem Absatz, einer Liste oder einem Zitat beendet diesen Block sauber. Bleibt ein Container bis zum Dokumentende offen, schließt ihn Postext automatisch und meldet in der Sandbox die Warnung **Nicht geschlossener Container** mit Verweis auf die öffnende Zeile. Ein einzelnes `:::` ohne offenen Container bleibt dagegen als sichtbarer Absatz stehen, statt stillschweigend zu verschwinden.
 
 ### `:::columns`
 
-Eine Gruppe `:::columns{count=2}` … `:::` setzt die Blöcke zwischen ihrer öffnenden und ihrer schließenden Zeile in `count` gleich breiten Spalten (2 bis 6); der Text danach nimmt wieder die volle Breite ein. In einem `:::callout` teilen sich die Spalten die Innenbreite des Kastens, im Abstand `columnGap` des Stils, in der Grundtext- und Listentypografie des Kastens, und der Kasten wächst bis zur höchsten Spalte. Im laufenden Text (seit postext 1.25) teilen sie sich die Textspalte, eine Zeile des Grundtexts voneinander entfernt, und die Blöcke behalten die Typografie des Texts. Mit `span="page"` auf einer mehrspaltigen Seite bildet die Gruppe einen eigenen Bereich, wie ein seitenbreiter Kasten: Die Spalten darüber enden auf gleicher Höhe, die Gruppe wird über die ganze Breite des Satzspiegels gesetzt (mit dem Spaltenabstand zwischen ihren Spalten), und der Text läuft darunter in allen Spalten weiter. Auf einer einspaltigen Seite setzt `span="page"` sie in die Spalte. Überschriften in einer Gruppe behalten ihren Stil, ihre Nummer und ihren Eintrag im Inhaltsverzeichnis, eine darin zitierte Fußnote kommt an den Fuß der Textspalte, und Abbildungen, auf die sie verweist, gleiten wie gewohnt.
+Mit `:::columns{count=2}` … `:::` verteilen Sie eine Reihe von Blöcken auf 2 bis 6 gleich breite Spalten; nach der schließenden Zeile läuft der Satz wieder in der gewohnten Breite weiter.
+
+- **Innerhalb eines `:::callout`** teilen sich die Spalten die Innenbreite des Kastens im Abstand `columnGap` seines Stils und übernehmen die Kasten-Typografie; der Kasten wächst bis zur Höhe der längsten Spalte.
+- **Im Fließtext** *(seit postext 1.25)* teilen sie die laufende Textspalte im Abstand einer Grundtextzeile bei unveränderter Grundtypografie. Auf mehrspaltigen Seiten teilt `span="page"` die Seite horizontal genau wie ein seitenbreiter Kasten: Die Spalten darüber schließen bündig ab, die Spaltengruppe überspannt den gesamten Satzspiegel (mit `layout.gutterWidth` als Spaltenabstand), und darunter setzt der reguläre Satz fort. (Auf einspaltigen Seiten füllt `span="page"` schlicht die Spalte.) Überschriften innerhalb einer Spaltengruppe behalten Stil, Nummerierung und Eintrag im Inhaltsverzeichnis, Fußnoten wandern an den Spaltenfuß, und Abbildungen gleiten wie gewohnt.
 
 <table>
   <thead>
@@ -212,42 +224,42 @@ Eine Gruppe `:::columns{count=2}` … `:::` setzt die Blöcke zwischen ihrer öf
   <tbody>
     <tr>
       <td><code>count</code></td>
-      <td>Zahl der Spalten, 2 bis 6. Standard: 2.</td>
+      <td>Anzahl der Spalten, 2 bis 6. Standard: 2.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
-      <td>Der Abstand zwischen den Spalten, eine Länge (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Standard: <code>columnGap</code> des Kastenstils in einem Kasten, eine Zeile des Grundtexts in der Textspalte, <code>layout.gutterWidth</code> über die Seite.</td>
+      <td>Spaltenabstand als Längenmaß (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Standardmäßig <code>columnGap</code> im Kasten, eine Grundtextzeile in der Textspalte bzw. <code>layout.gutterWidth</code> bei seitenbreiten Gruppen.</td>
     </tr>
     <tr>
       <td><code>rule</code></td>
-      <td>Zieht in jedem Zwischenraum eine Linie in Farbe und Stärke von <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
+      <td>Zeichnet in jedem Spaltenzwischenraum eine Trennlinie in Farbe und Stärke von <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>breaks</code></td>
-      <td>Die Blöcke, mit denen jede Spalte nach der ersten beginnt, statt auszugleichen: <code>breaks="4"</code> beginnt die zweite Spalte mit dem vierten Block der Gruppe (eine Liste mit Kommas für weitere Spalten). Wie gezählt wird, steht weiter unten.</td>
+      <td>Legt fest, mit welchem Block jede Spalte ab der zweiten beginnt, statt automatisch auszugleichen: <code>breaks="4"</code> startet die zweite Spalte mit dem vierten Block (weitere Spalten durch Kommas getrennt). Zählregeln siehe unten.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
-      <td>Wie eine Gruppe weiterläuft, die nicht passt: <code>snake</code> (Standard ohne <code>breaks</code>) oder <code>parallel</code> (Standard mit <code>breaks</code>). Siehe <a href="#eine-gruppe-teilen">Eine Gruppe teilen</a>.</td>
+      <td>Umbruchverhalten, wenn eine Gruppe geteilt werden muss: <code>snake</code> (Standard ohne <code>breaks</code>) oder <code>parallel</code> (Standard mit <code>breaks</code>). Siehe <a href="#eine-gruppe-teilen">Eine Gruppe teilen</a>.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
-      <td>Nur im laufenden Text: <code>column</code> (Standard) oder <code>page</code>.</td>
+      <td>Nur im Fließtext: <code>column</code> (Standard) oder <code>page</code>.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
-      <td>Der Abstand über der Gruppe, eine Länge wie bei <code>gap</code>. Er verschmilzt mit dem Abstand, der über der Gruppe ansteht; am Kopf einer Spalte oder wenn die Gruppe ihren Kasten eröffnet, entfällt er. Seit postext 1.28.</td>
+      <td>Mindestabstand über der Gruppe (Längenmaß wie bei <code>gap</code>). Verschmilzt mit vorangehenden Abständen und entfällt am Spaltenkopf sowie am Kastenanfang. Seit postext 1.28.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
-      <td>Der Abstand unter der Gruppe, eine Länge; <code>0</code> verlangt keinen. Im laufenden Text tritt er an die Stelle des Absatzabstands des Grundtexts, in einem Kasten ist er der Abstand vor dem nächsten Block. Seit postext 1.28.</td>
+      <td>Mindestabstand unter der Gruppe (Längenmaß; <code>0</code> für keinen Abstand). Ersetzt im Fließtext den Absatzabstand und trennt im Kasten vom nächsten Block. Seit postext 1.28.</td>
     </tr>
   </tbody>
 </table>
 
-Eine Gruppe, die als Ganzes gesetzt wird, wird dort geschnitten, wo ihre Spalten am besten auf gleicher Höhe enden – zwischen Blöcken oder zwischen den Zeilen eines Absatzes oder Listenpunkts, dessen Rest am Kopf der nächsten Spalte ohne Aufzählungszeichen weiterläuft –, es sei denn, `breaks` legt die Spaltenanfänge fest; dann wird kein Absatz geschnitten (etwa bei einer Textspalte neben einer Abbildungsspalte). Ein Schnitt innerhalb eines Absatzes oder Listenpunkts lässt mindestens `bodyText.widowMinLines` seiner Zeilen am Fuß der Spalte und `bodyText.orphanMinLines` am Kopf der nächsten (standardmäßig je zwei; eine, wenn `avoidWidows` bzw. `avoidOrphans` aus ist), und der Abstand vor einem Block entfällt am Spaltenkopf. Unter den Schnitten, die diese Regeln erlauben, nimmt die Gruppe den, bei dem die höchste Spalte am niedrigsten ist: Zwei Absätze von sechs und fünf Zeilen stehen 6 | 5, nie 5 | 1 + 5 (seit postext 1.39).
+**Automatischer Spaltenausgleich.** Solange `breaks` keine festen Spaltenanfänge vorgibt (praktisch etwa für Text neben einer Abbildungsspalte, wo kein Absatz zerrissen werden soll), gleicht Postext eine vollständige Gruppe so aus, dass ihre höchste Spalte möglichst niedrig bleibt. Umbrüche dürfen zwischen Blöcken oder mitten in Absätzen und Listenpunkten liegen (Fortsetzungen erscheinen ohne Aufzählungszeichen). Dabei bleiben am Spaltenfuß mindestens `bodyText.widowMinLines` Zeilen und am nächsten Spaltenkopf mindestens `bodyText.orphanMinLines` Zeilen stehen (standardmäßig je zwei; eine, wenn `avoidWidows` bzw. `avoidOrphans` ausgeschaltet ist), und obere Blockabstände entfallen am Spaltenkopf. Unter allen zulässigen Schnitten wählt die Engine den ausgewogensten: Zwei Absätze zu sechs und fünf Zeilen stehen `6 | 5`, niemals `5 | 1 + 5` (seit postext 1.39).
 
-**Der Raum um eine Gruppe.** Im laufenden Text folgt auf eine Gruppe der Absatzabstand des Grundtexts (eine Zeile bei `bodyText.paragraphSpacing`, ohne ihn keiner), in einem Kasten kein eigener Abstand. `marginTop` und `marginBottom` in der öffnenden Zeile legen ihn fest: `:::columns{count=3 span="page" marginBottom="0.75em"}`. Jeder ist ein Mindestwert, der mit dem Abstand verschmilzt, den der benachbarte Block für sich beansprucht, wie es die Ränder eines Kastens tun. Im laufenden Text kehrt der Fluss unter der Gruppe zum Grundlinienraster zurück, sodass der Abstand in ganzen Zeilen ausfällt, und eine auf Spalten oder Seiten verteilte Gruppe behält den oberen Abstand für ihren ersten und den unteren für ihren letzten Teil. Ein `em` ist die Größe des Texts, in dem die Gruppe steht; ein Wert, der keine Länge ist, oder ein negativer Wert wird ignoriert.
+**Abstände rund um die Gruppe.** Im Fließtext folgt nach einer Gruppe der gewohnte Absatzabstand (eine Zeile bei aktivem `bodyText.paragraphSpacing`, sonst keiner); in einem Kasten entsteht kein Zusatzabstand. Über `marginTop` und `marginBottom` passen Sie diese Werte direkt an (`:::columns{count=3 span="page" marginBottom="0.75em"}`). Beide wirken als Mindestmaß und verschmelzen mit benachbarten Abständen. Im Fließtext rastet der nachfolgende Text wieder auf dem Grundlinienraster ein, sodass Abstände ganze Rasterzeilen einnehmen; geteilte Gruppen wenden `marginTop` nur auf den ersten und `marginBottom` nur auf den letzten Teil an. Relative `em`-Angaben beziehen sich auf die Schriftgröße der Umgebung; negative oder ungültige Werte werden ignoriert.
 
 ```md
 :::callout{type="summary"}
@@ -259,7 +271,7 @@ Eine Gruppe, die als Ganzes gesetzt wird, wird dort geschnitten, wo ihre Spalten
 :::
 ```
 
-**Wie `breaks` zählt.** `breaks` nummeriert die Blöcke der Gruppe der Reihe nach – Absätze, Listenpunkte (jeder ein Block), abgesetzte Formeln, Abbildungen und Tabellen –, und ein verschachteltes `:::callout` zählt als ein Block, gleich wie viele es enthält. Direktiven sind keine Blöcke: Ein `:::space` zwischen zwei Strophen verschiebt die Zählung nicht. Eine Zahl unter 2, eine jenseits des letzten Blocks der Gruppe oder eine, die nicht nach dem vorigen Umbruch liegt, wird ignoriert. In einer Gruppe trennt `:::space` zwei Blöcke wie überall in einem Kasten und entfällt am Kopf der Gruppe und am Kopf jeder ihrer Spalten (an einer Position aus `breaks` oder einem Ausgleichsschnitt) – um die Gruppe tiefer beginnen zu lassen, setzen Sie den Raum vor die Zeile `:::columns`. Zwei Spalten mit denselben Abständen stehen daher Strophe für Strophe auf gleicher Höhe:
+**So zählt `breaks`.** Das Attribut nummeriert alle Blöcke innerhalb der Gruppe fortlaufend ab 1 – Absätze, einzelne Listenpunkte, abgesetzte Formeln, Abbildungen, Tabellen sowie verschachtelte Kästen (jedes `:::callout` zählt unabhängig von seinem Inhalt als genau ein Block). Reine Direktiven wie `:::space` zählen nicht mit, sodass eine Strophenlücke die Nummerierung nicht verschiebt. Zahlen unter 2, jenseits des letzten Blocks oder in nicht aufsteigender Reihenfolge werden ignoriert. Innerhalb der Gruppe trennt `:::space` Blöcke wie gewohnt und fällt am Gruppen- sowie an jedem Spaltenkopf weg (gleich ob durch `breaks` oder durch Ausgleich); um die ganze Gruppe abzurücken, setzen Sie `:::space` *vor* `:::columns`. So bleiben zweisprachige Texte Strophe für Strophe sauber auf einer Höhe:
 
 ```md
 :::callout{type="verse"}
@@ -283,16 +295,16 @@ El farero duerme de día.
 :::
 ```
 
-Hier beginnt der vierte Block, „La lámpara…“, die zweite Spalte; die beiden Zeilen `:::space` werden nicht gezählt und lassen in beiden Spalten denselben Zwischenraum.
+Hier eröffnet der vierte Block („La lámpara…“) die zweite Spalte; die beiden `:::space`-Zeilen werden nicht mitgezählt und erzeugen auf beiden Seiten denselben Strophenabstand.
 
 #### Eine Gruppe teilen
 
-Seit postext 1.25 wird eine Gruppe, die nicht in den verfügbaren Raum passt – den Rest ihrer Spalte im laufenden Text oder den Teil eines Kastens, der geteilt wird (`keepTogether: false` oder ein Kasten, der höher ist als eine Spalte) –, zwischen ihren Spalten geschnitten und läuft in der nächsten Spalte oder auf der nächsten Seite weiter, bei einer Gruppe in einem Kasten in einem eigenen Kasten:
+Seit postext 1.25 teilt Postext eine Gruppe `:::columns`, die nicht mehr in den Rest ihrer Spalte oder in einen teilbaren Kasten passt (`keepTogether: false` oder Kasten höher als eine Spalte), sauber über Spalten oder Seiten hinweg (innerhalb von Kästen entsteht dabei jeweils ein eigener Fortsetzungskasten):
 
-- **`flow="snake"`**, der Standard ohne `breaks`: Die Blöcke der Gruppe laufen als eine Fahne durch, wie der Text eines Zeitungsartikels. Ein fortgesetzter Teil füllt seine Spalten nacheinander, so gleich hoch, wie es die Schnitte erlauben, und schneidet zwischen Blöcken oder zwischen den Zeilen eines Absatzes oder Listenpunkts (mindestens `layout.boxChildSplitMinLines` seiner Zeilen auf jeder Seite, standardmäßig zwei); der letzte Teil wird ausgeglichen wie eine ganze Gruppe.
-- **`flow="parallel"`**, der Standard mit `breaks`: Jede Folge von Blöcken, die an einem Umbruch beginnt, bildet einen Strang, der seine eigene Spalte behält. Ein Teil füllt jeden Strang so weit, wie der Raum reicht, und jeder läuft in derselben Spalte des nächsten Teils weiter, sodass ein Gedicht und seine nebeneinander gesetzte Übersetzung Strophe für Strophe auf gleicher Höhe bleiben. Eine parallele Gruppe ohne `breaks` läuft wie eine Snake-Gruppe als Fahne weiter.
+- **`flow="snake"`** *(Standard ohne `breaks`)*: Die Blöcke laufen wie in einem Zeitungsartikel als fortlaufende Fahne durch. Jeder vorangehende Teil füllt seine Spalten gleichmäßig – Umbrüche liegen zwischen Blöcken oder innerhalb von Absätzen bzw. Listenpunkten (mindestens `layout.boxChildSplitMinLines` Zeilen auf jeder Seite, Standard `2`) –, und der letzte Teil gleicht sich wie eine ganze Gruppe aus.
+- **`flow="parallel"`** *(Standard mit `breaks`)*: Jeder an einem Umbruch beginnende Abschnitt bildet einen eigenen Strang in seiner festen Spalte. Jedes Teilstück füllt alle Stränge bis zur verfügbaren Höhe und führt jeden Strang auf der Folgeseite in derselben Spalte weiter – ideal für synoptische Gegenüberstellungen wie Original und Übersetzung. Fehlt `breaks`, verhält sich `parallel` wie `snake`.
 
-Ein verschachtelter Kasten in einer Gruppe bleibt ganz und wandert in den nächsten Teil, und eine Gruppe in einem verschachtelten Kasten wird nie geschnitten. Eine Gruppe, die passt, wird genau wie bisher gesetzt. `layout.flowColumns: false` behält die Regeln von postext 1.24 bei: Eine Gruppe `:::columns` außerhalb eines Kastens wird ignoriert, und eine Gruppe wird nie geschnitten; vor 1.25 gespeicherte Bücher mit einer Gruppe `:::columns` werden so gelesen. Die Sandbox meldet einen unbekannten Wert für `flow` (**Unbekannter Spaltenfluss**) und Spalten, die schmaler sind als sechs Geviert ihres Texts (**Spalten zu schmal**).
+Verschachtelte Kästen innerhalb einer Gruppe bleiben ungeteilt und wandern geschlossen weiter; Spaltengruppen innerhalb eines verschachtelten Kastens werden nie geteilt. Mit `layout.flowColumns: false` stellen Sie das Verhalten von postext 1.24 wieder her (Gruppen außerhalb von Kästen werden ignoriert, Gruppen nie geteilt; vor 1.25 gespeicherte Bücher behalten dies automatisch bei). Die Sandbox warnt bei unbekannten `flow`-Werten (**Unbekannter Spaltenfluss**) sowie bei Spalten, die schmaler als sechs Geviert ihres Texts ausfallen (**Spalten zu schmal**).
 
 ```md
 ## Briefs
@@ -306,9 +318,9 @@ Ein verschachtelter Kasten in einer Gruppe bleibt ganz und wandert in den nächs
 :::
 ```
 
-Ein `:::callout` nimmt außerdem `label="…"` an: den Text, den ein Stil mit Etikett (`label`) an der oberen Ecke des Kastens ausgibt (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`). Jedes weitere Attribut der öffnenden Zeile liest die Gestaltung des Stils, falls er eine hat: `:::callout{type="card" kicker="Hinweis"}` gibt ihren Texten `{attr.kicker}`, und `{boxText}` setzt den Inhalt des Kastens selbst (siehe [Konfiguration › Gestaltung im Kasten](/de/docs/configuration-callouts#gestaltung-im-kasten)).
+**Etiketten und verschachtelte Kästen.** Ein `:::callout` akzeptiert außerdem `label="…"` für ein Eck-Etikett (`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`), und jedes benutzerdefinierte Attribut steht in freien Kastengestaltungen als `{attr.<name>}` neben `{boxText}` zur Verfügung (so liefert `:::callout{type="card" kicker="Hinweis"}` den Platzhalter `{attr.kicker}`; siehe [Konfiguration › Gestaltung im Kasten](/de/docs/configuration-callouts#gestaltung-im-kasten)).
 
-Ein `:::callout` in einem anderen ist ein eigener Kasten – etwa eine Arbeitsblattkarte mit Antwortkästen. Er hat seinen eigenen Stil (Hintergrund, Kontur, Eckenradius, Innenabstand, Titel, Symbol), nimmt die volle Innenbreite des äußeren Kastens ein und reiht sich zwischen dessen übrige Blöcke ein; seine Angaben `span` und `placement` werden ignoriert, da ein verschachtelter Kasten stets innerhalb seines Elternkastens fließt. Jede schließende Zeile schließt den innersten noch offenen Kasten:
+Auch verschachtelte Kästen sind möglich – praktisch etwa für Arbeitsblattkarten mit eigenen Antwortfeldern. Ein innerer Kasten übernimmt seinen eigenen Stil (Hintergrund, Kontur, Eckenradius, Innenabstand, Titel, Symbol), füllt die Innenbreite des äußeren Kastens und fließt zwischen dessen Blöcken mit (`span` und `placement` werden ignoriert). Jede schließende Zeile `:::` beendet den innersten offenen Kasten:
 
 ```md
 :::callout{type="card"}
@@ -324,11 +336,11 @@ A second answer box.
 :::
 ```
 
-Wird der äußere Kasten auf Spalten oder Seiten verteilt (`keepTogether: false` oder höher als eine Spalte), wandert ein verschachtelter Kasten als Ganzes in den nächsten Teil, sofern sein eigener Stil nicht ebenfalls eine Teilung erlaubt; jeder Teil zeichnet die Konturen der Kästen neu, die er enthält, und ein fortgesetzter verschachtelter Kasten verliert sein Symbol und – sofern sein Stil ihn nicht wiederholt (`repeatTitle`) – seinen Titel.
+Teilt sich der äußere Kasten über Spalten oder Seiten, rückt ein verschachtelter Kasten geschlossen in den nächsten Teil, sofern sein eigener Stil keine Teilung zulässt; jeder Teil zeichnet die äußeren und inneren Konturen neu und lässt bei Fortsetzungen Symbol sowie – ohne `repeatTitle` – den Titel weg.
 
 ### `:::paper`
 
-Ein Buch kann für eine Folge von Seiten das Papier wechseln: ein Bildteil auf gestrichenem Glanzpapier in einem Buch auf ungestrichenem Werkdruckpapier, eine Karteneinlage, einige Blätter getöntes Papier. Fassen Sie diesen Inhalt in einen Container `:::paper`:
+In vielen Büchern wechselt mitten im Band das Papier – etwa für einen Bildteil auf glänzendem Bilderdruckpapier in einem Roman auf Werkdruckpapier, eine Kartonbeilage oder getönte Blätter. Schließen Sie solche Abschnitte in `:::paper` ein:
 
 ```md
 :::paper{type=coatedGloss grammage=130}
@@ -338,9 +350,9 @@ Ein Buch kann für eine Folge von Seiten das Papier wechseln: ein Bildteil auf g
 :::
 ```
 
-Eine Papiersorte umfasst ganze Blätter, daher beginnt der Inhalt des Blocks auf einer neuen Seite, und was auf das schließende `:::` folgt, ebenfalls. Steht ein solcher Block am Ende des Dokuments, folgt ihm keine Vakatseite. Abbildungen und Tabellen, auf die innerhalb des Blocks verwiesen wird, werden platziert, bevor er endet. Jede Seite, die mit Inhalt aus dem Container gesetzt ist, erhält im Layout die Papierangabe (`VDTPage.paper`, mit den Attributen, wie sie in der öffnenden Zeile stehen); Seiten außerhalb erhalten keine. Der Folio-Betrachter wertet sie aus und zeichnet diese Blätter mit Farbe, Oberfläche, Dicke und Steifigkeit des Papiers. Die Canvas-, PDF- und HTML-Ausgabe ignorieren sie: Die Seiten werden wie alle anderen gesetzt und ausgegeben.
+Da ein Papierwechsel stets ganze Blätter betrifft, eröffnet `:::paper` automatisch eine neue Seite und bricht auch nach dem schließenden `:::` wieder um (am Dokumentende ohne zusätzliche Vakatseite). Zuvor zitierte Abbildungen und Tabellen werden vor dem Ende des Blocks platziert. Jede Seite innerhalb des Containers erhält in `VDTPage.paper` die angegebenen Attribute, die der Folio-Betrachter mit realistischer Farbe, Oberfläche, Dicke und Steifigkeit darstellt. Canvas-, PDF- und HTML-Ausgaben ignorieren `:::paper` und setzen die Seiten wie das übrige Buch.
 
-Die Attribute sind die der Einstellungen `folio.paper`, und alle sind optional. Ein Attribut, das in der öffnenden Zeile fehlt, übernimmt den Wert des Dokumentpapiers und, falls auch dort keiner steht, den Standardwert der Papiersorte:
+Alle Attribute entsprechen den Einstellungen unter `folio.paper` und sind optional; fehlende Werte erbt der Block vom Grundpapier des Dokuments und anschließend von den Vorgaben der gewählten Papiersorte:
 
 <table>
   <thead>
@@ -352,44 +364,44 @@ Die Attribute sind die der Einstellungen `folio.paper`, und alle sind optional. 
   <tbody>
     <tr>
       <td><code>type</code></td>
-      <td>Die Papiersorte: <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code>, <code>board</code>. Sie legt die Standardwerte der folgenden Attribute fest.</td>
+      <td>Die Papiersorte: <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code> oder <code>board</code>. Bestimmt die Standardwerte der folgenden Eigenschaften.</td>
     </tr>
     <tr>
       <td><code>grammage</code></td>
-      <td>Flächengewicht in g/m², eine Zahl über 0. Schwereres Papier ist dicker, steifer und undurchsichtiger.</td>
+      <td>Flächengewicht in g/m² (größer als 0). Höhere Werte ergeben dickere, steifere und blickdichtere Blätter.</td>
     </tr>
     <tr>
       <td><code>bulk</code></td>
-      <td>Dicke je Gewicht in cm³/g, eine Zahl über 0 (Dicke in µm = Grammatur × Volumen).</td>
+      <td>Spezifisches Volumen in cm³/g (größer als 0; Blattdicke in µm = Grammatur × Volumen).</td>
     </tr>
     <tr>
       <td><code>finish</code></td>
-      <td>Die Oberfläche: <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code>, <code>gloss</code>.</td>
+      <td>Oberflächenveredelung: <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code> oder <code>gloss</code>.</td>
     </tr>
     <tr>
       <td><code>texture</code></td>
-      <td>Das Relief der Oberfläche: <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code>, <code>felt</code>.</td>
+      <td>Oberflächenstruktur: <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code> oder <code>felt</code>.</td>
     </tr>
     <tr>
       <td><code>textureStrength</code></td>
-      <td>Wie stark die Struktur sichtbar ist, von 0 bis 2.</td>
+      <td>Ausprägung der Struktur, von <code>0</code> bis <code>2</code>.</td>
     </tr>
     <tr>
       <td><code>shade</code></td>
-      <td>Die Farbe des Papiers: <code>#rgb</code>, <code>#rrggbb</code> oder die ID eines Eintrags in <code>colorPalette</code>.</td>
+      <td>Papierfärbung: <code>#rgb</code>, <code>#rrggbb</code> oder die ID eines Eintrags in <code>colorPalette</code>.</td>
     </tr>
     <tr>
       <td><code>showThrough</code></td>
-      <td><code>true</code> oder <code>false</code>: ob die Rückseite schwach durchscheint. Ein bloßes <code>showThrough</code> bedeutet <code>true</code>.</td>
+      <td><code>true</code> oder <code>false</code>: ob der Druck der Rückseite leicht durchscheint (ein bloßes <code>showThrough</code> steht für <code>true</code>).</td>
     </tr>
   </tbody>
 </table>
 
-Ein `:::paper` in einem anderen überschreibt nur die Attribute, die es setzt, und beginnt und endet ebenfalls mit einem Seitenumbruch. In einem `:::callout` werden diese Blöcke ignoriert. Ein Wert, den die Engine nicht lesen kann, wird verworfen, und die Sandbox führt ihn als Warnung **Ungültiges Papierattribut** auf (`paperAttributeInvalid` in den `contentWarnings` des Dokuments).
+Verschachtelte `:::paper`-Blöcke überschreiben nur die explizit gesetzten Attribute und beginnen sowie enden ebenfalls mit einem Seitenumbruch. Innerhalb eines `:::callout` werden `:::paper`-Grenzen ignoriert. Ungültige Werte verwirft die Engine und meldet sie in der Sandbox als **Ungültiges Papierattribut** (`paperAttributeInvalid` in `contentWarnings`).
 
 ### `:::diecut`
 
-Eine Stanzung gehört zur Form des Buchs: Ihre Kontur, ihre Größe und ihr Platz auf der Seite sind eine Stanzform der Konfiguration (`dieCuts.shapes`, siehe [Spezialfarben und Stanzungen](/de/docs/special-inks-die-cuts#stanzformen)). Wenn der Inhalt bestimmt, welche Seiten gestanzt werden, fassen Sie ihn in einen Container `:::diecut`, der die Stanzform nennt:
+Kontur, Abmessungen und Position einer Stanzung werden in der Konfiguration unter `dieCuts.shapes` definiert (siehe [Spezialfarben und Stanzungen](/de/docs/special-inks-die-cuts#stanzformen)). Wenn der Textfluss bestimmt, welche Blätter gestanzt werden sollen, umschließen Sie die Passage mit `:::diecut`:
 
 ```md
 :::diecut{die=window}
@@ -398,13 +410,16 @@ Durch das Fenster der Garten der nächsten Seite.
 :::
 ```
 
-Jede Seite, die mit Inhalt aus dem Container gesetzt ist, wird von der Stanzform geschnitten, und ebenso, gespiegelt, die andere Seite jedes Blatts, auf das er fällt. Wie bei `:::paper` beginnt der Inhalt auf einer neuen Seite, und was auf das schließende `:::` folgt, ebenfalls. Ein `:::diecut` in einem anderen schneidet die Stanzform des inneren. `die` ist das einzige Attribut. Eine Stanzform, die `dieCuts.shapes` nicht enthält, schneidet nichts: Die Seiten werden trotzdem für sich gesetzt, und die Sandbox führt eine Warnung **Unbekannte Stanzform** auf (`dieCutUnknown` in den `contentWarnings` des Dokuments). Um Seiten stattdessen nach ihrer Nummer zu stanzen, verwenden Sie `dieCuts.pages`.
+Jede Seite dieses Abschnitts sowie gespiegelt die jeweilige Rückseite jedes betroffenen Blatts erhalten den angegebenen Stanzschnitt. Wie `:::paper` beginnt und endet `:::diecut` jeweils auf einer neuen Seite; verschachtelte Blöcke wechseln auf die innere Stanzform. `die` ist das einzige Attribut. Verweist es auf keine definierte Form in `dieCuts.shapes`, bleiben die Seiten ungeschnitten (stehen aber dennoch separat) und die Sandbox meldet **Unbekannte Stanzform** (`dieCutUnknown` in `contentWarnings`). Sollen stattdessen feste Seitenzahlen gestanzt werden, nutzen Sie `dieCuts.pages`.
 
 ### `:::pagebreak`
 
-Für sich allein erzwingt die Direktive keine Parität, sondern nur eine neue Seite für den nächsten Block. Verwenden Sie sie, um ein Vorwort zu beenden, eine Widmung auf eine eigene Seite zu setzen oder das Ende eines Abschnitts zu markieren. Sollen an derselben Stelle ein Seitenumbruch und ein Neubeginn der Nummerierung stehen, schreiben Sie `:::pagebreak` gefolgt von `:::numbering` – der Wechsel der Nummerierung gilt dann auf der neuen Seite, die `:::pagebreak` gerade erzeugt hat.
+Ein einfaches `:::pagebreak` schiebt den nächsten Block auf eine neue Seite, ohne eine linke oder rechte Seite zu erzwingen – ideal nach einem Vorwort, für eine separate Widmung oder zwischen eigenständigen Abschnitten. Möchten Sie an derselben Stelle zusätzlich die Seitenzählung umstellen, setzen Sie `:::numbering` direkt darunter: Der Wechsel gilt dann ab der neu geöffneten Seite.
 
-Ein Seitenumbruch auf einer noch leeren Seite bewirkt nichts und fügt daher nie eine Vakatseite hinzu. Er ersetzt auch nicht das `breakBefore` einer unmittelbar folgenden Überschrift (Ebene 1 hat standardmäßig eines): Die Überschrift wendet ihre Parität trotzdem an, was nach der von der Direktive geöffneten Seite eine Vakatseite hinzufügen kann. Soll eine Überschrift genau dort beginnen, schalten Sie ihren Umbruch aus (siehe **Konfiguration → Überschriftenstile**). Nach einer Titelüberschrift, die ihre Seite füllt, ist der Umbruch optional: Der Titel beansprucht den Rest seiner Seite bereits, in ein- wie mehrspaltigen Layouts, und ein `:::pagebreak` direkt danach schadet nicht. Nötig ist er nur nach einem Titel, dessen Gestaltung vor dem Seitenfuß endet, wenn der Text trotzdem auf der nächsten Seite beginnen soll (siehe **Konfiguration → Reservierte Höhe**).
+Zwei Schutzregeln verhindern unerwartete Leerseiten:
+
+- **Leere Seiten.** Auf einer noch völlig leeren Seite bleibt `:::pagebreak` wirkungslos und erzeugt nie eine überflüssige Vakatseite.
+- **Überschriften mit `breakBefore`.** Die Direktive hebt das eigene `breakBefore` einer direkt folgenden Überschrift (Ebene 1 hat standardmäßig eines) nicht auf – diese wendet weiterhin ihre Parität an, was gegebenenfalls eine Vakatseite einschiebt. Soll eine Überschrift unmittelbar auf der durch `:::pagebreak` geöffneten Seite beginnen, schalten Sie ihren eigenen Umbruch unter **Konfiguration → Überschriftenstile** aus. Nach einer ganzseitigen Titelüberschrift ist `:::pagebreak` unnötig, schadet aber nicht; erforderlich ist er nur nach einem kürzeren Titeldesign, das vor dem Seitenfuß endet (siehe **Konfiguration → Reservierte Höhe**).
 
 ```md
 The old chapter ends here.
@@ -414,7 +429,7 @@ The old chapter ends here.
 # A new chapter
 ```
 
-Das Attribut `center` (`:::pagebreak{center}`, ausgeschaltet mit `center=false`) zentriert den Text der Seite, die der Umbruch öffnet, zwischen Kopf und Fuß des Satzspiegels, in senkrechtem Text quer über die Seite: das ページの左右中央 eines japanischen Teiltitels oder einer Widmung. Gleitobjekte, Anmerkungen und Kolumnentitel bleiben, wo sie sind, und eine bereits volle Seite bleibt unberührt. Das Attribut beendet die Seite nicht: Schließen Sie sie mit einem weiteren `:::pagebreak`.
+Mit `center` (`:::pagebreak{center}`, deaktivierbar über `center=false`) zentrieren Sie den Inhalt der geöffneten Seite innerhalb des Satzspiegels – vertikal bei waagerechtem Satz, quer über die Seite bei senkrechtem Satz (entsprechend der japanischen Konvention ページの左右中央 für Teiltitel und Widmungen). Gleitobjekte, Fußnoten und Kolumnentitel bleiben an ihrem Platz, und bereits volle Seiten bleiben unberührt. Da `center` die Seite nicht von sich aus schließt, beenden Sie sie mit einem weiteren `:::pagebreak`:
 
 ```md
 :::pagebreak{center}
@@ -426,28 +441,28 @@ Das Attribut `center` (`:::pagebreak{center}`, ausgeschaltet mit `center=false`)
 
 #### Das Attribut parity
 
-Das Attribut `parity` nimmt dieselben fünf Werte an wie `headings.levels[*].breakBefore.parity`:
+`parity` kennt dieselben fünf Werte wie `headings.levels[*].breakBefore.parity`:
 
-- `'any'` – der Standard: keine Paritätsvorgabe; der Umbruch öffnet einfach eine neue Seite.
-- `'odd'` / `'even'` – die neue Seite beginnt auf der verlangten Seite der Doppelseite; eine einzelne Vakatseite wird nur eingefügt, wenn die natürliche nächste Seite auf der falschen Seite liegt.
-- `'always-odd'` / `'always-even'` – garantiert mindestens eine verpflichtende Vakatseite als Trennseite zwischen dem vorigen Inhalt und der neuen Seite und erzwingt dann die Parität. Diese Trennseite gehört zum **vorigen** Kapitel; jede weitere Vakatseite für die Parität gehört zu dem, was folgt.
+- `'any'` *(Standard)* – keine Paritätsvorgabe; öffnet einfach die nächste Seite.
+- `'odd'` / `'even'` – erzwingt eine rechte (ungerade) oder linke (gerade) Seite und fügt nur dann eine einzelne Vakatseite ein, wenn die nächste Seite sonst auf die falsche Seite der Doppelseite fiele.
+- `'always-odd'` / `'always-even'` – garantiert mindestens eine verpflichtende Vakatseite als Trennblatt zwischen altem und neuem Abschnitt und stellt danach die gewünschte Parität her. Dieses Trennblatt gehört zum **vorigen** Kapitel; eine zusätzliche Vakatseite für die Parität gehört bereits zum folgenden Abschnitt.
 
 #### Zugehörigkeit leerer Seiten
 
-Die beiden Arten von Vakatseiten, die `:::pagebreak` (und `breakBefore`) einfügen können, werden im Modell `VDTPage` unterschieden:
+In `VDTPage` unterscheidet Postext beide Arten erzeugter Vakatseiten sauber:
 
-- `blankForParity: true` – eingefügt, um eine Paritätsvorgabe zu erfüllen. In Kopfzeilen mit `{chapterTitle}` trägt diese Seite den Titel des **kommenden** Kapitels, denn die Vakatseite existiert nur, um dieses Kapitel auf die richtige Seite zu schieben.
-- `blankForForce: true` – die verpflichtende vorangestellte Trennseite eines Modus `'always-*'`. Sie gehört zum **vorigen** Kapitel – eine bewusste Atempause am Kapitelende, keine Vakatseite für die Parität des nächsten Kapitels.
+- `blankForParity: true` – ausschließlich für die Parität eingefügt. Im Kolumnentitel mit `{chapterTitle}` trägt diese Seite bereits den Titel des **kommenden** Kapitels.
+- `blankForForce: true` – das bewusste Trennblatt eines `'always-*'`-Umbruchs. Es gehört noch zum **vorigen** Kapitel – eine gezielte Atempause am Kapitelende statt leerem Vorspann.
 
-Dieselben beiden Regeln geben einer Vakatseite die Kolumnentitel und die Palette eines gestalteten Abschnitts – siehe [Konfiguration › Überschriftenstile](/de/docs/configuration-styles#überschriftenstile).
+Dieselben Regeln steuern auch Kolumnentitel und Farbpaletten gestalteter Abschnitte (siehe [Konfiguration › Überschriftenstile](/de/docs/configuration-styles#überschriftenstile)).
 
 #### Ausnahme am Dokumentanfang
 
-Ist `:::pagebreak` das allererste Element eines Dokuments (oder würde eine Überschrift mit `breakBefore` einen solchen Umbruch auslösen), wird die Parität nicht erzwungen, solange die erste Seite noch leer ist. Der nächste Block steht wie geschrieben auf Seite 1, unabhängig von der verlangten Parität – keine überflüssige Vakatseite am Anfang.
+Steht `:::pagebreak` (oder eine Überschrift mit `breakBefore`) ganz am Anfang des Dokuments, während Seite 1 noch leer ist, erzwingt Postext keine Parität: Der erste Inhalt beginnt stets auf Seite 1, ohne führende Vakatseite.
 
 ### `:::numbering`
 
-Mit `:::numbering` beginnen Sie den Seitenzähler mitten im Dokument neu. Das klassische Buchbeispiel:
+Mit `:::numbering` stellen Sie im laufenden Buch das Zahlenformat um oder starten die Seitenzählung neu – etwa beim Übergang von römisch gezählter Titelei (`i`, `ii`, `iii` …) zum ersten Kapitel auf einer rechten Seite mit Seite `1`:
 
 ```md
 ---
@@ -464,13 +479,9 @@ title: "A Book With Front Matter"
 # Chapter 1
 ```
 
-Die Seiten des Vorworts sind mit `i`, `ii`, `iii` … nummeriert; das erste Kapitel beginnt auf einer rechten Seite mit der Seitenzahl `1`.
+Lassen Sie `startAt` weg, ändert sich nur das Format, während der Zähler weiterläuft (etwa beim Wechsel von `lower-alpha` auf `upper-alpha`). `format` akzeptiert alle gängigen Schreibweisen – `roman-lower` und `i` ebenso wie `lower-roman`, `arabic` wie `decimal`, `一` und `あ` wie `japanese-informal` und `hiragana` (siehe [Konfiguration › Schreibweisen der Nummernformate](/de/docs/configuration-page-layout#schreibweisen-der-nummernformate)). Unbekannte Werte lassen die Nummerierung unverändert und erzeugen eine Warnung in der Sandbox.
 
-Änderungen nur des Formats (ohne `startAt`) lassen den Zähler weiterlaufen – nützlich etwa, um von `lower-alpha` zu `upper-alpha` zu wechseln, ohne neu zu zählen.
-
-`format` nimmt jede Schreibweise eines Nummerierungsformats an – `roman-lower` und `i` funktionieren ebenso wie `lower-roman`, `arabic` ebenso wie `decimal`, `一` und `あ` ebenso wie `japanese-informal` und `hiragana` (siehe [Konfiguration › Schreibweisen der Nummernformate](/de/docs/configuration-page-layout#schreibweisen-der-nummernformate)). Ein Wert, der keiner davon ist, lässt das Format unverändert, und die Sandbox markiert ihn.
-
-`lines` beginnt die Zählung der [Zeilennummern](/de/docs/configuration-notes-references#zeilennummern) neu, nicht den Seitenzähler: Die nächste gezählte Zeile erhält die angegebene Nummer, gleich was `lineNumbers.restart` vorgibt. Ein Wert, der keine ganze Zahl ab 0 ist, wird ignoriert.
+Über `lines` starten Sie unabhängig von der Seitenzahl die [Zeilennummerierung](/de/docs/configuration-notes-references#zeilennummern) neu: Die nächste gezählte Zeile erhält exakt diese Nummer, ungeachtet von `lineNumbers.restart` (erlaubt sind ganze Zahlen ab `0`; ungültige Werte werden ignoriert):
 
 ```md
 ## Act II
@@ -480,7 +491,7 @@ Die Seiten des Vorworts sind mit `i`, `ii`, `iii` … nummeriert; das erste Kapi
 
 ### `:::space`
 
-`:::space` lässt vertikalen Raum zwischen zwei Blöcken: um eine Schlusszeile vom Text darüber abzusetzen, ein Motto oder eine Unterschrift etwas tiefer zu rücken oder einen *Leerraum* (Szenenwechsel) zwischen zwei Textpassagen zu öffnen. Zusätzliche Leerzeilen im Markdown leisten das nicht – wie in jedem Markdown ist eine Folge von Leerzeilen nur ein einziger Absatztrenner, damit sich das Layout eines Dokuments nicht ändert, wenn ein Editor oder Formatierer Leerraum hinzufügt oder entfernt.
+Wie in jedem Markdown verschmelzen mehrere Leerzeilen im Quelltext zu einem einzigen Absatztrenner – damit Formatierer oder Editoren nicht versehentlich Ihren Umbruch verschieben. Wenn Sie gezielt vertikalen Weißraum wünschen – für einen Szenenwechsel, eine abgerückte Unterschrift oder Schreibzeilen auf einem Arbeitsblatt –, setzen Sie `:::space`:
 
 ```md
 The last paragraph of the scene.
@@ -494,14 +505,14 @@ A new scene begins one line lower.
 Two lines lower still.
 ```
 
-- **`lines`** – wie viel Raum, in Zeilen des Grundtexts (dem Grundlinienraster). Standard: `1`. Ganze Zahlen halten jede Textzeile auf dem Raster, sodass die Spalten weiterhin über die Seite hinweg registerhaltig stehen; ein Bruchteil (`lines=0.5`) wird exakt eingehalten, auf Kosten dieser Ausrichtung bis zum nächsten Block, der am Raster einrastet. Ein Wert, der keine Zahl größer als 0 und höchstens 20 ist, fällt auf eine Zeile zurück, und die Sandbox markiert ihn (**Ungültige Abstandsgröße**).
-- **Er addiert sich.** Der Raum kommt zum Abstand hinzu, der die beiden Blöcke bereits trennt – dem oberen Abstand einer Überschrift, dem unteren einer Liste –, statt darin aufzugehen. Zwei Zeilen `:::space` hintereinander ergeben zwei Zeilen.
-- **An einem Umbruch entfällt er**, wie `\vspace` in LaTeX: Am Kopf einer Spalte oder Seite verschwindet er, sodass eine Seite nie mit einem Loch beginnt; und passt er am Fuß einer Spalte nicht mehr, beendet er einfach diese Spalte, ohne den Rest mitzunehmen.
-- **Der Absatz danach beginnt stumpf.** Ist `bodyText.indentAfterHeading` ausgeschaltet, verliert ein Absatz direkt nach `:::space` seinen Erstzeileneinzug, wie nach einer Überschrift – die übliche Konvention für Text, der nach einer Leerzeile wieder einsetzt.
-- **In einem Kasten** (oder einer Gruppe `:::columns`) trennt er die Blöcke des Kastens auf dieselbe Weise, gemessen in den Grundtextzeilen des Kastens. Vor dem ersten Block des Kastens entfällt er, wie am Kopf einer Spalte – der Innenabstand setzt den Inhalt bereits von der Kontur ab –, außer in zwei Fällen, in denen er entsprechend Raum öffnet: direkt unter dem Titel des Kastens und in einem Kasten, der sonst nichts enthält (ein Antwortkasten, ein Schreibfeld, bemessen in Zeilen). Am Kopf einer Gruppe `:::columns`, am Kopf jeder ihrer Spalten und am Anfang des Teils eines geteilten Kastens, der in der nächsten Spalte oder auf der nächsten Seite weitergeht, verschwindet er immer. In einem Container `:::paragraphs` wirkt er wie zwischen Absätzen des Grundtexts.
-- **Das Zusammenhalten mit dem Folgenden** zählt ihn mit: Eine Überschrift, auf die `:::space` folgt, wandert weiter, wenn der Raum und die ersten Zeilen ihres Texts nicht darunter passen.
+- **Gemessen in Grundtextzeilen.** `lines` beträgt standardmäßig `1` Zeile des Grundlinienrasters. Ganze Zahlen bewahren die Registerhaltigkeit über Spalten hinweg; Bruchteile wie `lines=0.5` werden exakt ausgeführt, bis der nächste Block wieder am Raster einrastet. Werte außerhalb von `(0, 20]` fallen auf `1` zurück und lösen in der Sandbox die Warnung **Ungültige Abstandsgröße** aus.
+- **Additiver Abstand.** Anders als in CSS verschmilzt `:::space` nicht mit vorhandenen Rändern, sondern addiert sich zum bestehenden oberen oder unteren Blockabstand. Zwei `:::space`-Zeilen nacheinander ergeben zwei Leerzeilen.
+- **Entfällt am Umbruch.** Wie `\vspace` in LaTeX verschwindet `:::space` am Kopf einer Spalte oder Seite, sodass niemals eine unbeabsichtigte Lücke am Seitenanfang entsteht; passt der Abstand am Fuß einer Spalte nicht mehr, schließt er die Spalte sauber ab, ohne Reste mitzunehmen.
+- **Stumpfer Anschluss.** Ist `bodyText.indentAfterHeading` ausgeschaltet, beginnt ein Absatz unmittelbar nach `:::space` stumpf ohne Erstzeileneinzug – entsprechend der typografischen Konvention nach einer Leerzeile.
+- **In Kästen und Spalten.** Innerhalb von `:::callout` oder `:::columns` rechnet `lines` in der Zeilenhöhe des Kastens. Am Anfang eines Kastens entfällt der Abstand (da bereits der Innenabstand Luft schafft), außer in zwei Fällen: direkt unter dem Kastentitel sowie in einem sonst leeren Kasten – ideal für linierte Antwortfelder. Am Kopf einer Gruppe `:::columns`, am Kopf jeder ihrer Spalten und am Anfang eines geteilten Fortsetzungskastens entfällt er immer. In `:::paragraphs` verhält er sich wie im Grundtext.
+- **Verbindung mit `keepWithNext`.** Eine Überschrift gefolgt von `:::space` hält den Zwischenraum samt den ersten Zeilen des nachfolgenden Absatzes zusammen und wandert bei Platzmangel gemeinsam in die nächste Spalte oder auf die nächste Seite.
 
-Der Antwortkasten eines Arbeitsblatts ist ein Kasten, dessen einziger Inhalt Raum ist: die Frage im Titel, darunter Platz für vier Zeilen.
+Ein Antwortfeld auf einem Arbeitsblatt besteht somit einfach aus einem Kasten, der nur Raum enthält:
 
 ```md
 :::callout{type="answer" title="1. Name the three parts of the lantern."}
@@ -509,16 +520,16 @@ Der Antwortkasten eines Arbeitsblatts ist ein Kasten, dessen einziger Inhalt Rau
 :::
 ```
 
-Für einen festen Umbruch statt Raum verwenden Sie `:::columnbreak` oder `:::pagebreak`.
+Für einen harten Sprung in die nächste Spalte oder auf eine neue Seite verwenden Sie `:::columnbreak` oder `:::pagebreak`.
 
 
 ### `:::verse`
 
-Ein Gedicht. `:::verse` setzt es in einem von zwei Layouts: **Zeile für Zeile**, wie die meisten Gedichte gedruckt werden, oder im **klassischen arabischen Layout** einer Qaṣīda, jeder Bayt in zwei nebeneinanderstehenden Halbversen. Ein Gedicht, dessen Zeilen ein Trennzeichen für Halbverse enthalten (`||` oder ein von Leerzeichen umgebenes `\\`), erhält das arabische Layout, jedes andere das Zeilenlayout; `layout=lines` oder `layout=bayt` in der öffnenden Zeile legt eines davon fest.
+`:::verse` setzt Gedichte in einer von zwei Darstellungsformen: klassisch **Zeile für Zeile** oder im **arabischen Zweispaltensatz** einer Qaṣīda, bei dem jeder Vers (*Bayt*) aus zwei nebeneinanderstehenden Halbversen besteht. Enthält mindestens eine Zeile ein Halbvers-Trennzeichen (`||` oder ein beidseitig von Leerzeichen umgebenes `\\`), wählt Postext automatisch das arabische Layout; sonst setzt es Zeile für Zeile. Mit `layout=lines` oder `layout=bayt` legen Sie eine der beiden Formen verbindlich fest.
 
 #### Zeile für Zeile
 
-Schreiben Sie das Gedicht so, wie es gedruckt wird: ein Vers je Markdown-Zeile, eine Leerzeile zwischen den Strophen und Leerzeichen vor einer Zeile, um sie einzuziehen.
+Schreiben Sie das Gedicht genau so, wie es auf der Seite erscheinen soll: jede Verszeile auf einer eigenen Markdown-Zeile, Leerzeilen zwischen den Strophen und führende Leerzeichen für Einzüge.
 
 ```md
 :::verse
@@ -532,15 +543,15 @@ To stop without a farmhouse near
 :::
 ```
 
-- **Zeilen.** Jede nicht leere Zeile ist ein Vers und wird für sich als Inline-Markdown gelesen: Kursive, Kapitälchen, Anmerkungen und Querverweise funktionieren. Eine Folge von Leerzeilen ist ein einziger Strophenwechsel.
-- **Einzüge.** Jedes führende Leerzeichen ist `indentStep` breit, standardmäßig 0,5 em, sodass zwei Leerzeichen eine Zeile um ein Geviert einziehen; ein Tabulator zählt als vier Leerzeichen, ein ideografisches Leerzeichen (U+3000) als zwei.
-- **Überläufe.** Eine Zeile, die etwas breiter ist als die Satzbreite, verringert zuerst ihre Wortabstände, bis auf `bodyText.minWordSpacing` ihrer natürlichen Breite (die Grenze, bis zu der Blocksatz staucht), und bleibt auf einer Zeile; mit `tighten=false` in der öffnenden Zeile oder `bodyText.verse.tighten: false` wird sie stattdessen umbrochen. Eine noch breitere Zeile wird an einem Wortzwischenraum umbrochen. Mit `turnover=hang` (Standard) hängt der Rest in der nächsten Zeile, um `hang` vom Anfang der eigenen Zeile eingerückt: den `hangingIndent` des Absatzformats des Gedichts, sonst 2 em (`bodyText.verse.hang`). Mit `turnover=right` wird er bündig mit dem Ende der Satzbreite gesetzt, hinter einer öffnenden eckigen Klammer (`turnoverMark`, standardmäßig `[`), wie in englischen und spanischen Ausgaben üblich. Verse werden nicht getrennt, es sei denn, ihr Absatzformat setzt selbst `hyphenation: true`. Eine Zeile und ihr Überlauf werden an einem Spalten- oder Seitenumbruch nie getrennt.
-- **Strophen.** Der Abstand zwischen zwei Strophen beträgt eine Zeile des Zeilenabstands des Gedichts; `stanzaSpace=0.5` macht daraus eine halbe Zeile, und eine Länge (`stanzaSpace=6pt`) legt ihn genau fest. Auf dem Grundlinienraster ergibt er ganze Rasterzeilen. Spalten und Seiten brechen bevorzugt zwischen Strophen um; innerhalb einer Strophe gelten die Regeln für Waisen und Witwen, die dann die Zeilen der Strophe zählen. `keepStanzas=N` hält jede Strophe mit N oder weniger Zeilen zusammen: ein Haiku nimmt `keepStanzas=3`, ein Tanka `keepStanzas=5`.
-- **Platzierung.** Das Gedicht wird anhand seiner längsten Zeile in der Satzbreite zentriert, jede Zeile bündig mit dem Anfang des Gedichts (`align=center`, die übliche Einstellung für ein in Prosa zitiertes Gedicht); `align=start` setzt es bündig mit dem Anfang der Satzbreite, der Standard in senkrechtem Text. Der Absatz, der das Gedicht einleitet, hält seine letzte Zeile mit den ersten Versen zusammen.
-- **Gestaffelte Zeilen.** Eine als `+ …` geschriebene Zeile beginnt dort, wo die Zeile darüber endete, einen Wortzwischenraum weiter, wie ein Vers im Drama, den sich zwei Sprecher teilen. Schreiben Sie `\+` für eine Zeile, die mit einem Pluszeichen beginnt.
-- **Leere Zeilen.** Eine Zeile, die nur einen Backslash (`\`) enthält, ist eine leere Zeile ihrer Strophe: Sie hält den Platz einer Zeile, bekommt keine Zeilennummer und im [Bearbeitungslayout](/de/docs/integration-editing#leere-zeilen-eines-gedichts) einen Cursor. Ein einzelner Backslash am Ende eines Verses beendet ihn und wird nicht gedruckt (bis postext 1.114 wurde er gedruckt); zwei oder mehr sind Text. Eine Leerzeile beendet weiterhin eine Strophe.
-- **Zäsuren.** Mit `keepSpaces` in der öffnenden Zeile behält eine Folge von zwei oder mehr Leerzeichen innerhalb einer Zeile ihre Breite; ohne das fallen Leerzeichen wie in jedem Absatz zusammen.
-- **Schrift und Richtung.** `style` gibt ein Absatzformat an, das Schriftart, Größe, Zeilenabstand, `indent` sowie den Abstand über und unter dem Gedicht bestimmt. `dir` und `lang` legen Richtung und Sprache fest: Ein lateinisches Gedicht in einem arabischen Buch (`dir=ltr`) wird von seiner eigenen Anfangsseite aus eingezogen. In senkrechtem Text ist jeder Vers eine Spalte, eingezogen vom Kopf aus.
+- **Zeilen und Strophen.** Jede nicht leere Zeile bildet einen Vers und unterstützt vollständiges Inline-Markdown (Kursiv, Kapitälchen, Fußnoten, Querverweise). Eine oder mehrere Leerzeilen trennen zwei Strophen.
+- **Einzüge.** Jedes führende Leerzeichen fügt `indentStep` hinzu (Standard `0,5 em`, sodass zwei Leerzeichen um ein Geviert einrücken); ein Tabulator zählt wie vier Leerzeichen, ein ideografisches Leerzeichen (`U+3000`) wie zwei.
+- **Überlange Zeilen.** Reicht ein Vers knapp über die Satzbreite hinaus, verringert Postext zuerst die Wortabstände bis hinunter zu `bodyText.minWordSpacing`, damit er einzeilig bleibt (deaktivierbar über `tighten=false` oder `bodyText.verse.tighten: false`). Passt er dann immer noch nicht, wird am Wortzwischenraum umbrochen. Mit `turnover=hang` *(Standard)* hängt die Fortsetzung eingerückt um `hang` vom Anfang der eigenen Zeile (`hangingIndent` des Absatzformats, sonst `2 em` aus `bodyText.verse.hang`). Mit `turnover=right` steht der Rest rechtsbündig am Ende der Satzbreite hinter einer öffnenden eckigen Klammer (`turnoverMark`, Standard `[`), wie es im englischen und spanischen Buchsatz üblich ist. Verse werden nicht getrennt, es sei denn, ihr Absatzformat aktiviert `hyphenation: true`; Vers und Überlauf werden beim Umbruch niemals voneinander getrennt.
+- **Strophen und Umbruch.** Der Strophenabstand beträgt standardmäßig eine Zeile des Vers-Durchschusses; mit `stanzaSpace=0.5` halbieren Sie ihn, mit einer Längenangabe (`stanzaSpace=6pt`) setzen Sie ein festes Maß (auf einem Grundlinienraster auf ganze Rasterzeilen gerundet). Spalten und Seiten brechen bevorzugt zwischen Strophen um; innerhalb einer Strophe greifen die Regeln für Waisen- und Witwenzeilen pro Strophe. `keepStanzas=N` hält Strophen mit bis zu `N` Zeilen geschlossen zusammen (`keepStanzas=3` für Haikus, `keepStanzas=5` für Tankas).
+- **Ausrichtung.** Standardmäßig (`align=center`) zentriert Postext das Gedicht optisch anhand seiner längsten Zeile bei gemeinsamer linker Fluchtlinie – die klassische Setzweise für in Prosa zitierte Gedichte. Mit `align=start` sitzt es bündig am Zeilenanfang (Standard im senkrechten Satz). Ein einleitender Absatz hält seine letzte Zeile mit den ersten Versen zusammen.
+- **Gestaffelter Dialog.** Beginnt eine Zeile mit `+ `, setzt sie dort an, wo die vorherige Zeile plus ein Wortzwischenraum endete – ideal für geteilte Verszeilen im Drama. Ein wörtliches Pluszeichen am Zeilenanfang maskieren Sie mit `\+`.
+- **Leerzeilen im Vers und Backslashes.** Eine Zeile, die nur aus einem Backslash (`\`) besteht, erzeugt eine ungezählte Leerzeile innerhalb der Strophe – und erhält im [Bearbeitungslayout](/de/docs/integration-editing#leere-zeilen-eines-gedichts) einen eigenen Cursorhalt. Ein einzelner Backslash am Versende schließt die Zeile stumm ab (bis postext 1.114 wurde er mitgedruckt); zwei oder mehr erscheinen als Text. Echte Leerzeilen trennen weiterhin Strophen.
+- **Zäsuren.** Mit `keepSpaces` bleiben zwei oder mehr aufeinanderfolgende Leerzeichen innerhalb einer Zeile erhalten; ohne das Attribut fallen sie wie im Fließtext zu einem Wortabstand zusammen.
+- **Schrift und Schreibrichtung.** `style` weist ein benanntes Absatzformat zu (Schriftart, Schriftgrad, Durchschuss, `indent`, vertikale Abstände); `dir` und `lang` setzen Richtung und Sprache (sodass etwa ein lateinisches Gedicht in einem arabischen Band mit `dir=ltr` von links einzieht). Im senkrechten Satz bildet jeder Vers eine Spalte, eingezogen von oben.
 
 <table>
   <thead>
@@ -551,26 +562,26 @@ To stop without a farmhouse near
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code> oder <code>auto</code>: das Bayt-Layout, wenn eine Zeile ein Trennzeichen enthält.</td></tr>
-    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Breite eines führenden Leerzeichens.</td></tr>
-    <tr><td><code>turnover</code></td><td><code>hang</code></td><td><code>hang</code> oder <code>right</code>.</td></tr>
-    <tr><td><code>hang</code></td><td><code>hangingIndent</code> des Absatzformats, sonst <code>2em</code></td><td>Einzug eines hängenden Überlaufs vom Anfang seiner Zeile aus.</td></tr>
-    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>Das Zeichen vor einem rechtsbündig gesetzten Überlauf.</td></tr>
-    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Abstand zwischen Strophen: Eine bloße Zahl zählt Zeilen im Zeilenabstand des Gedichts, eine Länge ist genau diese Länge.</td></tr>
-    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Strophen mit höchstens so vielen Zeilen zusammenhalten; 0 schaltet es aus.</td></tr>
-    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Die Wortabstände einer etwas zu breiten Zeile bis auf <code>bodyText.minWordSpacing</code> verringern, bevor sie umbrochen wird.</td></tr>
-    <tr><td><code>keepSpaces</code></td><td>aus</td><td>Folgen von zwei oder mehr Leerzeichen innerhalb einer Zeile beibehalten.</td></tr>
-    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> in senkrechtem Text)</td><td>Das Gedicht anhand seiner längsten Zeile zentrieren oder bündig mit dem Anfang setzen.</td></tr>
-    <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Absatzformat, Richtung und Sprache des Gedichts.</td></tr>
-    <tr><td><code>numbered</code></td><td><code>true</code></td><td><code>false</code> nimmt das Gedicht von den Zeilennummern aus: Seine Zeilen werden nicht gezählt.</td></tr>
-    <tr><td><code>lineStart</code></td><td>—</td><td>Die Zeilennummer der ersten Zeile des Gedichts. Dort beginnt die Zählung neu, gleich was <code>lineNumbers.restart</code> vorgibt.</td></tr>
-    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>Das eigene Intervall des Gedichts: die Nummer jeder N-ten Zeile ausgeben.</td></tr>
+    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code> oder <code>auto</code> (wechselt auf <code>bayt</code>, sobald eine Zeile Halbverse trennt).</td></tr>
+    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Einzugsbreite je führendem Leerzeichen.</td></tr>
+    <tr><td><code>turnover</code></td><td><code>hang</code></td><td>Umbruchstil langer Zeilen: <code>hang</code> oder <code>right</code>.</td></tr>
+    <tr><td><code>hang</code></td><td><code>hangingIndent</code> des Absatzformats, sonst <code>2em</code></td><td>Hängender Einzug des Überlaufs ab dem Zeilenbeginn.</td></tr>
+    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>Zeichen vor einem rechtsbündig gesetzten Überlauf.</td></tr>
+    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Strophenabstand: eine bloße Zahl zählt Zeilen des Vers-Durchschusses, eine Länge setzt ein exaktes Maß.</td></tr>
+    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Strophen mit höchstens <code>N</code> Zeilen nicht trennen (<code>0</code> deaktiviert).</td></tr>
+    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Wortabstände leicht zu langer Zeilen bis auf <code>bodyText.minWordSpacing</code> stauchen, bevor umbrochen wird.</td></tr>
+    <tr><td><code>keepSpaces</code></td><td>aus</td><td>Mehrfache Leerzeichen innerhalb einer Zeile für Zäsuren erhalten.</td></tr>
+    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> im senkrechten Satz)</td><td>Optisch auf die längste Zeile zentrieren oder bündig am Satzanfang ausrichten.</td></tr>
+    <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Absatzformat, Schreibrichtung und Sprache des Gedichts.</td></tr>
+    <tr><td><code>numbered</code></td><td><code>true</code></td><td><code>false</code> schließt das Gedicht von der Zeilenzählung aus.</td></tr>
+    <tr><td><code>lineStart</code></td><td>—</td><td>Startnummer der ersten Verszeile, unabhängig von <code>lineNumbers.restart</code>.</td></tr>
+    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>Eigenes Zählintervall: gibt jede <code>N</code>-te Zeilennummer am Rand aus.</td></tr>
   </tbody>
 </table>
 
-`bodyText.verse` legt die Standardwerte für jedes Gedicht fest (siehe [Konfiguration › Verse](/de/docs/configuration-text#vers)). Der reine Text bewahrt das Gedicht so, wie es geschrieben ist, mit einem Zeilenvorschub zwischen den Zeilen und einer Leerzeile zwischen den Strophen, sodass eine kopierte Passage und eine Suche es Zeile für Zeile lesen; das umfließende EPUB setzt eine Strophe als Element, dessen Zeilen ihre Überläufe hängen lassen, und das getaggte PDF taggt eine Strophe als Absatz.
+Globale Vorgaben für Gedichte legen Sie unter `bodyText.verse` fest (siehe [Konfiguration › Verse](/de/docs/configuration-text#vers)). Reintext-Exporte bewahren Zeilenumbrüche und Strophenlücken für Suche und Zwischenablage; umfließende EPUBs kapseln Strophen mit hängenden Überläufen, und getaggte PDFs zeichnen jede Strophe als eigenen Absatz aus.
 
-**Zeilennummern.** Ist `lineNumbers` eingeschaltet, werden die Zeilen eines Gedichts gezählt (siehe [Konfiguration › Zeilennummern](/de/docs/configuration-notes-references#zeilennummern)). Jeder Vers zählt einmal: Ein Überlauf erhält keine Nummer, und der Abstand zwischen Strophen wird nicht gezählt. Standardmäßig erhält jede fünfte Zeile ihre Nummer im Außensteg, und die Zählung beginnt bei jedem Gedicht neu. Ein Gedicht im klassischen arabischen Layout zählt eine Zeile je Bayt. In der öffnenden Zeile passen Sie ein einzelnes Gedicht an: `lineStart=N` gibt seiner ersten Zeile eine Nummer, `interval=N` ein eigenes Intervall, und `numbered=false` nimmt es aus.
+**Zeilennummern im Gedicht.** Ist `lineNumbers` aktiv, zählt Postext jeden Vers genau einmal – Überläufe und Strophenlücken bleiben ungezählt –, gibt standardmäßig jede fünfte Nummer im Außensteg aus und startet bei jedem Gedicht neu (siehe [Konfiguration › Zeilennummern](/de/docs/configuration-notes-references#zeilennummern)). Im klassischen arabischen Layout zählt jeder *Bayt* als eine Zeile. Einzelne Gedichte passen Sie direkt an der Direktive über `lineStart=N`, `interval=N` oder `numbered=false` an:
 
 ```md
 :::verse{lineStart=37}
@@ -578,11 +589,11 @@ To stop without a farmhouse near
 :::
 ```
 
-Mit dem Standardintervall von 5 stehen bei diesem Gedicht 40, 45 und so weiter neben den Zeilen.
+Beim Standardintervall 5 erscheinen neben diesem Gedicht die Marken `40`, `45` usw. im Steg.
 
 #### Klassisches arabisches Layout
 
-Ein Gedicht im klassischen arabischen Layout (eine Qaṣīda, eine Qiṭʿa): jeder Vers, der *Bayt*, auf einer Zeile in zwei Hälften, der *Ṣadr* auf der Anfangsseite (rechts im Arabischen) und der *ʿAǧuz* auf der Endseite, mit einem Zwischenraum dazwischen. Schreiben Sie einen Bayt je Zeile, die Halbverse getrennt durch `||` (ein `\\` mit je einem Leerzeichen davor und danach, wie in Texten aus Wikisource, funktioniert auch). Eine Zeile ohne Trennzeichen ist ein einzelner Halbvers, auf das Gedicht zentriert.
+In klassischer arabischer Dichtung (*Qaṣīda*, *Qiṭʿa*) stehen in jedem Vers (*Bayt*) zwei ausgeglichene Halbverse auf einer Zeile: der *Ṣadr* an der Anfangsseite (im Arabischen rechts) und der *ʿAǧuz* an der Endseite, getrennt durch einen Mittelsteg. Schreiben Sie je einen Bayt pro Zeile und trennen Sie die Halbverse durch `||` (oder ein von Leerzeichen umgebenes `\\`, wie es in Wikisource üblich ist). Eine Zeile ohne Trennzeichen erscheint als einzelner zentrierter Halbvers:
 
 ```md
 فأنشد يقول:
@@ -593,19 +604,21 @@ Ein Gedicht im klassischen arabischen Layout (eine Qaṣīda, eine Qiṭʿa): je
 :::
 ```
 
-- **Eine Breite.** Jeder Halbvers des Gedichts wird auf eine einheitliche Breite gesetzt, sodass jeder Ṣadr auf derselben Senkrechten beginnt und jeder ʿAǧuz auf einer anderen endet und die Reimbuchstaben untereinander stehen. Die Breite ist die des breitesten Halbverses, höchstens die halbe Satzbreite abzüglich des Zwischenraums; `width` legt sie fest (`width=55mm`). Jeder Halbvers wird zuerst mit Kaschidas auf diese Breite gebracht (Verse dehnen stärker als Prosa: doppelt `bodyText.kashidaMaxLength`), dann mit seinen Wortabständen; ein Halbvers aus einem einzigen Wort, der sie nicht füllen kann, lässt den Rest im Zwischenraum.
-- **Der Zwischenraum** beträgt standardmäßig 2 em; `gap` legt ihn fest (`gap=3em`, eine bloße Zahl gilt in Geviert). `ornament` setzt in seine Mitte ein Zeichen (`ornament="٭"`), das nicht zum Text gehört.
-- **Zu breit.** Ein Halbvers, der breiter ist als die gemeinsame Breite, verringert zuerst seine Wortabstände bis auf `bodyText.minWordSpacing`. Passt er dann noch nicht, wird sein Bayt gestaffelt gesetzt: der Ṣadr bündig mit der Anfangsseite auf einer eigenen Zeile, der ʿAǧuz bündig mit der Endseite auf der nächsten.
-- **Platzierung.** Das Gedicht wird in der Spalte zentriert; `align=start` setzt es bündig mit der Anfangsseite. Ein Bayt wird nie auf Spalten oder Seiten verteilt, und das Gedicht folgt den Regeln für Waisen und Witwen von Absätzen (ein Gedicht mit drei Bayts oder weniger bleibt ganz). Der Absatz vor dem Gedicht, der es einleitet («فأنشد يقول:»), hält seine letzte Zeile mit den ersten Bayts zusammen.
-- **Schrift.** Das Gedicht übernimmt Schriftart, Größe und Zeilenabstand des Grundtexts; `style` gibt ein Absatzformat dafür an (`style="verse"`); so erhält ein vokalisiertes Gedicht den zusätzlichen Zeilenabstand, den seine Harakat brauchen. `dir=ltr` oder `dir=rtl` legt seine Richtung fest wie bei jedem Block; bei einem Gedicht in lateinischer Schrift in einem Buch, das von links nach rechts läuft, steht der Ṣadr links.
+- **Einheitliche Halbversbreite.** Alle Halbverse des Gedichts erhalten dieselbe Breite – automatisch die des breitesten Halbverses bis höchstens zur halben Satzbreite abzüglich Mittelsteg, oder ein festes Maß via `width=55mm` –, sodass alle *Ṣadr*-Anfänge auf einer senkrechten Achse und alle Endreime exakt untereinander stehen. Postext dehnt jeden Halbvers zuerst durch Kaschidas (in Versen bis zum Doppelten von `bodyText.kashidaMaxLength`) und dann über die Wortabstände; bei einem einzelnen Wort bleibt der Rest im Mittelsteg.
+- **Mittelsteg und Ornament.** Der Abstand zwischen den Halbversen beträgt standardmäßig `2 em` und lässt sich mit `gap` anpassen (`gap=3em` oder als bloße Geviert-Zahl). Mit `ornament="٭"` setzen Sie ein reines Schmuckzeichen mittig in den Steg.
+- **Überbreite Halbverse.** Übersteigt ein Halbvers die gemeinsame Breite, staucht Postext zuerst seine Wortabstände bis auf `bodyText.minWordSpacing`. Passt er dennoch nicht, bricht der Bayt gestaffelt auf zwei Zeilen um: der *Ṣadr* bündig am Zeilenanfang, der *ʿAǧuz* bündig am Zeilenende darunter.
+- **Ausrichtung und Umbruch.** Das Gedicht steht zentriert in der Spalte (`align=start` richtet es bündig aus). Ein Bayt wird nie auf zwei Spalten oder Seiten verteilt, Waisen- und Witwenregeln greifen wie bei Absätzen (Gedichte bis zu drei Bayts bleiben geschlossen zusammen), und die einleitende Zeile («فأنشد يقول:») bleibt mit den ersten Versen verbunden.
+- **Schrift und Richtung.** Ohne `style` übernimmt das Gedicht den Grundtext; mit `style="verse"` weisen Sie etwa zusätzlichen Durchschuss für vokalisierte *Ḥarakāt* zu. `dir=ltr` oder `dir=rtl` wirkt wie bei jedem Block und setzt in lateinischen Schriften den *Ṣadr* nach links.
 
-Der reine Text des Gedichts hält Halbverse und Bayts auseinander (ein Tabulator und ein Zeilenumbruch), sodass eine Suche oder eine kopierte Passage es so liest, wie es geschrieben ist; Kaschidas und Ornament bleiben weg.
+Bei der Reintext-Extraktion trennt ein Tabulator die Halbverse und ein Zeilenumbruch die Bayts (ohne Kaschidas und Ornamente), damit Kopieren und Suche sauber arbeiten.
 
 ### `:::toc`
 
-`:::toc` setzt das Inhaltsverzeichnis an der Stelle, an der es steht. Es entfaltet sich zu gewöhnlichen Blöcken – einem je Überschrift der Ebenen, die `toc.levels` aufführt (standardmäßig Ebene 1), und einem je `:::part` –, sodass das Verzeichnis wie jeder andere Text durch Spalten und Seiten fließt und ein Klick auf einen Eintrag zur Zeile der Direktive führt. Ein Eintrag zeigt die Nummer der Überschrift (die Ausgabe ihres `numberingTemplate`, sonst die Ordnungszahl des Kapitels), ihren Titel, eine Punktlinie und die Bezeichnung der Seite, auf der sie beginnt, und, wenn `toc.subtitle` eingeschaltet ist, eine zweite Zeile mit einem Attribut der Überschrift wie dem `{author="…"}` des Kapitels. Ein Teil erhält eine eigene Zeile, gestaltet von `toc.parts.design` und eingefärbt mit der eigenen `palette` des Teils. Überschriften, deren Stil `numbered: false` hat, werden ohne Nummer aufgeführt; `{toc="false"}` an einer Überschrift hält sie heraus (typischerweise die Überschrift des Verzeichnisses selbst).
+`:::toc` erzeugt genau an dieser Stelle ein lebendes Inhaltsverzeichnis. Da es sich in reguläre Layoutblöcke auflöst – einen je Überschrift der in `toc.levels` aktivierten Ebenen (standardmäßig Ebene 1) sowie einen je `:::part` –, fließt es wie gewohnter Text durch Spalten und Seiten; in der Sandbox springt ein Klick auf jeden Eintrag direkt zur Direktive.
 
-Auf einer zusammengesetzten Seite setzt ein Rahmen mit `takes: "toc"` oder ein `:::frame` mit dieser Direktive das Verzeichnis – mit Teilzeilen, Füllpunkten und `keep` (siehe [Zusammengesetzte Seiten](/de/docs/composed-pages)).
+Jeder Eintrag zeigt Überschriftennummer (aus `numberingTemplate` oder der laufenden Kapitelnummer), Titel, Punktlinie, gedruckte Seitenzahl sowie bei aktiviertem `toc.subtitle` eine zweite Zeile aus einem Überschriftenattribut wie `{author="…"}`. Buchteile erscheinen im Design `toc.parts.design`, eingefärbt mit der jeweiligen `palette`. Überschriften mit `numbered: false` bleiben ohne Nummer; `{toc="false"}` schließt eine Überschrift aus (typischerweise die Überschrift des Inhaltsverzeichnisses selbst).
+
+Auf zusammengesetzten Seiten setzen sowohl ein Rahmen mit `takes: "toc"` als auch ein `:::frame` mit `:::toc` das vollständige Verzeichnis samt Teilzeilen, Füllpunkten und `keep`-Gruppierung (siehe [Zusammengesetzte Seiten](/de/docs/composed-pages)).
 
 ```md
 # Contents {style="front-matter" toc="false"}
@@ -613,7 +626,10 @@ Auf einer zusammengesetzten Seite setzt ein Rahmen mit `takes: "toc"` oder ein `
 :::toc
 ```
 
-Zwei Attribute ändern, was ein einzelnes Verzeichnis enthält, unabhängig von der Konfiguration. `levels` gibt die Überschriftenebenen an, die es aufführt: einen Bereich (`levels="1-2"`), eine Ebene (`levels="2"`) oder eine Liste (`levels="1,3"`); eine Ebene, der `toc.levels` keinen Stil zuweist, übernimmt den Stil der nächsthöheren Ebene. `keep` hält jeden Block des Verzeichnisses in einer Spalte und auf einer Seite zusammen, wie es [`toc.groups.keepTogether`](/de/docs/configuration-notes-references#inhaltsverzeichnis) tut: `keep="part"` hält eine Teilzeile mit ihren Kapiteln zusammen, `keep="1"` (bis `"6"`) eine Überschrift dieser Ebene mit den Einträgen darunter, und `keep="none"` schaltet das konfigurierte Zusammenhalten ab. Ein Block, der nicht passt, rückt ganz in die nächste Spalte oder auf die nächste Seite; ein Block, der höher ist als eine Spalte, wird geteilt, und die Spalte, in der er weiterläuft, beginnt erneut mit seiner Kopfzeile, gefolgt von einem Fortsetzungsvermerk wie *(Forts.)*.
+Direkt an der Direktive lassen sich zwei Vorgaben überschreiben:
+
+- **`levels`** wählt die aufgeführten Überschriftenebenen – als Bereich (`levels="1-2"`), Einzelebene (`levels="2"`) oder Liste (`levels="1,3"`). Ebenen ohne eigenen Stil in `toc.levels` erben den Stil der nächsthöheren konfigurierten Ebene.
+- **`keep`** hält zusammengehörige Einträge auf derselben Spalte bzw. Seite, analog zu [`toc.groups.keepTogether`](/de/docs/configuration-notes-references#inhaltsverzeichnis): `keep="part"` verbindet eine Teilzeile mit ihren Kapiteln, `keep="1"` bis `"6"` eine Überschrift mit ihren Untereinträgen, und `keep="none"` schaltet das Zusammenhalten ab. Passt eine Gruppe nicht, wandert sie geschlossen weiter; ist sie höher als eine ganze Spalte, teilt sie sich und wiederholt ihre Kopfzeile mit einem Fortsetzungsvermerk wie *(Forts.)*.
 
 ```md
 # Contents {style="front-matter" toc="false"}
@@ -621,11 +637,13 @@ Zwei Attribute ändern, was ein einzelnes Verzeichnis enthält, unabhängig von 
 :::toc{keep="part" levels="1-2"}
 ```
 
-Die Seitenzahlen sind die, die das Dokument tatsächlich ausgibt. Ein für sich gesetztes Dokument wird mit den Bezeichnungen des vorigen Durchgangs erneut gesetzt, bis sie sich nicht mehr verschieben – beginnt die Nummerierung nach der Titelei neu (das Rezept `:::numbering` oben), genügt ein zusätzlicher Durchgang. Ein für sich gesetztes Kapitel (die Vorschauen der Sandbox) erhält stattdessen die Gliederung des ganzen Buchs von seinem Host. Siehe [Inhaltsverzeichnis](/de/docs/configuration-notes-references#inhaltsverzeichnis) in der Konfigurationsreferenz.
+Die Seitenzahlen entsprechen stets den tatsächlich gedruckten Marken des Dokuments. Ein alleinstehendes Dokument durchläuft automatisch so viele Satzdurchgänge, bis sich keine Seitenzahl mehr verschiebt (bei einem Neustart mit `:::numbering` nach der Titelei genügt ein zusätzlicher Lauf); einzelne Kapitelvorschauen in der Sandbox erhalten dagegen die Gesamtgliederung vom Host. Siehe [Inhaltsverzeichnis](/de/docs/configuration-notes-references#inhaltsverzeichnis).
 
 ### `:::index`
 
-`:::index` setzt das Register an der Stelle, an der es steht: die im ganzen Buch mit `:index[…]` oder `:index{term="…"}` ausgezeichneten Begriffe mit ihren Seiten, die dem Text folgen, wenn er sich verschiebt. Beschrieben wird es zusammen mit den Registermarken unter [Register](/de/docs/document-format-notes-references#register). Eine Spalte endet nie nach dem ersten Eintrag einer Gruppe und nie vor ihrem letzten: Zwei Einträge der Gruppe bleiben und zwei laufen weiter, oder die Gruppe wandert als Ganzes (`index.groups.splitMinEntries`).
+`:::index` setzt an Ort und Stelle das Stichwortregister: Alle im Buch mit `:index[…]` oder `:index{term="…"}` ausgezeichneten Begriffe erscheinen alphabetisch oder nach Lesung geordnet samt ihren aktuellen Seitenzahlen – und ziehen bei Textänderungen automatisch mit. Alle Syntaxdetails und Sortieroptionen finden Sie unter [Register](/de/docs/document-format-notes-references#register).
+
+Um unschöne Einzelzeilen am Spaltenanfang oder -ende zu vermeiden, reißt Postext nie einen einzelnen Eintrag ab: Mindestens zwei Einträge bleiben am Fuß und zwei wandern weiter, oder die gesamte Buchstabengruppe rückt geschlossen in die nächste Spalte (`index.groups.splitMinEntries`).
 
 ```md
 # Index {style="index"}
@@ -635,7 +653,7 @@ Die Seitenzahlen sind die, die das Dokument tatsächlich ausgibt. Ein für sich 
 
 ### Zeilenumbrüche
 
-Die Zeilen eines Absatzes werden mit einem Leerzeichen verbunden. Um innerhalb eines Absatzes eine Zeile zu beenden, ohne einen neuen zu beginnen (eine Anschrift, die Anrede eines Briefs, eine Widmung), beenden Sie die Quellzeile mit einem Backslash, dem harten Umbruch von CommonMark, oder schreiben Sie `\\` gefolgt von einem Leerzeichen:
+Üblicherweise verbindet Postext aufeinanderfolgende Zeilen eines Absatzes mit einem Leerzeichen. Möchten Sie innerhalb eines Absatzes hart umbrechen – etwa bei Postanschriften, Briefanreden oder Widmungen –, schließen Sie die Zeile mit einem Backslash (CommonMark-Syntax) ab oder setzen `\\` gefolgt von einem Leerzeichen:
 
 ```md
 To the keeper of the lighthouse,\
@@ -644,19 +662,21 @@ at the end of the northern pier.
 Ana Ruiz \\ Calle Mayor 4 \\ 28013 Madrid
 ```
 
-- Die Zeile vor einem Umbruch wird in ihrer natürlichen Breite gesetzt, wie die letzte Zeile eines Absatzes, nie auf die Satzbreite gedehnt. Der Text danach beginnt eine neue Zeile desselben Absatzes, ohne Erstzeileneinzug und ohne Abstand darüber; bei einem hängenden Einzug hängt er wie jede Zeile nach der ersten.
-- Absätze, Zitate (`> First line\` über `> second line`), Fußnoten und Listenpunkte nehmen ihn an. Ein Listenpunkt ist eine einzige Quellzeile, daher bricht er bei `\\` um.
-- Ein Backslash am Ende des Absatzes wird ausgegeben, wie in CommonMark, und zwei Umbrüche hintereinander ergeben einen: Für eine leere Zeile beginnen Sie einen neuen Absatz oder fügen ein [`:::space`](#space) ein.
-- Ein `\\`, das direkt am nächsten Zeichen hängt, ist kein Umbruch: `C:\\Temp` ergibt beide Backslashes. Vor einem Zeichen, das ein Backslash maskiert, sind die zwei ein Backslash: `\\*Wort*` ist ein Backslash und das Wort in Kursiv (bis postext 1.105 ein Backslash und die Sternchen). In Inline-Code und in einer Formel gehören die Backslashes zum Code bzw. zur Formel.
-- Zwei Leerzeichen am Zeilenende, der andere harte Umbruch von CommonMark, sind keiner: Sie sind in einem Editor unsichtbar, und viele Editoren lassen sie zurück, sodass sie Zeilen umbrechen würden, die niemand umbrechen wollte.
-- Aus dem HTML-Betrachter kopierter Text hat am Umbruch einen Zeilenvorschub, das umfließende EPUB ein `<br/>`, der Text des PDF ein Zeilenende und ein Word-Export einen manuellen Zeilenumbruch (Umschalt+Eingabe), den der Word-Import wieder als Umbruch liest.
-- Ein Gedicht behält seine Zeilen, Einzüge und Strophen in einem [`:::verse`](#verse)-Block, ohne Backslash an jeder Zeile.
+- **Satzverhalten.** Die Zeile vor dem Umbruch wird nicht ausgetrieben, sondern mit ihrer natürlichen Wortbreite gesetzt (wie eine Absatzendzeile). Die nächste Zeile beginnt stumpf ohne Erstzeileneinzug und ohne zusätzlichen Abstand; bei hängendem Einzug rückt sie wie jede Folgezeile ein.
+- **Geltungsbereich.** Unterstützt werden Absätze, Zitate (`> First line\` über `> second line`), Fußnoten und Listenpunkte (da ein Listenpunkt einzeilig ist, nutzen Sie dort `\\`).
+- **Sonderfälle.** Ein alleinstehender Backslash ganz am Ende eines Absatzes erscheint wörtlich (wie in CommonMark), und zwei aufeinanderfolgende Umbrüche werden zu einem zusammengefasst – für echte Leerzeilen beginnen Sie einen neuen Absatz oder verwenden [`:::space`](#space).
+- **Maskierung und Dateipfade.** Ein `\\` direkt vor einem sichtbaren Zeichen löst keinen Umbruch aus: `C:\\Temp` gibt beide Backslashes aus. Vor einem maskierbaren Zeichen erzeugt `\\` einen wörtlichen Backslash, ohne die Auszeichnung danach zu unterdrücken: `\\*Wort*` ergibt einen Backslash gefolgt von kursivem *Wort* (bis postext 1.105 erschienen Backslash und Sternchen wörtlich). Innerhalb von Inline-Code und Formeln gehören Backslashes stets zum Code bzw. zur Formel.
+- **Keine zwei Leerzeichen am Zeilenende.** Postext ignoriert bewusst den unsichtbaren Zwei-Leerzeichen-Umbruch aus CommonMark, damit versehentlicher Leerraum am Zeilenende von Texteditoren niemals unerwünschte Umbrüche auslöst.
+- **Ausgabeformate.** Aus dem HTML-Betrachter kopierter Text enthält an dieser Stelle einen Zeilenumbruch, umfließende EPUBs geben `<br/>` aus, PDFs setzen ein Zeilenende und Word-Exporte schreiben einen manuellen Zeilenumbruch (`Umschalt+Eingabe`), der beim Re-Import erhalten bleibt.
+- **Gedichte.** Für Gedichte nutzen Sie [`:::verse`](#verse), statt jede Zeile mit einem Backslash abzuschließen.
 
-Bis postext 1.22 wurde der Backslash ausgegeben, und die Zeilen wurden mit einem Leerzeichen verbunden. Ein damals gespeichertes Buch, dessen Text eine Zeile mit einem Backslash beendet oder `\\` vor ein Leerzeichen setzt, behält diese Lesart (`bodyText.hardLineBreaks: false`, siehe [Konfiguration › Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)).
+Bis postext 1.22 erschienen Backslashes wörtlich und Zeilen wurden durch Leerzeichen verbunden. Ältere Bücher mit solchen Backslashes bewahren dieses Verhalten über `bodyText.hardLineBreaks: false` (siehe [Konfiguration › Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)).
 
 ### Zeilenumbrüche in Titeln
 
-Schreiben Sie `\\` in eine Überschrift (oder in das Attribut `title` eines Teils), um einen Zeilenumbruch dort zu erzwingen, wo der Titel als Titel angezeigt wird: Die Überschrift in der Spalte fließt weiter und zeigt an dieser Stelle ein Leerzeichen, während `{titleText}` einer Auftaktgestaltung die Zeile dort umbricht (in jedem Modus `overflow` des Textelements). Kolumnentitel, `{chapterTitle}`, `{partTitle}` und die PDF-Gliederung geben den Titel stets einzeilig wieder. Im Chinesischen oder Japanischen gilt der Umbruch als ideografisches Leerzeichen zwischen zwei Zeichen der Schrift (ein Titel aus einem Verspaar); wo eines davon auf eine Ziffer oder lateinischen Text trifft (`关于举办 \\ 2026年…`), setzt die Seite den Abstand zwischen Han- und lateinischer Schrift, und die PDF-Lesezeichen und der Dokumenttitel fügen die beiden Hälften ohne Zwischenraum zusammen, wie chinesischer Fließtext geschrieben wird.
+Mit `\\` in einer Überschrift (oder im Attribut `title` eines Buchteils) geben Sie einen gezielten Umbruch für große Titelgestaltungen vor: Im normalen Spaltensatz läuft die Überschrift als einzeiliger Text weiter (aus `\\` wird ein Leerzeichen), während eine Auftaktgestaltung `{titleText}` exakt dort umbricht – unabhängig vom gewählten `overflow`-Modus. Kolumnentitel, `{chapterTitle}`, `{partTitle}` und PDF-Lesezeichen führen Titel dagegen immer einzeilig.
+
+Im Chinesischen und Japanischen wirkt `\\` zwischen zwei Schriftzeichen wie ein ideografisches Leerzeichen (etwa bei zweizeiligen Verspaartiteln); trifft ein CJK-Zeichen auf eine Ziffer oder lateinischen Text (`关于举办 \\ 2026年…`), fügt Postext den vorgesehenen Han-Latein-Abstand ein, während PDF-Lesezeichen und Dokumenttitel beide Hälften nahtlos verbinden.
 
 ```md
 # Concepts of health and illness. \\ Community health {author="I. Zango Martín"}
@@ -665,7 +685,7 @@ Schreiben Sie `\\` in eine Überschrift (oder in das Attribut `title` eines Teil
 
 ## Comics
 
-Comicseiten, Comicstreifen und Doppelseiten werden in zwei Blöcken geschrieben, deren Inhalt die Engine selbst Zeile für Zeile liest: `:::page` und `:::strip`. Darin beginnen `::panel`-Zeilen die Panels, und Skriptzeilen lettern sie. Die Anleitung mit den Layoutregeln, dem Lettering und den Ausgaben ist [Comics](/de/docs/comics); die Einstellungen stehen unter [Konfiguration › Comics](/de/docs/configuration-comics#comics).
+Comicseiten, Strips und Doppelseiten schreiben Sie in zwei eigenen Blöcken, deren Inhalt die Engine Zeile für Zeile einliest: `:::page` und `:::strip`. Darin gliedern `::panel`-Zeilen die Panels, und Skriptzeilen übernehmen das Lettering für Sprechblasen, Textkästen und Soundeffekte. Alle Layoutregeln und Exportdetails finden Sie unter [Comics](/de/docs/comics) sowie [Konfiguration › Comics](/de/docs/configuration-comics#comics).
 
 ### `:::page`
 
@@ -683,11 +703,20 @@ sfx{rotate=-8}: KRAK
 :::
 ```
 
-Ein `:::page`-Block ist eine Comicseite: Er beginnt eine neue Seite, nimmt sie ganz ein, und der Text nach seinem schließenden `:::` beginnt auf der nächsten Seite. Seine Attribute sind `split` (wie die Seite in Zellen geteilt wird: Größen in Prozent, getrennt durch `/` für Reihen und `|` für nebeneinanderliegende Panels, eine Liste in eckigen Klammern, um eine Zelle erneut zu teilen, `*` für den Rest, `a~b` für eine schräge Linie), `gutter` (eine Länge oder zwei: zwischen Reihen und zwischen Panels; eine bloße Zahl gilt in Millimetern), `style` (ein benannter Panelstil), `bleed`, `direction` (`ltr` oder `rtl`, auch als `dir` geschrieben) und `spread` (siehe [Doppelseiten](#doppelseiten)). Ohne `split` werden die Panels in gleich hohen Reihen übereinandergestapelt. Markdown-Blöcke, Container und Direktiven werden innerhalb des Blocks nicht gelesen; `<!-- comments -->` schon.
+Ein `:::page`-Block beansprucht eine eigene Seite: Er beginnt auf einer neuen Seite und schiebt allen nachfolgenden Text auf die nächste. Folgende Attribute steuern das Raster:
+
+- `split`: legt die Aufteilung der Seite fest – prozentuale Zeilenhöhen getrennt durch `/`, nebeneinanderliegende Panels durch `|`, verschachtelte Unterteilungen in eckigen Klammern `[...]`, `*` für den verbleibenden Raum und `a~b` für schräge Stege. Ohne `split` stapeln sich die Panels in gleich hohen Reihen.
+- `gutter`: Stegabstand zwischen Panels – ein Maß für beide Achsen oder zwei Maße (erst Reihenabstand, dann Spaltenabstand); bloße Zahlen gelten als Millimeter.
+- `style`: Name eines vordefinierten Panelstils.
+- `bleed`: lässt äußere Panels bis zum Endformat und in den Anschnitt laufen.
+- `direction` (oder `dir`): Leserichtung (`ltr` oder `rtl`).
+- `spread`: spannt die Vorlage über eine Doppelseite (siehe [Doppelseiten](#doppelseiten)).
+
+Reguläre Markdown-Blöcke, Container und Direktiven werden innerhalb von `:::page` nicht ausgewertet; `<!-- Kommentare -->` dagegen schon.
 
 ### Panels
 
-Eine Zeile `::panel{…}` beginnt ein Panel, das die nächste Zelle in Lesereihenfolge füllt und bis zur nächsten `::panel`-Zeile oder zur schließenden Zeile reicht:
+Jede Zeile `::panel{…}` öffnet das nächste Panel in Lesereihenfolge und reicht bis zum nächsten `::panel` bzw. bis zum schließenden `:::`:
 
 <table>
   <thead>
@@ -697,23 +726,23 @@ Eine Zeile `::panel{…}` beginnt ein Panel, das die nächste Zelle in Lesereihe
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>art=&lt;id&gt;</code></td><td>Das Bild: eine Bitmap- oder SVG-Ressource. Ohne es bleibt das Panel leer.</td></tr>
-    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Das Bild beschneiden, um die Zelle zu füllen (nie in seinen Sicherheitsbereich hinein), oder es ganz zeigen.</td></tr>
-    <tr><td><code>focus="x% y%"</code></td><td>Der Punkt, der zentriert bleiben soll, wo der Sicherheitsbereich Spielraum lässt.</td></tr>
-    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Ein benannter Panelstil, die Randlinie, der Hintergrund (eine Farbe, eine Paletten-ID oder <code>none</code>).</td></tr>
-    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Die Seiten, die den Rahmen berühren, bis zum Endformat und in den Anschnitt laufen lassen.</td></tr>
-    <tr><td><code>pad="…"</code></td><td>Das Panel kleiner als seine Zelle machen: eine bis vier Längen oder Prozentangaben (oben, Ende, unten, Anfang).</td></tr>
-    <tr><td><code>inset="x y w h"</code></td><td>Das Panel über das vorige legen, in dieses Rechteck (in Prozent des vorigen Panels), statt ihm eine Zelle zu geben.</td></tr>
-    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Macht das Panel zum Textpanel: Sein Inhalt ist Markdown, das im Rahmen des Panels gesetzt wird (<code>valign</code> platziert es), kein Skript; <code>box</code> kleidet das Panel in einen Kastenstil. Siehe <a href="/de/docs/comics#textpanels">Comics › Textpanels</a>.</td></tr>
-    <tr><td><code>pop=&lt;id&gt;</code></td><td>Ein transparenter Ausschnitt, der mit dem Beschnitt der Zeichnung über die Randlinie gezeichnet wird (eine durchbrochene Randlinie).</td></tr>
-    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Das Bild spiegeln oder es auf einer gespiegelten Seite so lassen, wie es gezeichnet ist.</td></tr>
-    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>Die Textalternative (sonst der <code>altText</code> der Ressource) und eine ID als Verweisziel.</td></tr>
+    <tr><td><code>art=&lt;id&gt;</code></td><td>Kennung einer Bitmap- oder SVG-Ressource. Ohne Angabe bleibt das Panel leer.</td></tr>
+    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Beschneidet das Motiv formatfüllend (ohne je den Sicherheitsbereich zu verletzen) oder skaliert es vollständig sichtbar.</td></tr>
+    <tr><td><code>focus="x% y%"</code></td><td>Bildschwerpunkt, der zentriert bleibt, solange der Sicherheitsbereich Spielraum lässt.</td></tr>
+    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Weist einen Panelstil zu, entfernt oder ändert die Rahmenlinie oder setzt die Hintergrundfarbe (Hex-Wert, Paletten-ID oder <code>none</code>).</td></tr>
+    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Führt alle Kanten, die an den Satzspiegel stoßen, bis zum Endformat und in den Anschnitt hinaus.</td></tr>
+    <tr><td><code>pad="…"</code></td><td>Rückt das Panel innerhalb seiner Rasterzelle ein: ein bis vier Längen- oder Prozentwerte (oben, Ende, unten, Anfang).</td></tr>
+    <tr><td><code>inset="x y w h"</code></td><td>Legt dieses Panel als Einblendung (in Prozent des vorigen Panels) über das vorangehende Panel, ohne eine neue Zelle zu verbrauchen.</td></tr>
+    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Macht das Panel zum Textpanel: Der Inhalt wird als Markdown im Panelrahmen gesetzt (<code>valign</code> richtet vertikal aus, <code>box</code> wendet einen Kastenstil an). Siehe <a href="/de/docs/comics#textpanels">Comics › Textpanels</a>.</td></tr>
+    <tr><td><code>pop=&lt;id&gt;</code></td><td>Zeichnet eine freigestellte transparente Grafik mit demselben Beschnitt über den Panelrahmen hinaus (durchbrochener Rahmen).</td></tr>
+    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Spiegelt die Zeichnung horizontal oder bewahrt ihre Originalausrichtung auf gespiegelten Seiten.</td></tr>
+    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>Überschreibt den Alternativtext (sonst <code>altText</code> der Ressource) und vergibt eine ID als Verweisziel.</td></tr>
   </tbody>
 </table>
 
 ### Skriptzeilen
 
-Jede Zeile eines Panels ist eine Sprechblase, ein Textkasten oder ein Geräuscheffekt, geschrieben als `key{attributes}: text`:
+Innerhalb eines Panels beschreibt jede Zeile eine Sprechblase, einen Erzählkasten oder ein Lautmalerei-Element nach dem Muster `key{attributes}: text`:
 
 ```md
 maya: Grandpa! I'm here!
@@ -727,12 +756,12 @@ maya: This line goes on
   and breaks here.
 ```
 
-- Der **Schlüssel** ist eine Sprecher-ID (Buchstaben, Ziffern, `_`, `.`, `-`), in jeder Übersetzung dieselbe; `caption`, `sfx` und `note` sind reserviert. Der Doppelpunkt darf der vollbreite `：` sein.
-- Ein bloßes Wort in den geschweiften Klammern ist ein **Sprechblasenstil** (`thought`, `whisper`, `shout`, `radio`, `inner` oder einer aus `comics.balloonStyles`); `style=` bewirkt dasselbe.
-- `at` heftet die Sprechblase an: einen Punkt in Prozent des Panelbildes (`at="62% 40%"`) oder eine Ecke oder Kante (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` richtet den Dorn auf einen Punkt des Bildes; `tail=none` entfernt ihn, und `tail=top|bottom|start|end|left|right` lässt ihn aus dem Panel hinauszeigen. `join` und `join=false` verbinden die Sprechblase mit der vorigen desselben Sprechers oder halten sie getrennt; `break` lässt sie über die Randlinie hinausragen, ohne dass das als Überlauf gemeldet wird. `rotate` (Grad), `skew` (eine Schräge in Grad, für Text auf einem perspektivisch gesehenen Gegenstand), `size` (ein Faktor, für Geräuscheffekte), `color` und `font` ändern ihr Lettering.
-- `vertical` und `horizontal` (oder `mode=vertical`, `mode=horizontal`) setzen die Schreibrichtung der Zeile über die des Buches: ein unübersetztes `ドン` in einer Spalte in einer waagerechten Ausgabe, ein quer geschriebenes Schild in einer Zeile in einer senkrechten. Eine Spalte in einem Buch einer anderen Sprache folgt den Regeln ihres eigenen Textes (mit Kana denen des Japanischen). In einem senkrechten Buch wird eine Zeile ohne chinesische oder japanische Zeichen trotzdem waagerecht gesetzt.
-- Eine Zeile, die um zwei Leerzeichen oder einen Tab eingerückt ist, setzt die Sprechblase darüber fort; ein Backslash am Zeilenende bricht den Text dort um. Leerzeilen werden ignoriert.
-- Der Text ist Inline-Markdown: Hervorhebung (als fett-kursives Lettering), `:tcy`, `:ruby` (die Lesung über der Basis, außer über einer Basis, die von rechts nach links läuft), `:ltr` und `:rtl` (ein Abschnitt, der seine eigene Richtung behält). Fußnoten und `:ref`-Markierungen werden nicht gelesen.
+- **Sprecher-Schlüssel.** Nutzen Sie eine feste Sprecher-ID (Buchstaben, Ziffern, `_`, `.`, `-`), die in allen Sprachfassungen gleich bleibt; `caption`, `sfx` und `note` sind reserviert. Auch der vollbreite Doppelpunkt `：` wird erkannt.
+- **Sprechblasenstil.** Ein einzelnes Stichwort in geschweiften Klammern wählt den Blasenstil (`thought`, `whisper`, `shout`, `radio`, `inner` oder jeden Stil aus `comics.balloonStyles`), genau wie `style=…`.
+- **Platzierung und Lettering.** `at` positioniert die Blase auf Prozentkoordinaten (`at="62% 40%"`) oder an einer Ecke bzw. Kante (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` richtet den Sprechblasendorn auf einen Punkt im Motiv; `tail=none` blendet ihn aus, und `tail=top|bottom|start|end|left|right` lässt ihn über den Panelrand hinausweisen. `join` und `join=false` verbinden oder trennen aufeinanderfolgende Blasen desselben Sprechers; `break` erlaubt das Überragen der Panelkante ohne Überlaufwarnung. Über `rotate` (Grad), `skew` (perspektivische Neigung in Grad), `size` (Skalierungsfaktor für Soundeffekte), `color` und `font` gestalten Sie das Lettering individuell.
+- **Abweichende Schreibrichtung.** `vertical` und `horizontal` (bzw. `mode=vertical`, `mode=horizontal`) setzen für eine einzelne Zeile eine andere Schreibrichtung als im übrigen Buch – etwa für ein unübersetztes senkrechtes `ドン` in einer westlichen Ausgabe oder ein waagerechtes Schild in einem Manga. Senkrechter Text in nicht-ostasiatischen Büchern folgt den Regeln seiner eigenen Schrift (mit Kana den japanischen); in einem senkrechten Buch läuft jede Zeile ohne chinesische oder japanische Zeichen dennoch waagerecht.
+- **Mehrzeilige Sprechblasen.** Rücken Sie Folgezeilen um zwei Leerzeichen oder einen Tabulator ein und setzen Sie bei Bedarf `\` ans Zeilenende für einen harten Umbruch. Leerzeilen werden ignoriert.
+- **Inline-Auszeichnung.** Skriptzeilen unterstützen Hervorhebungen (gesetzt als fett-kursives Comic-Lettering), `:tcy`, `:ruby` (über jeder nicht rechtsläufigen Basis) sowie `:ltr` und `:rtl`. Fußnoten und `:ref`-Querverweise werden nicht ausgewertet.
 
 ### `:::strip`
 
@@ -746,20 +775,28 @@ otto: Is it?
 :::
 ```
 
-Ein `:::strip` hat den Inhalt einer Seite, steht im Text aber als ein unteilbarer Kasten, in Panels geteilt: `span` (`column`, der Standard, oder `page`), `placement` (`here`, der Standard, an der Stelle, an der er geschrieben ist; oder `top`, `bottom`, `auto`, gleitend wie eine Abbildung) und seine Größe, entweder `height` (eine Länge, eine bloße Zahl in Millimetern) oder `aspect` (Breite durch Höhe: `3`, `4/1`, `4:1`; standardmäßig die Proportionen, die seine Panels quadratisch machen). Ein seitenbreiter Streifen, der auf einer mehrspaltigen Seite mit `here` gesetzt ist, schneidet die Spalten dort, wo er steht, wie es ein seitenbreiter Kasten tut. `width` macht ihn schmaler als die Satzbreite, über die er läuft (`60%` davon oder eine Länge), und `align` setzt ihn an den Anfang (`start`), in die Mitte (`center`, der Standard) oder ans Ende (`end`) dieser Satzbreite, entlang der Textrichtung. `caption="…"` setzt eine Legende darunter im Legendenstil; mit `type=figure` (einem Ressourcentyp) erhält die Legende Bezeichnung und Nummer des Typs, und der Streifen zählt in dessen Folge, und mit `id=…` kann ein `:ref` auf ihn verweisen. Ohne `split` stehen die Panels nebeneinander. Streifen werden nur auf der obersten Ebene eines Kapitels gelesen.
+`:::strip` verwendet dieselbe `::panel`- und Skript-Syntax wie `:::page`, fließt jedoch als unteilbarer Block mitten im normalen Text mit:
+
+- **`span`**: `column` *(Standard)* oder `page`. Ein seitenbreiter Strip mit `placement="here"` zerschneidet auf mehrspaltigen Seiten die Spalten genau wie ein seitenbreiter Kasten.
+- **`placement`**: `here` *(Standard)* direkt im Fluss, oder gleitend wie eine Abbildung mit `top`, `bottom` oder `auto`.
+- **`height` oder `aspect`**: feste Höhe (Längenmaß oder bloße Zahl in Millimetern) bzw. Seitenverhältnis Breite zu Höhe (`3`, `4/1`, `4:1`; Standard ist die Proportion für quadratische Panels).
+- **`width` und `align`**: verschmälert den Strip gegenüber seiner Bezugsbreite (`width="60%"` oder Längenmaß) und richtet ihn an `start`, `center` *(Standard)* oder `end` aus.
+- **`caption`, `type` und `id`**: setzt eine Legende darunter (`caption="…"`), bindet ihn an eine nummerierte Ressourcenfolge (`type=figure`) und vergibt eine Ziel-ID (`id=…`) für `:ref`.
+
+Ohne `split` stehen die Panels nebeneinander in einer Reihe. Strips werden nur auf der obersten Ebene eines Kapitels erkannt.
 
 ### Doppelseiten
 
-`:::page{spread}` legt eine Seite über zwei gegenüberliegende Seiten: Die Teilung umfasst beide Satzspiegel, am Bund verbunden, ohne ihre Bundstege, und ein Panel darf den Bund überqueren. Die Doppelseite beginnt auf einer geraden Seite, nötigenfalls nach einer Vakatseite. Siehe [Comics › Doppelseiten](/de/docs/comics#doppelseiten).
+`:::page{spread}` legt ein gemeinsames Raster über zwei gegenüberliegende Seiten: Die Teilung überspannt beide Satzspiegel nahtlos über den Bund ohne innere Stege, sodass Panels direkt über den Bund laufen dürfen. Postext beginnt jede Doppelseite automatisch auf einer geraden (linken) Seite und fügt bei Bedarf zuvor eine Vakatseite ein. Siehe [Comics › Doppelseiten](/de/docs/comics#doppelseiten).
 
 ## Zusammengesetzte Seiten
 
-Eine zusammengesetzte Seite wird nach einer Seitenvorlage der Konfiguration (`pageTemplates`) gesetzt, und ihr Inhalt wird anhand der Namen auf die Rahmen der Vorlage verteilt. Die Anleitung mit den Warnungen ist [Zusammengesetzte Seiten](/de/docs/composed-pages).
+Auf zusammengesetzten Seiten fließt Ihr Markdown in benannte Rahmen einer Seitenvorlage (`pageTemplates`) – ideal für Lehrbücher mit festem Raster, Magazine und Kataloge. Alle Details und Diagnosemeldungen beschreibt [Zusammengesetzte Seiten](/de/docs/composed-pages).
 
-- `::::page{template="…"}` … `::::` ist die Seite: vier oder mehr Doppelpunkte, geschlossen von einer Zeile, die nur ebenso viele enthält. Blöcke mit drei Doppelpunkten darin (`:::frame`, `:::callout`, `:::figure` …) wirken wie überall, und ein bloßes `:::` schließt nie die Seite. Ein `:::page` mit drei Doppelpunkten bleibt eine Comicseite.
-- `:::frame{slot="…" label="…"}` … `:::` enthält den Inhalt des Rahmens mit diesem Namen: beliebiges Markdown.
-- `slot="…"` an einer Überschrift (`## Retos {slot="retos-titulo"}`), an `::resource{id="…" slot="…"}`, an einem Codeblock oder an einem `:::`-Container leitet nur diesen einen Block in den Rahmen. Inhalt ohne Slot kommt in den Flussrahmen der Vorlage.
-- `:::figure{resource="…" slot="…"}` … `:::` setzt eine Ressource mit ihren Zeilen `::label[TEXT]{at="…" style="…"}`, wobei `at` ein Anker des Bilds oder ein Punkt `"x% y%"` ist. Eine Abbildung funktioniert auch im Fließtext. Ihre `alt`, `caption` und `note`, als Attribute der öffnenden Zeile oder als Zeilen `::alt[…]`, `::caption[…]` und `::note[…]`, ersetzen für dieses Kapitel den Wortlaut der Ressource (siehe [Zusammengesetzte Seiten › Der eigene Wortlaut einer Abbildung](/de/docs/composed-pages-figures#der-eigene-wortlaut-einer-abbildung)).
-- `leader` an einem `::label` zieht eine Linie von der Beschriftung zum Punkt ihres Ankers, und `leader="none"` nimmt sie weg. `:::label{at="…" style="…"}` … `:::` schreibt innerhalb einer Abbildung eine Beschriftung Zeile für Zeile, wie es die Legende einer Karte braucht; `:icon[alt]{glyph="…"}`, `{resource="…"}` oder `{line="dashed"}` setzt ein Symbol in eine Beschriftung, eine Legende, eine Anmerkung oder eine Tabellenzelle (siehe [Zusammengesetzte Seiten › Hinweislinien, Legenden und Symbole](/de/docs/composed-pages-figures#hinweislinien-legenden-und-symbole)). Seit postext 1.48.
-- Auf einer Seite, deren Vorlage eine Karte in einem Raster wiederholt, ist jedes `:::frame{slot="<card>"}` eine Karte, und ein Block darin, der einen anderen Rahmen der Karte nennt, kommt in diesen Rahmen derselben Karte (siehe [Zusammengesetzte Seiten › Wiederholte Slots](/de/docs/composed-pages#wiederholte-slots)). Seit postext 1.48.
-- `:::module{template="…" name="…"}` … `:::` enthält den Inhalt eines Moduls der Seite, eines Blocks, den eine Modulvorlage zeichnet und der in der Modulgruppe der Seite gestapelt wird; die Slots darin sind die des Moduls (siehe [Zusammengesetzte Seiten › Module auf einer Seite](/de/docs/composed-pages#module-auf-einer-seite)). Seit postext 1.48.
+- **Seitenrahmen.** `::::page{template="…"}` … `::::` öffnet und schließt eine zusammengesetzte Seite mit mindestens vier Doppelpunkten. So lassen sich dreistellige Blöcke im Inneren (`:::frame`, `:::callout`, `:::figure` …) frei verschachteln, ohne die äußere Seite vorzeitig zu schließen. `:::page` mit drei Doppelpunkten bleibt weiterhin für Comicseiten reserviert.
+- **Benannte Rahmen.** `:::frame{slot="…" label="…"}` … `:::` leitet beliebiges Markdown gezielt in den gleichnamigen Slot der Vorlage.
+- **Einzelblock-Zuordnung.** Ein `slot="…"` direkt an einer Überschrift (`## Retos {slot="retos-titulo"}`), an `::resource{id="…" slot="…"}`, einem Codeblock oder einem beliebigen `:::`-Container schickt nur diesen einen Block in den Zielrahmen; Inhalte ohne `slot` landen im Standard-Flussrahmen der Vorlage.
+- **Beschriftete Abbildungen.** `:::figure{resource="…" slot="…"}` … `:::` verbindet eine Ressource mit positionierten `::label[TEXT]{at="…" style="…"}`-Markierungen (an einem benannten Bildanker oder auf Koordinaten `"x% y%"`) und funktioniert sowohl im Fließtext als auch auf zusammengesetzten Seiten. Mit den Attributen `alt`, `caption` und `note` – oder eigenen Zeilen `::alt[…]`, `::caption[…]` und `::note[…]` – überschreiben Sie den Ressourcentext gezielt für dieses Kapitel (siehe [Zusammengesetzte Seiten › Der eigene Wortlaut einer Abbildung](/de/docs/composed-pages-figures#der-eigene-wortlaut-einer-abbildung)).
+- **Hinweislinien, Legenden und Symbole** *(seit postext 1.48)*. `leader` an `::label` zieht eine Linie zum Ankerpunkt (`leader="none"` blendet sie aus). Innerhalb einer Abbildung setzt `:::label{at="…" style="…"}` … `:::` mehrzeilige Kartenlegenden; `:icon[alt]{glyph="…"}`, `{resource="…"}` oder `{line="dashed"}` betten Legendensymbole in Beschriftungen, Legenden, Anmerkungen oder Tabellenzellen ein (siehe [Zusammengesetzte Seiten › Hinweislinien, Legenden und Symbole](/de/docs/composed-pages-figures#hinweislinien-legenden-und-symbole)).
+- **Wiederholte Kartenraster** *(seit postext 1.48)*. Wiederholt eine Vorlage Karten in einem Raster, steht jedes `:::frame{slot="<card>"}` für eine einzelne Karte; Blöcke darin, die Unterrahmen benennen, landen automatisch in den passenden Slots genau dieser Karte (siehe [Zusammengesetzte Seiten › Wiederholte Slots](/de/docs/composed-pages#wiederholte-slots)).
+- **Seitenmodule** *(seit postext 1.48)*. `:::module{template="…" name="…"}` … `:::` füllt ein wiederverwendbares Seitenmodul, das in der Modulgruppe der Seite gestapelt wird und alle inneren `slot`-Angaben auf dieses Modul bezieht (siehe [Zusammengesetzte Seiten › Module auf einer Seite](/de/docs/composed-pages#module-auf-einer-seite)).

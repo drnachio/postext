@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：以编程方式使用',
   sidebarTitle: '以编程方式使用',
-  description: '用代码调用Postext：buildDocument及其报告的警告、默认值、字体、缓存，以及Web Worker',
+  description: '用代码驱动 Postext 排版：buildDocument、警告处理、默认值、字体预加载、测量缓存、Word/IDML 互转及 Web Worker 集成',
   lang: 'zh',
   lastUpdated: '2026-12-07',
   readingTime: '22分钟',
   order: 21,
   parent: 'configuration',
-  plainSummary: "本页写给写代码的人。它介绍怎样调用一个函数就排出整本书，以及怎样看懂排版时报告的警告。还介绍怎样补全默认设置、在开始排版前加载字体，以及把测量结果存起来以后再用。另外说明怎样把排版放到后台运行，让页面保持流畅。PDF文件、网页视图、3D书本、EPUB电子书和文件包各有单独的页面介绍。",
+  plainSummary: "本页专为希望用代码调用 Postext 排版引擎的开发者准备。你将学到如何通过一次函数调用排出整本书、读懂排版与渲染警告，以及补全或精简配置默认值、提前加载字体和复用文本测量缓存。此外，本页还会介绍如何将排版放入 Web Worker 后台执行，让交互界面始终流畅跟手。关于 PDF 导出、HTML 视图、3D 翻页书、EPUB 电子书与文件包格式，请参阅各自的专题页面。",
 };
 
 # 配置：以编程方式使用
@@ -17,27 +17,27 @@ export const metadata = {
 
 ## 以编程方式使用
 
-> <strong>推荐做法：使用Web Worker。</strong>在浏览器中，请通过 `postext/worker` 的 `createLayoutWorker()` 排版，而不要在主线程上调用 `buildDocument`。worker 在排版期间保持页面可响应，在两次重排之间保留文字测量缓存，并按顺序运行排版，中止了 `signal` 的排版就会停下，因此一次按键不必等待旧文本的排版。具体做法见[在Web Worker中运行排版](#在web-worker中运行排版)。本节其余内容（直接调用 `buildDocument`、解析函数、剥离函数、缓存）依然适用：worker 接受相同的输入，返回相同的输出。只有一次性导出、服务器端渲染（Node）或测试才在主线程上调用 `buildDocument`。
+> **推荐做法：使用 Web Worker**。在浏览器环境下，请通过 `postext/worker` 提供的 `createLayoutWorker()` 来驱动排版，而不要在主线程直接调用 `buildDocument`。Worker 能在排版期间保持界面流畅响应，并在多次重排之间保留文本测量缓存；更重要的是，它按顺序调度排版任务，一旦旧任务的 `signal` 被中止便立即停手，用户快速敲击键盘时不必等待过时的文本排完（具体写法见[在Web Worker中运行排版](#在web-worker中运行排版)）。本节其余内容（直接调用 `buildDocument`、解析与精简工具、缓存机制）依然适用——Worker 接收相同的输入，返回完全一致的输出。只有在一次性导出、服务端渲染（Node）或自动化测试中，才需要在主线程直接调用 `buildDocument`。
 
 ### 安装
 
-这些库同时发布在npm和[JSR](https://jsr.io/@postext)上，两边的代码和版本号相同。
+Postext 各程序包同步发布于 npm 与 [JSR](https://jsr.io/@postext)，两侧源码与版本号完全一致。
 
 <table>
   <thead>
     <tr>
-      <th>库</th>
+      <th>程序包</th>
       <th>npm</th>
       <th>JSR</th>
     </tr>
   </thead>
   <tbody>
     <tr><td>排版引擎</td><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
-    <tr><td>PDF</td><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
-    <tr><td>EPUB 3</td><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
-    <tr><td>3D书本查看器</td><td><code>postext-folio</code>（另需<code>three</code>）</td><td><code>@postext/folio</code></td></tr>
-    <tr><td>引文</td><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
-    <tr><td>SCORM</td><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td>PDF 导出</td><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td>EPUB 3 导出</td><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td>3D 翻页书查看器</td><td><code>postext-folio</code>（另需安装 <code>three</code>）</td><td><code>@postext/folio</code></td></tr>
+    <tr><td>引文处理</td><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td>SCORM 课件包</td><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
   </tbody>
 </table>
 
@@ -52,10 +52,10 @@ npx jsr add @postext/postext    # npm
 bunx jsr add @postext/postext   # Bun
 ```
 
-从JSR安装时，导入名就是JSR上的名称：`import { buildDocument } from '@postext/postext'`，`postext/worker` 则变为 `@postext/postext/worker`。本文档中的示例使用npm上的名称。ICC配置文件（`postext/icc/*`）只在npm上提供。
+从 JSR 安装时，导入路径需使用对应的 JSR 包名：例如 `import { buildDocument } from '@postext/postext'`，`postext/worker` 则对应 `@postext/postext/worker`。本文档中的示例均以 npm 包名演示。另请注意，ICC 色彩配置文件（`postext/icc/*`）仅随 npm 包提供。
 
-- <strong>npm和Bun下的引文。</strong>`npx jsr add` 和 `bunx jsr add` 把 `@postext/postext` 安装为 `@jsr/postext__postext` 的别名，而 `@postext/citeproc` 也依赖 `@jsr/postext__postext`，于是两个名称成了引擎的两份副本。`@postext/citeproc/register` 把引文引擎注册到citeproc所用的那份副本里，用另一份副本构建的文档，其引文就不会被格式化。这种情况下请以 `@jsr/postext__postext` 导入引擎。Deno和pnpm只安装一份副本，无需处理。
-- <strong>浏览器之外。</strong>引擎在 `OffscreenCanvas` 上测量文字。Node、Bun和Deno都没有它，因此要在第一次构建之前提供一个，例如来自 `@napi-rs/canvas` 的，并注册书中排版所用的字体：
+- **npm 与 Bun 环境下的引文包**。使用 `npx jsr add` 或 `bunx jsr add` 安装时，包管理器会将 `@postext/postext` 映射为 `@jsr/postext__postext` 的别名，而 `@postext/citeproc` 直接依赖 `@jsr/postext__postext`，这会导致项目中存在两份独立的排版引擎副本。由于 `@postext/citeproc/register` 只会向 citeproc 自己引用的那份副本注册引文处理器，使用另一份副本构建的文档将无法格式化引文。遇到这种情况，请统一从 `@jsr/postext__postext` 导入引擎。Deno 与 pnpm 只会安装单一副本，无需额外处理。
+- **在非浏览器环境中运行**。排版引擎依托 `OffscreenCanvas` 测量字宽与字高。Node、Bun 与 Deno 均未内置该接口，因此在首次排版前需要手动提供兼容实现（例如借助 `@napi-rs/canvas`），并注册书稿排印所需的字体：
 
 ```js
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
@@ -71,11 +71,11 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-`postext-folio` 可以在Node中导入，但3D书本查看器本身需要浏览器。
+`postext-folio` 可以在 Node 中安全导入，但 3D 翻页书查看器本身仍需在浏览器中运行。
 
 ### 构建文档
 
-`buildDocument`函数运行完整的排版流水线，返回一棵虚拟文档树（VDT），其中每个元素都带有精确坐标。这是最底层的入口；界面代码应优先使用[Web Worker封装](#在web-worker中运行排版)，它在专用工作线程中以相同参数调用`buildDocument`。
+`buildDocument` 是整个排版流水线的核心入口：它接收内容与配置，返回一棵虚拟文档树（VDT），其中每个版面元素都带有精确坐标。在浏览器界面中，请优先使用上文介绍的 [Web Worker 封装](#在web-worker中运行排版)——它在独立线程中以完全相同的参数调用 `buildDocument`。
 
 ```ts
 import { buildDocument } from 'postext';
@@ -87,17 +87,19 @@ const content = {
 const config = {
   page: { sizePreset: '17x24' },
   layout: { layoutType: 'double' },
-  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt覆盖默认的8 pt
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 用 9 pt 覆盖默认的 8 pt
 };
 
-// 排版：生成VDT，每一页在`vdt.pages`中对应一项
+// 执行排版：生成 VDT，每一页对应 `vdt.pages` 中的一项
 const vdt = buildDocument(content, config);
 console.log(`Document has ${vdt.pages.length} pages`);
 ```
 
 ### 文档中的警告
 
-`buildDocument`遇到错误的引用或未知的样式时不会停下：它采用回退方案，并把所做的处理记录在`doc.contentWarnings`中。排版时不得不强行放置的框记录在`doc.warnings`中，其结构与postext 1.4相同：其中每一项都是`calloutOverflow`，带有`pageIndex`、`columnIndex`和`overflowPx`。没有可报告的内容时，相应字段不存在。每一项都有`kind`。内容类警告带有对应结构的源码范围`sourceStart` / `sourceEnd`，即在你传入的Markdown中的偏移量（包括前置元数据）；该结构落在某一页上时，还带有它的`pageIndex`。
+遇到无效引用或未定义样式时，`buildDocument` 不会中断报错，而是自动采用合理的回退方案继续完成排版，并将具体处理方式记录在 `doc.contentWarnings` 中。如果某些内容框实在无法妥善安放而不得不强行塞入版面，则会记录在 `doc.warnings` 中——其数据结构与 Postext 1.4 保持一致，目前仅包含 `calloutOverflow` 一类，附带 `pageIndex`、`columnIndex` 和 `overflowPx` 字段。当某类警告为空时，文档对象上不会生成对应字段。
+
+每条警告都带有 `kind` 字段。内容类警告还会提供 `sourceStart` 与 `sourceEnd`，标明对应结构在你传入的原始 Markdown 字符串（含前置元数据）中的字符偏移范围；一旦该结构落在了某个页面上，警告里还会附上对应的 `pageIndex`。
 
 <table>
   <thead>
@@ -110,43 +112,43 @@ console.log(`Document has ${vdt.pages.length} pages`);
   <tbody>
     <tr>
       <td><code>calloutOverflow</code></td>
-      <td><code>:::callout</code>框放不进任何一栏，也没有可以拆分它的切分点。比空侧栏还高的<code>span: 'side'</code>框也算（postext 1.25起）。</td>
-      <td>照样放置，超出所在栏<code>overflowPx</code>（位于<code>pageIndex</code> / <code>columnIndex</code>）。这是<code>doc.warnings</code>中唯一的类型；下面各类型都在<code>doc.contentWarnings</code>中。</td>
+      <td><code>:::callout</code> 框无法放入任何一栏，且找不到可供拆分的断点；比整条空侧栏还要高的 <code>span: 'side'</code> 框也会触发（自 postext 1.25 起）。</td>
+      <td>强行放置，超出所在栏底边 <code>overflowPx</code>（位于 <code>pageIndex</code> / <code>columnIndex</code>）。这是 <code>doc.warnings</code> 中唯一的类型；下表其余类型均记录在 <code>doc.contentWarnings</code> 中。</td>
     </tr>
     <tr>
       <td><code>invalidFrontmatter</code></td>
-      <td>前置元数据不是有效的YAML（引号未闭合、带引号的值后面还有文字）。<code>message</code>是解析器给出的原因及其行号和列号。</td>
-      <td>文档不带元数据排版；结束<code>---</code>之后的正文照常排版。</td>
+      <td>前置元数据不是合法的 YAML（如引号未闭合、带引号的值后面有多余字符）。<code>message</code> 给出了具体错误原因及行列号。</td>
+      <td>忽略元数据直接排版；结束符 <code>---</code> 之后的正文照常排出。</td>
     </tr>
     <tr>
       <td><code>unknownResourceId</code></td>
-      <td><code>::resource</code>嵌入（<code>usage: 'embed'</code>）、行内<code>:ref</code>（<code>'ref'</code>）或表格单元格的图片（<code>'cellImage'</code>）指定的id不属于任何资源。</td>
-      <td>嵌入被省略；引用印出<code>?</code>（或<code>text=</code>给出的文字），不带编号和链接；单元格只保留文字。<code>inResource</code>指出引用位于哪个资源的题注、附注或单元格中。</td>
+      <td><code>::resource</code> 嵌入（<code>usage: 'embed'</code>）、行内 <code>:ref</code>（<code>'ref'</code>）或表格单元格图片（<code>'cellImage'</code>）指定的 id 在资源库中找不到对应项。</td>
+      <td>嵌入项被省略；引用处排印为 <code>?</code>（或 <code>text=</code> 指定的文本），不带编号与链接；表格单元格仅保留文字。若引用位于某资源的题注、附注或单元格内，<code>inResource</code> 会标明该资源 id。</td>
     </tr>
     <tr>
       <td><code>unknownDirective</code></td>
-      <td><code>:::name</code>行中的名称既不是指令也不是容器。</td>
-      <td>该行按正文排出。</td>
+      <td><code>:::name</code> 行的指令名称既不是已知指令，也不是有效容器。</td>
+      <td>整行按普通正文排出。</td>
     </tr>
     <tr>
       <td><code>malformedEmbed</code></td>
-      <td><code>::name</code>行不是格式正确、独立成行的嵌入：<code>::resource</code>的id没有加引号或用了单引号，或带有其他属性；或者该行紧贴在段落下方，中间没有空行。</td>
-      <td>该行按正文排出。</td>
+      <td><code>::name</code> 行未能构成独立且格式规范的嵌入语句：例如 <code>::resource</code> 的 id 漏掉引号、误用了单引号或附带其他属性，或者紧贴在段落下方而未留空行。</td>
+      <td>整行按普通正文排出。</td>
     </tr>
     <tr>
       <td><code>fullwidthMarkup</code></td>
-      <td>某一行含有用中文或日文输入法键入的标记：<code>：：：</code>围栏、<code>＃</code>标题、<code>［＾…］</code>脚注标记、围栏或标题后的<code>｛…｝</code>属性，或<code>＊＊…＊＊</code>粗体。<code>typed</code>是原样写下的标记，<code>ascii</code>是应当键入的形式。每行一条。</td>
-      <td>该行按正文排出，不做任何转换。</td>
+      <td>某一行混入了用中文或日文输入法键入的全角标记：<code>：：：</code> 围栏、<code>＃</code> 标题、<code>［＾…］</code> 脚注标记、围栏或标题后的 <code>｛…｝</code> 属性，或 <code>＊＊…＊＊</code> 粗体。<code>typed</code> 记录原样写下的字符，<code>ascii</code> 提示应当改用的半角形式。每行最多报告一条。</td>
+      <td>整行按普通正文排出，不做任何格式转换。</td>
     </tr>
     <tr>
       <td><code>attributeKeyInvalid</code></td>
-      <td>属性键含有ASCII以外的字母（<code>作者=曹雪芹</code>）；位置指向该键。</td>
+      <td>属性键名包含了 ASCII 以外的字符（例如 <code>作者=曹雪芹</code>）；源码范围指向该键名。</td>
       <td>忽略该属性。</td>
     </tr>
     <tr>
       <td><code>unknownParagraphStyle</code></td>
-      <td><code>:::paragraphs{'{'}style{'}'}</code>指定的段落样式不存在。</td>
-      <td>这些段落按正文排出。</td>
+      <td><code>:::paragraphs{'{'}style{'}'}</code> 指定的段落样式在配置中不存在。</td>
+      <td>这些段落按普通正文样式排出。</td>
     </tr>
     <tr>
       <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
@@ -155,295 +157,295 @@ console.log(`Document has ${vdt.pages.length} pages`);
     </tr>
     <tr>
       <td><code>unknownCalloutType</code></td>
-      <td><code>:::callout{'{'}type{'}'}</code>指定的名称不在<code>calloutStyles</code>中；只有配置了标注框样式后才会触发。</td>
-      <td>该框采用第一个标注框样式。</td>
+      <td><code>:::callout{'{'}type{'}'}</code> 指定的类型不在 <code>calloutStyles</code> 中；仅当配置了标注框样式时才会触发。</td>
+      <td>该标注框回退采用列表中的第一个标注框样式。</td>
     </tr>
     <tr>
       <td><code>columnsFlowUnknown</code></td>
-      <td><code>:::columns{'{'}flow{'}'}</code>既不是<code>snake</code>也不是<code>parallel</code>；<code>value</code>是写下的值。</td>
-      <td>该组采用默认值：有<code>breaks</code>时为<code>parallel</code>，没有时为<code>snake</code>。</td>
+      <td><code>:::columns{'{'}flow{'}'}</code> 的值既不是 <code>snake</code> 也不是 <code>parallel</code>；<code>value</code> 记录写下的原始值。</td>
+      <td>该分栏组回退采用默认流向：存在 <code>breaks</code> 时为 <code>parallel</code>，否则为 <code>snake</code>。</td>
     </tr>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>模板页（<code>::::page&#123;template&#125;</code>）指定的模板不在<code>pageTemplates</code>中，或者根本没有指定模板；<code>template</code>是写下的id，<code>fenceIndex</code>是这一页在本章各模板页中的序号。</td>
-      <td>它的槽位不做检查。在模板排版实现之前，它的内容排进正文，单独占用自己的页面。</td>
+      <td>模板页（<code>::::page&#123;template&#125;</code>）指定的模板不在 <code>pageTemplates</code> 中，或者压根未指定模板；<code>template</code> 为写下的 id，<code>fenceIndex</code> 为该页在本章所有模板页中的序号。</td>
+      <td>不校验其槽位；在模板排版介入前，其内容直接排入正文流并独立成页。</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>模板页中的内容指定的<code>slot</code>不是该页模板中的任何框（<code>slot</code>、<code>template</code>、<code>fenceIndex</code>；<code>frame</code>为接收它的流文框）。</td>
-      <td>这段内容进入模板的流文框。</td>
+      <td>模板页中的某段内容指定的 <code>slot</code> 并非该页模板中的任何框（附带 <code>slot</code>、<code>template</code>、<code>fenceIndex</code>；<code>frame</code> 为实际接收它的流文框）。</td>
+      <td>这段内容转而进入模板的流文框。</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>模板中的某个框在这一页上什么也没收到（<code>frame</code>、<code>template</code>、<code>fenceIndex</code>）。<code>optional</code>框不触发，只接收另一个框接续过来的内容的框也不触发。</td>
-      <td>该框留空。<code>postext check</code>把它列为提示。</td>
+      <td>模板中的某个框在这一页上未接收到任何内容（<code>frame</code>、<code>template</code>、<code>fenceIndex</code>）。设为 <code>optional</code> 的框，以及仅用于承接上一框溢出内容的框不会触发此警告。</td>
+      <td>该框保持空白。<code>postext check</code> 会将其列为提示信息。</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>以三个冒号开头的<code>:::page</code>带有<code>template=</code>。</td>
-      <td>它被当作漫画页处理；模板页要以四个冒号开头。</td>
+      <td>以三个冒号开头的 <code>:::page</code> 围栏附带了 <code>template=</code> 属性。</td>
+      <td>系统会将其当作漫画页处理；模板页围栏必须以四个冒号开头。</td>
     </tr>
     <tr>
       <td><code>frameOverflow</code></td>
-      <td>模板页某个框里的内容，在排版依次试过各级补救办法（逐级重排）之后仍放不下，而这个框已经没有可以接续的<code>next</code>框（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>locale</code>；<code>overflowMm</code>为被裁掉的高度；<code>configPath</code>为模板中该框的JSON指针，如<code>/pageTemplates/0/frames/2</code>；<code>stepsTried</code>；<code>scale</code>和<code>imageScale</code>为文字和图片最后停留的比例；<code>proposals</code>，每条为<code>{'{'} kind, path, value {'}'}</code>）。由排版给出，带有该页的<code>pageIndex</code>。</td>
-      <td>分页输出在框底裁掉放不下的部分；这部分内容仍留在文档、来源映射和流式EPUB中。</td>
+      <td>模板页中某个框内的内容，在排版依次尝试完所有补救策略（逐级缩排与调幅）后依然放不下，且该框没有配置可继续承接的 <code>next</code> 框（附带 <code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>locale</code>；<code>overflowMm</code> 为被裁去的内容高度；<code>configPath</code> 为模板中该框的 JSON 指针，如 <code>/pageTemplates/0/frames/2</code>；<code>stepsTried</code>；<code>scale</code> 和 <code>imageScale</code> 为文字和图片最终停留的缩放比例；<code>proposals</code> 数组每项为 <code>{'{'} kind, path, value {'}'}</code>）。由排版阶段给出，附带该页的 <code>pageIndex</code>。</td>
+      <td>分页输出会在框底裁掉溢出的部分；不过这部分内容依然完整保留在文档树、来源映射和流式 EPUB 中。</td>
     </tr>
     <tr>
       <td><code>frameContinuationLimit</code></td>
-      <td>模板页某个框的内容接续到模板页之后追加的页上（<code>overflow.continueIn: 'next-page'</code>或<code>'template:&lt;id&gt;'</code>），次数达到一个模板页可追加页数的上限16页，仍然放不下（<code>template</code>和<code>frame</code>为最后一个追加页的模板和框，<code>fenceIndex</code>、<code>pages</code>、<code>overflowMm</code>、<code>configPath</code>）。由排版给出，带有最后一个追加页的<code>pageIndex</code>。</td>
-      <td>分页输出在那个框的底边裁掉剩下的部分；这部分内容仍留在文档、来源映射和流式EPUB中。</td>
+      <td>模板页某个框的内容向外接续到模板页后方追加的新页上（<code>overflow.continueIn: 'next-page'</code> 或 <code>'template:&lt;id&gt;'</code>），在达到单个模板页最多追加 16 页的上限后仍未排完（<code>template</code> 和 <code>frame</code> 指向最后一个追加页的模板与框，附带 <code>fenceIndex</code>、<code>pages</code>、<code>overflowMm</code>、<code>configPath</code>）。由排版阶段给出，附带最后一个追加页的 <code>pageIndex</code>。</td>
+      <td>分页输出会在最后一个追加框的底边裁掉剩余部分；这部分内容依然保留在文档树、来源映射和流式 EPUB 中。</td>
     </tr>
     <tr>
       <td><code>continueTargetMissing</code></td>
-      <td>框的<code>overflow.continueIn: 'page:&lt;id&gt;'</code>在这段内容所在的页面块之后找不到带有这个id的页面块（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>target</code>；目标页面块在前面时还有<code>before</code>；<code>configPath</code>）。由排版给出，带有送出页的<code>pageIndex</code>。</td>
-      <td>其余部分排在送出页之后追加的一页上，与<code>'next-page'</code>相同。</td>
+      <td>框的 <code>overflow.continueIn: 'page:&lt;id&gt;'</code> 在当前页面块之后找不到带有该 id 的目标页面块（附带 <code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>target</code>；若目标页面块位于前面则附带 <code>before</code>；<code>configPath</code>）。由排版阶段给出，附带送出页的 <code>pageIndex</code>。</td>
+      <td>剩余内容排在送出页之后新追加的一页上，效果与 <code>'next-page'</code> 相同。</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>模板页的页面块与它的模板对是否跨页的设定不一致（<code>template</code>、<code>fenceIndex</code>；<code>fence</code>为页面块的<code>spread</code>；<code>templateSpread</code>为模板的设定）。</td>
-      <td>以模板为准：跨页模板排在左右相对的两页上，其他模板排在一页上。</td>
+      <td>模板页页面块的跨页设置与其模板本身的定义不一致（附带 <code>template</code>、<code>fenceIndex</code>；<code>fence</code> 为页面块的 <code>spread</code> 设置；<code>templateSpread</code> 为模板的设定）。</td>
+      <td>以模板定义为准：跨页模板排在左右相对的双页上，普通模板排在单页上。</td>
     </tr>
     <tr>
       <td><code>labelAnchorUnknown</code></td>
-      <td><code>::label</code>用<code>at</code>指向了其<code>:::figure</code>的资源中不存在的锚点（<code>resourceId</code>、<code>anchor</code>、<code>known</code>即资源已有的锚点、<code>locale</code>）。</td>
-      <td>这个标注不会画出；流式EPUB仍会列出它。</td>
+      <td><code>::label</code> 通过 <code>at</code> 指向了一个在所属 <code>:::figure</code> 资源中并不存在的锚点（附带 <code>resourceId</code>、<code>anchor</code>、<code>known</code> 即资源已有的锚点列表、<code>locale</code>）。</td>
+      <td>该标注在版面上略去不画，但流式 EPUB 中仍会列出。</td>
     </tr>
     <tr>
       <td><code>anchorUnlabelled</code></td>
-      <td>插图资源的某个锚点指定了标注样式，而在这种语言下，该插图没有任何<code>::label</code>放在这个锚点上（<code>resourceId</code>、<code>anchor</code>、<code>style</code>、<code>locale</code>）。这只是一条提示。</td>
-      <td>锚点处什么也不画。</td>
+      <td>插图资源的某个锚点配置了标注样式，但在当前语言下，该插图没有任何 <code>::label</code> 落在这个锚点上（<code>resourceId</code>、<code>anchor</code>、<code>style</code>、<code>locale</code>）。此项仅为提醒。</td>
+      <td>锚点处保持留空，不绘制标注。</td>
     </tr>
     <tr>
       <td><code>labelOverflow</code></td>
-      <td>插图的某个标注即使缩到其标注样式允许的最小比例，仍比锚点的<code>width</code>宽（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>widthPct</code>、<code>scale</code>、<code>locale</code>）。</td>
-      <td>标注按该比例画出，超出它的行长。</td>
+      <td>插图上的某个标注即便缩放到标注样式允许的最小比例，宽度依然超出锚点设定的 <code>width</code>（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>widthPct</code>、<code>scale</code>、<code>locale</code>）。</td>
+      <td>标注按最小允许比例绘制，超出其预设行长。</td>
     </tr>
     <tr>
       <td><code>labelOverlap</code></td>
-      <td>同一幅插图的两个标注的文字行相碰（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>with</code>、<code>withAnchor</code>、<code>withSymbol</code>、<code>count</code>、<code>locale</code>）。警告记在按书写顺序靠后的那个标注上。</td>
-      <td>两个标注都画在原处。</td>
+      <td>同一幅插图内有两个标注的文字行发生碰撞重叠（<code>resourceId</code>、<code>text</code>、<code>anchor</code>、<code>with</code>、<code>withAnchor</code>、<code>withSymbol</code>、<code>count</code>、<code>locale</code>）。警告挂在源码顺序靠后的那个标注上。</td>
+      <td>两个标注均在原位照常绘制。</td>
     </tr>
     <tr>
       <td><code>figureWordsShared</code></td>
-      <td>某幅<code>:::figure</code>为一个资源写了文字（<code>alt</code>、<code>caption</code>、<code>note</code>），而本章中前面的图已经给过这个资源文字，两者又不同（<code>resourceId</code>、<code>words</code>）。</td>
-      <td>页面显示第一幅图的文字，略去后面那幅图的文字。</td>
+      <td>某一 <code>:::figure</code> 为资源撰写了文字（<code>alt</code>、<code>caption</code>、<code>note</code>），但本章前文已出现的图曾为同一资源写过不同文字（<code>resourceId</code>、<code>words</code>）。</td>
+      <td>页面沿用第一幅图的文字，略去后续图重复改写的内容。</td>
     </tr>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>模板页中某个框的着墨部分被画在它上面的另一个框盖住（<code>template</code>、<code>frame</code>、<code>coveredBy</code>、<code>coveredByPath</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>overlapMm2</code>、<code>text</code>或<code>picture</code>、<code>locale</code>；<code>proposals</code>：<code>layer</code>、<code>exclude</code>、<code>move</code>）。由排版给出，带有所在页的<code>pageIndex</code>。自postext 1.48起。</td>
-      <td>两个框都按模板的设定绘制；被盖住的部分看不见。</td>
+      <td>模板页中某个框的着墨区域被上方叠压的另一个框遮挡（附带 <code>template</code>、<code>frame</code>、<code>coveredBy</code>、<code>coveredByPath</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>overlapMm2</code>、<code>text</code> 或 <code>picture</code>、<code>locale</code>；<code>proposals</code> 含 <code>layer</code>、<code>exclude</code>、<code>move</code>）。由排版阶段给出，附带所在页的 <code>pageIndex</code>。自 postext 1.48 起。</td>
+      <td>两个框均按模板设定绘制；被遮挡部分不可见。</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>模板页中的某个框超出了裁切线（它的文字）、出血线（它的底色或图片），或者超出了它锚定在其内部的框或组（<code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>past</code>、<code>target</code>、<code>excessMm</code>、<code>sides</code>、<code>locale</code>；<code>proposals</code>：<code>maxHeight</code>、<code>minHeight</code>、<code>continueNextPage</code>、<code>move</code>）。由排版给出。自postext 1.48起。</td>
-      <td>框画在它所在的位置；超出裁切线的部分被裁掉。</td>
+      <td>模板页中的某个框越出了裁切线（文字）、出血线（底色或图片），或越出了它所锚定的父框或父组边界（附带 <code>template</code>、<code>frame</code>、<code>fenceIndex</code>、<code>configPath</code>、<code>past</code>、<code>target</code>、<code>excessMm</code>、<code>sides</code>、<code>locale</code>；<code>proposals</code> 含 <code>maxHeight</code>、<code>minHeight</code>、<code>continueNextPage</code>、<code>move</code>）。由排版阶段给出。自 postext 1.48 起。</td>
+      <td>框按原位置绘制；超出裁切线的部分在成品中被裁除。</td>
     </tr>
     <tr>
       <td><code>folioMissing</code></td>
-      <td>组版页面没有画出页码或书眉 (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> or <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>)，而同一模板、同一侧的其他 <code>siblings</code> 页中有 <code>drawnOn</code> 页画出了它：<code>header</code> 或 <code>footer</code> 中的文字，或装饰中读取 <code>&#123;pageNumber&#125;</code>、书眉名称或 <code>&#123;attr.x&#125;</code> 的文字。页面块用 <code>when</code> / <code>unless</code> 关闭该元素的页面、槽位中没有这个元素的页面都不计入；至少要有两页画出了它。由排版给出，带 <code>pageIndex</code>，指向页面块。自 postext 1.53 起。</td>
-      <td>这一页印出时没有它。在那个页面块上设置元素读取的属性，或者用 <code>when</code> 或 <code>unless</code> 有意在那里关闭它。</td>
+      <td>组版页面未绘制页码或书眉（<code>template</code>、<code>elementId</code>、<code>slot</code> 为 <code>'header'</code>、<code>'footer'</code> 或 <code>'decoration'</code>、<code>folio</code>、<code>side</code>、<code>drawnOn</code>、<code>siblings</code>），而同一模板、同一侧的其他 <code>siblings</code> 页面中有 <code>drawnOn</code> 页成功绘制了它：即 <code>header</code> 或 <code>footer</code> 中的文本，或装饰中读取 <code>&#123;pageNumber&#125;</code>、书眉名称或 <code>&#123;attr.x&#125;</code> 的文本。通过 <code>when</code> / <code>unless</code> 关闭该元素或槽位不含该元素的页面不计入统计；且至少需有两页实际绘制了它才会触发。由排版阶段给出，<code>pageIndex</code> 指向对应页面块。自 postext 1.53 起。</td>
+      <td>该页印出时不带页码或书眉。若确需显示，请在该页面块上补充元素依赖的属性；若有意隐藏，请用 <code>when</code> 或 <code>unless</code> 显式关闭。</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>模板页中的重复网格最多容纳<code>max</code>个条目，而这一页给了它更多（<code>template</code>、<code>group</code>、<code>frame</code>、<code>item</code>、<code>max</code>、<code>flowFrame</code>、<code>fenceIndex</code>）。每个多出的条目一条。自postext 1.48起。</td>
-      <td>这个条目进入流文框，或排在这一页之后。</td>
+      <td>模板页的重复网格最多容纳 <code>max</code> 个条目，而当前页传入了更多条目（<code>template</code>、<code>group</code>、<code>frame</code>、<code>item</code>、<code>max</code>、<code>flowFrame</code>、<code>fenceIndex</code>）。每超出一个条目报告一条。自 postext 1.48 起。</td>
+      <td>多出的条目转入流文框，或顺延排至下一页。</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>页面排不了的<code>:::module</code>（<code>template</code>、<code>module</code>、<code>name</code>、<code>fenceIndex</code>；<code>reason</code>：<code>'unknown'</code>、<code>'notModule'</code>、<code>'noGroup'</code>）。自postext 1.48起。</td>
-      <td>它的内容进入流文框。</td>
+      <td>当前页面无法容纳或识别的 <code>:::module</code>（<code>template</code>、<code>module</code>、<code>name</code>、<code>fenceIndex</code>；<code>reason</code> 为 <code>'unknown'</code>、<code>'notModule'</code> 或 <code>'noGroup'</code>）。自 postext 1.48 起。</td>
+      <td>模块内容转入流文框。</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>页面块指定的是模块模板（<code>template</code>、<code>fenceIndex</code>）。自postext 1.48起。</td>
-      <td>页面块的内容排进正文。</td>
+      <td>页面块直接指定了一个模块模板（<code>template</code>、<code>fenceIndex</code>）。自 postext 1.48 起。</td>
+      <td>页面块的内容直接排入正文流。</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td><code>:::module</code>写在另一个模块里面（<code>template</code>、<code>module</code>、<code>fenceIndex</code>）。自postext 1.48起。</td>
-      <td>它的各块归外层模块所有。</td>
+      <td>一个 <code>:::module</code> 被嵌套写在了另一个模块内部（<code>template</code>、<code>module</code>、<code>fenceIndex</code>）。自 postext 1.48 起。</td>
+      <td>内层各块归属外层模块统一处理。</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>模块的<code>name</code>已被本页的其他模块使用，或含有空格、<code>.</code>、<code>#</code>、<code>[</code>或<code>]</code>（<code>template</code>、<code>module</code>、<code>name</code>、<code>used</code>、<code>reason</code>：<code>'taken'</code>、<code>'invalid'</code>、<code>fenceIndex</code>）。自postext 1.48起。</td>
-      <td>模块改用<code>used</code>这个名称，它的槽位也按这个名称来指定。</td>
+      <td>模块的 <code>name</code> 已被本页其他模块占用，或包含了空格、<code>.</code>、<code>#</code>、<code>[</code>、<code>]</code> 等非法字符（<code>template</code>、<code>module</code>、<code>name</code>、<code>used</code>、<code>reason</code> 为 <code>'taken'</code> 或 <code>'invalid'</code>、<code>fenceIndex</code>）。自 postext 1.48 起。</td>
+      <td>模块改用系统分配的 <code>used</code> 名称，其内部槽位也按该名称绑定。</td>
     </tr>
     <tr>
       <td><code>unknownChipStyle</code></td>
-      <td><code>:chip[…]{'{'}style{'}'}</code>指定的行内标签样式不存在。</td>
-      <td>该行内标签采用第一个行内标签样式。</td>
+      <td><code>:chip[…]{'{'}style{'}'}</code> 指定的行内标签样式在配置中不存在。</td>
+      <td>该行内标签回退采用列表中的第一个行内标签样式。</td>
     </tr>
     <tr>
       <td><code>unknownMarkStyle</code></td>
-      <td><code>:mark[…]{'{'}style{'}'}</code>指定的高亮样式不存在。</td>
-      <td>该标记采用第一个高亮样式。</td>
+      <td><code>:mark[…]{'{'}style{'}'}</code> 指定的高亮样式在配置中不存在。</td>
+      <td>该高亮标记回退采用列表中的第一个高亮样式。</td>
     </tr>
     <tr>
       <td><code>undefinedFootnote</code></td>
-      <td>脚注标记<code>[^id]</code>没有对应的<code>[^id]:</code>段落定义（<code>id</code>是该脚注的id）。</td>
-      <td>编号照常印出，脚注为空。</td>
+      <td>正文中出现了脚注标记 <code>[^id]</code>，但文档中没有对应的 <code>[^id]:</code> 脚注定义（<code>id</code> 为脚注标识）。</td>
+      <td>脚注编号照常印出，对应脚注内容留空。</td>
     </tr>
     <tr>
       <td><code>unusedFootnote</code></td>
-      <td>脚注定义<code>[^id]:</code>没有被任何标记引用。</td>
-      <td>不排该脚注。</td>
+      <td>定义了脚注 <code>[^id]:</code>，但正文中没有任何位置引用它。</td>
+      <td>忽略该脚注，不予排印。</td>
     </tr>
     <tr>
       <td><code>indexMarkInvalid</code></td>
-      <td>索引标记没有词条：<code>:index{'{}'}</code>，或者没有方括号文字的标记带有属性却缺少<code>term</code>。</td>
-      <td>该标记不编入任何索引。</td>
+      <td>索引标记缺少词条：例如空写法 <code>:index{'{}'}</code>，或者未填方括号文本却带属性且缺少 <code>term</code> 的标记。</td>
+      <td>该标记不收入任何索引。</td>
     </tr>
     <tr>
       <td><code>indexSeeUnknown</code></td>
-      <td><code>see</code>或<code>seealso</code>的目标（<code>target</code>）不是所在索引（<code>index</code>，主索引为<code>''</code>）中的词条。位置指向<code>:::index</code>行。</td>
-      <td>这条参见照样印出。</td>
+      <td><code>see</code> 或 <code>seealso</code> 指向的目标词条（<code>target</code>）并不在所属索引（<code>index</code>，主索引为 <code>''</code>）中。定位指向 <code>:::index</code> 行。</td>
+      <td>该条参见依然照常印出。</td>
     </tr>
     <tr>
       <td><code>indexRangeUnclosed</code></td>
-      <td><code>range="start"</code>标记没有对应的<code>range="end"</code>，或者反过来（<code>missing</code>说明缺的是哪一端，<code>term</code>给出词条）。位置指向<code>:::index</code>行。</td>
-      <td>该范围只印出一个页码。</td>
+      <td><code>range="start"</code> 标记缺少配对的 <code>range="end"</code>，或反之（<code>missing</code> 标明缺失的一端，<code>term</code> 为词条）。定位指向 <code>:::index</code> 行。</td>
+      <td>该跨页范围退化为只印出单一页码。</td>
     </tr>
     <tr>
       <td><code>unknownHeadingStyle</code></td>
-      <td>标题的<code>{'{'}style="…"{'}'}</code>指定的标题样式不存在（<code>level</code>是该标题的级别）。</td>
-      <td>标题及其所在章节保留该级别自身的设置。</td>
+      <td>标题附带的 <code>{'{'}style="…"{'}'}</code> 指定的标题样式不存在（<code>level</code> 为标题级别）。</td>
+      <td>该标题及其所属章节保留该级别自身的默认样式设置。</td>
     </tr>
     <tr>
       <td><code>unknownTableStyle</code></td>
-      <td>表格资源的<code>table.styleId</code>在<code>tableStyles</code>中找不到对应项。</td>
-      <td>该表按<code>tableStyle</code>排出。</td>
+      <td>表格资源指定的 <code>table.styleId</code> 在 <code>tableStyles</code> 中找不到对应项。</td>
+      <td>该表格回退采用基础的 <code>tableStyle</code> 排出。</td>
     </tr>
     <tr>
       <td><code>raggedTableGrid</code></td>
-      <td>把合并单元格计算在内后，表格的网格不是矩形（见<a href="/zh/docs/configuration-resources#构建表格模型">构建表格模型</a>）。</td>
-      <td>单元格会移到合并区域上，或留下空洞。<code>reason</code>（<code>'spanOverlap'</code> / <code>'missingCells'</code>）、<code>row</code>和<code>col</code>定位第一处问题；<code>count</code>给出问题总数。</td>
+      <td>将合并单元格（跨行/跨列）计算在内后，表格的整体网格不是规则矩形（见<a href="/zh/docs/configuration-resources#构建表格模型">构建表格模型</a>）。</td>
+      <td>单元格可能覆盖到合并区域之上，或在网格中留下空洞。<code>reason</code>（<code>'spanOverlap'</code> / <code>'missingCells'</code>）、<code>row</code> 与 <code>col</code> 定位第一处异常；<code>count</code> 给出异常总数。</td>
     </tr>
     <tr>
       <td><code>lineNumberOverlap</code></td>
-      <td><code>lineNumbers.position: 'side'</code>时，某个行号与侧栏中的框、题注或图重叠。指向被编号的行；<code>number</code>是印出的行号。</td>
-      <td>行号照样画出，两者都不移动。</td>
+      <td>开启 <code>lineNumbers.position: 'side'</code> 时，某个行号与侧栏中的框、题注或插图发生重叠。定位指向被编号的行；<code>number</code> 为印出的行号。</td>
+      <td>行号照常绘制，双方均不做避让移动。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
-      <td>以<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>开头的段落无法按配置排出首字。<code>reason</code>：<code>'shortParagraph'</code>（段落行数少于首字下沉的行数；<code>handling</code>是<code>shortParagraph</code>所做的处理，<code>lines</code>是缩小后的首字所跨的行数）、<code>'split'</code>（段落单独位于过短的栏中，在首字的最后一行之前断开）、<code>'joiningScript'</code>（第一个字母与下一个字母相连）、<code>'verticalText'</code>或<code>'noLetter'</code>（以引用、公式或注释标记开头）。<code>text</code>是它的第一行。<code>'inBox'</code>：<code>:::paragraphs</code>组或段落样式在<code>:::callout</code>框里要求首字下沉，而框里不做首字下沉。</td>
-      <td>按警告所说，保留空间、缩小首字或不排首字。</td>
+      <td>以<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>开头的段落无法按配置排出下沉效果。<code>reason</code> 包括：<code>'shortParagraph'</code>（段落总行数少于下沉行数；<code>handling</code> 为 <code>shortParagraph</code> 采取的处理，<code>lines</code> 为缩减后的下沉行数）、<code>'split'</code>（段落单独落入较短的栏中并在首字结束前断开）、<code>'joiningScript'</code>（首字母需与后续字母连写）、<code>'verticalText'</code>（竖排模式下不支持）或 <code>'noLetter'</code>（段首为引用、公式或注释标记）。<code>text</code> 为其首行内容。<code>'inBox'</code> 则表示 <code>:::paragraphs</code> 组或段落样式在 <code>:::callout</code> 框内要求首字下沉，但标注框内不支持此效果。</td>
+      <td>依据上述处理方式，保留占位空间、缩减下沉行数或取消首字下沉。</td>
     </tr>
     <tr>
       <td><code>codeOverflow</code></td>
-      <td><a href="/zh/docs/configuration-styles#代码清单">代码清单</a>中有比框更宽的行。<code>mode</code>是<code>codeStyle.overflow</code>所做的处理（<code>'wrap'</code>、<code>'shrink'</code>、<code>'clip'</code>），<code>lines</code>是过宽的源文行数，<code>scale</code>是缩小后的清单所用的字号（<code>fontSize</code>的比例），<code>lang</code>是围栏的语言。指向该清单。</td>
-      <td>按<code>mode</code>所说，这些行折行、缩小或截断。</td>
+      <td><a href="/zh/docs/configuration-styles#代码清单">代码清单</a>中存在比代码块更宽的代码行。<code>mode</code> 为 <code>codeStyle.overflow</code> 采纳的策略（<code>'wrap'</code>、<code>'shrink'</code>、<code>'clip'</code>），<code>lines</code> 为超宽的源码行数，<code>scale</code> 为缩小后的字号比例（相对于 <code>fontSize</code>），<code>lang</code> 为代码围栏声明的语言。定位指向该代码块。</td>
+      <td>按照 <code>mode</code> 的设定，分别执行折行、整体缩小或边缘裁切。</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>
-      <td>浮动图片为了放进所在位置的空间，排得比原尺寸小（<code>placement.shrink</code>）。<code>resourceId</code>指明是哪一个，<code>scale</code>是保留的宽度比例；如有<code>overflowPx</code>，表示在没有别处可去的新页上，按最小比例（<code>placement.minScale</code>）排入后仍超出版心底部的距离。指向第一次引用它的段落。</td>
-      <td>图片按这个比例印出；只有<code>overflowPx</code>这样说时才超出版心。</td>
+      <td>浮动图片为了放入所在空位而缩小至原尺寸以下（<code>placement.shrink</code>）。<code>resourceId</code> 标明资源，<code>scale</code> 为实际保留的宽度比例；若附带 <code>overflowPx</code>，表示即使放到新页且缩至最小比例（<code>placement.minScale</code>），依然超出版心底边的距离。定位指向第一次引用它的段落。</td>
+      <td>图片按缩放后的比例排印；仅当存在 <code>overflowPx</code> 时才会超出版心。</td>
     </tr>
     <tr>
       <td><code>floatCropped</code></td>
-      <td>浮动图片因<code>layout.pullFloatsToCitation</code>而在其安全区（<code>Resource.safeArea</code>）内被裁切，以留在引用它的页面上。<code>resourceId</code>指明是哪一个，<code>share</code>是被裁去的高度比例，<code>pageIndex</code>是所在页。指向第一次引用它的段落。</td>
-      <td>图片按裁切后的样子印出，裁切从不超出安全区。不推荐使用<code>pullFloatsToCitation</code>：<code>placement.citingPage</code>和<code>placement.shrink: 'slot'</code>能让图片靠近引用处而不必裁切。</td>
+      <td>浮动图片因开启 <code>layout.pullFloatsToCitation</code> 而在安全区（<code>Resource.safeArea</code>）内被裁切，以便留在引用它的同一页。<code>resourceId</code> 标明资源，<code>share</code> 为被裁去的高度占比，<code>pageIndex</code> 为所在页码。定位指向首次引用它的段落。</td>
+      <td>图片按裁切后的范围印出，且裁切绝不越出安全区。目前已不推荐使用 <code>pullFloatsToCitation</code>：改用 <code>placement.citingPage</code> 与 <code>placement.shrink: 'slot'</code> 即可让图片贴近引用处而无需裁切。</td>
     </tr>
     <tr>
       <td><code>floatPinMissed</code></td>
-      <td>手动放置的浮动体（<code>placement.pin</code>）不在其固定位置要求的地方。<code>resourceId</code>指明是哪一个，<code>pageIndex</code>是它实际所在的页，<code>requestedPage</code>是固定位置指明的页。<code>reason</code>：<code>notTaken</code>（该位置放不下它：对剩余空间来说太高、已被占用、在引用之上，或本章先结束了），<code>tooFar</code>（比引用页晚超过 <code>MAX_PIN_PAGE_OFFSET</code>，即 3 页），<code>column</code>（该页没有这一栏）或 <code>unsupported</code>（排在正文中的资源、侧栏或旋转的浮动体、整页图版）。指向首次引用它的段落。</td>
-      <td>浮动体按没有固定位置时的方式放置；若固定位置指明的那一页有位置能放下它，就放在那一页。不推荐使用固定位置：<code>placement.citingPage</code>、<code>position</code>和<code>shrink</code>能让图在每个版本里都靠近正文。</td>
+      <td>手动固定位置的浮动体（<code>placement.pin</code>）未能落到指定的固定位置。<code>resourceId</code> 标明资源，<code>pageIndex</code> 为实际落页，<code>requestedPage</code> 为请求固定的页码。<code>reason</code> 包括：<code>notTaken</code>（指定位置放不下：超出剩余高度、位置已被占用、位于引用之前或本章先一步结束）、<code>tooFar</code>（晚于引用页超过 <code>MAX_PIN_PAGE_OFFSET</code> 即 3 页）、<code>column</code>（该页不存在所选栏）或 <code>unsupported</code>（随文排布的资源、侧栏或旋转浮动体、整页图版）。定位指向首次引用它的段落。</td>
+      <td>浮动体回退按无固定位置的方式自动安放；若请求页恰好另有空位可容纳它，仍优先置于该页。不建议依赖固定位置：使用 <code>placement.citingPage</code>、<code>position</code> 与 <code>shrink</code> 能让图文在任何版本中始终紧密呼应。</td>
     </tr>
     <tr>
       <td><code>pictureBelowPrintSize</code></td>
-      <td>带印刷尺寸的位图（它自己的<code>bitmap.resolution</code>，或<code>layout.bitmapResolution</code>中的数值；不是从文件读出的分辨率）排进一栏后，不到印刷尺寸的一半，而该页的版心比这一栏宽。<code>resourceId</code>指明图片，<code>scale</code>是保留的印刷宽度比例，<code>printWidthPx</code>、<code>widthPx</code>和<code>pageWidthPx</code>分别是印刷、栏和版心的宽度。用<code>placement.width</code>收窄的、为放进位置而缩小的、旋转过的或排在模板页的框里的图片不报告。指向第一次引用它的段落。postext 1.37起。</td>
-      <td>图片按栏宽印出。正文流中的图片不会比所在栏更宽，而默认页面有两栏（<code>layout.layoutType: 'double'</code>）：把页面改为单栏，让图片跨整页浮动（<code>placement.span: 'page'</code>），或者如果想要这个尺寸，就提高它的分辨率。</td>
+      <td>带有明确印刷分辨率的位图（取自图片自身的 <code>bitmap.resolution</code> 或 <code>layout.bitmapResolution</code>，而非图像文件内嵌元数据）在排入单栏后不足印刷尺寸的一半，而整页版心其实比该栏更宽。<code>resourceId</code> 标明图片，<code>scale</code> 为保留的印刷宽度比例，<code>printWidthPx</code>、<code>widthPx</code> 与 <code>pageWidthPx</code> 分别为印刷宽度、栏宽与版心宽度。主动通过 <code>placement.width</code> 设窄的图、为适配空位而缩小的图、旋转过的图以及排在模板页框里的图均不报告。定位指向首次引用它的段落。自 postext 1.37 起。</td>
+      <td>图片按栏宽印出。正文流中的图片无法宽于所在栏，而默认版式为双栏（<code>layout.layoutType: 'double'</code>）：若希望展示大图，可改为单栏版式、设置跨整页浮动（<code>placement.span: 'page'</code>），或直接提高图片分辨率以匹配期望尺寸。</td>
     </tr>
     <tr>
       <td><code>emptyCaption</code></td>
-      <td>某个类型带题注前缀的资源没有自己的题注，于是题注行只排出标签和编号。<code>resourceId</code> 指明资源，<code>label</code> 是排出的那一行。属于提示：每个资源报告一次，指向引用它的段落或它的嵌入处。postext 1.52起。</td>
-      <td>标签照样排出。请补写题注；若本意是编号图版，可只保留标签。</td>
+      <td>某一类型配置了题注前缀的资源未填写自己的题注文字，导致题注行只排出了标签与编号。<code>resourceId</code> 标明资源，<code>label</code> 为实际排出的标签行。此项为提示信息，每个资源报告一次，指向引用它的段落或其嵌入位置。自 postext 1.52 起。</td>
+      <td>标签与编号照常排出。请补充完整题注；若本意就是仅印编号图版，则可保留现状。</td>
     </tr>
     <tr>
       <td><code>resourceMoved</code></td>
-      <td>随文放置的资源（<code>position: 'here'</code>）比栏中剩余的空间高，于是整块移到下一栏。<code>resourceId</code> 指明资源，<code>emptyPx</code> 和 <code>emptyMm</code> 给出留空的空间，<code>pageIndex</code> 给出页码。留空达到正文网格两行或以上时报告；带文字绕排的图片用 <code>textWrap</code> 的 <code>'moved'</code> 报告。指向嵌入处。postext 1.52起。</td>
-      <td>资源排在下一栏的顶部。请把它缩小、移动它的 <code>::resource</code> 行，或让它浮动（<code>placement.position: 'auto'</code>）。</td>
+      <td>随文放置的资源（<code>position: 'here'</code>）高于当前栏的剩余空间，因而整块移至下一栏。<code>resourceId</code> 标明资源，<code>emptyPx</code> 和 <code>emptyMm</code> 给出栏底留空高度，<code>pageIndex</code> 给出页码。仅当留空达到正文网格两行及以上时才报告；启用文字绕排的图片则通过 <code>textWrap</code> 的 <code>'moved'</code> 上报。定位指向嵌入处。自 postext 1.52 起。</td>
+      <td>资源排入下一栏顶部。可适当缩小尺寸、调整 <code>::resource</code> 行的位置，或改用浮动放置（<code>placement.position: 'auto'</code>）。</td>
     </tr>
     <tr>
       <td><code>textWrap</code></td>
-      <td>设置了让正文绕排的资源或框（<code>placement.wrap</code>、框的<code>wrap</code>）没能按要求绕排。<code>reason</code>：<code>'tooNarrow'</code>（旁边的正文会窄于<code>layout.wrap.minTextWidth</code>）、<code>'fewLines'</code>（它的高度不到<code>layout.wrap.minLinesBeside</code>行）、<code>'moved'</code>（行内对象高于所在栏剩余空间，已随锚点移到下一栏）、<code>'verticalText'</code>，或<code>'noContour'</code>（沿形状绕排的图片形状未知：没有<code>contour.points</code>的SVG、没有透明度的位图，或宿主没有描摹的Alpha通道）。<code>resourceId</code>指资源，<code>box</code>指框的样式。指向嵌入处或框。</td>
-      <td>按原因所述，对象独占它所在的那一段高度，或放到下一栏；为<code>'noContour'</code>时，正文绕着图片的外框排。可以给图片一个多边形，改用带透明度的PNG，或者通过<code>readBundle</code>或沙盒读取它，两者都会描出轮廓。</td>
+      <td>配置了文字绕排的资源或框（<code>placement.wrap</code>、框的 <code>wrap</code>）未能按预期执行绕排。<code>reason</code> 包括：<code>'tooNarrow'</code>（旁侧留给正文的宽度窄于 <code>layout.wrap.minTextWidth</code>）、<code>'fewLines'</code>（自身高度不足 <code>layout.wrap.minLinesBeside</code> 行）、<code>'moved'</code>（行内对象高于栏内剩余空间，已随锚点移至下一栏）、<code>'verticalText'</code>（竖排不支持），或 <code>'noContour'</code>（请求沿轮廓绕排但缺少形状数据：SVG 未提供 <code>contour.points</code>、位图无透明通道，或宿主未描摹 Alpha 通道）。<code>resourceId</code> 指明资源，<code>box</code> 指明框样式。定位指向嵌入处或框。</td>
+      <td>视具体原因而定，对象会独占整行高度或移至下一栏；若为 <code>'noContour'</code>，正文会沿外接矩形框绕排。可为图片补充轮廓多边形、改用带透明背景的 PNG，或通过 <code>readBundle</code> / Sandbox 读取文件以自动描出轮廓。</td>
     </tr>
     <tr>
       <td><code>columnsTooNarrow</code></td>
-      <td><code>:::columns</code>组的子栏窄于其文字的6 em：共<code>columns</code>栏，每栏<code>widthPx</code>。指向该组的开始行。</td>
-      <td>该组照要求排出，每行只有寥寥几个词。</td>
+      <td><code>:::columns</code> 分栏组内的子栏窄于其字号的 6 em：共 <code>columns</code> 栏，每栏宽 <code>widthPx</code>。定位指向该分栏组的起始行。</td>
+      <td>分栏组照常排出，但每行仅能容纳寥寥数词。</td>
     </tr>
     <tr>
       <td><code>afterText</code></td>
-      <td><code>span: 'side'</code>框，或侧栏中的图、表（<code>resourceId</code>），排在没有正文的页面上：所在章或文档的正文结束时，它还在等侧栏的空位。每个框或浮动体一条；指向该框（或引用该浮动体的块），并带页码。postext 1.25起。</td>
-      <td>它排在正文之后新开页面的侧栏中，各框按在源文中出现的先后排列。</td>
+      <td><code>span: 'side'</code> 框，或置入侧栏的图与表（<code>resourceId</code>），最终落在了没有正文的页面上：由于本章或文档正文结束时它仍在排队等待侧栏空位，只得延后放置。每个框或浮动体报告一条，指向该框（或引用该浮动体的块），附带页码。自 postext 1.25 起。</td>
+      <td>它被排在正文结束后新开的补充页面侧栏中，多个条目按在源码中出现的先后顺序依次排列。</td>
     </tr>
     <tr>
       <td><code>unplaced</code></td>
-      <td>排版结束时仍在等空位的框或浮动资源（<code>resourceId</code>）：为它新开的页面放不下它（例如这些页面没有侧栏，而它是侧栏框）。指向该框或引用该资源的块；不带页码。postext 1.25起。</td>
-      <td>它不在任何页面上。在postext 1.24及以前，它会直接消失，不给任何警告。</td>
+      <td>整场排版结束时依然在等待空位的框或浮动资源（<code>resourceId</code>）：连新开的补充页面也无法容纳它（例如补充页本身没有侧栏，而它是侧栏专用框）。指向该框或引用该资源的块，不带页码。自 postext 1.25 起。</td>
+      <td>它不会出现在任何页面上。在 postext 1.24 及更早版本中，这类内容会直接静默丢失，不给任何警告。</td>
     </tr>
     <tr>
       <td><code>paragraphCitedInNote</code></td>
-      <td>放在引用段落之后（<code>position: 'paragraph'</code>）的资源只被脚注（包括章末注）引用：正文中没有<code>:ref</code>，没有<code>::resource</code>行，之前各章也没有放置它。注释排在文本流之外，因此没有可以跟随的段落。<code>resourceId</code>指明是哪一个。指向它在注释中的第一个<code>:ref</code>；不带页码。</td>
-      <td>它不在任何页面上。请在正文中也引用它、用<code>::resource</code>嵌入它，或给它一个浮动位置。</td>
+      <td>设定为紧随引用段落之后（<code>position: 'paragraph'</code>）的资源仅在脚注（含章末注）中被引用：正文中既无 <code>:ref</code>，也无 <code>::resource</code> 嵌入，前文各章亦未安放它。由于注释脱离正文流单独排印，找不到可供紧随的段落。<code>resourceId</code> 标明资源，定位指向注释中的首个 <code>:ref</code>，不带页码。</td>
+      <td>它不会出现在任何页面上。请在正文中增加引用、使用 <code>::resource</code> 嵌入，或改用浮动放置模式。</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
-      <td>共<code>items</code>项的列表，按<code>bodyText.shortListMaxItems</code>算短列表，被拆在两栏或两页之间。设为<code>bodyText.shortListSplit: 'warn'</code>时，每个这样的列表都报告；设为<code>'avoid'</code>时，只报告没有哪一栏放得下整个列表的那些。每个列表一条；指向该列表，并带其第一项所在的页码。postext 1.28起。</td>
-      <td>列表在栏结束处拆开。</td>
+      <td>共含 <code>items</code> 项的列表（按 <code>bodyText.shortListMaxItems</code> 判定为短列表）跨两栏或两页被拆开。设为 <code>bodyText.shortListSplit: 'warn'</code> 时报告所有被拆分的短列表；设为 <code>'avoid'</code> 时，仅报告因没有任何一栏能完整容纳而被迫拆分的列表。每个列表报告一条，指向列表本身及首项所在页码。自 postext 1.28 起。</td>
+      <td>列表在栏底处被自然拆开。</td>
     </tr>
     <tr>
       <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
-      <td>段落中同一栏内相邻的两行以同一个词或相同的<code>bodyText.stackMinCharacters</code>个字符结尾（<code>edge: 'end'</code>）或开头（<code>'start'</code>）（<code>stack</code>，自 postext 1.73 起）；某一行以紧跟在词后的编号引用或其一部分开头（<code>citationBreak</code>，1.79）；某一行以前后有空格的单独符号（如<code>=</code> 、 <code>±</code>）结尾或开头（<code>operatorBreak</code>，1.79）；西里尔文语言中应连在一起的两个词排在了两行（<code>wordTie</code>，1.100）。<code>text</code>是重复的内容、引用或符号，<code>lines</code>是这两行。<code>'warn'</code>（<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>）时报告每一处；<code>'avoid'</code>时报告断行保留下来的。每处断行一条，指向这两行及其所在页。</td>
-      <td>行照原样排。</td>
+      <td>同一栏内相邻两行以同一个词或连续 <code>bodyText.stackMinCharacters</code> 个相同字符结尾（<code>edge: 'end'</code>）或开头（<code>'start'</code>）（<code>stack</code>，自 postext 1.73 起）；某行以紧跟单词后的编号引用或其一部分开头（<code>citationBreak</code>，1.79）；某行以前后带空格的独立符号（如 <code>=</code> 、<code>±</code>）结尾或开头（<code>operatorBreak</code>，1.79）；或西里尔文语境下本应连缀的两个词被断在两行（<code>wordTie</code>，1.100）。<code>text</code> 为重复片段、引用或符号，<code>lines</code> 为涉及的两行。配置为 <code>'warn'</code>（<code>bodyText.stacks</code>、<code>citationBreaks</code>、<code>operatorBreaks</code>、<code>wordTies</code>）时报告每一处；设为 <code>'avoid'</code> 时仅报告断行器仍无法避免而保留下来的情况。每处断行报告一条，指向这两行及所在页码。</td>
+      <td>行照原样排印，不做强制改动。</td>
     </tr>
     <tr>
       <td><code>hyphenLadder</code></td>
-      <td>段落中以连字符结尾的行连续超过 <code>max</code> 行（<code>bodyText.hyphenation.maxConsecutive</code>）：<code>lines</code> 为行数，<code>text</code> 为这些行。<code>bodyText.hyphenation.ladders: 'warn'</code> 时报告所有连行；<code>'avoid'</code> 时报告断行保留下来的连行。每处连行一条；指向其各行，并给出第一行的页码。自 postext 1.74 起。</td>
-      <td>行照原样排。</td>
+      <td>段落中以连字符结尾的行连续出现超过 <code>max</code> 行（<code>bodyText.hyphenation.maxConsecutive</code>）：<code>lines</code> 为连续行数，<code>text</code> 为这些行的文本。<code>bodyText.hyphenation.ladders: 'warn'</code> 时报告全部梯状连行；<code>'avoid'</code> 时仅报告断行后依然残留的连行。每处连行报告一条，指向对应行并给出首行页码。自 postext 1.74 起。</td>
+      <td>行照原样排印。</td>
     </tr>
     <tr>
       <td><code>lastWordDivided</code></td>
-      <td>段落最后一行只有上一行断开的单词的余下部分：<code>word</code> 是两行印出的该词，含连字符。<code>bodyText.hyphenation.lastWord: 'warn'</code> 时全部报告；<code>'avoid'</code> 时报告断行保留下来的。指向最后两行，并给出其页码。自 postext 1.74 起。</td>
-      <td>行照原样排。</td>
+      <td>段落末行仅剩上一个单词在上一行断开后的余下音节：<code>word</code> 为跨两行印出的完整单词（含连字符）。<code>bodyText.hyphenation.lastWord: 'warn'</code> 时全部报告；<code>'avoid'</code> 时仅报告断行后仍未能避开的情况。指向最后两行并附带页码。自 postext 1.74 起。</td>
+      <td>行照原样排印。</td>
     </tr>
     <tr>
       <td><code>tocGroupSplit</code></td>
-      <td>要求排在一起的目录组（<code>toc.groups.keepTogether</code>、<code>:::toc{'{keep="…"}'}</code>），组首为<code>title</code>，排成<code>columns</code>栏：它比一整栏还高，或者它开始的那一栏较短（在通栏框下方，或在浮动体旁边）。每组一条；指向<code>:::toc</code>指令，并带该组开始的页码。postext 1.34起。</td>
-      <td>该组被拆开；启用<code>toc.groups.continuation</code>时，它延续到的每一栏都以组首行和接续标记开头。</td>
+      <td>要求保持完整的目录分组（<code>toc.groups.keepTogether</code>、<code>:::toc{'{keep="…"}'}</code>），组标题为 <code>title</code>，排成 <code>columns</code> 栏：由于整组高过整栏，或起排所在栏较短（位于通栏框下方或浮动体旁）而被迫拆开。每组报告一条，指向 <code>:::toc</code> 指令并附带起始页码。自 postext 1.34 起。</td>
+      <td>该组被拆分排印；若启用了 <code>toc.groups.continuation</code>，它延展到的后续各栏顶部都会自动重复组标题并附加接续标记。</td>
     </tr>
     <tr>
       <td><code>openerFloat</code></td>
-      <td>设为<code>layout.openerFloats: 'warn'</code>时排在章首页上的浮动体：图、表或漫画条（<code>resourceId</code>），或浮动框。每个浮动体一条；指向引用它的块（或该框），并带页码。postext 1.28起。</td>
-      <td>浮动体留在章首页上；<code>'avoid'</code>会把它移到该页之后的第一个空位。</td>
+      <td>配置 <code>layout.openerFloats: 'warn'</code> 时落在了章首页上的浮动体：插图、表格、漫画条（<code>resourceId</code>）或浮动框。每个浮动体报告一条，指向引用它的块（或框本身）并附带页码。自 postext 1.28 起。</td>
+      <td>浮动体保留在章首页上；若改为 <code>'avoid'</code>，则会顺延至章首页之后的第一个空位。</td>
     </tr>
     <tr>
       <td><code>headingClaimsColumn</code></td>
-      <td>栏内标题（<code>span: 'column'</code>）的设计保留了整栏的高度，致使标题之后的正文从下一栏或下一页开始（<code>level</code>、<code>element</code>：延伸得最低的设计元素，高度由<code>minHeight</code>决定时没有该字段）。每个标题一条，指向该标题及其所在页。通栏的章首标题、只有一栏的页面上的标题，以及后面紧跟显式分栏或分页的标题，都不报告。postext 1.43起。</td>
-      <td>标题之后的正文从下一栏或下一页开始。给元素设置<code>reserve: false</code>、调低<code>minHeight</code>或设置<code>span: 'page'</code>即可消除。</td>
+      <td>栏内标题（<code>span: 'column'</code>）的版式设计占据了整栏高度，导致标题后的正文被挤到下一栏或下一页起排（<code>level</code> 为级别，<code>element</code> 为向下延伸最远的设计元素；若高度由 <code>minHeight</code> 撑满则无该字段）。每个标题报告一条，指向标题及所在页码。通栏章首标题、单栏页面上的标题，以及紧跟显式分栏/分页符的标题均不报告。自 postext 1.43 起。</td>
+      <td>正文从下一栏或下一页开始。将该元素的 <code>reserve</code> 设为 <code>false</code>、调低 <code>minHeight</code> 或将标题设为 <code>span: 'page'</code> 即可消除。</td>
     </tr>
     <tr>
       <td><code>fontFallback</code></td>
-      <td>文字排版所用的某个字体（<code>family</code>、<code>weight</code>、<code>style</code>），在构建时字体集给不出来：<code>reason: 'missing'</code>表示该字体族既没有加载、也没有安装任何字体，或者对应这个字重和倾斜的字体当时还没有加载完；<code>'synthesized'</code>表示该字体族没有这个字重或倾斜的字体，浏览器取用族内的另一个字体，原样使用，或加粗、倾斜（用700的字体排600；向只有400常规体的字体族要700斜体）。在有字体集的地方检查（<code>document.fonts</code>、工作线程的<code>self.fonts</code>，或<code>BuildDocumentOptions.fontSet</code>），由<code>debug.warnings.missingFont</code>控制。没有页码，也没有源码范围。</td>
-      <td>文字用回退字体测量和绘制，或用族内的另一个字体（原样使用，或经浏览器加粗、倾斜）；该字体加载完成后，断行会随之改变。见<a href="#排版前加载字体">排版前加载字体</a>。</td>
+      <td>排版文本指定的某个字体（<code>family</code>、<code>weight</code>、<code>style</code>）在构建时刻无法从字体集中获取：<code>reason: 'missing'</code> 表示该字体族既未加载也未安装，或对应字重/字形的字体当时尚未加载完毕；<code>'synthesized'</code> 表示字体族缺少该字重或斜体，浏览器只好借用族内另一字重原样替代或做伪粗体/伪斜体处理（例如用 700 字重排 600，或对只有 400 常规体的字体族请求 700 斜体）。凡存在字体集的环境（<code>document.fonts</code>、Worker 中的 <code>self.fonts</code> 或 <code>BuildDocumentOptions.fontSet</code>）均会执行检查，由 <code>debug.warnings.missingFont</code> 控制开关。此警告不附带页码或源码范围。</td>
+      <td>文本暂时采用回退字体或族内合成字体进行测量与绘制；待目标字体加载到位后，断行结果可能随之变化。详见<a href="#排版前加载字体">排版前加载字体</a>。</td>
     </tr>
     <tr>
       <td><code>glyphFallback</code></td>
-      <td>文本用某个字体（<code>family</code>、<code>weight</code>、<code>style</code>）排的字符中，有该字体没有字形的：<code>characters</code>列出前24个（每个只列一次），<code>count</code>给出总数，<code>supplier</code>给出实际绘制它们的字体族（如<code>serif</code>这样的通用字体族）；若由系统选定的字体绘制，则没有这一项。每个字体一条。在浏览器或worker中，引擎向它在字体集中声明的探测字体发问（<code>installGlyphProbe</code>，由<code>prepareFonts</code>和排版worker调用）；在其他环境中，它读取用<code>registerFontCoverage</code>登记的文件的<code>cmap</code>表，命令行就是这样做的。受<code>debug.warnings.missingFont</code>控制。没有页码，也没有源码范围。postext 1.52起提供。</td>
-      <td>这些字符由另一个字体绘制，其字形设计和宽度可能与正文字体不一致。请选择包含这些字符的字体族。</td>
+      <td>某段文本指定的字体（<code>family</code>、<code>weight</code>、<code>style</code>）中缺少部分字符的字形：<code>characters</code> 列出前 24 个缺失字符（去重），<code>count</code> 给出缺失总数，<code>supplier</code> 为实际顶替绘制的字体族（如 <code>serif</code> 通用族；若由操作系统选定默认字体则无此字段）。每个字体报告一条。在浏览器或 Worker 中，引擎借助注入字体集的探测字体进行判断（<code>installGlyphProbe</code>，由 <code>prepareFonts</code> 与排版 Worker 自动调用）；在其他环境中，引擎则读取通过 <code>registerFontCoverage</code> 登记的字体文件的 <code>cmap</code> 表（命令行工具即采用此方式）。开关由 <code>debug.warnings.missingFont</code> 控制，不附带页码或源码范围。自 postext 1.52 起。</td>
+      <td>缺失字符改由其他字体绘出，其字形风格与字宽可能与正文字体不协调。建议选用涵盖这些字符集的字体族。</td>
     </tr>
     <tr>
       <td><code>glyphFallbackAt</code></td>
-      <td>含有其字体缺字形字符的块：<code>glyphFallback</code> 未给出的位置。每个块、字体、页面和绘制字体族各一条（每个文档最多 200 条）：<code>characters</code> 列出这些字符，<code>supplier</code> 为字体列表中绘制它们的字体族（<code>symbolFont</code>），无字体族具有时省略。指向 <code>blockId</code> 所指的块。<code>symbolFont</code> 绘制的字符不会作为 <code>glyphFallback</code> 报告。</td>
-      <td>用 <code>supplier</code> 绘制；没有时 PDF 将其印成空框。请指定包含它们的 <code>symbolFont</code>。</td>
+      <td>精确定位出包含缺字形字符的具体内容块——补充了 <code>glyphFallback</code> 未给出的位置信息。按内容块、字体、页面与顶替字体族的组合分别报告（单份文档上限 200 条）：<code>characters</code> 列出缺失字符，<code>supplier</code> 为字体列表（<code>symbolFont</code>）中实际承接绘制的字体族，若无字体族具备则省略。定位指向 <code>blockId</code> 所标明的块。由 <code>symbolFont</code> 承接的字符不再重复计入 <code>glyphFallback</code>。</td>
+      <td>使用 <code>supplier</code> 字体绘制；若无可顶替字体，PDF 中将印成方框（豆腐块）。请在配置中指定涵盖这些字符的 <code>symbolFont</code>。</td>
     </tr>
   </tbody>
 </table>
 
-上表列出任何文档都可能产生的警告类型。某一功能特有的类型与该功能一起介绍：漫画的（`comicPanelCount`、`comicBalloonOverflow`……）在[漫画](/zh/docs/comics)页，视频的（`videoWithoutUrl`、`videoUrlInvalid`、`videoWithoutPoster`）在[资源](/zh/docs/document-format-resources)中，引用和索引的（`unknownCitationKey`、`referencesUnreadable`、`indexMark`……）在[注释与引用](/zh/docs/document-format-notes-references)中，中文、日文和阿拉伯文的（`cjkLooseLine`、`rubyExceedsLeading`、`arabicMarksExceedLeading`……）在这几种文字各自的页面上，断行器的（`raggedLine`、`unbreakableWordOverflow`、`numberOverflow`、`wordDividedByCharacter`、`wordDividedBySyllable`）在[断词与两端对齐](/zh/docs/justification)中。
+上表汇总了任何文档都可能产生的通用警告。针对特定功能的专属警告会在各自专题页面中详细介绍：漫画相关（`comicPanelCount`、`comicBalloonOverflow` 等）见[漫画](/zh/docs/comics)；视频相关（`videoWithoutUrl`、`videoUrlInvalid`、`videoWithoutPoster`）见[资源](/zh/docs/document-format-resources)；引文与索引相关（`unknownCitationKey`、`referencesUnreadable`、`indexMark` 等）见[注释与引用](/zh/docs/document-format-notes-references)；中文、日文与阿拉伯文专属警告（`cjkLooseLine`、`rubyExceedsLeading`、`arabicMarksExceedLeading` 等）见对应文字的排版页面；断行器警告（`raggedLine`、`unbreakableWordOverflow`、`numberOverflow`、`wordDividedByCharacter`、`wordDividedBySyllable`）见[断词与两端对齐](/zh/docs/justification)。
 
-关于某个资源的警告（它的表格样式、网格，或其题注、附注、单元格中的引用）都指向正文中该资源的第一次嵌入或引用，并且每个资源只列出一次。只检查文档用到的资源：书中的一章只报告它引用的表格，而不是书中的所有表格。
+针对单个资源的警告（例如表格样式、表格网格异常，或其题注、附注与单元格内的引用错误），都会定位到正文中首次嵌入或引用该资源的位置，且每个资源只报告一次。引擎只校验文档实际用到的资源——例如只排书中某一章时，只会检查该章引用的表格，而不会扫描整本书的所有表格。
 
 ```ts
 import { buildDocument, formatWarning } from 'postext';
@@ -453,13 +455,13 @@ for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(do
 // Unknown resource id "fig-map" in :ref — it prints "?" (or its text= label), with no number or link (page 1, offset 4)
 // Unknown directive ":::sidebar" — the line is set as text (page 1, offset 25)
 
-// 按`kind`收窄类型，才能读取该类型的字段。
+// 按 `kind` 收窄类型后，即可安全读取该类型独有的字段。
 const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
 ```
 
-`formatWarning(w)`返回一行英文描述。需要本地化消息的宿主应改为按`kind`分支处理，并保留一个默认分支，因为次版本可能增加新的类型。`collectContentWarnings(markdown, config, resources)`不做任何排版，直接返回内容类警告（即构建时加入的那份列表，但不带`pageIndex`），供编辑器在输入时检查文本。`collectHeadingDesignCuts(doc)`检查已完成的版面，找出文字超出所在页或栏底部的标题设计（`kind: 'headingDesignCut'`；见[保留高度](/zh/docs/configuration-headings#保留高度)）。排版本身不报告这类问题，`formatWarning`同样可以描述它的结果。沙盒的**检查**面板会列出所有这些警告。
+`formatWarning(w)` 会返回一行简洁的英文说明。若宿主应用需要本地化错误提示，应当按 `w.kind` 分支拼接文案，并保留一个默认兜底分支——因为次版本更新可能会加入新的警告类型。编辑器在用户键入时不需要执行完整排版，直接调用 `collectContentWarnings(markdown, config, resources)` 即可即时获取内容类警告（与构建时生成的列表完全一致，仅不含 `pageIndex`）。版面排定后，还可调用 `collectHeadingDesignCuts(doc)` 排查是否存在标题设计元素的文字超出了所在栏或版心底边（返回 `kind: 'headingDesignCut'`；详见[保留高度](/zh/docs/configuration-headings#保留高度)）——排版本身不会主动汇报这类问题，但 `formatWarning` 同样能够描述它的检查结果。Sandbox 的**检查**面板会将上述所有警告汇总展示。
 
-渲染器通过`onWarning`选项报告无法按要求绘制的内容：`renderPageToCanvas`、`renderPage`和`renderToCanvas`（`RenderPageOptions`），`renderToHtml`和`renderToHtmlIndexed`（`RenderHtmlOptions`），以及`renderToPdf`（`RenderToPdfOptions`，经由PDF工作线程时也一样）。最主要的渲染警告是`missingImage`：一张图片（图、表格单元格中的图片、标注框图标、设计图片）没有可绘制的内容时，会画成一个中性的占位框并报告，每个`fileId`在每次渲染调用中报告一次，带有它的`pageIndex`；绘制方知道`resourceId`时（图和单元格图片）也会带上；在PDF中，多文档渲染还会带上`documentIndex`。“没有可绘制的内容”指：在Canvas上，该`fileId`没有调用过`registerResourceImage`；在HTML中，`resourceImageUrl`没有给出URL；在PDF中，`resourceBytes`没有给出字节，或给出的字节无法解码。根本没有指定`fileId`的位图或SVG资源无从请求，会直接画成占位框而不报告。另有两种警告来自在SVG图片中嵌入字体的宿主（`registerSvgImage`、`registerBundleImages`、`bundleImageUrl`、带`inlineSvgFonts`的`renderToHtml`、postext-epub；见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)），带有图片的`fileId`和`resourceId`：`svgFontUnavailable`（`family`、`weight`、`style`），文字指定的字体族没有可嵌入的字体，图片会用回退字体排这段文字；`svgFontsTooLarge`（`bytes`、`maxBytes`），字体超出大小上限，一种也不嵌入。渲染警告不存储在VDT中，因为宿主能提供的内容在排版之后还会变化。
+各渲染器通过 `onWarning` 选项上报绘制阶段遇到的异常，适用于 `renderPageToCanvas`、`renderPage`、`renderToCanvas`（`RenderPageOptions`）、`renderToHtml`、`renderToHtmlIndexed`（`RenderHtmlOptions`）以及 `renderToPdf`（`RenderToPdfOptions`，在 PDF Worker 中同样有效）。最典型的渲染警告是 `missingImage`：当某张图片（插图、单元格内嵌图、标注框图标或版式配图）没有可供绘制的数据时，渲染器会在原位绘制一个中性占位框并触发一次警告——每次渲染调用中，每个 `fileId` 仅报告一次，附带 `pageIndex`；当绘制方已知 `resourceId`（如插图和单元格图片）时也会一并附上；在多文档 PDF 导出中还会带上 `documentIndex`。所谓「没有可供绘制的数据」，在 Canvas 端指未对该 `fileId` 调用过 `registerResourceImage`，在 HTML 端指 `resourceImageUrl` 未返回地址，在 PDF 端指 `resourceBytes` 未返回字节或字节无法解码。如果位图或 SVG 资源压根没有填写 `fileId`，因无从发起请求，渲染器会直接画成占位框而不再额外报警。此外，在 SVG 图片中内嵌字体的宿主（如 `registerSvgImage`、`registerBundleImages`、`bundleImageUrl`、开启 `inlineSvgFonts` 的 `renderToHtml` 以及 `postext-epub`；详见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)）还会上报两类附带 `fileId` 与 `resourceId` 的警告：`svgFontUnavailable`（含 `family`、`weight`、`style`，表示所选字体族缺少可嵌入的字体，SVG 文字已用回退字体绘制）以及 `svgFontsTooLarge`（含 `bytes`、`maxBytes`，表示字体总体积超出限额，已放弃全部嵌入）。由于宿主能够提供的外部文件在排版结束后仍可能发生变化，渲染警告不会写入 VDT 文档树。
 
 ```ts
 import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';
@@ -478,40 +480,40 @@ const canvas = renderPage(doc.pages[0], doc, { onWarning: (w) => warnings.push(w
 
 ### 把页面渲染为位图
 
-每一页都可以单独栅格化。用`renderPage(page, doc)`为指定页得到一个`HTMLCanvasElement`。这个canvas是一张位图，尺寸与页面的像素尺寸（按配置的DPI计算）完全一致，可以直接显示、导出，或送入任何图像处理流程：
+每一页都可以独立栅格化。调用 `renderPage(page, doc)` 即可为指定页生成一张 `HTMLCanvasElement`。这张 Canvas 是一幅按配置 DPI 计算好精确像素尺寸的位图，既可直接挂载到页面显示，也能导出图片或送入任意后续图像处理流程：
 
 ```ts
 import { buildDocument, renderPage } from 'postext';
 
 const vdt = buildDocument(content, config);
 
-// 把第3页（从0开始计数）渲染为位图canvas
+// 将第 3 页（从 0 开始计数）渲染为位图 Canvas
 const pageNumber = 2;
 const page = vdt.pages[pageNumber];
 if (!page) throw new Error(`Page ${pageNumber} does not exist`);
 
 const canvas = renderPage(page, vdt);
-// canvas.width / canvas.height是页面位图的像素尺寸
+// canvas.width / canvas.height 即页面位图的精确像素尺寸
 
-// 显示在DOM中
+// 挂载到 DOM 中显示
 document.body.appendChild(canvas);
 
-// ……或导出为PNG data URL
+// ……或导出为 PNG data URL
 const pngDataUrl = canvas.toDataURL('image/png');
 
-// ……或取得Blob，用于下载或上传
+// ……或转为 Blob 用于下载或上传
 canvas.toBlob((blob) => {
   if (blob) saveAs(blob, `page-${pageNumber + 1}.png`);
 }, 'image/png');
 
-// ……或读取原始RGBA像素
+// ……或直接读取原始 RGBA 像素矩阵
 const ctx = canvas.getContext('2d')!;
 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 ```
 
-如果你想绘制到自己已有的canvas上（例如一个已挂到DOM、有特定布局的canvas），使用`renderPageToCanvas(page, doc, canvas)`：它会调整你传入的canvas的尺寸并在上面绘制，而不是新建一个。
+如果你想直接绘制到自己已有的 Canvas 上（例如已挂载到 DOM 中且带有特定布局样式的画布），请使用 `renderPageToCanvas(page, doc, canvas)`：它会把你传入的 Canvas 调整为合适尺寸并完成绘制，而不会新建元素。
 
-要渲染所有页面，遍历`vdt.pages`即可：
+若要渲染全部页面，遍历 `vdt.pages` 即可：
 
 ```ts
 const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
@@ -519,13 +521,13 @@ const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
 
 #### 在线示例：把一页变成图片
 
-下面是上述全部内容在浏览器中的实际运行。这个pen从CDN导入最新发布的`postext`，等待Web字体加载完成，排出一份简短的双栏文档，把第一页绘制到canvas上，并把这张位图提供为PNG。点击*Run on CodePen*加载编辑器，即可修改Markdown或配置；每次编辑后页面都会重绘。
+下面这段在线示例完整演示了上述流程。它会从 CDN 引入最新发布的 `postext`，等待 Web 字体加载就绪后排出一份简短的双栏文档，把第一页绘入 Canvas，并将其导出为可下载的 PNG 位图。点击 *Run on CodePen* 即可在编辑器中自由修改 Markdown 或配置；每次修改后，页面都会即时重绘。
 
 <CodePenExample name="render-page" title="Postext · 把页面渲染为图片" description="用postext排版一篇Markdown文档，并把第一页栅格化到canvas / PNG。" height={600} />
 
 ### React
 
-`postext/react`导出`createLayout(content, config?)`：这个组件在挂载时对文档排版一次，把每一页显示为`<div>`中的一个`<canvas>`。
+`postext/react` 导出了 `createLayout(content, config?)`：它会返回一个 React 组件，在首次挂载时执行一次排版，并将每一页渲染为 `<div>` 容器内的一个 `<canvas>`。
 
 ```tsx
 import { createLayout } from 'postext/react';
@@ -540,14 +542,14 @@ export function ArticlePage() {
 }
 ```
 
-- <strong>在主线程上，只排一次。</strong>页面按文档的分辨率绘制，再缩放到容器宽度。`content`和`config`在调用`createLayout`时就已固定；要显示别的内容，就再创建一个组件。实时预览应在[Web Worker](#在web-worker中运行排版)中构建，再用`renderPageToCanvas`绘制，做法见那里的React示例。
-- **先准备字体和图片**。在组件挂载之前加载文档用到的Web字体，并用`registerResourceImage`注册其中的图片。Markdown中含有`$`时，组件会自行启动[公式引擎](/zh/docs/configuration-lists-math#启动公式引擎)。
-- **主入口不引入React**。`postext`从不导入React，只有`postext/react`会。`createLayout`仍从`postext`导出，以便已有代码继续工作，但它已被弃用：调用它时才加载`postext/react`，组件在加载完成前处于挂起状态（之后React会自行再次渲染它）。请从`postext/react`导入它。
-- **弃用的组件会挂起**。在`postext/react`加载完成之前，从`postext`导入的`createLayout`需要并发根（`createRoot`），或在其上方有一个`<Suspense>`边界。在旧式的`ReactDOM.render`根中，或在`renderToString`中，如果没有边界，React会报错。`react`仍是必需的对等依赖，这样打包工具才能解析这个延迟导入。
+- **在主线程上只排一次**：页面按文档分辨率绘制，再随容器宽度等比缩放。`content` 和 `config` 在调用 `createLayout` 时即已固定；若需展示其他内容，请创建新的组件。需要实时响应用户输入的预览界面，请放在 [Web Worker](#在web-worker中运行排版) 中构建，再结合 `renderPageToCanvas` 绘出，具体写法见该节中的 React 示例。
+- **提前备好字体与图片**：在组件挂载前加载文档用到的 Web 字体，并通过 `registerResourceImage` 注册其中的插图。若 Markdown 中含有 `$` 数学公式，组件会自动启动[公式引擎](/zh/docs/configuration-lists-math#启动公式引擎)。
+- **主入口不引入 React**：`postext` 主包绝不导入 React，只有 `postext/react` 才会。为兼容旧有代码，`postext` 仍保留了 `createLayout` 导出但已标记弃用——它在被调用时才会动态加载 `postext/react`，并在加载完成前使组件处于挂起状态，加载就绪后由 React 自动重渲染。新代码请直接从 `postext/react` 导入。
+- **已弃用的导出入口会触发挂起**：在 `postext/react` 加载完成前，从 `postext` 导入的 `createLayout` 需要运行在并发根节点（`createRoot`）下，或其上层包有 `<Suspense>` 边界。在旧式的 `ReactDOM.render` 根或 `renderToString` 服务端渲染中若缺乏边界，React 将会报错。`react` 仍作为必需的对等依赖声明，以便打包工具解析该延迟导入。
 
 ### 解析默认值
 
-解析函数为不完整的配置对象补上默认值。需要一份完整配置用于检查或比较时，这很有用：
+各类解析函数可以为不完整的配置对象补全所有默认值。当你需要一份完整的配置快照用于校验、界面展示或比对时，它们非常实用：
 
 ```ts
 import { resolvePageConfig, resolveBodyTextConfig } from 'postext';
@@ -560,9 +562,9 @@ const fullBody = resolveBodyTextConfig({ fontFamily: 'Inter' });
 // => { fontFamily: 'Inter', fontSize: { value: 8, unit: 'pt' }, lineHeight: { value: 1.5, unit: 'em' }, ... }
 ```
 
-可用的解析函数，每个顶层分区一个：`resolvePageConfig`、`resolveLayoutConfig`、`resolveBodyTextConfig`、`resolveHeadingsConfig`、`resolveHeadingStylesConfig`、`resolveTocConfig`、`resolvePartsConfig`、`resolveUnorderedListsConfig`、`resolveOrderedListsConfig`、`resolveMathConfig`、`resolveTableStyleConfig`、`resolveCaptionStyleConfig`、`resolveDiagramStyleConfig`、`resolveParagraphStylesConfig`、`resolveCalloutStylesConfig`、`resolveHeaderFooterConfig`、`resolveDebugConfig`、`resolveHtmlViewerConfig`、`resolvePdfGenerationConfig`，另有用于单个设计槽位的`resolveDesignSlot`。调色板通过`applyPaletteToConfig(config)`、`applyPaletteToResolvedConfig(resolved, palette)`和`resolveColorValue(value, palette, fallback)`单独应用，见[调色板](/zh/docs/configuration-fonts-colors-viewers#调色板)。
+每个顶层配置分区都配有对应的解析函数：`resolvePageConfig`、`resolveLayoutConfig`、`resolveBodyTextConfig`、`resolveHeadingsConfig`、`resolveHeadingStylesConfig`、`resolveTocConfig`、`resolvePartsConfig`、`resolveUnorderedListsConfig`、`resolveOrderedListsConfig`、`resolveMathConfig`、`resolveTableStyleConfig`、`resolveCaptionStyleConfig`、`resolveDiagramStyleConfig`、`resolveParagraphStylesConfig`、`resolveCalloutStylesConfig`、`resolveHeaderFooterConfig`、`resolveDebugConfig`、`resolveHtmlViewerConfig`、`resolvePdfGenerationConfig`，另有面向单个设计槽位的 `resolveDesignSlot`。调色板则通过 `applyPaletteToConfig(config)`、`applyPaletteToResolvedConfig(resolved, palette)` 与 `resolveColorValue(value, palette, fallback)` 单独应用，详见[调色板](/zh/docs/configuration-fonts-colors-viewers#调色板)。
 
-如果某个分区的默认值由另一个分区级联而来，它的解析函数还要多接收一个参数：那个已经解析好的分区。`resolveUnorderedListsConfig`和`resolveOrderedListsConfig`接收已解析的正文，因为列表的`fontFamily`和`color`默认值由正文级联而来；`resolveCalloutStylesConfig`接收已解析的正文、标题和无序列表（见[标注框样式](/zh/docs/configuration-callouts#标注框样式)中的示例）；`resolveHeadingStylesConfig`接收已解析的页面、正文和两个列表分区。各函数的确切签名请查看包的类型声明：
+如果某个分区的默认值继承自另一个分区，它的解析函数还会额外接收那个已解析的父分区作为参数。例如，`resolveUnorderedListsConfig` 和 `resolveOrderedListsConfig` 需要传入已解析的正文配置，因为列表的 `fontFamily` 和 `color` 默认继承自正文；`resolveCalloutStylesConfig` 需要传入已解析的正文、标题和无序列表配置（见[标注框样式](/zh/docs/configuration-callouts#标注框样式)中的示例）；`resolveHeadingStylesConfig` 则需传入已解析的页面、正文和两类列表分区。各函数的完整参数签名请查阅包内附带的类型声明：
 
 ```ts
 import { resolveBodyTextConfig, resolveUnorderedListsConfig } from 'postext';
@@ -572,11 +574,11 @@ const lists = resolveUnorderedListsConfig({ bulletChar: '—' }, body);
 // => lists.fontFamily === 'Inter'（继承而来）
 ```
 
-静态默认值集合（不涉及级联时使用的值）也一并导出：`DEFAULT_PAGE_CONFIG`、`DEFAULT_CUT_LINES`、`DEFAULT_PAGE_NUMBERING`、`PAGE_SIZE_PRESETS`、`DEFAULT_LAYOUT_CONFIG`、`DEFAULT_COLUMN_RULE`、`DEFAULT_COLUMN_BALANCING`、`DEFAULT_BODY_TEXT_CONFIG`、`DEFAULT_HYPHENATION_CONFIG`、`DEFAULT_HEADINGS_CONFIG`、`DEFAULT_UNORDERED_LISTS_STATIC`、`DEFAULT_ORDERED_LISTS_STATIC`、`DEFAULT_PARAGRAPH_STYLES`、`DEFAULT_CALLOUT_STYLES`、`DEFAULT_CALLOUT_STYLE_STATIC`、`DEFAULT_PARTS_CONFIG`、`DEFAULT_HEADING_STYLES`、`DEFAULT_TOC_CONFIG`、`DEFAULT_MATH_CONFIG`、`DEFAULT_DIAGRAM_STYLE_CONFIG`、`DEFAULT_DEBUG_CONFIG`、`DEFAULT_HTML_VIEWER_CONFIG`、`DEFAULT_PDF_GENERATION_CONFIG`、`DEFAULT_COLOR_PALETTE`、`DEFAULT_MAIN_COLOR`、`DEFAULT_MAIN_COLOR_ID`、`DEFAULT_MAIN_COLOR_NAME`、`DEFAULT_MAIN_COLOR_HEX`，还有页眉页脚元素的默认值（`DEFAULT_HEADER_FOOTER_SLOT`、`DEFAULT_HEADER_SLOT`、`DEFAULT_FOOTER_SLOT`、`DEFAULT_TEXT_ELEMENT`、`DEFAULT_RULE_ELEMENT`、`DEFAULT_BOX_ELEMENT`），以及随语言而变的`defaultResourceTypes(locale)`（见[资源类型](/zh/docs/configuration-resources#资源类型)）。
+不涉及级联继承的静态默认值集合也一并导出：`DEFAULT_PAGE_CONFIG`、`DEFAULT_CUT_LINES`、`DEFAULT_PAGE_NUMBERING`、`PAGE_SIZE_PRESETS`、`DEFAULT_LAYOUT_CONFIG`、`DEFAULT_COLUMN_RULE`、`DEFAULT_COLUMN_BALANCING`、`DEFAULT_BODY_TEXT_CONFIG`、`DEFAULT_HYPHENATION_CONFIG`、`DEFAULT_HEADINGS_CONFIG`、`DEFAULT_UNORDERED_LISTS_STATIC`、`DEFAULT_ORDERED_LISTS_STATIC`、`DEFAULT_PARAGRAPH_STYLES`、`DEFAULT_CALLOUT_STYLES`、`DEFAULT_CALLOUT_STYLE_STATIC`、`DEFAULT_PARTS_CONFIG`、`DEFAULT_HEADING_STYLES`、`DEFAULT_TOC_CONFIG`、`DEFAULT_MATH_CONFIG`、`DEFAULT_DIAGRAM_STYLE_CONFIG`、`DEFAULT_DEBUG_CONFIG`、`DEFAULT_HTML_VIEWER_CONFIG`、`DEFAULT_PDF_GENERATION_CONFIG`、`DEFAULT_COLOR_PALETTE`、`DEFAULT_MAIN_COLOR`、`DEFAULT_MAIN_COLOR_ID`、`DEFAULT_MAIN_COLOR_NAME`、`DEFAULT_MAIN_COLOR_HEX`，外加页眉页脚元素的默认值（`DEFAULT_HEADER_FOOTER_SLOT`、`DEFAULT_HEADER_SLOT`、`DEFAULT_FOOTER_SLOT`、`DEFAULT_TEXT_ELEMENT`、`DEFAULT_RULE_ELEMENT`、`DEFAULT_BOX_ELEMENT`），以及随语言变化的 `defaultResourceTypes(locale)`（见[资源类型](/zh/docs/configuration-resources#资源类型)）。
 
 ### 剥离默认值
 
-持久化配置（例如保存到localStorage或文件）时，用`stripConfigDefaults`去掉与默认值相同的值。这样存储的配置最精简，只保存有意做出的覆盖：
+持久化配置（例如写入 `localStorage` 或配置文件）时，可调用 `stripConfigDefaults` 剔除所有与默认值相同的字段。这样生成的配置最为精简，只保存开发者或作者有意做出的覆写：
 
 ```ts
 import { stripConfigDefaults } from 'postext';
@@ -585,15 +587,15 @@ const minimal = stripConfigDefaults(fullConfig);
 // 只保留与默认值不同的属性
 ```
 
-也提供单独的剥离函数，与解析函数一一对应：`stripPageDefaults`、`stripLayoutDefaults`、`stripBodyTextDefaults`、`stripHeadingsDefaults`、`stripHeadingStylesDefaults`、`stripTocDefaults`、`stripPartsDefaults`、`stripUnorderedListsDefaults`、`stripOrderedListsDefaults`、`stripMathDefaults`、`stripTableStyleDefaults`、`stripCaptionStyleDefaults`、`stripDiagramStyleDefaults`、`stripParagraphStylesDefaults`、`stripCalloutStylesDefaults`、`stripHeaderFooterDefaults`、`stripDesignSlotDefaults`、`stripDebugDefaults`、`stripHtmlViewerDefaults`、`stripPdfGenerationDefaults`。
+每个分区同样提供了与解析函数一一对应的独立剥离函数：`stripPageDefaults`、`stripLayoutDefaults`、`stripBodyTextDefaults`、`stripHeadingsDefaults`、`stripHeadingStylesDefaults`、`stripTocDefaults`、`stripPartsDefaults`、`stripUnorderedListsDefaults`、`stripOrderedListsDefaults`、`stripMathDefaults`、`stripTableStyleDefaults`、`stripCaptionStyleDefaults`、`stripDiagramStyleDefaults`、`stripParagraphStylesDefaults`、`stripCalloutStylesDefaults`、`stripHeaderFooterDefaults`、`stripDesignSlotDefaults`、`stripDebugDefaults`、`stripHtmlViewerDefaults`、`stripPdfGenerationDefaults`。
 
-有些默认值取决于配置的其余部分：在字符网格上和竖排时默认不做各栏齐底，`bodyText.avoidWidows`在字符网格上默认关闭（`japan`地区的`bodyText.avoidOrphans`也是），脚注、题注和索引的默认值随文档语言而定。`stripConfigDefaults`把每个值与所给配置自身的默认值比较，所以在默认不做齐底的地方，`headings.balancing.enabled: true`会保留，`false`则被去掉。同理，`bodyText.avoidWidows: true`在字符网格上会保留。单独调用某个剥离函数时，要把这些上下文作为参数传入：`stripHeadingsDefaults(headings, balancingOnByDefault(config))`、`stripIndexDefaults(index, locale)`、`stripCaptionStyleDefaults(captionStyle, locale)`、`stripFootnotesDefaults(footnotes, locale, writingMode)`、`stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`。
+部分默认值取决于配置的上下文：在字符网格与竖排模式下默认不开启各栏齐底，`bodyText.avoidWidows` 在字符网格上默认关闭（`japan` 地区的 `bodyText.avoidOrphans` 亦然），而脚注、题注与索引的默认值则随文档语言而定。`stripConfigDefaults` 会根据整份配置比对出正确的基准默认值，所以在默认不齐底的语境中，`headings.balancing.enabled: true` 会被保留，`false` 则会被剔除；同理，字符网格上的 `bodyText.avoidWidows: true` 也会保留。若单独调用某个剥离函数，则需手动传入这些上下文参数：`stripHeadingsDefaults(headings, balancingOnByDefault(config))`、`stripIndexDefaults(index, locale)`、`stripCaptionStyleDefaults(captionStyle, locale)`、`stripFootnotesDefaults(footnotes, locale, writingMode)`、`stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`。
 
-表示“没有”的值，只要“没有”不是默认，就会保留。标题样式不设页眉和页脚时沿用文档的，所以把它们清空的样式（封面上的`footer: { elements: [] }`）会保留这个空的槽位，它的`margins`、`layout`和`bodyStyle`即使为空也会保留。在全局标题值已改动的情况下，把某一级标题设回自身默认值，这个值会保留。`calloutStyles: []`和`chipStyles: []`仍是空列表：省略它们，内置样式就会回来。无论哪种情况，`resolveAllConfig(stripConfigDefaults(config))`的解析结果都与`resolveAllConfig(config)`相同。
+此外，只要「设为无（空值）」本身不是默认行为，该空值就会被保留。例如，标题样式未单独设置页眉和页脚时会沿用文档级设定，因此主动清空它们的配置（如封面上的 `footer: { elements: [] }`）会保留这个空槽位，它的 `margins`、`layout` 与 `bodyStyle` 即便为空也会一并保留；在全局标题值已被修改的情况下，若某一级标题刻意设回自身默认值，该值同样会保留。至于 `calloutStyles: []` 与 `chipStyles: []`，它们代表明确的空列表——如果省略它们，内置样式就会重新生效。无论哪种情况，`resolveAllConfig(stripConfigDefaults(config))` 与 `resolveAllConfig(config)` 的解析结果始终完全一致。
 
 ### 解析Markdown
 
-引擎公开了它的Markdown分词器和前置元数据读取器。可以用它们在构建之前检查文档，或者把与Postext所见相同的块结构提供给其他工具：
+排版引擎同时公开了内部的 Markdown 分词器与前置元数据读取器。你可以用它们在正式排版前预检文档结构，或将与 Postext 完全一致的块结构提供给外部工具：
 
 ```ts
 import { parseMarkdown, extractFrontmatter } from 'postext';
@@ -608,20 +610,20 @@ const blocks = parseMarkdown(content);
 //      { type: 'paragraph', text: 'The story begins here.', … } ]
 ```
 
-Postext能识别的Markdown结构完整列表见[文档格式](/zh/docs/document-format)页面。
+Postext 所能识别的完整 Markdown 结构列表，请参阅[文档格式](/zh/docs/document-format)。
 
 ### 排版结果的来源映射
 
-`sourceAt(doc, pageIndex, x, y, options?)`由内向外返回页面上一点所显示的内容，每个元素都带有稳定的`id`、`source`（Markdown的一段范围、配置的JSON指针、页面块的属性或资源）和`rect`。`elementsForSource(doc, start, end, options?)`逐页返回Markdown的一段排成了什么，`findElement(doc, id)`在重新排版后再次找到某个元素。它们只读取排版留在VDT上的标记，自己不做任何排版。`composedPagePaintKey(page)`表明一个模板页画出的内容是否与之前相同。来源的种类、id，以及模板页如何只在改动处重新排版，见[模板页 › 来源映射](/zh/docs/composed-pages#来源映射)。
+`sourceAt(doc, pageIndex, x, y, options?)` 会由内向外返回页面上某个坐标点所显示的元素层级，每个元素都带有稳定的 `id`、`source`（对应 Markdown 原文范围、配置 JSON 指针、页面块属性或资源）与边界框 `rect`。`elementsForSource(doc, start, end, options?)` 用于逐页反查一段 Markdown 排成了哪些元素，`findElement(doc, id)` 则可在重新排版后继续定位同一元素。它们只读取排版阶段留在 VDT 上的元数据，自身不会触发任何排版。此外，`composedPagePaintKey(page)` 可用于判断某个模板页的绘制内容是否与上一版完全一致。关于来源种类、`id` 规则以及模板页如何实现局部增量重排，详见[模板页 › 来源映射](/zh/docs/composed-pages#来源映射)。
 
 ### 排版前加载字体
 
-排版时，引擎用字体集当时已有的字体测量文字。`prepareFonts`在第一次构建之前，加载配置及其文本要求的所有字体：正文、标题、列表、标注框的标题和正文、表格、设计文字、书眉、目录、代码和漫画嵌字，配置设定的每种字重和倾斜都包括在内（正文字体族要四种，因为`**`和`*`在其中排出粗体和斜体）。每个字体只按文档排出的字符加载，所以以`unicode-range`切片提供的字体族（拉丁扩展、希腊、阿拉伯，以及Google Fonts和Fontsource的中日韩切片）只取回文本需要的文件。
+排版测量时，引擎会使用当前字体集中已经就绪的字体。调用 `prepareFonts` 可以在首次构建前加载配置与文本所需的全部字体——涵盖正文、标题、列表、标注框的标题与正文、表格、设计文字、书眉、目录、代码清单和漫画嵌字，并包含配置设定的每一种字重与倾斜度（正文字体族需拉取四种，因为 `**` 和 `*` 会在其中排出粗体与斜体）。每种字体只按文档实际用到的字符集加载，因此以 `unicode-range` 切片发布的字体族（如拉丁扩展、希腊文、阿拉伯文，以及 Google Fonts 和 Fontsource 的中日韩切片）只会下载文稿真正涉及的分片文件。
 
 ```ts
 import { prepareFonts, buildDocument, buildDocumentWithFonts } from 'postext';
 
-// 宿主的文件：沿用PDF字体提供函数的约定，一个函数两处共用。
+// 宿主提供的字体解析器：沿用 PDF 字体提供函数的约定，一处编写多处复用。
 async function resolve(family: string, weight: number, style: 'normal' | 'italic') {
   const id = family.toLowerCase().replace(/\s+/g, '-');
   return `https://cdn.jsdelivr.net/npm/@fontsource/${id}@5/files/${id}-latin-${weight}-${style}.woff2`;
@@ -631,34 +633,34 @@ const report = await prepareFonts(content, config, { resolve });
 // report.loaded、report.missing、report.synthesized：{ family, weight, style }[]
 const doc = buildDocument(content, config);
 
-// 或者一次调用：准备、构建、加载页面用到却还没有的字体，再构建一次。
+// 或者一次调用完成全部流程：预加载字体、首次构建、补全页面实际用到却仍缺失的字体，再重新构建。
 const same = await buildDocumentWithFonts(content, config, { resolve });
 ```
 
-- **页面声明的字体**（一条`@font-face`规则、一个已添加的`FontFace`）通过字体集加载（`document.fonts.load`，在工作线程中是`self.fonts`）。**页面没有声明的字体**交给`resolve(family, weight, style, { text, codePoints })`，它返回一个文件（字节或URL）、多个文件（一个字体的各个切片）、表示一个切片或一段可变范围的`{ source, unicodeRange, weight, style }`，或者`null`。引擎等它们全部加载完毕，再按配置的顺序和每次返回的顺序（解析函数这样返回时，先latin，再latin-ext，再greek）作为`FontFace`添加，所以无论文件以什么顺序到达，字体集都相同。引擎还把它们注册到字体注册表中，[SVG图片](/zh/docs/configuration-resources#svg文字中的字体)和排版工作线程都从那里读取。解析函数也可以自己声明字体（添加一张样式表），然后返回`null`。
-- **报告**在`loaded`中列出已有着落的字体（由某个已加载的字体或已安装的字体族提供），在`missing`中列出仍然缺失的字体，在`synthesized`中列出浏览器会借另一个字重或倾斜合成出来的字体；`added`是根据解析函数返回的文件添加的`FontFace`的数量。`timeoutMs`（默认10 000）限定等待的时间，到时仍在加载的字体算作缺失。在没有字体集的环境（Node）中，`prepareFonts`什么也不做，并报告所有字体都已加载。
-- **`buildDocumentWithFonts(content, config, options)`**：准备字体，用`buildDocumentAsync`构建，读出页面实际排字所用的字体，加载其中字体集给不出来的（排出页面后才知道要用的字重，即使族内另一个字重可以顶替，也会向`resolve`索要），再构建一次（最多多构建两次）。`withLoadedFonts(build, options)`对任意构建函数做同样的事，适用于逐章构建的书，或返回多个文档的文件包（`buildBundle`）。`options.onFonts`接收最终的报告。
-- **构建之后**，文字排版所用而字体集给不出来的每个字体，都在`doc.contentWarnings`中列为`fontFallback`（见[文档中的警告](#文档中的警告)）。
+- **页面声明的字体**（已有的 `@font-face` 规则或 `FontFace` 实例）会直接通过字体集加载（浏览器中为 `document.fonts.load`，Worker 中为 `self.fonts`）。**页面尚未声明的字体**则交给 `resolve(family, weight, style, { text, codePoints })`：它可以返回单个文件（字节或 URL）、多个文件（同一字体的不同字符分片）、描述分片或可变轴范围的 `{ source, unicodeRange, weight, style }`，或 `null`。引擎等待所有资源下载完成，随后严格按照配置顺序以及解析器每次返回的顺序（例如解析器依次返回 latin、latin-ext、greek 分片）注册为 `FontFace`，从而保证无论网络包以何种次序到达，字体集的最终状态始终一致。引擎同时会将它们登记到内部字体注册表，供 [SVG 图片](/zh/docs/configuration-resources#svg文字中的字体)与排版 Worker 读取。解析函数也可以自行向页面注入样式表来声明字体，然后返回 `null`。
+- **加载报告**在 `loaded` 中列出已就绪的字体（由已加载的 `FontFace` 或系统本地安装的字体族提供），在 `missing` 中列出仍未找齐的字体，在 `synthesized` 中列出浏览器将借用族内其他字重或倾斜度合成出来的字体；`added` 则为根据解析器返回的文件新添加的 `FontFace` 数量。`timeoutMs`（默认 `10 000`）限定等待超时时间，超时仍未就绪的字体算作缺失。在没有字体集的环境（Node）中，`prepareFonts` 不做任何操作，直接报告所有字体均已就绪。
+- **`buildDocumentWithFonts(content, config, options)`**：先预加载字体，再用 `buildDocumentAsync` 构建，读出页面实际排字所需的字体，补齐字体集仍给不出的部分（有些字重在排完页面后才知道用到了——即便族内另一个字重可暂代顶替，依然会向 `resolve` 请求真实文件），然后再重新构建（最多额外构建两次）。`withLoadedFonts(build, options)` 可将同样的流程套用于任意构建函数，适合按章构建的整书，或返回多份文档的 `.postext` 文件包（`buildBundle`）。`options.onFonts` 接收最终的加载报告。
+- **构建完成后**，排版实际用到但字体集依然给不出来的字体，都在 `doc.contentWarnings` 中报告为 `fontFallback`（见[文档中的警告](#文档中的警告)）。
 
-**数字样式**。带有[`figureStyle`](/zh/docs/configuration-fonts-colors-viewers#数字样式)的样式用带特性的字体族排文本：名称是基础字体族名称加上`@`和OpenType特性（`EB Garamond@onum`）。`prepareFonts`和`resolve`收到的请求是基础字体族，引擎再用同样的文件加上`featureSettings`描述符声明带特性字体族的字体。布局worker的`FontPayload`为这种字体接受可选的`featureSettings`，`family`为带特性的字体族，缓冲区为基础字体族的文件。`configFeatureFamilies(config)`列出一份配置排文本所用的带特性字体族。在没有文件的字体中排文本的宿主程序，用`setFigureStyleFamilies((family) => boolean)`指明哪些字体族可以接受特性；其余字体族保留自身的数字。`baseFontFamily`和`featureFamilyParts`拆解这种名称，`withFigureStyle(fontFamily, figureStyle)`生成它，`freezeFontFeatures(bytes, features)`为不应用特性的Canvas（Node中的Skia）返回一份TrueType或OpenType文件副本，其`cmap`把字符映射到特性的单一替换给出的字形。
+**数字样式**。配置了 [`figureStyle`](/zh/docs/configuration-fonts-colors-viewers#数字样式) 的样式，会使用附带特性的衍生字体族来排字：其名称由基础字体族名加上 `@` 与 OpenType 特性标签组成（如 `EB Garamond@onum`）。`prepareFonts` 与 `resolve` 收到的请求依然是基础字体族，引擎随后会复用同一份字体字节加上 `featureSettings` 描述符来声明衍生字体族。排版 Worker 的 `FontPayload` 同样为这类字体接受可选的 `featureSettings` 字段：`family` 填衍生字体族名，`buffer` 传入基础字体族的文件即可。`configFeatureFamilies(config)` 可列出一份配置实际用到的全部衍生字体族名。在无法读取原始字体文件的环境中排字的宿主，可通过 `setFigureStyleFamilies((family) => boolean)` 指明哪些字体族支持这些特性，其余字体族保持默认数字。此外，`baseFontFamily` 与 `featureFamilyParts` 用于拆解这类名称，`withFigureStyle(fontFamily, figureStyle)` 用于生成它，而 `freezeFontFeatures(bytes, features)` 则为不支持动态特性渲染的 Canvas（如 Node 中的 Skia）返回一份 TrueType 或 OpenType 副本，其 `cmap` 表已将字符直接映射到特性单一替换给出的字形。
 
-之后才到达的字体，引擎会自己察觉。引擎为每个字体集记下它上次查看时每个字体族已加载了哪些字体；每次构建开始时再看一次（只在字体集变大、变小、正在加载或有字体加载完成时），并丢弃在字体有变化的字体族中测得的结果。`watchFonts(fontSet)`在字体加载的过程中做同样的事，无论一批加载带来多少个切片，每个动画帧最多处理一次；`onFontsChanged(listener)`告诉宿主哪些字体族变了，以便它重新排版页面：
+对于开始排版之后才迟到的字体，引擎也会主动察觉。引擎会为每个字体集记住上次检查时各字体族已就绪的字体；每次构建开始时再比对一次（仅当字体集发生增删、处于加载中或刚加载完成时），并剔除受影响字体族的旧测量结果。`watchFonts(fontSet)` 会在字体加载期间持续监听变更，无论单批加载返回多少分片，每个动画帧最多只处理一次；宿主可通过 `onFontsChanged(listener)` 获知哪些字体族发生了变化，从而及时触发重排：
 
 ```ts
 import { watchFonts, onFontsChanged } from 'postext';
 
-const stop = watchFonts();                         // 默认为document.fonts
+const stop = watchFonts();                         // 默认监听 document.fonts
 const off = onFontsChanged((families) => relayout());
 ```
 
-`prepareFonts`会在它加载字体的那个字体集上开始监视（`watch: false`则不开启）。
+`prepareFonts` 会在其加载字体的那个字体集上自动开启监听（传入 `watch: false` 可关闭）。
 
 ### 测量缓存
 
-文本测量是排版中开销最大的步骤。有两类缓存让它保持低开销：
+文本测量是排版中开销最大的步骤。有两级缓存能让重排保持轻快：
 
-- **由你持有的块缓存。**`createMeasurementCache()`返回一个`MeasurementCache`，它记住每个测量过的段落，键由段落的文本、字体、宽度、断行选项和当前的断词词典组成。把它作为`buildDocument`（或`buildDocumentAsync`）的第三个参数传入，就能在一次构建的各个放置遍之间和多次构建之间复用测量结果：每次按键都重新排版的编辑器，只需测量改动过的段落。不传缓存时，每一遍都会重新测量所有块。从缓存读出的段落与重新测量的段落完全相同，因此带缓存的构建与不带缓存的构建排出的每一行都一样；在postext 1.4.1中，缓存的段落会丢失“末行是孤字”的标记，孤字收紧和各栏齐底随后可能以不同方式断行。缓存记着填充它时的测量代次：某个字体族的字体到达或离开后，它在下一次查找时丢弃用该字体族排出的块，因此跨越字体加载保留下来的缓存，绝不会给出按回退字体测量的行。
-- **全局宽度缓存**。单词宽度按字体字符串缓存在模块状态中，页面中的所有构建共享；pretext也有自己的一份缓存。某个字体族的字体发生变化时（构建开始时、`watchFonts`、`prepareFonts`和`loadBundleFonts`），引擎丢弃该字体族的宽度；pretext的缓存没有按字体族的索引，只能整个清空。
+- **由你持有的块级缓存**。`createMeasurementCache()` 返回一个 `MeasurementCache` 实例，它记住每个已测量段落的结果，缓存键由文本、字体、栏宽、断行选项与当前断词词典共同决定。将它作为 `buildDocument`（或 `buildDocumentAsync`）的第三个参数传入，就能在单次构建的多轮排版间以及多次构建之间复用测量结果——在实时编辑器中每次按键重排时，只需重新测量改动过的段落。不传缓存时，每一轮都会重新测量全部内容块。从缓存取出的段落与重新测量的完全一致，因此启用缓存绝不会改变任何一行的断点（在 postext 1.4.1 中，缓存段落曾会丢失「末行孤字」标记，随后孤字收紧与各栏齐底可能出现断行差异）。缓存内部记录了数据填充时的测量代次：当某个字体族的新字体抵达或移除后，下次查找会自动丢弃该字体族排出的旧块，因此跨越字体加载周期保留的缓存，绝不会给出按回退字体测量的行宽。
+- **全局字宽缓存**。单词宽度按字体字符串缓存在模块级状态中，由同一页面内的所有构建共享；pretext 也各自维护一份缓存。当某个字体族的字体发生变化时（构建开始时、`watchFonts`、`prepareFonts` 与 `loadBundleFonts` 检测到变化），引擎会剔除该字体族的字宽缓存；pretext 的缓存由于不按字体族索引，则会整体清空。
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -666,70 +668,70 @@ import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurem
 const cache = createMeasurementCache();
 let doc = buildDocument(content, config, cache);
 
-// "EB Garamond"的一个字体加入了document.fonts：下一次构建会看到它，
-// 用同一个缓存，重新测量这个字体族。
+// "EB Garamond" 的新字体加入了 document.fonts：下一次构建会自动察觉，
+// 并沿用同一份缓存只重测这一个字体族。
 doc = buildDocument(content, config, cache);
 
-// 宿主更换了引擎看不到的字体（它自己的字体集）时，要告诉引擎：
-evictFontFamilies(['EB Garamond']);   // 该字体族的宽度和缓存的块
-clearMeasurementCache();              // 所有字体族
+// 若宿主更换了引擎无法察觉的字体（如自定义字体集），需手动通知引擎：
+evictFontFamilies(['EB Garamond']);   // 仅清除该字体族的字宽与块缓存
+clearMeasurementCache();              // 清除全部字体族
 ```
 
-对于逐段测量文本的应用，`cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)`和`cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)`接受与`measureBlock`、`measureRichBlock`相同的参数，最后再加上缓存。
+对于逐段直接测量文本的应用，`cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` 与 `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` 接受与 `measureBlock`、`measureRichBlock` 相同的参数，仅在末尾增加一个缓存参数。
 
 ### 断行器（WebAssembly）
 
-段落按Knuth–Plass算法断行。自postext 1.33起，引擎用一个以Rust编写、编译为WebAssembly的断行器来执行它（30 KB，随包提供）。它与TypeScript断行器选出相同的断点：同样的运算，同样的顺序；整本书的排版快约15%。无需任何设置：
+段落遵循 Knuth–Plass 算法进行全局最优断行。自 postext 1.33 起，引擎默认采用以 Rust 编写并编译为 WebAssembly 的断行器执行运算（体积约 30 KB，随包自带）。它与 TypeScript 断行器执行完全相同的算术运算与遍历顺序，选出的断点完全一致，但整本书的排版速度可提升约 15%。一切开箱即用，无需额外设置：
 
-- 在工作线程、Node和Bun中，处理第一个段落时就编译模块。
-- 在页面主线程上，浏览器只能异步编译这个大小的模块，因此它在后台编译，在此之前由TypeScript断行器处理。在第一次排版前`await initLineBreaker()`，即可从第一个段落起使用它；在没有WebAssembly的环境中它返回`false`。
-- 在没有WebAssembly，或内容安全策略拒绝它（`script-src`中没有`'wasm-unsafe-eval'`）的环境中，所有段落都由TypeScript断行器处理。
+- 在工作线程、Node 与 Bun 中，处理首个段落时即会即时编译 Wasm 模块。
+- 在浏览器主线程中，由于规范仅允许异步编译该大小的模块，它会在后台异步编译，就绪前由 TypeScript 断行器无缝处理。若希望从首个段落起便启用加速，可在第一次排版前 `await initLineBreaker()`；在不支持 WebAssembly 的环境中它会返回 `false`。
+- 在没有 WebAssembly，或内容安全策略拒绝执行（`script-src` 中未配置 `'wasm-unsafe-eval'`）的环境中，所有段落都会自动由 TypeScript 断行器处理。
 
-两者选出相同的断点，所以由哪一个处理都不会改变排版。`useWasmLineBreaker(false)`只用TypeScript断行器，便于比较两者。
+两者选出的断点完全相同，切换任何一方都不会改变版面输出。若需要对比测试两者差异，可调用 `useWasmLineBreaker(false)` 强制仅用 TypeScript 断行器。
 
 ```ts
 import { initLineBreaker, buildDocument } from 'postext';
 
-await initLineBreaker(); // 可选：第一次排版已会使用它
+await initLineBreaker(); // 可选：首次排版就已能用上它
 const doc = buildDocument({ markdown }, config);
 ```
 
 ### 同一页面中共享的全局状态
 
-Postext的部分状态存放在模块级变量中。同一个JavaScript realm中导入`postext`的所有代码共享这些状态：一个页面和它的脚本共享一份，而每个iframe、每个工作线程各有自己的一份。一个页面只有一个文档时不会察觉到这一点；一个页面中有多个文档（两个实时预览、一组示例）时就会：
+Postext 的部分状态保存在模块级变量中。在同一个 JavaScript realm 内导入 `postext` 的所有代码都会共享这些状态——同一页面及其脚本共享一份，而每个 `iframe` 与每个 Web Worker 则各有独立的一份。单文档页面通常不会察觉它的存在，但在同一页面中同时运行多份文档（例如两个并排实时预览或一组交互示例）时，需要留意以下共享点：
 
-- **资源图片**。`registerResourceImage(fileId, image)`填充一个以`fileId`为键的注册表，`renderPage`和`renderPageToCanvas`从中读取。两个文档都注册`figure.svg`时会共用这一项：最后一次注册生效，对两个文档都是如此。请给文件id加上各文档自己的前缀，并在文档移除时调用`unregisterResourceImage(fileId)`或`clearResourceImages()`。Canvas后端缓存的栅格图也按同样的键存放，随图片一起丢弃。
-- **文本测量**。测得的宽度按字体字符串和文本缓存，整个realm共享。某个字体族的字体到达或离开时，引擎为所有文档丢弃该字体族的宽度（见[排版前加载字体](#排版前加载字体)）；`clearMeasurementCache()`则全部丢弃。
-- **已解析的配置**。每个配置对象只解析一次，结果按该对象缓存。每次构建都先把对象与解析时的文本作比较（一次`JSON.stringify`，55 KB的整书配置约0.1 ms，240 KB的约1.5 ms），所以原地修改过的配置，无论改在哪一层（`config.bodyText.fontSize = …`、调色板中的一个颜色），都会重新解析。`invalidateConfig(config)`可以手动丢弃解析结果。`stableStringify`和`hashString`给出与键的顺序无关的内容键，供按配置缓存排版结果的宿主使用。
-- **断词语言**。每次构建都会把进程级的断词语言设为该文档的`bodyText.hyphenation.locale`。导出的`hyphenateText(text)`和`layoutDesignSlot`使用最近一次构建的语言，除非你显式传入：调用`hyphenateText(text, 'es')`。
-- **公式引擎**。整个realm只有一个MathJax引擎和一份已渲染公式的缓存；`initMathEngine()`为所有文档启动它。
-- **断行器**。整个realm只有一个WebAssembly断行器，只编译一次；`useWasmLineBreaker(false)`为所有文档关闭它。
+- **资源图片**。`registerResourceImage(fileId, image)` 会写入一个以 `fileId` 为键的全局注册表，`renderPage` 与 `renderPageToCanvas` 都从中读取图像。如果两个文档都注册了 `figure.svg`，后一次注册就会覆盖前者并同时影响两份文档。请为各文档的 `fileId` 加上专属前缀，并在文档销毁时调用 `unregisterResourceImage(fileId)` 或 `clearResourceImages()` 释放。Canvas 后端缓存的栅格图也按同一键值存放，并随图片一并清理。
+- **文本测量**。测得的字宽按字体字符串与文本内容缓存，由整个 realm 共享。当某个字体族的字体到达或移除时，引擎会统一清除所有文档中该字体族的宽度缓存（见[排版前加载字体](#排版前加载字体)）；`clearMeasurementCache()` 则会清空全部缓存。
+- **已解析的配置**。每个配置对象只解析一次，结果按键引用缓存。每次构建都会先比对配置对象与上次解析时的文本快照（执行一次 `JSON.stringify`，55 KB 的整书配置约耗时 0.1 ms，240 KB 约 1.5 ms），因此无论原地修改哪一嵌套层级的属性（如 `config.bodyText.fontSize = …` 或调色板中的某项颜色），都会触发重新解析。也可调用 `invalidateConfig(config)` 手动清除解析缓存。`stableStringify` 与 `hashString` 可生成与键顺序无关的内容指纹，供宿主按配置缓存排版结果时使用。
+- **断词语言**。每次构建都会把进程级的当前断词语言更新为该文档的 `bodyText.hyphenation.locale`。导出的 `hyphenateText(text)` 与 `layoutDesignSlot` 会使用最近一次构建的语言，除非显式传入目标语言：例如 `hyphenateText(text, 'es')`。
+- **公式引擎**。整个 realm 共享唯一的 MathJax 引擎及已渲染公式缓存；`initMathEngine()` 会为所有文档统一初始化它。
+- **断行器**。整个 realm 共享唯一的 WebAssembly 断行器，全局只编译一次；`useWasmLineBreaker(false)` 也会为所有文档同步关闭它。
 
-最简单的隔离方式是每个文档一个realm：每个实时示例一个iframe（CodePen嵌入就是一个iframe），或者每个文档一个[排版工作线程](#在web-worker中运行排版)，用于隔离测量和断词（图片仍在页面上注册）。
+最稳妥的隔离方案是「每个文档一个 realm」：例如为每个实时示例分配独立的 `iframe`（CodePen 嵌入块自身就是独立 `iframe`），或为每份文档启用独立的[排版工作线程](#在web-worker中运行排版)，从而彻底隔离文本测量与断词语言（资源图片注册表仍在主页面侧共享）。
 
 ### Word文档（`postext/word`）
 
-`postext/word`子路径不借助DOM写出和读取Word文档（`.docx`），可在浏览器、Worker或Node中运行。沙盒的Word对话框，以及命令行的`docx`和`import-docx`，都建立在它上面（见[命令行 › docx和import-docx](/zh/docs/command-line#docx和import-docx)和[沙盒 › Word文档](/zh/docs/sandbox-books-saving#word文档)）。postext 1.68起。
+`postext/word` 子路径无需依赖 DOM 即可读写 Word 文档（`.docx`），可在浏览器、Worker 或 Node 中运行。Sandbox 的 Word 对话框，以及命令行的 `docx` 与 `import-docx` 子命令，都构建在它之上（见[命令行 › docx和import-docx](/zh/docs/command-line#docx和import-docx)与[沙盒 › Word文档](/zh/docs/sandbox-books-saving#word文档)）。自 postext 1.68 起提供。
 
 ```ts
 import { buildDocument } from 'postext';
 import { semanticDocx, facsimileDocx, planWordFonts, isExportedDocx, applyDocxEdits } from 'postext/word';
 import { decompressWoff2 } from 'postext-pdf';
 
-const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // 导出和导入时使用相同的id
+const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // 导出和导入时保持相同的章节 id
 
-// 版式：连续的文字，套用书的设计，嵌入书中的字体。
+// 版式导出：连续排布的正文，套用全书设计并嵌入字体。
 const fonts = await planWordFonts(faces, { decompressWoff2 });   // faces: { family, weight, style, files }[]
 const formatted = await semanticDocx({ chapters, config, resources, resourceBytes, fonts, title: 'Field notes' });
 
-// 语义：同样的文字，只有内容，用朴素的Word样式。
+// 语义导出：相同正文，仅保留结构语义与朴素的 Word 默认样式。
 const semantic = await semanticDocx({ chapters, config, resources, resourceBytes, design: 'plain', title: 'Field notes' });
 
-// 页面摹本：排好的页面，每一行放在固定的文本框中。
+// 页面摹本：按排定版面逐行放入固定位置文本框。
 const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
 const facsimile = await facsimileDocx({ docs, chapters, resources, resourceBytes, fonts });
 
-// 校改后的文件，合并到书的当前版本中。
+// 将校改后的 Word 文件合并回当前书稿。
 if (isExportedDocx(edited)) {
   const result = applyDocxEdits(edited, { chapters: current, resources });
   for (const e of result.edits) console.log(e.status, e.reason ?? '', e.before, '→', e.after);
@@ -737,18 +739,18 @@ if (isExportedDocx(edited)) {
 }
 ```
 
-- <strong>`semanticDocx(options)`</strong>返回解析为`.docx`字节（`Uint8Array`）的Promise。它接受`chapters`（`{ id, title?, markdown }`）、`config`、带`resourceBytes(fileId)`（提供图片字节）的`resources`、`rasterizeSvg(svg, width, height)`（生成Word在SVG旁需要的PNG；没有它时SVG不导出）、`fonts`（`planWordFonts`给出的方案）、`title`、`author`、`date`（固定的ISO日期让字节可复现）和`onWarning`（报告Word按自己方式排的内容，`{ code, message, chapter? }`）。公式需要TeX到Word的转换器，首次使用时加载；加载不了时公式保持为TeX，并给出`mathUnavailable`警告。`design`决定外观：`'book'`（默认）在Word允许的范围内套用书的设计，`'plain'`只写内容，用A4页面、单栏和Arial，以及说明各部分身份的Word样式。
-- <strong>`facsimileDocx(options)`</strong>接受`docs`（按`chapters`的顺序，每章一个`VDTDocument`，即生成PDF的印刷链），以及同样的`resources`、`resourceBytes`、`rasterizeSvg`、`fonts`、`title`、`author`、`date`和`onWarning`。`onProgress(done, total)`按写出的页数计数。它写出页面摹本：每一行按PDF印出的样子放在固定的文本框中，用来在桌面版Word中查看排版。`formattedDocx`是它的旧名，仍然保留。
-- <strong>`planWordFonts(faces, options)`</strong>把书中的字体（`{ family, weight, style, files }`：WOFF2或sfnt，unicode-range分片数量不限）转成Word嵌入用的静态TrueType字体。`decompressWoff2`（`postext-pdf`导出的那个）用来读取WOFF2；`usedText`和`fontStrings`去掉导出用不到的分片和字体；`familySuffix`（默认`' PTX'`）加在每个嵌入的字体族名后。它的`warnings`列出未嵌入的字体（`restricted`、`cff`、`variable`、`missing`、`merge-failed`），以及只为预览和打印而嵌入的字体（`preview-print`）。
-- <strong>`isExportedDocx(bytes)`</strong>判断文件是否带有导出对照表，从不抛出异常。`readExportMap(files)`从解压后的部件（fflate的`unzipSync`）读取对照表本身：`exportId`、`variant`、`engine`、各章及其哈希，以及导出文字的副本。
-- <strong>`applyDocxEdits(bytes, { chapters, resources })`</strong>是同步函数。它返回应用了校改的全部章节（`chapters`）、题注、说明、替代文字或表格单元格有变化的资源的深拷贝（`resources`），以及`edits`、`comments`、`variant`（`formatted`、`semantic`或`facsimile`）、`writer`、`design`、`exportId`和`changed`。每项修改带有`chapter`，或`resourceId`和`field`（`caption`、`note`、`alt`、`cell:<行>:<列>`），当前文字中的`start`和`end`，`before`、`after`，`kind`（`text`、`format`、`paragraph`、`tracked`），以及`status`和对应的`reason`：`applied`、`conflict`（`changed-since-export`、`target-missing`、`no-snapshot`、`overlap`）或`rejected`（`generated`、`citation`、`citation-part`、`format-crosses-markup`、`format-partial`、`bookmarks-lost`、`resource-removed`）。引用中的修改还带有`citation`和`citationPart`。每条批注带有`author`、`text`和位置（不在导出文字上的批注，`start`为-1）。不是导出的`.docx`的文件会抛出`DocxReadError`。章的id必须与导出时相同：针对未知章的修改只报告，不应用。
+- <strong>`semanticDocx(options)`</strong> 返回解析为 `.docx` 字节（`Uint8Array`）的 Promise。它接收 `chapters`（`{ id, title?, markdown }`）、`config`、搭配 `resourceBytes(fileId)`（提供图片字节）的 `resources`、`rasterizeSvg(svg, width, height)`（生成 Word 在 SVG 旁需要的 PNG 后备图；未提供时 SVG 不导出）、`fonts`（由 `planWordFonts` 生成的嵌入方案）、`title`、`author`、`date`（传入固定的 ISO 日期可确保输出字节完全可复现）以及 `onWarning`（上报 Word 只能按自身规则排印的内容，格式为 `{ code, message, chapter? }`）。文档中的公式需要依赖 TeX 转 Word 转换器（首次使用时按需加载）；若加载失败，公式将保留为 TeX 文本并触发 `mathUnavailable` 警告。`design` 选项控制导出外观：`'book'`（默认）会在 Word 能力允许的范围内尽量还原书稿设计，`'plain'` 则仅导出内容，采用 A4 单栏与 Arial 字体，并以规范的 Word 样式标识各段落角色。
+- <strong>`facsimileDocx(options)`</strong> 接收 `docs`（按 `chapters` 顺序排列、每章一份 `VDTDocument`，即交付 PDF 印刷链的版面树），以及相同的 `resources`、`resourceBytes`、`rasterizeSvg`、`fonts`、`title`、`author`、`date` 与 `onWarning`；`onProgress(done, total)` 按已完成写出的页数上报进度。它生成「页面摹本」：将每一行完全按照 PDF 印出的位置放入固定坐标的文本框中，方便在桌面版 Word 里直观审阅排版效果。旧名 `formattedDocx` 仍作为别名保留。
+- <strong>`planWordFonts(faces, options)`</strong> 将书稿字体（`{ family, weight, style, files }`：支持 WOFF2 或 sfnt 格式，不限 `unicode-range` 分片数量）整理为可供 Word 嵌入的静态 TrueType 字体。`decompressWoff2`（即 `postext-pdf` 导出的解压函数）用于读取 WOFF2；传入 `usedText` 与 `fontStrings` 可过滤掉导出用不到的分片和字型；`familySuffix`（默认 `' PTX'`）会追加到每个嵌入字体族名末尾以防冲突。返回的 `warnings` 会列出未能嵌入的字体（`restricted`、`cff`、`variable`、`missing`、`merge-failed`），以及仅限预览与打印的字体（`preview-print`）。
+- <strong>`isExportedDocx(bytes)`</strong> 检测文件是否包含 Postext 导出对照表，且从不抛出异常。`readExportMap(files)` 则从解压后的包内部件（例如 fflate 的 `unzipSync` 结果）中读取对照表本身：`exportId`、`variant`、`engine`、各章信息及其哈希值，以及导出时的原文快照。
+- <strong>`applyDocxEdits(bytes, { chapters, resources })`</strong> 为同步函数。它返回已合并校改的完整章节列表（`chapters`）、题注/说明/替代文本/表格单元格发生过改动的资源深拷贝（`resources`），以及 `edits`、`comments`、`variant`（`formatted`、`semantic` 或 `facsimile`）、`writer`、`design`、`exportId` 与 `changed` 标志。每项修改均记录了所属 `chapter`（或 `resourceId` 与 `field`：`caption`、`note`、`alt`、`cell:<行>:<列>`）、在当前文本中的 `start` 与 `end`、`before` 与 `after`、`kind`（`text`、`format`、`paragraph`、`tracked`），以及处理状态 `status` 和对应 `reason`：`applied`、`conflict`（`changed-since-export`、`target-missing`、`no-snapshot`、`overlap`）或 `rejected`（`generated`、`citation`、`citation-part`、`format-crosses-markup`、`format-partial`、`bookmarks-lost`、`resource-removed`）。涉及引文的修改还会附带 `citation` 与 `citationPart`。每条批注包含 `author`、`text` 与位置（未落在导出原文上的批注，其 `start` 为 `-1`）。传入非 Postext 导出的 `.docx` 文件会抛出 `DocxReadError`。各章 `id` 必须与导出时一致：指向未知章节的修改只会记录在结果中，不会被应用。
 
-其他任何Word文件，都借助样式模板读成Markdown：
+其他任意 Word 文档，均可借助样式映射模板读入并转为 Markdown：
 
 ```ts
 import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
 
-const word = readDocx(bytes);                                    // Uint8Array或ArrayBuffer
+const word = readDocx(bytes);                                    // 支持 Uint8Array 或 ArrayBuffer
 const template = parseTemplate(word.embeddedTemplate) ?? emptyTemplate();
 const report = analyzeDocx(word, template, config);              // report.verdict、report.findings
 const { chapters, pictures, tables } = wordToPostext(word, {
@@ -756,18 +758,18 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 });
 ```
 
-- <strong>`readDocx(bytes)`</strong>把文件读成一个Word模型：其中有它的样式、段落、注释和图片，文档的`title`，以及文件所带的导入模板（`embeddedTemplate`，postext 1.67及以前的Word导出会写入）。不是Word文档的文件会抛出`DocxReadError`。
-- <strong>`wordToPostext(word, settings)`</strong>把模型转换为章节（`{ title, markdown }`）、图片和表格。模板把每个Word样式对应到配置中的一个标题、段落样式、框、引文或题注。`chapters: 'split'`在每个一级标题处开始新的一章，`'single'`只保留一章。图片（`id`、`media.bytes`、`caption`、`alt`）和表格（`id`、`model`、`caption`）由宿主作为资源存储；`skippedPictures`列出被略去的EMF、WMF和TIFF图片。
-- <strong>`analyzeDocx(word, template, config)`</strong>是沙盒在导入前显示的质量报告：用到的样式、有多少段落套用了样式，以及`directFormatting`、`manualHeadings`、`typedNumbering`等发现，每项都附有数量和示例。
-- <strong>`wordStyleTracking(word, template, config)`</strong>和<strong>`applyStyleTracking(config, tracking)`</strong>把Word样式的字间距带到配置中没有设置字间距的样式上。
+- <strong>`readDocx(bytes)`</strong> 将文件解析为 Word 文档模型，包含样式表、段落、批注、图片、文档 `title` 以及内嵌导入模板（`embeddedTemplate`，postext 1.67 及更早版本的 Word 导出会写入该信息）。非 Word 文档会抛出 `DocxReadError`。
+- <strong>`wordToPostext(word, settings)`</strong> 将模型转换为章节（`{ title, markdown }`）、图片与表格。映射模板把每个 Word 样式分别对应到配置中的标题、段落样式、框、引文或题注。`chapters: 'split'` 会在每个一级标题处拆分新章，`'single'` 则保留为一整章。图片（`id`、`media.bytes`、`caption`、`alt`）与表格（`id`、`model`、`caption`）由宿主作为资源存储；`skippedPictures` 则列出被略去的 EMF、WMF 与 TIFF 图片。
+- <strong>`analyzeDocx(word, template, config)`</strong> 生成 Sandbox 在导入前展示的质量报告：包括用到的样式、有多少段落规范套用了样式，以及 `directFormatting`、`manualHeadings`、`typedNumbering` 等问题发现，每项均附带统计数量与示例。
+- <strong>`wordStyleTracking(word, template, config)`</strong> 与 <strong>`applyStyleTracking(config, tracking)`</strong> 用于将 Word 样式的字间距设置带入配置中尚未设定字间距的对应样式。
 
 ### 供人确认的建议（`postext/review`）
 
-`postext/review` 子路径以配置的纯函数形式提供 Sandbox 提出的语言默认设置和框样式合并，供其他宿主提出、由用户确认：见[WebMCP › 供人确认的建议（`postext/review`）](/zh/docs/webmcp#供人确认的建议postextreview)。自 postext 1.102 起提供。
+`postext/review` 子路径以纯函数形式提供 Sandbox 推荐的语言默认配置与框样式合并方案，供其他宿主在界面中生成建议并由用户确认：详见[WebMCP › 供人确认的建议（`postext/review`）](/zh/docs/webmcp#供人确认的建议postextreview)。自 postext 1.102 起提供。
 
 ### InDesign包（`postext-idml`）
 
-`postext-idml`包把排好的页面写成InDesign Markup包（`.idml`），供设计人员在InDesign中完成全书，也把`.idml`读成Postext的书。导出和Word的页面摹本一样建立在页面的显示列表上，不需要DOM。命令行的`idml`就建立在它上面（见[命令行 › idml](/zh/docs/command-line#idml)）。自postext 1.76起它是独立的包（`npm install postext-idml`；在JSR上是`@postext/idml`），需要postext 1.76或更高版本；postext 1.71至1.75中，导出是`postext/idml`子路径，1.76起不再有这个子路径。
+`postext-idml` 包既能将排定版面写出为 InDesign Markup 文档包（`.idml`），供设计师在 InDesign 中完成最终印前精修，也能将 `.idml` 文件读回为 Postext 书稿。导出流程与 Word 页面摹本一样直接基于页面的显示列表构建，不需要 DOM；命令行的 `idml` 子命令即构建在它之上（见[命令行 › idml](/zh/docs/command-line#idml)）。自 postext 1.76 起它作为独立包发布（`npm install postext-idml`；在 JSR 上为 `@postext/idml`），需要 postext 1.76 或更高版本；在 postext 1.71 至 1.75 中它曾作为 `postext/idml` 子路径存在，1.76 起该子路径已移除。
 
 ```ts
 import { buildDocument } from 'postext';
@@ -777,14 +779,14 @@ const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources
 const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: '野外笔记' });
 ```
 
-- <strong>`idmlDocument(options)`</strong>返回包的字节（`bytes`，一个`Uint8Array`），使用`images: 'link'`时还返回要写在它旁边的图片（`links`：`{ path, bytes }`，路径如`Links/photo.jpg`，相对于`.idml`）。它接受`docs`（每章一个`VDTDocument`，按书中顺序）、提供图片字节的`resourceBytes(fileId)`、`images`（默认`'embed'`，或`'link'`）、`title`、给出InDesign字体样式名的`fontStyleName(family, weight, italic)`（默认由字重和倾斜推出`Regular`、`Bold Italic`……；字体自己的样式名不同时，例如`Roman`，请返回这些名称）、按角色为模板页框以外的文字指定段落样式的`styleNames`（`body`、`heading`、`list`……）、`forms`（默认`true`：带表单域的行内标签成为InDesign表单域）和`onWarning`（`{ code, message }`）。
-- `lineBreaks`取`'keep'`（默认）或`'reflow'`。取`'keep'`时，每一行都在Postext断行的位置结束，行末是强制换行，行内文字标为不换行，并带有自己的行距，因此InDesign显示的行与PDF相同。取`'reflow'`时，由InDesign的排版器重新给段落断行：框、样式、文字和首行基线来自Postext，换行可能不同。`spreads`取`'facing'`（每个跨页两页，分列书脊两侧，第一页单独一页）或`'single'`（每个跨页一页）；设了对称页边距（`page.margins.mirror`）的书默认为`'facing'`，其他的书默认为`'single'`。`fontFile(family, weight, italic)`返回某个字形的字体文件（TrueType或OpenType字节；WOFF2须先解码）：这样包就按字体文件名称表里的名称给每个字形命名，InDesign正是按这个名称找字体，结果里还带有`fonts`（`{ path, bytes }`，写到`.idml`旁边的`Document fonts/<文件>`）。`inlineObjects`（默认`true`）把行内的公式、乐谱和色块写成行内定位对象；设为`false`则不写出，并给出`text.inline`警告。
-- 页面按成品尺寸排在对页的跨页或单页的跨页中（`spreads`），所在的章节带有页码的样式（阿拉伯数字或罗马数字）和每一段页码的起始号，第一页的出血作为文档的出血。线条、方框、路径和图片成为直线、矩形、多边形和图形框；作者定义的CMYK颜色成为印刷色色板，`colorPalette`为其命名时沿用调色板中的名称。
-- 模板页每个框的文字是一个文本框和一篇文章，套用以该框的标注框样式命名的段落样式；用`next`串接的框通过串接的文本框共用一篇文章，被换框截断的段落仍是一个段落。模板页框以外的文字每个块一个文本框，放在Postext排定的位置。经适配缩小了文字的框（`fit.shrinkText`）保留缩小后的字号和行距，缩进、制表位和段落间距随之缩小（框的内边距不变）。列表项的标记放在段落开头，后接一个制表符，并使用悬挂缩进。段落保留缩进（左缩进、首行缩进和右缩进，按Postext排定各行的位置读出）、带对齐方式和前导符的制表位，以及段后间距；段落样式取第一个段落的这些值，框的内边距成为文本框的内边距。强制换行仍是强制换行。行内标签的文字留在正文中，它的底框（填色和描边）是文字后面的一个矩形，空的行内标签用细空格占位。
-- 带表单域的行内标签（`field="…"`，见[PDF输出 › 表单域](/zh/docs/configuration-pdf-output#表单域)）成为放在其底框上的InDesign表单域，用行内标签的填色和描边绘制：文字和数字用文本字段（以表单域命名，采用行内标签文字的字号，带`multiline`、`readonly`、`required`和`tooltip`），选项用组合框（带选项），复选框带两种外观（值表明选中时默认勾选）。表单域的文字不放进正文，正文保留它的位置。InDesign的表单域不支持默认值、数字格式、计算和对齐：这些信息由表单域的脚本标签携带（`postext:value`、`postext:format`，以及与`calc`属性写法相同的`postext:calc`，包括数字和嵌套计算），并给出`field.value`或`field.script`警告。设`forms: false`时，这些行内标签按普通行内标签写出，值作为文字。
-- 表格写成InDesign表格；表格的圆角外框写成直角（`table.radius`）。行内的公式、乐谱和色块是所在行里的定位对象。链接是InDesign的超链接，指向URL或某一页。保留行时，从右到左的文字写成从右到左的文章；用`lineBreaks: 'reflow'`时写成从左到右，并给出`text.rtl`警告。竖排文字写成竖排文章，每一列字是一行；带不进InDesign的内容（着重号）给出`text.vertical.*`警告。SVG图片按SVG置入，InDesign 2020及以后的版本可以读取（`image.svg`）。
+- <strong>`idmlDocument(options)`</strong> 返回文档包字节（`bytes`，类型为 `Uint8Array`）；使用 `images: 'link'` 时还会返回需写在其旁边的链接图片（`links`：`{ path, bytes }`，路径形如 `Links/photo.jpg`，相对于 `.idml`）。它接收 `docs`（每章一份 `VDTDocument`，按全书顺序排列）、提供图像字节的 `resourceBytes(fileId)`、`images`（默认 `'embed'`，或 `'link'`）、`title`、给出 InDesign 字体样式名的 `fontStyleName(family, weight, italic)`（默认由字重与倾斜度推导 `Regular`、`Bold Italic` 等；若字体自身样式名不同，例如 `Roman`，请返回对应名称）、按角色为模板页框外文字指定段落样式的 `styleNames`（`body`、`heading`、`list` 等）、`forms`（默认 `true`，将带表单域的行内标签导出为 InDesign 表单域）以及 `onWarning`（`{ code, message }`）。
+- `lineBreaks` 支持 `'keep'`（默认）或 `'reflow'`。取 `'keep'` 时，每一行都在 Postext 原定断点处以强制换行结束，行内文字标为不换行并保留自有行距，从而确保 InDesign 中呈现的换行与 PDF 完全一致；取 `'reflow'` 时，则交由 InDesign 的排版器重新给段落断行——文本框、样式、正文与首行基线来自 Postext，换行位置可能有所变化。`spreads` 支持 `'facing'`（对页跨页，两页分列书脊两侧且首页独立成页）或 `'single'`（单页跨页）；开启了对称页边距（`page.margins.mirror`）的书默认为 `'facing'`，其余默认为 `'single'`。`fontFile(family, weight, italic)` 用于提供各字形的字体文件（TrueType 或 OpenType 字节；WOFF2 须提前解压）：这样文档包便会按字体文件名称表里的名称给每个字形命名，使 InDesign 得以准确匹配字体，同时返回结果还会携带 `fonts`（`{ path, bytes }`，可写入 `.idml` 同级的 `Document fonts/<文件>`）。`inlineObjects`（默认 `true`）会将行内公式、乐谱与色块导出为行内定位对象；设为 `false` 时则不写出，并给出 `text.inline` 警告。
+- 页面按成品尺寸排布在对页或单页跨页中（`spreads`），所属章节附带页码样式（阿拉伯数字或罗马数字）与各分段页码的起始号，首页出血设则作为整个文档的出血设定。线条、方框、路径与图片分别转为直线、矩形、多边形与图形框；作者定义的 CMYK 颜色转为印刷色色板，若 `colorPalette` 为其命名则会沿用调色板中的名称。
+- 模板页每个框中的文字会导出为一个文本框与一篇文章（Story），套用以该框标注框样式命名的段落样式；通过 `next` 串接的框会共用一篇文章，跨框断开的段落依然保持为同一个段落。模板页框之外的文字则按块分别生成文本框，放在 Postext 排定的精确位置。经适配缩小了文字的框（`fit.shrinkText`）保留缩小后的字号与行距，缩进、制表位与段落间距随之等比缩放（框内边距不变）。列表项的标记置于段首并后接制表符，同时配置好悬挂缩进。段落保留左缩进、首行缩进与右缩进（依据 Postext 排定各行的位置读出）、带对齐方式与前导符的制表位以及段后间距；段落样式取首个段落的上述参数，框的内边距成为文本框的内边距。强制换行仍保持为强制换行。行内标签文字留在正文中，其底框（填色与描边）化作文字后方的矩形，空标签以细空格占位。
+- 带表单域的行内标签（`field="…"`，见[PDF输出 › 表单域](/zh/docs/configuration-pdf-output#表单域)）会导出为放在底框之上的 InDesign 表单域，沿用行内标签的填色与描边绘制：文本与数字转为文本字段（以表单域名命名、采用标签字号，带有 `multiline`、`readonly`、`required` 与 `tooltip`），选项转为组合框（附带选项），复选框带有双态外观（当值指示选中时默认勾选）。表单域的值不放进正文，但正文为其保留位置。由于 InDesign 表单域不支持默认值、数字格式、计算与对齐，这些信息由表单域的脚本标签携带（`postext:value`、`postext:format` 以及与 `calc` 属性写法相同的 `postext:calc`，包括数字与嵌套计算），并给出 `field.value` 或 `field.script` 警告。设为 `forms: false` 时，这些标签按普通行内标签写出，值作为正文。
+- 表格导出为 InDesign 表格；表格的圆角外框会写为直角（`table.radius`）。行内公式、乐谱与色块成为所在行内的定位对象。链接转化为 InDesign 超链接，指向 URL 或文档某一页。保留断行时，从右向左的文字写成从右向左的文章；使用 `lineBreaks: 'reflow'` 时写成从左向右，并给出 `text.rtl` 警告。竖排文字写成竖排文章，每一列字即是一行；无法带入 InDesign 的特性（着重号）给出 `text.vertical.*` 警告。SVG 图片按原始 SVG 置入，InDesign 2020 及以后版本可以直接读取（`image.svg`）。
 
-反过来，`idmlToPostext`读取`.idml`，返回一本Postext书的各章（Markdown）、配置和资源，并附一份报告，说明读到了什么，以及哪些内容在Postext中没有对应：
+反过来，`idmlToPostext` 能读取 `.idml` 文件并还原出一套 Postext 书稿（各章 Markdown、配置与资源），同时附带一份诊断报告，说明解析到了什么以及哪些特性在 Postext 中没有对应表达：
 
 ```ts
 import { createBundle } from 'postext/bundle';
@@ -795,50 +797,50 @@ console.log(result.report.verdict, result.report.findings);
 const { bytes: book } = await createBundle(importBundleInput(result));
 ```
 
-- <strong>`idmlToPostext(bytes, options)`</strong>是同步的。`layout`取`'pages'`（逐页跟随原稿的模板页）、`'flow'`（连续排版的书）或`'auto'`（默认：由导入器决定，并在`reason`中说明理由）。`linkBytes(link)`提供链接图片的字节（`link.name`、`link.uri`）；嵌入的图片从包里读取，没有得到字节的链接列在`missingLinks`中。结果包含`chapters`（`{ title, markdown }`）、`config`（只含文档设定的内容）、`resources`及其`files`、书所需的`fonts`（只有名称：`.idml`不带字体文件）和`report`：一个`verdict`（`faithful`、`approximate`或`lossy`）和若干`findings`，每条带有`severity`（`info`、`warning`、`loss`）、`message`、`count`和`examples`。<strong>`importBundleInput(result)`</strong>是`postext/bundle`中`createBundle`的输入。
-- 原稿用强制换行结束的行仍是书里的行：导入器会开启`bodyText.justifyHardBreaks`。从Postext导出的书读回来时行不变。在InDesign中制作的文档读入时有损失，报告会逐项列出。命令行用[`postext import-idml`](/zh/docs/command-line#import-idml)导入，Sandbox从书库面板的[新建菜单](/zh/docs/sandbox-books-saving#导入indesign文档)导入；要重现原书的版式，仍建议使用[智能体技能](/zh/docs/skill)，两种方式的比较见[InDesign：导入、导出与移植](/zh/docs/indesign)。自postext 1.78起，`spreads`也是命令行的选项（`--spreads`）。
-- <strong>`readIdml(bytes)`</strong>和<strong>`inspectIdml(doc)`</strong>是可以单独使用的类型化读取器：前者把包读成`IdmlDocument`，后者给出它的摘要（页面、文章、字体、用到的样式、图片）。<strong>`openIdmlArchive(zip)`</strong>读取压缩的打包文件。
+- <strong>`idmlToPostext(bytes, options)`</strong> 为同步函数。`layout` 支持 `'pages'`（逐页跟随原稿的模板页）、`'flow'`（连续流式排版的书稿）或 `'auto'`（默认：由导入器自动判断并在 `reason` 中说明理由）。`linkBytes(link)` 用于提供链接图片的字节（含 `link.name`、`link.uri`）；嵌入包内的图片直接从包里读取，未获取到字节的链接列在 `missingLinks` 中。返回结果包含 `chapters`（`{ title, markdown }`）、`config`（仅含文档实际设定的内容）、`resources` 及其 `files`、书所需的 `fonts`（仅名称：`.idml` 不携带字体文件）以及 `report`——一个综合结论 `verdict`（`faithful`、`approximate` 或 `lossy`）与若干 `findings`（每条带有 `severity`：`info`、`warning`、`loss`，以及 `message`、`count` 与 `examples`）。<strong>`importBundleInput(result)`</strong> 可直接生成供 `postext/bundle` 中 `createBundle` 使用的输入。
+- 原稿中以强制换行结尾的行在书稿中仍会保留：导入器会自动开启 `bodyText.justifyHardBreaks`。从 Postext 导出的书籍再重新读回时，各行位置保持不变；而在 InDesign 中直接制作的文档读入时若存在损失，报告会逐项列出。命令行可通过 [`postext import-idml`](/zh/docs/command-line#import-idml) 导入，Sandbox 则从书库面板的[新建菜单](/zh/docs/sandbox-books-saving#导入indesign文档)导入。若要高度重现原书版式，仍建议使用[智能体技能](/zh/docs/skill)，两种途径的对比见[InDesign：导入、导出与移植](/zh/docs/indesign)。自 postext 1.78 起，`spreads` 也已成为命令行选项（`--spreads`）。
+- <strong>`readIdml(bytes)`</strong> 与 <strong>`inspectIdml(doc)`</strong> 是可单独使用的类型化读取器：前者将文件包读入为 `IdmlDocument`，后者给出其结构摘要（页面、文章、字体、已用样式、图片）。<strong>`openIdmlArchive(zip)`</strong> 用于读取压缩的打包文件。
 
 ## 在Web Worker中运行排版
 
-**这是在浏览器中使用Postext的推荐方式**。只要你构建的是交互式的东西，比如实时预览、编辑器、随尺寸变化的查看器或沙盒式的练习场，就应通过`postext/worker`导出的`createLayoutWorker()`运行流水线。界面代码不要在主线程上直接调用`buildDocument`。
+**这是在浏览器中使用 Postext 的推荐方式**。只要你在开发交互式应用——无论是实时预览、在线编辑器、自适应尺寸的阅读器，还是沙盒式的练习场——都应当通过 `postext/worker` 导出的 `createLayoutWorker()` 运行流水线，避免在主线程直接调用 `buildDocument`。
 
-Postext提供一个专用的Web Worker入口`postext/worker`，把流水线移出主线程。我们预计大多数集成都会走这条路：沙盒的Canvas、HTML和PDF视口通过同一个`useLayoutWorker` hook（`packages/postext-sandbox/src/worker/useLayoutWorker.ts`）共享同一个`createLayoutWorker()`句柄，并且只保留最新的一次构建（“后到者胜出”）：新的按键会在进行中的构建完成之前就把它中止。
+Postext 提供了专用的 Web Worker 入口 `postext/worker`，将排版计算完全移出主线程。绝大多数浏览器集成都应走这条路径：事实上，Sandbox 自身的 Canvas、HTML 与 PDF 视口正是通过同一个 `useLayoutWorker` hook（`packages/postext-sandbox/src/worker/useLayoutWorker.ts`）共享单一 `createLayoutWorker()` 句柄，并采用「以新代旧（后到者胜出）」的调度模式——新的按键会在前一次构建尚未完成时就把它中止。
 
-概括起来，标准集成是：
+概括而言，标准集成只需五步：
 
-1. **创建**：每个视口用`createLayoutWorker()`创建一次工作线程。
-2. **注册字体**：每个字体族一次，通过`registerFonts(payloads)`发送可转移的`ArrayBuffer`。
-3. **构建**：调用`build(content, config, { signal })`，每次都传入新的`AbortSignal`，以便取消过时的构建。
-4. **取代**：在开始下一次构建*之前*中止上一次构建的signal，这就是“后到者胜出”模式。
-5. **释放**：持有工作线程的组件卸载时释放它。
+1. **创建**：每个视口通过 `createLayoutWorker()` 创建一次工作线程。
+2. **注册字体**：每个字体族注册一次，通过 `registerFonts(payloads)` 传入可转移的 `ArrayBuffer`。
+3. **构建**：调用 `build(content, config, { signal })`，每次传入全新的 `AbortSignal` 以便随时取消过时任务。
+4. **以新代旧**：在发起下一次构建**之前**中止上一次构建的 `signal`，这就是「后到者胜出」取消模式。
+5. **释放**：在持有工作线程的组件卸载时释放它。
 
-`build(...)`返回的同一个`VDTDocument`可供下游所有渲染器使用：Canvas用`renderPage`/`renderPageToCanvas`，HTML用`renderToHtmlIndexed`，PDF用`renderToPdf`（来自`postext-pdf`）。在工作线程中构建一次，然后按界面需要在主线程上栅格化任意多次。
+`build(...)` 返回的同一份 `VDTDocument` 可直接供所有下游渲染器使用：Canvas 端用 `renderPage` / `renderPageToCanvas`，HTML 端用 `renderToHtmlIndexed`，PDF 端用 `renderToPdf`（来自 `postext-pdf`）。在工作线程中排版一次，随后即可在主线程按界面需要任意多次栅格化。
 
 ### 工作线程带来什么
 
-- **主线程保持空闲**。解析、测量和每一个放置遍都在工作线程中运行。只有在完成的`VDTDocument`发回时才会用到主线程。
-- **“后到者胜出”的取消**。`build(content, config, { signal })`把`AbortSignal`传进工作线程。在完成前中止，主线程一侧会抛出`AbortError`；工作线程内部，流水线会在下一个逐块取消检查点抛出`BuildCancelledError`并立即停止。
-- **每个工作线程一份测量缓存**。工作线程在整个生命周期内保留一个`MeasurementCache`。之后字体、文本和宽度相同的构建会复用缓存的行测量结果：在长文档中输入一个字符，只重新测量输入真正改变的块。
-- **与主线程完全相同的度量**。字体以可转移的`ArrayBuffer`送入工作线程，并通过`new FontFace(...)`注册到工作线程自己的`FontFaceSet`上。工作线程使用与主线程相同的canvas字体度量进行测量，因此断行和栏高逐字节一致。
-- **数学公式栅格缓存在工作线程构建之间保留**。数学渲染器除了按对象标识索引的缓存外，还提供一份按内容索引的栅格缓存。因为`MathRender`经结构化克隆跨越工作线程边界后，每次重建都命中不了按标识索引的缓存。
-- **与页面上相同的行**。工作线程里创建的canvas没有可以取得语言的页面，而同一个字体在不同语言下可能给出不同的字形。引擎把文档的语言（`locale`）设在用来测量的每个上下文上，工作线程里和页面上都一样，所以`build()`返回的行，就是`buildDocument`在任何语言的页面上给出的行（[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)，postext 1.30起的默认值）。设为`'host'`时（1.30之前保存的配置保持这个值），工作线程不带语言测量，页面按自己的语言测量，与postext 1.28及更早版本相同。
+- **主线程始终空闲**：解析、文本测量与每一轮放置遍都在工作线程内执行，只有在回传完成的 `VDTDocument` 时才会占用主线程。
+- **「后到者胜出」的取消机制**：`build(content, config, { signal })` 会将 `AbortSignal` 透传进工作线程。若在完成前中止，主线程侧会抛出 `AbortError`；工作线程内部则会在下一个块级取消检查点抛出 `BuildCancelledError` 并立即停止。
+- **每个工作线程独占一份测量缓存**：工作线程在整个生命周期内持续维护一个 `MeasurementCache`。只要字体、文本与栏宽保持不变，后续构建就会直接复用缓存的行测量结果——在长文档中输入一个字符，引擎只会重新测量实际受影响的块。
+- **与主线程毫厘不差的度量**：字体通过可转移的 `ArrayBuffer` 送入工作线程，并经由 `new FontFace(...)` 注册到线程自己的 `FontFaceSet` 上。工作线程使用与主线程完全一致的 Canvas 字体度量引擎，因此断行位置与栏高逐字节吻合。
+- **跨构建保留公式栅格缓存**：公式渲染器除了按对象标识索引的缓存外，还维护了一份按内容索引的栅格缓存。这是因为 `MathRender` 经结构化克隆跨越工作线程边界后，按对象标识索引的缓存在每次重建时都会未命中。
+- **与页面端完全一致的断行**：工作线程内创建的离屏 Canvas 没有可读取语言的宿主页，而同一款字体在不同语言环境下可能会返回不同的字形。为此，引擎会在用于测量的每一个上下文上显式设置文档语言（`locale`），工作线程与主页面一视同仁，因此 `build()` 返回的每一行在任何语言页面上都与主线程 `buildDocument` 完全相同（[`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)，自 postext 1.30 起为默认值）。若设为 `'host'`（1.30 之前保存的旧配置保留此值），则工作线程不带语言测量、页面按宿主语言测量，与 postext 1.28 及更早版本一致。
 
 ### 公共API
 
-工作线程客户端位于`postext/worker`子路径下，只有几个名称：
+工作线程客户端位于 `postext/worker` 子路径下，核心接口十分精简：
 
-- **`createLayoutWorker(opts?): LayoutWorkerHandle`**：创建一个专用工作线程（或包装你通过`opts.worker`传入的工作线程，或从`opts.url`启动工作线程入口），返回一个带类型的句柄。见[从CDN加载工作线程](#从cdn加载工作线程)。
-- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：把字体字节送入工作线程。缓冲区会被转移，如果之后需要重新发送，请在主线程上保留一份新的副本。
-- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：丢弃工作线程中这些字体族的字体，这样下一次为某个字体族调用`registerFonts`时，新字体才会生效，而不是与工作线程已有的字体相匹配。
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：运行流水线。`options`是`{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`。构建按顺序一次运行一个；中止`signal`会停止该构建，或把它从队列中移除。放置推进时调用`onProgress({ pass, blocks, totalBlocks, pages })`；`onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })`接收完成的构建各遍的耗时，以及带`tapesKey`的构建沿用了什么（`tapes`）、补丁带来了多少页（`pagesSent`）。`resourcesKey`是`content.resources`的指纹：同一键下的构建只发送一次资源列表。`cacheKey`是整次构建的指纹：工作线程已有其键的构建，直接从它最近的几个文档中作答。`tapesKey`指明正在编辑的章，该章从它的上一次构建出发排版（见[重新排版](/zh/docs/architecture#重新排版)）。
-- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**：构建到工作线程的文档缓存中，不把文档发回，用于读者接下来可能打开的章节；之后带同一`cacheKey`的`build`直接从缓存作答。
-- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**：先在页面上执行`prepareFonts`，再把找到的字体发送给工作线程；见[从CDN加载工作线程](#从cdn加载工作线程)。
-- **`LayoutWorkerHandle.dispose(): void`**：终止工作线程，并以`AbortError`拒绝所有待完成的构建。
-- **`FontPayload`**：`{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`。`weight`是CSS字重字符串（`'700'`、`'bold'`）；`registerFonts`也接受数字形式（`700`）。调用`registerFonts`时，`buffer`会被转移给工作线程。`featureSettings`标记带特性字体族的字体（见“数字样式”），由`prepareFonts`设置。
-- **`BuildCancelledError`**（从`postext`重新导出）：`options.shouldCancel`返回`true`时`buildDocument`在内部抛出的错误。通常你在主线程上看不到它：工作线程协议在它到达你的代码之前就把它转换成了`AbortError`。
+- **`createLayoutWorker(opts?): LayoutWorkerHandle`**：创建一个专用工作线程（或包装你通过 `opts.worker` 传入的既有线程，或从 `opts.url` 启动工作线程入口），返回带类型的句柄。详见[从CDN加载工作线程](#从cdn加载工作线程)。
+- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：将字体字节送入工作线程。由于缓冲区会被转移（Transfer），若后续仍需重发，请在主线程另行保留副本。
+- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：从工作线程中移除这些字体族的字体，确保下次为同名字族调用 `registerFonts` 时新字体能够生效，而不是被线程内已有字体匹配挡住。
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：执行排版流水线。`options` 支持 `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`。多次构建会按顺序逐一执行；中止 `signal` 会立即停下当前构建或将其移出队列。排版推进时触发 `onProgress({ pass, blocks, totalBlocks, pages })`；`onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` 则在构建完成后回调各轮耗时，以及启用 `tapesKey` 时沿用了多少历史状态（`tapes`）和增量补丁发送了多少页（`pagesSent`）。`resourcesKey` 是 `content.resources` 的指纹：同一键下的后续构建只发送一次资源列表。`cacheKey` 是整次构建的指纹：若工作线程缓存的最近文档中已有该键，则直接命中返回。`tapesKey` 标明正在编辑的章节，使该章得以基于上一次构建增量重排（见[重新排版](/zh/docs/architecture#重新排版)）。
+- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**：静默排版并写入工作线程的文档缓存，但不回传结果文档，适合预热读者接下来可能翻到的章节；之后传入相同 `cacheKey` 的 `build` 即可秒级命中缓存。
+- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**：先在主页面执行 `prepareFonts`，再将找到的字体发送给工作线程；详见[从CDN加载工作线程](#从cdn加载工作线程)。
+- **`LayoutWorkerHandle.dispose(): void`**：立即终止工作线程，并以 `AbortError` 拒绝所有排队中的待完成构建。
+- **`FontPayload`**：`{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`。`weight` 为 CSS 字重字符串（`'700'`、`'bold'`）；`registerFonts` 也兼容数字形式（`700`）。调用 `registerFonts` 时，`buffer` 会被转移给工作线程。`featureSettings` 用于标记带特性衍生字体族的字体（见上文「数字样式」），由 `prepareFonts` 自动填写。
+- **`BuildCancelledError`**（从 `postext` 重新导出）：当 `options.shouldCancel` 返回 `true` 时，`buildDocument` 内部抛出的异常。正常使用工作线程时你在主线程看不到它，因为通信协议会在传回前将其转换为标准的 `AbortError`。
 
-包还发布了指向编译后工作线程脚本的`postext/worker/entry`路径。`createLayoutWorker()`会自动解析这个URL；只有当你的打包工具要求手写`new Worker(new URL(...), { type: 'module' })`调用，或者你自己提供入口文件（`opts.url`）时，才需要显式引用它。
+包内还发布了指向编译后工作线程脚本的 `postext/worker/entry` 路径。`createLayoutWorker()` 会自动解析该 URL；只有当你的打包工具要求手写 `new Worker(new URL(...), { type: 'module' })`，或你自己托管入口文件（`opts.url`）时，才需要显式引用它。
 
 ### 最小集成
 
@@ -847,19 +849,19 @@ import { createLayoutWorker } from 'postext/worker';
 import type { FontPayload, LayoutWorkerHandle } from 'postext/worker';
 import type { PostextConfig, VDTDocument } from 'postext';
 
-// 1. 只创建一次工作线程，在视口的整个生命周期内保留句柄。
+// 1. 只创建一次工作线程，并在视口的整个生命周期内持有该句柄。
 const layout: LayoutWorkerHandle = createLayoutWorker();
 
-// 2. 每个字族注册一次字体（可转移的ArrayBuffer）。
-//    getConfigFontFamilies(config)是一个辅助函数，列出你的配置要渲染的字族。
+// 2. 每个字族注册一次字体（可转移的 ArrayBuffer）。
+//    getConfigFontFamilies(config) 是一个辅助函数，用于列出配置需要渲染的字族。
 const payloads: FontPayload[] = await collectFontPayloadsForFamilies([
   'EB Garamond',
   'Open Sans',
 ]);
 await layout.registerFonts(payloads);
 
-// 3. 以“后到者胜出”的取消方式驱动构建：开始新构建之前，
-//    先中止上一个signal。过时的构建在工作线程内被丢弃。
+// 3. 以「后到者胜出」的方式驱动构建：开启新构建前先中止上一个 signal，
+//    过时的任务会在工作线程内自动停下。
 let pending: AbortController | null = null;
 
 async function rebuild(
@@ -876,12 +878,12 @@ async function rebuild(
   }
 }
 
-// 4. 持有工作线程的组件卸载时释放它。
-//    待完成的构建以AbortError拒绝。
+// 4. 持有工作线程的组件卸载时释放资源。
+//    尚未完成的构建将以 AbortError 拒绝。
 layout.dispose();
 ```
 
-封装成React组件，大致是这样：
+封装为 React 组件时，结构大致如下：
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -901,7 +903,7 @@ export function CanvasPreview({
   const workerRef = useRef<LayoutWorkerHandle | null>(null);
   const pendingRef = useRef<AbortController | null>(null);
 
-  // 挂载：启动工作线程，并只发送一次字体。
+  // 挂载阶段：启动工作线程，并一次性注册字体。
   useEffect(() => {
     const handle = createLayoutWorker();
     workerRef.current = handle;
@@ -915,9 +917,9 @@ export function CanvasPreview({
       pendingRef.current?.abort();
       handle.dispose();
     };
-  }, []); // 字体只注册一次；只有字族集合变化时才重新注册
+  }, []); // 字体只注册一次；仅当字族集合变化时才需要重新注册
 
-  // 每次按键或配置变化：取代进行中的构建，启动新的构建。
+  // 每次输入或配置变更：取代进行中的构建，发起新一轮排版。
   useEffect(() => {
     const handle = workerRef.current;
     if (!handle) return;
@@ -929,7 +931,7 @@ export function CanvasPreview({
         const vdt = await handle.build({ markdown }, config, { signal: ac.signal });
         const canvas = canvasRef.current;
         if (!canvas || !vdt.pages[0]) return;
-        renderPageToCanvas(vdt.pages[0], vdt, canvas); // 在主线程上栅格化
+        renderPageToCanvas(vdt.pages[0], vdt, canvas); // 在主线程上栅格化绘制
       } catch (err) {
         if ((err as { name?: string } | null)?.name !== 'AbortError') throw err;
       }
@@ -940,15 +942,15 @@ export function CanvasPreview({
 }
 ```
 
-模式始终相同：**创建一次，注册字体一次，带AbortSignal构建多次，卸载时释放**。
+核心模式始终如一：**创建一次，注册字体一次，带 AbortSignal 多次构建，卸载时释放**。
 
 ### 从CDN加载工作线程
 
-工作线程脚本必须来自页面自己的源，所以由CDN提供的`postext/worker`无法启动它旁边的`layout.worker.js`文件。`createLayoutWorker()`会处理这个问题：
+由于浏览器要求 Worker 脚本与页面同源，从 CDN 引入的 `postext/worker` 无法直接拉起同目录下的 `layout.worker.js` 文件。`createLayoutWorker()` 为此内置了适配机制：
 
-- <strong>esm.sh，无需任何选项。</strong>如果`postext/worker`本身是从esm.sh加载的（其模块URL形如`https://esm.sh/postext@1.5.0/es2022/worker.mjs`），客户端会通过一个同源的单行blob模块导入并启动对应的`https://esm.sh/postext@1.5.0/worker/entry`。带有`?deps=`、`?external=`或`?alias=`的导入，以及`https://esm.sh/*postext@1.5.0/worker`形式，也同样适用。工作线程总是获取该版本的普通构建，因为工作线程没有import map来解析外部依赖。
-- <strong>其他服务器，使用`url`。</strong>其他CDN，例如jsDelivr（`/+esm`）或unpkg，不会被自动识别。`createLayoutWorker({ url })`从`url`启动工作线程入口模块：同源URL直接启动，其他源的URL通过同样的blob包装启动。该服务器必须允许跨源请求（CORS）。
-- **使用打包工具时无需改动**。使用Vite、webpack或Next.js时，继续不带选项调用`createLayoutWorker()`即可：它们会把工作线程作为应用的一个chunk输出。
+- **从 esm.sh 加载，无需任何选项**。如果 `postext/worker` 本身是从 esm.sh 加载的（模块 URL 形如 `https://esm.sh/postext@1.5.0/es2022/worker.mjs`），客户端会自动通过一段同源的单行 blob 模块来加载并启动对应的 `https://esm.sh/postext@1.5.0/worker/entry`。带有 `?deps=`、`?external=` 或 `?alias=` 参数的导入，以及 `https://esm.sh/*postext@1.5.0/worker` 形式同样适用。工作线程始终拉取该版本的标准构建，因为线程内部没有 import map 来解析外部依赖。
+- **从其他 CDN 加载，使用 `url` 选项**。其他 CDN（如 jsDelivr 的 `/+esm` 或 unpkg）不会被自动识别。传入 `createLayoutWorker({ url })` 即可从指定 `url` 启动工作线程入口：同源 URL 直接加载，跨源 URL 则通过上述 blob 包装启动（要求该服务器允许 CORS 跨源请求）。
+- **使用打包工具时无需任何改动**。在 Vite、webpack 或 Next.js 项目中，继续不带选项调用 `createLayoutWorker()` 即可：打包工具会自动把工作线程输出为独立 chunk。
 
 ```js
 import { createLayoutWorker } from 'https://esm.sh/postext/worker';
@@ -964,30 +966,30 @@ await layout.registerFonts(await Promise.all([face(400, 'normal'), face(700, 'no
 const doc = await layout.build({ markdown }, { bodyText: { fontFamily: 'EB Garamond' } });
 ```
 
-**工作线程看不到页面的字体**。它有自己的字体集，只包含通过`registerFonts`发送的字体和系统中安装的字体。构建时如果某段文字使用的字体族在工作线程中找不到，这段文字就用回退字体测量，断行会与页面对不上。此时客户端会为每个字体族在控制台打印一条警告（`"EB Garamond" is not available inside the layout worker…`），并把这些字体族列在`BuildStats.missingFonts`中，`build`的`onStats`回调会收到它。文档本身也会把这些字体记为`fontFallback`内容警告。
+**工作线程看不到主页面上的字体**。它拥有独立的字体集，里面只包含通过 `registerFonts` 发送过去的字体以及操作系统本地安装的字体。如果构建时发现某段文本指定的字体族在工作线程内找不到，文字就会回退测量，导致断行与主页面对不上号。此时客户端会在控制台为每个缺失字族打印一条警告（`"EB Garamond" is not available inside the layout worker…`），并将其列入 `BuildStats.missingFonts` 传递给 `build` 的 `onStats` 回调；生成的文档也会同时记录 `fontFallback` 内容警告。
 
-`handle.prepareFonts(content, config, options)`在页面上运行[`prepareFonts`](#排版前加载字体)，然后从它找到的字体中挑出字体注册表里有文件的那些（解析函数的文件、文件包的字体、页面可读的`@font-face`规则），发送给工作线程，而且只发送含有文档所用字符的切片。字体到达工作线程后，它只丢弃这些字体族的测量结果，以及它缓存的已完成文档。
+调用 `handle.prepareFonts(content, config, options)` 时，它先在主页面运行 [`prepareFonts`](#排版前加载字体)，再从查找到的字体中挑出字体注册表里存有原始文件字节的条目（来自解析函数的文件、文件包字体或主页面可读的 `@font-face` 规则），并仅把包含文档实际用到字符的分片发送给工作线程。新字体到达工作线程后，线程只会清除对应字族的测量缓存以及已缓存的成书文档。
 
-字体也可以在一次排版之后才到达工作线程：排出页面后才发现需要的某个字重、同一款字体的另一个`unicode-range`切片、以同一字体族名重新上传的文件。下一次排版就用它们测量。工作线程的canvas本身做不到这一点：在Chrome中，canvas在第一次设置某个字体简写时解析字体，此后不再为这个简写查看字体集，文字会一直保持最先应答的那个字体的宽度。因此，某个字体族有字体迟到之后，工作线程在它设置的简写里把这个字体族名多写一遍（`Geist, Geist`）：对canvas来说这是一个新的字体族列表，但字体和宽度都不变。它返回的文档仍保留引擎写出的字体字符串；在第一次排版之前就拿到全部字体的工作线程，则按原样设置每个简写。
+字体也可以在首次排版之后才送达工作线程——例如排完页面后才发现需要某个字重、同一款字体的另一片 `unicode-range` 分片，或是以相同字体族名重新上传的更新文件。下一次排版就能立即用上它们。不过工作线程自身的 Canvas 原生机制做不到这一点：在 Chrome 中，Canvas 第一次解析某个字体简写字符串后就会锁死结果，之后再也不会为同一简写重新查询字体集，文字宽度会一直停留在最初应答的那款字体上。为了绕开这一限制，每当某个字族有新字体迟到后，工作线程会在设置的字体简写里将该字体族名多写一遍（如 `Geist, Geist`）：对 Canvas 而言这是一个全新的字体族列表，因而会触发重新查表，同时实际字形与字宽毫无偏差。不过返回给宿主的文档依然保留引擎写出的标准字体字符串；若工作线程在第一次排版前就已经集齐全部字体，则直接按原样设置每个简写。
 
 ### 收集字体载荷（Fontsource / Google Fonts）
 
-`registerFonts`接收原始字体字节。最好在主线程上获取这些字节，因为集中缓存可以让多个工作线程实例共享同一份字节。
+`registerFonts` 接收原始字体字节。这些字节最好在主线程上统一拉取，以便通过集中缓存让多个工作线程实例共享同一份字体数据。
 
-沙盒的`collectFontPayloadsForFamilies`（`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`）是一份参考实现。它：
+Sandbox 中的 `collectFontPayloadsForFamilies`（位于 `packages/postext-sandbox/src/controls/fonts/fontLoader.ts`）提供了一份可供参考的完整实现，其流程如下：
 
-1. 查询`https://api.fontsource.org/v1/fonts/{family-id}`，得知该字体族有哪些字重和样式。
-2. 从该字体族在jsDelivr上的包（`@fontsource/{family-id}@5/400.css`）读取它的子集及各自的`unicode-range`，每个字体族读一次。随后各个文件都从提供该样式表的那个确切版本（jsDelivr的`x-jsd-version`）请求，这样同一个字体族的文件不会混用两个版本的包。
-3. 下载每个字体族常规、粗体、斜体和粗斜体四种字体的全部文件（`files/{family-id}-{subset}-{weight}-{style}.woff2`）；`collectFontPayloadsForConfig(config, markdown)`则按配置所要求的字重和样式来取。这些都是静态文件，也就是PDF嵌入的文件，所以工作线程测量所用的正是PDF绘制所用的。可变字体文件在两个母版之间的字宽会有出入，离行长只差零点几像素的行就会换个地方断开。
-4. 返回一个`FontPayload[]`，每次调用时其中的`buffer`都是新的`ArrayBuffer`。这一点很重要，因为`registerFonts`会转移缓冲区，发送方的副本随之失效。
+1. 请求 `https://api.fontsource.org/v1/fonts/{family-id}`，获取该字体族包含哪些字重与样式。
+2. 从 jsDelivr 上的对应包（`@fontsource/{family-id}@5/400.css`）读取其子集划分与各自的 `unicode-range`（每个字体族仅需读取一次）。随后拉取各分片文件时，一律锁定提供该样式表的确切版本号（即 jsDelivr 响应头中的 `x-jsd-version`），避免同一字体族的文件混用不同版本。
+3. 下载每个字体族常规、粗体、斜体与粗斜体四种字型的全部分片文件（`files/{family-id}-{subset}-{weight}-{style}.woff2`）；若使用 `collectFontPayloadsForConfig(config, markdown)`，则仅按当前配置实际用到的字重与样式拉取。这些都是静态字体文件，也正是最终嵌入 PDF 的文件，从而保证工作线程测量使用的度量与 PDF 绘出完全一致（可变字体在不同字重轴插值下字宽常有细微偏差，离行长仅差零点几像素的行就可能在不同位置断开）。
+4. 返回 `FontPayload[]`，且每次调用都分配全新的 `ArrayBuffer`。这一点尤为关键，因为 `registerFonts` 会转移缓冲区所有权，发送后调用方手里的原缓冲区即刻失效。
 
-同一字重和样式的文件按食谱中的pen（CodePen示例）声明它们的顺序排列：`latin`在前，该书写系统自己的文件在后（`arabic`，或中文、日文字体族的编号切片），因为两个文件都有的字符由最后加入的文件应答。Fontsource没有文件的字族改从Google的CSS2样式表读取，而它只向类似浏览器的User-Agent字符串返回WOFF2。
+同一字重与样式下的各个分片文件，会按照 CodePen 食谱示例中的顺序依次声明：`latin` 在前，该书写系统专属的文件在后（如 `arabic` 或中日韩字族的编号切片），因为两个文件共同覆盖的字符最终由最后加载的文件胜出。如果某个字族在 Fontsource 中没有收录，则会转而读取 Google Fonts 的 CSS2 样式表（需使用类似浏览器的 User-Agent 请求，对方才会返回 WOFF2）。
 
-配合`getConfigFontFamilies(config)`使用，可以得到某个`PostextConfig`实际要渲染的字体族列表（正文、标题、列表项目符号、有序列表编号）。
+搭配 `getConfigFontFamilies(config)`，即可准确提取任意 `PostextConfig` 实际需要渲染的所有字体族列表（涵盖正文、标题、无序列表项目符号与有序列表编号）。
 
 ### 引擎内部的协作式取消
 
-如果你自己调用`buildDocument`（例如在自定义的工作线程中），可以直接使用流水线提供的`shouldCancel`钩子：
+如果你需要自己封装工作线程并直接调用 `buildDocument`，可以直接接入流水线提供的 `shouldCancel` 钩子：
 
 ```ts
 import { buildDocument, BuildCancelledError } from 'postext';
@@ -998,16 +1000,16 @@ try {
     shouldCancel: () => superseded,
   });
 } catch (err) {
-  if (err instanceof BuildCancelledError) return; // 更新的构建已接手
+  if (err instanceof BuildCancelledError) return; // 已有更新的构建任务接手
   throw err;
 }
 ```
 
-`shouldCancel`在放置阶段对每个顶层块调用一次。这个钩子有意设计为协作式的：它无法在pretext自身的排版调用进行到一行中间时将其打断，但它让取消的粒度足够小（毫秒级），打字再快也不用等过时的构建跑完。
+`shouldCancel` 会在放置阶段每处理一个顶层块前检查一次。它特意设计为协作式钩子：虽然不会打断 pretext 正在排到一半的某一行，但检查粒度已达到毫秒级，哪怕打字速度再快，也无需苦等过时的构建跑完。
 
 ### 从工作线程驱动PDF导出
 
-PDF后端接收一个现成的`VDTDocument`，把它转成PDF字节。它**不会**重新排版。因此，浏览器中的标准PDF流程与工作线程配合得很好：在工作线程中构建VDT（不占主线程、可取消、复用缓存），再在主线程上对同一个VDT调用`renderToPdf`。
+PDF 后端接收现成的 `VDTDocument` 并将其写出为 PDF 字节流，它本身**不会**重新排版。因此，浏览器内的标准 PDF 导出流水线与工作线程是天然绝配：先在工作线程中排好 VDT（不阻塞主线程、支持取消并复用测量缓存），再在主线程对同一份 VDT 调用 `renderToPdf`：
 
 ```ts
 import type { LayoutWorkerHandle } from 'postext/worker';
@@ -1022,34 +1024,34 @@ export async function exportPdf(
   markdown: string,
   config: PostextConfig,
 ): Promise<Uint8Array> {
-  // 1. 在工作线程中构建VDT：排版各轮进行期间界面保持响应。
+  // 1. 在工作线程中构建 VDT：排版各轮进行期间，界面始终流畅响应。
   const vdt = await layout.build({ markdown }, config);
 
-  // 2. 在主线程上输出PDF。VDT一旦存在，renderToPdf就很快，
-  //    因为它遍历的是预先算好的坐标，而不是重新测量文本。
+  // 2. 在主线程上导出 PDF。VDT 一旦就绪，renderToPdf 的执行非常迅速，
+  //    因为它只需遍历预先算好的坐标，无需重新测量任何文本。
   return renderToPdf(vdt, {
     fontProvider,
-    // `vdt.config`中的pdfGeneration配置会自动生效。
+    // `vdt.config` 中的 pdfGeneration 配置会自动生效。
   });
 }
 ```
 
-如果你已经为实时预览维护了一个工作线程句柄，导出时复用它，不要再启动第二个工作线程：工作线程内的测量缓存使得紧随屏幕预览之后的PDF导出几乎不费时间。
+如果你已经为实时预览创建了工作线程句柄，导出时请直接复用它，切勿另起第二个工作线程：工作线程内沉淀的测量缓存，能让紧随屏幕预览之后的 PDF 导出几乎瞬间完成排版。
 
-对一本长书来说，写出PDF本身也要花几秒；`postext-pdf/worker`会在它自己的工作线程上运行这一步（见[在工作线程上渲染PDF](/zh/docs/configuration-pdf-output#在工作线程上渲染pdf)）。
+对于篇幅较长的整本书，写出 PDF 字节流本身可能仍需数秒；此时可使用 `postext-pdf/worker` 将这一步也放入独立工作线程执行（见[在工作线程上渲染PDF](/zh/docs/configuration-pdf-output#在工作线程上渲染pdf)）。
 
 ### 何时使用工作线程，何时不用
 
-以下情况使用工作线程：
+以下场景请使用工作线程：
 
-- <strong>实时预览、编辑器和练习场。</strong>凡是文档随用户输入而重建的场景。
-- **随尺寸变化的HTML阅读器**，每次`ResizeObserver`触发都重新排版。
-- **浏览器内的PDF导出**，从已有实时预览的界面触发：复用现有的工作线程句柄，让导出借用测量缓存。
-- **多个输出标签页**，都需要同一个VDT（沙盒的Canvas / HTML / PDF视口在每次挂载视口时共享一个工作线程句柄）。
+- **实时预览、编辑器与练习场**：凡是文档会随用户输入反复重建的交互场景。
+- **自适应尺寸的 HTML 阅读器**：每次 `ResizeObserver` 触发窗口宽度变化都需要重排的阅读界面。
+- **从实时预览界面发起的浏览器内 PDF 导出**：复用现有工作线程句柄，即可白捡线程内的测量缓存加速导出。
+- **共享同一份 VDT 的多输出标签页**：例如 Sandbox 中的 Canvas / HTML / PDF 三个视口，在每次挂载时共享同一个工作线程句柄。
 
-以下情况不用工作线程：
+以下场景无需使用工作线程：
 
-- **服务端生成**：Node没有浏览器的`FontFaceSet`，而且线程本来就由你掌控。
-- **独立的一次性导出**（CLI、无界面导出脚本、Cloud Function），没有会被阻塞的交互界面。直接调用`buildDocument`更简单，也省去了初次传输字体的开销。
+- **服务端渲染与批处理**：Node 环境没有浏览器的 `FontFaceSet`，而且后台线程原本就由你自己调度。
+- **独立的一次性导出**（CLI 工具、无界面导出脚本、Cloud Function）：没有需要保持流畅的交互界面。直接调用 `buildDocument` 更为简单，还能省去向 Worker 传输字体字节的开销。
 
 

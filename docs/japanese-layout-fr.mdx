@@ -3,27 +3,29 @@
 export const metadata = {
   title: 'Mise en page japonaise',
   sidebarTitle: 'Mise en page japonaise',
-  description: 'Comment Postext compose le japonais, verticalement et horizontalement : la région Japon, le kinsoku, l’espacement des yakumono, les crochets en début de paragraphe, les formes verticales, les furigana, les points d’insistance et les traits latéraux, le kanbun, les compteurs, les titres en gyōdori, les notes, un index en ordre gojūon, les citations, les polices et les sources de l’Aozora Bunko',
+  description: 'Composez des livres japonais en écriture verticale ou horizontale avec Postext : conventions de la région Japon, kinsoku, espacement des yakumono, crochets d’ouverture, formes verticales, furigana, points d’insistance, kanbun, titres en gyōdori, notes, index gojūon, polices et conversion depuis Aozora Bunko.',
   lang: 'fr',
   lastUpdated: '2026-10-19',
   readingTime: '39 min',
   order: 34,
-  plainSummary: "Cette page explique comment Postext met en page un texte japonais. Les livres japonais se composent de haut en bas, en colonnes lues de droite à gauche, ou bien en lignes horizontales comme cette page. Un document en japonais suit les règles japonaises de coupure des lignes, d’espacement de la ponctuation, de petites lectures placées au-dessus des caractères et de points d’insistance. La page traite aussi des notes, des nombres écrits en kanji, des titres qui occupent un nombre fixe de lignes, d’un index trié selon la prononciation et de la reprise des textes de la bibliothèque Aozora Bunko. Elle se termine par deux exemples complets et les limites qui subsistent.",
+  plainSummary: "Ce guide explique comment Postext compose des ouvrages japonais, tant en colonnes verticales lues de droite à gauche qu’en lignes horizontales classiques. À partir d’une seule source Markdown et de la langue du document, le moteur applique les règles de coupure de ligne (kinsoku), ajuste l’espacement de la ponctuation (yakumono), place les lectures furigana et compose les points d’insistance ou les signes du kanbun. Vous y découvrirez également la gestion des notes, des compteurs en kanji, des titres calés sur un nombre fixe de lignes (gyōdori), de l’index classé selon l’ordre gojūon et de l’import depuis Aozora Bunko. La page s’achève par deux configurations complètes prêtes à l’emploi et le détail des limites actuelles.",
 };
 
 # Mise en page japonaise
 
-**Une page japonaise mêle quatre écritures sur une grille de cases carrées, et l’espacement de sa ponctuation fait partie du texte.**
+**Une page japonaise mêle quatre écritures sur une grille régulière de cases carrées, où le blanc de la ponctuation fait pleinement partie du texte.**
 
-Postext compose le japonais verticalement et horizontalement, à partir d’une seule source Markdown et d’une seule configuration. Un document en japonais coupe ses lignes selon les règles du kinsoku (les caractères interdits en début ou en fin de ligne), donne à chaque crochet et à chaque virgule l’espace que la composition japonaise leur accorde et le reprend là où deux signes se rencontrent, compose le crochet qui ouvre un paragraphe comme le font la plupart des romans, redresse les petits kana et les signes d’une ligne verticale dans leurs formes verticales, espace les furigana (petites lectures en kana) 1:2:1 au-dessus de leurs kanji, place des points en sésame au-dessus des mots mis en relief, numérote les chapitres 第一章 et trie un index selon la lecture. Depuis postext 1.16, tout cela découle de `locale: 'ja'` ; les versions antérieures composaient le japonais avec les valeurs par défaut de la Chine continentale. Cette page explique ce que fait le moteur et quels réglages le pilotent. La [référence de configuration](/fr/docs/configuration-east-asian#typographie-dasie-de-lest) liste chaque clé avec sa valeur par défaut, et le [format de document](/fr/docs/document-format-inline#marques-chinoises-ruby-et-warichu) décrit le balisage.
+Postext compose le japonais aussi bien verticalement qu’horizontalement, à partir d’une source Markdown et d’une configuration uniques. En déclarant simplement `locale: 'ja'`, votre document adopte automatiquement les usages typographiques japonais : coupure de ligne selon les règles du *kinsoku* (caractères interdits en début ou en fin de ligne), chasse et resserrement des signes de ponctuation (*yakumono*), placement du crochet ouvrant en début de paragraphe à la manière des romans, redressement des petits kana et des signes en écriture verticale, répartition des *furigana* en 1:2:1 au-dessus des kanji, points en sésame pour la mise en relief, numérotation des chapitres (第一章) et tri d’index par lecture phonétique.
 
-Les règles suivent la note du W3C *Requirements for Japanese Text Layout* ([JLReq](https://www.w3.org/TR/jlreq/)), citée ci-dessous par section, et JIS X 4051, la norme japonaise dont elle rend compte. Une grande partie de la mécanique est partagée avec le chinois, et la page [Mise en page chinoise](/fr/docs/chinese-layout) décrit ce que cette page ne fait que mentionner : la grille de caractères, le repère pivoté d’une page verticale, la reliure à droite et les sorties. Les sources sont listées à la fin.
+Introduit dans postext 1.16, ce jeu de réglages automatiques remplace l’ancien comportement qui appliquait par défaut les conventions de Chine continentale. Cette page détaille les mécanismes du moteur et les paramètres qui les gouvernent. Pour consulter chaque clé avec sa valeur par défaut, reportez-vous à la [référence de configuration](/fr/docs/configuration-east-asian#typographie-dasie-de-lest) ; pour la syntaxe des balises en ligne, consultez le [format de document](/fr/docs/document-format-inline#marques-chinoises-ruby-et-warichu).
+
+Toutes ces règles s’appuient sur la note du W3C *Requirements for Japanese Text Layout* ([JLReq](https://www.w3.org/TR/jlreq/)), citée par section tout au long du guide, ainsi que sur la norme japonaise JIS X 4051 dont elle est issue. Une grande part de la mécanique — grille de caractères, repère pivoté des pages verticales, reliure à droite et exports — est commune avec la composition chinoise et se trouve détaillée dans [Mise en page chinoise](/fr/docs/chinese-layout). Les références bibliographiques complètes figurent en fin de page.
 
 <YouTubeVideo film="everyScript" />
 
 ## La région Japon
 
-Un document dont la `locale` est japonaise (`ja`, `ja-JP`, `ja-Jpan`, quelle que soit la casse, avec `-` ou `_`) prend la région `japan` des réglages `cjk`. Chaque champ `cjk` laissé à `'auto'` se résout alors selon l’usage japonais, de même que les notes, l’index, les citations et les termes intégrés. Vous pouvez aussi fixer `cjk.region: 'japan'` à la main, dans n’importe quel document, pour composer une page selon les règles japonaises ; les termes intégrés et les valeurs par défaut des notes, de l’index et des citations suivent toujours la langue. `DOCUMENT_LANGUAGES`, la liste qu’affiche le menu **Langue du document** du Sandbox, place 日本語 entre les entrées chinoises et l’arabe.
+Tout document dont la `locale` est japonaise (`ja`, `ja-JP`, `ja-Jpan`, quelle que soit la casse et avec `-` ou `_`) bascule automatiquement sur la région `japan` pour les réglages `cjk`. Chaque paramètre `cjk` laissé sur `'auto'` adopte alors l’usage japonais, tout comme les notes, l’index, les citations et les libellés intégrés. Vous pouvez aussi définir `cjk.region: 'japan'` manuellement dans n’importe quel document pour appliquer la composition japonaise ; les libellés intégrés et les valeurs par défaut des notes, de l’index et des citations continuent toutefois de suivre la langue du document. Dans le Sandbox, la liste `DOCUMENT_LANGUAGES` du menu **Langue du document** place 日本語 entre les entrées chinoises et l’arabe.
 
 ### Ce qui change avec la langue
 
@@ -36,140 +38,148 @@ Un document dont la `locale` est japonaise (`ja`, `ja-JP`, `ja-Jpan`, quelle que
     </tr>
   </thead>
   <tbody>
-    <tr><td>Coupure des lignes (<code>lineBreak</code>)</td><td><code>ja-very-strict</code> : les petits kana, ー, 々 et 〜 n’ouvrent jamais une ligne</td><td><code>gb</code></td></tr>
-    <tr><td>Chasse de la ponctuation (<code>punctuationWidth</code>)</td><td><code>fullwidth</code>, avec la compression des paires de JLReq ; un signe fermant garde son demi-cadratin en fin de ligne tant que la ligne n’en a pas besoin</td><td><code>kaiming</code></td></tr>
-    <tr><td>？ et ！ dans un paragraphe (<code>spaceAfterQuestion</code>)</td><td>un cadratin d’espace après eux</td><td>pas d’espace</td></tr>
-    <tr><td>Le quart de cadratin à côté d’un mot occidental (<code>latinSpacingEdge</code>)</td><td><code>western</code> : aussi du côté qui se termine par un crochet ou un symbole, <code>normalize()関数</code></td><td><code>letters</code> : seulement à côté d’une lettre ou d’un chiffre</td></tr>
-    <tr><td>Un crochet qui ouvre un paragraphe (<code>paragraphStartBracket</code>)</td><td><code>half</code> : dans la seconde moitié du retrait</td><td>comme en tout début de ligne</td></tr>
-    <tr><td>Débord (<code>hangingPunctuation</code>)</td><td><code>allow</code>, pour 、。，． seulement</td><td><code>none</code></td></tr>
-    <tr><td><code>&#42;…&#42;</code> (<code>emphasis</code>, <code>emphasisMark</code>)</td><td>points en sésame au-dessus du texte, à sa droite en texte vertical</td><td>points sous le texte</td></tr>
+    <tr><td>Coupure de ligne (<code>lineBreak</code>)</td><td><code>ja-very-strict</code> : les petits kana, ー, 々 et 〜 n’ouvrent jamais une ligne</td><td><code>gb</code></td></tr>
+    <tr><td>Chasse de la ponctuation (<code>punctuationWidth</code>)</td><td><code>fullwidth</code>, avec compression des paires selon JLReq ; un signe fermant garde son demi-cadratin en fin de ligne tant que la justification ne le réclame pas</td><td><code>kaiming</code></td></tr>
+    <tr><td>？ et ！ dans un paragraphe (<code>spaceAfterQuestion</code>)</td><td>un cadratin d’espace après le signe</td><td>aucune espace</td></tr>
+    <tr><td>Quart de cadratin au contact d’un mot latin (<code>latinSpacingEdge</code>)</td><td><code>western</code> : ajouté aussi côté parenthèse ou symbole terminal, <code>normalize()関数</code></td><td><code>letters</code> : uniquement au contact d’une lettre ou d’un chiffre</td></tr>
+    <tr><td>Crochet ouvrant en début de paragraphe (<code>paragraphStartBracket</code>)</td><td><code>half</code> : logé dans la seconde moitié du retrait</td><td>identique à tout début de ligne</td></tr>
+    <tr><td>Débord de ponctuation (<code>hangingPunctuation</code>)</td><td><code>allow</code>, pour 、。，． uniquement</td><td><code>none</code></td></tr>
+    <tr><td><code>&#42;…&#42;</code> (<code>emphasis</code>, <code>emphasisMark</code>)</td><td>points en sésame au-dessus du texte (à droite en vertical)</td><td>points sous le texte</td></tr>
     <tr><td><code>:book[…]</code> (<code>bookTitleMark</code>, <code>bookTitleBrackets</code>)</td><td><span lang="ja" className="font-body">『』</span>, avec <span lang="ja" className="font-body">「」</span> à l’intérieur</td><td><span lang="ja" className="font-body">《》</span>, avec <span lang="ja" className="font-body">〈〉</span> à l’intérieur</td></tr>
-    <tr><td>Crochets du warichu (<code>warichu.open</code>, <code>close</code>)</td><td><span lang="ja" className="font-body">（）</span></td><td>aucun</td></tr>
-    <tr><td>Ruby (<code>ruby.overhang</code>, <code>ruby.align</code>)</td><td>sur les kana seulement, espacé 1:2:1</td><td>un quart du corps du ruby sur tout voisin, centré</td></tr>
+    <tr><td>Parenthèses du warichu (<code>warichu.open</code>, <code>close</code>)</td><td><span lang="ja" className="font-body">（）</span></td><td>aucune</td></tr>
+    <tr><td>Ruby (<code>ruby.overhang</code>, <code>ruby.align</code>)</td><td>débord sur les kana uniquement, espacement 1:2:1</td><td>un quart de corps ruby sur tout voisin, centré</td></tr>
     <tr><td><code>&#123;漢字|かん|じ&#125;</code></td><td>ruby jukugo</td><td>ruby mono</td></tr>
-    <tr><td>Le jeton <code>一</code> dans une numérotation</td><td><code>japanese-informal</code> : 百一</td><td><code>simp-chinese-informal</code> : 一百零一</td></tr>
-    <tr><td>Notes dans un livre vertical</td><td>après le chapitre (後注), appels （1） à droite de la ligne</td><td>au pied de la colonne</td></tr>
-    <tr><td>Groupes de l’index (<code>index.groupBy</code>)</td><td>rangées du gojūon selon la lecture (あ行, か行…)</td><td>initiales du pinyin</td></tr>
+    <tr><td>Jeton <code>一</code> dans une numérotation</td><td><code>japanese-informal</code> : 百一</td><td><code>simp-chinese-informal</code> : 一百零一</td></tr>
+    <tr><td>Notes dans un livre vertical</td><td>en fin de chapitre (後注), appels （1） à droite de la ligne</td><td>au pied de la colonne</td></tr>
+    <tr><td>Groupes d’index (<code>index.groupBy</code>)</td><td>rangées du gojūon selon la lecture (あ行, か行…)</td><td>initiales du pinyin</td></tr>
     <tr><td>Langue des citations</td><td><code>ja-JP</code></td><td><code>zh-CN</code></td></tr>
     <tr><td>Figure, tableau, suite de tableau</td><td><span lang="ja" className="font-body">図、表、（続き）</span></td><td>图, 表, （续）</td></tr>
   </tbody>
 </table>
 
-Les termes intégrés sont eux aussi japonais : les renvois impriment <span lang="ja" className="font-body">第3章</span>, <span lang="ja" className="font-body">2.3節</span> et <span lang="ja" className="font-body">12ページ</span>, la bibliographie s’intitule <span lang="ja" className="font-body">参考文献</span>, un tableau ou un encadré coupé indique <span lang="ja" className="font-body">次ページへ続く</span>, l’index intitule ses symboles et ses nombres <span lang="ja" className="font-body">記号</span> et <span lang="ja" className="font-body">数字</span> et écrit ses renvois avec une flèche (<span lang="ja" className="font-body">金之助　→夏目漱石</span>, et <span lang="ja" className="font-body">→夏目漱石、森鷗外も見よ</span> après les pages), et un EPUB intitule sa navigation <span lang="ja" className="font-body">目次</span>, <span lang="ja" className="font-body">表紙</span>, <span lang="ja" className="font-body">本文</span>. Une table de chaînes sans entrée japonaise donne l’anglais, jamais le chinois. Les types figure et tableau sont numérotés par chapitre, et une légende se lit <span lang="ja" className="font-body">図1-1　東京の地図</span> : le libellé et le numéro accolés, une espace idéographique avant le texte, pas de point final (JLReq §4.3). Un `:ref` donne <span lang="ja" className="font-body">図1-1</span>, et un tableau continué <span lang="ja" className="font-body">表1-1　東京の区（続き）</span>. Ce sont les valeurs par défaut de `captionStyle.labelNumberGap` et de `labelSeparator` dans un document japonais ; une valeur fixée là l’emporte. La césure est désactivée, comme dans tout document CJK, sauf si vous l’activez pour les mots latins.
+Les libellés intégrés passent eux aussi en japonais : les renvois produisent <span lang="ja" className="font-body">第3章</span>, <span lang="ja" className="font-body">2.3節</span> et <span lang="ja" className="font-body">12ページ</span>, la bibliographie s’intitule <span lang="ja" className="font-body">参考文献</span>, et la coupure d’un tableau ou d’un encadré affiche <span lang="ja" className="font-body">次ページへ続く</span>. L’index nomme ses sections symboles et nombres <span lang="ja" className="font-body">記号</span> et <span lang="ja" className="font-body">数字</span> et utilise la flèche pour ses renvois (<span lang="ja" className="font-body">金之助　→夏目漱石</span>, et <span lang="ja" className="font-body">→夏目漱石、森鷗外も見よ</span> après les folios). Quant à l’EPUB, sa navigation adopte <span lang="ja" className="font-body">目次</span>, <span lang="ja" className="font-body">表紙</span> et <span lang="ja" className="font-body">本文</span>. Toute table de chaînes dépourvue d’entrée japonaise se replie sur l’anglais, jamais sur le chinois.
 
-La même étiquette de langue est déclarée dans les sorties : le document HTML et chacune de ses pages portent `lang="ja"`, et le PDF déclare `/Lang (ja)` et met en forme son texte avec les formes de glyphes japonaises (voir [Polices](#polices)). La mise en page mesure dans cette langue et le canvas y dessine (`ctx.lang`), dans tous les contextes : sur une page dans une autre langue (une page anglaise qui montre un livre japonais, un pen) comme dans un worker de mise en page, les lignes sont celles que donnerait une page japonaise. Noto Serif JP compose un chiffre large de 0,47 em en japonais et de 0,55 em dans une langue dont il n’a pas les formes. C’est [`bodyText.shapingLanguage: 'document'`](/fr/docs/configuration-text#texte-courant), la valeur par défaut depuis postext 1.30 ; avec `'host'`, que conserve un livre enregistré avant la 1.30, la mise en page mesure, et le canvas dessine, dans la langue de la page qui l’héberge. Unicode donne un seul point de code à 直, 骨 et 角, et une police japonaise les dessine autrement qu’une police chinoise.
+Les figures et tableaux sont numérotés par chapitre, avec des légendes de forme <span lang="ja" className="font-body">図1-1　東京の地図</span> : libellé et numéro accolés, espace idéographique devant l’intitulé, sans point final (JLReq §4.3). Un appel `:ref` imprime <span lang="ja" className="font-body">図1-1</span>, et la suite d’un tableau <span lang="ja" className="font-body">表1-1　東京の区（続き）</span>. Ces conventions correspondent aux valeurs par défaut de `captionStyle.labelNumberGap` et `labelSeparator` en japonais ; toute valeur explicite reste prioritaire. Comme pour les autres langues CJK, la césure est désactivée par défaut, à moins que vous ne l’activiez pour les passages en alphabet latin.
+
+La même balise de langue se propage dans toutes les sorties : le HTML et chacune de ses pages portent `lang="ja"`, tandis que le PDF déclare `/Lang (ja)` et met le texte en forme avec les variantes de glyphes japonaises (voir [Polices](#polices)). Le moteur mesure et dessine sur canvas dans cette langue (`ctx.lang`) quel que soit le contexte d’exécution — qu’il s’agisse d’un worker de mise en page ou d’une page rédigée dans une autre langue qui affiche un extrait japonais. Noto Serif JP, par exemple, attribue à un chiffre une chasse de 0,47 em en japonais contre 0,55 em dans une langue qui ignore ses formes locales. Ce comportement correspond à [`bodyText.shapingLanguage: 'document'`](/fr/docs/configuration-text#texte-courant), valeur par défaut depuis postext 1.30 ; la valeur `'host'` (conservée sur les livres enregistrés avant la 1.30) mesure et dessine selon la langue de la page hôte. À point de code Unicode identique, des caractères comme 直, 骨 ou 角 adoptent ainsi un dessin distinct selon que la police est japonaise ou chinoise.
 
 ### Kanji, kana et rōmaji
 
-Une ligne japonaise contient des kanji, des hiragana, des katakana, et des lettres et chiffres latins, les rōmaji. Postext n’a besoin de rien pour les distinguer : un paragraphe qui contient plus de caractères CJK (kanji et kana comptent tous deux) que d’espaces entre mots est composé par le compositeur CJK, caractère par caractère, et un mot latin ou un nombre à l’intérieur forme une unité qu’une ligne ne coupe jamais. Entre texte japonais et texte latin, le compositeur place un quart de cadratin (`cjk.latinSpacing`), qu’une ligne justifiée peut étirer jusqu’à un demi-cadratin (JLReq §3.2.2) ; une espace tapée là par l’auteur est remplacée par lui, il ne s’y ajoute pas. Un mot occidental le reçoit aussi du côté qui se termine par un crochet ou un symbole (`normalize()関数`, `(abc)関数`, `100%関数` ; `cjk.latinSpacingEdge: 'western'`, la valeur par défaut au Japon, JLReq §3.2.6), mais pas un crochet ni un symbole isolé entre des caractères japonais (`関数(かんすう)は`). La prose japonaise n’a pas d’espaces entre les mots : une espace tapée entre deux mots japonais reste donc une espace.
+Une ligne japonaise mêle couramment kanji, hiragana, katakana et lettres ou chiffres latins (*rōmaji*). Postext les distingue automatiquement : dès qu’un paragraphe compte davantage de caractères CJK (kanji et kana confondus) que d’espaces inter-mots, il est confié au compositeur CJK, caractère par caractère, tandis que les mots latins et les nombres forment à l’intérieur des blocs insécables. Entre caractères japonais et latins, le moteur insère un quart de cadratin (`cjk.latinSpacing`), extensible jusqu’à un demi-cadratin lors de la justification (JLReq §3.2.2) ; si l’auteur a déjà saisi une espace à cet endroit, ce quart de cadratin la remplace sans s’y additionner. L’espacement est également appliqué lorsque le mot latin se termine ou commence par un crochet ou un symbole (`normalize()関数`, `(abc)関数`, `100%関数`, réglé par `cjk.latinSpacingEdge: 'western'`, défaut japonais selon JLReq §3.2.6), mais jamais autour d’une parenthèse ou d’un symbole isolé entre caractères japonais (`関数(かんすう)は`). La prose japonaise n’utilisant pas d’espace entre les mots, toute espace saisie entre deux termes japonais est conservée telle quelle.
 
-Les rōmaji en transcription Hepburn modifiée emploient des macrons (<span lang="ja" className="font-body">Tōkyō</span>, <span lang="ja" className="font-body">Sōseki</span>), et la police doit les posséder : Postext n’emprunte pas un glyphe manquant à une autre famille. Un mot dans une autre langue peut être balisé avec un isolat, `:ltr[the Meiji era]{lang=en}` : le HTML le marque `lang="en"`, le PDF le place dans un `/Span` avec son propre `/Lang` et le met en forme avec les formes de cette langue. Les lettres et chiffres pleine chasse (Ｋ, １２) sont des caractères japonais : ils restent debout en texte vertical et comptent chacun pour un cadratin.
+Les *rōmaji* en transcription Hepburn modifiée recourent à des voyelles à macron (<span lang="ja" className="font-body">Tōkyō</span>, <span lang="ja" className="font-body">Sōseki</span>) ; assurez-vous que la police choisie les contient, car Postext ne substitue aucun glyphe depuis une police de secours. Pour un passage en langue étrangère, entourez-le d’un isolat `:ltr[the Meiji era]{lang=en}` : le HTML lui ajoute `lang="en"` et le PDF l’enveloppe dans un `/Span` muni de son propre `/Lang` pour lui appliquer les règles typographiques de cette langue. Les lettres et chiffres pleine chasse (`Ｋ`, `１２`) sont traités comme des caractères japonais : ils restent droits en composition verticale et occupent chacun un cadratin.
 
-Les katakana demi-chasse (ｶﾀｶﾅ) ne s’emploient pas dans les livres ; écrivez les formes pleine chasse, ou laissez le [convertisseur Aozora](#sources-de-laozora-bunko) les changer. Le tiret ondulé 〜 (U+301C) et le tilde pleine chasse ～ (U+FF5E) que les textes Windows donnent à sa place sont tous deux traités comme des traits d’union japonais.
+Évitez les katakana demi-chasse (`ｶﾀｶﾅ`), impropres à l’édition de livres : saisissez-les en pleine chasse ou laissez le [convertisseur Aozora](#sources-de-laozora-bunko) s’en charger. Le tiret ondulé `〜` (U+301C) et le tilde pleine chasse `～` (U+FF5E), souvent produit sous Windows à sa place, sont tous deux traités comme des traits d’union japonais.
 
 ### Le Markdown d’un chapitre japonais
 
-Le japonais s’écrit dans le même Markdown que toute autre langue, avec les commodités d’un chapitre chinois :
+Vous rédigez un chapitre japonais dans le même Markdown que n’importe quelle autre langue, avec les commodités propres aux écritures CJK :
 
-- **Coupez les lignes n’importe où.** Une fin de ligne entre deux caractères japonais est supprimée : un éditeur peut donc couper la source à n’importe quelle largeur.
-- **Faites le retrait avec la configuration.** Un paragraphe japonais est en retrait d’un cadratin : `bodyText.firstLineIndent: { value: 1, unit: 'em' }`. Les espaces idéographiques (U+3000) par lesquelles commence un paragraphe sont supprimées par l’analyseur : une source tapée avec elles est donc mise en retrait comme une source tapée sans elles.
-- **Tapez le balisage en ASCII.** Une méthode de saisie japonaise donne `：：：`, `＃` et `［＾1］` ; ils s’impriment comme du texte, et la construction signale chaque ligne concernée par `fullwidthMarkup`, avec la forme ASCII à taper. Les valeurs d’attribut peuvent être entourées de <span lang="ja" className="font-body">「…」</span>.
-- **Les identifiants et les noms de fichier** gardent kana et kanji, marques de sonorisation comprises : un chapitre intitulé <span lang="ja" className="font-body">がっこう</span> est enregistré sous ce nom.
+- **Coupez vos lignes sources librement.** Tout saut de ligne entre deux caractères japonais est ignoré à la composition : vous pouvez donc revenir à la ligne dans votre éditeur à la largeur qui vous convient.
+- **Confiez les alinéas à la configuration.** Un paragraphe japonais s’ouvre traditionnellement sur un retrait d’un cadratin : `bodyText.firstLineIndent: { value: 1, unit: 'em' }`. Les espaces idéographiques (U+3000) placées en tête de paragraphe sont automatiquement retirées par l’analyseur, de sorte que le retrait reste identique que le fichier source en contienne ou non.
+- **Saisissez la syntaxe Markdown en ASCII.** Avec une méthode de saisie japonaise active, les signes pleine chasse `：：：`, `＃` ou `［＾1］` restent du texte littéral ; la compilation signale chaque ligne concernée via l’avertissement `fullwidthMarkup` en indiquant l’équivalent ASCII attendu. Les valeurs d’attribut peuvent néanmoins être délimitées par <span lang="ja" className="font-body">「…」</span>.
+- **Les identifiants et noms de fichiers** conservent kana et kanji avec leurs marques de sonorisation : un chapitre intitulé <span lang="ja" className="font-body">がっこう</span> s’enregistre tel quel.
 
 ## Composition horizontale
 
-Chaque règle de cette section fonctionne de la même façon le long d’une ligne verticale ; la section suivante ajoute ce qui y change. Le compositeur est celui du chinois (voir [Mise en page chinoise › Composition horizontale](/fr/docs/chinese-layout#composition-horizontale)) ; la région Japon change ses règles là où JLReq diffère de clreq.
+Toutes les règles décrites ici s’appliquent à l’identique le long des colonnes verticales ; la section suivante précise les seules adaptations propres au mode vertical. Le moteur s’appuie sur la même base que la composition chinoise (voir [Mise en page chinoise › Composition horizontale](/fr/docs/chinese-layout#composition-horizontale)), la région Japon remplaçant les règles partout où JLReq s’écarte de clreq.
 
 ### Coupure des lignes (kinsoku)
 
-Le kinsoku shori (禁則処理) écarte certains caractères du début d’une ligne et d’autres de sa fin. `cjk.lineBreak` a trois niveaux japonais, d’après les trois conventions de l’annexe C.3 de JLReq ; les niveaux chinois restent disponibles.
+Le *kinsoku shori* (禁則処理) interdit à certains caractères d’ouvrir une ligne et à d’autres de la clore. L’option `cjk.lineBreak` propose trois niveaux de rigueur inspirés de l’annexe C.3 de JLReq, tout en conservant l’accès aux niveaux chinois.
 
 <table>
   <thead>
     <tr>
       <th>Niveau</th>
-      <th>Jamais en début de ligne</th>
-      <th>Employé dans</th>
+      <th>Interdits en début de ligne</th>
+      <th>Usage courant</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>ja-very-strict</code></td><td>Crochets et guillemets fermants <span lang="ja" className="font-body">」』）〕】</span> ; 、，。． ; les traits d’union ‐ – ゠ 〜 ～ ; ？！‼⁇⁈⁉ ; ・：； ; les marques d’itération ゝゞヽヾ〻 et 々 ; la marque d’allongement ー ; les petits kana ぁぃぅぇぉっゃゅょゎゕゖ ァィゥェォッャュョヮヵヶ ㇰ–ㇿ ; les unités ％ ℃.</td><td>La valeur par défaut de JIS X 4051 ; celle de la région Japon.</td></tr>
-    <tr><td><code>ja-strict</code></td><td>Comme <code>ja-very-strict</code>, mais les petits kana, ー et 々 peuvent ouvrir une ligne.</td><td>Livres généraux (le « strict » de JLReq).</td></tr>
-    <tr><td><code>ja-loose</code></td><td>Seulement les crochets et guillemets fermants, 、， et 。．. Traits d’union, ？！, points médians, marques d’itération, petits kana et ー peuvent ouvrir une ligne.</td><td>Journaux (le « loose » de JLReq).</td></tr>
+    <tr><td><code>ja-very-strict</code></td><td>Crochets et guillemets fermants <span lang="ja" className="font-body">」』）〕】</span> ; 、，。． ; traits d’union ‐ – ゠ 〜 ～ ; ？！‼⁇⁈⁉ ; ・：； ; marques d’itération ゝゞヽヾ〻 et 々 ; marque d’allongement ー ; petits kana ぁぃぅぇぉっゃゅょゎゕゖ ァィゥェォッャュョヮヵヶ ㇰ–ㇿ ; unités ％ ℃.</td><td>Valeur par défaut de JIS X 4051 ; défaut de la région Japon.</td></tr>
+    <tr><td><code>ja-strict</code></td><td>Identique à <code>ja-very-strict</code>, à l’exception des petits kana, de ー et de 々 qui peuvent ouvrir une ligne.</td><td>Édition générale (niveau « strict » de JLReq).</td></tr>
+    <tr><td><code>ja-loose</code></td><td>Uniquement les crochets et guillemets fermants, 、， et 。．. Traits d’union, ？！, points médians, marques d’itération, petits kana et ー peuvent ouvrir une ligne.</td><td>Presse et journaux (niveau « loose » de JLReq).</td></tr>
   </tbody>
 </table>
 
-À tous les niveaux japonais, aucune ligne ne se termine par un crochet ou un guillemet ouvrant, un symbole monétaire reste avec son nombre (sauf en `ja-loose`), et la barre oblique n’a pas de règle (cette règle-là est celle de GB/T 15834). Les signes de deux cadratins ―― et …… peuvent ouvrir une ligne, comme JLReq le permet, mais ne se coupent jamais, pas plus que 〳〵. Un tiret de deux cadratins, ―― ou ——, s’imprime comme un seul trait quel que soit le blanc que la police laisse aux extrémités de son tiret, et une suite de tirets tapée comme un filet (――――――) comme un seul filet ; chaque tiret garde la chasse que lui donne sa police. Un nombre garde son signe et son unité (<span lang="ja" className="font-body">¥1,500</span>, <span lang="ja" className="font-body">５０％</span>), un mot latin reste entier sauf s’il est plus large que la ligne, et un appel de note n’ouvre jamais une ligne : il reste avec le caractère qui le précède.
+Quel que soit le niveau japonais choisi, aucune ligne ne peut se clore sur un crochet ou guillemet ouvrant, un symbole monétaire reste soudé à son montant (sauf en `ja-loose`) et la barre oblique ne fait l’objet d’aucune restriction (cette règle étant propre à GB/T 15834). Les signes doubles ―― et …… peuvent ouvrir une ligne, comme l’autorise JLReq, mais restent toujours insécables, tout comme `〳〵`. Un tiret de deux cadratins (`――` ou `——`) se trace d’un seul tenant quel que soit le blanc latéral natif de la police, de même qu’une suite continue de tirets formant filet (`――――――`), tout en conservant la chasse déclarée par la police. Un nombre demeure lié à son signe et à son unité (<span lang="ja" className="font-body">¥1,500</span>, <span lang="ja" className="font-body">５０％</span>), un mot latin ne se coupe jamais sauf s’il excède la justification, et un appel de note reste toujours attaché au caractère qui le précède.
 
-Les nombres cerclés (①–⑳, ⑴, ❶ et leurs semblables) sont composés comme des caractères japonais : une case, pas d’espace entre eux et les rōmaji, et aucune ligne ne se termine sur l’un d’eux en `ja-very-strict` et `ja-strict`, puisqu’il numérote le texte qui le suit (`cjk.circledNumbers: 'western'` les compose comme des lettres latines, comme jusqu’à postext 1.24). Un titre `:book[…]` dans ses 『』 garde deux de ses caractères de part et d’autre d’une coupure de ligne (`cjk.titleMinChars`).
+Les nombres cerclés (①–⑳, ⑴, ❶ et assimilés) sont composés comme des caractères japonais : une case pleine chasse, aucune espace au contact des *rōmaji*, et défense d’achever une ligne sur l’un d’eux en `ja-very-strict` et `ja-strict` puisqu’ils annoncent l’élément qui suit (`cjk.circledNumbers: 'western'` rétablit le traitement latin antérieur à postext 1.24). Un titre d’œuvre `:book[…]` entre `『』` conserve au moins deux caractères de part et d’autre d’un saut de ligne (`cjk.titleMinChars`).
 
-Quand le caractère suivant ne peut pas ouvrir une ligne, le compositeur essaie d’abord de le faire entrer en cédant de l’espace dans la ligne (oikomi, « faire rentrer »), dans l’ordre de JLReq donné plus bas, et seulement ensuite descend le caractère qui le précède à la ligne suivante (oidashi, « faire sortir »). `々` n’est jamais remplacé en début de ligne par le kanji qu’il répète (JLReq mentionne cette pratique ; elle modifie le texte).
+Lorsqu’un caractère interdit en début de ligne se présente à la coupure, le compositeur tente d’abord de le faire rentrer dans la ligne en resserrant les blancs disponibles (*oikomi*, 追い込み) selon l’ordre de priorité de JLReq détaillé ci-dessous. Si cela ne suffit pas, il repousse le caractère précédent à la ligne suivante (*oidashi*, 追い出し). En revanche, `々` n’est jamais remplacé en début de ligne par le kanji qu’il redouble : bien que JLReq évoque cette pratique, Postext s’abstient de modifier le texte source.
 
-Les livres d’images et les premiers livres de lecture composés en kana mettent une espace entre les groupes de mots (<span lang="ja" className="font-body">分かち書き</span>, <span lang="ja" className="font-body">むかし むかし、 ある ところに</span>) et ne coupent les lignes qu’à ces endroits. `cjk.wordBreak: 'keep-all'` les coupe ainsi : à une espace (U+0020 ou U+3000) et à côté de la ponctuation là où le niveau le permet (après <span lang="ja" className="font-body">、。」</span>, avant <span lang="ja" className="font-body">「</span>), jamais entre deux lettres, kana, kanji ou caractères latins. Les règles du niveau s’appliquent toujours aux espaces, et un groupe plus long que la ligne est coupé à l’intérieur comme le niveau le couperait. Un style de paragraphe fixe le sien avec `wordBreak`, pour un abécédaire cité dans un livre en prose ordinaire. Une ligne justifiée absorbe le jeu d’abord dans ses espaces, jusqu’à un demi-cadratin chacune, puis entre ses caractères. L’EPUB recomposable écrit `word-break: keep-all`. Le coréen, dont les mots (어절) sont séparés par des espaces, prend le même réglage.
+Les albums jeunesse et premiers livres de lecture en kana séparent les groupes de mots par une espace (<span lang="ja" className="font-body">分かち書き</span>, comme <span lang="ja" className="font-body">むかし むかし、 ある ところに</span>) afin de n’autoriser les coupures qu’à ces blancs. Le réglage `cjk.wordBreak: 'keep-all'` reproduit cette règle : la ligne ne se coupe qu’aux espaces (U+0020 ou U+3000) et à la ponctuation autorisée par le niveau *kinsoku* (après <span lang="ja" className="font-body">、。」</span>, avant <span lang="ja" className="font-body">「</span>), jamais entre deux kana, kanji ou lettres latines — sauf si un groupe dépasse la largeur de la ligne, auquel cas les coupures habituelles s’appliquent à l’intérieur. Un style de paragraphe peut fixer son propre `wordBreak`, utile pour citer un abécédaire au milieu d’un texte courant. En justification, le blanc excédentaire est d’abord absorbé par les espaces (jusqu’à un demi-cadratin chacune), puis réparti entre les caractères. L’EPUB recomposable traduit ce réglage par `word-break: keep-all` (le coréen, dont les mots *eojeol* sont séparés par des espaces, partage cette option).
 
 ### Yakumono : espacement de la ponctuation
 
-La ponctuation japonaise (yakumono, 約物) est composée pleine chasse : le glyphe occupe un demi-cadratin et l’autre moitié est de l’espace, avant un crochet ouvrant, après un crochet fermant et après 、。. ・：； se placent au milieu de leur cadratin avec un quart de cadratin de chaque côté, et ？！ remplissent leur cadratin. C’est cet espace que la composition japonaise ajuste (JLReq §3.1) :
+La ponctuation japonaise (*yakumono*, 約物) repose sur une chasse d’un cadratin où le glyphe n’occupe qu’un demi-cadratin : l’autre moitié est un blanc situé avant un crochet ouvrant, après un crochet fermant et après 、 ou 。. Les signes ・：； se centrent dans leur cadratin avec un quart de blanc de chaque côté, tandis que ？！ remplissent le cadratin entier. Toute l’élasticité typographique japonaise s’appuie sur ces blancs (JLReq §3.1) :
 
-- **Paires.** Là où deux signes se rencontrent, une moitié blanche disparaît : 」、 「「 、「 」「 。」 occupent un cadratin et demi au lieu de deux, et <span lang="ja" className="font-body">」・</span> garde un quart de cadratin entre les deux glyphes (JLReq §3.1.4). `compressAdjacent` désactive ce comportement.
-- **Fins de ligne.** Un signe fermant en fin de ligne garde son demi-cadratin. C’est le premier espace cédé quand la ligne doit faire entrer un caractère de plus, et il disparaît en entier ou pas du tout.
-- **À l’intérieur de la ligne**, l’espace après 。 n’est jamais réduit, et les quarts d’un point médian sont cédés avant les demi-cadratins des crochets et de 、.
-- **？ et ！** prennent un cadratin entier d’espace après eux quand la phrase continue (JLReq §3.1.6) : <span lang="ja" className="font-body">本当？　そう思う</span>. Pas devant un crochet fermant ni devant un autre ？！, pas en fin de paragraphe ni de ligne, et pas une seconde fois quand l’auteur a tapé U+3000 à cet endroit. Cet espace ne s’étire ni ne se resserre jamais. `cjk.spaceAfterQuestion` le désactive (ou l’active dans une autre région).
-- **Nombres.** 、 et ・ entre deux chiffres kanji sont composés serrés et ne se coupent jamais : <span lang="ja" className="font-body">二、三日</span>, <span lang="ja" className="font-body">三・一四</span>.
+- **Paires adjacentes.** Lorsque deux signes se suivent, une moitié blanche est supprimée : `」、`, `「「`, `、「`, `」「` et `。」` n’occupent plus qu’un cadratin et demi au lieu de deux, tandis que <span lang="ja" className="font-body">」・</span> conserve un quart de cadratin entre ses deux glyphes (JLReq §3.1.4). L’option `compressAdjacent` permet de désactiver ce resserrement.
+- **Fins de ligne.** Un signe fermant en fin de ligne conserve son demi-cadratin de blanc, qui constitue la première réserve cédée si la ligne doit accueillir un caractère supplémentaire — il est alors supprimé en bloc ou conservé intact.
+- **Corps de ligne.** Le blanc qui suit 。 demeure incompressible à l’intérieur d’une ligne, et les quarts de cadratin des points médians sont sacrifiés avant les demi-cadratins des crochets et de 、.
+- **？ et ！** reçoivent un cadratin entier d’espace à leur suite lorsque la phrase continue (JLReq §3.1.6 : <span lang="ja" className="font-body">本当？　そう思う</span>), sauf devant un crochet fermant, un autre `？！`, en fin de ligne ou de paragraphe, ou si l’auteur a déjà saisi une espace U+3000. Cette espace est fixe et ne s’étire ni ne se comprime. `cjk.spaceAfterQuestion` permet de la désactiver (ou de l’activer dans une autre région).
+- **Nombres en kanji.** Entre deux chiffres kanji, 、 et ・ sont composés serrés et restent insécables (<span lang="ja" className="font-body">二、三日</span>, <span lang="ja" className="font-body">三・一四</span>).
 
 <Illustration name="YakumonoSpacing" data='{"title": "Espacement de la ponctuation japonaise", "desc": "La ligne 彼は「本当？うそ」、「いいえ」と答えた。 composée deux fois, une case par cadratin. Dans la première rangée, chaque caractère occupe un cadratin entier et rien n’est ajouté : 20 em. Dans la seconde, le crochet fermant avant la virgule, la virgule avant le crochet ouvrant et le crochet fermant avant le point cèdent chacun un demi-cadratin blanc, teinté dans la première rangée, et un cadratin d’espace suit le point d’interrogation : 19,5 em.", "caption": "Les paires de signes se resserrent, et ？ suivi de texte prend un cadratin d’espace.", "solid": "Chaque signe sur un cadratin, rien d’ajouté", "jlreq": "Espacement JLReq (la région Japon)", "blank": "moitié blanche cédée par une paire", "aki": "espace après ？", "sample": "彼は「本当？うそ」、「いいえ」と答えた。", "ems": "em"}' />
 
-Quand une ligne est un peu trop longue, elle rend de l’espace dans cet ordre (JLReq §3.8.3) : les espaces entre mots, puis le demi-cadratin après le signe qui termine la ligne (en entier ou pas du tout), puis les quarts d’un point médian en fin de ligne, puis les quarts des points médians à l’intérieur de la ligne, puis les demi-cadratins des crochets, de 、 et de ，, et en dernier l’espace entre japonais et latin, jusqu’à un huitième de cadratin. Quand une ligne est courte, le jeu est réparti entre ses caractères comme pour une ligne chinoise, sauf qu’aucun espace n’est ajouté après un crochet ouvrant ni avant un crochet fermant, ni à côté de 、。・：；？！ ou d’une espace idéographique (JLReq §3.1.11).
+Lorsqu’une ligne doit être légèrement comprimée pour éviter une coupure interdite, elle cède du blanc dans l’ordre prescrit par JLReq §3.8.3 : d’abord les espaces entre mots, puis le demi-cadratin suivant le signe final (en entier ou pas du tout), les quarts de cadratin des points médians en fin de ligne, ceux des points médians intérieurs, les demi-cadratins des crochets, de 、 et de ，, et enfin l’espace entre japonais et latin (jusqu’à un huitième de cadratin). Inversement, quand une ligne courte s’étire pour atteindre la justification, le jeu est réparti entre les caractères comme en chinois, mais sans jamais ajouter de blanc après un crochet ouvrant, avant un crochet fermant, ni au contact de `、。・：；？！` ou d’une espace idéographique (JLReq §3.1.11).
 
 ### Crochets en début de paragraphe
 
-Un paragraphe en retrait d’un cadratin peut s’ouvrir sur un crochet : c’est le cas de la plupart des dialogues d’un roman. JLReq §3.1.5 décrit trois façons de le composer, et `cjk.paragraphStartBracket` en choisit une :
+Lorsqu’un paragraphe pourvu d’un alinéa d’un cadratin s’ouvre sur un crochet — cas typique des dialogues de roman —, JLReq §3.1.5 distingue trois alignements que vous sélectionnez avec `cjk.paragraphStartBracket` :
 
 <Illustration name="BracketPatterns" data='{"title": "Trois façons de composer un crochet qui ouvre un paragraphe", "desc": "Quatre débuts de paragraphe de deux lignes chacun sur une grille. Un paragraphe ordinaire commence après un retrait d’un cadratin. Le modèle 1 garde le retrait et donne au crochet son propre cadratin : le texte commence donc à 2 em. Le modèle 3 place le crochet dans la seconde moitié du retrait et le texte commence à 1 em, comme dans le paragraphe ordinaire. Le modèle au fer place le crochet contre le bord, sans retrait. Les deuxièmes lignes commencent contre le bord.", "caption": "Au Japon, la valeur par défaut est le modèle ③ : le crochet remplit la seconde moitié du retrait.", "plain": "Paragraphe ordinaire", "indent": "① Retrait conservé", "half": "③ Demi-retrait", "flush": "Au fer (天付き)", "indentValue": "indent", "halfValue": "half", "flushValue": "flush", "plainSample": "私はその人を常に先生と呼んでいた。だからここでもただ先生と書くだけで本名は打ち明けない。", "bracketSample": "「先生はいつごろ東京へお帰りになるのですか」と私は母に聞いてみた。", "indentLegend": "le retrait de paragraphe d’un cadratin"}' />
 
-- **`'indent'`** (①) : le retrait demeure et le crochet prend son propre cadratin après lui.
-- **`'half'`** (③, la valeur par défaut au Japon) : le crochet cède le blanc qui précède son glyphe, qui remplit la seconde moitié du retrait, et le texte s’aligne sur celui des autres paragraphes. Avec un retrait de deux cadratins, le texte commence à 2 em.
-- **`'flush'`** (天付き) : le crochet se place contre le bord, sans retrait.
+- **`'indent'`** (①) : le retrait d’un cadratin est conservé tel quel et le crochet occupe le cadratin suivant.
+- **`'half'`** (③, défaut au Japon) : le crochet cède le blanc qui précède son glyphe ; ce dernier vient ainsi se loger dans la seconde moitié du retrait et le premier caractère du dialogue s’aligne exactement sur les paragraphes ordinaires (à 2 em si le retrait vaut deux cadratins).
+- **`'flush'`** (天付き) : le crochet s’aligne au fer contre la marge, sans retrait.
 
-Ce réglage ne s’applique qu’à un paragraphe doté d’un retrait de première ligne ; un retrait négatif ou l’absence de retrait restent tels quels. Dans une région chinoise, `'auto'` compose le crochet comme en tout début de ligne, comme auparavant. Un crochet qui ouvre une ligne de suite à l’intérieur d’un paragraphe est toujours composé au fer (`trimLineStart`, activé au Japon).
+Ce réglage ne concerne que les paragraphes munis d’un retrait positif de première ligne ; les paragraphes sans retrait ou en sommaire négatif restent inchangés. Dans une région chinoise, `'auto'` traite le crochet comme en tout début de ligne, à l’identique des versions antérieures. En milieu de paragraphe, un crochet ouvrant qui tombe en début de ligne est toujours composé au fer (`trimLineStart`, actif au Japon).
 
 ### Ponctuation en débord (burasagari)
 
-`cjk.hangingPunctuation` vaut `'auto'` par défaut. Au Japon, cela signifie `'allow'` : un 、。，． qui ouvrirait sinon la ligne suivante, et que l’oikomi ne parvient pas à faire entrer, déborde au-delà de la fin de la ligne (burasagari, ぶら下げ), en composition horizontale comme verticale. ？！, les crochets et les points médians ne débordent jamais. Ailleurs, `'auto'` vaut `'none'`, comme auparavant. `'force'` fait déborder chacun de ces signes qui termine une ligne, et `'none'` désactive le débord.
+Par défaut, `cjk.hangingPunctuation` vaut `'auto'`. Au Japon, cela active `'allow'` : lorsqu’un signe `、。，．` risque d’ouvrir la ligne suivante et que l’*oikomi* ne parvient pas à le faire rentrer dans la ligne courante, il déborde hors de la justification (*burasagari*, ぶら下げ), aussi bien en mode horizontal que vertical. Les signes `？！`, les crochets et les points médians ne débordent jamais. Hors Japon, `'auto'` équivaut à `'none'`. La valeur `'force'` fait déborder systématiquement ces quatre signes en fin de ligne, tandis que `'none'` désactive le débord.
 
 ### Justification et dernière ligne
 
-Le texte courant japonais est justifié, la dernière ligne d’un paragraphe composée serrée. Une ligne qui demanderait plus d’un demi-cadratin entre ses caractères est laissée courte et signalée par `cjkLooseLine` (voir [Césure et justification](/fr/docs/justification#chinois-japonais-et-coréen)). Un paragraphe ne se termine pas sur une ligne d’un seul caractère (泣き別れ) quand `bodyText.avoidRunts` est activé, ce qui est la valeur par défaut : la ligne du dessus essaie d’abord de le faire entrer en cédant de l’espace de ponctuation, tant qu’aucune ligne ne devient lâche, et seulement ensuite lui donne un caractère. JLReq §3.5.4 ne place pas cet ajustement très haut et tolère souvent le caractère isolé, mais prend soin de l’éviter ; un paragraphe non justifié cède lui aussi un caractère, sa ligne du dessus en ayant un de moins. Le papier à manuscrit (原稿用紙) se compose autrement : avec `cjk.grid.fullLines`, un paragraphe non justifié ne cède aucun caractère, puisque la ligne du dessus ne pourrait pas être espacée et que sa dernière case resterait vide. Il fait tout de même entrer le caractère là où la ponctuation a de l’espace à céder.
+En japonais, le texte courant est justifié et la dernière ligne de chaque paragraphe est composée serrée. Lorsqu’une ligne exigerait plus d’un demi-cadratin d’espace inter-caractères pour se justifier, le moteur la laisse courte au drapeau et émet l’avertissement `cjkLooseLine` (voir [Césure et justification](/fr/docs/justification#chinois-japonais-et-coréen)).
+
+Avec `bodyText.avoidRunts` activé (réglage par défaut), un paragraphe évite de s’achever sur un caractère orphelin (*nakiwakare*, 泣き別れ) : la ligne précédente essaie d’abord d’absorber ce caractère en cédant du blanc de ponctuation — tant qu’aucune ligne ne devient lâche —, puis, en dernier recours, cède un de ses propres caractères pour en former deux sur la dernière ligne. JLReq §3.5.4 accorde une priorité modérée à cette règle et tolère parfois un caractère seul, mais Postext veille à l’éviter (y compris en composition non justifiée, où la ligne du dessus cède un caractère). Sur grille de papier à manuscrit (*genkōyōshi*, 原稿用紙, `cjk.grid.fullLines`), un paragraphe non justifié ne cède aucun caractère afin de ne pas laisser une case vide en fin de ligne précédente, tout en continuant à faire rentrer le caractère seul si la ponctuation offre du jeu.
 
 ## Écriture verticale
 
-`layout.writingMode: 'vertical-rl'` compose le livre de haut en bas, relié à droite, sa première page étant une page de gauche (JLReq §2.3). La géométrie de la page est celle du chinois : voir [Mise en page chinoise › Écriture verticale](/fr/docs/chinese-layout#écriture-verticale) pour les étages, la reliure à droite, les figures et les sorties. Deux points méritent d’être rappelés pour les livres japonais. Les étages se remplissent l’un après l’autre et ne sont pas équilibrés à la fin d’un chapitre (nariyuki), alors que les colonnes d’un livre horizontal le sont, sauf si le livre est composé sur une grille de caractères, où les colonnes se remplissent elles aussi ligne après ligne (voir [Mise en page chinoise › La grille de caractères](/fr/docs/chinese-layout#la-grille-de-caractères)). Et un style de titre peut fixer son propre mode d’écriture : un index ou une bibliographie peuvent ainsi être composés horizontalement à la fin d’un livre vertical, comme c’est souvent le cas.
+Avec `layout.writingMode: 'vertical-rl'`, le livre se compose en colonnes verticales lues de droite à gauche, reliées sur le bord droit et ouvertes sur la page de gauche comme premier recto (JLReq §2.3). Toute la géométrie partagée — étages horizontaux (*dan*), reliure à droite, figures et sorties — est expliquée dans [Mise en page chinoise › Écriture verticale](/fr/docs/chinese-layout#écriture-verticale).
+
+Deux spécificités japonaises méritent d’être soulignées :
+- Les étages se remplissent au fil du texte sans être équilibrés en fin de chapitre (*nariyuki*, 成り行き), contrairement aux colonnes horizontales classiques ; en revanche, une mise en page sur grille de caractères remplit également ses colonnes ligne après ligne (voir [Mise en page chinoise › La grille de caractères](/fr/docs/chinese-layout#la-grille-de-caractères)).
+- Un style de titre peut imposer son propre mode d’écriture : un index ou une bibliographie peut ainsi basculer en composition horizontale à la fin d’un ouvrage vertical, selon l’usage éditorial japonais.
 
 ### Formes verticales
 
-Dans la région Japon, chaque caractère se place comme le demandent JLReq §3.1 et l’UAX #50 :
+Dans la région Japon, l’orientation et la position de chaque glyphe suivent JLReq §3.1 et l’annexe Unicode UAX #50 :
 
-- **Les petits kana** (ぁ っ ャ ㇰ) prennent la forme verticale de la police, placée plus haut et plus à droite que la forme horizontale ; une police qui n’en a pas déplace le glyphe d’environ un huitième de cadratin à la place.
-- **、。，．** se placent en haut à droite de leur case, comme en Chine continentale. **：；** pivotent d’un quart de tour. **！？** restent debout, centrés. **・** occupe un cadratin entier.
-- **“ ”** sont des guillemets réservés à l’horizontal : une ligne verticale les imprime 〝 〟. Le texte garde “ ” pour la copie et la recherche dans le canvas et le PDF ; le HTML copie 〝〟. ‘ ’ sont pivotés.
-- **Les crochets, ー, 〜 et les tirets** suivent le sens de la colonne.
-- **〳〵** (くの字点, la répétition de deux kana) est un signe propre au vertical, haut de deux cases, qui ne se coupe jamais.
+- **Les petits kana** (`ぁ っ ャ ㇰ`) utilisent la variante verticale de la police, légèrement décalée vers le haut et la droite ; si la police n’en possède pas, Postext décale le glyphe d’environ un huitième de cadratin.
+- **、。，．** viennent se placer dans le coin supérieur droit de leur case, comme en chinois simplifié. **：；** pivotent d’un quart de tour. **！？** restent droits et centrés. **・** occupe un cadratin entier.
+- **“ ”** sont réservés à la composition horizontale : une colonne verticale les remplace par `〝` et `〟`. Le texte copié ou recherché depuis le canvas et le PDF conserve `“ ”`, tandis que le HTML copie `〝〟`. Les guillemets simples `‘ ’` pivotent.
+- **Crochets, ー, 〜 et tirets** s’alignent dans l’axe de la colonne.
+- **〳〵** (*ku no jiten*, répétition sur deux kana) est un signe exclusivement vertical haut de deux cases, toujours insécable.
 
-Le canvas utilise les formes verticales de la police elle-même quand le Sandbox a chargé le jumeau `vert` de la famille, et le PDF les dessine au moyen de la police en mode vertical (voir [Mise en page chinoise › Le texte vertical dans chaque sortie](/fr/docs/chinese-layout#le-texte-vertical-dans-chaque-sortie)).
+Le canvas applique les variantes verticales natives dès que le Sandbox a chargé la fonte `vert` jumelle de la famille, et le PDF utilise le mode vertical de la police (voir [Mise en page chinoise › Le texte vertical dans chaque sortie](/fr/docs/chinese-layout#le-texte-vertical-dans-chaque-sortie)).
 
 ### Tate-chū-yoko
 
-Les nombres de deux chiffres au plus restent debout dans une seule case (`cjk.uprightDigits`, 2 par défaut), et `:tcy[…]`, `:upright[…]` et `:sideways[…]` règlent une suite à la main, comme en chinois. Au Japon, les paires `!!`, `!?`, `?!` et `??` se placent aussi debout dans une case, en demi-chasse comme en pleine chasse (<span lang="ja" className="font-body">すごい！？</span>) : une paire pleine chasse est dessinée avec les signes demi-chasse, qui tiennent dans un cadratin sans voir leurs traits réduits de moitié. Une paire accolée à un mot latin (`Wow!!`), à un troisième signe (`!!!`) ou à un chiffre reste telle quelle. Une telle case n’ouvre jamais une ligne.
+Les nombres de un ou deux chiffres se dressent à l’horizontale dans une seule case (`cjk.uprightDigits`, réglé à `2` par défaut), et les balises `:tcy[…]`, `:upright[…]` et `:sideways[…]` permettent de forcer l’orientation d’une séquence manuellement, comme en chinois. En région Japon, les paires de ponctuation `!!`, `!?`, `?!` et `??` adoptent aussi le *tate-chū-yoko* qu’elles soient saisies en demi-chasse ou en pleine chasse (<span lang="ja" className="font-body">すごい！？</span>) — une paire pleine chasse étant alors dessinée avec les glyphes demi-chasse afin de tenir dans un cadratin sans amincir le trait. Une paire accolée à un mot latin (`Wow!!`), à un troisième signe (`!!!`) ou à un chiffre reste couchée dans le sens de la colonne. Une case en *tate-chū-yoko* n’ouvre jamais une ligne.
 
 ### Pages, étages et folios
 
-Un livre japonais vertical imprime d’ordinaire son folio en chiffres arabes en pied de page, et un folio vertical en kanji le long de la marge extérieure quand la maquette en prévoit un : `page.pageNumbering.format: 'cjk-decimal'` écrit 一〇五 pour la page 105, la forme positionnelle qu’emploient les folios (JLReq §2.6). Les chapitres s’ouvrent sur un recto, qui dans un livre relié à droite est une page de gauche : `breakBefore: { enabled: true, parity: 'odd' }`. Les titres de marge extérieure des [éléments de texte verticaux](/fr/docs/configuration-headers-footers#éléments-de-texte-vertical) fonctionnent sans changement pour les livres japonais.
+Un ouvrage japonais vertical place généralement son folio en chiffres arabes au pied de page, accompagné parfois d’un folio vertical en kanji dans la marge extérieure (*hashira*) : `page.pageNumbering.format: 'cjk-decimal'` écrit `一〇五` pour la page 105, suivant la numérotation positionnelle d’usage (JLReq §2.6). Les chapitres s’ouvrent sur un recto — page de gauche dans un livre relié à droite — via `breakBefore: { enabled: true, parity: 'odd' }`. Les titres de marge extérieure des [éléments de texte verticaux](/fr/docs/configuration-headers-footers#éléments-de-texte-vertical) s’appliquent directement sans réglage supplémentaire.
 
-Sur une grille de caractères (`cjk.grid`), une page japonaise contient toutes les lignes que compte sa grille : `bodyText.avoidWidows` et `bodyText.avoidOrphans` y sont tous deux désactivés par défaut. JLReq §3.5.4 compte les caractères de la dernière ligne d’un paragraphe et ne fixe aucun nombre de lignes à un saut de page : un paragraphe peut donc laisser une ligne au pied d’une page ou en reporter une sur la suivante. Fixez l’une ou l’autre clé à `true` pour rétablir la règle. Un document sans grille garde les deux activées.
+Sur une grille de caractères (`cjk.grid`), chaque page japonaise utilise l’intégralité des lignes prévues par sa grille : `bodyText.avoidWidows` et `bodyText.avoidOrphans` y sont tous deux désactivés par défaut. En effet, JLReq §3.5.4 contrôle uniquement le nombre de caractères de la dernière ligne d’un paragraphe et n’impose aucun minimum de lignes de part et d’autre d’un saut de page. Fixez l’une de ces clés à `true` si vous souhaitez rétablir ce contrôle ; les documents sans grille les conservent actifs par défaut.
 
 ## Furigana
 
-Les furigana sont les lectures en kana placées à côté des kanji : au-dessus d’eux en composition horizontale, à leur droite en composition verticale. Ce sont des ruby, et `:ruby[…]` et la forme compacte `{…|…}` les composent comme ils composent le pinyin chinois, avec trois ajouts japonais : la façon dont une lecture se répartit sur sa base, jusqu’où elle peut empiéter sur ses voisins, et l’espacement d’une lecture courte.
+Les *furigana* sont ces gloses en kana placées en regard des kanji pour en indiquer la lecture — au-dessus en composition horizontale, à droite en composition verticale. Ils s’appuient sur le système *ruby* (`:ruby[…]` et la notation abrégée `{…|…}`) commun avec le pinyin chinois, enrichi de trois raffinements typographiques japonais : la répartition entre caractères composés, le débordement sur les voisins et l’espacement des lectures courtes.
 
 ### Ruby mono, ruby de groupe et ruby jukugo
 
@@ -178,75 +188,79 @@ Les furigana sont les lectures en kana placées à côté des kanji : au-dessus
 :ruby[昨日]{rt="きのう" mode=group}、:ruby[明日]{rt="あ|す" mode=jukugo align=jis}。
 ```
 
-- **Ruby jukugo** (熟語ルビ) : chaque kanji d’un mot composé a sa propre lecture, et une ligne peut se couper entre eux, chaque partie gardant sa lecture. Une lecture peut empiéter sur le kanji suivant du mot quand elle est plus longue que le sien, mais les lectures ne se chevauchent jamais ; quand elles ne peuvent pas toutes tenir, le mot partage sa lecture comme un groupe. Dans un document japonais, `{東京|とう|きょう}` (une lecture par `|`) est un ruby jukugo.
-- **Ruby de groupe** (グループルビ) : une seule lecture au-dessus du mot entier, qui ne se coupe jamais. `{紫陽花|あじさい}` (une seule lecture pour la base), `group` ou `mode=group`. Le `紫陽花《あじさい》` d’Aozora est un ruby de groupe, tout comme ce que le convertisseur écrit à sa place.
-- **Ruby mono** (モノルビ) : une lecture par kanji, sans empiéter sur les voisins, `mode=mono`. C’est ce que signifie `{東京|とう|きょう}` dans un document chinois.
+- **Ruby jukugo** (熟語ルビ) : chaque kanji d’un mot composé reçoit sa lecture propre tout en autorisant la coupure de ligne entre eux, chacun conservant sa glose. Si une lecture dépasse son kanji, elle peut empiéter sur le kanji voisin du même mot tant que les lectures ne se chevauchent pas ; à défaut de place, l’ensemble du mot partage la lecture comme un groupe. En japonais, `{東京|とう|きょう}` (une lecture par barre `|`) produit par défaut un ruby jukugo.
+- **Ruby de groupe** (グループルビ) : une lecture unique recouvre le mot entier, rendu dès lors insécable (`{紫陽花|あじさい}`, syntaxe `group` ou `mode=group`). La notation `紫陽花《あじさい》` d’Aozora Bunko correspond à un ruby de groupe, et c’est exactement ce que génère le convertisseur.
+- **Ruby mono** (モノルビ) : chaque kanji garde strictement sa lecture au-dessus de sa case sans jamais empiéter sur son voisin (`mode=mono`). C’est l’interprétation par défaut de `{東京|とう|きょう}` en chinois.
 
 ### Débordement et alignement
 
 <Illustration name="RubyPlacement" data='{"title": "Espacement et débordement des furigana", "desc": "Trois exemples avec des lectures en demi-corps au-dessus des caractères de base. Au-dessus de 紫陽花, les quatre kana de あじさい sont espacés 1:2:1, avec un quart de cadratin entre eux et un huitième à chaque extrémité. Au-dessus de 志 dans を志す, la lecture こころざ est plus longue que son kanji et empiète d’un demi-cadratin sur を et す, les kana de part et d’autre. Au-dessus de 東京に, chaque kanji garde sa lecture ; きょう commence là où finit とう et empiète d’un demi-cadratin sur に.", "caption": "Une lecture courte est espacée 1:2:1 ; une lecture longue peut empiéter sur des kana, jamais sur des kanji.", "spreadTitle": "Lecture plus courte : 1:2:1", "spreadNote": "une demi-unité aux extrémités, une entre les kana", "overhangTitle": "Lecture plus longue : sur les kana", "overhangNote": "jusqu’à un caractère de ruby de chaque côté", "jukugoTitle": "Ruby jukugo", "jukugoNote": "chaque kanji garde sa lecture", "overhangLegend": "place qu’une lecture prend sur un voisin"}' />
 
-`cjk.ruby.align` espace une lecture plus courte que sa base. `'jis'` (la valeur par défaut au Japon) l’espace 1:2:1, une demi-unité avant le premier kana et après le dernier, une unité entre eux (JIS X 4051, JLReq §3.3.6) ; `'center'` la centre serrée ; `'start'` la place à partir du début de la base. Une lecture plus longue que sa base empiète sur les caractères voisins aussi loin que `cjk.ruby.overhang` le lui permet, et le reste de la place vient de l’espacement de la base (1:2:1 avec `'jis'`) :
+Lorsqu’une lecture est plus courte que sa base, `cjk.ruby.align` en règle la répartition : `'jis'` (défaut japonais) adopte l’espacement 1:2:1 — une demi-unité avant le premier kana et après le dernier, une unité pleine entre chaque kana (JIS X 4051, JLReq §3.3.6) ; `'center'` la centre de façon serrée ; `'start'` l’aligne en tête de la base. Lorsqu’à l’inverse la lecture déborde de sa base, elle empiète sur les caractères adjacents dans la limite fixée par `cjk.ruby.overhang`, le surplus étant absorbé par l’espacement de la base (lui aussi en 1:2:1 sous `'jis'`) :
 
-- `'kana'` (la valeur par défaut au Japon) : au plus un caractère de ruby sur un kana, un ー ou le côté blanc d’un signe de ponctuation, un demi-caractère de ruby sur un crochet ouvrant, rien sur un kanji, un mot latin ou une autre lecture (JLReq §3.3.8).
-- `'any'` : un demi-caractère de ruby sur tout voisin sans lecture.
-- `'none'` : la base s’élargit jusqu’à la lecture entière.
+- `'kana'` (défaut japonais) : jusqu’à un caractère ruby sur un kana, un `ー` ou la moitié blanche d’un signe de ponctuation, un demi-caractère ruby sur un crochet ouvrant, mais aucun débord sur un kanji, un mot latin ou une autre glose (JLReq §3.3.8).
+- `'any'` : jusqu’à un demi-caractère ruby sur tout caractère voisin sans lecture.
+- `'none'` : aucun débordement ; c’est la base qui s’élargit pour accueillir toute la glose.
 
-En début et en fin de ligne, une lecture ne dépasse pas le bord : elle est alignée sur lui et la base se décale vers l’intérieur. `cjk.ruby.smallKana: 'full'` compose les petits kana d’une lecture en grande taille (きよう pour きょう), comme le font certains livres pour la lisibilité ; `'keep'` (par défaut) les imprime tels qu’ils sont écrits. Une lecture peut se régler mot par mot avec `align=` et `mode=`, qui l’emportent sur la configuration. Dans une région chinoise, les valeurs automatiques sont les anciennes : le pinyin et le zhuyin se composent donc comme auparavant.
+En début comme en fin de ligne, une lecture ne dépasse jamais de la justification : elle se cale au bord et décale sa base vers l’intérieur. Par ailleurs, `cjk.ruby.smallKana: 'full'` compose les petits kana de la glose en pleine taille (`きよう` au lieu de `きょう`) pour améliorer la lisibilité dans les ouvrages jeunesse ou de poche ; `'keep'` (par défaut) respecte la saisie d’origine. Les attributs locaux `align=` et `mode=` priment toujours sur la configuration globale. Dans les régions chinoises, les valeurs automatiques conservent le comportement classique pour préserver le pinyin et le zhuyin.
 
-Les furigana occupent l’interligne : une hauteur de ligne du texte courant d’environ 1,75 em laisse de la place pour des lectures en demi-corps (JLReq §2.4.2), et un interligne trop étroit est signalé par `rubyExceedsLeading`. Une lecture en ruby sert aussi de lecture d’index au mot qu’elle annote (voir [Index en ordre gojūon](#index-en-ordre-gojūon)).
+Les *furigana* se logent dans l’interligne : un interlignage courant d’environ `1.75 em` offre la hauteur requise pour des lectures en demi-corps (JLReq §2.4.2), et un espace insuffisant lève l’avertissement `rubyExceedsLeading`. Chaque glose sert également de clé de lecture pour le tri de l’index (voir [Index en ordre gojūon](#index-en-ordre-gojūon)).
 
 ## Points d’insistance et traits latéraux
 
-Le japonais n’incline pas ses lettres. Il met en relief avec des signes placés à côté des caractères, et trace des traits à côté d’eux à d’autres fins ; les signes conservent leur texte : la recherche et le texte copié restituent donc les caractères tels qu’ils sont écrits.
+La typographie japonaise ignore l’italique pour mettre un mot en relief. Elle place plutôt des marques ponctuelles en regard des caractères, ou trace des filets latéraux le long du texte. Dans Postext, ces ornements préservent intégralement le flux textuel sous-jacent : le copier-coller et la recherche restituent toujours les caractères nus.
 
 ### Points d’insistance (bōten)
 
-L’emphase Markdown sur un texte japonais, `*とんと*`, imprime un point en sésame (﹅, le 傍点 des romans) au-dessus de chaque caractère en composition horizontale et à sa droite en composition verticale (JLReq §3.3.9) ; les lettres latines comprises dans la même emphase gardent leur italique. `:dots[…]` fait la même chose explicitement, et ses attributs choisissent le signe :
+Appliquée à du texte japonais, l’emphase Markdown (`*とんと*`) imprime des points en sésame (`﹅`, *bōten* / 傍点) au-dessus des caractères à l’horizontale et à leur droite à la verticale (JLReq §3.3.9) ; les mots latins pris dans la même emphase conservent leur italique. La directive `:dots[…]` offre le même rendu de manière explicite avec choix de la forme :
 
 ```markdown
 それは*とんと*見当がつかぬ。:dots[ここ]{style=circle fill=open}が大切だ。
 ```
 
-`cjk.emphasisMark` fixe la valeur par défaut pour tout le livre : `style` `'sesame'`, `'dot'` ou `'circle'`, `fill` `'filled'` ou `'open'` (un sésame évidé est le 白ゴマ des textes d’Aozora), et `position` `'over'` (à droite en texte vertical) ou `'under'` (à gauche). Ses valeurs automatiques sont celles de la région : sésame au-dessus au Japon, point en dessous en Chine. Un sésame a la même orientation sur la feuille dans les deux modes d’écriture. Quand furigana et points d’insistance sont du même côté, les points se placent à l’extérieur des lectures.
+`cjk.emphasisMark` définit les défauts de l’ouvrage : `style` (`'sesame'`, `'dot'` ou `'circle'`), `fill` (`'filled'` ou `'open'`, le sésame évidé correspondant au *shiro-goma* 白ゴマ d’Aozora) et `position` (`'over'` — à droite en vertical — ou `'under'` — à gauche). En mode automatique, la région dicte le style : sésame au-dessus au Japon, point au-dessous en Chine. Quelle que soit l’orientation de la ligne, la graine de sésame garde son inclinaison sur la feuille. Lorsque *furigana* et points d’insistance partagent le même côté, les points se placent à l’extérieur de la glose.
 
 ### Traits latéraux (bōsen)
 
-`:sideline[…]` trace un trait à côté du texte (傍線), en dessous en composition horizontale et à droite en composition verticale, à travers la ponctuation et les espaces :
+`:sideline[…]` trace un filet le long du texte (*bōsen*, 傍線) — au-dessous en mode horizontal, à droite en mode vertical — sans s’interrompre sur la ponctuation ni sur les espaces :
 
 ```markdown
 :sideline[ここに線を引く]、:sideline[二重線]{style=double}、:sideline[波線]{style=wavy pos=over}
 ```
 
-`style` vaut `solid` (par défaut), `double`, `wavy` ou `dotted` ; `pos` vaut `over` ou `under` (en texte vertical, over est à droite, under à gauche). Deux traits latéraux qui se rencontrent cèdent chacun un huitième de cadratin. Cela fonctionne dans toute écriture : une expression anglaise soulignée est aussi un trait latéral. Un trait latéral du même côté que des furigana les chevauche ; placez l’un des deux de l’autre côté.
+L’attribut `style` accepte `solid` (par défaut), `double`, `wavy` ou `dotted`, et `pos` vaut `over` ou `under` (respectivement à droite et à gauche en vertical). Deux traits latéraux contigus cèdent chacun un huitième de cadratin afin de rester visuellement distincts. Cette directive fonctionne dans toutes les écritures, y compris pour souligner une expression anglaise. Si un trait latéral se trouve du même côté que des *furigana*, ils se chevauchent : placez alors l’un des deux du côté opposé.
 
 ### Titres d’œuvres et warichu
 
-`:book[こころ]` imprime <span lang="ja" className="font-body">『こころ』</span>, et un titre à l’intérieur d’un titre prend <span lang="ja" className="font-body">「」</span>. `cjk.bookTitleBrackets` fixe d’autres paires, de la plus extérieure à la plus intérieure : `[{ open: '《', close: '》' }]`. `:warichu[…]` compose une note sur deux rangées en demi-corps à l’intérieur de la ligne (割注), entourée par défaut de <span lang="ja" className="font-body">（）</span> au Japon ; `cjk.warichu.open: ''` et `close: ''` la composent sans crochets. `**…**` compose du gras dans la famille du texte courant ; l’emphase en gothique de JLReq demande une police de paragraphe ou de caractère à part.
+`:book[こころ]` produit <span lang="ja" className="font-body">『こころ』</span>, et un titre imbriqué à l’intérieur emploie <span lang="ja" className="font-body">「」</span>. L’option `cjk.bookTitleBrackets` permet de définir d’autres paires de guillemets de la plus extérieure à la plus intérieure, par exemple `[{ open: '《', close: '》' }]`.
+
+La directive `:warichu[…]` compose une note en incise sur deux rangées en demi-corps au sein même de la ligne (*warichu*, 割注), encadrée par défaut de <span lang="ja" className="font-body">（）</span> au Japon (`cjk.warichu.open: ''` et `close: ''` suppriment ces parenthèses). Enfin, `**…**` applique le gras de la famille courante ; si vous souhaitez une mise en relief en caractère gothique selon JLReq, recourez à un style de paragraphe ou de caractère dédié.
 
 ## Kanbun
 
-Le chinois classique lu en japonais (kanbun kundoku, 漢文訓読) porte de petits signes à côté des caractères : les kaeriten (返り点), qui indiquent au lecteur de revenir plus tard à un caractère, les okurigana (送り仮名), les terminaisons japonaises, et le tatesen (竪点) qui relie deux caractères. `:kunten[…]` les compose ; le texte n’est pas réordonné, puisqu’il se lit avec les signes.
+Pour le chinois classique annoté à la japonaise (*kanbun kundoku*, 漢文訓読), la directive `:kunten[…]` place les signes de lecture sans réordonner le texte source : *kaeriten* (返り点) pour indiquer l’ordre de retour, *okurigana* (送り仮名) pour les désinences japonaises et *tatesen* (竪点) pour lier deux sinogrammes.
 
 ```markdown
 :kunten[學]{okuri="ビテ"}而:kunten[時]{okuri="ニ"}:kunten[習]{kaeri="二" okuri="フ"}:kunten[之]{kaeri="一" okuri="ヲ"}。
 ```
 
-- `kaeri` : le signe de retour tel qu’il s’écrit : レ, 一 二 三 四, 上 中 下, 甲 乙 丙 丁, 天 地 人, et les combinés 一レ 上レ 甲レ 天レ. Les points de code du kanbun ㆑ ㆒ … sont lus comme les caractères qu’ils représentent.
-- `okuri` : les okurigana. Les parenthèses d’Aozora `（ヲ）` sont supprimées.
-- `tate` : un attribut sans valeur ; un tatesen relie le caractère au suivant.
+- `kaeri` : le signe de retour saisi tel quel (`レ`, `一 二 三 四`, `上 中 下`, `甲 乙 丙 丁`, `天 地 人`, ainsi que les combinaisons `一レ`, `上レ`, `甲レ`, `天レ`). Les points de code Unicode dédiés au kanbun (`㆑`, `㆒`…) sont interprétés comme les caractères correspondants.
+- `okuri` : les *okurigana* à afficher (les parenthèses `（ヲ）` propres aux sources Aozora sont automatiquement retirées).
+- `tate` : attribut booléen sans valeur qui relie le caractère au suivant par un *tatesen*.
 
-Les signes accompagnent le dernier caractère entre les crochets. Selon JIS X 4051 §5, les kaeriten se composent en demi-corps après le caractère, du côté du pied de la ligne (en bas à gauche en texte vertical), et prennent un demi-cadratin à eux ; les okurigana se placent du côté de la tête (à droite) à partir du milieu du caractère, et les plus longs repoussent le caractère suivant. Le texte horizontal reprend les mêmes règles : kaeriten après le caractère dans sa moitié inférieure, okurigana au-dessus de la ligne. `cjk.kunten` fixe la `fontSize` (un demi-cadratin par défaut), la `color` et le `placement` : `'inline'` (par défaut, comme les compose JIS) ou `'interlinear'`, où les signes ne prennent aucune chasse et se placent dans l’interligne. Le texte copié, le HTML et l’`/ActualText` du PDF donnent <span lang="ja" className="font-body">學ビテ而時ニ習フ之ヲ</span> : les okurigana après leurs caractères, les signes de retour omis. Un interligne trop étroit pour les okurigana est signalé par `kuntenExceedsLeading`.
+Ces annotations s’attachent au dernier caractère contenu entre les crochets. Conformément à la norme JIS X 4051 §5, les *kaeriten* se composent en demi-corps après le caractère, côté pied de ligne (en bas à gauche en vertical), en réservant un demi-cadratin d’avance ; les *okurigana* se placent côté tête (à droite) à partir du milieu du caractère, et repoussent le caractère suivant s’ils sont longs. En mode horizontal, les mêmes proportions s’appliquent : *kaeriten* en demi-ligne inférieure après le sinogramme et *okurigana* au-dessus de la ligne.
+
+`cjk.kunten` ajuste la taille (`fontSize`, un demi-cadratin par défaut), la couleur (`color`) et le positionnement (`placement`) : `'inline'` (défaut conforme à JIS) ou `'interlinear'`, qui loge les signes dans l’interligne sans modifier la chasse de la ligne. Le texte copié, la sortie HTML et l’`/ActualText` du PDF restituent <span lang="ja" className="font-body">學ビテ而時ニ習フ之ヲ</span> (les *okurigana* après leurs sinogrammes, sans les signes de retour). Un interlignage insuffisant pour les *okurigana* déclenche l’avertissement `kuntenExceedsLeading`.
 
 ## Nombres et compteurs
 
-Chaque réglage de numérotation (numéros de page, listes numérotées, notes de bas de page, compteurs de ressources, modèles de titres et libellés de page du PDF) accepte les styles japonais de CSS Counter Styles :
+Tous les mécanismes de numérotation — folios, listes ordonnées, notes, compteurs de ressources, modèles de titres et étiquettes de pages PDF — prennent en charge les styles japonais de la spécification CSS Counter Styles :
 
 <table>
   <thead>
     <tr>
       <th>Style</th>
-      <th>Imprime</th>
+      <th>Rendu</th>
       <th>Jeton</th>
     </tr>
   </thead>
@@ -260,7 +274,7 @@ Chaque réglage de numérotation (numéros de page, listes numérotées, notes d
   </tbody>
 </table>
 
-`japanese-informal` compte comme le japonais écrit les nombres en toutes lettres : 十 sans 一 initial, pas de 零 pour une position vide (百一), 万 億 兆 par groupes de quatre chiffres. `japanese-formal` écrit les 大字 des documents juridiques, en gardant 壱 devant chaque unité (壱拾, et non 拾). Les séries de kana suivent le gojūon (48 kana, ゐ et ゑ compris) et le poème iroha (47 kana), et continuent avec deux kana après le dernier. Les chiffres kanji positionnels (二〇二六) relèvent de `cjk-decimal`, la forme des années et des folios. Dans un document japonais, le jeton `一` signifie `japanese-informal` ; dans un document chinois, il continue de désigner les nombres chinois : `第{1:一}章` imprime ainsi 第百一章 en japonais et 第一百零一章 en chinois.
+`japanese-informal` suit la numérotation japonaise courante : `十` sans `一` initial, aucun `零` pour les rangs vides (`百一`), et regroupement par myriades (`万 億 兆`). `japanese-formal` emploie les caractères comptables et juridiques (*daiji*, 大字) en conservant `壱` devant chaque unité (`壱拾` plutôt que `拾`). Les séries alphabétiques suivent l’ordre *gojūon* (48 kana incluant `ゐ` et `ゑ`) ou le poème *iroha* (47 kana), puis doublent à deux kana au-delà. Pour les années ou les folios positionnels (`二〇二六`), utilisez `cjk-decimal`. Dans un document japonais, le jeton `一` sélectionne `japanese-informal`, alors qu’il conserve son sens chinois ailleurs : `第{1:一}章` produit ainsi `第百一章` en japonais contre `第一百零一章` en chinois.
 
 ```ts
 headings: {
@@ -277,19 +291,19 @@ orderedLists: {
 },
 ```
 
-Ce sont les numéros de liste d’un livre vertical (一、 （一） 1 （1） ①). Un livre technique horizontal numérote 1. （1） ア （ア） ①, l’ordre du guide de rédaction de l’administration japonaise, avec `katakana` aux niveaux 3 et 4. `{1:words}` écrit un nombre en toutes lettres japonaises (二十一) et `{1:ordinal}` avec 第 (第二十一) ; `{numberHan}` dans un texte de maquette correspond à `japanese-informal`. Une partie numérotée `:::part{number="第三巻"}` vaut 3 pour les champs qui ont besoin d’un nombre.
+Cette cascade reproduit la hiérarchie classique d’un livre vertical (`一、 （一） 1 （1） ①`). Pour un ouvrage technique horizontal conforme au guide rédactionnel officiel japonais (`1. （1） ア （ア） ①`), attribuez `katakana` aux niveaux 3 et 4. En modèle de texte, `{1:words}` écrit le nombre en kanji (`二十一`), `{1:ordinal}` le préfixe de `第` (`第二十一`) et `{numberHan}` correspond à `japanese-informal`. Enfin, une partie déclarée `:::part{number="第三巻"}` renvoie la valeur numérique `3` partout où un entier est attendu.
 
 ## Titres et blocs
 
-Les titres japonais se placent en lignes du texte courant et se mettent en retrait en caractères du texte courant, et quelques blocs se composent à partir du pied de la ligne ou se centrent sur la page. Tous ces réglages sont facultatifs : rien ne change tant qu’un livre ne les fixe pas.
+La typographie japonaise cale volontiers ses titres sur un nombre entier de lignes du texte courant et mesure leurs retraits en cadratins du corps principal, tandis que certains blocs s’appuient sur le pied de colonne ou se centrent sur la feuille. Toutes ces options restent facultatives et n’agissent que si vous les activez.
 
 ### Lignes occupées (gyōdori)
 
-`lineSpan` sur un niveau de titre ou un style de titre compose le titre sur autant de lignes du texte courant (行取り, JLReq §4.1.6) : `lineSpan: 3` donne un titre en 3行取り, ses caractères centrés dans la bande de trois lignes, à la place de `marginTop` et `marginBottom`. La bande commence sur une ligne du texte courant et le texte qui la suit reste sur la grille, dans les deux modes d’écriture et avec `cjk.grid`. Un titre plus long que sa bande prend le nombre entier de lignes suivant. Les ouvertures (`span: 'page'`), les titres dotés d’un `advancedDesign`, les titres masqués et les titres à l’intérieur d’encadrés gardent leurs marges.
+Sur un niveau ou un style de titre, `lineSpan` réserve une bande correspondant à un nombre entier de lignes du texte courant (*gyōdori*, 行取り, JLReq §4.1.6) : `lineSpan: 3` compose un titre en `3行取り`, centré verticalement (ou horizontalement en mode vertical) dans une bande de trois lignes, en remplaçant `marginTop` et `marginBottom`. La bande démarre sur la grille de lignes et le texte qui suit s’y réaligne aussitôt, dans les deux sens d’écriture et avec `cjk.grid`. Si le titre s’étend sur plusieurs lignes au-delà de sa bande, il occupe le nombre entier de lignes immédiatement supérieur. Les ouvertures pleine page (`span: 'page'`), les titres dotés d’un `advancedDesign`, les titres masqués et les titres placés dans un encadré conservent leurs marges ordinaires.
 
 ### Retraits et espacement régulier
 
-`indent` sur un niveau ou un style met le titre en retrait depuis le début de la ligne en cadratins du **texte courant** (字下げ) : `indent: { value: 6, unit: 'em' }` correspond à 6字下げ, quelle que soit la taille propre du titre. `jidori` espace régulièrement un titre d’une ligne sur autant de ses **propres** cadratins (字取り) : avec `jidori: 3`, 序章 se compose 序　章, remplissant trois caractères. `{jidori=5}` après le texte d’un titre règle un seul titre, et `{jidori=0}` désactive celui de son niveau. Un titre peut aussi porter son propre `{indent=N}`, en cadratins du texte courant, qui l’emporte sur celui de son niveau ou de son style : `## 一 {indent=3}`, et `{indent=0}` le place en début de ligne. Le convertisseur Aozora l’écrit sur chaque titre à partir du ［＃N字下げ］ de la source.
+La propriété `indent` sur un niveau ou un style applique un retrait de tête exprimé en cadratins du **texte courant** (*jisage*, 字下げ) : `indent: { value: 6, unit: 'em' }` correspond exactement à `6字下げ`, quel que soit le corps propre du titre. De son côté, `jidori` répartit régulièrement un titre tenant sur une ligne sur un nombre donné de ses **propres** cadratins (*jidori*, 字取り) : avec `jidori: 3`, `序章` s’espace en `序　章` pour occuper trois cases. Dans le Markdown, vous pouvez ajuster un titre isolé avec `{jidori=5}` ou `{indent=3}` (et les annuler avec `=0`) ; le convertisseur Aozora traduit ainsi automatiquement les directives `［＃N字下げ］` en `{indent=N}`.
 
 ```ts
 headings: {
@@ -302,7 +316,7 @@ headings: {
 
 ### Blocs composés depuis le pied et pages centrées
 
-La date et la signature d’une lettre se composent alignées sur la fin de la ligne (地付き), ou quelques caractères avant elle (地からN字上げ). `:::paragraphs` accepte `align`, `indent` et `endIndent` comme attributs, sans style, les nombres nus comptant en cadratins :
+Les dates ou signatures de lettres s’alignent souvent sur le pied de la ligne (*chitsuki*, 地付き) ou remontent de quelques caractères avant la fin (*chi kara N-ji age*, 地からN字上げ). Le bloc `:::paragraphs` accepte directement les attributs `align`, `indent` et `endIndent` (les valeurs numériques nues s’exprimant en cadratins) sans imposer de style nommé :
 
 ```markdown
 :::paragraphs{align=end endIndent=1}
@@ -311,15 +325,15 @@ La date et la signature d’une lettre se composent alignées sur la fin de la l
 :::
 ```
 
-`endIndent` est aussi un champ des styles de paragraphe. `:::pagebreak{center}` centre le texte de la page qu’il ouvre entre la tête et le pied de la zone de contenu (horizontalement en texte vertical) : le ページの左右中央 d’une page de partie ou d’une dédicace. Terminez la page par un autre `:::pagebreak`.
+`endIndent` existe également comme propriété des styles de paragraphe. Quant à `:::pagebreak{center}`, il centre le contenu de la page qu’il ouvre entre la tête et le pied d’empagement (horizontalement en mode vertical), reproduisant la mise en page *page no sayū chūō* (ページの左右中央) des pages de titre de partie ou des dédicaces ; refermez cette page avec un autre `:::pagebreak`.
 
 ### Titres au pied d’une page paire
 
-`headings.keepWithNext` empêche un titre de terminer une colonne. JLReq §4.1.7 permet à un titre de terminer la dernière colonne d’une page paire, puisque son texte ouvre alors la page en regard de la même double page ; `headings.keepWithNextSpread: true` l’autorise, dans les livres reliés à gauche comme à droite.
+`headings.keepWithNext` empêche normalement un titre d’achever une colonne. Toutefois, JLReq §4.1.7 tolère qu’un titre figure en bas de la dernière colonne d’une page paire si son premier paragraphe ouvre immédiatement la page impaire en regard sur la même double page. Activez `headings.keepWithNextSpread: true` pour autoriser cette disposition, aussi bien en reliure à gauche qu’à droite.
 
 ### Poèmes, haïkus et tankas
 
-Écrivez un poème dans un bloc `:::verse`, un vers par ligne de Markdown, une ligne vide entre les strophes. Les espaces initiales mettent une ligne en retrait : une espace idéographique (U+3000) ou deux espaces ASCII valent un caractère avec l’`indentStep` par défaut. En texte vertical, chaque vers est une colonne suspendue à la tête (`align` vaut `start` par défaut), son retrait compté depuis la tête vers le bas ; un vers plus long que la colonne passe à la ligne selon les règles de coupure du texte. `keepStanzas` garde les strophes courtes sur une même page : trois lignes pour un haïku, cinq pour un tanka.
+Composez les poèmes dans un bloc `:::verse`, à raison d’un vers par ligne Markdown et d’une ligne vide entre strophes. Les retraits initiaux s’expriment par des espaces idéographiques (U+3000) ou des paires d’espaces ASCII (avec l’`indentStep` par défaut). En écriture verticale, chaque vers forme une colonne suspendue à la tête (`align: 'start'` par défaut) avec son retrait mesuré vers le bas ; un vers trop long se replie selon les règles du *kinsoku*. L’attribut `keepStanzas` maintient les strophes courtes solidaires sur une même page (`3` pour un haïku, `5` pour un tanka).
 
 ```md
 :::verse{keepStanzas=5}
@@ -334,25 +348,25 @@ La date et la signature d’une lettre se composent alignées sur la fin de la l
 
 ## Notes
 
-Les livres japonais placent les notes de plus de façons que les livres occidentaux (JLReq §4.2), et Postext leur ajoute deux appels et un emplacement. Un appel se place avant un 。 de fin de phrase : écrivez <span lang="ja" className="font-body">先生[^1]。</span>. L’appel reste avec le caractère qui le précède et 。 n’ouvre jamais une ligne : les trois ne sont donc jamais séparés.
+La composition japonaise offre des emplacements et des styles d’appels de notes plus variés que l’édition occidentale (JLReq §4.2). Saisissez toujours l’appel juste avant le point final `。` (<span lang="ja" className="font-body">先生[^1]。</span>) : comme l’appel reste solidaire du caractère précédent et que `。` n’ouvre jamais une ligne, le trio ne se sépare en aucun cas.
 
 ### Appels
 
-`footnotes.markerPosition` accepte deux valeurs japonaises en plus de `'superscript'` et `'inline'` :
+En plus de `'superscript'` et `'inline'`, `footnotes.markerPosition` propose deux modes japonais :
 
-- **`'right'`** : un petit appel aligné sur le côté droit d’une ligne verticale, comme les livres verticaux composent （1） ; en composition horizontale, c’est un exposant. `markerSize` vaut 0,7 em par défaut.
-- **`'side'`** (合印) : un appel d’environ 0,6 em à côté du mot annoté, du côté du ruby, qui se termine là où se termine le dernier caractère du mot. Il ne prend aucune place dans la ligne, qui se coupe et se justifie comme s’il n’était pas là.
+- **`'right'`** : un appel discret aligné sur le bord droit de la colonne verticale, à la façon des éditions littéraires (`（1）`), qui bascule en exposant si le document est horizontal (`markerSize` vaut `0.7 em` par défaut).
+- **`'side'`** (*aijirushi*, 合印) : un appel d’environ `0.6 em` logé côté ruby le long du mot annoté et aligné sur son dernier caractère. N’occupant aucune chasse dans la ligne, il ne perturbe ni la coupure ni la justification.
 
-`footnotes.numberGap: 'em'` place un cadratin entier de la note (une espace idéographique à côté d’un texte CJK) après le numéro de la note elle-même, à la place de l’espace demi-cadratin.
+Pour séparer le numéro de note du texte de la note elle-même par un cadratin plein (une espace idéographique au contact d’un texte CJK) plutôt que d’un demi-cadratin, réglez `footnotes.numberGap: 'em'`.
 
 ### Valeurs par défaut des livres japonais
 
-Quand l’auteur ne les fixe pas, un document japonais reçoit ces valeurs (la [référence de configuration](/fr/docs/configuration-notes-references#notes-de-bas-de-page) détaille chaque champ) :
+Sans configuration explicite, un document japonais adopte automatiquement les conventions suivantes (détails complets dans la [référence de configuration](/fr/docs/configuration-notes-references#notes-de-bas-de-page)) :
 
 <table>
   <thead>
     <tr>
-      <th>Champ</th>
+      <th>Paramètre</th>
       <th>Livre vertical</th>
       <th>Livre horizontal</th>
     </tr>
@@ -361,87 +375,87 @@ Quand l’auteur ne les fixe pas, un document japonais reçoit ces valeurs (la [
     <tr><td><code>placement</code></td><td><code>chapterEnd</code> (後注)</td><td><code>column</code></td></tr>
     <tr><td><code>numbering</code></td><td><code>chapter</code></td><td><code>page</code></td></tr>
     <tr><td><code>markerPosition</code></td><td><code>right</code></td><td>exposant</td></tr>
-    <tr><td><code>markerTemplate</code></td><td><code>（&#123;n&#125;）</code>, chiffres debout</td><td><code>&#123;n&#125;</code></td></tr>
+    <tr><td><code>markerTemplate</code></td><td><code>（&#123;n&#125;）</code>, chiffres droits</td><td><code>&#123;n&#125;</code></td></tr>
     <tr><td><code>separator.width</code></td><td>un tiers de la justification</td><td>un tiers de la justification</td></tr>
-    <tr><td>Notes après le chapitre</td><td>un cadratin après le numéro, un retrait négatif de deux cadratins</td><td>la même chose, quand <code>placement</code> vaut <code>chapterEnd</code></td></tr>
+    <tr><td>Notes en fin de chapitre</td><td>un cadratin après le numéro, retrait négatif de deux cadratins</td><td>identique lorsque <code>placement</code> vaut <code>chapterEnd</code></td></tr>
   </tbody>
 </table>
 
-Une valeur explicite l’emporte et est conservée à l’enregistrement du livre. Les documents chinois, arabes et latins gardent leurs valeurs par défaut.
+Toute valeur définie manuellement reste prioritaire et est préservée lors de l’enregistrement du livre. Les documents chinois, arabes et latins conservent leurs propres réglages par défaut.
 
 ### Notes sur la double page (bōchū)
 
-`placement: 'spread'` place les notes d’un livre vertical à côté du texte (傍注), comme le font de nombreux ouvrages savants et traductions : les notes appelées sur les deux pages d’une double page vont à la fin de la page de gauche, sous un filet long d’un tiers de la justification, numérotées par double page (`numbering: 'spread'`, la valeur par défaut avec cet emplacement). Quand la page de gauche ne peut pas toutes les contenir avec au moins une ligne de texte, les dernières notes restent au pied de la page de droite, et une ligne dont les notes ne trouvent place nulle part passe avec elles à la double page suivante. Les livres horizontaux n’ont pas cet emplacement : `'spread'` y revient à `'column'`, avec un avertissement `unknownConfigValue`.
+Dans un ouvrage vertical, `placement: 'spread'` rassemble les notes au pied de la double page (*bōchū*, 傍注), une présentation fréquente dans les essais critiques et les traductions annotées. Les notes appelées sur l’une ou l’autre page d’une double page se regroupent en bas de la page de gauche sous un filet d’un tiers de justification, numérotées par double page (`numbering: 'spread'` par défaut). Si la page de gauche ne peut toutes les accueillir tout en gardant au moins une ligne de texte courant, les dernières notes restent au pied de la page de droite ; si l’espace manque des deux côtés, la ligne d’appel et ses notes glissent ensemble vers la double page suivante. Ce mode n’existant pas en composition horizontale, `'spread'` y revient à `'column'` avec un avertissement `unknownConfigValue`.
 
 ## Index en ordre gojūon
 
-Un index japonais est trié selon la lecture, et non selon les caractères : 漱石 se classe à そ. Une marque `:index` donne la lecture en kana avec `yomi` (ou `reading`) :
+Un index japonais se classe selon la prononciation en kana plutôt que selon l’ordre graphique des kanji : 漱石 se range ainsi à `そ`. Indiquez cette lecture avec l’attribut `yomi` (ou `reading`) sur la balise `:index` :
 
 ```markdown
 :index[夏目漱石]{yomi="なつめそうせき"}は:index[{東京|とう|きょう}]に生まれた。
 ```
 
-Quand une marque n’a pas de `yomi`, c’est la lecture de ses furigana qui la remplace (la seconde marque est triée comme とうきょう), puis sa clé `sort`, puis le texte. Une entrée dont la clé contient encore un kanji est signalée par `indexReadingMissing` et classée après les kana, sans intitulé de groupe. À l’intérieur de `:index[…]`, écrivez les furigana sous la forme compacte, car `:ruby[…]` demanderait d’échapper ses crochets.
+À défaut de `yomi`, Postext récupère la lecture des *furigana* de l’entrée (la seconde marque ci-dessus est donc classée sous `とうきょう`), puis la clé `sort`, et enfin le texte brut. Si une clé de tri contient encore des kanji, le moteur émet l’avertissement `indexReadingMissing` et rejette l’entrée après les kana sans en-tête de groupe. Pensez à utiliser la forme compacte `{…|…}` à l’intérieur de `:index[…]` afin de ne pas devoir échapper les crochets de `:ruby[…]`.
 
-L’ordre est celui de JIS X 4061 : les katakana se trient comme les hiragana, les petits kana comme les grands, ー comme la voyelle qui le précède (コーヒー entre こうちゃ et こおり), une marque d’itération comme le kana qu’elle répète, et à égalité le kana simple passe avant le sonorisé, puis le semi-sonorisé (は ば ぱ). Les symboles viennent d’abord, puis les nombres selon leur valeur, puis les mots latins, puis les kana. `index.groupBy: 'gojuon'` (automatique pour un index japonais) intitule les groupes par rangée du gojūon, あ行, か行, さ行 … わ行 ; `'kana'` par le premier kana, comme le font les dictionnaires. Les entrées latines se rangent sous leurs lettres avant les kana. Les libellés de l’index sont japonais (voir [Ce qui change avec la langue](#ce-qui-change-avec-la-langue)).
+Le classement respecte la norme JIS X 4061 : les katakana s’ordonnent comme les hiragana, les petits kana comme leurs équivalents pleins, le signe d’allongement `ー` comme la voyelle qui le précède (`コーヒー` se place entre `こうちゃ` et `こおり`), et les marques d’itération comme le kana qu’elles redoublent ; à lecture égale, la consonne sourde précède la voisée puis la semi-voisée (`は ば ぱ`). Les symboles ouvrent l’index, suivis des nombres triés par valeur numérique, des entrées latines regroupées sous leurs initiales et enfin des kana. `index.groupBy: 'gojuon'` (automatique en japonais) crée des rubriques par rangée (`あ行`, `か行`, `さ行`… `わ行`), tandis que `'kana'` regroupe par kana initial à la façon d’un dictionnaire. Les intitulés générés utilisent les libellés japonais décrits plus haut (voir [Ce qui change avec la langue](#ce-qui-change-avec-la-langue)).
 
 ## Citations
 
-Un document japonais cite avec la langue CSL `ja-JP` : les citations narratives relient deux auteurs par と et abrègent trois auteurs ou plus avec ほか (<span lang="ja" className="font-body">山田と佐藤</span>, <span lang="ja" className="font-body">鈴木ほか</span>), et un style qui met les titres entre guillemets emploie <span lang="ja" className="font-body">「」</span> et <span lang="ja" className="font-body">『』</span>. Le style `sist02` (SIST 02, la recommandation des revues japonaises de science et de technologie) est fourni :
+En japonais, le processeur bibliographique s’appuie sur la locale CSL `ja-JP` : les citations narratives lient deux auteurs par `と` et abrègent trois auteurs ou plus par `ほか` (<span lang="ja" className="font-body">山田と佐藤</span>, <span lang="ja" className="font-body">鈴木ほか</span>), tandis que les styles plaçant les titres entre guillemets emploient <span lang="ja" className="font-body">「」</span> et <span lang="ja" className="font-body">『』</span>. Le style japonais normalisé `sist02` (SIST 02) est intégré d’origine :
 
 ```ts
 citations: { style: 'sist02' },
 ```
 
-Un nom de personne écrit en caractères CJK avec une espace est interprété nom de famille en premier, en BibTeX comme dans les données YAML ou JSON : `author = {夏目 漱石}` donne le nom de famille 夏目 et le prénom 漱石. Les noms romanisés gardent l’ordre habituel. La bibliographie s’intitule <span lang="ja" className="font-body">参考文献</span>. Voir [Citations et bibliographie](/fr/docs/document-format-notes-references#citations-et-bibliographie).
+Tout nom d’auteur saisi en caractères CJK avec une espace est analysé dans l’ordre nom de famille puis prénom, aussi bien en BibTeX qu’en YAML ou JSON (`author = {夏目 漱石}` donne le nom `夏目` et le prénom `漱石`), alors que les noms romanisés gardent l’ordre occidental. La bibliographie s’intitule <span lang="ja" className="font-body">参考文献</span>. Pour en savoir plus, reportez-vous à [Citations et bibliographie](/fr/docs/document-format-notes-references#citations-et-bibliographie).
 
 ## Tableaux, légendes et notes
 
-Furigana, points d’insistance, traits latéraux, titres d’œuvres et warichu se dessinent dans les cellules de tableau, les légendes et les notes de ressources comme dans le texte courant, au corps de la cellule ou de la légende, dans le canvas, le PDF et le HTML, et leur interlignage est vérifié de la même façon. Le texte d’un tableau ou d’une légende est horizontal sur toutes les pages : sur une page verticale, le bloc entier reste debout : le tate-chū-yoko n’y change donc rien, et le texte de tableau vertical (縦組みの表) n’est pas disponible.
+Les *furigana*, points d’insistance, traits latéraux, titres d’œuvres et notes *warichu* s’appliquent aussi bien dans les cellules de tableau, les légendes et les notes de ressources que dans le texte courant, au corps de leur contexte, dans toutes les sorties (canvas, PDF et HTML) et avec le même contrôle d’interlignage. Notez que les tableaux et légendes restent toujours composés horizontalement : sur une page verticale, le bloc entier demeure droit — le *tate-chū-yoko* y est donc sans effet, et les tableaux verticaux (*tategumi no hyō*, 縦組みの表) ne sont pas pris en charge.
 
 ## HTML et EPUB
 
-La sortie HTML écrit chaque lecture comme un ruby sémantique : `<ruby>東<rt>とう</rt>京<rt>きょう</rt></ruby>`, un `<ruby>` par mot, que lisent les lecteurs d’écran. Chaque page d’un document japonais porte `lang="ja"` : un hôte qui monte les pages une à une obtient donc tout de même les formes de glyphes japonaises. Un EPUB à mise en page fixe est fait de ces pages.
+La sortie HTML traduit chaque *furigana* en balisage sémantique `<ruby>東<rt>とう</rt>京<rt>きょう</rt></ruby>` (un `<ruby>` par mot), directement exploitable par les lecteurs d’écran. Chaque page porte l’attribut `lang="ja"`, garantissant l’affichage des formes de glyphes japonaises même lorsque votre application monte les pages individuellement. Un EPUB à mise en page fixe reprend exactement ces pages.
 
-Un EPUB recomposable transporte les règles qu’un système de lecture peut appliquer lui-même : `line-break: strict`, `normal` ou `loose` pour les trois niveaux de kinsoku, `hanging-punctuation: allow-end` quand le livre fait déborder la ponctuation, `text-emphasis` pour les points en sésame au-dessus du texte, des cases debout pour les nombres courts et les paires `!?` dans les livres verticaux, le cadratin après ？！, les traits latéraux, les kunten, les appels de note, les lignes occupées et les retraits des titres, et le `primary-writing-mode` d’un livre vertical dans son paquet. La navigation est nommée en japonais. Voir [Livres EPUB](/fr/docs/configuration-html-folio-epub#livres-epub-postext-epub) pour le reste de l’export.
+L’export EPUB recomposable transmet aux liseuses les règles CSS prises en charge : `line-break: strict`, `normal` ou `loose` selon le niveau de *kinsoku*, `hanging-punctuation: allow-end` pour le débord, `text-emphasis` pour les points en sésame, cases droites pour les nombres courts et paires `!?` en vertical, cadratin après `？！`, traits latéraux, *kunten*, appels de note, hauteurs et retraits de titres, ainsi que `primary-writing-mode` dans le manifeste du paquet. Tous les repères de navigation sont rédigés en japonais. Pour les options détaillées, consultez [Livres EPUB](/fr/docs/configuration-html-folio-epub#livres-epub-postext-epub).
 
 ## Polices
 
-Postext compose chaque style dans une seule famille, sans repli sur une autre pour un caractère manquant : un livre japonais a donc besoin d’une police japonaise qui couvre chaque caractère qu’il imprime.
+Postext compose chaque style dans une unique famille typographique, sans police de repli par caractère : veillez donc à sélectionner une police japonaise couvrant l’ensemble des glyphes de votre ouvrage.
 
-- **Noto Serif JP** (mincho, 明朝) pour le texte et **Noto Sans JP** (gothique, ゴシック) pour les titres et les libellés forment la paire habituelle ; elles couvrent JIS X 0213, macrons des rōmaji compris, et possèdent les formes verticales. **Shippori Mincho** et **Shippori Mincho B1** ont l’allure d’une page de bunko, mais pas de ō ni de ū. **BIZ UDPMincho** a des kana proportionnels ; sa sœur à chasse fixe **BIZ UDMincho** convient à une grille de caractères. **Zen Old Mincho**, **Klee One** (une écriture de manuel scolaire) et **Kaisei Decol** servent aux titres et à l’affichage.
-- **La langue de la police.** Une police chinoise (Noto Serif SC ou TC) dessine les kanji sous leurs formes chinoises : n’y composez pas de japonais. Une police pan-CJK (Source Han Serif, Noto Serif CJK) contient les deux, et le PDF met en forme un document japonais, ainsi qu’un isolat `{lang=ja}` dans n’importe quel document, avec le système de langue OpenType `JAN ` : ses kanji et ses guillemets prennent ainsi leurs formes japonaises.
-- **TrueType, pas CFF.** Les versions TrueType de Google Fonts et de Fontsource sont réduites aux glyphes employés. Les fichiers CFF `.otf` de Source Han et de Noto CJK sont incorporés en entier, de 8 à 25 Mo par graisse (`cffEmbeddedWhole`). Gardez `vert`, `vrt2`, `vhea` et `vmtx` quand vous réduisez une police pour un livre vertical.
-- **Dans le navigateur**, Fontsource sert une famille japonaise sous forme d’une centaine de fichiers numérotés, chacun contenant une partie des caractères ; le Sandbox et son onglet PDF chargent ceux qu’utilise le texte. Aucun fichier Fontsource ne contient les hentaigana (𛀁) ni d’autres kana historiques.
-- **Pas d’italique.** Les polices japonaises n’en ont pas ; la mise en relief se fait avec des signes.
+- **Choix courants.** **Noto Serif JP** (*minchō*, 明朝) pour le labeur et **Noto Sans JP** (*goshikku*, ゴシック) pour le titrage forment le couple de référence ; elles couvrent JIS X 0213, macrons des *rōmaji* inclus, ainsi que les formes verticales. **Shippori Mincho** et **Shippori Mincho B1** restituent le grain littéraire d’un *bunko*, mais sont dépourvues de `ō` et `ū`. **BIZ UDPMincho** offre des kana proportionnels, tandis que sa jumelle à chasse fixe **BIZ UDMincho** s’adapte idéalement aux grilles de caractères. **Zen Old Mincho**, **Klee One** (proche de l’écriture scolaire) et **Kaisei Decol** conviennent particulièrement aux titres et couvertures.
+- **Variante linguistique de la fonte.** Évitez les polices chinoises (Noto Serif SC ou TC) qui tracent certains kanji sous des formes non japonaises. Avec une police pan-CJK (Source Han Serif, Noto Serif CJK), le PDF active le système de langue OpenType `JAN ` sur tout document japonais ainsi que sur les isolats `{lang=ja}`, afin de sélectionner automatiquement les glyphes et guillemets japonais.
+- **TrueType plutôt que CFF.** Les fontes TrueType (Google Fonts, Fontsource) sont sous-ensemblées aux seuls glyphes utilisés lors de l’export PDF, alors que les fichiers CFF `.otf` (Source Han, Noto CJK) sont incorporés intégralement, pesant de 8 à 25 Mo par graisse (`cffEmbeddedWhole`). Si vous sous-ensemblez vous-même une police pour un livre vertical, conservez impérativement les tables `vert`, `vrt2`, `vhea` et `vmtx`.
+- **Dans le navigateur**, Fontsource découpe chaque famille japonaise en une centaine de fragments numériques ; le Sandbox et son aperçu PDF ne chargent que ceux requis par votre texte. Aucun paquet Fontsource ne contient toutefois de *hentaigana* (`𛀁`) ni de kana historiques rares.
+- **Absence d’italique.** Les polices japonaises n’ont pas de coupe italique : réservez l’emphase aux points *bōten* ou au changement de graisse/famille.
 
-La section [Polices chinoises, japonaises et coréennes](/fr/docs/configuration-pdf-output#polices-chinoises-japonaises-et-coréennes) de la référence de configuration donne le code du fournisseur de polices.
+Vous trouverez des exemples de configuration du fournisseur de polices dans [Polices chinoises, japonaises et coréennes](/fr/docs/configuration-pdf-output#polices-chinoises-japonaises-et-coréennes).
 
 ## Sources de l’Aozora Bunko
 
-L’Aozora Bunko (青空文庫) réunit des milliers de textes japonais tombés dans le domaine public, saisis en texte brut avec leur propre notation : les lectures entre 《》, ｜ là où la base d’une lecture ne commence pas à un changement d’écriture, et des notes ［＃…］ pour la mise en page, l’emphase, les titres et les caractères hors de JIS X 0208. Le [skill postext-port](/fr/docs/skill) fournit un convertisseur, `aozora.py` (Python 3.10, bibliothèque standard seulement), qui transforme un tel fichier en Markdown Postext :
+La bibliothèque numérique Aozora Bunko (青空文庫) met à disposition des milliers d’œuvres japonaises du domaine public encodées en texte brut avec ses propres conventions : lectures entre `《》`, délimiteur `｜` lorsque la base ne commence pas sur un changement d’écriture, et directives `［＃…］` pour la mise en page, l’emphase, les titres ou les caractères hors JIS X 0208. Le [skill postext-port](/fr/docs/skill) inclut le script `aozora.py` (Python 3.10+, bibliothèque standard uniquement) qui convertit ces fichiers vers le Markdown Postext :
 
 ```bash
 python3 aozora.py 773_ruby_5968.zip -o kokoro.md --report report.json --styles styles.json
 ```
 
-Il lit une archive zip ou un fichier texte, en UTF-8 ou dans l’encodage CP932 qu’emploient les fichiers d’Aozora, et écrit :
+Le script lit indifféremment une archive `.zip` ou un fichier texte, en UTF-8 comme en CP932 historique d’Aozora, et assure les conversions suivantes :
 
-- `漢字《かんじ》` et `｜麦藁帽《むぎわらぼう》` en ruby de groupe `{漢字|かんじ}`, les lectures à gauche avec `pos=under` ;
-- les 傍点 en `:dots[…]{style=sesame}` (et les autres formes que dessine Postext), les 傍線 en `:sideline[…]`, le 縦中横 en `:tcy[…]`, les 割り注 en `:warichu[…]`, les kunten en `:kunten[…]` ;
-- les 大・中・小見出し en `#`, `##`, `###` ; 改ページ, 改丁 et 改見開き en `:::pagebreak` avec leur parité ;
-- 字下げ, 地付き et 字上げ en `:::paragraphs{style="aozora-…"}`, dont il renvoie les styles de paragraphe (`--styles`) pour les `paragraphStyles` du projet ;
-- les gaiji (`※［＃「てへん＋劣」、第3水準1-84-77］`) en caractère, au moyen de JIS X 0213 ; ／＼ en 〳〵 ; les katakana demi-chasse en pleine chasse.
+- `漢字《かんじ》` et `｜麦藁帽《むぎわらぼう》` deviennent des ruby de groupe `{漢字|かんじ}` (les gloses placées à gauche reçoivent `pos=under`) ;
+- *bōten* (傍点) devient `:dots[…]{style=sesame}` (avec les formes prises en charge), *bōsen* (傍線) devient `:sideline[…]`, *tate-chū-yoko* (縦中横) `:tcy[…]`, *warichu* (割り注) `:warichu[…]` et *kunten* `:kunten[…]` ;
+- `大・中・小見出し` sont traduits en titres `#`, `##`, `###`, et `改ページ`, `改丁`, `改見開き` en `:::pagebreak` avec leur parité ;
+- `字下げ`, `地付き` et `字上げ` produisent des blocs `:::paragraphs{style="aozora-…"}`, accompagnés de leurs définitions exportées via `--styles` pour vos `paragraphStyles` ;
+- les *gaiji* (`※［＃「てへん＋劣」、第3水準1-84-77］`) sont résolus en caractères Unicode via JIS X 0213, `／＼` devient `〳〵`, et les katakana demi-chasse passent en pleine chasse.
 
-Le U+3000 initial d’un paragraphe est supprimé (la configuration le met en retrait), et un paragraphe qui s’ouvre sur un crochet est laissé à `cjk.paragraphStartBracket` : le modèle ③ tombe ainsi exactement là où la source le plaçait. Les notes éditoriales (［＃「X」は底本では「Y」］) et le bloc bibliographique final ne sont pas imprimés : ils reviennent dans le rapport et dans les crédits, qu’Aozora demande de conserver avec le texte. Tout ce que le convertisseur ne connaît pas est listé dans le rapport avec son numéro de ligne. Voir [Le skill postext-port](/fr/docs/skill#scripts).
+Les espaces idéographiques U+3000 ouvrant les paragraphes sont retirées pour laisser place au retrait de configuration, tout en préservant l’effet de `cjk.paragraphStartBracket` sur les dialogues (le modèle ③ tombe ainsi exactement à l’endroit prévu par le fichier d’origine). Les notes éditoriales (`［＃「X」は底本では「Y」］`) et le colophon bibliographique final sont extraits vers le rapport et les crédits à conserver selon la licence Aozora. Toute directive non reconnue est consignée avec son numéro de ligne dans le rapport. Voir [Le skill postext-port](/fr/docs/skill#scripts).
 
 ## Deux configurations complètes
 
-Toutes deux sont des préréglages JSON, tels que le Sandbox les enregistre (`postext-config.json`).
+Voici deux préréglages JSON complets prêts à être enregistrés tels quels depuis le Sandbox (`postext-config.json`).
 
 ### Un roman en bunko, composé verticalement
 
-Un bunko (文庫, 105 × 148 mm) en Noto Serif JP de 9 pt, 38 caractères par ligne, composé de haut en bas et relié à droite. Les chapitres s’ouvrent sur un recto, numérotés 第一章 et en retrait de quatre caractères ; les sections occupent trois lignes, six caractères plus bas. Le kinsoku, l’espacement des yakumono, le modèle ③, le débord, les points en sésame, les 『』, l’espacement des furigana et les notes de fin de chapitre viennent de la langue du document :
+Un format poche *bunko* (文庫, 105 × 148 mm) composé verticalement et relié à droite en Noto Serif JP de 9 pt, sur une grille de 38 caractères par ligne. Les chapitres ouvrent sur une page impaire (recto), numérotés `第一章` et mis en retrait de 4 caractères ; les sections occupent trois lignes (`lineSpan: 3`) avec un retrait de 6 caractères. *Kinsoku*, chasse des *yakumono*, demi-retrait des dialogues, débord, points en sésame, `『』`, *furigana* et notes de fin de chapitre découlent automatiquement de `locale: 'ja'` :
 
 ```json
 {
@@ -503,11 +517,11 @@ Un bunko (文庫, 105 × 148 mm) en Noto Serif JP de 9 pt, 38 caractères par 
 }
 ```
 
-`linesPerPage` est omis : la page prend donc autant de lignes que sa largeur en contient (15 ici). `parity: 'odd'` ouvre chaque chapitre sur une page de gauche, le recto d’un livre relié à droite. Les notes n’ont besoin d’aucun réglage : elles vont après chaque chapitre, appelées par （1） à droite de la ligne.
+`linesPerPage` étant omis, la page accueille autant de colonnes que sa largeur le permet (15 ici). `parity: 'odd'` garantit l’ouverture des chapitres sur la page de gauche (le recto d’un livre relié à droite), et les notes se placent d’elles-mêmes en fin de chapitre avec des appels `（1）` à droite de la ligne.
 
 ### Un livre technique, composé horizontalement
 
-Un livre au format B5 (182 × 257 mm) composé horizontalement en Noto Serif JP de 9,5 pt, les titres en Noto Sans JP, les chapitres numérotés 第1章, les sections sur trois lignes et les sous-sections sur deux, les listes numérotées 1. （1） ア （ア） ①, les notes au pied de la page numérotées par page, et un index par rangées du gojūon :
+Un ouvrage technique au format B5 (182 × 257 mm) composé horizontalement en Noto Serif JP 9,5 pt avec titrage en Noto Sans JP : chapitres `第1章`, sections sur 3 lignes, sous-sections sur 2 lignes, listes hiérarchisées `1. （1） ア （ア） ①`, notes en bas de page numérotées par page et index classé par rangées du *gojūon* :
 
 ```json
 {
@@ -572,33 +586,33 @@ Un livre au format B5 (182 × 257 mm) composé horizontalement en Noto Serif JP
 }
 ```
 
-Les clés `cjk` et `footnotes` ne sont pas nécessaires : la langue du document donne au japonais horizontal son kinsoku et son espacement, et ses notes au pied de la page, numérotées par page, avec un filet long d’un tiers de la justification. Les légendes se lisent <span lang="ja" className="font-body">図1-1　構成</span>.
+Inutile ici de renseigner `cjk` ou `footnotes` : `locale: 'ja'` applique d’emblée le *kinsoku*, l’espacement des *yakumono*, les notes au pied de chaque page sous un filet d’un tiers de justification, ainsi que les légendes de type <span lang="ja" className="font-body">図1-1　構成</span>.
 
 ## Dans le Sandbox et le livre de recettes
 
-Dans le Sandbox, **Maquette › Système d’écriture** regroupe la langue du document (日本語), le mode d’écriture, la reliure et tous les réglages `cjk`, japonais compris. **Réglages japonais par défaut › Examiner…** prépare un livre pour le japonais en une étape, en bunko vertical ou en livre technique horizontal, et liste d’abord chaque changement : Noto Serif JP et Noto Sans JP, un interlignage de 1,75 em, un retrait d’un cadratin, la grille de caractères d’un livre vertical, 図 et 表, 第一章, des titres en gyōdori et en retrait, des numéros de liste japonais, et les réglages chinois qui gêneraient les réglages japonais remis sur *Auto*. Les sélecteurs de police listent les familles japonaises en un groupe, l’échantillon de caractères montre un passage de <span lang="ja" className="font-body">吾輩は猫である</span> avec ses points d’insistance, et la barre d’outils de l’éditeur a un bouton ruby et un bouton tate-chū-yoko pour un livre japonais. Voir [Sandbox](/fr/docs/sandbox-design-checks#panneau-maquette). Une édition japonaise ajoutée à un livre avec **Ajouter une langue…** reçoit aussi ces modifications, celles d’un livre vertical ou horizontal selon la composition du livre, sauf les réglages que le livre avait déjà choisis lui-même (voir [Sandbox : livres, fichiers Word et enregistrement](/fr/docs/sandbox-books-saving)).
+Dans le Sandbox, la section **Maquette › Système d’écriture** rassemble la langue du document (日本語), le mode d’écriture, la reliure et l’ensemble des réglages `cjk`. En un clic, **Réglages japonais par défaut › Examiner…** prépare l’ouvrage en *bunko* vertical ou en livre technique horizontal et vous présente chaque ajustement avant validation : sélection de Noto Serif JP et Noto Sans JP, interlignage à `1.75 em`, retrait d’un cadratin, grille verticale, libellés `図` et `表`, numérotation `第一章`, titres *gyōdori* avec retrait, listes japonaises et réinitialisation sur *Auto* des éventuels réglages chinois incompatibles. Les sélecteurs de polices regroupent les familles japonaises, l’aperçu affiche un extrait de <span lang="ja" className="font-body">吾輩は猫である</span> avec points d’insistance, et la barre d’outils s’enrichit des boutons **Ruby** et **Tate-chū-yoko**. Voir [Sandbox](/fr/docs/sandbox-design-checks#panneau-maquette). Lorsqu’une édition japonaise est ajoutée via **Ajouter une langue…**, elle hérite de ces réglages adaptés à l’orientation du livre tout en respectant les choix déjà personnalisés (voir [Sandbox : livres, fichiers Word et enregistrement](/fr/docs/sandbox-books-saving)).
 
-L’étagère des vitrines contient *Kokoro* de Natsume Sōseki (<span lang="ja" className="font-body">こころ</span>, 1914) en japonais, [vertical et relié à droite](/fr/sandbox#preset=kokoro&lang=ja), d’après le texte de l’Aozora Bunko, et le guide du Sandbox lui-même a [une édition japonaise](/fr/sandbox#preset=postext-guide&lang=ja). Les [Recettes](/fr/cookbook?col=japanese-layout) rassemblent les recettes japonaises dans leur collection *Mise en page japonaise*, chacune une page ou une double page accompagnée du script qui la compose.
+Vous pouvez également explorer dès maintenant *Kokoro* (<span lang="ja" className="font-body">こころ</span>, 1914) de Natsume Sōseki en édition [verticale reliée à droite](/fr/sandbox#preset=kokoro&lang=ja) d’après Aozora Bunko, consulter [l’édition japonaise](/fr/sandbox#preset=postext-guide&lang=ja) du guide Postext, ou parcourir la collection *Mise en page japonaise* des [Recettes](/fr/cookbook?col=japanese-layout) et ses scripts prêts à l’emploi.
 
 ## Limites connues
 
-- **Kinsoku** : 々 en début de ligne n’est pas remplacé par le kanji qu’il répète ; la convention « loose » intermédiaire de JLReq pour les magazines n’est pas un niveau à part ; à l’intérieur d’une note warichu, ‥‥ peut se retrouver à cheval sur ses deux rangées.
-- **Yakumono** : le 、 serré entre chiffres kanji s’applique aussi à une énumération écrite 一、二、三 ; un point médian en fin de ligne ne cède que le quart qui le suit.
-- **Furigana** : la disposition jukugo ajuste chaque lecture près de son propre kanji, sans reprendre tous les cas tabulés de l’annexe F de JLReq ; une lecture en début de paragraphe n’empiète pas sur le retrait ; un mot coupé des deux côtés sur une même ligne peut sortir légèrement trop long.
-- **Signes** : les triangles, doubles cercles et croix d’Aozora (三角, 二重丸, 蛇の目, ばつ傍点), les signes à gauche autres que `pos=under`, et les traits latéraux tiretés ou en trait-point ne sont pas dessinés (le convertisseur les signale) ; un trait latéral du même côté que des furigana les chevauche ; `**…**` ne passe pas à une police gothique.
-- **Kanbun** : les signes de retour combinés (一レ) sont deux glyphes en demi-corps, et non un signe composé unique ; en mode interlinéaire, des okurigana longs peuvent rencontrer les signes du caractère suivant ; les signes à l’intérieur des notes warichu, des légendes et des cellules sont supprimés.
-- **Titres et blocs** : le gyōdori ne s’applique pas à l’intérieur des encadrés ni aux ouvertures ; `:::pagebreak{center}` ne termine pas la page de lui-même ; il n’existe pas de 字取り en ligne pour un mot du texte courant.
-- **Notes** : les notes sur la double page d’une page à plusieurs étages vont au pied de l’étage où se trouve le texte ; les livres horizontaux n’ont pas d’emplacement sur la double page ; la place du report est estimée avant que les figures de la page de gauche soient connues.
-- **Index** : le terme et ses numéros de page, et les numéros entre eux, sont séparés par `, `, sauf si `index.separator` et `index.locatorSeparator` fixent un autre signe ; les entrées latines passent avant les kana, sans option pour les mettre en dernier ; une marque invisible n’emprunte pas une lecture à un ruby situé ailleurs sur la ligne.
-- **Citations** : SIST 02 est le seul style japonais fourni ; les citations auteur-date gardent la ponctuation ASCII ; les bibliographies ne sont pas triées selon la lecture.
-- **Tableaux** : le texte des cellules et des légendes est horizontal sur toutes les pages.
-- **Les numéros de ligne** ne sont pas imprimés en texte vertical : un livre vertical qui active `lineNumbers` n’en obtient aucun, avec un avertissement de configuration `lineNumbersUnsupported`. Les livres horizontaux numérotent leurs lignes comme les autres ([Configuration › Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)).
-- **Habillage.** En texte horizontal, une image ou un encadré peut se placer d’un côté de sa colonne avec le texte à côté (voir [Habillage](/fr/docs/document-format-resources#habillage-du-texte)) ; sous la grille de caractères, la place qu’il occupe est un nombre entier de caractères : les lignes voisines restent donc sur la grille. Le texte vertical ne compose aucun texte à côté d’une figure : une figure habillée garde sa bande, avec un avertissement `textWrap` (`wrapUnsupported` pour la valeur par défaut d’un type de ressource).
-- **Tabulations.** Un paragraphe horizontal qui contient une tabulation (`:tab`, ou un caractère de tabulation sous un style doté de taquets) est composé ligne par ligne : coupé entre les caractères selon le kinsoku, mais sans compression des yakumono ni justification entre les caractères. En texte vertical, il n’y a pas de taquets de tabulation : une tabulation est une espace entre mots, et un `:tab` déclenche l’avertissement de contenu `tabInVerticalText`. Un paragraphe avec du ruby, du warichu ou des signes de kanbun compose aussi ses tabulations comme des espaces entre mots. Voir [Tabulations et taquets](/fr/docs/document-format-inline#tabulations-et-taquets).
-- **Lettrines.** Un paragraphe horizontal peut s’ouvrir sur une lettrine d’un caractère, réglée depuis un style de paragraphe ou un niveau de titre (voir [Lettrines](/fr/docs/configuration-text#lettrines)) : sa taille se calcule d’après la hauteur propre du caractère rapportée à celle du texte, et le compositeur compose les lignes raccourcies selon le kinsoku comme d’habitude. Le texte vertical n’a pas de lettrines : un paragraphe qui s’ouvrirait sur une lettrine est composé sans elle et déclenche l’avertissement de contenu `dropCap`.
-- **Listings de code.** Un listing horizontal est composé ligne par ligne dans sa police de code ; dans une police à chasse fixe avec des kanji (BIZ UDGothic), un caractère pleine chasse occupe deux cases : les colonnes s’alignent donc, et une tabulation le compte pour deux. En texte vertical, un listing suit le flux vertical, ses caractères latins couchés comme le texte vertical les compose, et ne prend pas de numéros de ligne. Le code en ligne compose ses kanji et ses kana dans la police du texte qui l’entoure (`codeStyle.inline.otherScripts: 'text'`, la valeur par défaut), car peu de polices de code les possèdent. Voir [Listings de code](/fr/docs/configuration-styles#listings-de-code).
-- **Polices** : une famille par style sans repli ; polices CFF incorporées en entier ; les métriques proportionnelles verticales (`vpal`) ne sont pas utilisées.
-- **Le texte de maquette** (titres courants, ouvertures, titres d’encadrés) suit le kinsoku, l’espacement des yakumono et l’espace entre japonais et rōmaji, comme le texte courant (`cjk.composeDesignText`, depuis postext 1.25), mais il est composé en drapeau et imprime lectures et signes en texte brut.
+- **Kinsoku** : `々` en tête de ligne n’est pas remplacé par le kanji qu’il redouble ; le niveau intermédiaire « loose » des magazines de JLReq ne dispose pas d’une entrée dédiée ; dans un *warichu*, `‥‥` peut se scinder sur les deux rangées.
+- **Yakumono** : le resserrement de `、` entre chiffres kanji s’applique aussi aux énumérations du type `一、二、三` ; un point médian en fin de ligne ne cède que le quart qui le suit.
+- **Furigana** : la composition *jukugo* ajuste chaque glose près de son kanji sans reproduire l’intégralité des cas tabulés à l’annexe F de JLReq ; une lecture en début de paragraphe n’empiète pas sur le retrait ; un mot débordant des deux côtés sur une même ligne peut s’étirer légèrement trop.
+- **Signes et ornements** : les triangles, doubles cercles et croix d’Aozora (`三角`, `二重丸`, `蛇の目`, `ばつ傍点`), les marques à gauche autres que `pos=under` et les traits latéraux tiretés ou mixtes ne sont pas tracés (le convertisseur les signale) ; un trait latéral du même côté que des *furigana* les chevauche ; `**…**` ne bascule pas vers une police gothique.
+- **Kanbun** : les signes combinés (`一レ`) sont rendus par deux glyphes en demi-corps plutôt qu’un glyphe ligaturé unique ; en mode interlinéaire, des *okurigana* longs peuvent toucher les signes du caractère suivant ; les signes insérés dans un *warichu*, une légende ou une cellule de tableau sont ignorés.
+- **Titres et blocs** : le *gyōdori* ne s’applique pas dans les encadrés ni aux ouvertures pleine page ; `:::pagebreak{center}` ne referme pas la page automatiquement ; il n’existe pas de *jidori* en ligne pour un mot isolé au sein du texte courant.
+- **Notes** : sur une page à plusieurs étages, les notes *bōchū* se placent au pied de l’étage concerné ; l’emplacement sur la double page n’existe pas en mode horizontal ; la réserve de report est estimée avant le placement des figures sur la page de gauche.
+- **Index** : le terme et ses folios (ainsi que les folios entre eux) sont séparés par `, ` sauf surcharge de `index.separator` et `index.locatorSeparator` ; les entrées latines précèdent toujours les kana ; une marque d’index invisible n’emprunte pas la lecture d’un ruby voisin sur la ligne.
+- **Citations** : `sist02` est l’unique style japonais fourni ; les citations auteur-date conservent la ponctuation ASCII ; les bibliographies ne sont pas encore triées selon la lecture.
+- **Tableaux** : les cellules et les légendes restent composées horizontalement dans tous les modes.
+- **Numéros de ligne** : la numérotation marginale des lignes est inactive en mode vertical et émet l’avertissement `lineNumbersUnsupported`. Les livres horizontaux la prennent normalement en charge ([Configuration › Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)).
+- **Habillage** : en mode horizontal, une image ou un encadré habillé sur grille de caractères occupe un nombre entier de cases afin de maintenir l’alignement des lignes voisines ([Habillage](/fr/docs/document-format-resources#habillage-du-texte)). En écriture verticale, aucune figure n’est habillée sur le côté : elle conserve sa bande avec un avertissement `textWrap` (`wrapUnsupported` s’il s’agit d’une valeur par défaut de ressource).
+- **Tabulations** : un paragraphe horizontal contenant un `:tab` (ou une tabulation sous taquets) est composé ligne par ligne avec *kinsoku*, mais sans compression des *yakumono* ni justification inter-caractères. En vertical ou en présence de *ruby*, *warichu* ou *kanbun*, toute tabulation devient une simple espace inter-mots et `:tab` lève l’avertissement `tabInVerticalText`. Voir [Tabulations et taquets](/fr/docs/document-format-inline#tabulations-et-taquets).
+- **Lettrines** : disponibles en composition horizontale depuis un style de paragraphe ou de titre ([Lettrines](/fr/docs/configuration-text#lettrines)), elles ne s’appliquent pas en mode vertical et déclenchent l’avertissement `dropCap`.
+- **Listings de code** : en horizontal, dans une police japonaise à chasse fixe comme BIZ UDGothic, chaque caractère pleine chasse occupe exactement deux colonnes ASCII, y compris pour l’alignement des tabulations. En vertical, le code suit le flux de la colonne sans numéros de ligne. En ligne, les kanji et kana empruntent par défaut la police du texte courant (`codeStyle.inline.otherScripts: 'text'`). Voir [Listings de code](/fr/docs/configuration-styles#listings-de-code).
+- **Polices** : une seule famille par style sans repli ; fontes CFF incorporées en entier ; les métriques proportionnelles verticales (`vpal`) ne sont pas exploitées.
+- **Texte de maquette** : titres courants, ouvertures et titres d’encadrés respectent le *kinsoku*, les *yakumono* et l’espacement japonais-latin (`cjk.composeDesignText` depuis postext 1.25), mais restent composés au fer à gauche (ou en tête) sans interpréter les lectures ni les ornements.
 
 ## Sources
 
@@ -607,5 +621,5 @@ L’étagère des vitrines contient *Kokoro* de Natsume Sōseki (<span lang="ja"
 - JIS X 4061:1996 [日本語文字列照合順番](https://kikakurui.com/x4/X4061-1996-01.html) (Ordre de classement des chaînes de caractères japonaises).
 - W3C, [CSS Text Level 3](https://www.w3.org/TR/css-text-3/) et [Level 4](https://www.w3.org/TR/css-text-4/), [CSS Text Decoration Level 3](https://www.w3.org/TR/css-text-decor-3/) (`text-emphasis`), [CSS Ruby Annotation Layout](https://www.w3.org/TR/css-ruby-1/), [CSS Writing Modes Level 4](https://www.w3.org/TR/css-writing-modes-4/) et [CSS Counter Styles Level 3](https://www.w3.org/TR/css-counter-styles-3/#limited-japanese).
 - Unicode Standard Annex #14, [Line Breaking Algorithm](https://www.unicode.org/reports/tr14/), et #50, [Unicode Vertical Text Layout](https://www.unicode.org/reports/tr50/).
-- 青空文庫, [注記一覧](https://www.aozora.gr.jp/annotation/) (le guide des annotations de l’Aozora Bunko).
-- SIST 02 参照文献の書き方 (Japan Science and Technology Agency), et le [fichier de langue ja-JP](https://github.com/citation-style-language/locales) de CSL.
+- 青空文庫, [注記一覧](https://www.aozora.gr.jp/annotation/) (guide des annotations de l’Aozora Bunko).
+- SIST 02 参照文献の書き方 (Japan Science and Technology Agency) et le [fichier de langue ja-JP](https://github.com/citation-style-language/locales) de CSL.

@@ -3,40 +3,41 @@
 export const metadata = {
   title: 'Programmatic usage: HTML, Folio, EPUB and SCORM',
   sidebarTitle: 'HTML, Folio, EPUB, SCORM',
-  description: 'The laid-out book in a web page, as a 3D book with postext-folio, as fixed-layout or reflowable EPUB 3 with postext-epub, and as a SCORM package for an LMS with postext-scorm',
+  description: 'Display a laid-out book in a web page, turn its pages in 3D with postext-folio, export fixed-layout or reflowable EPUB 3 with postext-epub, or package it for an LMS with postext-scorm',
   lang: 'en',
   lastUpdated: '2026-10-26',
   readingTime: '16 min',
   order: 23,
   parent: 'configuration',
-  plainSummary: "This page is for people who write code and want to show a book on a screen. The first section puts the pages inside a web page and explains how that view differs from the canvas and the PDF. The second shows the book in 3D, lying open on a desk, with pages the reader turns. The third makes an EPUB e-book, with fixed pages or with text that flows to fit the screen, and checks the file. The last one makes a SCORM package, the kind of file a school or company learning platform (an LMS such as Moodle) installs as a course, whose exercises send their scores to the platform.",
+  plainSummary: "This page is for developers who want to display or distribute a Postext book on screen. It begins by showing how to embed laid-out pages inside a web page and how HTML output differs from canvas and PDF. Next, it covers postext-folio, which displays a book in 3D on a desk so readers can turn its pages interactively. It then walks through building and validating fixed-layout or reflowable EPUB 3 e-books with postext-epub. Finally, it explains how to package chapters and graded exercises as a SCORM course for learning platforms like Moodle or Canvas.",
 };
 
 # Programmatic usage: HTML, Folio, EPUB and SCORM
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"Digital outputs from a single composition","desc":"From one Postext layout pass you get semantic HTML, the Folio 3D viewer, and fixed or reflowable EPUB 3.","caption":"Publish to the web, 3D viewer, or eBook without rebuilding the layout.","vdtTitle":"VDT geometry","vdtSub":"Single source","targets":[{"name":"HTML","sub":"Semantic DOM, links, and selectable text","tag":"Web"},{"name":"Folio 3D","sub":"Interactive book with real page turns","tag":"3D"},{"name":"Fixed EPUB","sub":"Preserves the exact page-by-page grid","tag":"EPUB 3"},{"name":"Reflowable EPUB","sub":"Adapts cleanly to any e-reader","tag":"Reflow"},{"name":"PDF","sub":"Same layout ready to download or print","tag":"Print"}]}' />
 
 ## Integrating the HTML viewer
 
-The HTML viewer is Postext's screen-first renderer. Instead of rasterising pages to a bitmap it emits absolutely-positioned DOM nodes whose geometry is driven by the same pipeline that produces print output. This makes it the right choice when you want readable, selectable, and resize-aware typography in a browser — a reading app, an in-product preview, or an embedded docs surface — without pulling in a PDF viewer.
+The HTML viewer is Postext's screen-first renderer. Rather than rasterising pages into bitmaps, it emits absolutely positioned DOM nodes driven by the exact same layout pipeline that produces print output. Choose it whenever you want crisp, selectable, resize-aware typography directly in a browser — for a reading app, an in-product preview, or an embedded documentation surface — without loading a PDF viewer.
 
-The key pieces from the public API:
+The core pieces of the public API are:
 
 - **`buildDocument(content, config, cache?)`** — runs the full layout pipeline and returns a `VDTDocument`.
-- **`renderToHtmlIndexed(doc, options)`** — turns the VDT into a single HTML string plus a per-page / per-block breakdown. The breakdown enables cheap DOM patching when only a few blocks changed between renders.
+- **`renderToHtmlIndexed(doc, options)`** — renders the VDT into a single HTML string alongside a per-page, per-block index, making it easy to patch only the blocks that changed between renders.
 - **`resolveHtmlViewerConfig(partial)`** — fills in the HTML-viewer defaults (`maxCharsPerLine`, `columnGap`, `optimalLineBreaking`).
-- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`** — measurement primitives used to derive an actual pixel column width from a target character count.
-- **`createMeasurementCache` / `clearMeasurementCache`** — pluggable caches so you can reuse measurements across re-layouts.
-- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`** — load the document's faces before layout and lay out again when faces arrive (see [Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout)).
+- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`** — measurement primitives for converting a target character count into an exact pixel column width.
+- **`createMeasurementCache` / `clearMeasurementCache`** — pluggable caches that let you reuse text measurements across re-layouts.
+- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`** — load the document's font faces before layout and trigger a re-layout once late-arriving faces load (see [Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout)).
 
 ### Live example: an HTML string
 
-The whole round trip in plain JavaScript, before the React integration below: build the document, hand the `VDTDocument` to `renderToHtml`, and drop the string into a container. `mode: 'single'` stacks the pages vertically; `background` gives them a colour, since pages are transparent by default. The pen also prints the generated markup, so you can see the absolutely positioned lines the renderer emits — the browser paints them but never reflows them.
+Before moving on to a full React component, here is the entire round trip in plain JavaScript: build the document, pass the `VDTDocument` to `renderToHtml`, and insert the resulting string into a container. Setting `mode: 'single'` stacks the pages vertically, and `background` fills them with a colour (pages are transparent by default). The pen also prints the generated markup so you can inspect the absolutely positioned lines — the browser paints them exactly as measured without ever reflowing them.
 
 <CodePenExample name="render-html" title="Postext · render a document to HTML" description="Lay out a markdown document with postext and render it to an HTML string." height={600} />
 
 ### Minimal integration
 
-The snippet below is the shortest useful integration: build the document at the current viewport size, render it into a container, and re-run on resize.
+The component below shows the shortest practical integration: lay out the document for the current viewport size, render it into a container, and re-run whenever the container resizes.
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -171,30 +172,30 @@ export function PostextHtmlViewer({
 }
 ```
 
-A few notes on what this example is doing:
+A few details worth noticing in this example:
 
-- **Measuring the column, not approximating it.** Because `maxCharsPerLine` is a *target* expressed in characters, the actual pixel width depends on the body font. `measureGlyphWidth` gives a real measurement against the chosen font, which keeps the measure consistent across font swaps.
-- **Rewriting the page.** The HTML viewer treats each VDT "page" as one on-screen column. The example overrides `page.width` with the measured column width, sets margins to zero (the padding lives outside the page in the wrapping `.pt-doc` div), and uses `HTML_DPI = 144` so `8pt` body text resolves to `16px`.
-- **Font-loading awareness.** `watchFonts` listens to `document.fonts` and, once a frame, drops what was measured in the families whose faces arrived; `onFontsChanged` then lays the column out again. Without the relayout, the first render uses a fallback font's metrics and jumps when the real font lands.
-- **Reusing the measurement cache.** Creating the cache once per component means resizes and font-scale changes reuse measurements from the previous render instead of re-measuring every paragraph.
+- **Measure the column instead of guessing it.** Because `maxCharsPerLine` is a character target, its true pixel width depends on the chosen typeface. Measuring a representative sample with `measureGlyphWidth` keeps the line measure consistent even when you switch fonts.
+- **Treat each VDT page as one screen column.** The snippet sets `page.width` to the measured column width, zeroes out page margins (padding belongs on the wrapping `.pt-doc` container), and sets `HTML_DPI = 144` so `8pt` body text resolves cleanly to `16px`.
+- **Re-layout when web fonts arrive.** `watchFonts` observes `document.fonts` and clears cached measurements once per animation frame for any newly loaded family, while `onFontsChanged` triggers a fresh layout. Without that step, the initial render uses fallback font metrics and text jumps once the real typeface arrives.
+- **Reuse the measurement cache.** Keeping a single cache per component lets resizes and font-scale changes reuse prior measurements rather than re-measuring every paragraph from scratch.
 
 ### Going further
 
-The example above is intentionally flat. Production integrations usually add:
+The snippet above is intentionally minimal. Production viewers typically add a few extra layers:
 
-- **Shadow DOM isolation** — render into `host.attachShadow({ mode: 'open' })` so nothing in the outer page can bleed CSS into the viewer.
-- **Incremental patching** — `renderToHtmlIndexed` returns `pages[i].blocks`, each with a stable `id` and the block's outer HTML. When only a few blocks differ between two renders you can replace those block wrappers in place instead of rebuilding `innerHTML`.
-- **Overlays** — layering an absolutely-positioned SVG on top of each `.pt-page` for cursors, selections, or baseline grids.
-- **Links** — the words of a Markdown link are wrapped in `<a href="…" rel="noopener noreferrer">`, which takes the text colour and has no underline; see [Document format › Links](/en/docs/document-format-inline#links). In an editor-like viewer, intercept clicks on `a[href]` that do not start with `#` and open them in a new tab (`:ref` anchors link within the document).
-- **Answerable exercises** — the HTML of a document with `:::exercise` blocks carries their records in a `<script type="application/json" class="pt-exercises">` and no code to answer them: the page that shows it attaches the controls. Once the markup is in place, call `attachExercises(root, options?)` from `postext` on the element (or shadow root) that holds it, and call the function it returns before you replace the markup. `attachExercises` lays the inputs, toggles and the Check, Show solution and Try again bar over the pages and adds its own stylesheet. `storageKey` names the book and chapter the answers are kept under, `store` keeps them somewhere other than `localStorage` (anything with `getItem`, `setItem` and `removeItem`), and `onResult(result)` hears every check, fresh start and solution shown, with the score (`right` of `total`) and each graded answer. A host that patches blocks from `renderToHtmlIndexed` passes the index's `exercises` as `data`. `EXERCISE_SCRIPT` is the same code as a standalone script, for an HTML file with no host page to call it. See [Exercises in HTML and EPUB](/en/docs/exercises#exercises-in-html-and-epub).
-- **Single-ink pictures** — with `diagramStyle.singleInk` on, SVG `<img>`s get a CSS filter unless you pass `singleInk: false` for URLs that are already recoloured; see [Single ink on canvas and in HTML](/en/docs/configuration-resources#single-ink-on-canvas-and-in-html).
-- **Composed and comic pages on a print leaf** — on a page a screen wide and a scroll tall, a frame anchored to the foot of a composed page (`::::page{template}`) would stand at the foot of the scroll. Pass `composedViewerLeaf: { width, height, margins? }` (the print page's size and margins) in the configuration you lay out, and each composed page is laid out on a page of that size, keeping its print geometry, for you to scale to the screen (since postext 1.47); `comics.viewerLeaf` does the same for comic pages, scaled to `fitWidth` px (see [Comics](/en/docs/configuration-comics)). Both are for hosts: the Sandbox's HTML viewer sets them, and they are never saved with a document.
+- **Shadow DOM isolation** — mount into `host.attachShadow({ mode: 'open' })` so styles from the surrounding application can never leak into the document.
+- **Incremental patching** — `renderToHtmlIndexed` returns `pages[i].blocks`, each with a stable `id` and outer HTML. When only a handful of blocks change between renders, you can swap those wrappers in place instead of replacing the entire `innerHTML`.
+- **Overlays** — layer an absolutely positioned SVG over each `.pt-page` for carets, text selections, or baseline grids.
+- **Links** — Markdown links wrap their text in `<a href="…" rel="noopener noreferrer">`, inheriting the text colour with no underline (see [Document format › Links](/en/docs/document-format-inline#links)). In an editor or preview pane, intercept clicks on `a[href]` values that do not start with `#` and open them in a new tab (`:ref` anchors link internally).
+- **Interactive exercises** — documents with `:::exercise` blocks embed their exercise data in `<script type="application/json" class="pt-exercises">`, without bundling runtime JavaScript. Once the HTML is in the DOM, call `attachExercises(root, options?)` from `postext` on the host element (or shadow root) to overlay the inputs, toggles, stylesheet, and the Check / Show solution / Try again bar; call the cleanup function it returns before replacing the markup. Use `storageKey` to namespace saved answers by book and chapter, `store` to plug in custom storage instead of `localStorage` (any object with `getItem`, `setItem`, and `removeItem`), and `onResult(result)` to observe every check, reset, or revealed solution along with the score (`right` of `total`) and each graded answer. Hosts that patch blocks from `renderToHtmlIndexed` can pass the index's `exercises` as `data`. For standalone HTML files with no host script, `EXERCISE_SCRIPT` exports the same runtime as a self-contained script. See [Exercises in HTML and EPUB](/en/docs/exercises#exercises-in-html-and-epub).
+- **Single-ink artwork** — when `diagramStyle.singleInk` is enabled, SVG `<img>` elements receive a CSS filter unless you pass `singleInk: false` for URLs that have already been recoloured; see [Single ink on canvas and in HTML](/en/docs/configuration-resources#single-ink-on-canvas-and-in-html).
+- **Composed and comic pages on a print leaf** — on a single scrolling screen-width page, a frame anchored to the bottom of a composed page (`::::page{template}`) would sink to the very end of the scroll. Pass `composedViewerLeaf: { width, height, margins? }` (matching the print page size and margins) in your layout configuration so each composed page preserves its print geometry for you to scale to the viewport (since postext 1.47). `comics.viewerLeaf` does the same for comic pages, scaled to `fitWidth` px (see [Comics](/en/docs/configuration-comics)). Both options are for host viewers — the Sandbox's HTML viewer sets them automatically, and neither is saved into the document.
 
-The sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) implements all of these on top of the same API shown here and can be used as a reference. It also routes every build through a shared layout worker (see [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)) so that live edits and resizes never block the main thread — swap the direct `buildDocument(...)` call in the snippet above for `layoutWorker.build(...)` when you are ready to move layout off the main thread.
+The Sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) implements all of these patterns on top of the exact API shown here and makes a solid reference. It also dispatches every layout pass through a shared Web Worker (see [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)) so live edits and resizes never stall the main thread — simply swap `buildDocument(...)` for `layoutWorker.build(...)` when you are ready to move layout off the main thread.
 
 ### How the HTML output differs from canvas and PDF
 
-`renderToHtml` places every line, figure and design element exactly where the canvas and the PDF do, but it paints less around them:
+`renderToHtml` places every line, figure, and design element at the exact same coordinates as the canvas and PDF renderers, but omits print-only chrome around the page:
 
 <table>
   <thead>
@@ -208,9 +209,9 @@ The sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/ht
   <tbody>
     <tr>
       <td>Page background</td>
-      <td>White, with <code>page.backgroundColor</code> over the trim and bleed.</td>
-      <td><strong>Transparent</strong>, unless you pass <code>background</code> or set <code>page.backgroundColor</code> (which then fills the whole page box, slug included).</td>
-      <td>White, with <code>page.backgroundColor</code> over the trim and bleed.</td>
+      <td>White, with <code>page.backgroundColor</code> across the trim and bleed.</td>
+      <td><strong>Transparent</strong>, unless you pass <code>background</code> or set <code>page.backgroundColor</code> (which fills the full page box, including the slug).</td>
+      <td>White, with <code>page.backgroundColor</code> across the trim and bleed.</td>
     </tr>
     <tr>
       <td>Baseline grid (<code>page.baselineGrid</code>)</td>
@@ -227,7 +228,7 @@ The sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/ht
     <tr>
       <td>Cut marks (<code>page.cutLines</code>)</td>
       <td>Drawn</td>
-      <td>Not drawn; the page box still includes the slug around the trim.</td>
+      <td>Not drawn; the page box still includes the slug area around the trim.</td>
       <td>Drawn</td>
     </tr>
     <tr>
@@ -238,21 +239,21 @@ The sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/ht
     </tr>
     <tr>
       <td>Text</td>
-      <td>Pixels</td>
-      <td>Selectable text in absolutely positioned elements, set in the CSS font families: the page must load the same faces.</td>
-      <td>Embedded fonts from your <code>fontProvider</code>; selectable, searchable and tagged.</td>
+      <td>Rasterised pixels</td>
+      <td>Selectable text in absolutely positioned elements using CSS font families; the host page must load the same faces.</td>
+      <td>Embedded fonts from your <code>fontProvider</code>; selectable, searchable, and tagged.</td>
     </tr>
     <tr>
       <td>Vertical text (<code>layout.writingMode: 'vertical-rl'</code>)</td>
-      <td>Characters painted one cell at a time, turned back upright; vertical forms through a twin face (<code>loadVerticalAlternates</code>).</td>
-      <td>The flow in one box turned a quarter turn; each line turned back upright and set with <code>writing-mode: vertical-rl</code>, so the browser takes the vertical forms and stands the characters; short numbers in <code>text-combine-upright: all</code>; a dash, an ellipsis, an interpunct or a wave dash in a box of its cell (the browser would advance it by its horizontal width), a dash stretched to fill it by <code>flow.dashAdvances</code>.</td>
-      <td>Upright characters through an <code>Identity-V</code> twin of each font; see <a href="/en/docs/configuration-pdf-output#vertical-text-in-the-pdf">Vertical text in the PDF</a>.</td>
+      <td>Characters painted one cell at a time and rotated upright; vertical alternates loaded via a twin face (<code>loadVerticalAlternates</code>).</td>
+      <td>Flow placed in a rotated container, with each line turned upright under <code>writing-mode: vertical-rl</code> so the browser applies vertical forms and upright orientation. Short numbers use <code>text-combine-upright: all</code>; dashes, ellipses, interpuncts, and wave dashes sit in cell-sized boxes (preventing browsers from advancing them by their horizontal width), with dashes stretched to fill via <code>flow.dashAdvances</code>.</td>
+      <td>Upright characters rendered through an <code>Identity-V</code> twin of each font; see <a href="/en/docs/configuration-pdf-output#vertical-text-in-the-pdf">Vertical text in the PDF</a>.</td>
     </tr>
     <tr>
       <td>Images</td>
       <td><code>registerResourceImage</code></td>
-      <td>The <code>resourceImageUrl(fileId)</code> option; a grey placeholder box without it.</td>
-      <td>The <code>resourceBytes(fileId)</code> option.</td>
+      <td>Resolved through the <code>resourceImageUrl(fileId)</code> option; shows a grey placeholder box if omitted.</td>
+      <td>Embedded via the <code>resourceBytes(fileId)</code> option.</td>
     </tr>
     <tr>
       <td>Formulas</td>
@@ -263,26 +264,26 @@ The sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/ht
     <tr>
       <td>Links</td>
       <td>None</td>
-      <td><code>:ref</code> citations link to their resource; contents rows do not.</td>
-      <td><code>:ref</code> citations and contents rows, plus the outline (bookmarks).</td>
+      <td><code>:ref</code> citations link to their resource; table-of-contents rows do not.</td>
+      <td><code>:ref</code> citations and table-of-contents rows, plus PDF outline bookmarks.</td>
     </tr>
     <tr>
       <td>Composed pages (<code>::::page</code>)</td>
-      <td>Frames in layer order, turned and clipped</td>
-      <td>The same boxes, written in reading order and painted in layer order with <code>z-index</code>; a figure's labels follow its <code>alt</code></td>
-      <td>The same painting; the structure tree reads the frames in Markdown order</td>
+      <td>Frames painted in layer order, rotated and clipped.</td>
+      <td>Same boxes written in reading order and painted in layer order via <code>z-index</code>; figure labels follow their <code>alt</code> text.</td>
+      <td>Same visual painting; the PDF structure tree reads frames in Markdown order.</td>
     </tr>
   </tbody>
 </table>
 
-The transparent page matters on a dark site: a preview without `background` shows black text on the site's dark background. Pass `renderToHtml(doc, { background: '#ffffff' })`, or give the document a `page.backgroundColor`.
+Keep page transparency in mind on dark themes: without `background`, black text will render directly over a dark page. Pass `renderToHtml(doc, { background: '#ffffff' })`, or configure `page.backgroundColor` on the document itself.
 
-**The host page's text styles stay out.** Every line is set at the widths the engine measured, so a `letter-spacing`, `word-spacing`, `text-transform` or `font-variant` that the output inherited from the page around it would widen the glyph runs and make the lines overprint. The `.pt-doc` root therefore resets the inherited text properties — letter and word spacing, case, indent, white space, font style, variant, weight, stretch, features and kerning, line height, alignment, text shadow and emphasis, hyphens, direction, writing mode, text stroke and fill, and mobile text inflation — before its own layout declarations, so the output looks the same inside a shadow root or under a styled element. The list is exported as `HTML_TEXT_RESET`, a string of CSS declarations: a host that mounts the pages' `innerHtml` (from `renderToHtmlIndexed`) in containers of its own sets it on their root. Up to postext 1.4 the root reset nothing; the workaround was a wrapper with `all: initial`.
+**Host text styles stay isolated.** Because every line is positioned at the exact widths the engine measured, any inherited `letter-spacing`, `word-spacing`, `text-transform`, or `font-variant` from the surrounding site would widen glyph runs and cause lines to collide. To prevent this, `.pt-doc` explicitly resets inherited typographic properties — letter and word spacing, case, indent, whitespace, font style, variant, weight, stretch, features, kerning, line height, alignment, text shadow, emphasis, hyphens, direction, writing mode, text stroke and fill, and mobile text inflation — before applying its own declarations. That way the output looks identical whether mounted in a shadow root or inside a heavily styled page. The reset is exported as `HTML_TEXT_RESET` (a string of CSS declarations) for hosts that mount per-page `innerHtml` from `renderToHtmlIndexed` into custom containers. Prior to postext 1.4, `.pt-doc` did not include this reset and required a wrapper with `all: initial`.
 
 
 ## A 3D book (`postext-folio`)
 
-`postext-folio` sets a laid-out document on the screen as a printed book lying open on a desk: spreads that follow the recto rule, and leaves that the reader turns with the ‹ › buttons, the arrow keys, a swipe, a click on a page, or by taking a page by its edge and dragging it over. Each leaf curls in three.js according to its paper and casts a real shadow on the pages under it. The WebGL canvas draws the book still and turning alike, so a page never changes look when it lands. It is the viewer of the Cookbook's recipes and of the sandbox's **Folio** tab.
+`postext-folio` displays a laid-out document as a physical book resting open on a desk. Spreads honour print recto/verso rules, and readers can turn leaves with the ‹ › buttons, arrow keys, a swipe, a click, or by grabbing a page edge and dragging it over. Powered by Three.js, each leaf curls according to its paper stock and casts realistic shadows onto the pages beneath. Because the same WebGL canvas renders both stationary and turning leaves, pages never shift appearance when they settle. This is the viewer behind the Cookbook recipes and the Sandbox's **Folio** tab.
 
 ```bash
 npm install postext postext-folio three
@@ -301,23 +302,23 @@ const book = createFolioFromDocument(document.getElementById('book')!, doc, {
 book.setDocument(buildDocument({ markdown: edited }, config));
 ```
 
-- **Pages are painted as they are needed.** `createFolioFromDocument` paints each page with `renderPageToCanvas` at exactly the device pixels of a page slot (WebGL then shows it texel for pixel, as sharp as the canvas preview), and only the spreads around the open one (`window`, three either side by default). Pages that fall out of that window are freed, so a book of a thousand pages costs the memory of a few. A jump to a far page paints that spread first. Up to ten pages away the leaves turn one by one; farther, the block of pages in between lifts as one slab, as thick as those pages (their calipers summed), and lands on the other side. `setDocument` keeps the painting of every page that reads the same in the new layout (`{ repaint: true }` paints them all again, after an image came in).
-- **The document sets the book.** Its first page opens alone on the right when it is a recto (`pageIndexOffset` even), a right-bound book (`page.binding: 'right'`, or a vertical document) lies mirrored and turns leftward, blank pages take the page's background colour, and the page's trim width (`pageWidthMm`) scales the paper's caliper and the boards. A chapter laid out with a `continuation` counts the book's other pages (`pageIndexOffset` before it, `bookPageCount` after it) into the thickness of the two page blocks without drawing them (`extraPages`).
-- **The document sets the look.** The paper, the binding, the desk and the light are the document's [`folio` settings](/en/docs/configuration-fonts-colors-viewers#folio-viewer-config) (`doc.config.folio`). A page set inside a `:::paper` run carries its own stock (`VDTPage.paper`), and its leaf is drawn with that paper's colour, surface, thickness and stiffness. With `binding.cover: 'pages'` the first page is the front board and the last, when it is a verso, the back board (`covers`). A newspaper trim (`'broadsheet'`, `'berliner'`, `'tabloid'`, `'compact'`) whose settings name no stock and no binding lies as folded newsprint, even when the host passes its own `folio`.
-- **The binding of the print version.** A book with print versions (`production.versions`) is bound in Folio as its first one when its `folio` settings name no binding: `folioOfBook(config)` from `postext/production` gives those settings, a perfect binding or a sewn softcover as a paperback and a case as a hardcover. The Sandbox also paints the print cover's spine on the book's spine. See [Print covers](/en/docs/print-covers#folio-and-epub).
-- **Special inks and holes.** A page painted with a special ink gets a finish mask, so gold and silver ink and foil reflect the room as metal, fluorescent ink stands brighter than the paper, opaque white covers the paper's shade and varnish catches or dulls the highlights as the leaf turns. A die-cut hole shows the pages beneath as deep as the holes line up, with the walls of the cut, and rounded corners and shaped leaves are cut on every leaf. See [Special inks and die-cuts](/en/docs/special-inks-die-cuts#in-folio).
-- **The container sets the size.** The book fills it, with the buttons and the page count in the margins, so give the container a height; a resize paints the pages again at the new size. Below 560 px wide it shows one page at a time (`mode: 'auto'`; `'single'` and `'double'` force either): the spine runs along the page's inner edge and the leaf turns over it, a drag towards the spine turns forward, a swipe away from it goes back, a tap turns.
-- **What the pointer does.** `interaction` (and `setInteraction` later) sets what the left button, one finger or a pen does on the book: `'hand'` (the default) takes and turns the pages, `'orbit'` turns the view as a right-drag does (for trackpads and tablets), `'select'` leaves the pointer to the host (to select text, for example). `pageAt(event)` gives the page under a pointer and where on it (`{ page, x, y }`, fractions of the page from its top left corner), on the book as it is seen, tilted or orbited; `pointOnScreen(point)` goes the other way, for drawing a caret or a selection over the page. `refreshPage(src)` shows a page canvas again after the host has redrawn it in place. The sandbox uses all of them to select text and follow the editor's caret on the 3D pages.
-- **A magnifying glass for small print.** `interaction: 'magnify'` holds a round glass with a black rim over the book where the pointer is (a finger holds it above itself while it touches the screen). It shows the book as the reader's eye sees it, lit and curved as it lies, magnified most at the centre and curving in towards the rim. The wheel, `+` and `−` change how much it magnifies (`setMagnification(zoom)`, 1.5 to 10; the default shows the page at about 5.5 CSS px a millimetre) and Esc puts it away; `magnifier: { zoom, diameter }` sets both from the start. `createFolioFromDocument` paints the pages under the glass again, sharp enough for its centre, so a newspaper's body type reads; `createFolio` takes such paintings from `detail: { paint(index, deviceWidth), release() }`. The sandbox puts it on the **Magnifying glass** button (M). The glass also selects text: over the pages the cursor is a text cursor, `pageAt` returns the point under the glass's centre (above the finger on a touch screen), and in the Sandbox a click there places the caret and a drag selects.
-- **The reader can look round it.** A right-drag orbits the view round the book (down to 70° from overhead), also while leaves are turning; `resetView()` eases it back to the settings' `tilt` and `yaw`, and `getView()` gives the view as it is seen now (`{ tilt, yaw }`, degrees) to store as those settings. The sandbox puts them on two buttons, **Reset view** and **Save as default view**.
-- **Videos play on the pages.** A click on a video's poster plays it on the page, in every `interaction` mode, and it keeps playing while its leaf turns; another click pauses it, and it stops when the book comes to rest on a spread that does not show it. A video with `player.autoplay` starts by itself the first time its spread is shown; one that also plays alongside the others (`player.exclusive: false`) starts, muted, each time its spread is shown and stops when the spread is turned away; several can play at once. Options `videos`, `videoUrl` and `onVideo`, and `stopVideo()` on the viewer; see [Document format › Videos on Folio's pages](/en/docs/document-format-videos#videos-on-folios-pages).
-- **Fonts and images first.** As for `renderPage`, the faces the document uses must be loaded in `document.fonts` and its resource images registered with `registerResourceImage` before pages are painted.
-- **Accessible.** The viewer is a focusable group that takes ←/→ (mirrored for a right-bound book), Page Up/Down, Home and End; its buttons and page count are labelled (`labels` translates them), and each page canvas carries `alt` text (`alt: (index) => …`).
-- **Without WebGL2**, or when the reader asks for reduced motion, the spreads simply change. WebGL books are heavy for a phone (a texture per page side): the sandbox offers its Folio tab only where WebGL2 is available and the screen's short side is at least 600 px. `canFlip()` says whether the leaves will turn in 3D here: WebGL2, and no reduced motion.
+- **On-demand page painting.** `createFolioFromDocument` paints each page with `renderPageToCanvas` at the exact device-pixel resolution of a page slot (so WebGL displays it texel-for-pixel, as sharp as the canvas preview), keeping only a sliding `window` of spreads around the current one (three on either side by default). Pages outside that window are freed, so a thousand-page volume uses the memory of only a few spreads. Jumping to a distant page paints that spread first: jumps of up to ten pages turn leaves one by one, while farther jumps lift the intervening block as a single slab — scaled to the summed caliper of those sheets — and set it down on the opposite side. Calling `setDocument` preserves any cached page whose layout has not changed (pass `{ repaint: true }` to force a full repaint, such as after an image loads).
+- **Document-driven geometry.** When the first page is a recto (an even `pageIndexOffset`), it opens alone on the right. A right-bound book (`page.binding: 'right'`, or a vertical document) mirrors the spread and turns leftward. Blank pages inherit the page's background colour, and `pageWidthMm` scales paper caliper and cover boards proportionally. A chapter laid out with a `continuation` counts the rest of the book (`pageIndexOffset` before it, `bookPageCount` after it) into the thickness of the two page blocks without rendering those pages (`extraPages`).
+- **Paper, binding, desk, and light.** The physical presentation comes from the document's [`folio` settings](/en/docs/configuration-fonts-colors-viewers#folio-viewer-config) (`doc.config.folio`). Pages inside a `:::paper` run carry their own stock (`VDTPage.paper`), rendering with that sheet's colour, texture, thickness, and stiffness. With `binding.cover: 'pages'`, the first page serves as the front board and the last page (when it lands on a verso) serves as the back board (`covers`). Newspaper trims (`'broadsheet'`, `'berliner'`, `'tabloid'`, `'compact'`) with no explicit stock or binding automatically appear as folded newsprint, even when the host passes its own `folio` override.
+- **Binding from print versions.** If a book defines print versions (`production.versions`) and leaves `folio` binding unset, Folio binds it using the first print version: `folioOfBook(config)` from `postext/production` derives those settings, mapping perfect binding or a sewn softcover to a paperback and a case binding to a hardcover. The Sandbox also renders the print cover's spine artwork onto the 3D spine. See [Print covers](/en/docs/print-covers#folio-and-epub).
+- **Special inks and die-cuts.** Pages printed with special inks receive a finish mask so metallic gold and silver inks or foils reflect room light, fluorescent inks glow brighter than the sheet, opaque white masks the paper tint, and spot varnish catches or softens highlights as the leaf bends. Die-cut holes reveal the pages beneath (along with the cut paper walls) as deep as the apertures align, and rounded corners or shaped leaves are trimmed on every sheet. See [Special inks and die-cuts](/en/docs/special-inks-die-cuts#in-folio).
+- **Responsive container sizing.** The book fills its container, placing controls and the page counter in the margins, so give the container an explicit height; resizing automatically repaints pages at the new resolution. Below 560 px wide, the viewer switches to a single page at a time (`mode: 'auto'`; pass `'single'` or `'double'` to force a layout), placing the spine along the inner edge — dragging toward the spine turns forward, swiping away goes back, and tapping turns the page.
+- **Pointer modes and coordinate mapping.** `interaction` (and `setInteraction` later) chooses what the primary mouse button, single touch, or stylus does: `'hand'` (default) grabs and turns pages, `'orbit'` rotates the camera just like a right-drag (handy on trackpads and tablets), and `'select'` yields pointer events to the host (for text selection, for instance). Use `pageAt(event)` to map a pointer event onto the book as currently tilted or orbited (`{ page, x, y }`, normalized from the page's top-left corner), and `pointOnScreen(point)` to project back to screen coordinates for drawing carets or selections. Call `refreshPage(src)` to push an updated canvas back into WebGL after redrawing it in place. The Sandbox uses all three to support text selection and live caret tracking across 3D spreads.
+- **Magnifying glass for fine print.** Setting `interaction: 'magnify'` displays a black-rimmed circular lens over the book under the pointer (or offset slightly above the finger on touch screens). It renders the book exactly as lit and curved on the desk, magnifying most strongly at the centre and tapering toward the rim. Use the scroll wheel, `+`, and `−` to adjust zoom (`setMagnification(zoom)`, from 1.5 to 10; the default shows the page at roughly 5.5 CSS px per millimetre) and press Esc to dismiss it; `magnifier: { zoom, diameter }` sets both initially. `createFolioFromDocument` repaints pages beneath the lens at high resolution so fine newspaper body type remains razor-sharp; `createFolio` accepts a matching detail provider via `detail: { paint(index, deviceWidth), release() }`. In the Sandbox, toggle it with the **Magnifying glass** button (`M`). The lens also supports text selection: the cursor becomes a text caret over pages, `pageAt` reports the point beneath the lens centre (above the finger on touch), and clicking or dragging in the Sandbox places the caret or selects text.
+- **Free camera orbit.** Right-dragging orbits the camera around the book (down to 70° from overhead), even while a leaf is mid-turn. Call `resetView()` to ease back to the configured `tilt` and `yaw`, and `getView()` to read the current angles (`{ tilt, yaw }` in degrees) for saving as defaults. The Sandbox wires these to **Reset view** and **Save as default view**.
+- **Embedded video playback.** Clicking a video's poster plays it directly on the page in any `interaction` mode, and playback continues seamlessly while the leaf turns. Clicking again pauses it, and playback stops once the book settles on a spread that no longer displays it. A video with `player.autoplay` begins automatically the first time its spread appears; one also marked `player.exclusive: false` starts muted every time its spread opens and stops when you turn away, allowing multiple videos to play simultaneously. Configure playback with `videos`, `videoUrl`, `onVideo`, and `stopVideo()`; see [Document format › Videos on Folio's pages](/en/docs/document-format-videos#videos-on-folios-pages).
+- **Load fonts and images first.** Just like `renderPage`, all required font faces must be loaded in `document.fonts` and resource images registered via `registerResourceImage` before pages are painted.
+- **Keyboard and screen-reader accessibility.** The viewer exposes a focusable region that handles ←/→ (automatically mirrored for right-bound books), Page Up/Down, Home, and End. Controls and page counters carry accessible labels (localisable via `labels`), and every page canvas receives `alt` text via `alt: (index) => …`.
+- **Graceful fallback without WebGL2.** If WebGL2 is unavailable or the reader prefers reduced motion, spreads switch cleanly without 3D animation. Because WebGL textures per page side can be heavy on phones, the Sandbox enables its Folio tab only when WebGL2 is present and the screen's short side is at least 600 px. Call `canFlip()` to check whether 3D leaf turning is active in the current environment (WebGL2 available and reduced motion off).
 
 ### Appearance
 
-The `appearance` option, and `setAppearance` later, override what the document says. Anything left out keeps the document's:
+Pass `appearance` at creation time — or call `setAppearance` later — to override the document's presentation. Any field you omit falls back to the document's own settings:
 
 ```ts
 const book = createFolioFromDocument(container, doc, {
@@ -351,44 +352,44 @@ book.resetView();
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>folio</code></td><td>The <a href="/en/docs/configuration-fonts-colors-viewers#folio-viewer-config"><code>folio</code> settings</a>: tilt, paper, binding, surface, lighting. Replaces the document's when given.</td></tr>
-    <tr><td><code>pageWidthMm</code></td><td>The trim width of a page in mm, against which the caliper and the boards are scaled. From the document: the trimmed page at its dpi. Default 150 for <code>createFolio</code>.</td></tr>
-    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>: pages of the book outside the ones given, counted for the thickness of the page blocks and never drawn.</td></tr>
-    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>: the first page given is the front cover, the last the back cover (when it falls on a verso). They turn as boards and no case is drawn. From the document: <code>binding.cover: 'pages'</code> on a book that starts at its first page and ends at its last.</td></tr>
-    <tr><td><code>spineImage</code></td><td>The picture printed on the spine, as a URL, a canvas or an image. <code>createFolioFromDocument</code> does not look resources up: pass the picture of the resource <code>folio.binding.spineImage</code> names. Ignored on a saddle stitch.</td></tr>
-    <tr><td><code>coverFaces</code></td><td>The outside of the book's printed cover, <code>{'{ front, back, frontAlt, backAlt }'}</code>, each a picture of one board's trim. <code>createFolioFromDocument</code> binds them round the pages as two boards, so the book closes on its cover, when the book has no covers of its own and is not stapled or folded; page indexes, spreads and points stay the document's, and <code>state.cover</code> says which boards there are and which one the book lies closed on. The Sandbox paints them from the print cover.</td></tr>
-    <tr><td><code>textureBaseUrl</code></td><td>Where the photographed desk textures are served. Until they load, or without it, the desk is drawn with procedural maps.</td></tr>
+    <tr><td><code>folio</code></td><td>The <a href="/en/docs/configuration-fonts-colors-viewers#folio-viewer-config"><code>folio</code> settings</a>: tilt, paper, binding, surface, and lighting. Replaces the document's settings when provided.</td></tr>
+    <tr><td><code>pageWidthMm</code></td><td>Trim width of a page in millimetres, used to scale paper caliper and cover boards. Derived from the trimmed page and DPI when using a document; defaults to 150 in <code>createFolio</code>.</td></tr>
+    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>: pages outside the supplied range, counted toward page-block thickness without being painted.</td></tr>
+    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>: treats the first page as the front cover and the last page (when it falls on a verso) as the back cover. They turn as rigid boards with no separate case. Derived automatically from <code>binding.cover: 'pages'</code> when the book spans from first page to last.</td></tr>
+    <tr><td><code>spineImage</code></td><td>Artwork printed along the spine as a URL, canvas, or image. <code>createFolioFromDocument</code> does not resolve resources automatically, so pass the image referenced by <code>folio.binding.spineImage</code> here. Ignored for saddle-stitched bindings.</td></tr>
+    <tr><td><code>coverFaces</code></td><td>Outer artwork for the printed cover, <code>{'{ front, back, frontAlt, backAlt }'}</code>, each matching one board's trim. When the book has no covers of its own and is neither stapled nor folded, <code>createFolioFromDocument</code> wraps them around the text block as front and back boards so the book can close onto its cover. Page indexes, spreads, and coordinates stay unchanged, and <code>state.cover</code> reports which boards exist and whether the book is closed. The Sandbox paints these from the print cover.</td></tr>
+    <tr><td><code>textureBaseUrl</code></td><td>Base URL where photographed desk textures are hosted. Until they load (or if omitted), Folio renders the desk with procedural textures.</td></tr>
   </tbody>
 </table>
 
-`createFolio(container, { pages })` is the same viewer over any pages: image URLs, `<img>` or `<canvas>` elements, and `""` for a blank page; a page can be `{ src, alt, paper }`, with `paper` a `:::paper`-style stock for that leaf. `PageFlipper` is the three.js engine alone, for a host that lays out its own spread DOM; `FlatPageFlipper` is the flat page-turn that predates the 3D book, kept for the Cookbook's light table. The full option list is in the [package README](https://www.npmjs.com/package/postext-folio).
+Need to flip through arbitrary artwork rather than a Postext document? `createFolio(container, { pages })` drives the same 3D viewer from image URLs, `<img>` or `<canvas>` elements, and `""` for blank leaves; each entry can also be `{ src, alt, paper }` to assign a `:::paper`-style stock to a single leaf. For custom integrations, `PageFlipper` exposes the bare Three.js engine for hosts that manage their own spread DOM, while `FlatPageFlipper` preserves the pre-3D flat page-turn used by the Cookbook light table. See the [package README](https://www.npmjs.com/package/postext-folio) for the full API.
 
 ### Live example: a book in 3D
 
-The pen imports `postext` and `postext-folio` from a CDN, lays a short document out and opens it as a book. Take the right page by its edge and drag it over.
+This pen loads `postext` and `postext-folio` from a CDN, lays out a short document, and opens it on a desk. Grab the right-hand page by its outer edge and drag it across to turn.
 
 <CodePenExample name="render-folio" title="Postext · a document as a 3D book" description="Lay out a markdown document with postext and turn its pages in 3D with postext-folio." height={640} />
 
 ### Live example: page images
 
-`createFolio` with pages drawn on canvases, a blank last page and the paper colour.
+Here `createFolio` binds pages drawn directly onto HTML canvases, complete with a blank final leaf and custom paper colour.
 
 <CodePenExample name="folio-images" title="Postext · a 3D book of images" description="Turn any pages in 3D with postext-folio: image URLs, img or canvas elements." height={600} />
 
 
 ## EPUB books (`postext-epub`)
 
-`postext-epub` writes a laid-out book as an EPUB 3.3 file, in the browser or in Node, with no server. It reads the same chapter documents `renderToPdf` takes for a book, so page numbers, notes, citations, cross-references, the contents and the index arrive resolved, and it returns the file as bytes. It is the writer behind the sandbox's **EPUB 3** tab.
+`postext-epub` packages a laid-out book into a standard EPUB 3.3 file directly in the browser or in Node, with no server required. It accepts the exact same array of chapter documents that `renderToPdf` expects — with page numbers, footnotes, citations, cross-references, table of contents, and index already resolved — and returns the finished archive as a `Uint8Array`. It powers the Sandbox's **EPUB 3** tab.
 
 ```bash
 npm install postext postext-epub
 ```
 
-`postext` is a peer dependency, as for `postext-pdf`: upgrade the two together, and on a CDN pin them to the same version.
+Like `postext-pdf`, `postext` is a peer dependency: upgrade both packages together and pin them to matching versions on any CDN.
 
 ### Fixed layout and reflowable
 
-EPUB 3 defines two renditions, set by the package's `rendition:layout` property; `layout` picks one:
+EPUB 3 supports two renditions controlled by the package's `rendition:layout` property. Pass `layout` to choose between them:
 
 <table>
   <thead>
@@ -399,18 +400,18 @@ EPUB 3 defines two renditions, set by the package's `rendition:layout` property;
     </tr>
   </thead>
   <tbody>
-    <tr><td>EPUB name</td><td><code>pre-paginated</code> (fixed layout, FXL)</td><td><code>reflowable</code>, the EPUB default</td></tr>
-    <tr><td>Content documents</td><td>One XHTML document per printed page, at the trimmed page size in CSS px</td><td>One XHTML document per chapter (a part opens one of its own)</td></tr>
-    <tr><td>What it keeps</td><td>The page: columns, floats, running heads, openers, line breaks and positions, in the embedded fonts. Text stays real text: selectable, searchable, read aloud</td><td>The text and its structure: headings, paragraphs rebuilt from the lines, lists, boxes as asides, figures and tables after the text that cites them, notes, links, print page markers. A style sheet derived from the configuration</td></tr>
-    <tr><td>What it gives up</td><td>The reader's choice of typeface, size and margins; on a small screen the page is scaled down</td><td>Columns, running heads, page design and the exact line breaks</td></tr>
-    <tr><td>Spreads and direction</td><td><code>page-spread-left</code> / <code>page-spread-right</code> from parity and binding; a right-bound book reads right to left</td><td>Reading direction from the binding; vertical Chinese keeps <code>vertical-rl</code>, Arabic is <code>dir="rtl"</code></td></tr>
-    <tr><td>Suited to</td><td>Designed pages: illustrated books, textbooks, catalogues, magazines; large screens</td><td>Running text: novels, essays, reports; phones and e-ink readers</td></tr>
+    <tr><td>EPUB name</td><td><code>pre-paginated</code> (fixed layout, FXL)</td><td><code>reflowable</code> (the EPUB default)</td></tr>
+    <tr><td>Content documents</td><td>One XHTML document per printed page, sized to the trim box in CSS px.</td><td>One XHTML document per chapter (with each part opening its own document).</td></tr>
+    <tr><td>What it preserves</td><td>The exact page design: columns, floats, running heads, chapter openers, line breaks, and coordinates, rendered in embedded fonts. Text remains real text — selectable, searchable, and read aloud.</td><td>Text and document structure: headings, paragraphs reconstructed from laid-out lines, lists, callout boxes as asides, figures and tables placed after the text that cites them, notes, links, and print page markers, styled by a stylesheet derived from your configuration.</td></tr>
+    <tr><td>Trade-offs</td><td>Readers cannot change typeface, size, or margins; small screens scale the entire page down.</td><td>Columns, running heads, bespoke page geometry, and exact line breaks are left to the reading system.</td></tr>
+    <tr><td>Spreads and direction</td><td><code>page-spread-left</code> and <code>page-spread-right</code> follow page parity and binding; right-bound books turn right to left.</td><td>Reading direction follows binding; vertical Chinese keeps <code>vertical-rl</code>, and Arabic uses <code>dir="rtl"</code>.</td></tr>
+    <tr><td>Best suited for</td><td>Design-driven pages: illustrated books, textbooks, catalogues, and magazines on larger screens.</td><td>Continuous reading: novels, essays, and reports on phones and e-ink readers.</td></tr>
   </tbody>
 </table>
 
-A composed page (`::::page{template="…"}`) keeps its template in the fixed layout. In the reflowable book it becomes a section holding its frames in Markdown order, each frame a block in its callout style, without the decoration, and with a figure's labels listed after its picture: see [Outside print](/en/docs/composed-pages#outside-print-html-epub-and-tagged-pdf).
+A composed page (`::::page{template="…"}`) keeps its full template geometry in fixed-layout EPUBs. In reflowable EPUBs, it becomes a semantic section containing its frames in Markdown order — each styled after its callout without decorative chrome, and with figure labels listed right after the image. See [Outside print](/en/docs/composed-pages#outside-print-html-epub-and-tagged-pdf).
 
-Both renditions carry the same navigation: a table of contents from the headings and part pages, a page list with the printed page labels, landmarks (cover, printed contents, start of the body) and an NCX for older reading systems.
+Both renditions include full navigation: a table of contents built from headings and part openers, a print page list, landmarks (cover, table of contents, start of body), and a legacy NCX file for older e-readers.
 
 ### Writing a book
 
@@ -433,24 +434,24 @@ const bytes = await renderToEpub(docs, {
 });
 ```
 
-A single document is a book of one chapter: `renderToEpub([doc], options)`.
+A single document is simply a one-chapter book: `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** writes the file. `options` is `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
-- **`metadata`**: `title` and `language` (a BCP 47 tag) are required; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` and `modified` are optional. A bare ISBN becomes `urn:isbn:…`. Without an `identifier` the book gets a `urn:uuid:` derived from its title, creators and language, so a new version of the same book keeps its place in a reader's library. Pass `modified` too for byte-identical output.
-- **`fonts`**: the faces to embed, `{ family, weight, style, bytes, format, unicodeRange? }` with `format` one of `woff2`, `woff`, `ttf`, `otf`. Each face becomes a file and an `@font-face` rule; several files with their `unicodeRange` make one face (Google Fonts slices). A family, weight or style the pages use with no embedded face is reported as `missingFont`, and reading systems substitute their own. Embed only fonts whose licence allows it: a face with `redistributable: false` is never written into the file (the book may be set in it, but its file stays out, of SVG pictures too). A host may give the open family's faces under the licensed family's name instead (they are ordinary faces), which is what the Sandbox and `postext` do for a family that names a `fallback` (since postext 1.43).
-- **`resourceBytes(fileId)`**: the pictures the pages place, sync or async, as `{ bytes, mediaType }`; an empty `mediaType` is read from the bytes. Give bitmaps as stored and SVGs as their source, not the PDF print master (`svg.pdfFileId`). Each picture is stored once. A single-ink book (`diagramStyle.singleInk`) has its SVGs recoloured in the file. An SVG gets the faces its text names embedded in it, since a reading system shows it as an image that cannot see the book's fonts (see [Fonts in SVG text](/en/docs/configuration-resources#fonts-in-svg-text)): from `fonts` (the slices that hold its characters), then from **`svgFonts.provider`** for a family the book's text does not use. Families of faces marked `redistributable: false`, and those `svgFonts.withhold(family)` names, stay out and are reported once each as `fontWithheld`; a family with no face is reported as `svgFontUnavailable`, faces over `svgFonts.maxBytes` (2 MiB) as `svgFontsTooLarge`. `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` and a resource's `svg.inlineFonts: false` keep the bytes as given. A picture with no bytes is reported as `missingImage` and left as an empty frame. `svgFonts.standIn(family)` (since postext 1.43) names an open family for one of them: `svgFonts.provider` is asked for that family's face of the same weight and slant, which goes into the picture under the withheld family's name; when it has none, the family stays out and is reported.
-- **`cover`**: `{ bytes, mediaType, alt?, showsFirstPage? }`, a JPEG, PNG, WebP or SVG picture. The book then opens on a cover document holding it, and it is the package's `cover-image` (the thumbnail in a library). Without one, the fixed layout names its first page as the cover and the reflowable book has no cover picture. `showsFirstPage: true` says the picture is a capture of the first printed page: the fixed layout then uses it only as the `cover-image` and opens on that page, which would otherwise be shown twice; the reflowable book opens on the cover document as before.
-- **`kindlePanelView`**: for a fixed layout with comic pages, adds Kindle Panel View, a tap target over each panel that shows it magnified, with the metadata Kindle asks for. Each target holds a copy of its page's comic, so every page grows by one copy per panel; keep it for books bound for Kindle. Default `false`. The region-based navigation that any reading system may use is written either way (see [Comics output](/en/docs/comics#comics-output)).
-- **`onProgress({ phase, done, total })`**: `resources` (fonts and pictures), `documents` (pages for a fixed layout, chapters for a reflowable one), then `package`. **`signal`** aborts between steps.
-- **`readEpub(bytes)`** reads a file back for a viewer, without `DOMParser`: layout, metadata, reading direction, every file by path, the manifest, the spine, the table of contents, the page list, the fixed-layout viewport and the cover. The sandbox's reader is built on it.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`** writes the archive. `options` accepts `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
+- **`metadata`**: `title` and `language` (a BCP 47 tag) are required; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description`, and `modified` are optional. A bare ISBN is automatically normalised to `urn:isbn:…`. If you omit `identifier`, Postext derives a deterministic `urn:uuid:` from the title, creators, and language so updated editions replace cleanly in a reader's library. Pass `modified` as well if you need byte-identical builds.
+- **`fonts`**: the font faces to embed, each shaped as `{ family, weight, style, bytes, format, unicodeRange? }` where `format` is `woff2`, `woff`, `ttf`, or `otf`. Each entry becomes an embedded font file with an `@font-face` rule; multiple files with distinct `unicodeRange` values combine into one face (matching Google Fonts subsets). Any family, weight, or style used on the pages without an embedded face triggers a `missingFont` warning, and reading systems fall back to their own fonts. Always respect font licensing: faces marked `redistributable: false` are never written into the archive (including inside SVGs), even when the book is laid out in them. A host can substitute an open family's files under the licensed family name — which is what the Sandbox and `postext` do automatically whenever a family declares a `fallback` (since postext 1.43).
+- **`resourceBytes(fileId)`**: returns the bytes for each placed image (sync or async) as `{ bytes, mediaType }`; if `mediaType` is empty, it is sniffed from the bytes. Supply raw bitmaps and source SVGs rather than the PDF print master (`svg.pdfFileId`). Every image is deduplicated and stored once, and a single-ink book (`diagramStyle.singleInk`) automatically recolours its SVGs in the package. Because e-readers display SVGs as isolated images that cannot access the book's stylesheet fonts, Postext embeds the fonts referenced by SVG text directly into each SVG (see [Fonts in SVG text](/en/docs/configuration-resources#fonts-in-svg-text)), pulling matching slices from `fonts` first and then from **`svgFonts.provider`** for families not used in the body text. Families marked `redistributable: false` or excluded by `svgFonts.withhold(family)` are omitted and reported once via `fontWithheld`; missing faces report `svgFontUnavailable`, and faces exceeding `svgFonts.maxBytes` (2 MiB) report `svgFontsTooLarge`. Set `svgFonts.inline: false`, `diagramStyle.inlineFonts: false`, or a resource's `svg.inlineFonts: false` to keep SVG bytes verbatim. Missing images report `missingImage` and render as an empty frame. With `svgFonts.standIn(family)` (since postext 1.43), you can nominate an open family for a withheld one: `svgFonts.provider` supplies the matching weight and slant under the withheld family's name, falling back to withholding if no cut is found.
+- **`cover`**: `{ bytes, mediaType, alt?, showsFirstPage? }`, accepting JPEG, PNG, WebP, or SVG. Supplying a cover adds an opening cover document and marks it as the package's `cover-image` thumbnail. Without one, fixed-layout EPUBs designate the first page as the cover and reflowable EPUBs ship without a cover image. If the image is a capture of the first printed page, set `showsFirstPage: true`: fixed-layout EPUBs then use it solely as the library `cover-image` and open directly onto page 1 (avoiding a duplicate cover), while reflowable EPUBs still open on the cover document.
+- **`kindlePanelView`**: for fixed-layout comic books, generates Kindle Panel View tap targets that magnify each panel along with the required Kindle metadata. Because each target embeds a copy of the page's comic layer, every page grows by one copy per panel — enable this only for Kindle-bound files (default `false`). Standard region-based navigation for other reading systems is always written regardless (see [Comics output](/en/docs/comics#comics-output)).
+- **`onProgress({ phase, done, total })`**: reports progress across `resources` (fonts and images), `documents` (pages in fixed layout, chapters in reflowable), and `package`. Pass an `AbortSignal` via **`signal`** to cancel between steps.
+- **`readEpub(bytes)`**: parses an EPUB archive back into structured data without relying on `DOMParser`, returning its layout mode, metadata, reading direction, files by path, manifest, spine, table of contents, page list, fixed-layout viewport, and cover. The Sandbox's built-in reader is powered by this function.
 
-Both renditions carry EPUB Accessibility 1.1 metadata (access modes, features such as the table of contents and print page numbers, hazards and a summary) and make no WCAG conformance claim by default. The full option list and the limitations are in the [package README](https://www.npmjs.com/package/postext-epub).
+Both renditions include EPUB Accessibility 1.1 metadata (access modes, navigation features such as table of contents and print page numbers, hazards, and a plain-language summary) while making no WCAG conformance claim by default. See the [package README](https://www.npmjs.com/package/postext-epub) for the complete option list and known limitations.
 
-The command line's `epub` and the Sandbox's EPUB export take the front of the book's print cover as the EPUB's cover when the book has a print version and no other cover picture is given (see [Print covers](/en/docs/print-covers#folio-and-epub)).
+Both the CLI's `epub` command and the Sandbox's EPUB exporter automatically use the front panel of the book's print cover as the EPUB cover whenever the book defines a print version and no explicit cover image is supplied (see [Print covers](/en/docs/print-covers#folio-and-epub)).
 
 ### Lighter pictures and the delivery fee
 
-Since postext 1.115 the book's settings say how the EPUB carries its pictures, and the writer reports what the file weighs, under `epubGeneration`. Ebook stores charge by size: on Kindle Direct Publishing's 70% royalty option each sale pays a delivery fee per megabyte of the file (US$0.15 on amazon.com), so a single 4 MB photograph costs about US$0.60 a copy. The PDF is never affected.
+Since postext 1.115, `epubGeneration` lets you control how images are compressed for EPUB and inspect the resulting file size. E-book retailers often deduct a per-megabyte delivery fee from royalties: under Kindle Direct Publishing's 70% royalty tier, amazon.com charges US$0.15 per megabyte, meaning a single 4 MB photograph costs roughly US$0.60 on every sale. Optimizing images here affects only the EPUB — your print PDF stays untouched.
 
 ```jsonc
 "epubGeneration": {
@@ -473,25 +474,25 @@ Since postext 1.115 the book's settings say how the EPUB carries its pictures, a
 }
 ```
 
-- **`images.optimize`** scales every JPEG, PNG and WebP picture down to `maxLongSide` and encodes it again (JPEG at `quality`; a PNG stays PNG). A picture keeps its original bytes when the new ones would weigh more, and GIF and SVG pictures are left as they are. The cover never goes below 2560 px on its longest side, the size KDP asks for. **`images.convertWebp`** writes WebP pictures as JPEG, or as PNG when they have transparency, for stores and reading systems that take no WebP. Encoding needs a canvas: the browser's `OffscreenCanvas` by default, or the `imageEncoder` option (the command line passes Skia's). Without one the pictures go in as they are, with the warning `imagesNotOptimized`.
-- **`delivery`** sets the report `onReport` receives once the file is written: its total size, its files by stored size (the heaviest first), the bytes by kind (pictures, fonts, text), the pictures made lighter and the bytes saved, and the store's delivery fee with the royalty each list price leaves, `royaltyRate × (price − VAT − fee)`, the price taken to include `vatRate`. The rates per store come from KDP's Digital Book Pricing page: KDP rounds the size up to the kilobyte and charges at least 0.01 in the store's currency, and amazon.co.jp charges nothing from 10 MB. `ratePerMb` replaces the store's rate when it changes. The figure is an estimate, since the store measures the file it converts the EPUB to, which for most books is close to the EPUB's own size. Over `warnAboveMb` the writer raises `epubWeight`.
-- `epubWeightReport(bytes, delivery?)` in `postext-epub` reads the same report from any EPUB's bytes, and `estimateEpubDelivery(bytes, delivery?)` in `postext` computes the fee alone, with `KDP_DELIVERY_RATES` for the table of stores.
+- **`images.optimize`** downscales JPEG, PNG, and WebP images to `maxLongSide` and re-encodes them (JPEG at `quality`; PNG remains PNG). If re-encoding would produce a larger file, Postext keeps the original bytes; GIF and SVG assets are never touched, and cover images are never scaled below 2560 px on the longest side to meet KDP requirements. **`images.convertWebp`** converts WebP images to JPEG — or to PNG when they contain transparency — for stores and e-readers that lack WebP support. Re-encoding uses `OffscreenCanvas` in the browser by default, or a custom `imageEncoder` (the CLI supplies Skia). Without an encoder, images are stored verbatim with an `imagesNotOptimized` warning.
+- **`delivery`** configures the report delivered to `onReport` after export: total file size, heaviest files sorted largest first, byte totals by category (images, fonts, text), how many images were shrunk and how many bytes were saved, plus the estimated store delivery fee and net royalty at each list price (`royaltyRate × (price − VAT − fee)`, assuming list prices include `vatRate`). Store rates follow KDP's Digital Book Pricing table: KDP rounds file sizes up to the nearest kilobyte, charges a minimum of 0.01 in the store's currency, and waives delivery fees on amazon.co.jp at 10 MB and above. Set `ratePerMb` to override the built-in rate if store pricing changes. Figures are estimates — stores bill on the converted file size, which closely tracks the EPUB size for most books. Exceeding `warnAboveMb` emits an `epubWeight` warning.
+- You can also inspect any EPUB after the fact with `epubWeightReport(bytes, delivery?)` from `postext-epub`, or compute fees standalone via `estimateEpubDelivery(bytes, delivery?)` and `KDP_DELIVERY_RATES` from `postext`.
 
-In the Sandbox these settings are under **Export › EPUB**, and once the file is written the EPUB tab's toolbar shows the report behind its scales button. Layout ignores `epubGeneration`, so changing it never lays the book out again.
+In the Sandbox, these controls live under **Export › EPUB**, and the EPUB toolbar's scales button opens the size report after export. Because the layout engine ignores `epubGeneration`, tweaking these options never triggers a re-layout.
 
 ### Checking a file with EPUBCheck
 
-[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) is the reference validator for EPUB; ebook stores check the files they receive with it. With it installed (`brew install epubcheck`, or the Java release), `epubcheck book.epub` lists errors, warnings and usage notes; the usage notes that Postext's output raises (`CSS-028`, `OBS-001`, `HTM_062`) are informational. In the Postext repository, `pnpm --filter postext-epub epubcheck` checks the test suite's sample books, `node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` lays out one `.postext` file or preset folder and checks both renditions, and `pnpm --filter postext-epub validate` runs the whole matrix of books (the guide, the showcase presets, Chinese, Arabic and Cookbook books), each of which passes with no errors or warnings.
+[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) is the industry-standard validator used by e-book stores to screen submissions. Once installed (`brew install epubcheck` or via the Java release), run `epubcheck book.epub` to check for errors, warnings, and usage notes; the informational usage notes Postext output may emit (`CSS-028`, `OBS-001`, `HTM_062`) are benign. Inside the Postext repository, `pnpm --filter postext-epub epubcheck` validates the test suite's sample books, `node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` builds a `.postext` file or preset folder and validates both renditions, and `pnpm --filter postext-epub validate` runs the full book matrix (the guide, showcase presets, Chinese, Arabic, and Cookbook titles), all of which pass with zero errors or warnings.
 
 ## SCORM packages (`postext-scorm`)
 
-`postext-scorm` writes a book, or the chapters and sections picked from it, as a SCORM package: the zip a learning management system (Moodle, Canvas, Blackboard, SCORM Cloud and most others) imports as a course. The content is the EPUB writer's, fixed pages or reflowable text, as HTML5 pages; each part the LMS tracks has a small player around it, and the exercises in it send their score, completion and pass or fail to the LMS. It is the writer behind the sandbox's **SCORM** tab.
+`postext-scorm` packages a book — or selected chapters and sections from it — as a SCORM course zip ready to upload to a learning management system such as Moodle, Canvas, Blackboard, or SCORM Cloud. It reuses the EPUB writer's HTML5 output (either fixed pages or reflowable text), wraps each tracked section in a lightweight player, and reports exercise scores, completion, and pass/fail status straight back to the LMS. It powers the Sandbox's **SCORM** tab.
 
 ```bash
 npm install postext postext-epub postext-scorm
 ```
 
-`postext` and `postext-epub` are peer dependencies: upgrade the three together.
+`postext` and `postext-epub` are peer dependencies: keep all three packages on matching versions.
 
 ### Writing a package
 
@@ -516,12 +517,12 @@ const zip = await renderToScorm(docs, {
 });
 ```
 
-- **`renderToScorm(docs, options): Promise<Uint8Array>`** writes the zip. `docs` are the chapter documents `renderToEpub` takes. `options` is `{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`; `metadata`, `fonts`, `svgFonts`, `resourceBytes` and `cover` are the EPUB writer's.
-- **`version`**: `'1.2'` or `'2004'` (SCORM 2004 4th edition). Every LMS takes SCORM 1.2. SCORM 2004 keeps completion and success apart, gives a scaled score and keeps up to 64,000 characters of saved answers where SCORM 1.2 keeps 4,096; pick it when the LMS takes it and those matter.
-- **`layout`**: `'fixed'`, every printed page fitted to the window, or `'reflowable'`, the text set again for the window, as in [Fixed layout and reflowable](#fixed-layout-and-reflowable).
-- **`items`**: the organization the LMS shows, a tree of `{ title, doc?, range?, children? }`. An item with `children` groups them; one without is a SCO, a part the LMS launches, tracks and grades on its own: chapter `doc` whole, or the `range` of it (`{ start, end? }`, offsets in the chapter's Markdown as written, front matter included). Without `items`, each chapter is a SCO.
-- **`scormTree(chapters, config?)`** lists the chapters and their headings of levels 1 to 3, each with the range it stands for: from its line to the next heading of its level or above. The first heading under a chapter or a heading takes the text before it too, so a chapter's title and opening paragraphs go with its first section. **`scormOrganization(tree, picked)`** turns a set of picked leaf ids into `items`: a node picked whole is one SCO, a node picked in part groups the items of its children. `treeLeaves(node)` and `pickState(node, picked)` (`'all'`, `'some'`, `'none'`) help a tree with checkboxes.
-- **`passingScore`**: the percentage of graded answers right that passes, over the documents' `exercises.digital.passingScore`. `0` or none: no pass or fail.
+- **`renderToScorm(docs, options): Promise<Uint8Array>`** builds the SCORM zip from the same chapter documents `renderToEpub` takes. `options` accepts `{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`; `metadata`, `fonts`, `svgFonts`, `resourceBytes`, and `cover` work exactly as in `renderToEpub`.
+- **`version`**: `'1.2'` or `'2004'` (SCORM 2004 4th edition). Virtually every LMS supports SCORM 1.2. Choose SCORM 2004 when your LMS supports it and you want separate completion and pass/fail status, scaled scores, or larger saved-answer storage (64,000 characters versus SCORM 1.2's 4,096).
+- **`layout`**: `'fixed'` scales each printed page to fit the viewport, while `'reflowable'` lets text reflow to the learner's window, matching [Fixed layout and reflowable](#fixed-layout-and-reflowable).
+- **`items`**: defines the course outline shown by the LMS as a tree of `{ title, doc?, range?, children? }`. Nodes with `children` act as folders; leaf nodes become SCOs (Sharable Content Objects) that the LMS launches, tracks, and grades independently — either a whole chapter (`doc`) or a slice of it (`range: { start, end? }`, given as character offsets into the raw chapter Markdown, front matter included). If you omit `items`, every chapter becomes its own SCO.
+- **`scormTree(chapters, config?)`** builds a selectable tree of chapters and level 1–3 headings, each tagged with its Markdown span from its heading line to the next heading of equal or higher level. The first heading under a chapter or parent section absorbs any introductory prose before it so titles and opening paragraphs stay attached to that section. Pass a set of selected leaf IDs to **`scormOrganization(tree, picked)`** to generate `items`: a fully selected node collapses into one SCO, while a partially selected node groups its selected children. `treeLeaves(node)` and `pickState(node, picked)` (`'all'`, `'some'`, `'none'`) simplify building checkbox pickers on top of the tree.
+- **`passingScore`**: minimum percentage of graded answers required to pass, overriding the document's `exercises.digital.passingScore`. Pass `0` or omit it to record completion without pass/fail grading.
 
 ### What the package holds
 
@@ -533,29 +534,29 @@ const zip = await renderToScorm(docs, {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>imsmanifest.xml</code></td><td>The manifest: the organization, one resource per SCO and one shared resource (styles, fonts, pictures, scripts) every SCO depends on.</td></tr>
-    <tr><td><code>sco-1.html</code>, <code>sco-2.html</code>…</td><td>A launch page per SCO: the player and the LMS adapter, with the list of its documents. Without scripts it is a list of links.</td></tr>
-    <tr><td><code>content/</code></td><td>The EPUB writer's content documents, styles, fonts and pictures.</td></tr>
-    <tr><td><code>player/</code></td><td>The player's script and style sheet.</td></tr>
-    <tr><td><code>*.xsd</code></td><td>The IMS and ADL schemas the manifest names.</td></tr>
+    <tr><td><code>imsmanifest.xml</code></td><td>Course manifest defining the organization, one resource per SCO, and a shared asset resource (styles, fonts, images, scripts) referenced by every SCO.</td></tr>
+    <tr><td><code>sco-1.html</code>, <code>sco-2.html</code>…</td><td>Launch page for each SCO, bundling the player, the LMS adapter, and its document list (degrading gracefully to plain links if scripts are disabled).</td></tr>
+    <tr><td><code>content/</code></td><td>Content documents, stylesheets, fonts, and images generated by the EPUB writer.</td></tr>
+    <tr><td><code>player/</code></td><td>Player runtime script and stylesheet.</td></tr>
+    <tr><td><code>*.xsd</code></td><td>IMS and ADL XML schemas referenced by the manifest.</td></tr>
   </tbody>
 </table>
 
-A fixed SCO holds every printed page its part touches, so a page two parts share shows in both. A reflowable SCO holds exactly the part's text, cut at its headings. Links from one SCO's pages to another's are taken out, since an LMS tracks a SCO by what it opens. The player shows one document at a time, with ← and → (or Page Up and Page Down on fixed pages), the SCO's contents and the position; a right-bound book turns its pages leftwards.
+A fixed-layout SCO includes every printed page touched by its selected section, so a page shared by two adjacent sections appears in both SCOs. A reflowable SCO contains only the exact text of its section, sliced cleanly at its headings. Cross-SCO links are stripped because an LMS tracks progress per launched SCO. The player displays one document at a time with ← and → navigation (plus Page Up and Page Down on fixed pages), an in-SCO table of contents, and a progress indicator; right-bound books naturally turn leftward.
 
 ### What reaches the LMS
 
-The player finds the LMS's API the way SCORM asks (`API` for SCORM 1.2, `API_1484_11` for SCORM 2004, up the chain of parent windows, then the opener's) and reports:
+The player locates the LMS runtime using the standard SCORM discovery chain (`API` for SCORM 1.2, `API_1484_11` for SCORM 2004, walking parent frames and then the opener window) and reports:
 
-- **Score.** An exercise counts its last check: graded slots right out of graded slots, the score its bar shows. A SCO's score is the sum of right slots over the sum of graded slots of its exercises, so a twenty-cell crossword weighs more than a true or false; an exercise never checked counts nothing right. SCORM 1.2 gets it as a percentage (`cmi.core.score.raw`, from 0 to 100); SCORM 2004 as a fraction (`cmi.score.scaled`) with the slots as `raw` and `max`. An exercise belongs to the part its fence lies in: only that SCO counts it, even where its page also shows in a neighbouring SCO.
-- **Completion.** A SCO is completed once all its pages or documents have been shown and every exercise it counts has been checked (or has no checks left). Until then it is incomplete, and the LMS keeps the reader's place for the next visit.
-- **Success.** With a passing score, a completed SCO is passed or failed against it. The manifest carries it (`adlcp:masteryscore` in SCORM 1.2, a primary objective with `minNormalizedMeasure` in SCORM 2004), and the player takes the value the LMS hands back, so an LMS that sets its own wins.
-- **Interactions.** Each check writes the exercise as an interaction: an id from its anchor or number, a type from its kind (`true-false`, `choice`, `fill-in`, `other`), the reader's response, the right one, the result and a weighting of its graded slots; SCORM 2004 adds a description and keeps one interaction per exercise, SCORM 1.2 adds one per check.
-- **Rollup.** SCORM 2004 weighs each SCO's measure by its graded slots in the manifest, so the course's score is every right slot over every graded slot. SCORM 1.2 has no rollup of its own: the LMS's grading method decides (Moodle offers the highest, the average or the sum of the SCOs' scores).
-- **Answers.** They go in `cmi.suspend_data` with the checks and fresh starts used, so the limits of an attempt ([Assessment](/en/docs/configuration-exercises#assessment)) hold across visits and devices. Past SCORM 1.2's 4,096 characters, the counts still go to the LMS and the answers stay in the reader's browser.
+- **Score.** Each exercise reports its most recent check — right graded slots over total graded slots, matching the score bar. A SCO's score sums right slots over total graded slots across its exercises, so a twenty-cell crossword carries more weight than a single true/false item; unchecked exercises score zero. SCORM 1.2 receives a 0–100 percentage (`cmi.core.score.raw`), while SCORM 2004 receives a normalized fraction (`cmi.score.scaled`) alongside `raw` and `max` slot counts. Each exercise belongs strictly to the section containing its fence, so it is counted only by that SCO even if its fixed page is visible in a neighbouring SCO.
+- **Completion.** A SCO is marked complete once the learner has viewed all its pages or documents and checked every exercise it owns (or exhausted the allowed checks). Until then it stays incomplete and the LMS bookmarks the learner's current location for their next visit.
+- **Success.** When a passing score is configured, a completed SCO is marked passed or failed against it. The manifest declares this threshold (`adlcp:masteryscore` in SCORM 1.2; a primary objective with `minNormalizedMeasure` in SCORM 2004), and the player defers to any override returned by the LMS.
+- **Interactions.** Every check logs an interaction with an ID (derived from the exercise's anchor or number), a SCORM type (`true-false`, `choice`, `fill-in`, or `other`), the learner's response, the expected answer, the outcome, and a weight equal to its graded slots. SCORM 2004 also writes a description and updates one record per exercise, whereas SCORM 1.2 appends a new record per check.
+- **Rollup.** In SCORM 2004, the manifest weights each SCO by its graded-slot count so the overall course score reflects total right slots divided by total graded slots. SCORM 1.2 has no built-in rollup, leaving aggregation to the LMS grading settings (Moodle, for example, lets you pick highest, average, or sum).
+- **Saved answers.** Responses, check counts, and reset counts are persisted in `cmi.suspend_data` so attempt limits ([Assessment](/en/docs/configuration-exercises#assessment)) hold across sessions and devices. If saved data exceeds SCORM 1.2's 4,096-character limit, attempt counts still sync to the LMS while full answers fall back to browser storage.
 
-Opened outside an LMS (the launch page alone, or the package on a web server), the player finds no API: the book reads the same and the exercises keep their answers in the browser, as an HTML or EPUB book's do.
+When opened outside an LMS (directly from a launch page or on an ordinary web server), no API is found: the book still reads identically and exercises save answers locally in the browser, just as in HTML or EPUB output.
 
 ### Checking a package
 
-The test suite validates both versions' manifests against the IMS and ADL schemas with `xmllint`. To try a package, import the zip into an LMS (Moodle's SCORM activity takes both versions) or into [SCORM Cloud](https://cloud.scorm.com/). A local stand-in also works: [scorm-again](https://github.com/jcputney/scorm-again) provides the SCORM 1.2 and 2004 APIs in a page that frames the launch page, and rejects a value the data model does not allow.
+The test suite validates both SCORM 1.2 and 2004 manifests against the official IMS and ADL schemas using `xmllint`. To test a package end to end, upload the zip to any LMS (Moodle's SCORM activity supports both versions) or to [SCORM Cloud](https://cloud.scorm.com/). For fast local testing, [scorm-again](https://github.com/jcputney/scorm-again) provides both SCORM 1.2 and 2004 APIs inside a host wrapper page and validates every data-model call.

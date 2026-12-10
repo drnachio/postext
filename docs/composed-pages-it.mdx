@@ -3,23 +3,27 @@
 export const metadata = {
   title: 'Pagine composte',
   sidebarTitle: 'Pagine composte',
-  description: 'Come si scrive una pagina composta in Markdown: il blocco di pagina, delimitato da quattro segni di due punti, che indica il modello; le cornici e l’attributo slot, che distribuiscono il contenuto tra le cornici del modello; gli slot ripetuti e i moduli, e gli avvisi che compaiono quando il contenuto non si adatta al modello o copre un’altra cornice',
+  description: 'Come comporre una pagina in Markdown con Postext: il blocco pagina a quattro due punti, le cornici e gli slot, le griglie ripetute, i moduli e gli avvisi di verifica.',
   lang: 'it',
   lastUpdated: '2026-10-21',
   readingTime: '43 min',
   order: 39,
-  plainSummary: "Alcune pagine non sono una sola colonna di testo corrente ma un insieme di riquadri, come la pagina di un libro di scuola con una fascia per il titolo, un testo e tre riquadri colorati con le loro foto. Postext le chiama pagine composte. La forma della pagina è un modello nella configurazione, e il Markdown dice soltanto quale pezzo di testo va in quale riquadro. Questa pagina spiega come scrivere quel Markdown: il blocco della pagina, le cornici, i nomi degli slot, le schede ripetute in una griglia e i blocchi impilati come moduli. Elenca anche gli avvisi che Postext dà quando il testo e il modello non combaciano.",
+  plainSummary: "Non tutte le pagine di una pubblicazione sono una colonna continua di testo corrente: manuali scolastici, riviste e cataloghi affiancano spesso una fascia per il titolo, il corpo del testo, riquadri colorati e fotografie. Postext chiama queste impaginazioni pagine composte. La gabbia e la posizione dei riquadri vivono una volta per tutte in un modello nella configurazione, mentre il Markdown si limita a indicare in quale cornice va ciascun contenuto. Questa guida spiega la sintassi Markdown per blocchi pagina, cornici, slot, griglie di schede ripetute e moduli impilabili, oltre a come la pagina si adatta quando il testo cresce o prosegue. Elenca infine tutti gli avvisi che Postext segnala quando contenuto e modello non combaciano.",
 };
 
 # Pagine composte
 
-**Il modello definisce la forma della pagina; il Markdown fornisce il contenuto e indica in quale cornice va ogni parte.**
+**Il modello disegna la gabbia della pagina; il Markdown porta il contenuto e assegna ogni blocco alla sua cornice.**
 
-Una pagina composta si impagina a partire da un modello definito nella configurazione sotto `pageTemplates`: cornici con un nome (una fascia per il titolo, un testo, un riquadro con la sua foto), gruppi che si spostano insieme e una decorazione. Nel Markdown la pagina è un blocco delimitato che indica il suo modello e distribuisce il contenuto tra le cornici chiamandole per nome. Nel Markdown non si scrivono mai posizioni o dimensioni, e nella configurazione non si scrive mai il testo, così una traduzione riusa lo stesso modello con altre parole.
+Una pagina composta prende forma da un modello dichiarato nella configurazione sotto `pageTemplates`: vi trovi cornici nominate (una fascia per il titolo, il testo corrente, un riquadro affiancato da una foto), gruppi che si spostano insieme quando il testo cresce ed elementi decorativi di pagina. Nel Markdown apri un blocco delimitato, indichi il modello e smisti ogni contenuto chiamando per nome lo slot della cornice corrispondente.
 
-Questa pagina tratta il Markdown e il modo in cui la pagina ne viene composta. Il modello in sé (le sue cornici, le dimensioni, gli stili e la decorazione) è descritto in [Configurazione › Pagine composte](/it/docs/configuration-composed-pages). Un documento senza pagine composte si impagina esattamente come prima.
+Poiché nel Markdown non compaiono mai coordinate o dimensioni — e nella configurazione non finisce mai il testo editoriale — una traduzione o una nuova edizione può riutilizzare lo stesso identico modello cambiando soltanto le parole.
+
+Questa guida illustra il lato Markdown e le regole con cui Postext compone la pagina. Per progettare i modelli veri e propri (cornici, misure, stili e decorazioni) consulta [Configurazione › Pagine composte](/it/docs/configuration-composed-pages). I documenti che non usano pagine composte continuano a impaginarsi esattamente come prima.
 
 <YouTubeVideo film="composedPages" />
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"Come si combinano modello e Markdown in una pagina composta","desc":"Il modello definisce cornici e slot; il Markdown fornisce il contenuto per nome di slot; Postext compone la pagina finale.","caption":"Il modello fissa la geometria delle cornici; il Markdown riempie ogni slot chiamandolo per nome.","templateTitle":"1. Modello (config)","templateSub":"pageTemplates","markdownTitle":"2. Contenuto (Markdown)","markdownSub":"::::page + :::frame","outputTitle":"3. Pagina composta","outputSub":"Geometria risolta","slotHeader":"slot: testata","slotMain":"flow (principale)","slotCard":"slot: riquadro","slotPhoto":"slot: foto","plus":"+","equals":"compone"}' />
 
 ## Il blocco di pagina
 
@@ -31,7 +35,7 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
 ::::
 ```
 
-Una pagina composta si scrive come *blocco di pagina*: si apre con una riga di **quattro segni di due punti** (`::::`) seguita da `page` e dai suoi attributi, e si chiude con una riga che contiene soltanto **lo stesso numero di segni di due punti**. Al suo interno i contenitori aperti da `:::` (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) si aprono e si chiudono come sempre, quindi un `:::` da solo chiude il più interno di essi e mai la pagina. Una pagina aperta con cinque segni di due punti (`:::::page`) si chiude con cinque; una riga di quattro segni al suo interno è allora testo normale.
+Una pagina composta si scrive all’interno di un *blocco di pagina*: si apre con una riga di **quattro segni di due punti** (`::::`) seguita da `page` e dai suoi attributi, e si chiude con una riga che contiene soltanto **lo stesso numero di segni di due punti**. Usare quattro segni tiene ben distinta la pagina dai contenitori a tre segni che può ospitare (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`), così un `:::` isolato chiude sempre il contenitore più interno senza interrompere la pagina. Se apri una pagina con cinque due punti (`:::::page`), chiudila con cinque: qualsiasi riga di quattro due punti al suo interno diventa testo ordinario.
 
 <table>
   <thead>
@@ -41,25 +45,25 @@ Una pagina composta si scrive come *blocco di pagina*: si apre con una riga di *
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>template="…"</code></td><td>Obbligatorio. L’id di una voce di <code>pageTemplates</code>.</td></tr>
-    <tr><td><code>spread</code></td><td>La pagina è una doppia pagina su due pagine affiancate (vedi <a href="#doppie-pagine">Doppie pagine</a>). Deve concordare con lo <code>spread</code> del modello; altrimenti decide il modello e <code>spreadMismatch</code> lo segnala.</td></tr>
-    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Un’ancora: un <code>:ref</code> che la cita stampa il numero della pagina composta.</td></tr>
-    <tr><td><code>palette="…"</code></td><td>Colori delle voci della tavolozza di questa pagina, come coppie <code>voce=#hex</code> separate da virgole: <code>palette="tinta=#f6c3d0"</code> per una pagina i cui riquadri prendono la tinta dell’argomento. Questi valori si applicano a tutti i colori delle cornici e della decorazione legati alla tavolozza, e prevalgono sulla <code>palette</code> del modello. Da postext 1.42.</td></tr>
-    <tr><td>un segnale come <code>frontmatter</code></td><td>Un attributo che un elemento del modello nomina in <code>when</code> o <code>unless</code>: <code>frontmatter</code> su un occhiello toglie il folio e la banda che il modello disegna nelle pagine del testo. Scritto da solo è impostato, e così con un valore diverso da <code>false</code>. Vedi <a href="/it/docs/configuration-composed-pages#disegnato-quando-la-pagina-lo-dice">Disegnato quando la pagina lo dice</a>. Da postext 1.50.</td></tr>
-    <tr><td>qualsiasi altro</td><td>Un valore che il modello legge come <code>&#123;attr.name&#125;</code>, per esempio un’immagine di sfondo scelta pagina per pagina: <code>fondo="banda-retos"</code> con <code>resourceId: "&#123;attr.fondo&#125;"</code> nella decorazione.</td></tr>
+    <tr><td><code>template="…"</code></td><td>Obbligatorio. L’id di una voce dichiarata in <code>pageTemplates</code>.</td></tr>
+    <tr><td><code>spread</code></td><td>Indica una doppia pagina su due facciate affiancate (vedi <a href="#doppie-pagine">Doppie pagine</a>). Deve concordare con lo <code>spread</code> del modello; in caso di conflitto prevale il modello e Postext segnala <code>spreadMismatch</code>.</td></tr>
+    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Assegna un’ancora alla pagina: un rimando <code>:ref</code> che la cita stampa il numero della pagina composta.</td></tr>
+    <tr><td><code>palette="…"</code></td><td>Sostituisce le voci della tavolozza per questa pagina con coppie <code>voce=#hex</code> separate da virgola — per esempio <code>palette="tinta=#f6c3d0"</code> per dare a tutti i riquadri di un’apertura il colore dell’unità. Tutti i colori di cornici e decorazione legati alla tavolozza si aggiornano di conseguenza, prevalendo sulla <code>palette</code> del modello (da Postext 1.42).</td></tr>
+    <tr><td>un segnale come <code>frontmatter</code></td><td>Attiva o disattiva gli elementi del modello governati da <code>when</code> o <code>unless</code>: per esempio, <code>frontmatter</code> su un frontespizio sopprime folio e fascia decorativa riservati alle pagine interne. Scritto da solo vale come attivo, esattamente come qualsiasi valore diverso da <code>false</code>. Vedi <a href="/it/docs/configuration-composed-pages#disegnato-quando-la-pagina-lo-dice">Disegnato quando la pagina lo dice</a> (da Postext 1.50).</td></tr>
+    <tr><td>qualsiasi altro attributo</td><td>Passa un valore personalizzato leggibile nel modello tramite <code>&#123;attr.name&#125;</code>, ad esempio per cambiare sfondo da una pagina all’altra con <code>fondo="banda-retos"</code> e <code>resourceId: "&#123;attr.fondo&#125;"</code> nella decorazione.</td></tr>
   </tbody>
 </table>
 
-Una pagina composta inizia sempre una nuova pagina (o doppia pagina), e il testo dopo la sua riga di chiusura inizia sulla successiva.
+Una pagina composta inizia sempre su una pagina nuova (o una nuova doppia pagina), e tutto il testo dopo la sua riga di chiusura riprende sulla pagina successiva.
 
-Il `:::page{split=…}` con tre segni di due punti è una tavola a fumetti (vedi [Fumetti](/it/docs/comics)) e mantiene questo significato. Un `:::page` con tre segni di due punti che porta `template=` viene comunque letto come tavola a fumetti, e l’avviso `pageFenceLength` ricorda che una pagina composta richiede quattro segni di due punti.
+La sintassi a tre due punti `:::page{split=…}` resta riservata alle tavole a fumetti (vedi [Fumetti](/it/docs/comics)). Se scrivi un `:::page` a tre segni con l’attributo `template=`, Postext continua a leggerlo come tavola a fumetti ed emette l’avviso `pageFenceLength` per ricordarti che una pagina composta richiede quattro segni di due punti.
 
-Quando manca una riga di apertura o di chiusura, il parser si riprende senza perdere testo:
+Se dimentichi una riga di chiusura, il parser si riprende in modo pulito senza perdere testo:
 
-- una pagina lasciata aperta prosegue fino alla fine del capitolo, e Postext la segnala come contenitore non chiuso alla riga di apertura;
-- una riga `::::page` incontrata mentre una pagina è aperta chiude lì, per prima cosa, la pagina aperta (e Postext lo segnala allo stesso modo);
-- la riga di chiusura chiude ogni cornice o riquadro ancora aperto dentro la pagina, e li segnala uno per uno;
-- una riga di chiusura con un altro numero di segni di due punti non chiude la pagina: resta nel testo, dove puoi vederla.
+- una pagina lasciata aperta prosegue fino alla fine del capitolo e viene segnalata come contenitore non chiuso alla riga di apertura;
+- una nuova riga `::::page` incontrata prima della chiusura chiude lì la pagina precedente e segnala la mancanza;
+- la riga di chiusura di una pagina chiude automaticamente eventuali cornici o riquadri ancora aperti al suo interno, segnalandoli uno a uno;
+- una riga di chiusura con un numero errato di due punti non chiude la pagina e resta visibile nel testo così puoi individuarla subito.
 
 ## Cornici e slot
 
@@ -71,9 +75,9 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 :::
 ```
 
-Lo **slot** è il nome della cornice a cui va un pezzo di contenuto, e corrisponde al nome di una cornice del modello. `:::frame{slot="…"}` manda in quella cornice tutto ciò che contiene. Al suo interno vale tutto il Markdown: paragrafi, elenchi, titoli, chip, inserimenti `::resource`, rimandi `:ref`, note a piè di pagina, `:::columns` e riquadri annidati. `label` e `title` impostano il testo della linguetta o del titolo della cornice, come per un `:::callout`; l’aspetto della cornice viene dallo stile di riquadro che le assegna il modello, e un pezzo può indicare un aspetto suo (vedi [Aspetti delle cornici](#aspetti-delle-cornici)).
+Lo **slot** è il nome che indirizza un contenuto verso la cornice corrispondente del modello. Racchiudere dei blocchi in `:::frame{slot="…"}` invia tutto il contenuto — paragrafi, elenchi, titoli, chip, inserimenti `::resource`, rimandi `:ref`, note a piè di pagina, `:::columns` e riquadri annidati — dentro quella cornice. Come in un `:::callout`, `label` e `title` popolano la linguetta o il titolo della cornice. L’aspetto grafico viene dallo stile di riquadro assegnato dal modello, ma ogni singolo blocco può richiedere un proprio trattamento cromatico (vedi [Aspetti delle cornici](#aspetti-delle-cornici)).
 
-Un singolo blocco può indicare da sé il suo slot:
+Quando una cornice ospita un solo blocco, puoi indicare `slot` direttamente su quel blocco invece di avvolgerlo in `:::frame`:
 
 <table>
   <thead>
@@ -84,26 +88,26 @@ Un singolo blocco può indicare da sé il suo slot:
   </thead>
   <tbody>
     <tr><td>Un titolo</td><td><code>## Retos &#123;slot="retos-titulo"&#125;</code></td></tr>
-    <tr><td>L’inserimento di una risorsa</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (i due attributi, in qualsiasi ordine)</td></tr>
+    <tr><td>Una risorsa inserita</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (gli attributi possono apparire in qualsiasi ordine)</td></tr>
     <tr><td>Un listato di codice</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
-    <tr><td>Un riquadro o qualsiasi altro contenitore</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code>: l’intero riquadro va nello slot</td></tr>
+    <tr><td>Un riquadro o un altro contenitore</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code> (l’intero riquadro entra nello slot)</td></tr>
     <tr><td>Una figura</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code> (vedi sotto)</td></tr>
   </tbody>
 </table>
 
-Il contenuto si distribuisce così:
+Postext distribuisce i contenuti tra le cornici del modello seguendo regole precise:
 
-- Più pezzi con lo stesso slot vengono uniti nell’ordine del Markdown, tranne in una griglia che si ripete, dove ogni pezzo è una scheda a sé (vedi [Slot ripetuti](#slot-ripetuti)).
-- Il contenuto senza slot va nella **cornice di flusso** del modello (la cornice marcata `flow`).
-- Un titolo senza slot va per prima cosa nella cornice che riceve il suo livello (`takes: "h1"`), se il modello ne ha una; così il titolo di un argomento del libro di scuola è semplicemente `# Titolo` in cima alla pagina.
-- Un `:::toc` senza slot va alla cornice con `takes: "toc"`, se il modello ne ha una (vedi *L’indice in una cornice*, più sotto).
-- Il contenuto che indica uno slot che il modello non ha va nella cornice di flusso e viene segnalato (`slotUnknown`).
+- Più blocchi rivolti allo stesso slot si accodano nell’ordine del Markdown — tranne che in una griglia ripetuta, dove ciascun blocco diventa una scheda indipendente (vedi [Slot ripetuti](#slot-ripetuti)).
+- Tutto ciò che non dichiara uno slot confluisce nella **cornice di flusso** del modello (quella contrassegnata con `flow`).
+- Un titolo privo di slot va prima di tutto alla cornice configurata per accogliere il suo livello (`takes: "h1"`), se presente: in un manuale scolastico ti basta scrivere `# Titolo` in apertura di pagina.
+- Un `:::toc` privo di slot va alla cornice con `takes: "toc"`, se definita nel modello (vedi *L’indice in una cornice*, più avanti).
+- Un contenuto indirizzato a uno slot inesistente ripiega sulla cornice di flusso e genera un avviso `slotUnknown`.
 
-Fuori da una pagina composta, uno `slot` viene letto ma non ha alcun effetto.
+Fuori da una pagina composta, l’attributo `slot` viene letto senza produrre alcun effetto.
 
 ### Slot ripetuti
 
-Quando il modello disegna una scheda una sola volta e la dispone in una griglia tante volte quante servono alla pagina (un gruppo con `repeat`, vedi [Configurazione › Griglie che ripetono un insieme di cornici](/it/docs/configuration-composed-pages#griglie-che-ripetono-un-insieme-di-cornici)), ogni `:::frame` che indica lo slot principale della scheda è una scheda, nell’ordine in cui è scritto:
+Quando il modello disegna una scheda tipo una sola volta e la ripete in griglia tante volte quante servono alla pagina (un gruppo con `repeat`, vedi [Configurazione › Griglie che ripetono un insieme di cornici](/it/docs/configuration-composed-pages#griglie-che-ripetono-un-insieme-di-cornici)), ogni `:::frame` rivolto allo slot principale genera una nuova scheda, nell’ordine in cui compare nel Markdown:
 
 ```md
 ::::page{template="fotos"}
@@ -127,16 +131,16 @@ La lontra
 ::::
 ```
 
-- **I membri della scheda.** Dentro il pezzo della scheda, un blocco o un `:::frame` che indica un’altra cornice dell’insieme (qui `pie`, la pastiglia della didascalia) va a quella cornice della stessa scheda. Tutto il resto va alla cornice principale della scheda.
-- **Un blocco, una scheda.** Anche un `::resource{id="…" slot="foto"}` da solo, fuori da qualsiasi contenitore, è una scheda.
-- **Nomi.** Le schede sono numerate da 1: le cornici della seconda scheda sono `foto[2]` e `pie[2]`, e con questi nomi compaiono negli avvisi, nel registro di reimpaginazione e nella Sandbox.
-- **Quante.** La pagina ha tante schede quanti sono i pezzi. Un’edizione spagnola con cinque animali e una inglese con quattro usano lo stesso modello. Una griglia con `repeat.max` ne prende al massimo quel numero; ogni pezzo in più produce `repeatOverflow` e va alla cornice di flusso.
+- **Slot annidati nella scheda.** Dentro il blocco della scheda, qualsiasi elemento o `:::frame` che nomini un altro slot dello stesso insieme (qui `pie`, la pastiglia della didascalia) riempie quella cornice nella scheda corrente. Tutto il resto va alla cornice principale della scheda.
+- **Un blocco solo, una scheda.** Anche un `::resource{id="…" slot="foto"}` isolato, senza contenitore attorno, genera da solo una scheda completa.
+- **Nomi generati.** Le schede si numerano a partire da 1: le cornici della seconda scheda si chiamano `foto[2]` e `pie[2]`, e con questi nomi compaiono negli avvisi, nel registro di reimpaginazione e nella Sandbox.
+- **Numero variabile di schede.** La griglia crea esattamente tante schede quanti sono i blocchi scritti nel Markdown: così un’edizione spagnola con cinque animali e una inglese con quattro condividono lo stesso modello. Se il modello fissa un tetto con `repeat.max`, i blocchi eccedenti emettono `repeatOverflow` e ricadono nella cornice di flusso.
 
-Una cornice dell’insieme viene segnalata come `slotEmpty` solo quando nessuna scheda della pagina la riempie. Una cornice ripetuta non riceve mai un titolo e non è mai la cornice di flusso.
+Una cornice di un insieme ripetuto emette `slotEmpty` solo se nessuna scheda della pagina la riempie. Le cornici ripetute non accolgono mai titoli senza slot e non possono fare da cornice di flusso.
 
 ### Aspetti delle cornici
 
-Un pezzo può portare un aspetto con nome: un insieme di colori che la configurazione definisce in `frameLooks` (vedi [Configurazione › Aspetti delle cornici](/it/docs/configuration-composed-pages#aspetti-delle-cornici)). Il Markdown nomina l’aspetto e la configurazione dice com’è. In una griglia questo dà a ogni scheda il suo colore, mentre tutte le schede tengono un solo modello e un solo stile:
+Ogni singolo riquadro può indossare una variante cromatica definita sotto `frameLooks` nella configurazione (vedi [Configurazione › Aspetti delle cornici](/it/docs/configuration-composed-pages#aspetti-delle-cornici)). Il Markdown si limita a nominare l’aspetto per id, mentre la configurazione ne decide i colori. In una griglia di schede questo permette di differenziare cromaticamente ogni scheda pur mantenendo un solo modello e un solo stile di base:
 
 ```md
 ::::page{template="fotos"}
@@ -160,13 +164,13 @@ La lontra
 ::::
 ```
 
-- **Dove.** `look` va sulla riga di apertura di qualsiasi pezzo `:::frame{slot="…"}`. Il pezzo principale di una scheda (qui la cornice della seconda foto) e un membro annidato in esso (ogni pastiglia) indicano ciascuno il proprio.
-- **Che cosa cambia.** L’aspetto si posa sullo stile della cornice e sui colori propri del modello, solo per quel pezzo: le altre schede tengono i loro. Il testo che prosegue in un’altra cornice (una catena, una pagina di continuazione) mantiene l’aspetto.
-- **Un id sconosciuto.** Un id che `frameLooks` non ha produce `lookUnknown` sull’attributo, con l’id più vicino, e la cornice tiene i suoi colori.
+- **Dove applicarlo.** Aggiungi `look` sulla riga di apertura di qualsiasi `:::frame{slot="…"}`. Sia la cornice principale di una scheda (qui la seconda foto) sia gli slot annidati al suo interno (le singole pastiglie) possono dichiarare il proprio aspetto in autonomia.
+- **Ambito.** L’aspetto si sovrappone allo stile base della cornice e ai colori del modello soltanto per quel frammento, lasciando intatte le schede vicine. Se il contenuto prosegue in un’altra cornice concatenata o su una pagina di continuazione, l’aspetto lo segue.
+- **Id sconosciuti.** Indicare un id assente da `frameLooks` emette l’avviso `lookUnknown` sull’attributo — suggerendo l’id più simile — e lascia alla cornice i colori predefiniti.
 
 ### Moduli in una pagina
 
-Un modello di pagina con un gruppo di moduli (`modules: true`, vedi [Configurazione › Moduli](/it/docs/configuration-composed-pages#moduli)) prende i suoi blocchi da contenitori `:::module`, disposti uno sotto l’altro nell’ordine in cui sono scritti. Il modello del modulo disegna il blocco; il contenitore ne contiene le parole:
+Un modello che prevede un gruppo di moduli (`modules: true`, vedi [Configurazione › Moduli](/it/docs/configuration-composed-pages#moduli)) riceve i suoi blocchi da contenitori `:::module`. Ogni modello di modulo definisce l’architettura grafica di un blocco autonomo, e il Markdown li dispone nella sequenza voluta dalla pagina:
 
 ```md
 ::::page{template="tema"}
@@ -193,15 +197,15 @@ La vita sulle sue rive
 ::::
 ```
 
-- **`template`** indica un modello con `role: 'module'`. **`name`** è facoltativo: dà un nome all’istanza del modulo, così le sue cornici sono `ramas.raiz`, `ramas.izq`. Senza di esso l’istanza è `<template>[n]`, il numero d’ordine del modulo tra i moduli della pagina con quel modello: `arbol[1].raiz`. Un nome già usato nella pagina, o uno che contiene uno spazio, `.`, `#`, `[` o `]`, viene sostituito da quello predefinito (`moduleNameRejected`).
-- **Gli slot** dentro un `:::module` sono quelli del modulo: `slot="raiz"` raggiunge la cornice `raiz` di questo modulo, e due moduli dello stesso modello in una pagina tengono separate le loro parole. Il contenuto che non indica uno slot va alla cornice di flusso del modulo, e un titolo alla cornice del modulo che riceve il suo livello (`takes`); se non c’è né l’una né l’altra, alla cornice di flusso della pagina.
-- **Ordine.** I moduli si impilano nell’ordine del Markdown, così un’altra pagina compone gli stessi blocchi in un altro ordine, o con un albero in più, senza un nuovo modello.
-- **Affiancati.** Quando il gruppo di moduli è una fila o una griglia, o contiene gruppi propri (`within`), gli stessi blocchi si mettono uno accanto all’altro: due `:::module{template="aviso"}` seguiti da quattro `:::module{template="tarjeta"}` danno una fila di due riquadri sopra una griglia di 2 × 2 schede. Il Markdown continua a dire solo quali moduli vengono e in che ordine (vedi [Configurazione › Moduli](/it/docs/configuration-composed-pages#moduli)). Da postext 1.51 un gruppo può stare anche dentro una riga, così un riquadro sta accanto a una colonna di schede, e i moduli di una riga si dividono il suo spazio con `grow` e `shrink`.
-- Un `:::module` fuori da un blocco di pagina è un semplice riquadro con il suo contenuto. Un modulo dentro un modulo non è supportato (`moduleNested`).
+- **Nomi e modelli.** `template` deve puntare a un modello configurato con `role: 'module'`. L’attributo facoltativo `name` assegna all’istanza un prefisso leggibile, generando nomi di cornice come `ramas.raiz` e `ramas.izq`. Se lo ometti, Postext assegna `<template>[n]` in base all’ordine di comparsa nella pagina (per esempio `arbol[1].raiz`). Un nome duplicato nella stessa pagina, oppure contenente spazi, `.`, `#`, `[` o `]`, viene sostituito dal nome predefinito e segnala `moduleNameRejected`.
+- **Slot confinati al modulo.** Gli slot usati dentro `:::module` appartengono esclusivamente a quell’istanza: `slot="raiz"` raggiunge la cornice `raiz` di questo modulo, tenendo del tutto separati due moduli dello stesso modello. Eventuali contenuti privi di slot vanno alla cornice di flusso del modulo, e i titoli alla cornice del modulo che accetta il loro livello (`takes`); in assenza di entrambe, ripiegano sulla cornice di flusso della pagina.
+- **Ordine libero.** I moduli si susseguono nell’ordine del Markdown, così un’altra pagina può riordinare gli stessi blocchi — o aggiungere un diagramma in più — senza dover creare un nuovo modello di pagina.
+- **Moduli affiancati e griglie miste.** Se il gruppo di moduli è configurato come fila, griglia o struttura annidata (`within`), lo stesso identico Markdown dispone i blocchi uno accanto all’altro: due `:::module{template="aviso"}` seguiti da quattro `:::module{template="tarjeta"}` diventano una fila di due fasce sopra una griglia di 2 × 2 schede, mentre il Markdown dichiara soltanto quali moduli compaiono e in che ordine (vedi [Configurazione › Moduli](/it/docs/configuration-composed-pages#moduli)). A partire da Postext 1.51 un gruppo può stare anche dentro una fila — affiancando un riquadro a una colonna di schede — e i moduli di una fila si spartiscono lo spazio orizzontale tramite `grow` e `shrink`.
+- **Fuori pagina e annidamento.** Fuori da un blocco di pagina, `:::module` si comporta come un semplice contenitore attorno al proprio contenuto. L’annidamento di un modulo dentro un altro modulo non è supportato e produce `moduleNested`.
 
 ## Esempio
 
-La pagina di un libro di scuola, con una fascia per il titolo, un testo con il suo elenco e tre riquadri colorati, ognuno con la sua foto accanto:
+Ecco una pagina completa di manuale scolastico: una fascia per il titolo, un testo corrente con elenco puntato e tre riquadri colorati, ciascuno abbinato alla propria fotografia:
 
 ```md
 ::::page{template="tema-cajas" fondo="banda-retos"}
@@ -235,27 +239,27 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-Il titolo va nella cornice che riceve `h1`; il sottotitolo, il paragrafo e l’elenco vanno nella cornice di flusso; ogni riquadro e ogni foto vanno nella cornice del loro slot. L’edizione catalana è fatta delle stesse righe con altre parole: il modello, gli slot e le foto non cambiano.
+Il titolo `#` entra nella cornice che accoglie `h1`; sottotitolo, paragrafo ed elenco confluiscono nella cornice di flusso; ogni riquadro e ogni foto raggiungono il rispettivo slot. Per l’edizione catalana basta sostituire il testo nelle stesse righe: modello, nomi degli slot e risorse fotografiche restano intatti.
 
 ## Come si compone la pagina
 
-Una pagina composta occupa una pagina tutta sua (ruolo `composed` per il filtro `pages` degli elementi grafici). Il modello si sceglie in base al lato su cui cade la pagina, quindi si applica il suo `variants.recto` o il suo `variants.verso`. Poi ogni cornice viene collocata e riempita, una dopo l’altra, con la tipografia del resto del libro: stili di paragrafo e di titolo, elenchi, chip, richiami di nota e lo stile di riquadro della cornice.
+Ogni pagina composta occupa un foglio dedicato (con ruolo `composed` per il filtro `pages` degli elementi grafici). Postext individua innanzitutto il lato su cui cade la pagina e applica l’eventuale variante `variants.recto` o `variants.verso` del modello. Poi colloca e riempie ogni cornice in sequenza, applicando tutta la tipografia del volume: stili di paragrafo e di titolo, elenchi, chip, richiami di nota e stile di riquadro della cornice.
 
 ### Collocare le cornici
 
-Una cornice sta nella sua cella della griglia, o dove la mette il suo `placement` (un ancoraggio, un bordo e uno scostamento, come per un elemento grafico), oppure, senza né l’una né l’altro, nell’angolo in alto a sinistra dell’area del modello, larga quanto l’area. Una cornice ancorata a un’altra (`"to": "#dinero"`) viene collocata dopo di essa e si sposta con essa: `below` la appende sotto l’altra cornice, `right-of` la mette accanto, e un angolo come `top-right` la fissa a quell’angolo del riquadro dell’altra cornice.
+Una cornice occupa la propria cella della griglia oppure la posizione stabilita da `placement` (ancora, bordo e scostamento, proprio come un elemento grafico); se mancano entrambi, si posa nell’angolo superiore sinistro dell’area del modello, larga quanto l’area stessa. Una cornice ancorata a un’altra (`"to": "#dinero"`) viene posizionata subito dopo il suo riferimento e si sposta solidalmente con esso: `below` la aggancia sotto, `right-of` la affianca a destra, mentre un angolo come `top-right` la fissa a quell’angolo del riquadro di riferimento.
 
-La sua altezza è fissa (una lunghezza o una percentuale), `fill` (fino al bordo dell’area) oppure `auto`, il valore predefinito: l’altezza del contenuto che riceve, fra `minHeight` e `maxHeight`, e mai oltre il piede dell’area. In una cornice più alta del suo contenuto, `verticalAlign` dice dove si colloca il contenuto (`top`, `middle`, `bottom`, oppure `justify` per distribuire lo spazio fra i suoi blocchi). Lo stile di riquadro della cornice disegna sfondo, bordo, angoli arrotondati, banda e icona alla dimensione piena della cornice; il `label` della riga di apertura `:::frame` si stampa nella linguetta dello stile.
+La sua altezza può essere fissa (una misura o una percentuale), `fill` (fino al piede dell’area) oppure `auto` (valore predefinito): in quest’ultimo caso assume l’altezza del proprio contenuto, compresa tra `minHeight` e `maxHeight`, senza mai superare il piede dell’area. Quando una cornice è più alta del testo che contiene, `verticalAlign` ne decide l’allineamento interno (`top`, `middle`, `bottom`, oppure `justify` per ripartire lo spazio tra i blocchi). Lo stile di riquadro disegna sfondo, bordo, angoli arrotondati, fascia e icona sull’intera area della cornice, stampando nella linguetta l’eventuale `label` indicato in `:::frame`.
 
 ### La cornice di flusso e i titoli
 
-Il contenuto che non indica nessuno slot va nella cornice marcata `flow`; il primo titolo di un livello va nella cornice che lo riceve con `takes`. Le cornici di una pagina si leggono nell’ordine in cui il loro contenuto compare per la prima volta nel Markdown, ciascuna per intero: uno screen reader, il PDF con tag e le uscite a layout fluido leggono un riquadro dopo il testo che apre la pagina, non nel mezzo.
+Ogni blocco privo di slot confluisce nella cornice marcata `flow`; il primo titolo di un dato livello entra invece nella cornice che lo dichiara con `takes`. In uscita le cornici si leggono nell’ordine in cui il loro contenuto compare per la prima volta nel Markdown, ciascuna per intero: screen reader, PDF taggato ed EPUB a layout fluido leggono così un riquadro solo dopo il testo che apre la pagina, mai spezzato a metà.
 
-Un titolo collocato in una cornice conserva la grafica del suo livello o del suo stile di titolo (una linguetta, una fascia, `{titleText}` composto dalla grafica), impaginata alla larghezza della cornice come in una colonna della pagina, e la cornice tiene lo spazio che la grafica occupa; una cornice con il testo ridotto riduce con sé la grafica, una cornice ruotata la ruota. Vedi [Nei riquadri e nelle cornici](/it/docs/configuration-headings#nei-riquadri-e-nelle-cornici). Fino a postext 1.36 un titolo così si componeva senza grafica.
+Un titolo ospitato in una cornice mantiene la grafica associata al proprio livello o stile (linguetta, fascia o `{titleText}` composto), impaginata alla giustezza della cornice come in una colonna ordinaria, mentre la cornice riserva lo spazio occupato dalla grafica stessa; se la cornice riduce il testo o ruota, anche la grafica del titolo si riduce o ruota di conseguenza (vedi [Nei riquadri e nelle cornici](/it/docs/configuration-headings#nei-riquadri-e-nelle-cornici)). Fino a Postext 1.36 un titolo di questo tipo veniva composto privo di grafica.
 
 ### L’indice in una cornice
 
-Una cornice può comporre l’indice (da postext 1.42). Dai al modello una cornice con `takes: "toc"` e scrivi `:::toc` nel blocco della pagina, oppure scrivilo dentro il `:::frame` che indica lo slot:
+A partire da Postext 1.42 una cornice può impaginare l’indice. Assegna al modello una cornice con `takes: "toc"` e scrivi `:::toc` nel blocco di pagina, oppure inseriscilo dentro un `:::frame` puntato a quello slot:
 
 ```md
 ::::page{template="contents"}
@@ -265,28 +269,28 @@ Una cornice può comporre l’indice (da postext 1.42). Dai al modello una corni
 ::::
 ```
 
-La cornice compone le righe con le regole dell’indice, come il testo corrente. Una parte ha la sua riga, disegnata da `toc.parts.design`; una voce mantiene il suo numero, i suoi puntini di guida e l’etichetta della sua pagina, e rimanda alla pagina che elenca; la cornice non aggiunge spaziatura di paragrafo fra le voci. `keep` funziona nella cornice: con `overflow.continueIn: "next-page"`, un blocco dell’indice che una cornice intera può contenere passa intero alla pagina aggiunta, e un blocco più alto della cornice viene tagliato dopo la sua testa e `toc.groups.minEntriesAfterHead` voci, con la pagina aggiunta che si apre con la testa ripetuta (`toc.groups.continuation`). Il segno del taglio (`overflow.mark`) e le parole in testa alla pagina aggiunta (`overflow.fromMark`) sono quelli di qualunque cornice.
+La cornice compone le voci seguendo le stesse regole dell’indice nel testo corrente: ciascuna parte mantiene la riga disegnata da `toc.parts.design`, ogni voce conserva numero, puntini di guida e rimando alla pagina elencata, e non viene inserita spaziatura extra tra le voci. Anche `keep` funziona regolarmente: con `overflow.continueIn: "next-page"`, un gruppo dell’indice che entra in una cornice intera slitta per intero nella pagina aggiunta; se invece supera l’altezza della cornice, si spezza dopo l’intestazione e `toc.groups.minEntriesAfterHead` voci, riaprendo la pagina successiva con la testata ripetuta (`toc.groups.continuation`). Il segno di taglio (`overflow.mark`) e la dicitura di ripresa (`overflow.fromMark`) funzionano come in qualsiasi altra cornice.
 
-Il titolo sopra l’elenco è un titolo ordinario, e l’indice lo elenca a meno che il suo stile di titolo dica `toc: false` o il titolo porti `{toc="false"}`, come nel testo corrente. Lo sfondo della pagina, un colore o un’immagine sotto tutto il foglio, è la decorazione del modello: si disegna sotto le cornici e si ripete su ogni pagina che l’indice aggiunge. Un’interruzione di pagina fra le parti (`toc.parts.breakBefore`) agisce in una cornice che può proseguire (`overflow.continueIn: "next-page"`, o una cornice con `next`): la cornice si taglia davanti a ogni parte tranne la prima, anche se tutto ci stesse, e ogni parte apre la pagina aggiunta o la cornice successiva. Una cornice che non può proseguire ignora l’interruzione. Da postext 1.43.
+Il titolo sopra l’elenco è un titolo normale e compare nell’indice a meno che il suo stile imposti `toc: false` o il titolo porti `{toc="false"}`, esattamente come nel testo corrente. L’eventuale fondo o colore della pagina proviene dalla decorazione del modello: si disegna sotto le cornici e si ripete su ogni pagina aggiunta dall’indice. Dal 1.43, anche l’interruzione di pagina tra le parti (`toc.parts.breakBefore`) è attiva nelle cornici capaci di proseguire (`overflow.continueIn: "next-page"` oppure `next`): la cornice si interrompe davanti a ogni parte successiva alla prima — anche se vi sarebbe ancora spazio — aprendo una nuova pagina o passando alla cornice seguente. Se la cornice non può proseguire, l’interruzione viene ignorata.
 
 ### Concatenare le cornici
 
-`next` manda ciò che una cornice non riesce a contenere in un’altra cornice della stessa pagina, e questa in un’altra ancora, come le cornici di testo concatenate dei programmi di impaginazione:
+`next` fa fluire in una seconda cornice della stessa pagina ciò che non entra nella prima, e da lì in un’altra ancora, esattamente come i box di testo concatenati nei programmi di impaginazione:
 
 ```json
 { "name": "columna-1", "flow": true, "next": "columna-2", "height": { "value": 120, "unit": "mm" } },
 { "name": "columna-2", "placement": { "anchor": { "to": "#columna-1", "edge": "right-of" } } }
 ```
 
-Il testo si interrompe fra due righe e prosegue nella cornice seguente, spezzato di nuovo alla larghezza di quella cornice, senza perdere né ripetere nulla. `overflow.continueIn: "#frame"` vuol dire la stessa cosa.
+Il testo si spezza esattamente tra due righe e riprende nella cornice collegata, giustificato alla nuova larghezza senza perdere né duplicare nulla. Scrivere `overflow.continueIn: "#frame"` produce lo stesso identico effetto.
 
-Una cornice si taglia come il testo corrente. Un titolo non chiude mai un pezzo: va con le righe che introduce. Un taglio fra le voci di un elenco lascia almeno due voci da ciascuna parte (una sola quando `bodyText.avoidOrphansInLists` o `bodyText.avoidWidowsInLists` è disattivato), e con `bodyText.shortListSplit: 'avoid'` un elenco di al massimo `bodyText.shortListMaxItems` voci non si taglia fra le sue voci. Quando nessun taglio lo consente, il pezzo finisce prima del titolo o dell’elenco, oppure dentro una delle voci dell’elenco. Per proseguire in una pagina aggiunta dopo questa, vedi [Quando il testo prosegue](#quando-il-testo-prosegue).
+I tagli rispettano le regole tipografiche del testo corrente: un titolo non resta mai orfano a fine cornice, ma passa insieme alle righe che introduce; un elenco lascia almeno due voci su entrambi i lati del taglio (una sola se `bodyText.avoidOrphansInLists` o `bodyText.avoidWidowsInLists` è disattivato), e con `bodyText.shortListSplit: 'avoid'` un elenco con al massimo `bodyText.shortListMaxItems` voci non viene spezzato affatto. Se nessuna interruzione pulita è possibile, il blocco chiude prima del titolo o dell’elenco, oppure dentro una delle voci. Per far proseguire il testo su una pagina successiva anziché nella stessa pagina, vedi [Quando il testo prosegue](#quando-il-testo-prosegue).
 
 ### Cornici che spostano il testo
 
-Una cornice con `exclude: "push"` tiene il testo delle altre cornici fuori dal suo rettangolo: la riga di un’altra cornice che lo incontra viene composta più corta dal lato coperto dal rettangolo, come il testo scorre attorno a un’immagine nel testo corrente. Una foto ancorata all’angolo di un riquadro e marcata `push` fa scorrere il testo del riquadro accanto a sé. Un riquadro che deve tenere libera una colonna fissa per le sue immagini può usare invece `padding`.
+Una cornice con `exclude: "push"` tiene fuori dal proprio ingombro il testo delle altre cornici: ogni riga incontrata si accorcia sul lato coperto dal rettangolo, proprio come il testo scorre attorno a un’immagine nel flusso principale. Così una foto ancorata all’angolo di un riquadro e marcata `push` fa scorrere accanto a sé la prosa del riquadro stesso. Se invece il riquadro deve riservare una colonna libera costante per le proprie illustrazioni, conviene usare `padding`.
 
-Con in più `"wrap": "contour"`, la cornice sposta il testo con la forma delle immagini che contiene invece che con il suo rettangolo: il canale alfa di un’illustrazione scontornata, o il poligono nel `contour` della sua risorsa. Ogni riga dell’altra cornice si accorcia di quanto è larga la forma lì accanto, così il testo di un riquadro segue il profilo di un disegno posato sopra, senza bisogno di regolarne le righe una per una. Le didascalie e gli altri testi della cornice che sposta mantengono i loro riquadri, una cornice ruotata sposta con il suo rettangolo, e anche un’immagine di cui non si conosce la forma sposta con il suo riquadro, con un avviso `textWrap` (motivo `noContour`). Vedi [Formato del documento › Testo lungo il contorno](/it/docs/document-format-resources#testo-lungo-il-contorno) per la forma, la sua soglia e il suo margine.
+Aggiungendo `"wrap": "contour"`, il testo non segue più il rettangolo della cornice ma il profilo reale delle immagini contenute — il canale alfa di un’illustrazione scontornata oppure il poligono dichiarato in `contour` sulla risorsa. Ogni riga adiacente si accorcia esattamente alla larghezza della sagoma a quell’altezza, così la prosa abbraccia un disegno sovrapposto senza alcun intervento manuale riga per riga. Didascalie e testi interni della cornice che spinge mantengono invece i propri riquadri; una cornice ruotata respinge il testo con il proprio rettangolo, e un’immagine priva di profilo definito ripiega anch’essa sul proprio rettangolo emettendo un avviso `textWrap` (motivo `noContour`). Per soglia e margine di scontorno consulta [Formato del documento › Testo lungo il contorno](/it/docs/document-format-resources#testo-lungo-il-contorno).
 
 ```json
 { "name": "drawing", "exclude": "push", "wrap": "contour", "layer": 2,
@@ -295,28 +299,28 @@ Con in più `"wrap": "contour"`, la cornice sposta il testo con la forma delle i
 
 ### Decorazione, testatine e livelli
 
-La `decoration` del modello (immagini, filetti, riquadri e testi brevi) viene posata quando le cornici hanno già il loro riquadro definitivo, per cui un elemento può ancorarsi a una cornice (`"to": "#gasto"`) e seguirla, e un [connettore](/it/docs/configuration-composed-pages#connettori) può unire due cornici con una linea che resta attaccata a esse comunque le spostino le loro parole. I suoi testi leggono gli attributi della pagina stessa: `fondo="banda-retos"` nella riga di apertura della pagina dà `{attr.fondo}`, per esempio per scegliere pagina per pagina un’immagine di sfondo con `"resourceId": "{attr.fondo}"`. Anche le testatine li leggono. L’`header` o il `footer` di un modello sostituisce quello della sezione, `false` lo nasconde e, se il modello non ne imposta nessuno, si stampano le testatine della sezione. In una pagina da destra a sinistra o verticale le cornici seguono il flusso specchiato o ruotato, mentre la decorazione resta sul foglio: un elemento posto su un bordo d’inizio o di fine (`top-start`, vedi [Collocazione degli elementi](/it/docs/configuration-headers-footers#collocazione-degli-elementi)) resta accanto alla sua cornice in ogni edizione.
+La `decoration` del modello (immagini, filetti, riquadri e testi brevi) viene composta quando tutte le cornici hanno ormai assunto la loro geometria definitiva: un elemento decorativo può quindi ancorarsi a una cornice (`"to": "#gasto"`) e seguirla se si sposta, mentre un [connettore](/it/docs/configuration-composed-pages#connettori) può tendere una linea tra due cornici restandovi agganciato qualunque sia la lunghezza del testo. I testi della decorazione leggono gli attributi della pagina stessa: `fondo="banda-retos"` sul blocco di apertura valorizza `{attr.fondo}`, permettendo per esempio di scegliere uno sfondo diverso pagina per pagina con `"resourceId": "{attr.fondo}"`. Lo stesso vale per testatine e piè di pagina: un `header` o `footer` sul modello sostituisce quello della sezione, `false` lo nasconde e, se omesso, restano attivi quelli della sezione. In un volume da destra a sinistra o verticale le cornici seguono l’orientamento specchiato o ruotato del flusso, mentre la decorazione resta solidale al foglio: un elemento ancorato a un bordo logico d’inizio o fine (`top-start`, vedi [Collocazione degli elementi](/it/docs/configuration-headers-footers#collocazione-degli-elementi)) rimane comunque accanto alla propria cornice in ogni edizione.
 
-Le cornici si disegnano nell’ordine del loro `layer`: la decorazione al livello 0, le cornici al livello 1 per impostazione predefinita, un livello più alto sopra uno più basso, un livello negativo sotto la decorazione. `rotate` ruota una cornice insieme al suo contenuto, di qualsiasi angolo e attorno al centro della cornice, nel canvas, nel PDF, nel visualizzatore HTML e nell’EPUB a layout fisso.
+L’ordine di sovrapposizione segue `layer`: la decorazione giace al livello 0 e le cornici per impostazione predefinita al livello 1; un numero più alto sta sopra uno più basso, mentre un valore negativo porta la cornice sotto la decorazione. `rotate` ruota la cornice insieme al suo contenuto di qualsiasi angolo attorno al proprio centro, in modo coerente su canvas, PDF, visualizzatore HTML ed EPUB a layout fisso.
 
 ### Contenuto che non entra
 
-Una cornice il cui contenuto è più alto di lei, senza una cornice seguente in cui proseguire né una pagina in cui continuare (`overflow.continueIn`), conserva tutto quel contenuto nel documento ma ne mostra solo quanto entra: il resto viene tagliato al piede della cornice nell’uscita impaginata, e l’avviso [`frameOverflow`](#frameoverflow) dice quanto. Il contenuto che nessuna cornice prende (non c’è una cornice di flusso, o su quel lato manca una cornice) viene composto nel testo corrente, nella pagina che segue la pagina composta.
+Se il contenuto supera l’altezza della cornice e quest’ultima non dispone né di una cornice successiva (`next`) né di una continuazione di pagina (`overflow.continueIn`), l’intero testo resta comunque nel documento, ma nell’uscita impaginata viene tagliato al piede della cornice ed esce l’avviso [`frameOverflow`](#frameoverflow) con la misura dell’eccedenza. Quanto invece non viene reclamato da nessuna cornice — perché manca una cornice di flusso o perché su quel lato di pagina una cornice non esiste — viene impaginato nel testo corrente alla pagina successiva.
 
 ## Fuori dalla stampa: HTML, EPUB e PDF taggato
 
-Ogni uscita legge una pagina composta nell’ordine del suo Markdown, non nell’ordine in cui il modello elenca le cornici né in quello in cui ne disegna i livelli.
+Ogni formato di esportazione legge la pagina composta nell’ordine naturale del Markdown, non nell’ordine in cui il modello elenca le cornici o ne disegna i livelli.
 
-- **EPUB a layout fluido.** La pagina diventa una sezione (`<section class="pt-composed pt-composed-tema-cajas">`) che si apre con il segno di interruzione di pagina. Ogni cornice ne è un blocco (`<div class="pt-frame pt-frame-dinero">`), messo dove il suo contenuto compare per la prima volta nel Markdown; una cornice e le cornici in cui prosegue la sua catena `next` formano un solo blocco, e lo stesso vale per una cornice il cui contenuto prosegue in pagine aggiunte: i pezzi vengono riuniti, un paragrafo tagliato fra due pagine è un solo paragrafo, e il segno di interruzione della pagina aggiunta sta al suo interno, dove comincia il testo di quella pagina. Una cornice disegnata con uno stile di riquadro conserva il riquadro di quello stile: sfondo, bordo, margini interni, testo e la sua `label` come titolo del riquadro. Una cornice senza stile è un semplice blocco. La decorazione (immagini di sfondo, schede, testi grafici) appartiene alla pagina stampata e resta fuori.
-- **Etichette delle figure.** Il visualizzatore HTML e l’EPUB a layout fisso scrivono ogni etichetta disegnata come testo subito dopo la sua immagine, nell’ordine in cui sono scritte (`<div class="pt-figure-label">`, ruotato da una matrice CSS): uno screen reader legge il testo alternativo dell’immagine e poi le sue parole. L’immagine contenuta nell’EPUB non le mostra. Il libro a layout fluido disegna quelle semplici sull’immagine, in un SVG sovrapposto (`pt-label-layer`, nelle coordinate dell’immagine stessa, così le parole si scalano con essa; da postext 1.40): parole in grassetto o corsivo, con l’alone e la piastra del loro stile, ruotate da `rotate`. Un’etichetta verticale, e una con formula, chip o evidenziazione, restano fuori dall’SVG. Le etichette di un libro da destra a sinistra sono disegnate come stanno sul foglio (da postext 1.42): ogni parola alla x misurata dalla stampa, e una parola di una scrittura da destra a sinistra come testo proprio da destra a sinistra ancorato al suo bordo destro, così il browser ne unisce le lettere. Tutte sono elencate dopo l’immagine, dentro la sua figura: un elenco nascosto alla vista (`pt-figure-labels pt-hidden`) che uno screen reader legge una volta sola. Un’etichetta non disegnata (la sua ancora non esiste) segue invece il testo alternativo dell’immagine, `Carta d’Europa (Madrid)`; le etichette cinesi e giapponesi prendono `（…、…）`, quelle arabe la virgola araba.
-- **Visualizzatore HTML ed EPUB a layout fisso.** Entrambi mostrano la pagina stampata con il modello applicato: ogni cornice nel suo riquadro, ruotata secondo `rotate`, ritagliata quando il contenuto eccede, disegnata sopra le cornici dei livelli inferiori, la decorazione al livello 0. Il markup elenca le cornici in ordine di lettura e le disegna in ordine di livello con `z-index`, così le tecnologie assistive seguono il Markdown mentre la pagina appare come stampata. Le immagini decorative sono nascoste alle tecnologie assistive (`alt=""`). I caratteri della decorazione sono tra quelli che la Sandbox incorpora in un EPUB; un EPUB a layout fisso scritto senza uno di essi lo segnala con `missingFont`.
-- **PDF taggato.** L’albero della struttura legge le cornici nello stesso ordine. Ogni cornice, o catena di cornici, è un `Div` con i suoi titoli, paragrafi ed elenchi, e i pezzi di una cornice proseguita in pagine aggiunte appartengono a quello stesso `Div` (un paragrafo tagliato fra due pagine è un solo `P`, il segno di continuazione un artefatto); ognuna delle sue immagini è un `Figure` seguito da un `Div` con un `P` per ogni etichetta disegnata, nell’ordine in cui sono scritte. L’alone e la piastra di un’etichetta sono artefatti di impaginazione, quindi le sue parole si leggono una volta sola; anche la decorazione è un artefatto di impaginazione.
+- **EPUB a layout fluido.** La pagina diventa una sezione (`<section class="pt-composed pt-composed-tema-cajas">`) aperta da un’interruzione di pagina. Ogni cornice diventa un blocco (`<div class="pt-frame pt-frame-dinero">`) inserito dove il suo contenuto compare per la prima volta nel Markdown; una cornice e le sue continuazioni tramite `next` o su pagine aggiunte vengono riunite in un solo blocco continuo (un paragrafo spezzato tra due pagine torna intero, con il marcatore di salto pagina al punto esatto). Le cornici con stile mantengono sfondo, bordo, margini interni e la propria `label` come intestazione del riquadro; quelle senza stile restano semplici blocchi. La decorazione di stampa (fondini, elementi grafici puri) resta esclusa.
+- **Etichette delle figure.** Il visualizzatore HTML e l’EPUB a layout fisso emettono ogni etichetta disegnata come testo subito dopo l’immagine, nell’ordine in cui è scritta (`<div class="pt-figure-label">`, ruotato via matrice CSS): uno screen reader legge così prima il testo alternativo dell’immagine e poi le sue etichette. L’immagine inclusa nell’EPUB non le incorpora nei pixel. Nell’EPUB a layout fluido le etichette semplici vengono invece sovrapposte in SVG (`pt-label-layer`, nelle coordinate proprie dell’immagine così da scalarsi con essa; da Postext 1.40), conservando grassetti, corsivi, alone, piastra e rotazione `rotate`; etichette verticali o contenenti formule, chip o evidenziazioni restano fuori dall’SVG. Nei libri da destra a sinistra le etichette vengono disegnate alle coordinate esatte misurate per la stampa (da Postext 1.42), ancorando al bordo destro le parole in scrittura RTL così che il browser ne preservi le legature. Tutte le etichette compaiono inoltre dopo l’immagine in un elenco nascosto alla vista (`pt-figure-labels pt-hidden`) che gli screen reader leggono una sola volta. Un’etichetta priva di ancora valida segue invece il testo alternativo dell’immagine, `Carta d’Europa (Madrid)` (con `（…、…）` in cinese e giapponese e la virgola araba in arabo).
+- **Visualizzatore HTML ed EPUB a layout fisso.** Entrambi riproducono fedelmente l’impaginato: ogni cornice nel proprio riquadro, ruotata secondo `rotate`, ritagliata in caso di traboccamento e ordinata per livello tramite `z-index` con la decorazione al livello 0. Il markup mantiene l’ordine di lettura del Markdown mentre la resa visiva rispecchia i livelli grafici, garantendo piena accessibilità. Le immagini puramente decorative portano `alt=""`. I font della decorazione vengono incorporati dalla Sandbox nell’EPUB; se ne manca qualcuno in un EPUB a layout fisso, viene segnalato `missingFont`.
+- **PDF taggato.** L’albero di struttura segue lo stesso ordine di lettura. Ogni cornice o catena continua costituisce un nodo `Div` con i rispettivi titoli, paragrafi ed elenchi; i frammenti proseguiti su pagine aggiunte confluiscono nello stesso `Div` (un paragrafo spezzato resta un unico `P`, mentre il segno di continuazione è marcato come artefatto). Ogni figura genera un `Figure` seguito da un `Div` con un `P` per ciascuna etichetta disegnata; aloni, piastre e decorazione di pagina sono marcati come artefatti affinché gli screen reader non leggano mai duplicati.
 
-Dal codice, le etichette di una figura stanno sul suo blocco, in `resourceBlock.labels`: testo, ancora o punto, stile e intervallo nel sorgente, più `layout` (le righe, il riquadro, la rotazione e l’aspetto di un’etichetta disegnata) e `rect` (dove viene disegnata, a cui risponde `sourceAt`). `composedReadingOrder(composedPaintOrder(page))` dà la decorazione e le cornici di una pagina in ordine di lettura.
+Da codice, le etichette di una figura sono accessibili sul blocco in `resourceBlock.labels` (testo, ancora o punto, stile, intervallo nel sorgente, più `layout` — righe, riquadro, rotazione e aspetto — e `rect`, a cui risponde `sourceAt`). `composedReadingOrder(composedPaintOrder(page))` restituisce decorazione e cornici della pagina già nell’ordine di lettura.
 
 ## Avvisi
 
-I controlli leggono il Markdown e la configurazione prima di qualsiasi impaginazione, quindi compaiono già mentre scrivi nel pannello **Verifiche**, oltre che in `postext check` e nei `contentWarnings` del documento, ciascuno con l’intervallo di sorgente di ciò che riguarda (vedi [Configurazione › Avvisi nel documento](/it/docs/configuration-programmatic-usage#avvisi-nel-documento)).
+I controlli statici analizzano Markdown e configurazione prima ancora di impaginare il libro: li vedi subito mentre scrivi nel pannello **Verifiche**, oltre che in `postext check` e nei `contentWarnings` del documento, completi dell’intervallo di sorgente interessato (vedi [Configurazione › Avvisi nel documento](/it/docs/configuration-programmatic-usage#avvisi-nel-documento)).
 
 <table>
   <thead>
@@ -329,129 +333,133 @@ I controlli leggono il Markdown e la configurazione prima di qualsiasi impaginaz
   <tbody>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>Il blocco della pagina indica un modello che nessuna voce di <code>pageTemplates</code> definisce, oppure non ne indica nessuno. I suoi slot non vengono controllati.</td>
-      <td>Correggi l’id, oppure aggiungi il modello alla configurazione.</td>
+      <td>Il blocco di pagina richiama un modello inesistente in <code>pageTemplates</code>, oppure non ne indica alcuno. I suoi slot non vengono verificati.</td>
+      <td>Correggi l’id o aggiungi il modello alla configurazione.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>Uno <code>slot="…"</code> non indica alcuna cornice del modello della pagina (contano anche le cornici ereditate tramite <code>extends</code> e quelle di una pagina di <code>variants</code>). Il contenuto va nella cornice di flusso, che l’avviso indica (<code>frame</code>).</td>
-      <td>Correggi il nome dello slot, oppure aggiungi al modello una cornice con quel nome.</td>
+      <td>Uno <code>slot="…"</code> non corrisponde a nessuna cornice del modello (incluse quelle ereditate tramite <code>extends</code> o definite in <code>variants</code>). Il contenuto ripiega nella cornice di flusso segnalata da <code>frame</code>.</td>
+      <td>Correggi il nome dello slot oppure aggiungi la cornice mancante al modello.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Una cornice del modello non riceve nulla in questa pagina: nessuno slot la indica, non riceve alcun titolo e, se è la cornice di flusso, nessun contenuto resta senza slot. Una cornice che riceve solo il seguito di un’altra cornice (<code>next</code>) non viene segnalata. Né la cornice in cui riprende un articolo da una pagina precedente (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). <code>postext check</code> la elenca come nota.</td>
-      <td>Scrivi un contenuto per quella cornice con il suo slot, oppure marca la cornice come <code>optional: true</code> nel modello.</td>
+      <td>Una cornice del modello non riceve alcun contenuto nella pagina: nessuno slot la richiama, non accoglie titoli e, se è cornice di flusso, non avanza testo senza slot. Non vengono segnalate le cornici alimentate solo da <code>next</code> né quelle che accolgono un salto da una pagina precedente (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). <code>postext check</code> la riporta come nota.</td>
+      <td>Assegna un contenuto a quella cornice con il suo slot, oppure dichiara <code>optional: true</code> nel modello.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>Un <code>:::page</code> con tre segni di due punti porta <code>template=</code>. Viene letto come tavola a fumetti, come prima.</td>
-      <td>Apri la pagina con quattro segni di due punti, <code>::::page&#123;template="…"&#125;</code>, e chiudila con <code>::::</code>.</td>
+      <td>Un <code>:::page</code> aperto con tre due punti include <code>template=</code>. Viene interpretato come tavola a fumetti.</td>
+      <td>Apri la pagina composta con quattro due punti, <code>::::page&#123;template="…"&#125;</code>, e chiudila con <code>::::</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>Lo <code>spread</code> della riga di apertura e quello del modello non concordano. La pagina viene composta come dice il modello (vedi <a href="#spreadmismatch">spreadMismatch</a>).</td>
-      <td>Scrivi <code>spread</code> nella riga di apertura di un modello a doppia pagina, o toglilo per un modello a pagina singola.</td>
+      <td>L’attributo <code>spread</code> sul blocco di pagina non concorda con quello del modello. Prevale il modello (vedi <a href="#spreadmismatch">spreadMismatch</a>).</td>
+      <td>Aggiungi <code>spread</code> sul blocco se il modello è a doppia pagina, o rimuovilo se è a pagina singola.</td>
     </tr>
     <tr>
       <td><code>unclosedContainer</code></td>
-      <td>Una pagina composta, una cornice o una figura non viene mai chiusa (vedi sopra come si riprende il parser). Il pannello **Verifiche** chiama la pagina composta <code>::::page</code>.</td>
-      <td>Aggiungi la riga di chiusura: tanti segni di due punti quanti ne ha la riga di apertura della pagina, oppure <code>:::</code> per una cornice o una figura.</td>
+      <td>Una pagina composta, una cornice o una figura è rimasta aperta (vedi sopra come si riprende il parser). Il pannello **Verifiche** indica la pagina composta come <code>::::page</code>.</td>
+      <td>Inserisci la riga di chiusura corrispondente: tanti due punti quanti l’apertura della pagina, oppure <code>:::</code> per cornici e figure.</td>
     </tr>
     <tr>
       <td><code>strayFence</code></td>
-      <td>Un <code>:::</code> isolato subito dopo una direttiva di una riga (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code>…), senza cornici o riquadri aperti da chiudere. Quelle direttive non hanno riga di chiusura, quindi la riga viene scartata invece di essere stampata.</td>
-      <td>Elimina il <code>:::</code>.</td>
+      <td>Un <code>:::</code> isolato compare subito dopo una direttiva su riga singola (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code>…), senza alcun contenitore aperto da chiudere. Poiché queste direttive non hanno chiusura, il delimitatore superfluo viene scartato invece di finire in stampa.</td>
+      <td>Rimuovi il <code>:::</code> di troppo.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Una griglia che si ripete contiene <code>repeat.max</code> schede e la pagina gliene dà di più (vedi <a href="#slot-ripetuti">Slot ripetuti</a>). Uno per ogni scheda in più, sul suo <code>slot="…"</code>: la scheda va alla cornice di flusso, o dopo la pagina.</td>
-      <td>Alza o togli <code>max</code> nel modello, oppure sposta le schede in più su un’altra pagina.</td>
+      <td>Una griglia ripetuta ha raggiunto il limite <code>repeat.max</code> e il Markdown fornisce più schede (vedi <a href="#slot-ripetuti">Slot ripetuti</a>). Viene emesso un avviso per ogni scheda eccedente sul rispettivo <code>slot="…"</code>; il contenuto in più va alla cornice di flusso o dopo la pagina.</td>
+      <td>Aumenta o rimuovi <code>max</code> nel modello, oppure sposta le schede eccedenti su un’altra pagina.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>Un pezzo <code>:::frame</code> scrive <code>look="…"</code> con un id che nessuna voce di <code>frameLooks</code> ha (vedi <a href="#aspetti-delle-cornici">Aspetti delle cornici</a>). La cornice tiene il suo stile e i colori del modello. L’avviso indica l’id più vicino (<code>suggestion</code>).</td>
-      <td>Correggi l’id, oppure aggiungi l’aspetto a <code>frameLooks</code>.</td>
+      <td>Un blocco <code>:::frame</code> richiede un <code>look="…"</code> assente da <code>frameLooks</code> (vedi <a href="#aspetti-delle-cornici">Aspetti delle cornici</a>). La cornice conserva stile e colori predefiniti, e l’avviso suggerisce l’id più vicino in <code>suggestion</code>.</td>
+      <td>Correggi l’id oppure definisci l’aspetto in <code>frameLooks</code>.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module</code> non indica alcun modello, ne indica uno che non è un modulo, oppure il modello della pagina non ha un gruppo di moduli (<code>reason</code>). Il suo contenuto va alla cornice di flusso.</td>
-      <td>Correggi il <code>template</code> del modulo, oppure dai al modello della pagina un gruppo con <code>modules: true</code>.</td>
+      <td>Un <code>:::module</code> non specifica alcun modello, indica un modello che non è un modulo, oppure il modello di pagina manca di un gruppo con moduli (<code>reason</code>). Il contenuto va alla cornice di flusso.</td>
+      <td>Correggi il <code>template</code> del modulo oppure aggiungi un gruppo con <code>modules: true</code> al modello di pagina.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un blocco di pagina indica un modello di modulo. Il suo contenuto viene composto nel flusso, come per un modello sconosciuto.</td>
-      <td>Indica nel blocco un modello di pagina e scrivi il modulo al suo interno come <code>:::module</code>.</td>
+      <td>Un blocco di pagina <code>::::page</code> indica un modello di tipo modulo. Il contenuto viene impaginato nel flusso come per un modello sconosciuto.</td>
+      <td>Usa un modello di pagina nel blocco <code>::::page</code> e inserisci il modulo all’interno come <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> è scritto dentro un altro modulo. I suoi blocchi appartengono al modulo esterno.</td>
-      <td>Chiudi il modulo esterno prima di aprire il successivo.</td>
+      <td>Un <code>:::module</code> è aperto all’interno di un altro modulo. I suoi blocchi restano nel modulo esterno.</td>
+      <td>Chiudi il modulo esterno prima di aprirne uno nuovo.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>Il <code>name</code> di un modulo è già usato da un altro modulo della pagina, oppure contiene uno spazio, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code>. Il modulo prende il nome <code>used</code> (<code>arbol[2]</code>).</td>
-      <td>Dai a ogni modulo della pagina un nome suo, fatto di lettere, cifre e trattini.</td>
+      <td>Il <code>name</code> assegnato a un modulo è già occupato nella pagina o contiene spazi, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code>. Al modulo viene assegnato il nome indicato in <code>used</code> (per es. <code>arbol[2]</code>).</td>
+      <td>Assegna a ogni modulo della pagina un nome univoco composto solo da lettere, cifre e trattini.</td>
     </tr>
   </tbody>
 </table>
 
-Gli avvisi dei moduli e `repeatOverflow` esistono da postext 1.48, `lookUnknown` da postext 1.50; il lato del modello di ciascuno è descritto in [Configurazione › Avvisi di sovrapposizione, ripetizione e moduli](/it/docs/configuration-composed-pages#avvisi-di-sovrapposizione-ripetizione-e-moduli).
+Gli avvisi relativi ai moduli e `repeatOverflow` sono disponibili da Postext 1.48, mentre `lookUnknown` è stato introdotto in Postext 1.50; i corrispondenti controlli sul lato modello sono descritti in [Configurazione › Avvisi di sovrapposizione, ripetizione e moduli](/it/docs/configuration-composed-pages#avvisi-di-sovrapposizione-ripetizione-e-moduli).
 
-Una volta impaginato il libro, ciascuno di questi avvisi riporta anche la pagina a cui si riferisce (`pageIndex`), così il pannello **Verifiche** e `postext check` danno il numero di pagina accanto al modello, alla cornice o allo slot e all’intervallo del sorgente.
+A impaginazione avvenuta, ciascuno di questi avvisi si arricchisce anche del numero di pagina (`pageIndex`), così sia il pannello **Verifiche** sia `postext check` mostrano la pagina esatta accanto al modello, alla cornice o allo slot e all’intervallo nel sorgente.
 
 ### frameOverflow
 
-Questo avviso viene dall’impaginazione, non dai controlli sul sorgente descritti sopra: compare quando la pagina è già composta, nel pannello **Verifiche**, in `postext check` e nei `contentWarnings` del documento.
+A differenza dei controlli statici elencati sopra, questo avviso nasce durante l’impaginazione vera e propria: compare a pagina composta nel pannello **Verifiche**, in `postext check` e nei `contentWarnings` del documento.
 
-**Causa.** Il contenuto destinato a una cornice (tramite il suo slot, o come contenuto della cornice di flusso) è più alto della cornice, la cornice non ha più un `next` in cui proseguire e nessuno dei passi della [sequenza di reimpaginazione](#quando-il-contenuto-ancora-non-entra) è riuscito a farlo entrare. Di solito c’è più testo di quanto la cornice ne contenga: una traduzione più lunga dell’originale, o una cornice vincolata a un `height` o a un `maxHeight` fissi. Quello che non entra viene tagliato al piede della cornice nell’uscita impaginata; resta nel documento, nella mappa del sorgente e nell’EPUB a layout fluido. L’avviso riporta il modello, la cornice, la pagina, la `locale` del documento, l’altezza tagliata (`overflowMm`), `configPath` (il puntatore JSON della cornice nella configurazione, `/pageTemplates/0/frames/2`), i passi tentati (`stepsTried`), la scala a cui sono rimasti il testo e le immagini (`scale`, `imageScale`) e `proposals`, le modifiche che lo farebbero entrare.
+**Causa.** Il contenuto destinato a una cornice (tramite slot o flusso) supera l’altezza disponibile, non esiste una cornice successiva `next` e nessun passo della [sequenza di adattamento](#quando-il-contenuto-ancora-non-entra) riesce a farlo rientrare. Succede spesso con una traduzione più lunga dell’originale o con una cornice vincolata da `height` o `maxHeight` fissi. L’eccedenza viene tagliata al piede della cornice nell’impaginato, pur restando nel documento, nella mappa delle origini e nell’EPUB a layout fluido. L’avviso riporta modello, cornice, pagina, `locale`, altezza eccedente (`overflowMm`), `configPath` (puntatore JSON della cornice, es. `/pageTemplates/0/frames/2`), passi tentati (`stepsTried`), fattori di scala raggiunti (`scale`, `imageScale`) e `proposals` — modifiche concrete calcolate per risolvere il problema.
 
-**Correzione.** Applica una delle proposte: ciascuna arriva con il suo valore, calcolato sulla pagina (vedi [L’avviso e le sue proposte](#lavviso-e-le-sue-proposte)). Altrimenti dai più spazio alla cornice, collegala a un’altra cornice con `next`, accorcia il testo o componi la pagina con un altro modello.
+**Correzione.** Applica una delle proposte suggerite, ciascuna già pronta con il valore esatto calcolato sulla pagina (vedi [L’avviso e le sue proposte](#lavviso-e-le-sue-proposte)). In alternativa, concedi più spazio alla cornice, concatenala a un’altra con `next`, snellisci il testo oppure scegli un altro modello.
 
-Anche una cornice vuota viene segnalata. In una pila le cui cornici non hanno più niente da cedere, una cornice ridotta sotto il suo `minHeight` o la sua altezza fissa (uno spazio per la risposta, il posto di un’immagine) eccede dell’altezza tagliata, anche senza alcun contenuto. Le sue proposte abbassano il suo `minHeight`, o il `minHeight` di una cornice del suo gruppo che ha meno contenuto di così; non tolgono mai lo spazio a un’altra cornice vuota.
+Anche una cornice vuota può generare questo avviso: in una pila in cui le altre cornici non possono cedere altro spazio, una cornice compressa sotto il proprio `minHeight` o sotto l’altezza fissa (come un’area riservata alle risposte o il vano di un’immagine) trabocca dell’altezza mancante pur essendo priva di testo. Le proposte relative suggeriscono di ridurre il suo `minHeight` oppure quello di un’altra cornice del gruppo che ospita meno contenuto, senza mai sottrarre spazio a un’altra cornice vuota.
 
 ### frameContinuationLimit
 
-**Causa.** Una cornice con `overflow.continueIn` uguale a `'next-page'` o `'template:<id>'` ha mandato in una pagina aggiunta ciò che non riusciva a contenere, e la cornice di quella pagina ha rimandato avanti il resto, pagina dopo pagina, finché la pagina composta non ha aggiunto tutte le pagine che può: 16 (vedi [Quando il testo prosegue](#quando-il-testo-prosegue)). Quello che avanza viene tagliato al piede della cornice nell’ultima pagina aggiunta; resta nel documento, nella mappa del sorgente e nell’EPUB a layout fluido. L’avviso riporta il modello e la cornice di quella pagina, il numero di pagine aggiunte (`pages`), l’altezza tagliata (`overflowMm`), il `configPath` della cornice e la pagina. Il più delle volte la cornice che riceve il contenuto nella pagina aggiunta è molto più piccola del testo.
+**Causa.** Una cornice con `overflow.continueIn` impostato su `'next-page'` o `'template:<id>'` ha riversato l’eccedenza su una pagina di continuazione, e da lì su quella dopo, fino a raggiungere il tetto massimo di 16 pagine aggiunte per singola pagina composta (vedi [Quando il testo prosegue](#quando-il-testo-prosegue)). Il testo residuo viene tagliato al piede dell’ultima pagina aggiunta, restando comunque nel documento, nella mappa delle origini e nell’EPUB a layout fluido. L’avviso indica modello e cornice della pagina interessata, numero di pagine aggiunte (`pages`), altezza tagliata (`overflowMm`), `configPath` e numero di pagina. Nella maggior parte dei casi la cornice sulla pagina di continuazione è molto più piccola del testo che deve accogliere.
 
-**Correzione.** Dai più spazio a quella cornice (la sua altezza, o un `overflowTemplate` con una cornice più grande), oppure accorcia il testo. Un riquadro che occupa più di qualche pagina di solito sta meglio nel testo corrente.
+**Correzione.** Aumenta lo spazio della cornice (alzandone l’altezza o usando un `overflowTemplate` più capiente) oppure accorcia il testo. Se un riquadro occupa più di qualche pagina, in genere funziona meglio nel flusso principale del libro.
 
 ### continueTargetMissing
 
-**Causa.** L’`overflow.continueIn` di una cornice è `'page:<id>'` (vedi [Saltare a una pagina più avanti](#saltare-a-una-pagina-più-avanti)), e dopo la pagina in cui si trova l’articolo non viene nessun blocco di pagina `::::page{id="<id>"}`: l’id è scritto male, il blocco non lo ha, manca l’attributo del blocco che la regola legge (`'page:{attr.sigue}'`), oppure il blocco viene prima (`before: true`). Il resto prosegue in una pagina aggiunta subito dopo, come con `'next-page'`. L’avviso riporta il modello, la cornice, `target` (l’id cercato), il `configPath` della cornice e la pagina. L’id può essere anche quello di un blocco di pagina di un capitolo successivo del libro; un capitolo composto da solo con `buildDocument` e senza `laterPageIds` conosce soltanto le proprie pagine.
+**Causa.** La cornice imposta `overflow.continueIn: 'page:<id>'` (vedi [Saltare a una pagina più avanti](#saltare-a-una-pagina-più-avanti)), ma dopo la pagina corrente non compare alcun blocco `::::page{id="<id>"}`: l’id è scritto male, manca sul blocco di arrivo, l’attributo letto da `'page:{attr.sigue}'` non è impostato oppure la pagina di destinazione precede quella di partenza (`before: true`). Postext ripiega inserendo subito dopo una pagina di continuazione, come per `'next-page'`. L’avviso riporta modello, cornice, `target` cercato, `configPath` e pagina. L’id di destinazione può trovarsi anche in un capitolo successivo; se tuttavia impagini un capitolo isolato con `buildDocument` senza passare `laterPageIds`, saranno visibili solo le pagine del capitolo corrente.
 
-**Correzione.** Dai quell’id al blocco della pagina che deve ricevere il seguito, oppure correggi il nome in `continueIn` o nell’attributo del blocco che legge. Una pagina che viene prima dell’articolo non può riceverlo: sposta quel blocco dopo l’articolo, oppure indica una pagina più avanti.
+**Correzione.** Aggiungi l’`id` al blocco di pagina di arrivo oppure correggi il riferimento in `continueIn` o nell’attributo del blocco. Poiché i salti procedono soltanto in avanti, se la pagina di arrivo precede l’articolo spostala dopo di esso o punta a un’altra pagina successiva.
 
 ### frameCovered
 
-**Causa.** Una parte di una cornice sta sotto un’altra cornice disegnata sopra di essa (un `layer` più alto, o lo stesso livello ma più avanti nell’ordine del modello), nel punto in cui quella cornice è opaca: una didascalia sotto una foto, una linguetta sotto un’immagine scontornata, le ultime righe di un riquadro sotto una fascia. Il controllo si esegue quando la pagina è composta, sui riquadri che il contenuto ha dato alle cornici, quindi una pagina libera in spagnolo può risultare coperta in un’edizione più lunga. Una cornice copre con il suo riempimento (lo sfondo del suo stile o `look.background`, la sua linguetta, la sua striscia), con le sue immagini e con le sue righe di testo; un contorno non copre nulla, e una cornice che sposta il testo attorno alla forma delle sue immagini (`wrap: 'contour'`) non copre le righe con il suo riquadro. Ciò che può essere coperto: le righe della cornice, la sua linguetta e il suo titolo, le sue immagini e le sue tabelle. Le parole sopra un’immagine non vengono segnalate: se si leggono lo stabilisce il controllo del contrasto. Una sovrapposizione più sottile di 0,3 mm è un contatto, e una coppia sotto 1 mm² viene tralasciata.
+**Causa.** Parte di una cornice finisce coperta da un’area opaca di un’altra cornice disegnata sopra di essa (con `layer` superiore o posta più avanti nel modello sullo stesso livello) — ad esempio una didascalia sotto una fotografia, una linguetta dietro un’illustrazione scontornata o le ultime righe di un riquadro coperte da una fascia. Poiché la verifica avviene a composizione ultimata sugli ingombri reali, una pagina che in spagnolo risulta pulita può sovrapporsi in una traduzione più lunga.
 
-L’avviso indica il modello, la cornice, la cornice che copre (`coveredBy`, `coveredByPath`), l’area nascosta (`overlapMm2`), le prime parole coperte (`text`) o l’immagine coperta (`picture`), la lingua e la pagina, e punta al contenuto della cornice coperta. Un avviso per coppia.
+Una cornice risulta opaca in corrispondenza del suo riempimento (sfondo dello stile o `look.background`, linguetta, fascia), delle immagini e delle righe di testo; i bordi da soli non coprono nulla, e una cornice che respinge il testo lungo il contorno (`wrap: 'contour'`) non copre con il proprio rettangolo le righe che scorrono attorno. Gli elementi protetti dal controllo sono righe di testo, linguette, titoli, immagini e tabelle (il testo intenzionalmente sovrapposto a un’immagine non viene segnalato qui, ma affidato alla verifica del contrasto). Scontri inferiori a 0,3 mm o sotto 1 mm² vengono ignorati.
 
-**Correzione.** Ogni proposta è un dato, come quelle di `frameOverflow`:
+Viene emesso un avviso per ogni coppia sovrapposta, completo di modello, cornice coperta, cornice coprente (`coveredBy`, `coveredByPath`), area nascosta (`overlapMm2`), prime parole o immagine oscurate (`text` o `picture`), lingua, pagina e intervallo nel sorgente.
 
-- `layer`: il `layer` della cornice che copre portato sotto quello della cornice coperta, proposto solo quando non nasconde invece qualcos’altro;
-- `exclude`: `'push'` sulla cornice che copre, così il testo coperto le scorre attorno (solo quando sono toccate righe di testo corrente);
-- `move`: `frame`, `dxMm`, `dyMm`, lo spostamento più piccolo della cornice che copre che libera la coppia, provato sulla pagina: viene offerto solo quando la cornice spostata, e le cornici ancorate a essa, finiscono libere da ogni altra cornice e restano dentro ciò che le contiene. Quando nessuna direzione porta a una posizione libera, o la cornice coperta pende da quella che copre, non si offre alcuno spostamento.
+**Correzione.** Come per `frameOverflow`, le proposte sono oggetti strutturati:
 
-Quando la sovrapposizione è voluta (un disegno che di proposito passa sopra il testo), imposta `overlap: 'allow'` su una delle due cornici. Da postext 1.48.
+- `layer`: porta il `layer` della cornice coprente sotto quello della cornice coperta (proposto solo se non crea una nuova copertura altrove);
+- `exclude`: imposta `'push'` sulla cornice coprente così il testo le scorre attorno (solo quando sono coinvolte righe di testo corrente);
+- `move`: indica `frame`, `dxMm` e `dyMm` per lo spostamento minimo verificato sulla pagina che libera le due cornici; viene offerto solo se la cornice spostata — insieme a quelle ancorate a essa — resta libera da ogni altro ingombro ed entro il proprio contenitore. Se nessuna direzione libera la pagina, o se la cornice coperta è ancorata a quella che la copre, non viene proposto alcuno spostamento.
+
+Se la sovrapposizione è voluta (come un’illustrazione che scavalca di proposito il testo), aggiungi `overlap: 'allow'` su una delle due cornici (da Postext 1.48).
 
 ### frameOutsideArea
 
-**Causa.** Una cornice esce da ciò che la contiene: il suo testo oltre il rifilo, dove viene tagliato, o il suo riempimento e le sue immagini oltre l’abbondanza (senza abbondanza, entrambi sono il rifilo); oppure una sua parte qualsiasi oltre la cornice o il gruppo dentro cui è ancorata, come una nota ancorata dentro una scheda (`top-left` di `'#card'` con uno scostamento verso l’interno) che il suo testo spinge oltre il piede della scheda. Una cornice ancorata a un bordo esterno dell’altro riquadro (`below`, `right-of`) non sta mai al suo interno. Le uscite sotto 0,3 mm vengono tralasciate.
+**Causa.** Una cornice deborda fuori dal proprio contenitore: testo oltre il rifilo (dove verrebbe tagliato), fondi o immagini oltre l’abbondanza (o oltre il rifilo in assenza di abbondanza), oppure un elemento che sfonda la cornice o il gruppo in cui è ancorato — per esempio una nota interna ancorata `top-left` dentro `#card` che, allungandosi, esce dal piede della scheda. Le cornici ancorate all’esterno di un riquadro (`below`, `right-of`) non si considerano mai contenute in esso. Sforamenti sotto 0,3 mm vengono ignorati.
 
-L’avviso riporta `past` (`'trim'`, `'bleed'`, `'frame'` o `'group'`), `target` (il nome della cornice o del gruppo), `excessMm` (l’uscita più grande), `sides` (quella di ogni lato), la lingua e la pagina.
+L’avviso riporta `past` (`'trim'`, `'bleed'`, `'frame'` o `'group'`), `target` (nome della cornice o del gruppo contenitore), `excessMm` (sforamento massimo), `sides` (misura su ogni lato), lingua e pagina.
 
-**Correzione.** Le proposte: `maxHeight`, lo spazio che la cornice ha (non proposto per una cornice tenuta dal piede, che un’altezza minore non fa rientrare); `continueNextPage` insieme a essa, per una cornice di testo, così ciò che non entra più prosegue; `minHeight` della cornice dentro cui è ancorata, cresciuto dell’uscita; `move`, lo spostamento che la fa rientrare quando esce da un solo lato, offerto quando finisce libera dalle altre cornici. Un bollino appeso di proposito fuori dalla sua scheda prende `overlap: 'allow'`. Da postext 1.48.
+**Correzione.** Le proposte disponibili includono: `maxHeight` limitato allo spazio effettivo (non offerto se la cornice è ancorata dal piede, dove ridurne l’altezza non la farebbe rientrare); `continueNextPage` abbinato a `maxHeight` per le cornici di testo, così le righe eccedenti proseguono; `minHeight` maggiorato dell’eccedenza sulla cornice contenitore; e `move` quando lo sforamento interessa un solo lato e lo spostamento riporta la cornice dentro l’area senza crearne altri conflitti. Se un bollino o un’etichetta sporge volutamente dal proprio riquadro, imposta `overlap: 'allow'` (da Postext 1.48).
 
 ## Quando il testo cresce
 
-Una pagina composta si risistema entro i limiti che il suo modello dichiara. Se scrivi un testo più lungo nel primo riquadro di una pagina i cui riquadri formano un gruppo a pila, il riquadro cresce quanto serve a contenerlo e i riquadri sottostanti scendono, insieme alle foto e alla decorazione ancorate a essi; il modello non cambia di una riga. Con un testo più breve il riquadro torna alla sua altezza dichiarata. Una cornice o un elemento della decorazione marcato `pin` resta dove lo mette il modello, come un riquadro che deve stare esattamente sull’illustrazione. Come pile e file si dividono lo spazio, e quale cornice cede per prima, lo stabilisce il modello: vedi [Configurazione › Come i gruppi si dividono lo spazio](/it/docs/configuration-composed-pages#come-i-gruppi-si-dividono-lo-spazio).
+Una pagina composta si adatta automaticamente entro i limiti stabiliti dal suo modello. Se aggiungi testo più lungo al primo riquadro di una pila, quel riquadro si espande quanto basta per contenerlo e i riquadri sottostanti slittano in basso in modo fluido — trascinando con sé fotografie e decorazioni ancorate — senza che tu debba toccare una sola riga di configurazione. Se accorci il testo, il riquadro torna all’altezza dichiarata. Qualsiasi cornice o elemento decorativo marcato con `pin` rimane invece fermo al suo posto, utile ad esempio quando un riquadro deve combaciare con uno sfondo fisso. Per scoprire come pile e file si spartiscono lo spazio e quale cornice cede per prima, vedi [Configurazione › Come i gruppi si dividono lo spazio](/it/docs/configuration-composed-pages#come-i-gruppi-si-dividono-lo-spazio).
 
-Quando i riquadri arrivano al piede dell’area e nessuna cornice del gruppo può cedere altro spazio, la cornice in cui il contenuto non entra percorre la sequenza di reimpaginazione descritta qui sotto; i gruppi non hanno un avviso proprio.
+<Illustration name="ComposedFrameFlow" data='{"title":"Flusso tra cornici concatenate, schede ripetute e adattamento del traboccamento","desc":"Tre meccanismi delle pagine composte: cornici concatenate con next, griglie di slot ripetuti e sequenza di adattamento quando il testo cresce.","caption":"Cornici concatenate, griglie di schede ripetute e sequenza di adattamento automatico quando il testo cresce.","chainTitle":"Cornici concatenate","chainSub":"next: \"col-2\"","frameA":"col-1","frameB":"col-2","repeatTitle":"Slot ripetuti","repeatSub":"griglia automatica","cardLabel":"Scheda","ladderTitle":"Sequenza di adattamento","ladderSub":"Se il testo non entra","ladderSteps":["Cede spazio ai vicini","Adatta la scala della cornice","Emette avviso di verifica"]}' />
+
+Quando i riquadri arrivano al piede dell’area e nessuna cornice del gruppo può più cedere spazio, la cornice che trabocca avvia la sequenza di adattamento descritta qui sotto; i gruppi di per sé non emettono un avviso distinto.
 
 ## Quando il contenuto ancora non entra
 
-Una cornice il cui contenuto non entra prova, uno dopo l’altro, i modi che il suo modello le concede per guadagnare spazio, e si ferma al primo che funziona. Ogni passo si somma ai precedenti, in quest’ordine:
+Se il testo continua a eccedere, Postext prova in ordine fisso i rimedi consentiti dal modello, fermandosi al primo che fa entrare tutto. Ogni passo si somma ai precedenti:
 
 <table>
   <thead>
@@ -463,38 +471,38 @@ Una cornice il cui contenuto non entra prova, uno dopo l’altro, i modi che il 
   <tbody>
     <tr>
       <td><code>free</code></td>
-      <td>La cornice occupa lo spazio libero. Una cornice la cui altezza segue il contenuto cresce già nello spazio che le lasciano la sua area e il suo gruppo; una cornice con <code>height</code> fisso cresce fino al suo <code>maxHeight</code>, se ne ha uno.</td>
+      <td>Occupa lo spazio libero disponibile. Le cornici ad altezza automatica crescono già nello spazio lasciato libero dall’area o dal gruppo; quelle con <code>height</code> fisso si estendono fino all’eventuale <code>maxHeight</code>.</td>
     </tr>
     <tr>
       <td><code>push</code></td>
-      <td>Il suo gruppo sposta in basso le cornici che la seguono e le cornici con <code>shrink</code> restituiscono spazio (vedi <a href="/it/docs/configuration-composed-pages#come-i-gruppi-si-dividono-lo-spazio">Come i gruppi si dividono lo spazio</a>).</td>
+      <td>Spinge in basso le cornici successive nel gruppo, mentre le cornici marcate con <code>shrink</code> restituiscono spazio (vedi <a href="/it/docs/configuration-composed-pages#come-i-gruppi-si-dividono-lo-spazio">Come i gruppi si dividono lo spazio</a>).</td>
     </tr>
     <tr>
       <td><code>scaleImages</code></td>
-      <td>Le immagini della cornice e delle altre cornici del suo gruppo vengono rimpicciolite, a passi del 2,5 %, fino a <code>fit.imageMinScale</code> (80 % per impostazione predefinita), alla scala più grande che fa entrare il contenuto. Il testo che segue un’immagine risale insieme a essa.</td>
+      <td>Rimpicciolisce le immagini della cornice e del suo gruppo a passi del 2,5 %, fino a <code>fit.imageMinScale</code> (80 % per impostazione predefinita), fermandosi alla scala più grande che fa quadrare la pagina. Il testo sotto ciascuna immagine risale di conseguenza.</td>
     </tr>
     <tr>
       <td><code>redistribute</code></td>
-      <td>Le altre cornici del gruppo restituiscono spazio, che abbiano <code>shrink</code> o no: ciascuna scende fino al suo <code>minHeight</code>, mai sotto quanto richiede il suo contenuto. In una fila cedono larghezza, ciascuna fino alla larghezza più stretta in cui il suo testo entra ancora.</td>
+      <td>Recupera spazio dalle altre cornici del gruppo, abbiano o meno <code>shrink</code>, comprimendole fino al rispettivo <code>minHeight</code> ma mai sotto il fabbisogno del proprio contenuto. In una fila, le cornici adiacenti cedono larghezza fino alla giustezza minima in cui il loro testo entra ancora.</td>
     </tr>
     <tr>
       <td><code>shrinkText</code></td>
-      <td>Il testo della cornice viene rimpicciolito, a passi del 2,5 %, fino a <code>fit.minScale</code> (90 % per impostazione predefinita), alla scala più grande che lo fa entrare. Corpo, interlinea e spaziature si riducono insieme, come se l’intera cornice fosse composta in un corpo minore. Una cornice collegata con <code>next</code> si riduce insieme alle cornici della sua catena. <code>fit.shrinkText: false</code> lascia il testo alla sua dimensione.</td>
+      <td>Riduce il testo della cornice a passi del 2,5 %, fino a <code>fit.minScale</code> (90 % per impostazione predefinita), fermandosi alla scala più grande che lo fa entrare. Corpo, interlinea e spaziature scalano proporzionalmente insieme, e una catena di cornici collegate con <code>next</code> scala come un’unità sola. Imposta <code>fit.shrinkText: false</code> per mantenere il corpo intatto.</td>
     </tr>
     <tr>
       <td><code>continue</code></td>
-      <td>La cornice prosegue in un’altra pagina (<code>overflow.continueIn: 'next-page'</code>, <code>'template:&lt;id&gt;'</code> o <code>'page:&lt;id&gt;'</code>): viene tagliata al piede con il suo segno e il resto prosegue in una pagina aggiunta dopo questa (vedi <a href="#quando-il-testo-prosegue">Quando il testo prosegue</a>). Testo e immagini tornano alla dimensione piena, perché quello che non entra prosegue comunque. Non viene emesso alcun avviso.</td>
+      <td>Invia l’eccedenza a un’altra pagina tramite <code>overflow.continueIn</code> (<code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> o <code>'page:&lt;id&gt;'</code>), inserisce il segno di continuazione al taglio e fa proseguire il resto sulla pagina di arrivo (vedi <a href="#quando-il-testo-prosegue">Quando il testo prosegue</a>). Testo e immagini tornano al 100 %, poiché ciò che non entra prosegue comunque. Non viene emesso alcun avviso.</td>
     </tr>
   </tbody>
 </table>
 
-Una cornice che può proseguire in un’altra pagina fa questo passo prima: dopo `redistribute`, prima di `scaleImages` e `shrinkText`. Un articolo composto su più pagine mantiene un solo corpo, e la sua ultima pagina non è composta più piccola delle precedenti. Le sue immagini e il suo testo si riducono solo quando non può proseguire: nell’ultima pagina che la continuazione può aggiungere, o quando la cornice che riceverebbe il resto non ne prende nulla. `fit.preferContinue: false` mantiene l’ordine della tabella, per un riquadro che deve perdere qualche punto piuttosto che aggiungere una pagina.
+Le cornici configurate per proseguire su un’altra pagina eseguono `continue` in anticipo: subito dopo `redistribute` e prima di `scaleImages` e `shrinkText`. In questo modo un articolo su più pagine conserva un corpo uniforme dall’inizio alla fine invece di rimpicciolirsi sull’ultima pagina. Testo e immagini vengono scalati solo quando proseguire non è più possibile — sull’ultima pagina di continuazione ammessa, o se la cornice di destinazione non riesce ad accogliere neppure una riga. Con `fit.preferContinue: false` vale invece l’ordine della tabella, utile per un riquadro a cui è meglio far perdere un paio di punti piuttosto che aggiungere un’altra pagina.
 
-Quando nessun passo fa entrare il contenuto, la cornice viene tagliata al piede, conserva le scale raggiunte e l’impaginazione segnala `frameOverflow`. Una cornice di una pagina aggiunta che non prende nulla del contenuto che riceve non lo rimanda avanti (aggiungerebbe pagine all’infinito): segnala anch’essa `frameOverflow`, con `continue` fra i passi tentati. Ogni passo reimpagina l’intera pagina, quindi il risultato dipende solo da quella pagina: lo stesso input dà la stessa pagina, le cornici che eccedono vengono trattate nell’ordine del modello e una modifica a una pagina composta lascia tutte le altre come erano. Le impostazioni sono in [Configurazione › Quando il contenuto non entra](/it/docs/configuration-composed-pages#quando-il-contenuto-non-entra).
+Se neppure l’ultimo passo basta, la cornice viene tagliata al piede mantenendo le scale raggiunte e genera l’avviso `frameOverflow`. Allo stesso modo, se la cornice su una pagina di continuazione non riesce ad accogliere nulla, Postext si ferma per evitare cicli infiniti ed emette `frameOverflow` includendo `continue` tra i passi tentati. Ogni tentativo reimpagina da capo la pagina composta, garantendo risultati deterministici e isolati: a parità di sorgente si ottiene sempre la stessa pagina, le cornici in eccesso vengono risolte nell’ordine del modello e la modifica di una pagina composta non altera mai le altre. Per le opzioni di configurazione consulta [Configurazione › Quando il contenuto non entra](/it/docs/configuration-composed-pages#quando-il-contenuto-non-entra).
 
 ### L’avviso e le sue proposte
 
-`frameOverflow` indica la pagina, il modello, la cornice e la lingua del documento, così una pagina che entra in spagnolo ed eccede in catalano lo dice, ed elenca i passi tentati. Ogni proposta è un dato, `{ kind, path, value }`: `path` è il puntatore JSON dell’impostazione da cambiare e `value` il valore da darle, calcolato su quanto manca.
+`frameOverflow` specifica pagina, modello, cornice e lingua del documento — segnalando subito quando un contenuto entra in spagnolo ma trabocca in catalano — insieme ai passi già tentati. Ogni proposta è un oggetto strutturato `{ kind, path, value }`, che abbina il puntatore JSON dell’impostazione da correggere al valore esatto calcolato sulla pagina:
 
 <table>
   <thead>
@@ -506,42 +514,42 @@ Quando nessun passo fa entrare il contenuto, la cornice viene tagliata al piede,
   <tbody>
     <tr>
       <td><code>allowShrink</code></td>
-      <td><code>fit.minScale</code> della cornice: la scala del testo più grande, a passi del 2,5 % fino al 50 %, con cui il contenuto entra, provata sulla pagina. Se quella scala divide una parola più larga della cornice, la proposta indica la scala minore più grande con cui il contenuto entra e ogni parola resta intera, con <code>word: 'whole'</code>; se nessuna fino al 50 % la tiene intera, resta la più grande che entra, con <code>word: 'divided'</code>. Con <code>fit.shrinkText: false</code>, <code>also</code> la attiva.</td>
+      <td>Imposta <code>fit.minScale</code> della cornice alla scala più alta (provata a passi del 2,5 % fino al 50 %) con cui il testo entra nella pagina. Se a quella scala una parola più larga della cornice si spezzerebbe, cerca la scala subito inferiore che mantiene intere tutte le parole e segnala <code>word: 'whole'</code>; se nessuna fino al 50 % ci riesce, mantiene la scala maggiore che entra con <code>word: 'divided'</code>. Se <code>fit.shrinkText</code> è <code>false</code>, il campo <code>also</code> abilita anche la riduzione del testo.</td>
     </tr>
     <tr>
       <td><code>raiseMax</code></td>
-      <td><code>maxHeight</code> della cornice: la sua altezza più quanto manca, in millimetri interi. Proposta solo quando la pagina ha lo spazio, cosa che viene provata sulla pagina.</td>
+      <td>Alza <code>maxHeight</code> della cornice all’altezza attuale più lo scarto mancante arrotondato al millimetro intero; viene offerta solo se una prova diretta conferma che sulla pagina c’è spazio.</td>
     </tr>
     <tr>
       <td><code>lowerMin</code></td>
-      <td><code>minHeight</code> di un’altra cornice del gruppo (<code>frame</code>) che sta al suo minimo anche se il suo contenuto richiede meno spazio: abbassato di quanto manca, mai sotto il suo contenuto. Provata sulla pagina.</td>
+      <td>Abbassa il <code>minHeight</code> di una cornice sorella nello stesso gruppo (<code>frame</code>) che al momento occupa più spazio del proprio contenuto, sottraendo lo scarto senza mai scendere sotto il necessario. Verificata sulla pagina.</td>
     </tr>
     <tr>
       <td><code>continueNextPage</code></td>
-      <td><code>overflow.continueIn</code> della cornice, impostato a <code>'next-page'</code>.</td>
+      <td>Imposta <code>overflow.continueIn</code> della cornice su <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>useTemplate</code></td>
-      <td>Un altro modello del libro, con una cornice dello stesso nome, in cui il contenuto entra così com’è, provato sulla pagina nell’ordine di <code>pageTemplates</code>. La prova compone la pagina come farebbe la build con quel modello: gli slot per cui non ha una cornice vanno alla sua cornice di flusso, si percorre la sua scala, e viene proposto solo se nessuna cornice eccede e nulla prosegue in un’altra pagina (da postext 1.39). Una pagina aggiunta per continuazione non riceve questa proposta. È una modifica al Markdown: <code>sourceStart</code> e <code>sourceEnd</code> danno l’intervallo del valore <code>template</code> del blocco della pagina.</td>
+      <td>Suggerisce un altro modello presente in <code>pageTemplates</code> (provato in ordine di dichiarazione) provvisto di una cornice omonima in cui il contenuto entra così com’è. La prova simula l’intera composizione con quel modello — dirottando sulla cornice di flusso gli slot mancanti ed eseguendo la sua sequenza di adattamento — e propone il cambio solo se nessuna cornice trabocca o prosegue altrove (da Postext 1.39). Le pagine aggiunte per continuazione non ricevono questa proposta. Poiché agisce sul Markdown, <code>sourceStart</code> e <code>sourceEnd</code> puntano al valore <code>template</code> del blocco di pagina.</td>
     </tr>
     <tr>
       <td><code>shortenText</code></td>
-      <td>Quanti caratteri tagliare, all’incirca: le righe che non entrano, per i caratteri per riga della cornice. L’intervallo è il contenuto della cornice.</td>
+      <td>Stima all’incirca quanti caratteri tagliare in base alle righe escluse e ai caratteri per riga della cornice, puntando al contenuto della cornice nel Markdown.</td>
     </tr>
   </tbody>
 </table>
 
-`postext check` stampa l’avviso con i passi e le proposte descritti a parole, e `--json` riporta gli stessi dati nel campo `data` dell’avviso:
+`postext check` formatta avviso, passi tentati e proposte in testo leggibile, mentre `--json` espone l’intera struttura sotto `data`:
 
 ```text
 warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template "tema" (ca) is 4.2 mm short of its content after free space, text down to 90 % — the rest is cut at the frame's foot; to fit: let its text shrink to 85 % (fit.minScale: 0.85); or raise maxHeight to 68 mm; or continue on the next page (overflow.continueIn: "next-page"); or cut about 180 characters (page 17, offset 412)
 ```
 
-Il pannello **Verifiche** mostra la stessa voce nella lingua dell’interfaccia.
+Il pannello **Verifiche** della Sandbox mostra lo stesso messaggio tradotto nella lingua dell’interfaccia.
 
 ## Quando il testo prosegue
 
-Una cornice può mandare ciò che non riesce a contenere in una pagina aggiunta dopo la sua pagina composta, o in una pagina più avanti nel libro. La regola è l’`overflow.continueIn` della cornice:
+Anziché tagliare o rimpicciolire il testo, una cornice può farlo proseguire su una nuova pagina inserita subito dopo oppure saltare direttamente a una pagina più avanti nel libro tramite `overflow.continueIn`:
 
 <table>
   <thead>
@@ -553,19 +561,19 @@ Una cornice può mandare ciò che non riesce a contenere in una pagina aggiunta 
   <tbody>
     <tr>
       <td><code>'#frame'</code></td>
-      <td>In un’altra cornice della stessa pagina, come con <code>next</code> (vedi <a href="#concatenare-le-cornici">Concatenare le cornici</a>).</td>
+      <td>In un’altra cornice sulla stessa pagina, esattamente come <code>next</code> (vedi <a href="#concatenare-le-cornici">Concatenare le cornici</a>).</td>
     </tr>
     <tr>
       <td><code>'next-page'</code></td>
-      <td>Nella stessa cornice, in una pagina aggiunta dopo questa e costruita con l’<code>overflowTemplate</code> del modello. Se manca, la pagina è lo stesso modello impaginato di nuovo, in cui viene riempita solo quella cornice: le altre cornici non occupano spazio (la loro altezza segue il contenuto vuoto ed escono dai loro gruppi), così la cornice comincia vicino alla testa della pagina; la decorazione e le testatine sono quelle del modello.</td>
+      <td>Nella stessa cornice su una nuova pagina inserita subito dopo, costruita con l’<code>overflowTemplate</code> del modello. Se <code>overflowTemplate</code> manca, Postext riapplica il modello corrente riempiendo solo quella cornice: le altre non occupano spazio (chiudendosi sul contenuto vuoto ed uscendo dai gruppi), così la ripresa inizia vicino alla testa della pagina mantenendo decorazione e testatine del modello.</td>
     </tr>
     <tr>
       <td><code>'template:&lt;id&gt;'</code></td>
-      <td>In una pagina di quel modello.</td>
+      <td>Su una nuova pagina creata con il modello indicato.</td>
     </tr>
     <tr>
       <td><code>'page:&lt;id&gt;'</code></td>
-      <td>In una cornice del blocco di pagina <code>::::page&#123;id="&lt;id&gt;"&#125;</code> che viene più avanti, scavalcando le pagine in mezzo (vedi <a href="#saltare-a-una-pagina-più-avanti">Saltare a una pagina più avanti</a>).</td>
+      <td>In una cornice del blocco <code>::::page&#123;id="&lt;id&gt;"&#125;</code> che compare più avanti nel libro, saltando le pagine intermedie (vedi <a href="#saltare-a-una-pagina-più-avanti">Saltare a una pagina più avanti</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -579,19 +587,19 @@ Una cornice può mandare ciò che non riesce a contenere in una pagina aggiunta 
   "frames": [ { "name": "dinero", "style": "caja-azul" } ] }
 ```
 
-Proseguire è un passo della [sequenza di reimpaginazione](#quando-il-contenuto-ancora-non-entra): una cornice prima cresce e si fa spazio nel suo gruppo, e quando questo non basta viene tagliata al piede, prima che le sue immagini o il suo testo si riducano (a meno che il suo `fit.preferContinue` sia `false`). Testo e immagini restano alla dimensione piena, il pezzo si chiude con il segno di continuazione e il resto prosegue dalla riga in cui è stato tagliato, spezzato di nuovo alla larghezza della cornice che lo riceve. Non si perde né si ripete nulla, e non viene emesso alcun avviso.
+La continuazione fa parte della [sequenza di adattamento](#quando-il-contenuto-ancora-non-entra): una cornice prima cresce e cerca spazio nel proprio gruppo; se non basta, viene spezzata al piede prima di ridurre testo o immagini (a meno che `fit.preferContinue` sia `false`). Caratteri e immagini restano al 100 %, l’ultima riga chiude con il segno di continuazione e il seguito riparte dalla riga tagliata, ricomposto alla giustezza della cornice di destinazione senza perdere né ripetere nulla e senza emettere avvisi.
 
-- **Quale cornice lo riceve.** Nella pagina aggiunta il contenuto prosegue nella cornice con lo stesso nome; se il modello non ne ha una, nella sua cornice di flusso; altrimenti nella sua prima cornice ancora libera. Un articolo che scorre in cornici concatenate con `next` prosegue dove comincia la sua catena: il resto della terza di tre colonne concatenate prosegue nella prima colonna della pagina aggiunta (la cornice con il nome della testa della catena, altrimenti la cornice di flusso), così un modello di testo corrente che prosegue in se stesso riempie ogni colonna di ogni pagina. Più cornici di una pagina che proseguono verso lo stesso modello condividono una sola pagina aggiunta quando quel modello ha una cornice per ciascuna; altrimenti la successiva riceve una pagina tutta sua. Una cornice della pagina aggiunta che non riceve nulla resta vuota.
-- **Di pagina in pagina.** Un pezzo che ancora non entra prosegue di nuovo, nella pagina aggiunta seguente, con l’`overflow.continueIn` della cornice se lì ne ha uno, altrimenti con la regola che ce lo ha portato. Una pagina composta aggiunge al massimo 16 pagine di seguito; quello che ancora non entra nell’ultima viene tagliato e segnalato come [`frameContinuationLimit`](#framecontinuationlimit). Una cornice di una pagina aggiunta troppo piccola per prenderne anche solo una parte segnala `frameOverflow` invece di aggiungere pagine.
-- **Dove si taglia il pezzo.** Come nella pagina: un titolo resta con le sue prime righe e un elenco tiene due voci da ciascuna parte (vedi [Concatenare le cornici](#concatenare-le-cornici)). Quando nulla del riquadro entra nella pagina, prosegue il riquadro intero, linguetta compresa: la pagina non resta con una linguetta e un segno sopra un pezzo vuoto. Non occupa spazio nella pagina che lascia e, se lo spazio per le risposte sotto di esso lì non manterrebbe la sua misura, il riquadro prosegue intero insieme a quello.
-- **Che cosa conservano le pagine.** La cornice tagliata rinuncia per prima allo spazio del suo gruppo, così le cornici che la seguono mantengono la loro dimensione. Quando il resto prosegue nello stesso modello impaginato di nuovo, le cornici vuote che la seguono subito nella sua pila (lo spazio per le risposte sotto un riquadro di attività: cornici che non ricevono contenuto) vanno con essa. Nella pagina non occupano spazio; nella pagina aggiunta mantengono la loro dimensione sotto il resto del riquadro, con la decorazione ancorata a esse. Le altre cornici di quella pagina aggiunta non occupano spazio e la loro decorazione non viene disegnata, e una pila mantiene il posto che la sua prima cornice ha nel modello, così il resto del riquadro comincia dove comincia la pila, lontano dall’occhiello e dalla testatina della pagina.
-- **Pagine come le altre.** Le pagine aggiunte sono pagine del libro: sono numerate, portano le testatine del loro modello (o quelle della sezione), prendono le `variants` del loro lato, e l’`{attr.x}` del blocco della pagina arriva ancora alla loro decorazione. Un modello di proseguimento con `spread: true` si apre sul verso seguente, preceduto se serve da una pagina bianca di parità, e prende il recto successivo; una doppia pagina il cui `overflowTemplate` è una pagina singola prosegue su pagine singole. Il testo dopo il blocco della pagina comincia nella pagina che segue l’ultima pagina aggiunta.
-- **Id.** Una cornice dell’n-esima pagina aggiunta è `cp0:<name>~<n>`; la cornice che riceve il contenuto prende il nome dalla cornice della pagina composta originale che per prima lo ha mandato avanti (`cp0:dinero~1`, `cp0:dinero~2`), così una selezione mantiene il suo elemento qualunque sia la cornice che lo riceve. Ogni cornice registra la cornice da cui prosegue o in cui continua (`continuedFrom`, `continuesTo`), il `VDTPage.composed.continuationOf` della pagina è l’indice della pagina composta originale, e i blocchi dei pezzi portano l’id del riquadro con `-cont-<n>`, come quelli dei riquadri divisi.
-- **Reimpaginazione.** Una pagina composta il cui contenuto prosegue viene impaginata da capo, con le sue pagine aggiunte, a ogni build: la cache delle pagine conserva solo le pagine il cui contenuto resta su di esse.
+- **Scelta della cornice di arrivo.** Sulla pagina di continuazione l’eccedenza entra nella cornice con lo stesso nome; se manca, nella cornice di flusso del modello oppure nella prima cornice libera. Se un testo scorre in una catena `next`, la ripresa punta alla *testa* della catena: così il seguito della terza di tre colonne riparte dalla prima colonna della pagina aggiunta, permettendo a un modello multicolonna che continua su se stesso di riempire tutte le colonne di ogni pagina. Se più cornici della pagina proseguono verso lo stesso modello, condividono una sola pagina aggiunta quando il modello offre uno slot per ciascuna; altrimenti ciascuna ottiene una pagina propria. Eventuali cornici inutilizzate sulla pagina aggiunta restano vuote.
+- **Di pagina in pagina.** Se il seguito eccede ancora la pagina aggiunta, prosegue ulteriormente secondo l’`overflow.continueIn` della cornice di arrivo (o ripetendo la regola originaria). Ogni pagina composta può generare fino a 16 pagine di continuazione consecutive; l’eventuale eccedenza residua sulla sedicesima viene tagliata e segnalata con [`frameContinuationLimit`](#framecontinuationlimit). Se la cornice di continuazione è troppo piccola per accogliere anche una sola riga, Postext si ferma ed emette `frameOverflow`.
+- **Punti di taglio puliti.** I tagli seguono le norme editoriali del testo corrente: un titolo resta legato alle prime righe che introduce, e un elenco mantiene almeno due voci da ciascun lato (vedi [Concatenare le cornici](#concatenare-le-cornici)). Se nemmeno l’inizio di un riquadro entra sulla pagina di partenza, si sposta l’intero riquadro — linguetta inclusa — per evitare di lasciare una linguetta orfana sopra un riquadro vuoto. In quel caso non lascia alcun vuoto nella pagina che abbandona e, se un’area riservata alle risposte sotto di esso si comprimerebbe troppo, riquadro e area delle risposte traslocano insieme.
+- **Geometria della pila preservata.** La cornice spezzata cede per prima lo spazio disponibile nel proprio gruppo, lasciando invariate le cornici successive. Quando il seguito riusa lo stesso modello, eventuali cornici vuote subito sotto nella pila (come lo spazio rigato per le risposte sotto un esercizio) la seguono: si azzerano sulla pagina d’origine e ricompaiono a misura piena sotto il resto del riquadro nella pagina aggiunta, insieme alla decorazione ancorata. Le altre cornici inutilizzate della pagina aggiunta non occupano spazio e nascondono la propria decorazione, mentre la pila mantiene l’altezza di partenza dichiarata nel modello affinché il seguito non risalga sopra occhielli e testatine.
+- **Pagine del libro a tutti gli effetti.** Le pagine aggiunte partecipano alla numerazione, ricevono testatine del modello (o di sezione), applicano le `variants` del proprio lato e leggono gli `{attr.x}` del blocco originario. Se `overflowTemplate` imposta `spread: true`, si apre sul verso successivo (inserendo un bianco di parità se serve) e occupa anche il recto seguente; al contrario, una doppia pagina con `overflowTemplate` a pagina singola prosegue su pagine singole. Il testo successivo al blocco `::::page` riprende sempre dopo l’ultima pagina aggiunta.
+- **Identificatori stabili.** Le cornici sull’*n*-esima pagina aggiunta prendono id della forma `cp0:<name>~<n>`, ereditando il nome della cornice di partenza (`cp0:dinero~1`, `cp0:dinero~2`) così che le selezioni dell’editor sopravvivano tra le pagine. Ogni cornice registra i collegamenti `continuedFrom` e `continuesTo`, `VDTPage.composed.continuationOf` conserva l’indice della pagina d’origine e i blocchi divisi assumono il suffisso `-cont-<n>`, come i riquadri spezzati ordinari.
+- **Ricalcolo completo.** Poiché la continuazione abbraccia più fogli, qualsiasi pagina composta che prosegue viene ricalcolata insieme alle sue pagine aggiunte a ogni compilazione; la cache conserva soltanto le pagine composte autoconclusive.
 
 ### Saltare a una pagina più avanti
 
-Un articolo di rivista che supera le sue pagine salta a una pagina più avanti, scavalcando altri articoli: «continua a pagina 47». `overflow.continueIn: 'page:<id>'` manda il resto al blocco di pagina con quell’`id`, ovunque venga più avanti nel capitolo:
+Nelle riviste un articolo lungo salta spesso oltre altri articoli: «Continua a pagina 47». Con `overflow.continueIn: 'page:<id>'` l’eccedenza salta direttamente al blocco di pagina con quell’`id`, ovunque si trovi più avanti:
 
 ```markdown
 ::::page{template="articulo" sigue="p47"}
@@ -613,16 +621,16 @@ Un articolo di rivista che supera le sue pagine salta a una pagina più avanti, 
     "mark": "Continua a pagina {page}", "fromMark": "Segue da pagina {page}" } }
 ```
 
-- **Quale pagina.** `<id>` può essere `{attr.name}`, letto dal blocco della pagina in cui si trova l’articolo: così un solo modello di articolo serve per tutti gli articoli, e il Markdown dice dove salta ciascuno.
-- **Quale cornice.** Quella indicata da `'page:<id>#<frame>'`; senza nome, la cornice con il nome della testa della catena che invia, altrimenti la prima cornice che il contenuto proprio di quella pagina lascia vuota. La pagina mantiene il suo contenuto nelle altre cornici.
-- **Dopo il salto.** Quello che quella cornice non riesce a contenere prosegue in pagine aggiunte dopo la pagina di arrivo, come farebbe `'next-page'` da lì; anche un articolo che nella pagina di arrivo non trova nessuna cornice libera prosegue in quelle pagine.
-- **Id e collegamenti.** Le cornici della pagina di arrivo mantengono i loro id (`cp2:resto`). Il `continuesTo` della cornice che invia e il `continuedFrom` della cornice che riceve collegano i pezzi, e il registro di reimpaginazione della pagina di partenza riporta «cuerpo continued on page 47». L’EPUB a layout fluido e il PDF taggato leggono l’articolo tutto di seguito.
-- **Una pagina che non segue.** Un id che nessun blocco di pagina successivo ha genera [`continueTargetMissing`](#continuetargetmissing), e il resto prosegue nella pagina seguente.
-- **In un file di capitolo successivo.** Una rivista tenuta con un file di capitolo per articolo rimanda allo stesso modo: la pagina con l’`id` può trovarsi in un capitolo successivo del libro (da postext 1.41). Il capitolo che invia consegna il resto, e il capitolo che ha la pagina lo compone nella cornice che quella pagina lascia libera, come compone un salto dentro un solo file. Le note, i numeri dei titoli e delle figure e i rimandi del resto mantengono i numeri che ha dato loro il capitolo d’origine, e i segni stampano i numeri di pagina del libro: «Segue a pagina 47» indica la pagina come l’ha stampata il capitolo che la contiene, a prescindere da quante pagine aggiungano i capitoli intermedi. Un clic sulle parole arrivate da un altro capitolo mette il cursore nel Markdown del capitolo in cui sono state scritte. Più articoli inviati a una stessa pagina occupano le sue cornici libere nell’ordine dei capitoli. Modificare l’articolo reimpagina il capitolo che ha la pagina; modificare un capitolo intermedio no. Il PDF taggato legge il resto nella sua pagina, dopo ciò che la pagina contiene da sé, e l’EPUB a layout fluido nel capitolo che ha la pagina. Il resto è composto con la tipografia del testo del libro, non con quella di una sezione con stile del capitolo che ha la pagina, e un marcatore d’indice, un’ancora o un titolo scritti nel resto compaiono (nell’indice analitico, nell’indice e nei rimandi, e come destinazione nel PDF) nella pagina in cui il capitolo che ha la pagina compone quelle parole, non nella pagina in cui comincia l’articolo (da postext 1.42). Nel canvas della Sandbox, la selezione e il cursore dell’editor del capitolo che invia vengono disegnati sulle parole arrivate da lì.
+- **Destinazioni dinamiche.** `<id>` accetta segnaposto `{attr.name}` letti dal blocco della pagina di partenza: un unico modello di articolo serve così per tutta la rivista, mentre il Markdown decide dove salta ciascun pezzo.
+- **Cornice di destinazione.** Usa `'page:<id>#<frame>'` per indicare una cornice precisa; omettendo `#<frame>`, Postext cerca una cornice con il nome della testa della catena di partenza oppure sceglie la prima cornice lasciata vuota dai contenuti propri della pagina di arrivo, lasciando intatte le altre cornici della pagina.
+- **Eccedenza dopo il salto.** Se l’articolo trabocca ancora nella pagina di arrivo (o non vi trova cornici libere), il resto prosegue su pagine aggiunte subito dopo la pagina di destinazione, esattamente come per `'next-page'`.
+- **Id e ordine di lettura.** Le cornici della pagina di arrivo conservano i propri id (`cp2:resto`), collegate tramite `continuesTo` e `continuedFrom`, mentre il registro di reimpaginazione della pagina di partenza annota «cuerpo continued on page 47». EPUB a layout fluido e PDF taggato ricuciono l’articolo in un unico flusso continuo.
+- **Destinazione mancante.** Se nessuna pagina successiva possiede quell’`id`, Postext emette [`continueTargetMissing`](#continuetargetmissing) e ripiega sulla continuazione nella pagina seguente.
+- **Salti tra file di capitolo diversi.** Da Postext 1.41 una rivista organizzata con un file per articolo può saltare da un capitolo a uno successivo. Il capitolo di partenza consegna l’eccedenza e quello di arrivo la compone nella cornice libera: note a piè di pagina, numerazione di titoli, figure e rimandi conservano la sequenza del capitolo d’origine, mentre i segni di continuazione stampano il numero di pagina reale del volume a prescindere da quante pagine intermedie vi siano in mezzo. Un clic sul testo trasferito nella Sandbox riporta il cursore al Markdown del capitolo d’origine, e selezione e cursore si disegnano direttamente sulle righe arrivate sul foglio. Più articoli indirizzati alla stessa pagina ne occupano le cornici libere in ordine di capitolo; modificare l’articolo di partenza reimpagina solo il capitolo di destinazione senza toccare i capitoli intermedi. In uscita, il PDF taggato legge il seguito sulla pagina di destinazione dopo il contenuto proprio di quella pagina, mentre l’EPUB a layout fluido lo colloca nel capitolo di destinazione. Il testo trasferito mantiene la tipografia base del libro anziché ereditare stili di sezione del capitolo di arrivo, e da Postext 1.42 eventuali voci d’indice, ancore o titoli al suo interno risultano alla pagina effettiva in cui vengono composti, non a quella di inizio dell’articolo.
 
 ### Il segno di continuazione
 
-`overflow.mark` stabilisce le parole alla fine di un pezzo tagliato:
+`overflow.mark` controlla la dicitura stampata al piede di una cornice interrotta:
 
 <table>
   <thead>
@@ -634,28 +642,30 @@ Un articolo di rivista che supera le sue pagine salta a una pagina più avanti, 
   <tbody>
     <tr>
       <td>non impostato</td>
-      <td>Le parole di continuazione dello stile della cornice (<code>continuesMarker</code> del suo stile di riquadro), che seguono la lingua del documento: «Continued» in inglese, «Continúa» in spagnolo, «Continua» in catalano, italiano e portoghese, «À suivre» in francese, «Wird fortgesetzt» in tedesco, «接下页» in cinese, «次ページへ続く» in giapponese, «يتبع» in arabo, «Συνεχίζεται» in greco, «Продолжение на след. стр.» in russo. Sono le parole delle tabelle e dei riquadri divisi.</td>
+      <td>Usa il <code>continuesMarker</code> dello stile di riquadro, localizzato nella lingua del documento: «Continued» in inglese, «Continúa» in spagnolo, «Continua» in catalano, italiano e portoghese, «À suivre» in francese, «Wird fortgesetzt» in tedesco, «接下页» in cinese, «次ページへ続く» in giapponese, «يتبع» in arabo, «Συνεχίζεται» in greco e «Продолжение на след. стр.» in russo (lo stesso valore predefinito di tabelle e riquadri spezzati).</td>
     </tr>
     <tr>
       <td>una stringa</td>
-      <td>Proprio quelle parole: <code>"continua alla pagina seguente"</code>. <code>&#123;page&#125;</code> vi indica il numero della pagina in cui prosegue il resto, così come è stampato: <code>"Continua a pagina &#123;page&#125;"</code>.</td>
+      <td>Stampa esattamente il testo indicato, per esempio <code>"continua alla pagina seguente"</code>. Inserendo <code>&#123;page&#125;</code> viene stampato il numero effettivo della pagina di arrivo: <code>"Continua a pagina &#123;page&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>false</code></td>
-      <td>Nessun segno; il pezzo contiene una riga in più.</td>
+      <td>Omette del tutto il segno, lasciando spazio per una riga di testo in più dentro la cornice.</td>
     </tr>
   </tbody>
 </table>
 
-Un segno può contenere `{page}`: il numero stampato della pagina dove prosegue il resto, come lo scrive una rivista (`mark: "Continua a pagina {page}"`). Vale per una pagina aggiunta (`'next-page'`, `'template:<id>'`) e per un blocco di pagina successivo a cui l’articolo salta (`'page:<id>'`). I numeri si completano quando le pagine sono già numerate.
+Il segnaposto `{page}` funziona tanto con le pagine inserite (`'next-page'`, `'template:<id>'`) quanto con i salti in avanti (`'page:<id>'`), e si risolve automaticamente una volta completata la numerazione delle pagine.
 
-Il segno si compone sotto l’ultima riga del pezzo, nel carattere del testo del riquadro, allineato e inclinato come dicono `continuesMarkerAlign` e `continuesMarkerItalic` dello stile (a destra e in corsivo per impostazione predefinita). Fa parte dell’apparato di impaginazione: l’EPUB a layout fluido lo omette, il PDF taggato lo marca come artefatto. Una cornice concatenata con `next` nella stessa pagina non porta segno.
+Il segno viene composto sotto l’ultima riga del frammento, nel carattere del corpo del riquadro, con l’allineamento e l’inclinazione dettati da `continuesMarkerAlign` e `continuesMarkerItalic` (a destra e in corsivo per impostazione predefinita). Trattandosi di apparato di impaginazione, l’EPUB a layout fluido lo omette e il PDF taggato lo marca come artefatto. Le cornici concatenate con `next` sulla stessa pagina non mostrano alcun segno.
 
-Il pezzo nell’altra pagina si apre senza la linguetta e il titolo della cornice, come le parti successive di un riquadro diviso. `overflow.fromMark` stabilisce parole in testa al pezzo, dove `{page}` è il numero della pagina da cui viene: `"Segue da pagina {page}"`. Il `fromMark` della cornice che riceve prevale su quello della cornice che invia; se nessuno dei due è impostato, il pezzo si apre senza parole. Uno stile con `repeatTitle: true` vi ripete il titolo seguito dal suo `continuedSuffix` («(segue)» in italiano). Entrambi i segni si compongono nel carattere del testo del riquadro, allineati e inclinati come il segno finale, e fanno parte dell’apparato di impaginazione.
+Sulla pagina di arrivo il frammento riprende senza ripetere linguetta e titolo della cornice, proprio come le parti successive di un riquadro diviso. Con `overflow.fromMark` puoi stampare una dicitura di ripresa in testa al frammento (dove `{page}` indica la pagina di provenienza, es. `"Segue da pagina {page}"`): tra le due cornici prevale il `fromMark` della cornice di arrivo, e se entrambi sono omessi non viene stampato nulla. Se lo stile imposta `repeatTitle: true`, viene invece ripetuto il titolo seguito dal `continuedSuffix` («(segue)» in italiano). Entrambi i segni usano il carattere, l’allineamento e lo stile del riquadro e sono trattati come apparato di impaginazione.
 
 ## Registro di reimpaginazione
 
-Ogni pagina composta tiene un registro di ciò che l’impaginazione ha cambiato rispetto al disegno del modello: quale cornice è cresciuta, ha ceduto spazio o si è spostata, di quanto, e quale cornice ha provocato il cambiamento. Se il testo di una pagina entra nel suo modello, il registro resta vuoto. Una cornice con altezza `auto` e senza `minHeight` non dichiara un’altezza propria: nel registro non cresce mai, e le cornici ancorate a essa non si spostano mai, per quanto si allunghi il suo testo (l’occhiello di una rivista con le colonne appese sotto). Datele come `minHeight` l’altezza a cui è disegnata perché entrambe le cose vengano registrate. La prova di carico del Ricettario (C38) confronta invece queste cornici con l’impaginazione del testo così com’è scritto.
+Ogni pagina composta registra in un **registro di reimpaginazione** ciò che l’impaginazione ha modificato rispetto al disegno statico del modello: quale cornice si è espansa, ha ceduto spazio o si è spostata, di quanti millimetri e per effetto di quale altra cornice. Se tutto entra nei limiti previsti dal modello, il registro resta vuoto.
+
+Ricorda che una cornice con altezza `auto` priva di `minHeight` non dichiara un’altezza di partenza: non registra quindi eventi `grew`, né le cornici ancorate sotto di essa registrano `moved` (comodo per un occhiello di lunghezza variabile sopra delle colonne). Se vuoi tracciarne crescita e spostamenti, imposta come `minHeight` l’altezza con cui è disegnata nel modello (la prova di carico C38 del Ricettario confronta invece queste cornici con la composizione sul testo non espanso).
 
 ```text
 dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; ahorro moved down 13.9 mm
@@ -671,56 +681,58 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
   <tbody>
     <tr>
       <td><code>grew</code></td>
-      <td>La cornice è più alta (o, con <code>axis: 'x'</code>, più larga) di quanto dichiarato: <code>fromMm</code> è la dimensione dichiarata, <code>toMm</code> quella ottenuta.</td>
+      <td>La cornice si è espansa in altezza (o in larghezza con <code>axis: 'x'</code>) oltre quanto dichiarato: <code>fromMm</code> è la misura prevista e <code>toMm</code> quella finale.</td>
     </tr>
     <tr>
       <td><code>resized</code></td>
-      <td>La cornice è più piccola di quanto dichiarato: ha ceduto spazio a <code>cause</code>.</td>
+      <td>La cornice si è ristretta sotto la misura dichiarata, cedendo spazio a <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Il bordo superiore della cornice (con <code>axis: 'x'</code>, quello sinistro) si è spostato, in mm dal bordo del foglio; <code>cause</code> è la cornice la cui crescita l’ha spostata.</td>
+      <td>Il bordo superiore della cornice (o sinistro con <code>axis: 'x'</code>) si è spostato rispetto al foglio in millimetri, spinto da <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>imageScaled</code></td>
-      <td>La sequenza di reimpaginazione ha portato le immagini della cornice a <code>scale</code>; <code>cause</code> è la cornice del gruppo che aveva bisogno dello spazio, quando è un’altra.</td>
+      <td>La sequenza di adattamento ha ridotto le immagini della cornice alla scala <code>scale</code>; <code>cause</code> nomina la cornice del gruppo che richiedeva spazio, se diversa.</td>
     </tr>
     <tr>
       <td><code>textScaled</code></td>
-      <td>La sequenza di reimpaginazione ha portato il testo della cornice a <code>scale</code>.</td>
+      <td>La sequenza di adattamento ha ridotto il testo della cornice alla scala <code>scale</code>.</td>
     </tr>
     <tr>
       <td><code>continued</code></td>
-      <td>Il contenuto della cornice prosegue in una pagina aggiunta dopo questa: <code>toPage</code> è l’indice di quella pagina nel documento e <code>toFrame</code> l’id della cornice che lo riceve (<code>cp0:dinero&#126;1</code>). A parole: «dinero continued on page 9», con il numero stampato della pagina.</td>
+      <td>L’eccedenza prosegue su una pagina aggiunta: <code>toPage</code> è l’indice della pagina nel documento e <code>toFrame</code> l’id della cornice di arrivo (<code>cp0:dinero&#126;1</code>). Forma discorsiva: «dinero continued on page 9» con il numero stampato.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
-      <td>Il contenuto non è entrato: <code>toMm</code> è l’altezza tagliata, come in <code>frameOverflow</code>.</td>
+      <td>Il contenuto non è entrato: <code>toMm</code> riporta l’altezza tagliata, come in <code>frameOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>covered</code></td>
-      <td>Una parte della cornice sta sotto <code>cause</code>, la cornice disegnata sopra di essa: <code>areaMm2</code> è l’area nascosta, come in <code>frameCovered</code>. A parole: «card lies under cutout (25.3 mm²)». Da postext 1.48.</td>
+      <td>Una parte della cornice giace sotto <code>cause</code>, disegnata più in alto: <code>areaMm2</code> indica l’area nascosta, come in <code>frameCovered</code>. Forma discorsiva: «card lies under cutout (25.3 mm²)» (da Postext 1.48).</td>
     </tr>
     <tr>
       <td><code>outside</code></td>
-      <td>La cornice esce di <code>toMm</code> oltre <code>past</code>: <code>'trim'</code>, <code>'bleed'</code> o <code>'#name'</code>, la cornice o il gruppo dentro cui è ancorata, come in <code>frameOutsideArea</code>. A parole: «note runs 26 mm past card». Da postext 1.48.</td>
+      <td>La cornice sporge di <code>toMm</code> oltre <code>past</code> (<code>'trim'</code>, <code>'bleed'</code> oppure <code>'#name'</code> per la cornice o il gruppo contenitore), come in <code>frameOutsideArea</code>. Forma discorsiva: «note runs 26 mm past card» (da Postext 1.48).</td>
     </tr>
     <tr>
       <td><code>connectorDropped</code></td>
-      <td>Un connettore (<code>cause</code>, il suo id) ha tralasciato la sua estremità su <code>frame</code>, un riquadro che la pagina non mostra: ridotto a zero, facoltativo e vuoto, una scheda oltre gli elementi della pagina, o un punto dell’immagine che la sua cornice taglia fuori. È una nota, non un avviso. A parole: «connector ramas left out izq (not on the page)». Da postext 1.48.</td>
+      <td>Un connettore (<code>cause</code>, il suo id) ha omesso il terminale su <code>frame</code> perché assente dalla pagina (ridotto a zero, facoltativo e vuoto, scheda oltre il conteggio della pagina o punto tagliato fuori dall’immagine). È una nota informativa, non un avviso. Forma discorsiva: «connector ramas left out izq (not on the page)» (da Postext 1.48).</td>
     </tr>
   </tbody>
 </table>
 
-Le variazioni inferiori al mezzo millimetro non compaiono, e ogni variazione viene arrotondata una sola volta al decimo di millimetro, così le cornici che si sono spostate insieme riportano lo stesso valore. La decorazione che segue una cornice non viene elencata.
+Le variazioni inferiori a 0,5 mm vengono omesse, e le misure sono arrotondate una sola volta al decimo di millimetro affinché le cornici che si spostano insieme mostrino scostamenti identici. La decorazione che segue una cornice non viene elencata a parte.
 
-`postext check` stampa, dopo gli avvisi, una riga `reflow` per ogni pagina composta che ha eventi. Con `--json` il rapporto contiene un array `reflow` con una voce per pagina: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` e `lines` (gli eventi descritti a parole).
+Dopo gli avvisi, `postext check` stampa una riga `reflow` per ogni pagina composta con eventi registrati. Con `--json`, il rapporto include un array `reflow` con una voce per pagina: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` e `lines` (le descrizioni discorsive).
 
-Dal codice, il registro è `VDTPage.composed.log`, e ogni cornice conserva in `VDTFrame.declaredRect` il riquadro dichiarato dal suo modello, quando è diverso da `rect`. `composedReflowLog(doc)` restituisce le voci che stampa `postext check`, e `describeReflowEvent(event)` descrive a parole un singolo evento; `describeFitStep(step)` e `describeFrameOverflowProposal(proposal)` fanno lo stesso per un passo della sequenza e per una proposta. Una cornice il cui testo è stato ridotto dalla sequenza ha `VDTFrame.scale` minore di 1: i suoi blocchi sono impaginati in un riquadro `1 / scale` volte più grande (`frameContentRect(frame)`) e `frameMatrix(frame)` li porta sul foglio; la scala delle sue immagini è `VDTFrame.imageScale`.
+Da codice, leggi il registro in `VDTPage.composed.log`; quando una cornice si sposta o cambia misura, `VDTFrame.declaredRect` conserva il rettangolo originale del modello accanto al `rect` effettivo. Le funzioni `composedReflowLog(doc)`, `describeReflowEvent(event)`, `describeFitStep(step)` e `describeFrameOverflowProposal(proposal)` traducono rispettivamente log, passi e proposte in testo leggibile. Se la sequenza di adattamento scala il testo (`VDTFrame.scale` minore di 1), i blocchi vengono composti in un riquadro virtuale grande `1 / scale` (`frameContentRect(frame)`) e riportati sul foglio tramite `frameMatrix(frame)`; la scala delle immagini è in `VDTFrame.imageScale`.
 
 ## Doppie pagine
 
-Un modello con `spread: true` è un solo foglio di due pagine affiancate: una fascia che attraversa il dorso, una striscia di immagini da un bordo esterno all’altro, schede da una parte e dall’altra. La riga di apertura della pagina lo indica con `spread`:
+Un modello con `spread: true` fonde due facciate affiancate in un unico foglio continuo — ideale per una linea del tempo che scavalca la piega, una striscia panoramica da bordo esterno a bordo esterno o schede distribuite tra pagina sinistra e destra. Nel Markdown si dichiara aggiungendo `spread` al blocco di pagina:
+
+<Illustration name="ComposedSpread" data='{"title":"Anatomia di una doppia pagina composta","desc":"Un foglio doppio riunisce pagina sinistra e destra con una fascia al vivo sul dorso e margini interni ed esterni distinti.","caption":"Con spread: true entrambi i lati condividono il foglio e le fasce attraversano il dorso senza tagli.","verso":"Pagina sinistra (verso)","recto":"Pagina destra (recto)","spine":"Dorso","bleedBand":"Fascia al vivo continua sul dorso","innerMargin":"Zona sicura del dorso","outerMargin":"Margine esterno"}' />
 
 ```md
 ::::page{template="linea-tiempo" spread}
@@ -736,73 +748,79 @@ Con relojes de máquina
 ::::
 ```
 
-- **Dove comincia.** Una doppia pagina comincia su una pagina pari (la sinistra in un libro che si legge da sinistra a destra, la destra in uno che si legge da destra a sinistra) e prende anche la dispari che segue. Se il testo precedente finisce su una pagina pari, quella dopo resta bianca (un bianco di parità, come prima di una doppia pagina a fumetti), così le due metà stanno una di fronte all’altra. Il testo dopo la chiusura comincia sulla pagina dopo la dispari.
-- **Un solo foglio.** Le cornici vengono collocate su un foglio largo quanto le due pagine. L’area `content` va dal margine esterno di una pagina a quello dell’altra, con i due margini interni dentro; `trim` sono le due pagine rifilate affiancate; `bleed` aggiunge l’abbondanza in testa, al piede e sui due bordi esterni, mai al dorso. Una `grid` divide tutta la larghezza: sei colonne ne mettono tre su ogni pagina. In un libro che si legge da destra a sinistra il foglio è specchiato come le sue pagine, quindi la prima colonna sta sulla pagina destra.
-- **Il margine del dorso.** `gutter` è una fascia di quella larghezza centrata sul dorso. Una cornice senza `crossGutter: true` ne resta fuori: una cornice che attraversa tutta la fascia viene tagliata al suo bordo, dalla parte del suo centro, e una il cui bordo interno cade nella fascia ne esce intera. Un’altezza `auto` si misura alla larghezza ridotta, e il registro di reimpaginazione della pagina annota il cambiamento (`resized` o `moved`, con causa `gutter`). Senza `gutter` la fascia è il dorso stesso, quindi attraversano la piega solo le cornici che lo chiedono.
-- **Sopra il dorso.** Una cornice con `crossGutter: true` può attraversarlo. Il suo testo si legge una sola volta, sulla pagina che contiene il centro della cornice; la pagina affiancata disegna la propria metà della cornice, tagliata al suo foglio, così una fascia o un’immagine si legge in un pezzo solo a libro aperto. Un PDF con tag marca quella metà come artefatto, l’HTML la nasconde alle tecnologie assistive, e selezione e ricerca trovano il testo una volta.
-- **La decorazione** si compone una volta su tutto il foglio e si taglia al dorso allo stesso modo: uno sfondo, una scheda da una pagina all’altra, una testatina sulla pagina destra. Un elemento ancorato a `#cornice` segue quella cornice sulla pagina in cui cade. Una doppia pagina non prende `variants`, perché ha entrambi i lati; `header` e `footer` valgono su ciascuna delle sue pagine come su qualsiasi pagina.
+- **Lato di apertura e parità.** Una doppia pagina si apre sempre su un verso (la pagina sinistra nei libri da sinistra a destra, la pagina destra in quelli da destra a sinistra) e prosegue sul recto affiancato. Se il testo precedente termina su un verso, Postext inserisce un bianco di parità (come davanti a una doppia tavola a fumetti) affinché le due metà risultino affacciate. Il testo dopo la chiusura riprende sulla pagina successiva al recto.
+- **Un unico foglio di coordinate.** Le cornici si distribuiscono sull’intera larghezza congiunta delle due pagine: l’area `content` va dal margine esterno di una facciata a quello dell’altra (comprendendo entrambi i margini interni al dorso); `trim` corrisponde ai due fogli rifilati affiancati; `bleed` aggiunge l’abbondanza in testa, al piede e sui due bordi esterni, mai sul dorso. Una `grid` suddivide l’intera ampiezza (sei colonne ne collocano tre per pagina). Nei libri da destra a sinistra il foglio si specchia automaticamente, ponendo la prima colonna sulla facciata destra.
+- **Zona sicura al dorso.** Impostare `gutter` riserva una fascia di rispetto centrata sulla piega. Ogni cornice priva di `crossGutter: true` ne resta fuori: quelle che attraversano l’intera fascia vengono rifilate sul lato in cui cade il loro centro, mentre quelle il cui margine interno sfiora la fascia rientrano interamente al sicuro. Le altezze `auto` si ricalcolano sulla larghezza ridotta e il registro annota la variazione (`resized` o `moved`, con causa `gutter`). Senza un `gutter` esplicito funge da confine la linea del dorso stesso, quindi solo le cornici che lo richiedono attraversano la piega.
+- **Attraversare il dorso.** Una cornice con `crossGutter: true` scavalca liberamente la piega. Il testo compare una volta sola nell’ordine di lettura sulla facciata che ospita il centro della cornice, mentre la facciata opposta ne disegna la metà visiva rifilata al dorso — così fasce e panorami scorrono senza interruzioni a libro aperto. Il PDF taggato marca la metà riflessa come artefatto, l’HTML la nasconde alle tecnologie assistive e ricerca e selezione trovano il testo una sola volta.
+- **Decorazione e testatine.** La decorazione si compone sull’intero foglio doppio tagliandosi al dorso: perfetta per sfondi al vivo, schede a cavallo della piega o testatine asimmetriche. Un elemento ancorato a `#cornice` segue la cornice sulla facciata in cui cade. Le doppie pagine non usano `variants`, perché includono già entrambi i lati, mentre `header` e `footer` si applicano a ciascuna metà come di consueto.
 
-Nel canvas, nella vista a doppia pagina della Sandbox e nel Folio le due pagine stanno affiancate. Il PDF ha due pagine, ognuna rifilata alla sua abbondanza. L’EPUB a layout fisso dà loro `page-spread-left` e `page-spread-right` con `rendition:spread-both`, perché un lettore le mostri insieme in entrambi gli orientamenti. L’EPUB a layout fluido legge le cornici come in ogni pagina composta, nell’ordine del Markdown.
+Nel canvas, nella vista a doppia pagina della Sandbox e in Folio le due pagine appaiono affiancate. L’esportazione PDF produce due pagine distinte, ciascuna con la propria abbondanza. L’EPUB a layout fisso assegna `page-spread-left` e `page-spread-right` insieme a `rendition:spread-both` per mantenerle affiancate nei lettori, mentre l’EPUB a layout fluido legge le cornici linearmente nell’ordine del Markdown.
 
 ### spreadMismatch
 
-**Causa.** La riga di apertura della pagina e il suo modello non concordano: la riga di apertura ha `spread` e il modello occupa una sola pagina, oppure il modello è una doppia pagina (per il suo `spread: true` o tramite `extends`) e alla riga di apertura manca. Decide il modello: un modello a doppia pagina viene composto su due pagine affiancate, qualsiasi altro su una. L’avviso indica il modello, l’indicatore della riga di apertura (`fence`) e quello del modello (`templateSpread`), e punta all’attributo `spread`, o al nome del modello quando la riga di apertura non lo ha.
+**Causa.** L’attributo sul blocco di pagina e quello del modello discordano: il blocco dichiara `spread` per un modello a pagina singola, oppure lo omette per un modello a doppia pagina (direttamente o ereditato via `extends`). Decide sempre il modello: i modelli a doppia pagina compongono su due facciate affiancate, tutti gli altri su una sola. L’avviso riporta modello, stato sul blocco (`fence`) e sul modello (`templateSpread`), puntando all’attributo `spread` o al nome del modello se l’attributo manca.
 
-**Correzione.** Fai concordare la riga di apertura con il modello: scrivi `spread` nella riga di apertura di un modello a doppia pagina, toglilo da quella di un modello a pagina singola, o scegli un altro modello.
+**Correzione.** Allinea il blocco di pagina al modello: aggiungi `spread` se usi un modello a doppia pagina, toglilo per un modello a pagina singola oppure scegli un altro modello.
 
 ## Migrare un libro con il testo negli stili
 
-Un libro fatto prima delle pagine composte può tenere il testo delle sue pagine in stili di titolo: un titolo nascosto in ogni pagina la cui testatina colloca ogni testo dove lo aveva la pagina stampata. La verifica *Testo contenuto nella configurazione* lo segnala. Nella Sandbox, **Sposta il testo nel Markdown** nel pannello **Verifiche** fa di ogni disegno di pagina un modello di pagina con le cornici dove stavano i testi, e di ogni pagina un blocco di pagina con il suo testo negli slot `:::frame`; mostra ogni pagina prima e dopo, e si può annullare. Vedi [Spostare il testo nel Markdown](/it/docs/sandbox-composed-pages#spostare-il-testo-nel-markdown). Dal codice, `moveTextToMarkdown({ config, chapters, metadata }, options)` fa lo stesso e restituisce la nuova configurazione, i capitoli e un resoconto.
+I volumi realizzati prima dell’introduzione delle pagine composte conservavano talvolta il testo delle pagine dentro stili di titolo: un titolo nascosto per ciascuna pagina, la cui testatina collocava manualmente ogni blocco alle coordinate volute. La verifica *Testo contenuto nella configurazione* intercetta automaticamente questi casi.
 
-Con `labelsOnPictures: true` (da postext 1.38), le parole che una grafica posava su un’immagine diventano le etichette di quell’immagine invece di cornici: un testo di una riga e al massimo quattro parole, non più grande di tre quarti del testo corrente (`labelsOnPictures: { maxFontSize }` fissa un altro limite), il cui riquadro sta dentro un’immagine della stessa grafica. L’immagine lascia la decorazione per una cornice nel riquadro in cui era disegnata, con un `:::figure` e una riga `::label` per testo, e ogni testo diventa un’ancora della risorsa dell’immagine nel punto in cui la grafica lo collocava (la sua prima linea di base, il lato che indica il suo allineamento, la larghezza del suo riquadro), con uno stile di etichetta per il suo aspetto. Passate le `resources` del libro nell’input: il risultato le restituisce con le ancore (`result.resources`), e una bitmap più piccola del riquadro su cui la grafica la stirava riceve la `resolution` che la porta a quella larghezza. Un’immagine mostrata su più pagine condivide le sue ancore. Il campo `labels` del rapporto conta immagini, etichette, ancore e stili di etichetta. La finestra della Sandbox la offre come opzione, disattivata finché non la attivi, quando il libro ha parole da trasformare in etichette. Quando la grafica disegnava una decorazione sopra l’immagine (un cartiglio che attraversa la carta) e nessuna sotto, la cornice dell’immagine passa al livello `-1`, sotto la decorazione, e il cartiglio resta sopra la carta (da postext 1.40). Con decorazione anche sotto l’immagine, o sopra una delle sue etichette, un solo livello non può rispettare entrambi gli ordini: la cornice resta al livello 0 e la pagina è segnalata come una che può apparire diversa (`overPicture`).
+Nella Sandbox, fai clic su **Sposta il testo nel Markdown** nel pannello **Verifiche** per convertire ogni disegno di pagina in un modello di pagina (con cornici corrispondenti ai blocchi originali) e riscrivere ogni pagina come blocco `::::page` con slot `:::frame`; la finestra mostra l’anteprima prima e dopo su ogni pagina e consente l’annullamento completo (vedi [Spostare il testo nel Markdown](/it/docs/sandbox-composed-pages#spostare-il-testo-nel-markdown)). Da codice, `moveTextToMarkdown({ config, chapters, metadata }, options)` esegue esattamente la stessa migrazione restituendo configurazione aggiornata, capitoli e rapporto.
+
+Impostando `labelsOnPictures: true` (da Postext 1.38), le diciture brevi posate sopra un’immagine diventano etichette native anziché cornici autonome: la regola si applica ai testi su una sola riga di al massimo quattro parole, non più grandi di tre quarti del corpo corrente (personalizzabile con `labelsOnPictures: { maxFontSize }`), il cui riquadro ricade dentro un’immagine della stessa grafica. Postext sposta l’immagine dalla decorazione a una cornice contenente `:::figure` e una riga `::label` per ciascuna scritta, trasformando ogni scritta in un’ancora sulla risorsa alle coordinate originali (prima linea di base, lato di allineamento e larghezza del riquadro) con il relativo stile di etichetta.
+
+Passa anche le `resources` del libro in ingresso: `result.resources` le restituirà già dotate delle ancore; inoltre, eventuali bitmap più piccole del riquadro su cui erano stirate ricevono una `resolution` adeguata a quella larghezza di stampa, e le immagini riutilizzate su più pagine condividono le proprie ancore. Il campo `labels` del rapporto conteggia immagini, etichette, ancore e stili creati; nella Sandbox l’opzione compare disattivata per default ogni volta che vengono rilevate diciture convertibili.
+
+Da Postext 1.40, se la grafica originale disegnava una decorazione *sopra* l’immagine (per esempio un cartiglio che attraversa una carta geografica) e nulla sotto di essa, la cornice dell’immagine scende al livello `-1`, così la decorazione resta in primo piano. Quando invece vi sono decorazioni sia sotto sia sopra l’immagine — oppure sopra una sua etichetta — un solo livello non può rispettare entrambi gli ordini: la cornice rimane al livello 0 e la pagina viene segnalata con `overPicture` per il controllo visivo.
 
 ## Dal codice
 
-`composedPages(blocks)` legge i blocchi analizzati di un capitolo (`parseMarkdownWithIssues(markdown).blocks`) e restituisce, in ordine, un nodo per ogni blocco di pagina: il suo `template`, `spread`, `attrs` con l’intervallo di sorgente di ogni valore (`attrSources`), il suo `fenceIndex` (il numero d’ordine del blocco nel capitolo, uguale in ogni lingua), `slots` (gli indici dei blocchi di ogni slot, nell’ordine del Markdown), `unassigned` (i blocchi senza slot) e l’intervallo di sorgente dell’intera pagina. Un blocco porta lo slot che indica in `ContentBlock.slot`, con l’intervallo di sorgente del valore; una figura è un `resourceBlock` il cui `figure` contiene i suoi attributi e le sue etichette, ciascuna con il suo testo, i suoi span in linea e una mappa che la riporta alla sua sorgente nel Markdown. `checkComposedSlots(pages, config)` restituisce i tre avvisi sugli slot per quelle pagine.
+`composedPages(blocks)` legge i blocchi analizzati di un capitolo (`parseMarkdownWithIssues(markdown).blocks`) e restituisce in sequenza un descrittore per ciascun blocco di pagina: `template`, `spread`, `attrs` con gli intervalli nel sorgente (`attrSources`), `fenceIndex` (indice ordinale del blocco nel capitolo, identico in ogni lingua), `slots` (indici dei blocchi per ciascuno slot nell’ordine del Markdown), `unassigned` (blocchi privi di slot) e intervallo sorgente dell’intera pagina. I singoli blocchi conservano slot e intervallo su `ContentBlock.slot`, mentre le figure compaiono come nodi `resourceBlock` la cui proprietà `figure` espone attributi ed etichette (complete di testo, span in linea e mappa verso il Markdown). Passando pagine e configurazione a `checkComposedSlots(pages, config)` esegui subito i controlli statici sugli slot.
 
-Dopo l’impaginazione, il `VDTPage.composed` di una pagina composta registra il suo modello, la variante applicata, gli attributi del blocco della pagina e, per ogni cornice, il suo id (`cp0:dinero`: il numero d’ordine del blocco di pagina e il nome della cornice, uguale in ogni lingua), il suo riquadro, il livello, la rotazione, l’altezza del contenuto che non è entrato (`overflowPx`), la cornice da cui prosegue o in cui prosegue, il suo percorso nella configurazione (`/pageTemplates/0/frames/2`) e gli id dei suoi blocchi. Questi blocchi sono normali blocchi di riquadro in `page.floats` e `doc.blocks`, con i loro intervalli di sorgente, così un clic in una cornice non ruotata dell’anteprima della Sandbox porta al suo Markdown. `composedPaintOrder(page)` dà l’ordine in cui un renderer disegna le cornici e la decorazione, e `frameMatrix(frame)` la rotazione di una cornice.
+Dopo l’impaginazione, `VDTPage.composed` conserva il modello risolto, l’eventuale variante applicata, gli attributi del blocco di pagina e i metadati di ciascuna cornice: id stabile (`cp0:dinero`, uguale in tutte le lingue), rettangolo, livello, rotazione, altezza tagliata (`overflowPx`), collegamenti di continuazione, puntatore alla configurazione (`/pageTemplates/0/frames/2`) ed elenchi di blocchi. Questi ultimi sono normali blocchi di riquadro in `page.floats` e `doc.blocks` completi di intervallo sorgente, così un clic su una cornice dritta nell’anteprima della Sandbox porta subito alla riga giusta nel Markdown. `composedPaintOrder(page)` restituisce l’ordine di disegno di cornici e decorazione, mentre `frameMatrix(frame)` fornisce la matrice di rotazione della cornice.
 
 ## Mappa delle origini
 
-Tutto ciò che una pagina composta disegna sa dove è scritto: un editor può andare da un punto della pagina al Markdown o alla configurazione, e da un tratto del Markdown a ciò che è diventato sulla pagina.
+Ogni segno grafico su una pagina composta sa esattamente dove è stato definito: un editor può risalire da un qualsiasi punto della pagina al Markdown o al JSON della configurazione, e viceversa evidenziare sul foglio ciò che un intervallo di Markdown ha prodotto.
 
-`sourceAt(doc, pageIndex, x, y)` riceve un punto di una pagina impaginata, in pixel di pagina dall’angolo superiore sinistro del foglio, e restituisce ciò che vi si trova, dall’interno verso l’esterno: ogni elemento seguito da quelli che lo contengono. Un carattere di un riquadro arriva con la sua riga, il suo paragrafo, la sua cornice, i gruppi della cornice e il modello; una parola della decorazione, con il suo elemento grafico, la decorazione e il modello. Ogni elemento ha un `level`, un `id` stabile, una `source` e, quasi sempre, il suo `rect` sulla pagina (diritto, prima del `rotate` di una cornice ruotata).
+`sourceAt(doc, pageIndex, x, y)` accetta coordinate in pixel di pagina dall’angolo superiore sinistro del foglio e restituisce la catena degli elementi colpiti dall’interno verso l’esterno: un clic su un carattere in un riquadro restituisce glifo, riga, paragrafo, cornice, gruppi e modello; un clic su un testo decorativo restituisce elemento grafico, slot di decorazione e modello. Ogni nodo porta con sé `level`, `id` stabile, `source` e — quasi sempre — il `rect` dritto sul foglio prima dell’eventuale rotazione `rotate`.
 
-In una pagina da destra a sinistra o verticale, le cornici stanno nel riferimento del flusso della pagina, che il foglio mostra specchiato o ruotato di un quarto di giro; la decorazione e le testatine restano sul foglio. `sourceAt` riceve sempre punti del foglio e li riporta per le cornici. Un elemento il cui `rect` è nel riferimento del flusso arriva con `flow: true`, in `sourceAt` come in `elementsForSource` e `findElement`; `flowRectToPage(page, rect)` ne dà il riquadro sul foglio e `flowToPage(page, x, y)` un punto. Fino a postext 1.38 un punto del foglio su una cornice di una pagina così trovava solo il modello.
+Nelle pagine da destra a sinistra o verticali le cornici risiedono nello spazio di coordinate del flusso (specchiato o ruotato di un quarto di giro rispetto al foglio), mentre decorazione e testatine restano nelle coordinate fisiche del foglio. `sourceAt` accetta sempre coordinate del foglio e le proietta automaticamente nello spazio delle cornici. Ogni elemento il cui `rect` è espresso nello spazio del flusso porta il flag `flow: true` in `sourceAt`, `elementsForSource` e `findElement`; puoi riconvertirlo alle coordinate fisiche del foglio con `flowRectToPage(page, rect)` o `flowToPage(page, x, y)`. Fino a Postext 1.38, interrogare una cornice in una pagina RTL o verticale restituiva soltanto il modello.
 
 <table>
   <thead>
     <tr>
       <th style={{ width: '170px' }}>Origine</th>
       <th>Campi</th>
-      <th>La portano</th>
+      <th>Elementi associati</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td><code>start</code>, <code>end</code> (posizioni nel file del capitolo, front matter compreso), <code>file</code></td>
-      <td>un carattere (un chip, un rimando o una formula interi quando il carattere è uno di essi), una riga, un paragrafo o una voce di elenco, il riquadro che lo racchiude</td>
+      <td><code>start</code>, <code>end</code> (offset nel file del capitolo, front matter compreso), <code>file</code></td>
+      <td>un glifo (singolo carattere, oppure un intero chip, rimando o formula), una riga, un paragrafo o una voce di elenco, e il riquadro che li racchiude</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td><code>path</code>, un puntatore JSON</td>
-      <td>una cornice (<code>/pageTemplates/0/frames/2</code>), un gruppo, il modello, un elemento grafico della decorazione o delle testatine e dei piè di pagina (<code>/footer/elements/0</code>) e il suo slot</td>
+      <td><code>path</code> (puntatore JSON)</td>
+      <td>una cornice (<code>/pageTemplates/0/frames/2</code>), un gruppo, il modello, oppure un elemento grafico nella decorazione o nelle testatine e piè di pagina (<code>/footer/elements/0</code>) con il relativo slot</td>
     </tr>
     <tr>
       <td><code>attr</code></td>
       <td><code>name</code>, <code>start</code>, <code>end</code>, <code>file</code></td>
-      <td>il testo che un elemento mostra con <code>&#123;attr.x&#125;</code> (il valore nella riga di apertura della pagina), la linguetta e il titolo di una cornice (il <code>label</code> e il <code>title</code> della sua riga di apertura <code>:::frame</code>), un’immagine scelta con <code>&#123;attr.x&#125;</code></td>
+      <td>testo interpolato via <code>&#123;attr.x&#125;</code> (che punta al valore sul blocco di pagina), linguetta e titolo di una cornice (<code>label</code> e <code>title</code> su <code>:::frame</code>), oppure un’immagine scelta via <code>&#123;attr.x&#125;</code></td>
     </tr>
     <tr>
       <td><code>resource</code></td>
       <td><code>resourceId</code>, <code>anchor</code></td>
-      <td>un’immagine in una cornice o nella decorazione; un’etichetta porta la sua ancora come <code>resourceId#anchorId</code></td>
+      <td>un’immagine in una cornice o nella decorazione; un’etichetta di figura indica la propria ancora come <code>resourceId#anchorId</code></td>
     </tr>
   </tbody>
 </table>
 
-I livelli, dall’interno verso l’esterno: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Una cornice e il modello portano anche `content`, il tratto di Markdown che contengono: il contenuto dello slot della cornice, l’intero blocco della pagina. `file` è il nome che l’applicazione ospite passa nelle opzioni (`{ file: 'tema-1.md' }`, oppure una funzione dell’indice di pagina per un documento cucito da più capitoli).
+I livelli si susseguono dall’interno verso l’esterno: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Cornici e modelli includono anche `content`, cioè l’intervallo Markdown dello slot o dell’intero blocco di pagina. `file` riflette il nome passato dall’applicazione ospite (`{ file: 'tema-1.md' }`, oppure una funzione dell’indice di pagina nei volumi composti da più capitoli).
 
 ```ts
 import { buildDocument, sourceAt, elementsForSource, findElement } from 'postext';
@@ -814,19 +832,19 @@ const chain = sourceAt(doc, 0, 640, 1180, { file: 'tema-1.md' });
 //   { level: 'frame', id: 'cp0:dinero', source: { kind: 'config', path: '/pageTemplates/0/frames/2' }, content: { start: 665, end: 942 } },
 //   { level: 'template', id: 'cp0', source: { kind: 'config', path: '/pageTemplates/0' } } ]
 
-elementsForSource(doc, 677, 690); // righe, blocchi, cornici, pagine e testi grafici toccati dal tratto
-findElement(doc, 'cp0:dinero');   // la stessa cornice dopo una nuova impaginazione, con il suo rect
+elementsForSource(doc, 677, 690); // righe, blocchi, cornici, pagine e testi grafici toccati dall’intervallo
+findElement(doc, 'cp0:dinero');   // ritrova la stessa cornice dopo una nuova impaginazione, completa di rect
 ```
 
-`elementsForSource(doc, start, end)` fa il percorso inverso e restituisce `{ pageIndex, element }` per ogni riga, blocco, cornice, pagina composta e testo grafico che il tratto tocca. Una riga che finisce sotto il piede della sua cornice arriva con `clipped: true`: sulla pagina è tagliata, nella mappa delle origini resta. In una doppia pagina, la metà di una cornice che attraversa il dorso e si legge sulla pagina affiancata risponde con gli identificatori dei blocchi che mostra e `facing: true`, in `sourceAt` e in `elementsForSource`. Lì `elementsForSource` dà a ogni pagina la cornice con la parte del suo riquadro che quella pagina disegna come `rect`, così una fascia che comincia vicino al dorso ha un punto da cliccare su entrambe le pagine. Un’etichetta di figura risponde al livello `label`, con il suo identificatore e la sua ancora, dovunque sia disegnata sull’immagine.
+`elementsForSource(doc, start, end)` compie il percorso inverso, restituendo `{ pageIndex, element }` per ogni riga, blocco, cornice, pagina composta e testo decorativo toccato dall’intervallo. Le righe tagliate al piede di una cornice restano comunque nella mappa contrassegnate con `clipped: true`. In una doppia pagina, la metà affacciata di una cornice che scavalca il dorso risponde sia a `sourceAt` sia a `elementsForSource` con gli id dei blocchi visibili e `facing: true`; `elementsForSource` fornisce a ciascuna facciata il `rect` effettivamente disegnato su quel lato, mantenendo cliccabili entrambe le metà. Le etichette delle figure rispondono al livello `label` con il proprio identificatore e la propria ancora dovunque si trovino sull’immagine.
 
-**Identificatori stabili.** Una pagina composta è `cp<n>`, con `n` l’ordinale del suo blocco nel capitolo; una cornice è `cp<n>:<cornice>` (con `~<k>` per il k-esimo pezzo del suo contenuto che prosegue su una pagina successiva), i suoi blocchi `cp<n>:<cornice>-c0`, `-c1`…, un gruppo `cp<n>:group:<nome>`, un elemento della decorazione o delle testatine `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, e un’etichetta di una figura `cp<n>:<slot>:label:<ancora>`. Nessuno dipende dalle posizioni o dalle parole, quindi un identificatore resta lo stesso dopo qualsiasi nuova impaginazione e in tutte le lingue del capitolo: una selezione sopravvive a una modifica, e la stessa cornice si ritrova nella traduzione. `findElement(doc, id)` ritrova l’elemento.
+**Identificatori stabili.** Ogni elemento usa un id deterministico indipendente da coordinate e testo: le pagine composte sono `cp<n>` (`n` è l’ordinale del blocco nel capitolo); le cornici `cp<n>:<cornice>` (con `~<k>` sulla *k*-esima pagina di continuazione); i loro blocchi `cp<n>:<cornice>-c0`, `-c1`…; i gruppi `cp<n>:group:<nome>`; gli elementi decorativi o di testatina `cp<n>:decoration:<id>`, `cp<n>:header:<id>` e `cp<n>:footer:<id>`; e le etichette di figura `cp<n>:<slot>:label:<ancora>`. Poiché restano invariati a ogni reimpaginazione e in ogni lingua, le selezioni sopravvivono alle modifiche e `findElement(doc, id)` ritrova immediatamente la stessa cornice anche nella traduzione.
 
-**Voci dell’indice.** Una riga di `:::toc` porta in `tocEntry.headingSource` la posizione del titolo che elenca nel corpo Markdown del suo capitolo (senza contare il front matter, come contano gli schemi); `sourceAt` la restituisce come `heading` sul blocco della riga.
+**Voci dell’indice.** Ogni riga di `:::toc` memorizza in `tocEntry.headingSource` l’offset del titolo elencato nel corpo Markdown del capitolo (escluso il front matter, coerentemente con lo schema del documento); `sourceAt` lo espone come `heading` sul blocco della riga.
 
-**Reimpaginare una sola pagina.** L’impaginazione di ogni pagina composta si conserva in base a ciò che legge: il modello, il Markdown della pagina, gli stili e i font, la lingua, il lato del foglio e la sua geometria. Un’impaginazione successiva che ritrova la stessa pagina (la passata seguente, una modifica altrove nel capitolo, il capitolo impaginato di nuovo nello stesso worker) la riprende così com’era. Una modifica dentro una pagina, o a un attributo della sua riga di apertura, reimpagina solo quella pagina; una modifica del modello reimpagina tutte le pagine che lo usano. Una pagina con note a piè di pagina, rimandi, citazioni o un indice si impagina di nuovo ogni volta, perché ciò che stampa dipende dal resto del libro. Anche una doppia pagina si impagina di nuovo ogni volta: le sue due pagine sono un solo foglio. `VDTComposedPage.layoutKey` è la chiave delle cornici di una pagina; `composedPagePaintKey(page)` vi aggiunge ciò che sta loro intorno (testatine e piè di pagina, decorazione, numero di pagina), così un’applicazione ospite può tenere i pixel che ha disegnato finché la chiave non cambia. Il canvas della Sandbox lo fa: una modifica su una pagina ridisegna quella pagina.
+**Cache di reimpaginazione per singola pagina.** Postext memorizza il layout di ciascuna pagina composta in base a tutto ciò da cui dipende: modello, Markdown della pagina, stili, font, lingua, lato del foglio e geometria. Nelle passate successive — o quando modifichi un altro capitolo o reimpagini nello stesso worker — le pagine invariate riutilizzano subito la cache. Modificare il contenuto o gli attributi di una pagina ricostruisce soltanto quella pagina; modificare il modello ricostruisce tutte le pagine che lo usano. Le pagine contenenti note a piè di pagina, rimandi, citazioni o un indice vengono sempre ricalcolate, poiché dipendono dal resto del volume; lo stesso vale per le doppie pagine, che formano un foglio unico. `VDTComposedPage.layoutKey` identifica le cornici di una pagina, mentre `composedPagePaintKey(page)` vi aggiunge gli elementi circostanti (testatine, piè di pagina, decorazione, folio), permettendo all’applicazione ospite — come fa il canvas della Sandbox — di conservare i pixel già renderizzati finché la chiave non cambia.
 
 ## Tavole a fumetti
 
-Una pagina di fumetto (`:::page{split}`) è una pagina composta le cui cornici sono generate dalla sua suddivisione: una per vignetta, con identificativi stabili `cm<n>:<nome>`, un poligono per una cella obliqua, uno stile di riquadro tramite `box` e Markdown distribuito in una vignetta di testo. Vedi [Fumetti › Tavole e pagine composte](/it/docs/comics#tavole-e-pagine-composte).
+Una tavola a fumetti (`:::page{split}`) è a tutti gli effetti una pagina composta le cui cornici nascono dalla suddivisione della griglia: una per vignetta, con id stabili `cm<n>:<nome>`, poligoni per eventuali celle oblique, stile di riquadro tramite `box` e Markdown distribuito nella vignetta di testo. Vedi [Fumetti › Tavole e pagine composte](/it/docs/comics#tavole-e-pagine-composte).
 

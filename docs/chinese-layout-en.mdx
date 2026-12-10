@@ -3,42 +3,44 @@
 export const metadata = {
   title: 'Chinese layout',
   sidebarTitle: 'Chinese layout',
-  description: 'How Postext sets Chinese, horizontally and vertically: regions, line breaking, punctuation widths, justification between characters, the character grid, right-bound books, upright numbers, marks, ruby, warichu, Chinese numerals and fonts',
+  description: 'Typesetting Chinese horizontally and vertically in Postext: regional defaults, line breaking, punctuation widths, inter-character justification, character grids, right-edge binding, tate-chu-yoko, ruby, warichu, numerals, and fonts',
   lang: 'en',
   lastUpdated: '2026-10-19',
   readingTime: '32 min',
   order: 32,
-  plainSummary: "This page explains how Postext lays out Chinese text. Chinese can run across the page in rows, or down the page in columns read from right to left. Mainland China, Taiwan and Hong Kong use slightly different rules for punctuation and line breaks, and Postext follows each set. The page also covers numbers inside up-and-down text, sound guides printed beside characters, notes in small type and which fonts to use. It ends with two complete examples and the limits that remain.",
+  plainSummary: "This page explains how Postext typesets Chinese books horizontally and vertically. You can set text across the page in rows or down the page in right-to-left columns bound on the right edge. Because Mainland China, Taiwan, and Hong Kong follow distinct punctuation and line-breaking conventions, Postext applies each region's rules automatically from your document locale. The guide also covers upright numbers in vertical text, ruby readings, warichu commentary, Chinese numerals, and font setup. Two complete book configurations and a summary of current limits round out the page.",
 };
 
 # Chinese layout
 
-**A Chinese page is a grid of square cells, and the rules that fill it depend on where the book is printed.**
+**A Chinese page is a grid of square cells, and the craft of filling it depends on where the book is published.**
 
-Postext sets Chinese across the page and down it, from one Markdown source and one configuration. The same engine places the punctuation of a mainland novel where GB/T 15834 puts it and that of a Taiwan edition where the Ministry of Education's handbook does, breaks their lines under each region's rules, adjusts the blank inside each mark, spreads a justified line between its characters, stands short numbers upright in a vertical column, and turns a book's spreads so that it opens from the right. This page explains what the engine does and which settings control it. The [configuration reference](/en/docs/configuration-east-asian#east-asian-typography) lists every key with its default, and the [document format](/en/docs/document-format-inline#chinese-marks-ruby-and-warichu) describes the markup.
+From one Markdown source and one configuration, Postext typesets Chinese both horizontally and vertically. The same engine positions mainland punctuation per GB/T 15834 and Taiwan punctuation per the Ministry of Education's handbook, enforces each region's line-breaking rules, compresses or preserves punctuation whitespace, justifies lines across inter-character gaps, stands short numbers upright in vertical columns, and flips book spreads so vertical editions open from the right.
 
-The rules follow the W3C *Requirements for Chinese Text Layout* ([clreq](https://www.w3.org/TR/clreq/)), cited below by section, and the national standards it draws on. The sources are listed at the end.
+This guide walks through how the engine works and which settings steer it. For every key and default value, see the [configuration reference](/en/docs/configuration-east-asian#east-asian-typography); for inline markup syntax, see [document format](/en/docs/document-format-inline#chinese-marks-ruby-and-warichu).
+
+Our rules follow the W3C *Requirements for Chinese Text Layout* ([clreq](https://www.w3.org/TR/clreq/)), cited by section throughout, alongside the national standards listed at the end of the page.
 
 <YouTubeVideo film="everyScript" />
 
 ## Cells, grids and regions
 
-A Han character fills a square one em wide and one em high, and so does every full-width punctuation mark: half an em of glyph and half an em of blank. Set solid, the characters line up down the page as well as along the line. That is why a Chinese type area is specified in characters and lines rather than millimetres: body size, characters per line, lines per page, the line gap and, with two columns, the gutter (clreq §7.1.1). A 28-character line at 10.5 pt is 294 pt wide, and every justified line of the book ends in the same cell.
+Every Han character occupies a square cell one em wide by one em tall—and so does every full-width punctuation mark, split into half an em of glyph and half an em of whitespace. Set solid, characters align down the page just as cleanly as they align along each row. That is why Chinese page geometry is traditionally specified in characters and lines rather than millimetres: body size, characters per line, lines per page, line gap, and (for multi-column layouts) gutter width (clreq §7.1.1). A 28-character line at 10.5 pt measures exactly 294 pt, and every justified line finishes cleanly in the same final cell.
 
-A horizontal page runs its lines left to right, top to bottom, and is bound on the left like a Western book. A vertical page runs its characters top to bottom and its lines from the right edge to the left; the book is bound on the right, so its first page is a left-hand page and its spreads read from right to left (clreq §7.1.1.1).
+A horizontal Chinese book sets lines left to right, stacked top to bottom, bound on the left like a Western book. A vertical book sets characters top to bottom in columns advancing from right to left, bound on the right edge—making page 1 a left-hand page and reading every spread from right to left (clreq §7.1.1.1).
 
 <Illustration name="ChinesePageModels" data='{"title": "Horizontal and vertical Chinese pages", "desc": "Two spreads. The horizontal book is bound on the left: page 2 on the left, page 3 on the right, lines running left to right and stacked from the top. The vertical book is bound on the right: page 2 on the right, page 3 on the left, characters running top to bottom in columns that advance from the right edge to the left.", "caption": "The same text, set horizontally and bound on the left, or vertically and bound on the right.", "horizontalTitle": "Horizontal, bound on the left", "verticalTitle": "Vertical, bound on the right", "spine": "spine", "lineDirection": "lines run left to right", "columnDirection": "columns run from the right", "pageOrder": "next page", "sample": "此開卷第一回也作者自云因曾歷過一番夢幻之後故將真事隱去"}' />
 
 ### Region before script
 
-Simplified and Traditional characters are a matter of spelling. The typographic rules follow the place of printing: a classic in Traditional characters printed in Beijing follows the mainland standard, and a Taiwan novel follows Taiwan's. clreq recommends that software "distinguish typographical rules by 'region' rather than 'Traditional or Simplified'" ([§1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script)), and Postext reads both from the document language, `config.locale`:
+Simplified and Traditional Chinese are orthographies, not typographic traditions. Typographic conventions follow the publishing region: a Traditional-character classic printed in Beijing follows mainland rules, whereas a Taiwan novel follows Taiwan's. Following clreq's guidance to "distinguish typographical rules by 'region' rather than 'Traditional or Simplified'" ([§1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script)), Postext reads script and region independently from `config.locale`:
 
-- The **script** picks the built-in words: 图 or 圖 for figures, （续） or （續） after a continued table caption, 见 or 見 in the index, and the numerals a heading template writes. `zh`, `zh-Hans`, `zh-CN` and `zh-SG` are Simplified; `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO` are Traditional.
-- The **region** picks the typographic defaults of the `cjk` key. CN, SG and MY are the mainland, TW is Taiwan, HK and MO are Hong Kong, and a tag without a region follows its script: `zh-Hant` reads as Taiwan, `zh` and `zh-Hans` as the mainland. `cjk.region` overrides it.
+- **Script** selects built-in localized labels—图 or 圖 for figures, （续） or （續） on continued table captions, 见 or 見 in indexes, and the numeral forms used in heading templates. `zh`, `zh-Hans`, `zh-CN`, and `zh-SG` resolve to Simplified; `zh-Hant`, `zh-TW`, `zh-HK`, and `zh-MO` resolve to Traditional.
+- **Region** selects the typographic defaults under `cjk`. `CN`, `SG`, and `MY` use mainland defaults; `TW` uses Taiwan; `HK` and `MO` use Hong Kong. When a tag omits a region, Postext infers it from the script (`zh-Hant` → Taiwan; `zh` and `zh-Hans` → mainland). You can always override it explicitly with `cjk.region`.
 
-Write the whole tag: `zh-Hans` or `zh-Hant`, and the region when you know it (`zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`). The same tag is declared in the HTML (`lang` on the document) and in the PDF (`/Lang`), and the browser and the PDF reader use it to choose the region's glyph shapes: Unicode gives 骨 one code point, and a mainland and a Taiwan font draw it differently. In a Chinese document hyphenation is off unless you turn it on for the Latin words.
+Always write the full BCP 47 tag when you know it—`zh-Hans` or `zh-Hant`, plus the region (`zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`). Postext propagates that same tag to HTML (`lang`) and PDF (`/Lang`) so browsers and PDF viewers select regional glyph shapes (for example, Unicode assigns 骨 one code point, yet mainland and Taiwan fonts draw its strokes differently). Hyphenation is disabled automatically in Chinese documents unless you enable it for embedded Latin words.
 
-The language is also the one the text is shaped in. A Chinese face draws other glyphs under a given language: Noto Serif SC sets a digit 0.47 em wide in Chinese and 0.55 em in a language it has no forms for. The layout measures in the document's language on every context, so a Chinese book breaks its lines the same on a Chinese page, on an English page that shows it and in a layout worker; the canvas paints in it, the HTML and the EPUB declare it, and the PDF shapes with the OpenType language system it maps to (`ZHS` for `zh-Hans`, `zh-CN` and `zh-SG`; `ZHT` for `zh-Hant` and `zh-TW`; `ZHH` for `zh-HK`); a run in another language says so (`:ltr[…]` with `lang=en`) and is measured in it. This is [`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text), the default since postext 1.30. With `'host'`, which a book stored before 1.30 keeps, the layout measures in the language of the page that hosts it, and a Chinese book can break its lines one way on a Chinese page and another on an English page that shows it or in a layout worker.
+**Consistent OpenType shaping language.** Regional fonts also adjust glyph metrics by language: Noto Serif SC sets a digit 0.47 em wide in Chinese versus 0.55 em in an unsupported language. To ensure a Chinese book breaks lines identically on a Chinese webpage, an English host page, and inside a background layout worker, Postext measures and shapes text using the document's own language (`bodyText.shapingLanguage: 'document'`, default since postext 1.30). Canvas paints in it, HTML and EPUB declare it, and PDF shapes with the matching OpenType language tag (`ZHS` for `zh-Hans`, `zh-CN`, `zh-SG`; `ZHT` for `zh-Hant`, `zh-TW`; `ZHH` for `zh-HK`). Inline runs in another language (such as `:ltr[…]` with `lang=en`) shape in their own language. Books saved prior to 1.30 retain `'host'`, which inherits the host page's language and can shift line breaks across environments. See [`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text).
 
 <table>
   <thead>
@@ -65,30 +67,32 @@ The language is also the one the text is shaped in. A Chinese face draws other g
   </tbody>
 </table>
 
-The last two rows follow the script, not the region. A classic in Traditional characters printed in Beijing (`zh-Hant-CN`) takes the mainland's line breaking and punctuation, and 圖, （續）, 見 and stroke-count groups; a Simplified book tagged for Hong Kong (`zh-Hans-HK`) takes 图 and pinyin groups.
+Notice that the last two rows follow the **script**, not the region. A Traditional-character edition published in Beijing (`zh-Hant-CN`) uses mainland line breaking and punctuation alongside 圖, （續）, 見 and stroke-count index groups; a Simplified edition tagged for Hong Kong (`zh-Hans-HK`) uses 图 and pinyin index groups.
 
-Japanese documents have a region of their own, `japan`, since postext 1.16: see [Japanese layout](/en/docs/japanese-layout). Korean documents get the no-hyphenation rule and the CJK composer, but no rules of their own yet: they are set with the mainland Chinese defaults, and a paragraph in hangul keeps the font's own quotes and dashes.
+Since postext 1.16, Japanese has its own dedicated region (`japan`)—see [Japanese layout](/en/docs/japanese-layout). Korean documents currently use the CJK composer with hyphenation disabled and mainland Chinese defaults, while keeping the font's native quotes and dashes inside Hangul paragraphs.
 
 ### The Markdown of a Chinese chapter
 
-Chinese text is written in the same Markdown as any other. A few rules make it comfortable:
+You author Chinese chapters in the exact same Markdown as any other language, with a few ergonomic touches built in for Chinese writers:
 
-- **Wrap lines anywhere.** A line end between two Chinese characters is dropped, as CSS drops it, so an editor that wraps at 80 columns adds no spaces to the text. Between two marks (`”⏎“`), the characters on either side of them decide. A space typed inside a line stays.
-- **Indent with the configuration.** The two-character first-line indent is `bodyText.firstLineIndent: { value: 2, unit: 'em' }`; the parser drops the ideographic spaces (U+3000) a paragraph starts with.
-- **Indent heads with the configuration too.** A heading set two cells in, with its turnover lines at the margin, as GB/T 9704 sets them, is `headings.levels[n].firstLineIndent: { value: 2, unit: 'em' }` (since postext 1.24). Ideographic spaces typed into a `numberingTemplate` would become part of the heading's number and print in the contents and the PDF bookmarks too.
-- **Type the markup in ASCII.** A Chinese input method gives `：：：`, `＃`, `［＾1］`, `｛…｝` and `＊＊`; they print as text, and the build reports each line as `fullwidthMarkup`, with the ASCII form to type. Attribute values may be quoted with “…” or 「…」 and may use `＝`, and heading attributes may follow the title with no space: `# 第一回{style="hui"}`. Keys stay ASCII; a key in Chinese (`作者=曹雪芹`) is dropped with an `attributeKeyInvalid` warning.
-- **Emphasis and ranges.** `_` and `__` work between Chinese characters (`中文_斜体_中文`). A `~` between two digits or two Chinese words is a range and stays as typed (`3~5天`, `周一~周五`).
-- **Ids and file names** keep Chinese letters: a chapter titled 第一回 is stored as `chapters/001-第一回.md`.
+- **Hard-wrap lines freely.** A newline between two Chinese characters collapses away (just as in CSS), so wrapping lines at 80 columns in your editor never introduces stray spaces. Across adjacent punctuation (`”⏎“`), the surrounding characters govern whether a space appears. Spaces typed inside a line are preserved.
+- **Indent via config, not spaces.** Configure the traditional two-character first-line indent with `bodyText.firstLineIndent: { value: 2, unit: 'em' }`; the parser automatically strips leading ideographic spaces (U+3000) from paragraphs.
+- **Indent headings via config too.** For GB/T 9704-style headings indented two cells on the first line with turnover lines flush at the margin, set `headings.levels[n].firstLineIndent: { value: 2, unit: 'em' }` (since postext 1.24). Avoid typing ideographic spaces inside `numberingTemplate`, as they would leak into the table of contents and PDF bookmarks.
+- **Keep markup syntax ASCII.** Full-width characters typed by a Chinese IME (`：：：`, `＃`, `［＾1］`, `｛…｝`, `＊＊`) render as literal text and trigger a `fullwidthMarkup` warning showing the ASCII equivalent. Attribute values, however, accept “…” or 「…」 quotes and `＝`, and heading attributes can attach directly with no space (`# 第一回{style="hui"}`). Attribute keys must remain ASCII—a Chinese key like `作者=曹雪芹` is ignored with an `attributeKeyInvalid` warning.
+- **Emphasis and numeric ranges.** Single and double underscores (`_` / `__`) work directly inside Chinese runs without surrounding spaces (`中文_斜体_中文`). A tilde `~` between digits or Chinese words stays a literal range (`3~5天`, `周一~周五`) rather than triggering strikethrough.
+- **Unicode IDs and filenames.** Chapter slugs preserve Chinese characters, so a chapter titled 第一回 saves cleanly as `chapters/001-第一回.md`.
 
-The directives for Chinese marks, ruby, warichu and orientation are described [below](#marks-and-annotations) and in the [document format](/en/docs/document-format-inline#chinese-marks-ruby-and-warichu).
+Directives for Chinese marks, ruby, warichu, and text orientation are covered [below](#marks-and-annotations) and in [document format](/en/docs/document-format-inline#chinese-marks-ruby-and-warichu).
 
 ## Horizontal composition
 
-A paragraph that holds more Chinese, Japanese or Korean characters than word spaces is set by the CJK composer. Only a space between two Latin words, numbers or signs counts as a word space: the spaces web text types around Latin words and numbers (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) do not, so such a sentence is composed as if it were written without them. The composer cuts the text into units (one per character, one per Latin word or number, one per two-em dash or ellipsis), measures each once, and fills the lines one after the other. There is nothing for an optimal search like Knuth–Plass to weigh: almost every gap between two characters is a place to break, and the rules below remove the few that are not. A Latin paragraph that quotes a Chinese title keeps Knuth–Plass and may break next to its Chinese characters under the same rules. Captions, table cells, footnotes and boxes break at the document's level too.
+Any paragraph containing more Chinese, Japanese, or Korean characters than word spaces routes through the **CJK composer**. Only spaces separating Latin words, numbers, or signs count as word spaces—the spacing web writers often type around embedded Latin words or dates (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) does not, so those sentences compose cleanly as Chinese prose.
+
+The composer breaks the paragraph into indivisible units (one per Han character, one per Latin word or number, one per two-em dash or ellipsis), measures each distinct unit once, and packs lines sequentially. Because almost every inter-character boundary is a legal break point, global Knuth–Plass optimization is unnecessary—the prohibited-break rules below simply filter out the few positions that must stay together. Conversely, a Latin paragraph quoting a Chinese title stays on Knuth–Plass while respecting the same CJK break rules beside its Chinese characters. Captions, table cells, footnotes, and callout boxes all obey the document's line-breaking level.
 
 ### Line breaking
 
-The line-start and line-end rules (避头尾) say which marks may not open a line and which may not close one. `cjk.lineBreak` picks one of the four levels of [clreq §6.1.1](https://www.w3.org/TR/clreq/#x6-1-1-prohibition-rules-for-line-start-and-line-end):
+Line-start and line-end prohibition rules (避头尾) prevent orphaned punctuation at the beginning or end of a line. Set `cjk.lineBreak` to any of the four levels defined in [clreq §6.1.1](https://www.w3.org/TR/clreq/#x6-1-1-prohibition-rules-for-line-start-and-line-end):
 
 <table>
   <thead>
@@ -99,28 +103,28 @@ The line-start and line-end rules (避头尾) say which marks may not open a lin
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>Nothing: newspapers in Taiwan and Hong Kong break anywhere.</td><td>Nothing.</td></tr>
+    <tr><td><code>none</code></td><td>Nothing (matches newspaper practice in Taiwan and Hong Kong, which breaks anywhere).</td><td>Nothing.</td></tr>
     <tr><td><code>basic</code></td><td>Pause and stop marks 、，；：。！？, closing quotes and brackets ”’」』）〕］》〉, connectors ～ and a single —, interpuncts ·‧・, iteration marks 々, units % ‰ ° ℃.</td><td>Opening quotes and brackets “‘「『（〔［《〈, currency signs ¥ $ €.</td></tr>
-    <tr><td><code>gb</code></td><td><code>basic</code> and the solidus ／ (GB/T 15834—2011 §5.1.9).</td><td><code>basic</code> and the solidus.</td></tr>
-    <tr><td><code>strict</code></td><td><code>gb</code> and the two-em marks —— ⸺ …… ⋯⋯.</td><td><code>gb</code>.</td></tr>
+    <tr><td><code>gb</code></td><td><code>basic</code> plus the full-width solidus ／ (GB/T 15834—2011 §5.1.9).</td><td><code>basic</code> plus the solidus.</td></tr>
+    <tr><td><code>strict</code></td><td><code>gb</code> plus two-em marks —— ⸺ …… ⋯⋯.</td><td><code>gb</code>.</td></tr>
   </tbody>
 </table>
 
-At every level a line never splits the two-em dash —— or the ellipsis ……, a number and its sign or unit (¥5,999, 50%, 120㎡, −3 ℃), a Latin word, or a number written in full-width digits (１２：３０); a footnote marker, a `:ref` and a superscript stay with the character before them; and a line never breaks before an ideographic space. A Latin word or a web address wider than the whole line is the one exception: the word is divided at a syllable, the address at one of its joints.
+At every level, Postext keeps indivisible sequences intact: two-em dashes (`——`), ellipses (`……`), numbers paired with signs or units (`¥5,999`, `50%`, `120㎡`, `−3 ℃`), Latin words, and full-width numerals (`１２：３０`). Footnote markers, `:ref` citations, and superscripts stay attached to the preceding character, and lines never break right before an ideographic space. Only a Latin word or URL wider than the entire measure breaks—at a syllable boundary for words, or a structural joint for URLs.
 
-A book title is not broken after its first character or before its last: inside `《…》` and `〈…〉` (typed, or added round a `:book[…]` title) a line breaks only where at least two of the title's characters stand on each side, so no line ends on `《說` with `文》` opening the next, and a title of two or three characters stays whole. `cjk.titleMinChars` sets the number (`1` breaks anywhere the level allows). A line that has no other break still breaks inside a title rather than run past the measure.
+**Keeping book titles whole.** Lines never break after the first character or before the last character inside `《…》` or `〈…〉` (whether typed directly or generated by `:book[…]`). At least two characters must stay on each side, preventing ugly splits like `《說` / `文》` and keeping two- or three-character titles intact. Configure the minimum with `cjk.titleMinChars` (setting `1` lifts the guard). If no other break exists on a line, Postext still breaks inside the title rather than overflowing the measure.
 
-The circled numbers ① to ⑳ (and ⑴, ⒈, ⓐ, ❶ and their kin) are Chinese characters in Chinese text: each takes one cell with no Han–Latin space around it, and a line never ends on one, since it numbers the sense or item after it (at every level but `none`). A dictionary entry writes `**①**天也` with nothing between the number and its text. `cjk.circledNumbers: 'western'` sets them as Latin letters, as postext did up to 1.24.
+**Circled numbers.** Circled and enclosed numbers (`①`–`⑳`, `⑴`, `⒈`, `ⓐ`, `❶`, and kin) act as Chinese characters in Chinese prose: each fills one square cell without Han–Latin spacing and never ends a line (at every level except `none`), since it introduces the sense or item that follows—so a dictionary entry like `**①**天也` sets tightly with no awkward gap. Set `cjk.circledNumbers: 'western'` to restore pre-1.25 Latin treatment.
 
-When the next character does not fit, the composer looks at it. If it may open a line, it goes down and a justified line is spread. If it may not (a comma, a closing bracket, the character after an opening one), the line first tries to take it in by giving up punctuation blank, the push-in of [clreq §6.2.2.3](https://www.w3.org/TR/clreq/#x6-2-2-3-procedures-for-inter-character-spacing-reduction); only when that blank does not cover the overflow does the line end earlier and carry the character before it down with the mark. Push-in comes first because it keeps the line's characters together; push-out is the fallback.
+**Push-in before push-out.** When the next character overflows the measure and is legally allowed to start a line, it drops to the next line and the current justified line expands to fill. When it is *forbidden* to start a line (a comma, a closing bracket, or a character right after an opening bracket), Postext first attempts **push-in** ([clreq §6.2.2.3](https://www.w3.org/TR/clreq/#x6-2-2-3-procedures-for-inter-character-spacing-reduction)) by compressing available punctuation whitespace on the line. Only if compression cannot absorb the overflow does it fall back to **push-out**, pulling the preceding character down to the next line alongside the mark. Push-in runs first because it preserves even rhythm; push-out serves as the safety net.
 
 ### Punctuation widths
 
-A full-width mark is half an em of glyph and half an em of blank, and what the settings adjust is the blank, never the glyph ([clreq §6.3.2](https://www.w3.org/TR/clreq/#x6-3-2-punctuation-width-adjustment)). Where that blank sits depends on the region. The mainland sets its pause and stop marks in a corner of the cell, so the blank follows the glyph; Taiwan and Hong Kong centre them, with a quarter em on each side. Opening brackets and quotes carry their blank before the glyph, closing ones after it, in every region.
+Every full-width punctuation mark comprises half an em of ink and half an em of built-in whitespace. Punctuation width rules adjust that whitespace—never the glyph itself ([clreq §6.3.2](https://www.w3.org/TR/clreq/#x6-3-2-punctuation-width-adjustment)). Where that whitespace sits depends on regional convention: mainland typography places pause and stop marks in a corner of the cell (leaving the whitespace after the glyph), whereas Taiwan and Hong Kong centre them (a quarter em on each side). In every region, opening brackets carry whitespace before the glyph and closing brackets carry it after.
 
 <Illustration name="PunctuationPositions" data='{"title": "Where the pause and stop marks sit in their cell", "desc": "Four strips of cells with the characters 甲 乙 丙 丁 followed by a full stop, a comma, a pause mark and a colon. Mainland text across the page puts the marks in the lower left of the cell; mainland text down the page puts them in the upper right. Taiwan and Hong Kong text centres them in both directions.", "caption": "The glyph takes half the cell; the region decides which half.", "mainland": "Mainland", "taiwan": "Taiwan and Hong Kong", "horizontal": "across the page", "vertical": "down the page", "sample": "甲乙丙丁"}' />
 
-`cjk.punctuationWidth` chooses how much blank a mark keeps:
+`cjk.punctuationWidth` chooses how much whitespace each mark keeps:
 
 <table>
   <thead>
@@ -132,65 +136,78 @@ A full-width mark is half an em of glyph and half an em of blank, and what the s
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fullwidth</code> 全角式</td><td>Every mark one em.</td><td>One em.</td><td>Taiwan and Hong Kong books; most web text.</td></tr>
-    <tr><td><code>kaiming</code> 开明式</td><td>。．？！ one em; ，、；：, brackets, quotes and interpuncts half an em.</td><td>Every mark half an em.</td><td>Most mainland books; the default of 方正书版.</td></tr>
-    <tr><td><code>lineEndHalf</code> 行末半角</td><td>Every mark one em.</td><td>Every mark half an em.</td><td>GB/T 15834—2011 §5.1.10 read literally.</td></tr>
-    <tr><td><code>halfwidth</code> 半角式</td><td>Every mark half an em.</td><td>Half an em.</td><td>Dictionaries.</td></tr>
+    <tr><td><code>fullwidth</code> 全角式</td><td>Every mark takes one em.</td><td>One em.</td><td>Taiwan and Hong Kong books; most web text.</td></tr>
+    <tr><td><code>kaiming</code> 开明式</td><td>。．？！ take one em; ，、；：, brackets, quotes, and interpuncts take half an em.</td><td>Every mark takes half an em.</td><td>Most mainland books; the default of 方正书版.</td></tr>
+    <tr><td><code>lineEndHalf</code> 行末半角</td><td>Every mark takes one em.</td><td>Every mark takes half an em.</td><td>Literal reading of GB/T 15834—2011 §5.1.10.</td></tr>
+    <tr><td><code>halfwidth</code> 半角式</td><td>Every mark takes half an em.</td><td>Half an em.</td><td>Dictionaries and dense reference works.</td></tr>
   </tbody>
 </table>
 
-Two further settings act on marks in any style. With `compressAdjacent`, two marks that meet give up the blank between them, so `。」`, `》（` or `，「` take one and a half ems instead of two. A centred `。` or `，`, as Taiwan and Hong Kong set them, keeps its whole em before a closing bracket, so `。」` stays two ems wide there; `》（`, `」，` and `，「` still close up. With `trimLineStart`, an opening bracket that starts a line gives up its leading half, so its ink lines up with the text edge, and a closing bracket that ends a line gives up its trailing half. Both are on for the mainland and Hong Kong and off for Taiwan, whose books keep every mark in its cell.
+Two companion options refine punctuation spacing under any style:
+- `compressAdjacent` removes redundant whitespace where two marks collide, tightening pairs like `。」`, `》（`, and `，「` from 2 em down to 1.5 em. Because Taiwan and Hong Kong centre `。` and `，`, a centred stop keeps its full em before a closing bracket (`。」` stays 2 em), while `》（`, `」，`, and `，「` still compress.
+- `trimLineStart` trims the leading half-em from an opening bracket at the start of a line (aligning its ink flush with the margin) and the trailing half-em from a closing bracket at the end of a line.
+
+Both options default to on for Mainland China and Hong Kong, and off for Taiwan, where books preserve strict cell alignment.
 
 <Illustration name="PunctuationWidths" data='{"title": "Full width and Kaiming punctuation", "desc": "The line 曹雪芹著《红楼梦》（又名《石头记》）。 set twice. At full width every mark takes one em and the line is 19 em long; the blank half of each mark is tinted. In the Kaiming style the brackets take half an em each and the full stop at the end of the line half an em, and the same line is 15.5 em long.", "caption": "The same line at full width (19 em) and in the Kaiming style (15.5 em).", "fullwidth": "Full width (全角式)", "kaiming": "Kaiming (开明式)", "blank": "blank given up", "sample": "曹雪芹著《红楼梦》（又名《石头记》）。", "ems": "em"}' />
 
-The quotation marks, the ellipsis, the dash and the interpunct are shared with Latin text, and a Latin font draws them narrow. In Chinese text (the nearest character on either side is Chinese) they take a Chinese mark's box whatever the font's advance: “ and ” one em each (half under Kaiming), …… two ems centred, · half an em on the mainland and one em elsewhere. A 破折号 (——) prints as one unbroken rule across its two ems, raised to the middle of the characters. Next to Latin words the same marks keep the font's widths, so `他说：He said “yes” and left.` sets its English quotes as English. Named in a sentence of another script, as a colophon in English does (`Cuts are marked …….`), the doubled ellipsis and dash are still the document's marks in a Chinese or Japanese book: the pair keeps its Han forms, and the full stop after it takes the sentence's ([Words with no letter](/en/docs/arabic-layout#words-with-no-letter)).
+**Shared Latin/Chinese punctuation.** Quotation marks, ellipses, dashes, and interpuncts share code points with Latin, where proportional fonts draw them narrow. Whenever the nearest neighbour is Chinese, Postext gives them full Chinese metrics regardless of the font's raw advance: “ and ” take 1 em (0.5 em under Kaiming), `……` centres across 2 em, and `·` takes 0.5 em on the mainland or 1 em elsewhere. A Chinese dash (`——`, 破折号) draws as one unbroken 2-em rule centred vertically along the character midline. Next to Latin words, those same marks revert to Latin metrics—so `他说：He said “yes” and left.` sets its English quotation marks as English. When cited inside another script within a Chinese or Japanese book (such as an English colophon reading `Cuts are marked …….`), the doubled ellipsis and dash still keep their Han forms while the following full stop adopts the sentence's script (see [Words with no letter](/en/docs/arabic-layout#words-with-no-letter)).
 
-Set a book in a face of its region: Noto Serif SC or Source Han Serif SC for the mainland, TC for Taiwan, HK for Hong Kong. The layout decides which side of a mark holds the blank from the region, not from the font, and a Traditional face under a mainland tag compresses the wrong side of its centred marks.
+Always pair your locale with a matching regional font—Noto Serif SC or Source Han Serif SC for the mainland, TC for Taiwan, HK for Hong Kong. Because Postext infers which side of a punctuation cell holds whitespace from the region rather than inspecting glyph outlines, pairing a Traditional font with a mainland locale will trim the wrong half of centred marks.
 
 ### Hanging punctuation
 
-With `hangingPunctuation: 'allow'`, a comma or full stop that would otherwise open the next line, and that push-in cannot take in, may hang past the end of the line ([clreq §6.1.3](https://www.w3.org/TR/clreq/#x6-1-3-hanging-punctuation-at-line-end)). `'force'` hangs such a mark whenever it ends a line. One mark at most hangs, never one touching another mark (`。」`). Under `'allow'` none hangs in horizontal Taiwan or Hong Kong text, whose centred marks would look cut off; `'force'` hangs them there too. Most Chinese books do not hang punctuation; clreq recommends it with a character grid. The default is `'none'`.
+Enable `hangingPunctuation: 'allow'` to let a trailing comma or stop hang slightly outside the right margin when push-in alone cannot keep it off the next line ([clreq §6.1.3](https://www.w3.org/TR/clreq/#x6-1-3-hanging-punctuation-at-line-end)). Setting `'force'` hangs eligible marks whenever they end a line. At most one mark hangs per line, and never a mark adjacent to another mark (`。」`). Under `'allow'`, horizontal Taiwan and Hong Kong layouts do not hang punctuation because centred marks look clipped at the margin edge; `'force'` overrides that if needed. Most Chinese trade books keep the default (`'none'`), though clreq recommends hanging punctuation when setting on a strict character grid.
 
 ### Justification between characters
 
-Chinese body text is justified, and a justified line is spread between its characters. A line that is not its paragraph's last is filled in the order of [clreq §6.2.2.4](https://www.w3.org/TR/clreq/#x6-2-2-4-procedures-for-inter-character-space-expansion):
+Chinese body text is justified by distributing extra width across character gaps rather than relying on word spaces. Every non-final line of a paragraph expands in the exact priority order specified by [clreq §6.2.2.4](https://www.w3.org/TR/clreq/#x6-2-2-4-procedures-for-inter-character-space-expansion):
 
-1. The spaces between Latin words, up to half an em each.
-2. The spaces between Han and Latin (next section), up to half an em each.
-3. Every gap between characters, equally: between two Han characters, between a character and a mark, between Han and a Latin word. Never inside a Latin word, a number or a two-em mark, and never next to a connector (～, a single —) or a solidus.
+1. Spaces between Latin words, up to 0.5 em each.
+2. Han–Latin autospaces (covered next), up to 0.5 em each.
+3. Every remaining inter-character gap equally—between Han characters, between characters and marks, and between Han and Latin words—while never stretching inside a Latin word, number, or two-em mark, or adjacent to a connector (`～`, single `—`) or solidus.
 
-A line that would need more than half an em between its characters (or more than `bodyText.maxJustifyTracking`, when set) takes that much and ends short of the measure; the build reports it as a `cjkLooseLine` content warning, which the Sandbox calls **CJK line set short**. A long Latin word or web address that cannot be pulled back onto the line is the usual cause. The last line of a paragraph is set solid. [Hyphenation & Justification](/en/docs/justification#chinese-japanese-and-korean) has the details, among them how a CJK line counts for the loose-line highlight and how column balancing runs a Chinese paragraph one line longer.
+If justifying a line would require spreading characters beyond 0.5 em (or `bodyText.maxJustifyTracking` if configured), Postext caps the stretch, leaves the line short, and logs a `cjkLooseLine` warning (**CJK line set short** in the Sandbox)—most often caused by an unbreakable URL or long Latin token. The final line of a paragraph always sets solid. See [Hyphenation & Justification](/en/docs/justification#chinese-japanese-and-korean) for loose-line highlighting and how column balancing loosens Chinese paragraphs.
 
-A paragraph does not end on a line that holds one character, alone or with the marks that close it (孤字, as in `後。`). The line above gives up its last character, with any mark that must stay with it, and is spread to the measure; when that would take more than the tracking cap, the character stays alone. It follows `bodyText.avoidRunts`, on by default, in both writing modes; column balancing never creates such a line either. A paragraph that is not justified gives the character up too, on a character grid as off it, and the line above stands one character short. Manuscript paper is the exception: with `cjk.grid.fullLines` such a line keeps every square and the paragraph may end on one character.
+**Avoiding single-character runts (孤字).** A paragraph never closes on a lone character (alone or paired with closing punctuation, such as `後。`). By default (`bodyText.avoidRunts: true`, in both writing modes), Postext pulls the last character (and any attached mark) down from the preceding line and justifies the line above—leaving the lone character intact only if doing so would breach the tracking cap. Column balancing never introduces a single-character closing line either. In ragged (non-justified) paragraphs, both on and off a character grid, the preceding line simply stands one character short. The one exception is manuscript-paper mode (`cjk.grid.fullLines`), where every square stays filled and single-character endings are permitted.
 
 ### Space between Han and Latin
 
-`cjk.latinSpacing` sets a quarter em between a Han character and a Latin letter or digit next to it ([clreq §6.3.3](https://www.w3.org/TR/clreq/#x6-3-3-mixed-text-composition-in-horizontal-writing-mode)): `1999年的iPhone 15售价为¥5,999。` prints with a gap after 1999, before and after iPhone 15, and none before ¥, which is a sign. There is none at the start or end of a line, none between a Latin word and a Chinese mark (`用iPhone，`), and none inside Chinese brackets (`（iPhone）`). A space the author typed at such a boundary, as much web text has, is replaced by the Han–Latin space, so `用 iPhone 拍照` and `用iPhone拍照` set alike. On a justified line the space grows to half an em before the characters are spread, and a line taking in one more character shrinks it to an eighth. The space is not text: copying, search and the PDF's extracted text read `用iPhone拍照` as written. `0` turns it off. Which side of a Western word takes the space is `cjk.latinSpacingEdge`: Chinese text keeps `'letters'`, the rule above, and `'western'` sets it next to the brackets and signs of a Western word too, as Japanese text does.
+Setting `cjk.latinSpacing` (default 0.25 em) adds clean breathing room between Han characters and adjacent Latin letters or digits ([clreq §6.3.3](https://www.w3.org/TR/clreq/#x6-3-3-mixed-text-composition-in-horizontal-writing-mode)). In `1999年的iPhone 15售价为¥5,999。`, gaps appear after `1999` and around `iPhone 15`, but never before currency signs like `¥`, never at line edges, never between Latin words and Chinese punctuation (`用iPhone，`), and never inside Chinese brackets (`（iPhone）`).
+
+Any manual space typed at a Han–Latin boundary is normalized to the same autospace, so `用 iPhone 拍照` and `用iPhone拍照` render identically. During justification, this space can stretch up to 0.5 em before Han characters separate, or compress down to 0.125 em during push-in. Because it is pure layout spacing—not a character—copy-paste, search, and PDF text extraction keep `用iPhone拍照` intact. Set `0` to disable it. Control which edges receive autospace with `cjk.latinSpacingEdge`: Chinese defaults to `'letters'`, while `'western'` also spaces beside Western brackets and signs (matching Japanese practice).
 
 ### The character grid
 
-`cjk.grid` specifies the type area the Chinese way, in characters per line and lines per page:
+Use `cjk.grid` to define your type area the traditional Chinese way—in characters per line and lines per page:
 
 ```ts
 cjk: { grid: { enabled: true, charsPerLine: 28, linesPerPage: 28, show: true } }
 ```
 
-Each column becomes `charsPerLine` ems of the body size and the type area `linesPerPage` lines of the body line height. The configured `page.margins` act as minimums: the type area is centred in the room they leave, each margin growing by half the difference. With two columns the gutter is rounded to a whole number of ems. A number larger than what fits is reduced and reported (`cjkGridClamped`); an unset one takes as many as fit. `show` draws the grid (稿纸) on screen, one square per character position; the PDF leaves it out unless `renderToPdf` is given `characterGrid: true`.
+Each column spans `charsPerLine` ems of body type, and the type area spans `linesPerPage` body lines. Your `page.margins` act as minimum bounds: Postext centres the grid inside the remaining area, splitting any surplus evenly across opposing margins. In two-column layouts, the gutter rounds to an exact multiple of body ems. Values too large for the page are clamped automatically with a `cjkGridClamped` warning, while omitted values fill as many cells as fit. Setting `show: true` draws a visible manuscript grid (稿纸) on screen; PDF export omits it unless you pass `characterGrid: true` to `renderToPdf`.
 
-A page on the grid is filled line by line and is not balanced: a column that ends short (because a heading was kept with its text on the next page, say) stays short, the way a GB/T 9704 document counts its 22 lines. `headings.balancing.enabled: true` turns balancing on with levers that keep the grid: lines added above headings and under lists, displays and figures are whole lines of the grid, which `headings.balancing.gridLines: 'off'` keeps out, and a paragraph runs a line long only when its characters spread no more than `headings.balancing.maxTracking` apart, which a line a whole character short never does at the default. Every character stays in its cell either way. See [Configuration › Column balancing](/en/docs/configuration-page-flow#column-balancing).
+**Grid pages and vertical balance.** A gridded page fills strictly line by line without column balancing—if a heading moves to the next page to stay with its paragraph, the short column stays short, preserving strict line counts like GB/T 9704's 22-line specification. Enabling `headings.balancing.enabled: true` restores balancing using grid-safe levers only: extra space above headings or below lists, displays, and figures always adds whole grid lines (disable with `headings.balancing.gridLines: 'off'`), and paragraphs only loosen by one line if inter-character tracking stays under `headings.balancing.maxTracking` (which never triggers for a full-character shortfall at default settings). Either way, every character remains locked in its cell. See [Configuration › Column balancing](/en/docs/configuration-page-flow#column-balancing).
 
-The `avoidWidows` and `avoidOrphans` rules follow the grid as well. `bodyText.avoidWidows` is off by default on a grid: a paragraph may start with one line at the foot of a page, and the page keeps its count of lines. `bodyText.avoidOrphans` stays on: the last line of a paragraph does not stand alone at the head of a page (孤行, clreq §7.1.2), and the page before gives up a line for it. Set either key to choose otherwise.
+Widow and orphan controls adapt to the grid as well: `bodyText.avoidWidows` defaults to off so a paragraph may open on the bottom line of a page without disturbing the page's line count, whereas `bodyText.avoidOrphans` stays on so a paragraph's closing line never sits alone at the top of a page (孤行, clreq §7.1.2). Either key can be overridden explicitly.
 
-The usual books, at 五号 (10.5 pt) with a 6 pt line gap, a 16.5 pt line height:
+Common Chinese book proportions, set at 五号 (10.5 pt) with a 6 pt line gap (16.5 pt leading):
 
-- 大32开, 140 × 203 mm, 28 × 28 characters: a 103.7 mm measure and a 163 mm type area.
-- 16开, 184 × 260 mm, two columns of 23 characters at 小五 (9 pt, 13.5 pt lines) with a two-character gutter.
+- **大32开 (140 × 203 mm)**: 28 × 28 characters—a 103.7 mm measure and 163 mm type area.
+- **16开 (184 × 260 mm)**: two columns of 23 characters at 小五 (9 pt on 13.5 pt leading) with a two-character gutter.
 
-clreq recommends lines of 17 to 40 characters, at most 48 across the page and 55 down it, and a line gap of half to one character ([clreq §7.1.1.5](https://www.w3.org/TR/clreq/#x7-1-1-5-considerations-when-designing-the-type-area)). Chinese point sizes have names: 五号 10.5 pt is book text, 小五 9 pt newspapers and notes, 小四 12 pt, 四号 14 pt, 三号 16 pt, 二号 22 pt. Postext takes sizes in points; write the 号 size as its point value.
+clreq recommends 17–40 characters per line (at most 48 horizontally or 55 vertically) and a line gap of half to one full character ([clreq §7.1.1.5](https://www.w3.org/TR/clreq/#x7-1-1-5-considerations-when-designing-the-type-area)). Traditional Chinese type sizes map to points as follows: 五号 = 10.5 pt (book body), 小五 = 9 pt (newspapers and notes), 小四 = 12 pt, 四号 = 14 pt, 三号 = 16 pt, 二号 = 22 pt. Postext uses point values directly.
 
 ## Numbering
 
-Every numbering setting takes the Chinese numeral styles of CSS Counter Styles: page numbers, ordered lists, figure counters, heading templates, parts and PDF page labels. `simp-chinese-informal` writes 一, 十二, 一百零一; `trad-chinese-informal` the same with 萬 and 億; `cjk-decimal` 二〇二六; `simp-chinese-formal` and `trad-chinese-formal` the financial numerals 壹贰叁; `circled-decimal` ①; and there are the heavenly stems 甲乙丙 and the earthly branches 子丑寅. In a template, `一` names the informal numerals of the document's script, so one template serves both editions:
+Every counter in Postext—page numbers, ordered lists, figure and table numbers, heading templates, part dividers, and PDF page labels—supports CSS Counter Styles for Chinese:
+- `simp-chinese-informal` (一, 十二, 一百零一) and `trad-chinese-informal` (with 萬 and 億)
+- `cjk-decimal` (二〇二六)
+- `simp-chinese-formal` and `trad-chinese-formal` (financial numerals: 壹贰叁)
+- `circled-decimal` (①)
+- Heavenly stems (甲乙丙) and earthly branches (子丑寅)
+
+Inside a heading template, the shorthand `一` resolves to the informal numerals of the document's script so one configuration serves both Simplified and Traditional editions:
 
 ```ts
 headings: {
@@ -198,9 +215,13 @@ headings: {
 },
 ```
 
-That gives 第一回 to 第一百二十回, followed by an ideographic space before the title. A 回目 couplet is written with a line break in the heading, `# 甄士隱夢幻識通靈 \\ 賈雨村風塵懷閨秀`. A heading design prints `{titleText}` on two lines, one half each: an opener band, or an in-column `advancedDesign` on the level or on a heading style (see [Span and advanced design](/en/docs/configuration-headings#span-and-advanced-design)). Everywhere else the halves are joined with an ideographic space: in the contents, the running heads and the PDF bookmarks, and in a heading set in the column without a design, where the joined title then wraps wherever the measure ends, often inside the second half. A break between a Chinese character and a digit or a Latin word (`# 示例市出版协会关于举办 \\ 2026年中文排版实务培训班的通知`) is set as the Han–Latin space in the column, the contents and the running heads, and the PDF bookmarks and document title join it with nothing. Neither example below has a design, so give the heading one when the couplet should stand on two lines. `{1:words}` writes the number in Chinese words in a Chinese document (十二) and `{1:ordinal}` with 第 (第十二). A part numbered `:::part{number="卷三"}` reads as 3 for the placeholders that need a number.
+This numbers chapters from 第一回 through 第一百二十回, separated from the title by an ideographic space.
 
-Ordered lists follow the hierarchy of GB/T 15834—2011 (一、 （一） 1. （1） ①) with a `prefix` before the number:
+**Couplet headings (回目).** Write a two-line chapter couplet using a forced break: `# 甄士隱夢幻識通靈 \\ 賈雨村風塵懷閨秀`. Any heading backed by a design template—an opener band or an in-column `advancedDesign` on the heading level or style (see [Span and advanced design](/en/docs/configuration-headings#span-and-advanced-design))—prints `{titleText}` cleanly across two lines, one half per line. Everywhere else (the table of contents, running heads, PDF bookmarks, and undesigned in-column headings), the two halves join with an ideographic space (so an undesigned in-column heading wraps naturally at the measure). When a forced break falls between a Han character and a digit or Latin word (`# 示例市出版协会关于举办 \\ 2026年中文排版实务培训班的通知`), columns, contents, and running heads insert a Han–Latin space, while PDF bookmarks and document titles join them seamlessly. Because the two sample configs below omit custom opener designs, add one whenever you want couplet headings stacked on two lines.
+
+In Chinese documents, `{1:words}` formats chapter numbers in words (十二) and `{1:ordinal}` prepends 第 (第十二). A part labeled `:::part{number="卷三"}` parses numerically as `3` for any numeric placeholder.
+
+Ordered lists easily match the five-level hierarchy of GB/T 15834—2011 (`一、` `（一）` `1.` `（1）` `①`) by combining `prefix` and `separator`:
 
 ```ts
 orderedLists: {
@@ -214,82 +235,98 @@ orderedLists: {
 },
 ```
 
-The built-in Chinese figure and table types number by chapter with a hyphen (图1-1, 表3-2). Chinese captions put no space between the label and the number and an ideographic space before the text: `captionStyle: { labelNumberGap: '', labelSeparator: '　' }` gives 图1-1　大观园图, and a `:ref` reads 图1-1. The PDF writes Chinese page labels, so the reader's page box shows 一, 二, 三 where the page prints them.
+Built-in Chinese figure and table types number by chapter with a hyphen (图1-1, 表3-2). Traditional Chinese captions omit space between label and number and place an ideographic space before the caption text: setting `captionStyle: { labelNumberGap: '', labelSeparator: '　' }` renders `图1-1　大观园图` while inline `:ref` prints `图1-1`. PDF export also writes matching Chinese page labels so viewers display 一, 二, 三 in the page switcher.
 
-A back-of-book index of a Chinese book groups its entries by pinyin initial (Simplified) or by stroke count (Traditional), from the collator's own data (`index.groupBy`, `'auto'` by default). A character with several readings files under the collator's usual one; give such an entry a `sort` key in characters that read as intended: `:index[重阳]{sort="崇阳"}`. See [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index).
+Back-of-book indexes group Chinese entries automatically (`index.groupBy: 'auto'`) by pinyin initial in Simplified editions or stroke count in Traditional editions via the platform collator. For polyphonic characters that file under the wrong reading, supply an explicit `sort` key using homophones with the desired pronunciation: `:index[重阳]{sort="崇阳"}`. See [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index).
 
 ### Footnotes
 
-A mainland book numbers its notes (页下注) with circled numbers that start again on every page: ① is the first note of each page, set on the baseline in the text and at the head of the note. Most Taiwan and Hong Kong books do the same.
+Mainland Chinese books—and most editions in Taiwan and Hong Kong—number page footnotes (页下注) with circled numerals that restart on every page: ① marks the first note on each page, sitting on the baseline both in the text and at the head of the note.
 
 ```ts
 footnotes: { numberFormat: 'circled-decimal', numbering: 'page' },
 ```
 
-With `circled-decimal` the marker is set inline by default (`markerPosition: 'auto'`); `markerSize: { value: 0.75, unit: 'em' }` sets it smaller than the text. Numbers past 50 have no circled form and are written in decimal. A note's number depends on the page it lands on, so a document numbered by page is laid out by chapter first, numbered where its notes landed and laid out again; a circled marker has the same width whatever its number, so the second build moves no line. `numbering: 'column'` starts again in every column, for books that set their notes column by column. Like a superscript, the marker stays with the character before it and never opens a line, and in vertical text it stands upright in a cell of its own. **Chinese defaults** in the Sandbox lists these settings among its changes. See [Footnotes](/en/docs/configuration-notes-references#footnotes).
+With `circled-decimal`, markers set inline automatically (`markerPosition: 'auto'`); add `markerSize: { value: 0.75, unit: 'em' }` if you want them slightly smaller than body text. Beyond 50, numbers fall back to plain decimal. Because per-page numbering depends on pagination, Postext lays out the chapter once, assigns page-relative numbers, and re-runs layout—and because every circled numeral shares the same fixed width, the second pass never shifts a line break.
+
+For multi-column books that restart notes per column, use `numbering: 'column'`. Just like superscripts, circled footnote markers bind tightly to the preceding character and never open a line; in vertical text, each stands upright in its own cell. Clicking **Chinese defaults** in the Sandbox configures these footnote settings automatically. See [Footnotes](/en/docs/configuration-notes-references#footnotes).
 
 ## Vertical writing
 
-`layout.writingMode: 'vertical-rl'` sets the book down the page. The whole composition above applies unchanged, down the line instead of across it; what changes is the page around it and the way each character stands.
+Setting `layout.writingMode: 'vertical-rl'` turns the book into vertical typesetting. Every composition rule above—line breaking, punctuation widths, justification, and autospace—continues to apply down the column instead of across the row; what changes is the page coordinate frame and how individual characters orient.
 
 ### The page turned a quarter turn
 
-A vertical page is laid out as a horizontal page turned a quarter turn clockwise. Its lines are the columns of vertical text, read from the right, and everything the engine does with lines (breaking, justification, floats, footnotes, keep-together rules, balancing) works in that turned frame. On the sheet:
+Conceptually, Postext lays out a vertical page as a horizontal page rotated 90° clockwise. Flow lines become vertical columns advancing from right to left, so every layout mechanism—line breaking, justification, floats, footnotes, keep-together rules, and balancing—operates naturally inside that rotated frame. On the physical sheet:
 
-- A column of the layout is a **tier** (栏). `layoutType: 'double'` gives two tiers stacked top to bottom, filled from the upper right, with the column rule a horizontal rule between them. Tiers are not balanced at the end of a chapter ([clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)).
-- The top of the flow is the sheet's **right** edge: a chapter opener is a band down the right of the page, a top float stands at the right, a bottom float at the left, footnotes land at the left end of each tier.
-- `page.margins` keep their names on the sheet. Running heads, folios, crop marks and the background stay on the sheet too.
-- A heading style may set its own writing mode, so a horizontal appendix or index can follow a vertical book.
+- A layout column becomes a horizontal **tier** (栏). `layoutType: 'double'` creates two stacked tiers filled from the upper right, separated by a horizontal column rule. Tiers are never balanced at chapter ends ([clreq §7.1.3.4](https://www.w3.org/TR/clreq/#x7-1-3-4-handling-of-spaces-just-before-the-new-recto-page-breaks-and-new-edges)).
+- The start of the flow sits on the sheet's **right** edge: chapter openers run vertically down the right side, top floats sit on the right, bottom floats on the left, and footnotes stack along the left edge of each tier.
+- `page.margins` retain their physical sheet names (`top`, `bottom`, `left`, `right`). Running heads, folios, crop marks, and page backgrounds stay anchored to the sheet as well.
+- Individual heading styles can override `writingMode`, making it straightforward to follow a vertical novel with a horizontal appendix or index.
 
-A host reading the layout finds `VDTPage.flow` on a vertical page, and helpers (`flowToPage`, `pageToFlow`, `flowRectToPage`) to map between the flow and the sheet. See [Vertical writing](/en/docs/configuration-page-layout#vertical-writing) in the configuration reference.
+Integrations inspecting the VDT can read `VDTPage.flow` on vertical pages and convert coordinates cleanly with `flowToPage`, `pageToFlow`, and `flowRectToPage`. See [Vertical writing](/en/docs/configuration-page-layout#vertical-writing) in the configuration reference.
 
 ### Right binding
 
-`page.binding` is `'auto'` by default, and auto is the right edge for a vertical book. Page 1 is still odd and still the recto, so parity settings, `:::pagebreak{parity="odd"}` and page counts keep their meaning; what changes is the side the recto sits on, the left page of the spread (clreq §7.1.3.3). With mirrored margins the odd pages carry their inner margin on the right. The Sandbox shows the spreads as 3 | 2, page 1 alone on the left of the spine, and its HTML viewer runs the pages right to left. The PDF asks viewers for the same (`/Direction /R2L` and `/PageLayout /TwoPageRight`); Acrobat and Foxit follow it, Chrome's built-in viewer does not. A horizontal book can be bound on the right too. See [Binding](/en/docs/configuration-page-layout#binding).
+By default, `page.binding` is `'auto'`, which binds vertical books along the right edge automatically. Page 1 remains odd and remains the recto—so parity rules, `:::pagebreak{parity="odd"}`, and page counts keep their usual meaning—except the recto now sits on the **left** side of the spread (clreq §7.1.3.3). With mirrored margins, odd pages place their inner gutter margin on the right.
+
+The Sandbox previews spreads as `3 | 2` with page 1 alone to the left of the spine, and the HTML viewer advances pages right to left. PDF export embeds `/Direction /R2L` and `/PageLayout /TwoPageRight` (honoured by Adobe Acrobat and Foxit, though ignored by Chrome's built-in viewer). Horizontal books can also opt into right-edge binding explicitly. See [Binding](/en/docs/configuration-page-layout#binding).
 
 ### How each character stands
 
-Which characters stand upright and which are turned follows Unicode's vertical orientation property ([UAX #50](https://www.unicode.org/reports/tr50/)), with the Chinese conventions of clreq Appendix A on top:
+Character orientation follows Unicode Vertical Text Layout ([UAX #50](https://www.unicode.org/reports/tr50/)), refined with the Chinese conventions of clreq Appendix A:
 
-- Han characters, kana, bopomofo and full-width letters stand upright, one em each.
-- Latin words and numbers longer than the upright limit (next section) are turned a quarter turn clockwise and keep their horizontal widths.
-- Brackets and quotes take their vertical forms (﹁﹂﹃﹄︵︶). In mainland text “ ” ‘ ’ read as 『』「」, as GB/T 15834—2011 §5.2.3 prescribes.
-- Pause and stop marks are never turned, although UAX #50 turns ：； for Japanese. A mainland font puts 、，。． in the upper right of the cell and ！？：； in its right half (GB/T 15834—2011 §5.2.1); Taiwan and Hong Kong fonts centre them.
-- Dashes, ellipses and the wave dash run down the column; a 破折号 is one rule down the axis of the characters.
-- The signs Unicode sets upright (× © ± § ℃ ①) stand in a cell of their own, inside a number too: `30×40` is 30, × and 40, all upright.
+- Han characters, kana, bopomofo, and full-width letters stand upright in 1-em cells.
+- Latin words and numbers exceeding the upright-digit threshold (see below) rotate 90° clockwise and retain their horizontal advance widths.
+- Brackets and quotation marks switch to their vertical presentation forms (`﹁﹂﹃﹄︵︶`). In mainland Chinese, `“ ”` and `‘ ’` map to `『』` and `「」` per GB/T 15834—2011 §5.2.3.
+- Pause and stop marks always stay upright (even though UAX #50 rotates `：；` for Japanese). Mainland fonts position `、，。．` in the upper right of the cell and `！？：；` in the right half (GB/T 15834—2011 §5.2.1); Taiwan and Hong Kong fonts centre them.
+- Dashes, ellipses, and wave dashes run vertically down the column; a 破折号 draws as a single unbroken vertical rule along the centre axis.
+- Upright Unicode symbols (`× © ± § ℃ ①`) stand upright in their own cells—even inside numeric expressions, so `30×40` sets `30`, `×`, and `40` all upright.
 
-The widths of punctuation, compression, hanging and the Han–Latin space work down the line as they work across it: a Kaiming 、 takes half a cell, `」「` take one and a half, and `：；？！` keep a whole cell in every region.
+Punctuation widths, adjacent compression, hanging punctuation, and Han–Latin spacing work down the vertical column identically to horizontal rows: a Kaiming `、` takes half a cell, `」「` compresses to 1.5 cells, and `：；？！` hold a full cell in every region.
 
 ### Numbers set upright
 
-A short number reads better standing in one cell than lying on its side: tate-chu-yoko (縱中橫, [clreq §2.1.3](https://www.w3.org/TR/clreq/#x2-1-3-mixed-text-composition-in-vertical-writing-mode)). `cjk.uprightDigits` sets how many digits such a number may have: `2` by default, `3` or `4`, or `0` for none. The whole number stands in the cell or none of it, so under the default `2026年9月28日` sets 2026 sideways, 9 upright and 28 side by side in one cell; `A4`, `3.14` and `10,000` stay sideways with their letters and separators. A number inside an English sentence follows it on its side: in `chapters 49 and 32` both numbers run with the words around them, while one next to a Chinese character stands (`第 3 回`, `用iPhone 15拍攝`), and so do the numbers of a time, a score or a date in Chinese text, whose colons and hyphens lead to Chinese characters (`上午12:30开会`, `比分3:2`). Three marks override the setting by hand:
+Short numbers read far more smoothly when tucked upright inside a single cell than laid sideways—a technique known as tate-chu-yoko (縱中橫, [clreq §2.1.3](https://www.w3.org/TR/clreq/#x2-1-3-mixed-text-composition-in-vertical-writing-mode)). Set `cjk.uprightDigits` to control the maximum digit count (`2` by default, or `3`, `4`, or `0` to disable).
+
+The rule is all-or-nothing per number: with the default of `2`, `2026年9月28日` sets `2026` sideways, `9` upright, and `28` side-by-side in one upright cell, while `A4`, `3.14`, and `10,000` stay sideways alongside their letters and separators. Numbers embedded inside English phrases stay sideways with their words (`chapters 49 and 32`), whereas numbers beside Chinese characters stand upright (`第 3 回`, `用iPhone 15拍攝`), as do times, scores, and dates whose colons or hyphens connect back to Chinese text (`上午12:30开会`, `比分3:2`).
+
+When you need manual control, three inline directives override orientation directly:
 
 ```markdown
 第:tcy[120]回，:upright[GDP]增長:sideways[12]倍。
 ```
 
-`:tcy[…]` sets its text in one upright cell, squeezed to one em when it is wider; `:upright[…]` stands each character in a cell of its own, for an acronym read letter by letter; `:sideways[…]` turns the run. In horizontal text they change nothing. Literary texts usually write numbers in Chinese numerals, which need none of this.
+- `:tcy[…]` packs its content horizontally into a single upright cell (scaling gently to 1 em if wider).
+- `:upright[…]` stands each character upright in its own vertical cell—ideal for acronyms read letter by letter.
+- `:sideways[…]` forces the run to rotate 90° clockwise.
+
+All three directives are no-ops in horizontal text. Classical literary editions typically write numbers using Chinese numerals, avoiding mixed-script numbers altogether.
 
 ### Figures, tables and captions
 
-Figures and tables stand upright in a vertical book. A figure fills the height of its tier as far as its caption allows, and the width it takes on the sheet is the room it uses in the flow; its caption is set horizontally under it, and so are the cells of a table (clreq notes that captions, tables and page numbers usually keep horizontal writing, §2.1.1). A table taller than its tier has its rows cut across the tiers. A `placement.rotate` is ignored where a figure is first cited in vertical text, with a `rotateIgnoredVertical` warning.
+Figures and tables stay upright inside vertical books. A figure scales to fill the height of its tier minus its caption, occupying horizontal width along the flow; captions and table cells set horizontally (matching clreq §2.1.1, which notes that captions, tables, and folios usually remain horizontal). Tables taller than a single tier split cleanly across consecutive tiers. Any `placement.rotate` setting on a resource first cited in vertical text is ignored with a `rotateIgnoredVertical` warning.
 
 ### Running heads and folios
 
-Running heads and folios stay on the sheet and are set horizontally, as in most vertical books (clreq §7.2). Two other conventions are common, and a text element can be set vertically (`writingMode: 'vertical-rl'`) and anchored to the page's outer margin (`anchor.to: 'outer'`) for them:
+By default, running heads and folios sit horizontally on the sheet, as in most modern vertical books (clreq §7.2). To follow classical or regional layouts, set a header/footer text element to `writingMode: 'vertical-rl'` anchored to the outer margin (`anchor.to: 'outer'`):
 
-- **Fore-edge heads**: the chapter title down the outer margin, starting about four characters below the head of the type area, and the folio ending about five characters above its foot, in Chinese numerals, at about 80 % of the body size. The Sandbox adds them in one step (**Header › Fore-edge heads (vertical)**).
-- **Folio at the outer foot corner**, as Taiwan's rules for vertical books ask: a horizontal element in the footer at the bottom left of odd pages and the bottom right of even pages of a right-bound book.
+- **Fore-edge heads:** run the chapter title down the outer margin (starting roughly four characters below the top of the type area) and anchor the folio about five characters above the foot, in Chinese numerals at roughly 80 % of body size. The Sandbox includes a one-click preset under **Header › Fore-edge heads (vertical)**.
+- **Outer-corner folios:** common in Taiwan vertical books—a horizontal footer element placed at the bottom left of odd pages and bottom right of even pages in a right-bound spread.
 
-The template is in the configuration reference, under [Vertical text elements](/en/docs/configuration-headers-footers#vertical-text-elements).
+See [Vertical text elements](/en/docs/configuration-headers-footers#vertical-text-elements) for the full template.
 
 ### Vertical text in each output
 
-The canvas paints a vertical page itself, each upright character turned back about the centre of its cell. To use the font's own vertical forms of the punctuation, a browser host loads a twin of each family with the OpenType `vert` feature on (`loadVerticalAlternates`); the Sandbox does it for every family of a vertical book, and without the twin the engine turns or moves the marks itself. The PDF shows upright characters through a second, vertical-mode (`Identity-V`) font dictionary over the same embedded file, shaped with `vert`, so readers select and copy a column as one line and nothing is embedded twice; a tagged PDF declares `WritingMode /TbRl`. The HTML sets each line as a box with `writing-mode: vertical-rl` and `text-combine-upright` for numbers in one cell. The three outputs place every character within a few hundredths of an em of HarfBuzz's vertical layout.
+All three renderers keep vertical positioning tightly aligned—within a few hundredths of an em of HarfBuzz's vertical shaping:
+
+- **Canvas:** paints each upright character rotated back around its cell centre. To access true OpenType `vert` punctuation alternates in the browser, hosts call `loadVerticalAlternates` to load a vertical twin of each font family (the Sandbox does this automatically; without it, the engine synthesizes rotated/shifted marks).
+- **PDF:** emits a secondary vertical-mode (`Identity-V`) font dictionary sharing the exact same embedded font file, shaped with `vert`, so nothing embeds twice and readers can select and copy vertical columns cleanly. Tagged PDFs declare `WritingMode /TbRl`.
+- **HTML:** outputs each line as a `writing-mode: vertical-rl` box, using `text-combine-upright` for upright numbers.
 
 ## Marks and annotations
 
-Chinese editions mark text between the lines rather than with italics or underlining, gloss characters with their readings, and set commentary inside the line. Five directives cover these. Each keeps its text in the paragraph, so search, the contents, index anchors and copied text read the characters as written, and only what is drawn around them depends on the configuration.
+Rather than relying on italics or underlining, Chinese publishing highlights text with interlinear marks, glosses characters with phonetic readings, and sets commentary inline in miniature double rows. Postext supports all of these with five directives. Because every directive preserves the underlying text verbatim inside the paragraph, search, tables of contents, index anchors, and copy-paste always see the clean characters while styling remains controlled by configuration.
 
 ```markdown
 此事:dots[不可]輕忽。:name[賈寶玉]與:name[林黛玉]讀:book[西廂記]。
@@ -301,41 +338,47 @@ Chinese editions mark text between the lines rather than with italics or underli
 
 ### Emphasis dots
 
-`:dots[…]` sets one emphasis dot (着重号) under each character across the page and right of it down the page, none on punctuation (clreq §5.3.1; GB/T 15834—2011 §4.12, and §5.2.5 for vertical text). `style` picks a dot, an open circle or a sesame dot. Markdown emphasis does the same in a Chinese document: `cjk.emphasis` is `'dots'` by default there, so `*不可*` prints dots, since a Chinese face has no italics to fall back on. Latin letters inside the same emphasis keep their italics.
+`:dots[…]` places an emphasis dot (着重号) beneath each character in horizontal text and to its right in vertical text, skipping punctuation automatically (clreq §5.3.1; GB/T 15834—2011 §4.12 and §5.2.5). Use `style` to select a solid dot, open circle, or sesame dot.
+
+Standard Markdown emphasis follows the same convention in Chinese documents: `cjk.emphasis` defaults to `'dots'`, so `*不可*` renders with emphasis dots rather than artificially slanted glyphs, while any Latin letters inside the same span retain true italics.
 
 ### Proper-name and book-title marks
 
-`:name[…]` draws the proper-name line (专名号) under the text, left of it in vertical text. `:book[…]` prints the book-title mark (书名号) as `cjk.bookTitleMark` says: 《》 around the title, as modern mainland books write it (〈〉 for a title inside another), the wavy line under it of classical and Taiwan editions, or nothing. One source therefore serves a modern mainland edition and a classical one. Where two names or two titles meet, each line gives up an eighth of an em at the join, so `:name[賈寶玉]:name[林黛玉]` reads as two names.
+`:name[…]` draws a proper-name rule (专名号) underneath horizontal text or along the left edge in vertical text. `:book[…]` styles book titles (书名号) according to `cjk.bookTitleMark`: guillemets `《》` (and `〈〉` when nested) for modern mainland books, a wavy underline/sideline for classical and Taiwan editions, or plain text. One source manuscript can therefore publish both modern mainland and classical editions without changing a single mark. Wherever two adjacent names or titles meet, each rule pulls back by an eighth of an em so `:name[賈寶玉]:name[林黛玉]` reads unmistakably as two separate names.
 
 ### Ruby: pinyin and zhuyin
 
-`:ruby[紅樓]{rt="hóng lóu"}` sets a reading over each character; with as many readings as characters a line may break between them, and `group` sets one reading over the whole word. The compact form `{紅樓|hóng|lóu}` reads the same when the base holds Chinese characters, so `{x|x>0}` in Latin prose stays text. Readings in bopomofo (zhuyin) stand in a column right of each character, with the tone mark beside the column and half of its ink above the last symbol (clreq §5.5.3.3); pinyin goes over the text across the page and right of it down the page. A reading wider than its base widens the base's box, minus up to a quarter of the ruby size, which it may overhang onto a neighbour without a reading. `cjk.ruby` sets the face, size (half the text by default), colour and default side.
+`:ruby[紅樓]{rt="hóng lóu"}` attaches phonetic annotations above each character (or to the right in vertical text). When the number of readings matches the number of base characters, lines can break cleanly between characters; add `group` to set one shared reading across the whole word. The compact shorthand `{紅樓|hóng|lóu}` behaves identically whenever the base contains Chinese characters—so mathematical set notation like `{x|x>0}` in Latin prose stays untouched.
+
+Zhuyin (bopomofo) readings set vertically to the right of each character, placing the tone mark beside the bopomofo column with half its ink above the final symbol (clreq §5.5.3.3). If a reading is wider than its base character, Postext lets it overhang onto an unannotated neighbour by up to one quarter of the ruby size before widening the base cell. Configure typeface, size (default 0.5 em), colour, and placement side via `cjk.ruby`.
 
 ### Warichu
 
-`:warichu[…]` sets a note in two half-size rows inside the line (双行夹注), the form of the commentary in classical editions. The upper row takes at least half of each part, so the lower row is not the longer, and a mark that may not open a line never opens the lower row; when the only folds that keep that rule fall before the half (`本名。`), the nearest one is taken and the lower row is the longer (`本` over `名。`). A long note fills what is left of the line and goes on in the next line, column or page, leaving at least two of its characters on each side of the break (`cjk.warichu.minChars`), and its brackets go only before the first row and after the last. In vertical text the right sub-column is read first. `cjk.warichu` sets the size, colour and default brackets.
+`:warichu[…]` sets inline commentary in two half-size sub-rows inside the line (双行夹注), the classic format of annotated editions. Postext balances each segment so the first row carries at least half the text (never leaving the second row longer) while still obeying line-start prohibition rules on the second row—yielding only when every valid split falls before the midpoint (for instance, `本名。` folds as `本` over `名。`).
+
+Long notes fill the remaining measure and flow seamlessly onto the next line, column, or page, keeping at least `cjk.warichu.minChars` (default 2) characters on either side of a break, with opening and closing brackets appearing only at the start and end of the whole note. In vertical text, the right sub-column reads first. Configure size, colour, and default brackets under `cjk.warichu`.
 
 ### Room in the leading
 
-The line pitch never changes: dots, lines and readings live in the gap between lines. The build warns when a paragraph's gap is too narrow for what it carries: under half an em with marks on one side, five eighths with marks on both (clreq §5.6.1), reported as `cjkMarksExceedLeading`, and `rubyExceedsLeading` for readings taller than the gap. Give annotated paragraphs a paragraph style with more leading. Marks and readings are drawn in paragraphs, headings, list items, quotes and boxes, and in captions, table cells and notes, whose gaps are checked the same way; running heads print the text without them.
+Annotations never disturb the vertical rhythm—dots, rules, and ruby sit entirely inside the existing inter-line gap. If a paragraph's leading is too tight for its annotations (under 0.5 em for marks on one side, or under 0.625 em for marks on both sides per clreq §5.6.1), the build logs `cjkMarksExceedLeading` (or `rubyExceedsLeading` when ruby exceeds the gap). Assign heavily annotated paragraphs a style with generous leading. Annotations render across paragraphs, headings, list items, blockquotes, callouts, captions, table cells, and footnotes (all checked against their respective leading), while running heads strip annotations and print plain text.
 
 ## Fonts
 
-Postext sets each style in one family and does not fall back to another family for a missing character: Noto Serif TC does not borrow from Noto Serif SC. The face must cover every character the book prints, punctuation included.
+Postext sets each style in a single font family without silently falling back to another family—Noto Serif TC will never borrow missing glyphs from Noto Serif SC. Choose a typeface that covers every character and punctuation mark your book uses.
 
-- **In the browser and the Sandbox**, a Chinese family comes from Fontsource as about a hundred files per weight, each holding part of the characters and declared with its `unicode-range`; the browser loads the files the text touches. The Sandbox's PDF tab does the same: its font provider reads the family's stylesheet and hands `renderToPdf` the slices the pages use, each embedded as a subset. Fontsource's named subsets are incomplete (Noto Serif TC's `chinese-traditional` has no full-width ，！？), so use the numbered slices.
-- **In a bundle**, ship the faces subset to the book's own characters, punctuation and vertical forms included. Cut a static file per weight from a variable font: pdf-lib embeds a variable font's default instance, so a bold heading would print at the default weight (`variableFontDefaultInstance`). Prefer TrueType builds (Google Fonts, Fontsource) to the CFF `.otf` files, which postext-pdf embeds whole, up to 25 MB a weight (`cffEmbeddedWhole`). Keep the layout features (`vert`, `vrt2`) and the vertical metrics (`vhea`, `vmtx`) when subsetting: vertical punctuation comes from them.
-- **Missing glyphs** print as the font's empty box. `renderToPdf` reports them per face (`missingGlyph`), and the Sandbox lists them in the Checks panel after each PDF.
-- **The region's face.** Noto Serif SC, TC and HK draw the same code points in their region's shapes, and put the pause and stop marks where their region puts them. A book's face and its locale should agree.
-- **No italics.** Chinese faces have none; the browser and the PDF would slant the glyphs. Set emphasis with dots, a Kai face (楷体, such as LXGW WenKai) or bold.
+- **Browser and Sandbox:** Chinese Fontsource packages ship as roughly one hundred sliced files per weight, each paired with a `unicode-range`, so the browser fetches only the slices your text touches. The Sandbox's PDF tab reads that same stylesheet and feeds `renderToPdf` only the active slices, subsetting each into the PDF. Avoid Fontsource's named subsets (`chinese-traditional` on Noto Serif TC omits full-width `，！？`)—always use the numbered slices.
+- **Standalone bundles:** Subset your fonts to the book's actual character set, keeping full punctuation, OpenType layout tables (`vert`, `vrt2`), and vertical metrics (`vhea`, `vmtx`) so vertical punctuation stays intact. Export static weight files from variable fonts, because `pdf-lib` embeds only a variable font's default instance—causing bold headings to print light (`variableFontDefaultInstance`). Prefer TrueType (`.ttf`) builds (from Google Fonts or Fontsource) over CFF `.otf` fonts, which `postext-pdf` must embed whole—up to 25 MB per weight (`cffEmbeddedWhole`).
+- **Missing glyphs:** Uncovered characters print as empty boxes. `renderToPdf` reports every missing glyph per face (`missingGlyph`), and the Sandbox surfaces them in the Checks panel after each PDF export.
+- **Match font and locale:** Noto Serif SC, TC, and HK draw the same Unicode code points with distinct regional stroke shapes and punctuation positions. Always pair your locale with the matching regional font.
+- **No synthetic italics:** Chinese typefaces have no true italic cut, and artificial slanting ruins the geometry of Han glyphs. Express emphasis with dots, bold weight, or a Kai face (楷体, such as LXGW WenKai).
 
-The traditional voices of a Chinese book map onto families: Song (宋体, Noto Serif) for the text, Hei (黑体, Noto Sans) for headings and labels, Kai (楷体) for quotations, verse and prefaces, Fangsong (仿宋) for official documents. [Chinese, Japanese and Korean fonts](/en/docs/configuration-pdf-output#chinese-japanese-and-korean-fonts) in the configuration reference has the font provider code.
+Traditional Chinese book voices map cleanly to modern font families: **Song** (宋体, e.g. Noto Serif) for body prose, **Hei** (黑体, e.g. Noto Sans) for headings and UI labels, **Kai** (楷体) for quotations, verse, and prefaces, and **Fangsong** (仿宋) for official documents. See [Chinese, Japanese and Korean fonts](/en/docs/configuration-pdf-output#chinese-japanese-and-korean-fonts) for font-provider integration code.
 
 ## Two complete configurations
 
 ### A mainland novel, set horizontally
 
-A 大32开 book, 28 × 28 characters of Noto Serif SC at 10.5 pt, chapters numbered 第一章, notes numbered ① on each page, Kaiming punctuation and GB line breaking from the locale:
+A classic 大32开 paperback (140 × 203 mm) on a 28 × 28 character grid in 10.5 pt Noto Serif SC, with 第一章 chapter headings, per-page circled footnotes, and Kaiming punctuation plus GB line breaking inherited directly from `zh-Hans-CN`:
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -374,11 +417,11 @@ const config: PostextConfig = {
 };
 ```
 
-The `cjk` key sets only the grid: the region, line breaking, punctuation widths, compression and the Han–Latin space follow `zh-Hans-CN`. Chapters open on either page, as most mainland novels do (另页起).
+Notice how minimal the `cjk` block is—just the grid. Region, line breaking, Kaiming punctuation, adjacent compression, and Han–Latin spacing all flow automatically from `zh-Hans-CN`. Setting `parity: 'any'` lets chapters start on either page (另页起), matching standard mainland novel practice.
 
 ### A Taiwan novel, set vertically and bound on the right
 
-A 25開 book (148 × 210 mm) in Noto Serif TC, 38 characters to a column, chapters numbered 第一回, fore-edge heads and Chinese folios; Taiwan's centred, full-width punctuation and basic line breaking come from `zh-Hant-TW`, and the right binding from the writing mode:
+A 25開 trade edition (148 × 210 mm) in Noto Serif TC, 38 characters per vertical column, 第一回 chapters, fore-edge running heads, and Traditional Chinese folios. Centred full-width punctuation and basic line breaking come from `zh-Hant-TW`, and right-edge binding follows automatically from `vertical-rl`:
 
 ```ts
 const config: PostextConfig = {
@@ -414,27 +457,29 @@ const config: PostextConfig = {
 };
 ```
 
-`parity: 'odd'` opens each chapter on a recto, which in this book is a left-hand page. `linesPerPage` is left out, so the page takes as many columns as its width holds. The fore-edge heads run down the left margin of odd pages and the right margin of even ones, and `{pageNumber}` prints 一百零三 on page 103.
+Here `parity: 'odd'` opens every chapter on a recto—the left-hand page in a right-bound spread. Omitting `linesPerPage` lets the page pack as many vertical columns as fit within the margins. Fore-edge running heads descend along the left outer margin of odd pages and the right outer margin of even pages, while `{pageNumber}` prints `一百零三` on page 103.
 
 ## In the Sandbox and the Cookbook
 
-In the Sandbox, **Design › Writing system** holds the document language, the writing mode, the binding and every `cjk` setting, and **Chinese defaults › Review…** sets a book up for Chinese in one step, listing each change first (see [Sandbox](/en/docs/sandbox-design-checks#design-panel)). A Chinese edition added to a book with **Add a language…** gets the same changes, except the settings the book had already set itself, and keeps the book's writing mode (see [Sandbox: books, Word files and saving](/en/docs/sandbox-books-saving)). The showcase shelf has *Dream of the Red Chamber* (紅樓夢, 程乙本 of 1792) in three editions: [Traditional, vertical and bound on the right](/en/sandbox#preset=hongloumeng&lang=zh-Hant), [Simplified and horizontal](/en/sandbox#preset=hongloumeng&lang=zh-Hans), and the first 56 chapters in H. Bencraft Joly's English translation. The Sandbox's own guide has [a Chinese edition](/en/sandbox#preset=postext-guide&lang=zh-Hans) set the same way: vertical and bound on the right, in two tiers, with chapter bands down the right edge, running heads down the fore-edge and folios in Chinese numerals. The [Cookbook](/en/cookbook?col=chinese-layout) gathers the Chinese recipes in its *Chinese layout* collection, each a page or spread with the script that sets it.
+In the Sandbox, open **Design › Writing system** to configure document language, writing mode, binding, and every `cjk` option—or click **Chinese defaults › Review…** to preview and apply a complete Chinese baseline in one click (see [Sandbox](/en/docs/sandbox-design-checks#design-panel)). Adding a Chinese edition via **Add a language…** applies the same defaults without overwriting settings your book already customized, and preserves the existing writing mode (see [Sandbox: books, Word files and saving](/en/docs/sandbox-books-saving)).
+
+To explore live examples, open the showcase shelf's *Dream of the Red Chamber* (紅樓夢, 1792 程乙本) in three parallel editions: [Traditional, vertical and bound on the right](/en/sandbox#preset=hongloumeng&lang=zh-Hant), [Simplified and horizontal](/en/sandbox#preset=hongloumeng&lang=zh-Hans), and the first 56 chapters in H. Bencraft Joly's English translation. The Sandbox's own guide also ships in [a Chinese edition](/en/sandbox#preset=postext-guide&lang=zh-Hans)—set vertically in two tiers, bound on the right, with vertical chapter bands, fore-edge running heads, and Chinese folios. For focused recipes, browse the [Cookbook](/en/cookbook?col=chinese-layout)'s *Chinese layout* collection, where every spread pairs with its exact configuration.
 
 ## Known limits
 
-- **Korean** is set with the mainland Chinese defaults; its own rules (KLREQ) are not implemented. Japanese follows its own rules since postext 1.16 ([Japanese layout](/en/docs/japanese-layout)).
-- **Design text** (running heads, openers, box titles, part pages) takes the line-start and line-end rules, the punctuation widths and the Han–Latin space of the body (`cjk.composeDesignText`, since postext 1.25), but its lines are ragged: they are not spread between characters.
-- **One writing mode per page.** A horizontal box inside a vertical page, native vertical tables with the header row on the right, and captions beside an upright figure are not available. Inline formulas, chips and swatches are turned sideways with a vertical line.
-- **Line numbers** are not printed in vertical text: a vertical book that turns `lineNumbers` on gets none, with a `lineNumbersUnsupported` configuration warning. Horizontal books number their lines like any other ([Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers)).
-- **Text wrap.** In horizontal text a picture or a box can stand at one side of its column with the text beside it (see [Text wrap](/en/docs/document-format-resources#text-wrap)); under the character grid the room it takes is a whole number of characters, so the lines beside it keep to the grid. Vertical text sets no text beside a figure: a wrapped figure keeps its band, with a `textWrap` warning (`wrapUnsupported` for a resource type's default).
-- **Tabs.** A horizontal paragraph that holds a tab (`:tab`, or a tab character under a style with tab stops) is set line by line: broken between characters under the document's line-breaking rules, but without punctuation compression or justification between characters. In vertical text there are no tab stops: a tab is a word space, and a `:tab` raises the `tabInVerticalText` content warning. A paragraph with ruby or warichu also sets its tabs as word spaces. See [Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops).
-- **Drop caps.** A horizontal paragraph can open with a drop cap of one character (首字下沉), set from a paragraph style or a heading level (see [Drop caps](/en/docs/configuration-text#drop-caps)): its size takes the character's own height against the text's, and the composer sets the shortened lines with its usual compression and justification. Vertical text has no drop caps: a paragraph that would open with one is set without it and raises the `dropCap` content warning.
-- **Sizes in points.** There are no 号 or Q units.
-- **Vertical metrics.** Every upright character advances one em; proportional vertical metrics (`vpal`) and vertical kerning are not used.
-- **Ruby and warichu**: no double-sided ruby, no automatic readings, no single-row notes; notes and readings in design text print as plain text.
-- **Fonts**: no fallback from one family to another, no italics in Chinese faces, CFF fonts embedded whole.
-- **Index**: a character with several readings takes the collator's usual one unless its entry has a `sort` key; radical order is not available.
-- **Code listings.** A horizontal listing is set line by line in its code face; in a monospaced face with Han characters, a full-width character takes two cells, so columns line up, and a tab counts it as two. In vertical text a listing follows the vertical flow, its Latin turned sideways as vertical text sets it, and takes no line numbers. Inline code sets its Han characters in the face of the text around it (`codeStyle.inline.otherScripts: 'text'`, the default), since few code faces have them. See [Code listings](/en/docs/configuration-styles#code-listings).
+- **Korean:** currently uses mainland Chinese defaults rather than dedicated KLREQ rules. Japanese has its own dedicated rule set since postext 1.16 ([Japanese layout](/en/docs/japanese-layout)).
+- **Design text:** running heads, chapter openers, callout titles, and part pages apply body line breaking, punctuation widths, and Han–Latin spacing (`cjk.composeDesignText`, since postext 1.25), but stay ragged rather than justifying between characters.
+- **One writing mode per page:** horizontal boxes inside vertical pages, native vertical tables with right-hand headers, and side captions beside upright figures are not yet supported. Inline math, chips, and swatches rotate sideways inside vertical lines.
+- **Line numbers:** supported in horizontal Chinese books as usual ([Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers)), but unavailable in vertical text (enabling `lineNumbers` logs `lineNumbersUnsupported`).
+- **Text wrap:** horizontal books support wrapping text beside figures and boxes ([Text wrap](/en/docs/document-format-resources#text-wrap)), snapping wrapped insets to whole character cells when a grid is active. Vertical books do not wrap text beside floats—wrapped items take a full band with a `textWrap` warning (`wrapUnsupported` on resource-type defaults).
+- **Tabs:** horizontal paragraphs containing `:tab` or tab characters break lines under CJK line-breaking rules, but without punctuation compression or inter-character justification. Vertical text has no tab stops (`:tab` renders as a word space and raises `tabInVerticalText`). Paragraphs with ruby or warichu also collapse tabs to word spaces. See [Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops).
+- **Drop caps:** horizontal paragraphs support single-character drop caps (首字下沉) via paragraph styles or heading levels ([Drop caps](/en/docs/configuration-text#drop-caps)), keeping full CJK compression and justification on the indented lines. Vertical text omits drop caps and logs `dropCap`.
+- **Units:** font sizes use points (`pt`), not traditional 号 or Q units.
+- **Vertical metrics:** every upright glyph advances strictly 1 em; proportional vertical metrics (`vpal`) and vertical kerning are not yet applied.
+- **Ruby and warichu:** double-sided ruby, automatic phonetic lookup, and single-row inline notes are not supported; ruby and warichu inside design text render as plain characters.
+- **Fonts:** no cross-family glyph fallback, no synthetic Chinese italics, and CFF `.otf` fonts embed unsubsetted.
+- **Index:** polyphonic characters follow the collator's primary reading unless given an explicit `sort` key; radical-stroke sorting is not available.
+- **Code listings:** horizontal code blocks render line by line in the code face, treating each full-width Han character as two monospaced cells (including for tab alignment). Vertical code blocks follow the vertical flow with Latin rotated sideways and no line numbers. Inline code sets Han characters in the surrounding body face by default (`codeStyle.inline.otherScripts: 'text'`) since most monospace fonts omit CJK glyphs. See [Code listings](/en/docs/configuration-styles#code-listings).
 
 ## Sources
 

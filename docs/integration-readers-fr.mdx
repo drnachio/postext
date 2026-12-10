@@ -3,90 +3,71 @@
 export const metadata = {
   title: 'Intégration : applications de lecture et autres visionneuses',
   sidebarTitle: 'Applications de lecture',
-  description: 'L’API d’intégration dans une application de lecture, une liseuse ou une plateforme d’apprentissage : des pages affichées pour la lecture, un surligneur qui se cale sur les mots et garde ses couleurs d’une édition à l’autre, des notes du lecteur en marge avec un carnet, l’endroit où le lecteur s’est arrêté, et les mêmes marques dans une visionneuse maison',
+  description: 'Intégrer Postext dans une application de lecture, une liseuse ou une plateforme éducative : affichage en doubles pages, surlignage calé sur les mots et persistant d’une édition à l’autre, notes en marge avec carnet, reprise de lecture et rendu dans une visionneuse sur mesure',
   lang: 'fr',
   lastUpdated: '2026-12-07',
   readingTime: '8 min',
   order: 64,
   parent: 'integration',
-  plainSummary: "Cette page s’adresse aux développeurs qui font une application où l’on lit un livre. Elle montre comment les lecteurs peuvent marquer des passages en couleur et écrire des notes à côté. Les marques sont enregistrées sur l’appareil du lecteur et retrouvent leurs mots quand paraît une édition corrigée. L’application peut aussi rouvrir le livre là où le lecteur s’est arrêté. Les mêmes outils marchent dans la visionneuse toute prête et dans une visionneuse que l’application dessine elle-même.",
+  plainSummary: "Ce guide s’adresse aux développeurs qui conçoivent une application de lecture, une liseuse ou une plateforme pédagogique. Il montre comment permettre aux lecteurs de surligner des passages en couleur et d’épingler des notes en marge. Enregistrées du côté du lecteur, ces annotations retrouvent fidèlement leurs mots même lorsqu’une nouvelle édition corrigée du livre paraît. L’application peut également rouvrir l’ouvrage à l’endroit précis où la lecture s’est interrompue. Tous ces mécanismes fonctionnent aussi bien avec la visionneuse prête à l’emploi qu’avec votre propre moteur d’affichage.",
 };
 
 # Applications de lecture et autres visionneuses
 
-**Les appels qui servent à un système éditorial pour désigner les mots d’un livre servent tout autant à une application de lecture : les lecteurs sélectionnent, marquent et annotent, et les marques suivent le texte.**
+**Les appels qui permettent à un outil éditorial de repérer les mots d’un ouvrage servent tout aussi bien une application de lecture : vos lecteurs sélectionnent, surlignent et annotent, et leurs marques restent fidèles au texte.**
 
-La [présentation](/fr/docs/integration) parle d’éditeurs et de relecteurs,
-mais rien dans l’API d’intégration ne sait qui regarde les pages. Une
-application de lecture, une liseuse pour le catalogue d’un éditeur, une
-plateforme d’apprentissage avec des manuels ou le lecteur en ligne d’une
-bibliothèque se posent les mêmes questions : quels mots le lecteur a-t-il
-sélectionnés, où sont-ils sur la page, comment poser une couleur dessus, et
-seront-ils encore là dans l’édition de l’an prochain. L’hôte est
-l’application, les enregistrements appartiennent au lecteur, et Postext fait
-le même travail de page.
+Si la [présentation](/fr/docs/integration) met surtout en scène des éditeurs et des relecteurs, rien dans l’API d’intégration ne présume de qui consulte les pages. Une application de lecture grand public, une liseuse dédiée au catalogue d’une maison d’édition, une plateforme de manuels scolaires ou le lecteur en ligne d’une bibliothèque posent tous les mêmes questions : quels mots le lecteur a-t-il sélectionnés, où se trouvent-ils sur la page, comment y appliquer une couleur ou une note, et comment les retrouver dans l’édition de l’an prochain ? Votre application garde la maîtrise de l’interface, les annotations appartiennent au lecteur, et Postext assure toute la géométrie de la page.
 
 <table>
   <thead>
     <tr>
-      <th>Le lecteur veut</th>
-      <th>L’application utilise</th>
+      <th>Ce que souhaite le lecteur</th>
+      <th>Ce qu’emploie l’application</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Lire les pages telles que le livre les imprime, une ou deux à la fois</td>
+      <td>Lire les pages telles qu’elles sont composées, seules ou en vis-à-vis</td>
       <td>Les options <code>trim</code>, <code>spread: 'facing'</code> et <code>zoom: 'fit-page'</code> de la visionneuse</td>
     </tr>
     <tr>
-      <td>Sélectionner un passage et obtenir des mots entiers, même après un glisser maladroit</td>
-      <td>L’événement <code>select</code> de la visionneuse, <code>wordRangeAt</code></td>
+      <td>Sélectionner un passage à main levée tout en obtenant des mots entiers</td>
+      <td>L’événement <code>select</code> de la visionneuse et <code>wordRangeAt</code></td>
     </tr>
     <tr>
-      <td>Le teinter d’une couleur, ou y attacher une note</td>
+      <td>Surligner la sélection en couleur ou y attacher une note</td>
       <td><code>setAnnotations</code> avec des marques <code>highlight</code> et <code>note</code></td>
     </tr>
     <tr>
-      <td>Voir une barre d’outils ou une fiche de note juste au-dessus des mots</td>
+      <td>Afficher une barre d’outils ou une fiche de note juste au-dessus des mots</td>
       <td><code>rangeRects</code> et <code>pageToClient</code></td>
     </tr>
     <tr>
-      <td>Toucher une marque pour la modifier ou la lire</td>
+      <td>Toucher une marque pour la lire ou la modifier</td>
       <td><code>annotationclick</code>, ou <code>annotationAt</code> hors de la visionneuse</td>
     </tr>
     <tr>
-      <td>Garder les marques après que l’éditeur a corrigé le livre</td>
-      <td><code>textAnchor</code> pour enregistrer, <code>resolveAnchor</code> pour retrouver</td>
+      <td>Conserver ses marques après une réédition corrigée du livre</td>
+      <td><code>textAnchor</code> à l’enregistrement, <code>resolveAnchor</code> à la réouverture</td>
     </tr>
     <tr>
-      <td>Retrouver un passage depuis une liste de marques</td>
+      <td>Retrouver un passage depuis son carnet de notes</td>
       <td><code>revealAnnotation</code></td>
     </tr>
     <tr>
-      <td>Rouvrir le livre là où il s’est arrêté</td>
-      <td><code>scrollPosition</code>, ou une ancre et <code>revealOffset</code></td>
+      <td>Rouvrir l’ouvrage exactement là où il s’est arrêté</td>
+      <td><code>scrollPosition</code>, ou une ancre combinée à <code>revealOffset</code></td>
     </tr>
   </tbody>
 </table>
 
-Les exemples qui suivent supposent une visionneuse sur un chapitre mis en
-page, comme dans le [Démarrage rapide](/fr/docs/integration-quick-start).
-[Charger des livres](/fr/docs/integration-books) explique comment amener un
-livre du stockage de l’application jusque-là : un paquet `.postext` ou du
-Markdown et des réglages, ses polices et ses images, et un chapitre à la
-fois. Chaque option et chaque événement utilisés ici figurent dans la
-[Référence de la visionneuse](/fr/docs/integration-viewer-reference).
+Les exemples ci-dessous partent d’une visionneuse affichant un chapitre déjà composé, comme dans le [Démarrage rapide](/fr/docs/integration-quick-start). La page [Charger des livres](/fr/docs/integration-books) explique comment acheminer un ouvrage depuis le stockage de l’application — qu’il s’agisse d’un paquet `.postext` ou de sources Markdown accompagnées de leur configuration, polices et illustrations, chapitre par chapitre. Chaque option et chaque événement mentionnés ici sont détaillés dans la [Référence de la visionneuse](/fr/docs/integration-viewer-reference).
 
-Le surligneur et le carnet sont le cœur de deux recettes, chacune avec un
-pen exécutable : [un surligneur pour le
-lecteur](/fr/cookbook/reader-highlighter) et [le carnet du
-lecteur](/fr/cookbook/reader-notebook).
+Le surligneur et le carnet constituent le cœur de deux recettes complètes, assorties chacune d’un exemple interactif : [un surligneur pour le lecteur](/fr/cookbook/reader-highlighter) et [le carnet du lecteur](/fr/cookbook/reader-notebook).
 
 ## Des pages pour la lecture
 
-Un lecteur ne veut pas de traits de coupe, et un livre se lit mieux par
-doubles pages sur un écran large. Trois options de la visionneuse s’en
-chargent :
+Pour lire confortablement, un lecteur n’a nul besoin de voir les traits de coupe, et un écran large invite naturellement à afficher l’ouvrage en doubles pages. Trois options de la visionneuse suffisent à obtenir ce rendu :
 
 ```js
 import { createViewer } from 'postext-viewer';
@@ -102,21 +83,11 @@ const view = createViewer(element, {
 });
 ```
 
-Avec `trim`, les coordonnées restent celles de la feuille, si bien que les
-plages, les marques et les ancres sont les mêmes que sans l’option. Avec des
-pages en vis-à-vis, Page précédente et Page suivante vont de double page en
-double page, et la première page se tient seule du côté où le livre est
-relié. Quand la largeur de l’écran change, appelez
-`view.setOptions({ spread })` et `view.setZoom(zoom)` : le zoom a son propre
-appel. Le [guide de la visionneuse de
-pages](/fr/docs/integration-viewer#taille-et-place) montre comment donner à
-la visionneuse sa place dans la mise en page de l’application.
+Avec `trim`, le repère de coordonnées demeure celui de la feuille entière : plages, annotations et ancres restent donc strictement identiques avec ou sans rognage. En affichage en vis-à-vis, les commandes Page précédente et Page suivante avancent ou reculent d’une double page à la fois, tandis que la première page se tient seule du côté de la reliure. Lorsque la largeur de l’écran évolue, adaptez l’affichage à l’aide de `view.setOptions({ spread })` et `view.setZoom(zoom)` — le zoom dispose en effet de son propre appel. Le [guide de la visionneuse de pages](/fr/docs/integration-viewer#taille-et-place) montre comment lui réserver sa place dans la mise en page de l’application.
 
 ## Un surligneur
 
-Le lecteur glisse sur une phrase, une petite barre à quatre couleurs
-apparaît au-dessus, et un appui teinte la phrase. Un appui sur un passage
-teinté fait revenir la barre pour changer la couleur ou l’enlever.
+Le lecteur sélectionne une phrase par glisser, une petite palette à quatre couleurs surgit au-dessus, et un clic suffit à teinter le passage. Cliquer ultérieurement sur un passage déjà surligné rouvre la palette pour changer sa couleur ou le supprimer.
 
 ```js
 import { buildDocument, wordRangeAt } from 'postext';
@@ -160,29 +131,15 @@ function pick(pen) {
 }
 ```
 
-Trois détails comptent :
+Trois points clés méritent votre attention :
 
-- **Caler avant d’enregistrer.** La visionneuse sélectionne caractère par
-  caractère, comme un navigateur. `wordRangeAt` travaille sur le Markdown
-  seul et suit les règles de mot de la langue (chinois et japonais compris),
-  si bien que la plage enregistrée ne commence jamais au milieu d’un mot.
-- **Ignorer l’écho.** `setSelection` déclenche de nouveau `select`, avec la
-  plage calée et `source: 'api'`. Sans ce test, le gestionnaire calerait et
-  proposerait la barre sans fin. Le même test laisse passer le
-  `setSelection(null)` de `pick`.
-- **Les couleurs sont à l’application.** Une marque `highlight` accepte
-  n’importe quelle couleur CSS et la pose en aplat translucide sur les mots
-  (35 % par défaut, `marks: { highlightOpacity }` le change), si bien que
-  l’encre reste lisible. Les marques sont les données de l’application : la
-  visionneuse n’en garde aucune liste, et chaque `setAnnotations` remplace
-  l’ensemble.
+- **Caler la sélection sur les mots entiers avant d’enregistrer.** La visionneuse sélectionne caractère par caractère, comme un navigateur classique. `wordRangeAt` travaille directement sur le Markdown en appliquant les règles de découpage lexical de la langue (chinois et japonais compris) : aucune plage enregistrée ne commence ni ne finit au milieu d’un mot.
+- **Ignorer l’écho de l’API.** L’appel à `setSelection` déclenche de nouveau l’événement `select`, cette fois avec la plage calée et `source: 'api'`. Sans cette garde, le gestionnaire recalerait la sélection et rouvrirait la palette en boucle. Le test laisse en revanche passer le `setSelection(null)` exécuté par `pick`.
+- **L’application reste maîtresse de ses couleurs.** Une marque `highlight` accepte n’importe quelle couleur CSS et l’applique en aplat translucide par-dessus les mots (35 % d’opacité par défaut, réglable via `marks: { highlightOpacity }`), préservant ainsi la parfaite lisibilité du texte. Les annotations appartiennent à votre application : la visionneuse n’en garde aucun état interne, et chaque appel à `setAnnotations` remplace l’ensemble affiché.
 
 ### La barre au-dessus des mots
 
-La barre est du HTML de l’application, posé sur la visionneuse.
-`view.rangeRects` donne les morceaux de la plage sur les pages, en pixels de
-page ; `pageToClient` convertit un point d’une page en coordonnées de la
-fenêtre au zoom et au défilement du moment.
+La palette est un simple élément HTML de votre application, superposé à la visionneuse. `view.rangeRects` fournit les rectangles de la plage sur les pages, en pixels de page, tandis que `pageToClient` traduit n’importe quel point de la page en coordonnées de la fenêtre, en tenant compte du zoom et du défilement courants.
 
 ```js
 function placeBar(range) {
@@ -196,18 +153,11 @@ view.on('zoomchange', () => pending && placeBar(currentRange()));
 view.on('scroll', () => pending && placeBar(currentRange()));
 ```
 
-Avec `position: fixed` et `translate(-50%, -100%)` sur la barre, elle se
-centre au-dessus de la première ligne du passage et la suit quand le lecteur
-fait défiler ou zoome. Une barre qui doit rester dans la boîte de la
-visionneuse peut se masquer quand `at.y` sort de
-`view.element.getBoundingClientRect()`.
+En appliquant `position: fixed` et `translate(-50%, -100%)` à la palette, celle-ci se centre au-dessus de la première ligne du passage et suit fidèlement les mouvements de défilement ou de zoom. Si vous souhaitez qu’elle reste confinée à la zone visible de la visionneuse, masquez-la dès que `at.y` sort des bornes de `view.element.getBoundingClientRect()`.
 
 ## Notes en marge
 
-Une application d’apprentissage laisse le lecteur écrire une note sur un
-passage. Le passage est teinté, un drapeau numéroté va dans la marge
-extérieure, et le drapeau ouvre la note dans une fiche sous ses mots. Un
-carnet à côté des pages liste toutes les notes dans l’ordre de lecture.
+Une plateforme pédagogique permet volontiers au lecteur d’associer une note à un extrait. Le passage est alors teinté, un drapeau numéroté s’inscrit dans la marge extérieure, et un clic sur ce drapeau ouvre la note dans une fiche juste sous les mots concernés. En regard des pages, un carnet récapitule toutes les notes dans l’ordre de lecture.
 
 ```js
 const view = createViewer(element, {
@@ -229,30 +179,16 @@ view.on('select', ({ range, source }) => {
 view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
 ```
 
-Une marque `note` teinte les mots et dessine un drapeau dans la marge la
-plus proche de sa ligne, relié aux mots par un trait pointillé ;
-`noteSide: 'end'` envoie tous les drapeaux dans la marge de fin de la ligne
-(celle de droite dans un livre de gauche à droite), et `'start'` dans
-l’autre. Les drapeaux à la même hauteur s’empilent le long de la marge sans
-se chevaucher. Prévoyez-leur de la place dans la maquette du livre : une
-page avec une marge extérieure étroite n’a nulle part où mettre un drapeau.
-Le libellé du drapeau est composé dans `marks.fontFamily`
-(`system-ui, sans-serif` par défaut).
+Une marque `note` teinte les mots concernés et dessine un drapeau dans la marge la plus proche de sa ligne, relié au passage par un trait pointillé ; `noteSide: 'end'` regroupe tous les drapeaux dans la marge de fin de ligne (à droite dans un ouvrage de gauche à droite), et `'start'` dans la marge opposée. Plusieurs drapeaux situés à la même hauteur s’empilent proprement le long de la marge sans jamais se chevaucher. Pensez toutefois à leur ménager assez de place dans la maquette du livre : une marge extérieure trop étroite ne laisse pas d’espace pour les accueillir. Le libellé du drapeau est composé dans la police `marks.fontFamily` (`system-ui, sans-serif` par défaut).
 
-La fiche se place comme la barre du surligneur, sous le dernier morceau de
-la plage plutôt qu’au-dessus du premier :
+La fiche de note se positionne comme la palette du surligneur, mais ancrée sous le dernier fragment de la plage plutôt qu’au-dessus du premier :
 
 ```js
 const last = view.rangeRects(range).at(-1);
 const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
 ```
 
-Chaque entrée du carnet est un bouton qui appelle
-`view.revealAnnotation(id, { block: 'center' })` et ouvre la fiche : la
-visionneuse amène les mots de la note au milieu de la vue, quelle que soit
-leur page. Le numéro de page imprimé à côté de l’entrée est le libellé
-propre de la page, qui peut être un chiffre romain dans les pages
-liminaires :
+Chaque entrée du carnet agit comme un bouton qui appelle `view.revealAnnotation(id, { block: 'center' })` puis ouvre la fiche : la visionneuse centre aussitôt le passage annoté à l’écran, quelle que soit sa page. Quant au folio affiché en regard de l’entrée, il reprend le libellé imprimé propre à la page, y compris en chiffres romains dans les pages liminaires :
 
 ```js
 const { pageIndex } = view.rangeRects(note.range)[0];
@@ -261,10 +197,7 @@ const printed = doc.pages[pageIndex].pageLabel; // "iv", "37"
 
 ## Garder les marques
 
-Les marques d’un lecteur survivent à l’édition où elles ont été faites.
-L’éditeur corrige une coquille, une note de bas de page s’ajoute, un
-paragraphe est récrit, et toutes les positions après la modification se
-décalent. Enregistrez une ancre, pas la plage nue :
+Les annotations d’un lecteur doivent survivre à l’édition dans laquelle elles sont nées. Dès que l’éditeur corrige une coquille, insère une note de bas de page ou remanie un paragraphe, tous les indices suivants se décalent. Enregistrez donc une ancre textuelle plutôt que la plage brute :
 
 ```js
 import { textAnchor, resolveAnchor } from 'postext/annotate';
@@ -281,35 +214,18 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 });
 ```
 
-`textAnchor` garde la plage, les mots qu’elle couvrait et jusqu’à
-32 caractères de texte de chaque côté. `resolveAnchor` les cherche dans le
-texte que l’application a maintenant :
+`textAnchor` mémorise la plage, les mots qu’elle recouvrait ainsi que jusqu’à 32 caractères de contexte de part et d’autre. `resolveAnchor` recherche ensuite cet ensemble dans le texte dont dispose l’application :
 
-- **exact** : même endroit, mêmes mots. Le cas courant.
-- **moved** : les mots sont trouvés ailleurs, grâce à leur contexte.
-  Réenregistrez l’ancre pour que la prochaine recherche parte du nouvel
-  endroit.
-- **ambiguous** : les mots apparaissent plusieurs fois et le contexte ne
-  tranche pas. La réponse liste les `candidates` : montrez-les et laissez le
-  lecteur choisir, ou mettez la marque de côté.
-- **orphaned** : les mots ont disparu. Ne jetez pas la note du lecteur en
-  silence ; listez-la à part avec les mots dont elle parlait
-  (`anchor.text`) : « ce passage a été supprimé dans la nouvelle édition ».
+- **exact** : même emplacement, mêmes mots. C’est le cas nominal.
+- **moved** : les mots ont été retrouvés ailleurs grâce à leur contexte. Pensez à réenregistrer l’ancre pour que la prochaine recherche parte du nouvel emplacement.
+- **ambiguous** : le passage apparaît à plusieurs endroits sans que le contexte permette de trancher. Le résultat fournit la liste des `candidates` : proposez-les au lecteur pour qu’il choisisse, ou mettez la marque en attente.
+- **orphaned** : les mots ont disparu du texte. Ne supprimez jamais la note silencieusement ; affichez-la à part avec son extrait d’origine (`anchor.text`), accompagné d’une mention telle que « ce passage a été supprimé dans la nouvelle édition ».
 
-L’ancre est du JSON ordinaire, donc les mêmes enregistrements peuvent aller
-sur le serveur de l’application pour suivre le lecteur du téléphone à la
-tablette. Indexez-les par le livre et le fichier du chapitre ; l’édition n’a
-pas besoin d’entrer dans la clé, car l’ancre retrouve ses mots dans
-n’importe quelle édition. [Ancres et
-modifications](/fr/docs/integration-anchors) donne les détails, et [Charger
-des livres](/fr/docs/integration-books#ce-quil-faut-enregistrer) ce qu’il
-faut garder d’autre à côté des chapitres.
+L’ancre se sérialise en simple JSON : les mêmes enregistrements peuvent ainsi être synchronisés sur votre serveur pour suivre le lecteur de son téléphone à sa tablette. Indexez-les par identifiant de livre et de fichier de chapitre — l’édition est superflue dans la clé, puisque l’ancre retrouve ses mots d’une version à l’autre. Consultez [Ancres et modifications](/fr/docs/integration-anchors) pour tous les détails, et [Charger des livres](/fr/docs/integration-books#ce-quil-faut-enregistrer) pour savoir quelles données conserver aux côtés des chapitres.
 
 ## Là où le lecteur s’est arrêté
 
-Au sein d’une même édition, le `scrollPosition` de la visionneuse suffit :
-un index de page et une fraction de cette page, les mêmes à n’importe quel
-zoom et sur n’importe quelle taille d’écran.
+Au sein d’une même édition, le `scrollPosition` de la visionneuse suffit : un indice de page et une fraction de cette page, valables à n’importe quel facteur de zoom et sur toute taille d’écran.
 
 ```js
 view.on('pagechange', () => {
@@ -320,10 +236,7 @@ const saved = JSON.parse(localStorage.getItem(placeKey) ?? 'null');
 if (saved) view.scrollPosition = saved; // { pageIndex, fraction }
 ```
 
-`scrollPosition` peut être affecté juste après `createViewer` : les pages
-sont placées pendant l’appel. D’une édition à l’autre, l’index de page ne
-désigne plus le même texte. Gardez plutôt une ancre du texte qui se trouve
-en haut de la vue, et révélez-la dans la nouvelle édition :
+`scrollPosition` peut être renseigné dès la ligne suivant `createViewer`, les pages étant déjà composées au retour de l’appel. D’une édition à l’autre, en revanche, un indice de page ne désigne plus forcément le même passage. Mémorisez plutôt une ancre du texte situé en haut de la vue, puis faites-le défiler à l’écran dans la nouvelle édition :
 
 ```js
 import { caretNear } from 'postext';
@@ -343,21 +256,13 @@ if (found.status === 'exact' || found.status === 'moved') {
 }
 ```
 
-`caretNear` répond par l’endroit du texte le plus proche d’un point, y
-compris quand le point est dans une marge ou sur une image ; une ancre vide
-se retrouve par son seul contexte.
+`caretNear` renvoie la position textuelle la plus proche d’un point donné, même lorsque ce point tombe dans une marge ou sur une illustration ; une ancre vide se relocalise alors uniquement grâce à son contexte.
 
 ## Dans une visionneuse maison
 
-Une application qui dessine déjà les pages à sa façon (images de page issues
-de la [ligne de commande](/fr/docs/command-line), un canvas, une vue native
-sur tablette) se passe de `postext-viewer` et utilise les fonctions du
-dessous.
+Si votre application dessine déjà les pages par ses propres moyens — images générées par la [ligne de commande](/fr/docs/command-line), canvas dédié ou vue native sur tablette —, elle peut se passer de `postext-viewer` et s’appuyer directement sur les fonctions suivantes.
 
-Peindre : `layoutAnnotations` place les marques une fois pour le document ;
-`paintAnnotations` peint les marques d’une page sur un contexte de canvas,
-en pixels de page, et `annotationsSvg` les écrit sous forme d’un SVG de la
-taille de la page, à poser sur une image.
+**Peindre :** `layoutAnnotations` calcule la géométrie des marques une fois pour tout le document ; `paintAnnotations` les trace page par page sur un contexte canvas, en pixels de page, et `annotationsSvg` génère un calque SVG aux dimensions exactes de la page, prêt à être superposé à une image.
 
 ```js
 import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
@@ -367,8 +272,7 @@ const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
 overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
 ```
 
-Désigner : convertissez le pointeur en pixels de page avec la taille de
-l’élément de la page, puis demandez ce qui s’y trouve.
+**Désigner :** convertissez les coordonnées du pointeur en pixels de page d’après les dimensions affichées de la feuille, puis interrogez le document à cet endroit.
 
 ```js
 import { caretAt } from 'postext';
@@ -384,27 +288,11 @@ pageImage.addEventListener('pointerup', (e) => {
 });
 ```
 
-La conversion suppose que l’image montre la feuille entière, comme le font
-`renderPage` et les images de page de la ligne de commande. Une sélection
-faite de deux positions `caretAt` se cale avec `wordRangeAt` et se peint à
-partir de `rangeRects` comme toute autre plage. [Le texte sur la
-page](/fr/docs/integration-geometry) donne les détails pour les blocs
-tournés et les pages verticales, et la recette [Votre propre
-canvas](/fr/cookbook/own-canvas-page-view) construit ainsi une sélection et
-un curseur. [Serveur et chaînes de
-traitement](/fr/docs/integration-server#images-de-page-avec-des-marques)
-produit les mêmes images de page avec leurs marques hors du navigateur.
+Cette conversion suppose que l’image affiche la feuille entière, comme le font `renderPage` et les exports d’images de la ligne de commande. Une sélection formée de deux positions `caretAt` se cale ensuite sur les mots entiers avec `wordRangeAt` et se dessine via `rangeRects`, comme n’importe quelle autre plage. Le guide [Le texte sur la page](/fr/docs/integration-geometry) détaille le cas des blocs pivotés et des pages verticales, tandis que la recette [Votre propre canvas](/fr/cookbook/own-canvas-page-view) montre comment bâtir ainsi une sélection et un curseur complets. Enfin, [Serveur et chaînes de traitement](/fr/docs/integration-server#images-de-page-avec-des-marques) explique comment produire ces mêmes pages annotées hors du navigateur.
 
 ## Avant la mise en production
 
-Une application de lecture ouvre beaucoup de livres sur beaucoup
-d’appareils. [Production](/fr/docs/integration-production) passe en revue
-ce qu’il faut vérifier : la mémoire de la fenêtre peinte sur un téléphone
-([Mémoire](/fr/docs/integration-production#mémoire)), les étiquettes et les
-sens d’écriture pour chaque langue du catalogue ([Langues et sens
-d’écriture](/fr/docs/integration-production#langues-et-sens-décriture)), et
-que faire quand une page reste blanche ou qu’une marque tombe sur les
-mauvais mots ([Dépannage](/fr/docs/integration-production#dépannage)).
+Une application de lecture ouvre de nombreux ouvrages sur des appareils très variés. Le guide [Production](/fr/docs/integration-production) passe en revue les points de vigilance essentiels : l’empreinte mémoire de la fenêtre rendue sur mobile ([Mémoire](/fr/docs/integration-production#mémoire)), les libellés et sens d’écriture de chaque langue de votre catalogue ([Langues et sens d’écriture](/fr/docs/integration-production#langues-et-sens-décriture)), ainsi que la marche à suivre si une page reste blanche ou si une annotation se décale ([Dépannage](/fr/docs/integration-production#dépannage)).
 
 ## Dans les Recettes
 
@@ -418,31 +306,31 @@ mauvais mots ([Dépannage](/fr/docs/integration-production#dépannage)).
   <tbody>
     <tr>
       <td><a href="/fr/cookbook/reader-highlighter">Un surligneur pour le lecteur : un passage, une couleur</a></td>
-      <td>Quatre couleurs sur la sélection, mots calés, ancres dans <code>localStorage</code>, une liste à côté des pages</td>
+      <td>Sélection calée sur les mots, quatre couleurs de surlignage, ancres en <code>localStorage</code> et liste latérale</td>
     </tr>
     <tr>
-      <td><a href="/fr/cookbook/reader-notebook">Le carnet du lecteur : des notes sur ce qu'il sélectionne</a></td>
-      <td>Notes écrites sur une sélection, drapeaux dans la marge, une fiche placée depuis les coordonnées de page, un carnet</td>
+      <td><a href="/fr/cookbook/reader-notebook">Le carnet du lecteur : des notes sur ce qu’il sélectionne</a></td>
+      <td>Notes associées à une sélection, drapeaux en marge, fiche positionnée depuis la page et carnet de lecture</td>
     </tr>
     <tr>
       <td><a href="/fr/cookbook/book-in-a-page-viewer">Un livre dans une visionneuse : zoom et navigation</a></td>
-      <td>La barre d’outils de l’application, avec des boutons de zoom et un compteur de pages</td>
+      <td>Barre d’outils complète avec commandes de zoom et compteur de pages</td>
     </tr>
     <tr>
       <td><a href="/fr/cookbook/margin-notes-with-popovers">Notes en marge, avec une bulle placée depuis la page</a></td>
-      <td>Drapeaux et une bulle sous les mots, pour des notes qui viennent d’ailleurs</td>
+      <td>Drapeaux en marge et info-bulle ancrée sous les mots pour des notes issues d’une source externe</td>
     </tr>
     <tr>
       <td><a href="/fr/cookbook/search-results-on-pages">Des résultats de recherche dessinés sur les pages</a></td>
-      <td>Chaque occurrence teintée, l’occurrence courante encadrée, suivante et précédente</td>
+      <td>Mise en couleur de toutes les occurrences, encadrement du résultat actif et navigation suivant/précédent</td>
     </tr>
     <tr>
       <td><a href="/fr/cookbook/marks-on-rtl-and-vertical-pages">Les mêmes marques sur pages de droite à gauche et verticales</a></td>
-      <td>Les mêmes marques sur des pages en arabe et en japonais vertical</td>
+      <td>Annotations appliquées à l’identique sur des pages arabes et japonaises verticales</td>
     </tr>
     <tr>
       <td><a href="/fr/cookbook/marks-as-svg-over-pages">Des marques en SVG sur des images de page, pour un rapport</a></td>
-      <td>Les mêmes marques sans la visionneuse, sur des pages PNG</td>
+      <td>Superposition d’annotations sans visionneuse, directement sur des pages PNG</td>
     </tr>
   </tbody>
 </table>

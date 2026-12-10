@@ -3,23 +3,27 @@
 export const metadata = {
   title: 'Zusammengesetzte Seiten',
   sidebarTitle: 'Zusammengesetzte Seiten',
-  description: 'Wie Sie eine zusammengesetzte Seite in Markdown schreiben: der Seitenblock, eingeleitet mit vier Doppelpunkten, der die Vorlage angibt; Rahmen und das Attribut slot, die den Inhalt auf die Rahmen der Vorlage verteilen; wiederholte Slots und Module; und die Warnungen, wenn Inhalt und Vorlage nicht zusammenpassen oder ein Rahmen einen anderen verdeckt',
+  description: 'So verfassen Sie zusammengesetzte Seiten in Markdown: Seitenblöcke mit vier Doppelpunkten und Vorlagenbezug, Rahmen und Slot-Zuweisung, wiederholte Kartenraster, stapelbare Module, Doppelseiten sowie sämtliche Warnungen bei Überlauf, Verdeckung oder abweichenden Vorlagen',
   lang: 'de',
   lastUpdated: '2026-10-21',
   readingTime: '41 min',
   order: 39,
-  plainSummary: "Manche Seiten bestehen nicht aus einer Spalte Fließtext, sondern aus mehreren Feldern, so wie eine Schulbuchseite mit einem Titelband, einem Text und drei farbigen Kästen mit Fotos. Postext nennt sie zusammengesetzte Seiten. Die Form der Seite ist eine Vorlage in der Konfiguration, und das Markdown sagt nur, welcher Teil des Textes in welches Feld gehört. Diese Seite zeigt, wie Sie dieses Markdown schreiben: den Seitenblock, die Rahmen, die Slot-Namen, Karten, die sich in einem Raster wiederholen, und Blöcke, die als Module übereinanderstehen. Sie führt außerdem die Warnungen auf, die Postext ausgibt, wenn Text und Vorlage nicht zusammenpassen.",
+  plainSummary: "Nicht jede Buchseite besteht aus einer fortlaufenden Textspalte: Schulbücher, Magazine und Kataloge ordnen Titelband, Fließtext, farbige Kästen und Fotos in einer festen Seitenarchitektur an. Postext nennt solche Gestaltungen zusammengesetzte Seiten. Sie legen die Geometrie einmalig als Vorlage in der Konfiguration fest und geben im Markdown nur noch über Slot-Namen an, welcher Inhalt in welchen Rahmen gehört. Diese Seite erklärt die gesamte Markdown-Syntax – von Seitenblöcken, Rahmen und wiederholten Kartenrastern über Module und Doppelseiten bis hin zu mitwachsendem Text und allen Warnungen bei Platzproblemen.",
 };
 
 # Zusammengesetzte Seiten
 
-**Die Vorlage bestimmt die Form der Seite; das Markdown liefert den Inhalt und sagt, in welchen Rahmen jeder Teil kommt.**
+**Die Vorlage bestimmt die Architektur der Seite; das Markdown liefert den Text und weist jeden Inhaltsblock seinem Rahmen zu.**
 
-Eine zusammengesetzte Seite wird nach einer Vorlage gesetzt, die in der Konfiguration unter `pageTemplates` festgelegt ist: benannte Rahmen (ein Titelband, ein Text, ein Kasten mit seinem Foto), Gruppen, die sich gemeinsam verschieben, und eine Dekoration. Im Markdown ist die Seite ein Seitenblock, der seine Vorlage angibt und den Inhalt über die Rahmennamen auf die Rahmen verteilt. Im Markdown stehen nie Positionen oder Größen, und in der Konfiguration steht nie Inhaltstext; eine Übersetzung verwendet deshalb dieselbe Vorlage mit anderen Wörtern.
+Eine zusammengesetzte Seite baut auf einer Vorlage auf, die in der Konfiguration unter `pageTemplates` hinterlegt ist. Dort lebt die gesamte Seitengeometrie: benannte Rahmen (etwa ein Titelband, eine Hauptspalte oder ein Kasten samt zugehörigem Foto), Gruppen, die sich bei längerem Text gemeinsam verschieben, und die Seitendekoration. Im Markdown öffnen Sie einen Seitenblock, nennen die gewünschte Vorlage und verteilen Ihren Inhalt über Slot-Namen auf die einzelnen Rahmen.
 
-Diese Seite behandelt das Markdown und wie die Seite daraus gesetzt wird. Die Vorlage selbst (ihre Rahmen, Größen, Stile und ihre Dekoration) beschreibt [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages). Ein Dokument ohne zusammengesetzte Seiten wird genau wie zuvor gesetzt.
+Weil im Markdown niemals Positionen oder Maße stehen – und in der Konfiguration kein einziger Satz des Buchtexts steht –, setzt jede Übersetzung oder Regionalausgabe exakt dieselbe Vorlage mit anderem Text ein.
+
+Diese Seite konzentriert sich auf das Schreiben in Markdown und darauf, wie Postext zusammengesetzte Seiten umbricht. Wie Sie die Vorlagen selbst entwerfen (Rahmen, Maße, Stile und Dekoration), zeigt [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages). Dokumente ohne zusammengesetzte Seiten werden weiterhin exakt wie gewohnt gesetzt.
 
 <YouTubeVideo film="composedPages" />
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"Wie Vorlage und Markdown eine zusammengesetzte Seite bilden","desc":"Die Vorlage definiert Rahmen und Slots; das Markdown liefert den Inhalt je Slot-Name; Postext setzt die fertige Seite.","caption":"Die Vorlage legt die Rahmengeometrie fest; Ihr Markdown füllt jeden Slot einfach über seinen Namen.","templateTitle":"1. Vorlage (Config)","templateSub":"pageTemplates","markdownTitle":"2. Inhalt (Markdown)","markdownSub":"::::page + :::frame","outputTitle":"3. Fertige Seite","outputSub":"Aufgelöste Geometrie","slotHeader":"slot: titel","slotMain":"flow (Haupttext)","slotCard":"slot: kasten","slotPhoto":"slot: foto","plus":"+","equals":"setzt"}' />
 
 ## Der Seitenblock
 
@@ -31,7 +35,7 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
 ::::
 ```
 
-Eine zusammengesetzte Seite wird als *Seitenblock* geschrieben: Er beginnt mit einer Zeile aus **vier Doppelpunkten**, gefolgt von `page` und den Attributen, und endet mit einer Zeile, die nur **ebenso viele Doppelpunkte** enthält. Darin öffnen und schließen sich Container mit drei Doppelpunkten (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) wie immer; ein bloßes `:::` schließt also den innersten von ihnen und nie die Seite. Eine Seite, die mit fünf Doppelpunkten beginnt (`:::::page`), endet mit fünf; eine Zeile aus vier Doppelpunkten ist darin dann gewöhnlicher Text.
+Eine zusammengesetzte Seite wird als *Seitenblock* notiert: Er beginnt mit **vier Doppelpunkten**, gefolgt von `page` und seinen Attributen, und endet mit einer eigenen Zeile aus **ebenso vielen Doppelpunkten**. Durch die vier Doppelpunkte grenzt sich der Seitenblock sauber von inneren Drei-Doppelpunkt-Containern (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) ab – ein einfaches `:::` schließt also stets den innersten Container und niemals versehentlich die ganze Seite. Öffnen Sie eine Seite mit fünf Doppelpunkten (`:::::page`), schließen Sie sie auch mit fünf; eine Zeile aus vier Doppelpunkten zählt darin dann als gewöhnlicher Text.
 
 <table>
   <thead>
@@ -41,25 +45,25 @@ Eine zusammengesetzte Seite wird als *Seitenblock* geschrieben: Er beginnt mit e
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>template="…"</code></td><td>Pflicht. Die ID eines Eintrags von <code>pageTemplates</code>.</td></tr>
-    <tr><td><code>spread</code></td><td>Die Seite ist eine Doppelseite aus zwei gegenüberliegenden Seiten (siehe <a href="#doppelseiten">Doppelseiten</a>). Sie muss zum <code>spread</code> der Vorlage passen; sonst entscheidet die Vorlage, und <code>spreadMismatch</code> meldet es.</td></tr>
-    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Ein Verweisziel: Ein <code>:ref</code> darauf gibt die Seitenzahl aus, auf der die zusammengesetzte Seite steht.</td></tr>
-    <tr><td><code>palette="…"</code></td><td>Farben der Paletteneinträge dieser Seite, als Paare <code>Eintrag=#hex</code>, durch Kommas getrennt: <code>palette="farbton=#f6c3d0"</code> für eine Seite, deren Kästen den Farbton des Themas annehmen. Alle an die Palette gebundenen Farben ihrer Rahmen und ihrer Dekoration übernehmen sie; die <code>palette</code> der Vorlage wird dabei überschrieben. Seit postext 1.42.</td></tr>
-    <tr><td>ein Schalter wie <code>frontmatter</code></td><td>Ein Attribut, das ein Element der Vorlage in <code>when</code> oder <code>unless</code> nennt: <code>frontmatter</code> auf einer Titelseite lässt die Seitenzahl und das Band weg, die die Vorlage auf Textseiten zeichnet. Allein geschrieben ist es gesetzt, ebenso mit jedem Wert außer <code>false</code>. Siehe <a href="/de/docs/configuration-composed-pages#gezeichnet-wenn-die-seite-es-sagt">Gezeichnet, wenn die Seite es sagt</a>. Seit postext 1.50.</td></tr>
-    <tr><td>jedes andere</td><td>Ein Wert, den die Vorlage als <code>&#123;attr.name&#125;</code> liest, etwa ein Hintergrundbild, das Seite für Seite gewählt wird: <code>fondo="banda-retos"</code> mit <code>resourceId: "&#123;attr.fondo&#125;"</code> in der Dekoration.</td></tr>
+    <tr><td><code>template="…"</code></td><td>Pflichtangabe. Die ID eines Eintrags aus <code>pageTemplates</code>.</td></tr>
+    <tr><td><code>spread</code></td><td>Kennzeichnet eine Doppelseite aus zwei gegenüberliegenden Seiten (siehe <a href="#doppelseiten">Doppelseiten</a>). Muss zum <code>spread</code> der Vorlage passen; bei Widerspruch setzt sich die Vorlage durch, und <code>spreadMismatch</code> meldet den Konflikt.</td></tr>
+    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Setzt ein Verweisziel: Ein <code>:ref</code> darauf gibt die gedruckte Seitenzahl dieser zusammengesetzten Seite aus.</td></tr>
+    <tr><td><code>palette="…"</code></td><td>Überschreibt Paletteneinträge für diese einzelne Seite als kommagetrennte Paare <code>Eintrag=#hex</code> – zum Beispiel <code>palette="farbton=#f6c3d0"</code>, um den Kästen eines Kapiteleinstiegs eine eigene Themenfarbe zu geben. Alle palettengebundenen Farben der Rahmen und Dekoration übernehmen den Wert und übersteuern die <code>palette</code> der Vorlage. Seit postext 1.42.</td></tr>
+    <tr><td>ein Schalter wie <code>frontmatter</code></td><td>Schaltet Vorlagenelemente, die über <code>when</code> oder <code>unless</code> gesteuert sind – etwa um auf einer Titelseite Kolumnentitel und Schmuckband auszublenden, die auf Textseiten gezeichnet werden. Allein stehend gilt der Schalter als aktiv, ebenso mit jedem Wert außer <code>false</code>. Siehe <a href="/de/docs/configuration-composed-pages#gezeichnet-wenn-die-seite-es-sagt">Gezeichnet, wenn die Seite es sagt</a>. Seit postext 1.50.</td></tr>
+    <tr><td>jedes weitere Attribut</td><td>Übergibt einen eigenen Wert, den die Vorlage über <code>&#123;attr.name&#125;</code> ausliest – beispielsweise ein seitenweise wechselndes Hintergrundmotiv per <code>fondo="banda-retos"</code> und <code>resourceId: "&#123;attr.fondo&#125;"</code> in der Dekoration.</td></tr>
   </tbody>
 </table>
 
-Eine zusammengesetzte Seite beginnt immer eine neue Seite (oder Doppelseite), und der Text nach ihrer schließenden Zeile beginnt auf der nächsten.
+Eine zusammengesetzte Seite beginnt stets auf einer neuen Seite (oder Doppelseite), und der anschließende Text läuft auf der Seite danach weiter.
 
-Das `:::page{split=…}` mit drei Doppelpunkten ist eine Comicseite (siehe [Comics](/de/docs/comics)) und behält diese Bedeutung. Ein `:::page` mit drei Doppelpunkten, das `template=` enthält, wird weiterhin als Comicseite gelesen, und die Warnung `pageFenceLength` weist darauf hin, dass eine zusammengesetzte Seite vier Doppelpunkte braucht.
+Die Schreibweise `:::page{split=…}` mit drei Doppelpunkten bleibt Comicseiten vorbehalten (siehe [Comics](/de/docs/comics)). Trägt ein `:::page` mit drei Doppelpunkten dennoch `template=`, liest Postext es weiterhin als Comicseite und weist mit der Warnung `pageFenceLength` darauf hin, dass zusammengesetzte Seiten vier Doppelpunkte verlangen.
 
-Fehlt eine öffnende oder schließende Zeile, korrigiert der Parser den Fehler, ohne Text zu verlieren:
+Fehlt eine öffnende oder schließende Begrenzungszeile, fängt der Parser dies ohne Textverlust ab:
 
-- eine offen gelassene Seite reicht bis zum Ende des Kapitels und wird an ihrer öffnenden Zeile als nicht geschlossener Container gemeldet;
-- eine Zeile `::::page`, die bei offener Seite auftaucht, schließt dort zuerst die offene Seite (und wird ebenso gemeldet);
-- die schließende Zeile schließt jeden Rahmen und jeden Kasten, der in der Seite noch offen ist, und meldet jeden davon;
-- eine schließende Zeile mit einer anderen Zahl von Doppelpunkten schließt die Seite nicht; die Zeile bleibt im Text stehen, wo Sie sie sehen können.
+- Eine offen gelassene Seite reicht bis zum Kapitelende und wird an ihrer öffnenden Zeile als nicht geschlossener Container gemeldet.
+- Taucht bei noch offener Seite ein neues `::::page` auf, schließt Postext zunächst die offene Seite und meldet die fehlende Schlusszeile.
+- Die schließende Zeile schließt automatisch alle noch offenen Rahmen oder Kästen im Inneren und meldet jeden davon.
+- Eine Schlusszeile mit abweichender Doppelpunktzahl schließt die Seite nicht, sondern bleibt sichtbar im Text stehen, sodass Sie den Fehler leicht entdecken.
 
 ## Rahmen und Slots
 
@@ -71,9 +75,9 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 :::
 ```
 
-Ein **Slot** gibt an, in welchen Rahmen ein Teil des Inhalts kommt: Er entspricht dem Namen eines Rahmens der Vorlage. `:::frame{slot="…"}` leitet alles, was darin steht, in diesen Rahmen. Der Inhalt ist vollständiges Markdown: Absätze, Listen, Überschriften, Chips, `::resource`-Einbettungen, `:ref`-Verweise, Fußnoten, `:::columns` und verschachtelte Kästen. `label` und `title` legen den Text des Etiketts bzw. des Titels des Rahmens fest, wie bei einem `:::callout`; das Aussehen des Rahmens bestimmt der Kastenstil, den die Vorlage ihm zuweist, und ein Teil kann ein eigenes Aussehen nennen (siehe [Rahmenaussehen](#rahmenaussehen)).
+Ein **Slot** lenkt einen Inhaltsabschnitt in den gleichnamigen Rahmen der Seitenvorlage. Ein Block `:::frame{slot="…"}` leitet alles, was darin steht – Absätze, Listen, Überschriften, Chips, `::resource`-Einbettungen, `:ref`-Verweise, Fußnoten, `:::columns` und verschachtelte Kästen –, geschlossen in diesen Rahmen. Wie bei einem `:::callout` füllen `label` und `title` das Etikett beziehungsweise den Titel des Rahmens; seine äußere Gestaltung übernimmt der in der Vorlage zugewiesene Kastenstil, wobei sich einzelne Blöcke auch ein eigenes Farbaussehen geben können (siehe [Rahmenaussehen](#rahmenaussehen)).
 
-Ein einzelner Block kann seinen Slot selbst angeben:
+Besteht der Inhalt eines Rahmens nur aus einem einzigen Block, können Sie das Attribut `slot` ohne `:::frame`-Hülle direkt an diesen Block hängen:
 
 <table>
   <thead>
@@ -84,26 +88,26 @@ Ein einzelner Block kann seinen Slot selbst angeben:
   </thead>
   <tbody>
     <tr><td>Eine Überschrift</td><td><code>## Retos &#123;slot="retos-titulo"&#125;</code></td></tr>
-    <tr><td>Eine Ressourceneinbettung</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (die beiden Attribute in beliebiger Reihenfolge)</td></tr>
+    <tr><td>Eine Ressourceneinbettung</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (Attribute in beliebiger Reihenfolge)</td></tr>
     <tr><td>Ein Code-Listing</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
-    <tr><td>Ein Kasten oder ein anderer Container</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code>: Der ganze Kasten kommt in den Slot.</td></tr>
+    <tr><td>Ein Kasten oder anderer Container</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code> – der gesamte Kasten wandert in den Slot.</td></tr>
     <tr><td>Eine Abbildung</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code> (siehe unten)</td></tr>
   </tbody>
 </table>
 
-So wird der Inhalt verteilt:
+Postext verteilt den Inhalt der Seite nach klaren Regeln auf die Rahmen der Vorlage:
 
-- Mehrere Teile mit demselben Slot werden in der Reihenfolge des Markdowns aneinandergefügt, außer in einem Raster, das sich wiederholt: Dort ist jeder Teil eine eigene Karte (siehe [Wiederholte Slots](#wiederholte-slots)).
-- Inhalt ohne Slot kommt in den **Flussrahmen** der Vorlage (den mit `flow` markierten Rahmen).
-- Eine Überschrift ohne Slot kommt zuerst in den Rahmen, der ihre Ebene übernimmt (`takes: "h1"`), sofern die Vorlage einen solchen hat; der Titel eines Schulbuchthemas ist also einfach `# Titel` oben auf der Seite.
-- Ein `:::toc` ohne Slot kommt in den Rahmen mit `takes: "toc"`, sofern die Vorlage einen hat (siehe *Das Inhaltsverzeichnis in einem Rahmen*, weiter unten).
-- Inhalt, der einen Slot angibt, den die Vorlage nicht kennt, kommt in den Flussrahmen und wird gemeldet (`slotUnknown`).
+- Mehrere Blöcke mit demselben Slot werden in Markdown-Reihenfolge aneinandergehängt – außer in einem wiederholten Kartenraster, wo jeder Block eine eigene Karte bildet (siehe [Wiederholte Slots](#wiederholte-slots)).
+- Inhalt ohne Slot fließt in den **Flussrahmen** der Vorlage (den mit `flow` markierten Rahmen).
+- Eine Überschrift ohne Slot landet vorrangig in dem Rahmen, der ihre Ebene übernimmt (`takes: "h1"`), falls die Vorlage einen solchen vorsieht; das Thema einer Schulbuchseite beginnt daher schlicht mit `# Titel` ganz oben im Seitenblock.
+- Ein `:::toc` ohne Slot landet in dem Rahmen mit `takes: "toc"`, sofern vorhanden (siehe *Das Inhaltsverzeichnis in einem Rahmen* weiter unten).
+- Inhalt mit einem Slot-Namen, den die Vorlage nicht kennt, fällt in den Flussrahmen zurück und löst `slotUnknown` aus.
 
-Außerhalb einer zusammengesetzten Seite wird ein `slot` zwar eingelesen, bewirkt aber nichts.
+Außerhalb einer zusammengesetzten Seite wird das Attribut `slot` zwar eingelesen, bleibt aber ohne Wirkung.
 
 ### Wiederholte Slots
 
-Zeichnet die Vorlage eine Karte nur einmal und legt sie so oft in ein Raster, wie die Seite braucht (eine Gruppe mit `repeat`, siehe [Konfiguration › Raster, die einen Rahmensatz wiederholen](/de/docs/configuration-composed-pages#raster-die-einen-rahmensatz-wiederholen)), dann ist jedes `:::frame`, das den Hauptslot der Karte nennt, eine Karte, in der geschriebenen Reihenfolge:
+Definiert die Vorlage eine Karte nur ein einziges Mal und vervielfältigt sie in einem Raster so oft, wie die Seite es verlangt (eine Gruppe mit `repeat`, siehe [Konfiguration › Raster, die einen Rahmensatz wiederholen](/de/docs/configuration-composed-pages#raster-die-einen-rahmensatz-wiederholen)), erzeugt jedes `:::frame` auf den Hauptslot der Karte einen neuen Karteneintrag in geschriebener Reihenfolge:
 
 ```md
 ::::page{template="fotos"}
@@ -127,16 +131,16 @@ Der Fischotter
 ::::
 ```
 
-- **Teile der Karte.** Innerhalb des Teils einer Karte kommt ein Block oder ein `:::frame`, der einen anderen Rahmen des Satzes nennt (hier `pie`, das Etikett mit der Legende), in diesen Rahmen derselben Karte. Alles andere kommt in den Hauptrahmen der Karte.
-- **Ein Block, eine Karte.** Auch ein einzelnes `::resource{id="…" slot="foto"}` außerhalb jedes Containers ist eine Karte.
-- **Namen.** Die Karten werden ab 1 gezählt: Die Rahmen der zweiten Karte heißen `foto[2]` und `pie[2]`, und so erscheinen sie in Warnungen, im Umbruchprotokoll und in der Sandbox.
-- **Wie viele.** Die Seite hat so viele Karten wie Teile. Eine spanische Ausgabe mit fünf Tieren und eine englische mit vier verwenden dieselbe Vorlage. Ein Raster mit `repeat.max` nimmt so viele auf; jeder Teil darüber hinaus löst `repeatOverflow` aus und kommt in den Flussrahmen.
+- **Untergeordnete Karten-Slots.** Innerhalb einer Karte füllt jeder Block oder jedes verschachtelte `:::frame`, das einen anderen Slot des Kartensatzes nennt (hier `pie` für die Bildunterschrift), genau diesen Rahmen derselben Karte. Alles übrige Material wandert in den Hauptrahmen der Karte.
+- **Kurzform für Einzelblöcke.** Auch ein einzelnes `::resource{id="…" slot="foto"}` ohne Container bildet bereits eine eigene Karte.
+- **Automatische Benennung.** Karten werden ab 1 durchnummeriert: Die Rahmen der zweiten Karte heißen `foto[2]` und `pie[2]` – und erscheinen genauso in Warnungen, im Umbruchprotokoll und in der Sandbox.
+- **Variable Kartenanzahl.** Die Seite erzeugt so viele Karten, wie Ihr Markdown liefert. Eine spanische Ausgabe mit fünf Tieren und eine englische mit vier nutzen dieselbe Vorlage. Begrenzt `repeat.max` das Raster, lösen überzählige Karten `repeatOverflow` aus und fallen in den Flussrahmen zurück.
 
-Ein Rahmen des Satzes wird nur dann als `slotEmpty` gemeldet, wenn keine Karte der Seite ihn füllt. Ein wiederholter Rahmen übernimmt nie eine Überschrift und ist nie der Flussrahmen.
+Ein Rahmen des wiederholten Kartensatzes meldet nur dann `slotEmpty`, wenn ihn keine einzige Karte auf der Seite befüllt. Wiederholte Rahmen übernehmen niemals automatisch Überschriften und können nicht als Flussrahmen dienen.
 
 ### Rahmenaussehen
 
-Ein Teil kann ein benanntes Aussehen tragen: einen Satz Farben, den die Konfiguration in `frameLooks` festlegt (siehe [Konfiguration › Rahmenaussehen](/de/docs/configuration-composed-pages#rahmenaussehen)). Das Markdown nennt das Aussehen, die Konfiguration sagt, wie es ist. In einem Raster bekommt so jede Karte ihre eigene Farbe, während alle Karten bei einer Vorlage und einem Stil bleiben:
+Einzelne Inhaltsblöcke können ein benanntes Farbaussehen anfordern, das die Konfiguration unter `frameLooks` bereitstellt (siehe [Konfiguration › Rahmenaussehen](/de/docs/configuration-composed-pages#rahmenaussehen)). Ihr Markdown nennt lediglich die Look-ID, während die Konfiguration die genauen Farben festlegt. In einem Kartenraster trägt so jede Karte ihre eigene Akzentfarbe, obwohl alle Karten dieselbe Vorlage und denselben Grundstil teilen:
 
 ```md
 ::::page{template="fotos"}
@@ -160,13 +164,13 @@ Der Fischotter
 ::::
 ```
 
-- **Wo.** `look` steht in der Eröffnungszeile eines beliebigen Teils `:::frame{slot="…"}`. Der Hauptteil einer Karte (hier der Rahmen des zweiten Fotos) und ein darin verschachteltes Mitglied (jedes Etikett) nennen jeweils ihr eigenes.
-- **Was es ändert.** Das Aussehen legt sich über den Stil des Rahmens und die eigenen Farben der Vorlage, nur für diesen Teil: Die anderen Karten behalten ihre. Text, der in einem anderen Rahmen weiterläuft (eine Kette, eine Fortsetzungsseite), behält das Aussehen.
-- **Eine unbekannte ID.** Eine ID, die `frameLooks` nicht hat, löst `lookUnknown` am Attribut aus, mit der nächstliegenden ID, und der Rahmen behält seine Farben.
+- **Platzierung.** `look` steht in der öffnenden Zeile eines beliebigen `:::frame{slot="…"}`. Sowohl der Hauptrahmen einer Karte (wie der zweite Fotorahmen oben) als auch verschachtelte Mitglieder darin (etwa jedes Bildetikett) können unabhängig voneinander ein eigenes Aussehen wählen.
+- **Wirkungsbereich.** Der Look überlagert den Basisstil des Rahmens und die Vorlagenfarben ausschließlich für dieses Stück; benachbarte Karten bleiben unverändert. Läuft der Text in einen verketteten Folgerahmen oder auf eine Fortsetzungsseite weiter, wandert das Aussehen mit.
+- **Unbekannte IDs.** Verweist `look` auf eine in `frameLooks` nicht vorhandene ID, meldet Postext `lookUnknown` am Attribut – samt nächstpassendem Vorschlag – und belässt den Rahmen bei seinen Standardfarben.
 
 ### Module auf einer Seite
 
-Eine Seitenvorlage mit einer Modulgruppe (`modules: true`, siehe [Konfiguration › Module](/de/docs/configuration-composed-pages#module)) nimmt ihre Blöcke aus `:::module`-Containern, untereinander in der geschriebenen Reihenfolge. Die Vorlage des Moduls zeichnet den Block, der Container enthält seine Wörter:
+Enthält eine Seitenvorlage eine Modulgruppe (`modules: true`, siehe [Konfiguration › Module](/de/docs/configuration-composed-pages#module)), bestücken Sie diese im Markdown mit `:::module`-Containern. Jede Modulvorlage steuert einen fertigen Layout-Baustein bei, während das Markdown die Module einfach in der gewünschten Reihenfolge stapelt:
 
 ```md
 ::::page{template="tema"}
@@ -193,15 +197,15 @@ Das Leben an seinen Ufern
 ::::
 ```
 
-- **`template`** nennt eine Vorlage mit `role: 'module'`. **`name`** ist optional: Es benennt die Instanz des Moduls, sodass seine Rahmen `ramas.raiz` und `ramas.izq` heißen. Ohne Namen ist die Instanz `<template>[n]`, die laufende Nummer des Moduls unter den Modulen dieser Vorlage auf der Seite: `arbol[1].raiz`. Ein Name, der auf der Seite schon vergeben ist, oder einer mit Leerzeichen, `.`, `#`, `[` oder `]`, wird durch diesen Standardnamen ersetzt (`moduleNameRejected`).
-- **Slots** innerhalb eines `:::module` gehören dem Modul: `slot="raiz"` erreicht den Rahmen `raiz` dieses Moduls, und zwei Module derselben Vorlage auf einer Seite halten ihre Wörter auseinander. Inhalt ohne Slot kommt in den Flussrahmen des Moduls, eine Überschrift in den Rahmen des Moduls, der ihre Ebene übernimmt (`takes`); fehlt beides, in den Flussrahmen der Seite.
-- **Reihenfolge.** Die Module stapeln sich in der Reihenfolge des Markdowns; eine andere Seite setzt dieselben Blöcke also in anderer Reihenfolge oder mit einem Baum mehr, ohne neue Vorlage.
-- **Nebeneinander.** Ist die Modulgruppe eine Reihe oder ein Raster oder enthält sie eigene Gruppen (`within`), stehen dieselben Blöcke nebeneinander: Zwei `:::module{template="aviso"}`, gefolgt von vier `:::module{template="tarjeta"}`, ergeben eine Reihe aus zwei Kästen über einem Raster aus 2 × 2 Karten. Das Markdown sagt weiterhin nur, welche Module kommen und in welcher Reihenfolge (siehe [Konfiguration › Module](/de/docs/configuration-composed-pages#module)). Seit postext 1.51 kann eine Gruppe auch in einer Reihe liegen, sodass ein Kasten neben einer Spalte aus Karten steht, und die Module einer Reihe teilen sich ihren Platz mit `grow` und `shrink`.
-- Ein `:::module` außerhalb eines Seitenblocks ist ein einfacher Kasten mit seinem Inhalt. Ein Modul in einem Modul wird nicht unterstützt (`moduleNested`).
+- **Vorlage und Benennung.** `template` verweist auf eine Vorlage mit `role: 'module'`. Das optionale Attribut `name` vergibt ein lesbares Instanzkürzel, sodass die Rahmen etwa `ramas.raiz` und `ramas.izq` heißen. Ohne `name` zählt Postext pro Modulvorlage auf der Seite durch und vergibt `<template>[n]`, beispielsweise `arbol[1].raiz`. Doppelte Namen auf derselben Seite oder Namen mit Leerzeichen, `.`, `#`, `[` oder `]` werden verworfen, durch den Standardnamen ersetzt und mit `moduleNameRejected` gemeldet.
+- **Eigene Slots je Modul.** Slots innerhalb von `:::module` gelten ausschließlich für diese Modulinstanz: `slot="raiz"` trifft immer den Rahmen `raiz` genau dieses Moduls, sodass zwei Module derselben Vorlage sich nicht ins Gehege kommen. Inhalt ohne Slot fließt in den Flussrahmen des Moduls, eine Überschrift in den passenden `takes`-Rahmen des Moduls; fehlt beides, greift der Flussrahmen der Seite.
+- **Freie Reihenfolge.** Die Module erscheinen exakt in Markdown-Reihenfolge. Eine andere Buchseite kann dieselben Bausteine also umstellen oder um ein weiteres Schaubild ergänzen, ohne dass eine neue Seitenvorlage nötig wird.
+- **Reihen und gemischte Raster.** Ist die Modulgruppe als Reihe, Raster oder verschachtelte Untergruppe (`within`) angelegt, ordnet exakt dasselbe Markdown die Bausteine nebeneinander an: Zwei `:::module{template="aviso"}` vor vier `:::module{template="tarjeta"}` bilden etwa eine zweispaltige Hinweisreihe über einem 2 × 2-Kartenraster – das Markdown benennt weiterhin nur die Module und ihre Reihenfolge (siehe [Konfiguration › Module](/de/docs/configuration-composed-pages#module)). Seit postext 1.51 dürfen Gruppen auch selbst in einer Reihe liegen, etwa um einen Kasten neben eine Kartenspalte zu stellen, und Module innerhalb einer Reihe teilen den horizontalen Raum über `grow` und `shrink`.
+- **Grenzen.** Außerhalb eines Seitenblocks verhält sich `:::module` wie ein schlichter Container um seinen Inhalt. Ein Modul in einem anderen Modul zu verschachteln wird nicht unterstützt (`moduleNested`).
 
 ## Beispiel
 
-Die Seite eines Schulbuchs mit einem Titelband, einem Text mit seiner Liste und drei farbigen Kästen, jeder mit seinem Foto daneben:
+Eine vollständige Schulbuchseite mit Titelband, Fließtext samt Aufzählung und drei farbigen Kästen mit jeweils zugehörigem Foto:
 
 ```md
 ::::page{template="tema-cajas" fondo="banda-retos"}
@@ -235,27 +239,27 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-Der Titel kommt in den Rahmen, der `h1` übernimmt; die Zwischenüberschrift, der Absatz und die Liste kommen in den Flussrahmen; jeder Kasten und jedes Foto kommt in den Rahmen seines Slots. Die katalanische Ausgabe besteht aus denselben Zeilen mit anderen Wörtern: Vorlage, Slots und Fotos bleiben unverändert.
+Die `#`-Überschrift wandert in den Rahmen, der `h1` übernimmt; Zwischenüberschrift, Absatz und Aufzählung fließen in den Flussrahmen; jeder farbige Kasten und jedes Foto landet in seinem benannten Slot. Für eine katalanische Ausgabe ändern Sie lediglich den Fließtext – Vorlage, Slot-Namen und Bildressourcen bleiben unangetastet.
 
 ## Wie die Seite gesetzt wird
 
-Eine zusammengesetzte Seite belegt eine eigene Seite (Rolle `composed` für den Filter `pages` der Gestaltungselemente). Die Vorlage wird passend zur Lage der Seite gewählt, rechts oder links; es gilt also ihr `variants.recto` oder ihr `variants.verso`. Danach wird ein Rahmen nach dem anderen platziert und gefüllt, mit der Typografie des übrigen Buchs: Absatzformate und Überschriftenstile, Listen, Chips, Fußnotenzeichen und der Kastenstil des Rahmens.
+Jede zusammengesetzte Seite belegt ein eigenes Blatt (mit der Seitenrolle `composed` für den `pages`-Filter von Gestaltungselementen). Zunächst löst Postext die Vorlage passend zur Seitenlage auf und wendet bei Bedarf `variants.recto` oder `variants.verso` an. Anschließend werden die Rahmen nacheinander platziert und gefüllt – in derselben Typografie wie das übrige Buch: Absatz- und Überschriftenformate, Listen, Chips, Fußnotenzeichen und der Kastenstil des jeweiligen Rahmens.
 
 ### Rahmen platzieren
 
-Ein Rahmen steht in seiner Rasterzelle oder dort, wo sein `placement` ihn hinsetzt (ein Bezugspunkt, eine Kante und ein Versatz, wie bei einem Gestaltungselement); hat er beides nicht, steht er in der oberen linken Ecke des Vorlagenbereichs und ist so breit wie der Bereich. Ein Rahmen, der an einem anderen verankert ist (`"to": "#dinero"`), wird nach diesem platziert und bewegt sich mit ihm: `below` hängt ihn unter den anderen Rahmen, `right-of` stellt ihn daneben, und eine Ecke wie `top-right` heftet ihn an diese Ecke des anderen Rahmens.
+Ein Rahmen sitzt entweder in seiner Rasterzelle oder an der Stelle, die `placement` bestimmt (Bezugspunkt, Kante und Versatz, wie bei einem Gestaltungselement). Fehlt beides, beginnt er in der oberen linken Ecke des Vorlagenbereichs und erstreckt sich über dessen volle Breite. Ist ein Rahmen an einem anderen verankert (`"to": "#dinero"`), setzt Postext ihn erst danach und bewegt ihn bei jeder Höhenänderung mit: `below` hängt ihn unter den Zielrahmen, `right-of` stellt ihn daneben, und eine Ecke wie `top-right` heftet ihn an genau diese Ecke des Zielkastens.
 
-Seine Höhe ist fest (eine Länge oder ein Prozentwert), `fill` (bis an den Rand des Bereichs) oder `auto`, der Standard: die Höhe des Inhalts, den er erhält, zwischen `minHeight` und `maxHeight` und nie über den Fuß des Bereichs hinaus. In einem Rahmen, der höher ist als sein Inhalt, legt `verticalAlign` fest, wo der Inhalt steht (`top`, `middle`, `bottom` oder `justify`, um den Raum zwischen seinen Blöcken zu verteilen). Der Kastenstil des Rahmens zeichnet Hintergrund, Kontur, abgerundete Ecken, Streifen und Symbol in der vollen Größe des Rahmens; das `label` des `:::frame` steht im Etikett des Stils.
+Die Höhe eines Rahmens kann fest vorgegeben sein (Längenmaß oder Prozentwert), `fill` bis zum unteren Rand des Bereichs reichen oder auf `auto` stehen (Standard). Bei `auto` passt sich der Rahmen an seinen Inhalt an, begrenzt durch `minHeight`, `maxHeight` und die Unterkante des Bereichs. Ist ein Rahmen höher als sein Inhalt, richtet `verticalAlign` die Blöcke darin aus (`top`, `middle`, `bottom` oder `justify`, um den freien Raum gleichmäßig zu verteilen). Der zugewiesene Kastenstil zeichnet Hintergrund, Kontur, abgerundete Ecken, Akzentstreifen und Symbol über die gesamte Rahmenfläche; das `label` von `:::frame` füllt dabei das Etikett des Stils.
 
 ### Der Flussrahmen und die Überschriften
 
-Inhalt, der keinen Slot angibt, kommt in den mit `flow` markierten Rahmen; die erste Überschrift einer Ebene kommt in den Rahmen, der sie mit `takes` übernimmt. Die Rahmen einer Seite werden in der Reihenfolge gelesen, in der ihr Inhalt zum ersten Mal im Markdown auftaucht, jeder als Ganzes: Ein Screenreader, das getaggte PDF und die umfließenden Ausgabeformate lesen einen Kasten nach dem Text, mit dem die Seite beginnt, nicht mitten darin.
+Inhalt ohne Slot fließt in den mit `flow` markierten Rahmen; die erste Überschrift einer Ebene übernimmt der Rahmen mit passendem `takes`. Über alle Ausgabeformate hinweg folgen die Rahmen exakt der Reihenfolge, in der ihr Inhalt erstmals im Markdown erscheint, und jeder Rahmen wird vollständig gelesen, bevor der nächste beginnt. Screenreader, getaggte PDFs und umfließende E-Books lesen einen Kasten somit erst nach dem einleitenden Text, statt ihn mitten in einen Absatz einzuschieben.
 
-Eine Überschrift in einem Rahmen behält die Gestaltung ihrer Ebene oder ihres Überschriftenstils (ein Etikett, ein Band, `{titleText}` von der Gestaltung gesetzt) und wird in der Breite des Rahmens gesetzt wie in einer Spalte der Seite; der Rahmen hält den Platz frei, den die Gestaltung braucht. Ein Rahmen mit verkleinertem Text verkleinert die Gestaltung mit, ein gedrehter Rahmen dreht sie mit. Siehe [In Kästen und Rahmen](/de/docs/configuration-headings#in-kästen-und-rahmen). Bis postext 1.36 wurde eine solche Überschrift ohne Gestaltung gesetzt.
+Eine Überschrift innerhalb eines Rahmens behält die vollständige Gestaltung ihrer Ebene oder ihres Überschriftenstils (Etiketten, Bänder und `{titleText}`-Layouts), gesetzt auf die Rahmenbreite wie in einer normalen Textspalte; der Rahmen gibt der Gestaltung entsprechend Raum. Wird der Text im Rahmen skaliert oder gedreht, skaliert und dreht sich die Überschriftengestaltung nahtlos mit (siehe [In Kästen und Rahmen](/de/docs/configuration-headings#in-kästen-und-rahmen)). Bis postext 1.36 wurden solche Überschriften noch ohne eigene Gestaltung gesetzt.
 
 ### Das Inhaltsverzeichnis in einem Rahmen
 
-Ein Rahmen kann das Inhaltsverzeichnis setzen (seit postext 1.42). Geben Sie der Vorlage einen Rahmen mit `takes: "toc"` und schreiben Sie `:::toc` in den Seitenblock, oder schreiben Sie es in den `:::frame`, der den Slot angibt:
+Seit postext 1.42 kann jeder Rahmen auch ein Inhaltsverzeichnis aufnehmen. Geben Sie dem gewünschten Vorlagenrahmen `takes: "toc"` und setzen Sie `:::toc` direkt in den Seitenblock – oder in ein `:::frame`, das diesen Slot anspricht:
 
 ```md
 ::::page{template="contents"}
@@ -265,28 +269,30 @@ Ein Rahmen kann das Inhaltsverzeichnis setzen (seit postext 1.42). Geben Sie der
 ::::
 ```
 
-Der Rahmen setzt die Zeilen nach den Regeln des Inhaltsverzeichnisses, wie es der Fließtext tut. Ein Teil hat eine eigene Zeile, gestaltet nach `toc.parts.design`; ein Eintrag behält seine Nummer, seine Füllpunkte und seine Seitenbezeichnung und verweist auf die Seite, die er aufführt; der Rahmen fügt zwischen den Einträgen keinen Absatzabstand hinzu. `keep` wirkt im Rahmen: Mit `overflow.continueIn: "next-page"` geht ein Block des Verzeichnisses, den ein ganzer Rahmen aufnehmen kann, ungeteilt auf die hinzugefügte Seite, und ein Block, der höher ist als der Rahmen, wird nach seinem Kopf und `toc.groups.minEntriesAfterHead` Einträgen geteilt; die hinzugefügte Seite beginnt mit dem wiederholten Kopf (`toc.groups.continuation`). Der Fortsetzungsvermerk an der Trennstelle (`overflow.mark`) und der Vermerk am Anfang der hinzugefügten Seite (`overflow.fromMark`) funktionieren wie in jedem Rahmen.
+Im Rahmen gelten exakt dieselben Satzregeln wie für ein Inhaltsverzeichnis im Fließtext: Teile erscheinen als eigene Zeile gemäß `toc.parts.design`, jeder Eintrag behält Nummerierung, Füllpunkte, Seitenbezeichnung und Verknüpfung, und der Rahmen fügt keinen zusätzlichen Absatzabstand zwischen den Einträgen ein.
 
-Der Titel über der Liste ist eine gewöhnliche Überschrift, und das Verzeichnis führt ihn auf, sofern sein Überschriftenstil nicht `toc: false` angibt oder die Überschrift nicht `{toc="false"}` enthält, wie im Fließtext. Der Hintergrund der Seite, eine Farbe oder ein Bild unter dem ganzen Blatt, ist die Dekoration der Vorlage: Sie wird unter die Rahmen gezeichnet und wiederholt sich auf jeder Seite, die das Verzeichnis hinzufügt. Ein Seitenumbruch zwischen den Teilen (`toc.parts.breakBefore`) wirkt in einem Rahmen, der weiterlaufen kann (`overflow.continueIn: "next-page"` oder ein Rahmen mit `next`): Der Rahmen wird vor jedem Teil außer dem ersten getrennt, auch wenn alles hineinpassen würde, und jeder Teil beginnt auf der hinzugefügten Seite oder im nächsten Rahmen. Ein Rahmen, der nicht weiterlaufen kann, übergeht den Umbruch. Seit postext 1.43.
+Auch die Gruppierung mit `keep` funktioniert hier wie gewohnt. Bei `overflow.continueIn: "next-page"` wandert jede Gruppe, die komplett in einen Rahmen passt, geschlossen auf die Fortsetzungsseite. Ist eine Gruppe höher als der Rahmen, bricht sie nach ihrer Überschrift und `toc.groups.minEntriesAfterHead` Einträgen um, und auf der nächsten Seite wiederholt sich der Gruppenkopf (`toc.groups.continuation`). Fortsetzungsvermerke am Fuß (`overflow.mark`) und am Kopf (`overflow.fromMark`) arbeiten genauso wie in jedem anderen Rahmen.
+
+Die Überschrift über dem Verzeichnis ist eine normale Überschrift und erscheint daher selbst im Inhaltsverzeichnis, sofern ihr Überschriftenstil nicht `toc: false` setzt oder sie `{toc="false"}` trägt. Vollflächige Hintergrundfarben oder Bilder gehören zur Dekoration der Vorlage: Sie liegen hinter den Rahmen und wiederholen sich auf jeder Seite, die das Verzeichnis anfügt. Seit postext 1.43 wirken auch erzwungene Seitenumbrüche vor Teilen (`toc.parts.breakBefore`) in fortsetzungsfähigen Rahmen (`overflow.continueIn: "next-page"` oder Kette via `next`): Postext trennt vor jedem Teil außer dem ersten – selbst wenn alles auf eine Seite passen würde –, sodass jeder Teil auf einer neuen Fortsetzungsseite oder im nächsten Rahmen beginnt. Rahmen ohne Fortsetzungsmöglichkeit übergehen diesen Umbruch.
 
 ### Rahmen verketten
 
-`next` leitet, was ein Rahmen nicht aufnehmen kann, in einen anderen Rahmen derselben Seite weiter und von dort in den nächsten, wie verkettete Textrahmen im Layoutprogramm:
+Mit `next` leiten Sie Überlauf aus einem Rahmen in einen weiteren Rahmen derselben Seite – genau wie verkettete Textrahmen im klassischen Satz- und Layoutprogramm:
 
 ```json
 { "name": "columna-1", "flow": true, "next": "columna-2", "height": { "value": 120, "unit": "mm" } },
 { "name": "columna-2", "placement": { "anchor": { "to": "#columna-1", "edge": "right-of" } } }
 ```
 
-Der Text wird zwischen zwei Zeilen geteilt und läuft im nächsten Rahmen weiter, neu umbrochen auf dessen Breite, ohne dass etwas verloren geht oder doppelt erscheint. `overflow.continueIn: "#frame"` bedeutet dasselbe.
+Der Text bricht sauber zwischen zwei Zeilen um und läuft im Folgerahmen weiter, neu umbrochen auf dessen Satzbreite, ohne dass ein Wort verloren geht oder doppelt erscheint. `overflow.continueIn: "#frame"` bewirkt dasselbe.
 
-Ein Rahmen wird geteilt wie der Fließtext. Eine Überschrift steht nie am Ende eines Teils: Sie bleibt bei den Zeilen, die sie einleitet. Eine Teilung zwischen den Punkten einer Liste lässt davor und danach mindestens zwei Punkte stehen (einen, wenn `bodyText.avoidOrphansInLists` oder `bodyText.avoidWidowsInLists` aus ist), und mit `bodyText.shortListSplit: 'avoid'` wird eine Liste mit bis zu `bodyText.shortListMaxItems` Punkten nicht zwischen ihren Punkten geteilt. Lässt keine Teilung das zu, endet der Teil vor der Überschrift oder der Liste oder innerhalb eines ihrer Punkte. Wie der Text auf einer Seite weiterläuft, die nach dieser hinzukommt, beschreibt [Wenn der Text weiterläuft](#wenn-der-text-weiterläuft).
+Verkettete Rahmen folgen denselben Umbruchregeln wie der Fließtext: Eine Überschrift steht niemals allein am Fuß eines Rahmens, sondern geht mit ihren einleitenden Zeilen mit. Wird eine Liste geteilt, verbleiben davor und danach mindestens zwei Punkte (beziehungsweise einer, wenn `bodyText.avoidOrphansInLists` oder `bodyText.avoidWidowsInLists` abgeschaltet ist); mit `bodyText.shortListSplit: 'avoid'` bleiben Listen mit bis zu `bodyText.shortListMaxItems` Punkten ungeteilt. Lässt sich keine Teilung nach diesen Regeln finden, endet der Rahmen vor der Überschrift bzw. Liste oder trennt innerhalb eines einzelnen Listenpunkts. Wie Text auf neu angefügte Seiten weiterfließt, beschreibt [Wenn der Text weiterläuft](#wenn-der-text-weiterläuft).
 
 ### Rahmen, die Text verdrängen
 
-Ein Rahmen mit `exclude: "push"` hält den Text der anderen Rahmen aus seinem Rechteck heraus: Eine Zeile eines anderen Rahmens, die darauf trifft, wird auf der Seite, die das Rechteck abdeckt, kürzer gesetzt, so wie der Fließtext ein Bild umfließt. Ein Foto, das an der Ecke eines Kastens verankert und mit `push` markiert ist, lässt den Text des Kastens neben sich herlaufen. Ein Kasten, der eine feste Spalte für seine Bilder freihalten soll, kann stattdessen `padding` verwenden.
+Ein Rahmen mit `exclude: "push"` hält Text anderer Rahmen aus seinem Rechteck fern: Jede kreuzende Zeile wird auf der überlappten Seite verkürzt, genau wie beim Textumfluss um ein eingebettetes Bild. Ein an der Ecke eines Kastens verankertes Foto mit `push` lässt den Text des Kastens sauber daneben herlaufen. Soll stattdessen eine durchgehend leere Bildspalte freigehalten werden, nutzen Sie besser `padding` am Kasten.
 
-Kommt `"wrap": "contour"` hinzu, verdrängt der Rahmen mit der Form der Bilder, die er enthält, statt mit seinem Rechteck: mit dem Alphakanal einer freigestellten Illustration oder dem Polygon im `contour` ihrer Ressource. Jede Zeile des anderen Rahmens wird um die Breite gekürzt, die die Form neben ihr einnimmt, sodass der Text eines Kastens dem Umriss einer darübergelegten Zeichnung folgt, ohne dass Zeilenumbrüche oder Einzüge Zeile für Zeile geschrieben werden müssen. Legenden und anderer Text im verdrängenden Rahmen behalten ihre Rechtecke, ein gedrehter Rahmen verdrängt mit seinem Rechteck, und ein Bild, dessen Form nicht bekannt ist, verdrängt ebenfalls mit seinem Rechteck, mit einer Warnung `textWrap` (Grund `noContour`). Zur Form, ihrer Schwelle und ihrem Abstand siehe [Dokumentformat › Konturenumfluss](/de/docs/document-format-resources#konturenumfluss).
+Kommt `"wrap": "contour"` hinzu, verdrängt der Rahmen nicht mit seinem Rechteck, sondern entlang der echten Kontur seiner Bilder – ermittelt aus dem Alphakanal eines Freistellers oder dem `contour`-Polygon der Ressource. Jede Zeile des Nachbarrahmens passt sich automatisch der Silhouette der Grafik an, ganz ohne manuelle Zeilenumbrüche oder Einzüge. Bildunterschriften und anderer Text im verdrängenden Rahmen wirken weiterhin mit ihren eigenen Rechtecken; gedrehte Rahmen sowie Bilder ohne bekannte Kontur fallen auf das Rahmenrechteck zurück (bei fehlender Kontur samt Warnung `textWrap`, Grund `noContour`). Details zu Schwellenwerten, Konturen und Umflussabstand finden Sie unter [Dokumentformat › Konturenumfluss](/de/docs/document-format-resources#konturenumfluss).
 
 ```json
 { "name": "drawing", "exclude": "push", "wrap": "contour", "layer": 2,
@@ -295,28 +301,30 @@ Kommt `"wrap": "contour"` hinzu, verdrängt der Rahmen mit der Form der Bilder, 
 
 ### Dekoration, Kolumnentitel und Ebenen
 
-Die Dekoration der Vorlage (`decoration`: Bilder, Linien, Kästen und kurze Texte) wird gesetzt, sobald die Rahmen ihre endgültige Position haben; ein Element kann sich daher an einem Rahmen verankern (`"to": "#gasto"`) und ihm folgen, und ein [Verbinder](/de/docs/configuration-composed-pages#verbinder) kann zwei Rahmen mit einer Linie verbinden, die an ihnen bleibt, wie weit ihre Wörter sie auch verschieben. Ihre Texte übernehmen die Attribute der Seite selbst: `fondo="banda-retos"` im Seitenblock ergibt `{attr.fondo}`, etwa für ein Hintergrundbild, das Seite für Seite mit `"resourceId": "{attr.fondo}"` gewählt wird. Auch die Kolumnentitel übernehmen sie. Das `header` oder `footer` einer Vorlage ersetzt das des Abschnitts, `false` blendet es aus, und ohne beides erscheinen die Kolumnentitel des Abschnitts. Auf einer Seite von rechts nach links oder im senkrechten Satz folgen die Rahmen dem gespiegelten oder gedrehten Fluss, während die Dekoration auf dem Blatt bleibt: Ein Element an einer Anfangs- oder Endkante (`top-start`, siehe [Platzierung von Elementen](/de/docs/configuration-headers-footers#platzierung-von-elementen)) steht in jeder Sprachausgabe bei seinem Rahmen.
+Postext setzt die `decoration` der Vorlage (Bilder, Linien, Kästen und kurze Beschriftungen) erst, *nachdem* alle Rahmen ihre endgültige Größe und Position gefunden haben. So können sich Schmuckelemente direkt an einem Rahmen verankern (`"to": "#gasto"`) und mit ihm mitwandern, und [Verbinder](/de/docs/configuration-composed-pages#verbinder) halten ihre Verbindungslinien stets genau an den verknüpften Rahmen, ganz gleich wie stark der Text die Boxen verschiebt.
 
-Rahmen werden in der Reihenfolge ihrer `layer` gezeichnet: die Dekoration auf Ebene 0, Rahmen standardmäßig auf Ebene 1, eine höhere Ebene über einer niedrigeren, eine negative Ebene unter der Dekoration. `rotate` dreht einen Rahmen samt Inhalt um einen beliebigen Winkel um seinen Mittelpunkt, im Canvas, im PDF, im HTML-Betrachter und im EPUB mit festem Layout.
+Sowohl Dekoration als auch Kolumnentitel greifen auf eigene Attribute des Seitenblocks zu: `fondo="banda-retos"` stellt `{attr.fondo}` bereit, ideal etwa für ein von Seite zu Seite wechselndes Hintergrundbild per `"resourceId": "{attr.fondo}"`. Ein eigenes `header` oder `footer` der Vorlage ersetzt die Kolumnentitel des Abschnitts, `false` blendet sie aus, und ohne eigene Angabe übernimmt die Seite die Vorgaben des Abschnitts. Auf Seiten von rechts nach links oder im senkrechten Satz folgen die Rahmen dem gespiegelten oder gedrehten Textfluss, während die Dekoration fest auf dem physischen Bogen liegt. Logische Kanten wie `top-start` (siehe [Platzierung von Elementen](/de/docs/configuration-headers-footers#platzierung-von-elementen)) sorgen dafür, dass verankerte Elemente in jeder Sprachausgabe an derselben Seite ihres Rahmens stehen.
+
+Die Zeichenreihenfolge bestimmt `layer`: Die Dekoration liegt auf Ebene 0, Rahmen standardmäßig auf Ebene 1; höhere Ebenen überdecken niedrigere, negative Ebenen schieben einen Rahmen unter die Dekoration. `rotate` dreht einen Rahmen samt Inhalt um einen beliebigen Winkel um seinen Mittelpunkt – einheitlich in Canvas, PDF, HTML-Betrachter und Fixed-Layout-EPUB.
 
 ### Inhalt, der nicht passt
 
-Ein Rahmen, dessen Inhalt höher ist als der Rahmen und der weder einen Folgerahmen noch eine Seite zum Weiterlaufen hat (`overflow.continueIn`), behält den ganzen Inhalt im Dokument, zeigt aber nur, was hineinpasst: Der Rest wird in den seitenbasierten Ausgabeformaten am Fuß des Rahmens abgeschnitten, und die Warnung [`frameOverflow`](#frameoverflow) gibt an, wie viel. Inhalt, den kein Rahmen aufnimmt (kein Flussrahmen, oder auf dieser Seite fehlt ein Rahmen), wird im Fließtext auf der Seite nach der zusammengesetzten Seite gesetzt.
+Übersteigt der Inhalt die Höhe eines Rahmens – und gibt es weder einen verketteten Folgerahmen (`next`) noch eine Seitenfortsetzung (`overflow.continueIn`) –, bleibt der gesamte Text zwar im Dokumentmodell erhalten, wird in seitenbasierten Formaten jedoch am Fuß des Rahmens beschnitten. Die Warnung [`frameOverflow`](#frameoverflow) meldet dabei die genaue Fehlmenge. Inhalt, für den auf der Seite gar kein passender Rahmen existiert (weil ein Flussrahmen fehlt oder eine Variante einen Rahmen weglässt), läuft im regulären Fließtext auf der Seite nach der zusammengesetzten Seite weiter.
 
 ## Jenseits des Drucks: HTML, EPUB und getaggtes PDF
 
-Jedes Ausgabeformat liest eine zusammengesetzte Seite in der Reihenfolge ihres Markdowns, nicht in der Reihenfolge, in der die Vorlage ihre Rahmen aufzählt oder ihre Ebenen zeichnet.
+Jedes digitale Ausgabeformat liest eine zusammengesetzte Seite strikt in **Markdown-Reihenfolge**, unabhängig davon, in welcher Reihenfolge die Vorlage ihre Rahmen definiert oder über Ebenen stapelt.
 
-- **Umfließendes EPUB.** Die Seite wird zu einem Abschnitt (`<section class="pt-composed pt-composed-tema-cajas">`), der mit der Seitenumbruchmarke der Seite beginnt. Jeder Rahmen ist ein Block darin (`<div class="pt-frame pt-frame-dinero">`), an der Stelle, an der sein Inhalt im Markdown zuerst vorkommt; ein Rahmen und die Rahmen, in denen seine `next`-Kette weiterläuft, bilden einen einzigen Block, ebenso ein Rahmen, dessen Inhalt auf hinzugefügten Seiten weiterläuft: Die Teile werden zusammengefügt, ein zwischen zwei Seiten geteilter Absatz ist ein einziger Absatz, und die Seitenumbruchmarke der hinzugefügten Seite steht in ihm, dort, wo der Text dieser Seite beginnt. Ein Rahmen, der in einem Kastenstil gezeichnet wird, behält dessen Kasten: Hintergrund, Kontur, Innenabstand, Grundtext und sein `label` als Titel des Kastens. Ein Rahmen ohne Stil ist ein einfacher Block. Die Dekoration (Hintergrundbilder, Karten, Gestaltungstexte) gehört zur gedruckten Seite und entfällt.
-- **Beschriftungen von Abbildungen.** Der HTML-Betrachter und das EPUB mit festem Layout schreiben jede gezeichnete Beschriftung als Text direkt nach ihrem Bild, in der geschriebenen Reihenfolge (`<div class="pt-figure-label">`, mit einer CSS-Matrix gedreht): Ein Screenreader liest den Alternativtext des Bilds und danach seine Wörter. Das Bild im EPUB zeigt sie nicht. Das umfließende EPUB zeichnet die einfachen Beschriftungen als ein über das Bild gelegtes SVG (`pt-label-layer`, in den Koordinaten des Bilds selbst, die Wörter skalieren also mit ihm; seit postext 1.40): Wörter in Fett oder Kursiv, mit Lichthof und Unterlage ihres Stils, gedreht um `rotate`. Eine senkrechte Beschriftung und eine mit Formel, Chip oder Markierung bleiben aus dem SVG ausgenommen. Die Beschriftungen eines Buchs von rechts nach links werden so gezeichnet, wie sie auf dem Blatt stehen (seit postext 1.42): jedes Wort an dem x, das der Druck gemessen hat, und ein Wort einer Schrift von rechts nach links als eigener Text von rechts nach links, an seiner rechten Kante verankert, sodass der Browser seine Buchstaben verbindet. Alle werden nach dem Bild aufgeführt, innerhalb seiner Abbildung: eine unsichtbare Liste (`pt-figure-labels pt-hidden`), die ein Screenreader einmal vorliest. Eine nicht gezeichnete Beschriftung (ihr Anker ist unbekannt) folgt stattdessen dem Alternativtext des Bilds, `Karte von Europa (Madrid)`; chinesische und japanische Beschriftungen stehen in `（…、…）`, arabische werden mit dem arabischen Komma getrennt.
-- **HTML-Betrachter und EPUB mit festem Layout.** Beide zeigen die gedruckte Seite mit angewandter Vorlage: jeden Rahmen in seinem Rechteck, gedreht nach `rotate`, beschnitten, wenn sein Inhalt überläuft, über die Rahmen niedrigerer Ebenen gezeichnet, die Dekoration auf Ebene 0. Das Markup führt die Rahmen in Lesereihenfolge auf und zeichnet sie mit `z-index` in Ebenenreihenfolge; assistive Technologien folgen so dem Markdown, während die Seite wie gedruckt aussieht. Dekorative Bilder sind vor assistiven Technologien verborgen (`alt=""`). Die Schriften der Dekoration gehören zu denen, die die Sandbox in ein EPUB einbettet; ein EPUB mit festem Layout, das ohne eine davon geschrieben wird, meldet `missingFont`.
-- **Getaggtes PDF.** Der Strukturbaum liest die Rahmen in derselben Reihenfolge. Jeder Rahmen oder jede Kette von Rahmen ist ein `Div` mit seinen Überschriften, Absätzen und Listen, und die Teile eines auf hinzugefügten Seiten fortgesetzten Rahmens gehören zu eben diesem `Div` (ein zwischen Seiten geteilter Absatz ist ein einziges `P`, der Fortsetzungsvermerk ein Artefakt); jedes seiner Bilder ist eine `Figure`, gefolgt von einem `Div` mit einem `P` je gezeichneter Beschriftung in der geschriebenen Reihenfolge. Lichthof und Unterlage einer Beschriftung sind Layout-Artefakte, ihre Wörter werden also nur einmal gelesen; auch die Dekoration ist ein Layout-Artefakt.
+- **Umfließendes EPUB.** Jede zusammengesetzte Seite wird zu einem `<section class="pt-composed pt-composed-tema-cajas">`, eingeleitet von ihrer Seitenumbruchmarke. Jeder Rahmen erscheint als einzelnes `<div class="pt-frame pt-frame-dinero">` genau dort, wo sein Inhalt im Markdown erstmals auftritt. Über `next` verkettete Rahmen und über Zusatzseiten fortgeführte Rahmen verschmelzen zu einem einzigen Block – ein über zwei Seiten getrennter Absatz bleibt ein einziger Absatz mit eingebetteter Umbruchmarke an der Trennstelle. Rahmen mit Kastenstil behalten Hintergrund, Kontur, Innenabstand, Typografie und ihr `label` als Kastentitel; ungestaltete Rahmen erscheinen als einfache Blöcke. Reine Druckdekoration (Hintergrundbilder, Zierkarten, Gestaltungstexte) entfällt.
+- **Beschriftungen von Abbildungen.** HTML-Betrachter und Fixed-Layout-EPUB geben jede gezeichnete Beschriftung direkt nach ihrem Bild in geschriebener Reihenfolge als Text aus (`<div class="pt-figure-label">`, per CSS-Matrix gedreht), sodass Screenreader zuerst den Alternativtext des Bilds und anschließend die Beschriftungen vorlesen; in die Bilddatei selbst werden sie nicht eingebrannt. Seit postext 1.40 rendert das umfließende EPUB einfache Beschriftungen als SVG-Überlagerung (`pt-label-layer`) direkt im Koordinatensystem des Bilds, sodass sie sauber mitskalieren – einschließlich Fett- und Kursivschrift, Lichthof, Unterlage und `rotate`. Senkrechte Beschriftungen sowie solche mit Formeln, Chips oder Markierungen bleiben von dieser SVG-Ebene ausgenommen. Seit postext 1.42 stehen Beschriftungen in Rechts-nach-links-Büchern an ihren exakt für den Druck berechneten x-Koordinaten, wobei RTL-Wörter an ihrer rechten Kante verankert werden, damit Browser Buchstabenverbindungen korrekt darstellen. Zusätzlich stehen alle Beschriftungen hinter dem Bild in einer visuell verborgenen Liste (`pt-figure-labels pt-hidden`), sodass Screenreader sie genau einmal vorlesen. Nicht gezeichnete Beschriftungen (etwa bei unbekanntem Anker) werden stattdessen an den Alternativtext angehängt: `Karte von Europa (Madrid)` in lateinischen Schriften, `（…、…）` im Chinesischen und Japanischen sowie mit arabischem Komma im Arabischen.
+- **HTML-Betrachter und EPUB mit festem Layout.** Beide geben exakt das gedruckte Layout wieder: jeden Rahmen an seinem Platz, gedreht gemäß `rotate`, bei Überlauf beschnitten und per `z-index` nach `layer` gestapelt (mit der Dekoration auf Ebene 0), während die Elemente im DOM in Markdown-Lesereihenfolge stehen. So verbinden sie exakte Druckoptik mit sauberer Zugänglichkeit. Dekorative Bilder tragen `alt=""` und bleiben für Screenreader stumm. Schriften der Dekoration bettet die Sandbox automatisch in das EPUB ein; fehlt beim Erzeugen eines Fixed-Layout-EPUB eine davon, meldet Postext `missingFont`.
+- **Getaggtes PDF.** Der Strukturbaum folgt derselben Lesereihenfolge. Jeder Rahmen und jede Rahmenkette – auch über hinzugefügte Fortsetzungsseiten hinweg – bildet ein einziges `Div` mit seinen Überschriften, Absätzen und Listen; ein über Seiten getrennter Absatz bleibt ein einzelnes `P`, während Fortsetzungsvermerke als Artefakte markiert werden. Jedes Bild wird eine `Figure`, gefolgt von einem `Div` mit einem `P` pro gezeichneter Beschriftung in geschriebener Reihenfolge. Lichthöfe, Unterlagen und Seitendekoration gelten als Layout-Artefakte und werden nicht vorgelesen.
 
-Im Code stehen die Beschriftungen einer Abbildung an ihrem Block in `resourceBlock.labels`: Text, Anker oder Punkt, Stil und Quellbereich, dazu `layout` (Zeilen, Rechteck, Drehung und Aussehen einer gezeichneten Beschriftung) und `rect` (wo sie gezeichnet wird; darauf antwortet `sourceAt`). `composedReadingOrder(composedPaintOrder(page))` liefert Dekoration und Rahmen einer Seite in Lesereihenfolge.
+Im Code liegen die Beschriftungen einer Abbildung unter `resourceBlock.labels` (Text, Anker oder Punkt, Stil und Quellbereich) zusammen mit `layout` (gemessene Zeilen, Rechteck, Drehung und Stil) und `rect` (gezeichnete Koordinaten für `sourceAt`). `composedReadingOrder(composedPaintOrder(page))` liefert Dekoration und Rahmen einer Seite in Lesereihenfolge.
 
 ## Warnungen
 
-Die Prüfungen werten Markdown und Konfiguration aus, noch bevor das Buch gesetzt wird. Deshalb erscheinen sie schon beim Tippen im Bedienfeld Prüfungen, außerdem in `postext check` und in den `contentWarnings` des Dokuments, jede mit dem Quellbereich dessen, was sie betrifft (siehe [Konfiguration › Warnungen im Dokument](/de/docs/configuration-programmatic-usage#warnungen-im-dokument)).
+Die Vorprüfungen werten Markdown und Konfiguration bereits aus, noch bevor das Buch gesetzt wird. So erscheinen Hinweise direkt beim Tippen im Bedienfeld Prüfungen, außerdem in `postext check` und in den `contentWarnings` des Dokuments – jeweils verknüpft mit dem genauen Quellbereich (siehe [Konfiguration › Warnungen im Dokument](/de/docs/configuration-programmatic-usage#warnungen-im-dokument)).
 
 <table>
   <thead>
@@ -329,129 +337,135 @@ Die Prüfungen werten Markdown und Konfiguration aus, noch bevor das Buch gesetz
   <tbody>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>Der Seitenblock gibt eine Vorlage an, die es in <code>pageTemplates</code> nicht gibt, oder gar keine. Ihre Slots werden nicht geprüft.</td>
-      <td>Korrigieren Sie die ID, oder fügen Sie die Vorlage der Konfiguration hinzu.</td>
+      <td>Der Seitenblock nennt keine Vorlage oder eine ID, die in <code>pageTemplates</code> nicht existiert. Die Slots dieser Seite werden nicht weiter geprüft.</td>
+      <td>Korrigieren Sie die Vorlagen-ID, oder legen Sie die Vorlage in der Konfiguration an.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>Ein <code>slot="…"</code> entspricht keinem Rahmen der Vorlage der Seite (über <code>extends</code> geerbte Rahmen und die Rahmen einer Seite aus <code>variants</code> zählen mit). Der Inhalt kommt in den Flussrahmen, den die Warnung nennt (<code>frame</code>).</td>
-      <td>Korrigieren Sie den Slot-Namen, oder fügen Sie der Vorlage einen Rahmen mit diesem Namen hinzu.</td>
+      <td>Ein <code>slot="…"</code> passt zu keinem Rahmen der Seitenvorlage (über <code>extends</code> geerbte Rahmen sowie Rahmen aus <code>variants</code> zählen mit). Der Inhalt landet im Flussrahmen, den die Warnung unter <code>frame</code> nennt.</td>
+      <td>Korrigieren Sie den Slot-Namen, oder ergänzen Sie die Vorlage um einen passenden Rahmen.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Ein Rahmen der Vorlage erhält auf dieser Seite nichts: Kein Slot verweist auf ihn, er übernimmt keine Überschrift, und beim Flussrahmen bleibt kein Inhalt ohne Slot übrig. Ein Rahmen, der nur die Fortsetzung eines anderen Rahmens aufnimmt (<code>next</code>), wird nicht gemeldet. Ebenso wenig der Rahmen, in den ein Artikel von einer früheren Seite springt (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). <code>postext check</code> führt ihn als Hinweis auf.</td>
-      <td>Schreiben Sie Inhalt mit seinem Slot für ihn, oder markieren Sie den Rahmen in der Vorlage mit <code>optional: true</code>.</td>
+      <td>Ein Rahmen der Vorlage bleibt auf dieser Seite leer: Kein Slot verweist auf ihn, er übernimmt keine Überschrift, und beim Flussrahmen bleibt kein Inhalt ohne Slot übrig. Rahmen, die lediglich über eine <code>next</code>-Kette oder einen Seitensprung (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>) befüllt werden, bleiben ausgenommen. <code>postext check</code> führt dies als Hinweis auf.</td>
+      <td>Füllen Sie den Slot mit Inhalt, oder kennzeichnen Sie den Rahmen in der Vorlage mit <code>optional: true</code>.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>Ein <code>:::page</code> mit drei Doppelpunkten enthält <code>template=</code>. Es wird wie bisher als Comicseite gelesen.</td>
-      <td>Öffnen Sie die Seite mit vier Doppelpunkten, <code>::::page&#123;template="…"&#125;</code>, und schließen Sie sie mit <code>::::</code>.</td>
+      <td>Ein <code>:::page</code> mit drei Doppelpunkten trägt <code>template=</code>. Es wird weiterhin als Comicseite interpretiert.</td>
+      <td>Öffnen Sie die zusammengesetzte Seite mit vier Doppelpunkten, <code>::::page&#123;template="…"&#125;</code>, und schließen Sie sie mit <code>::::</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>Das <code>spread</code> der öffnenden Zeile und das der Vorlage stimmen nicht überein. Die Seite wird so gesetzt, wie die Vorlage es vorgibt (siehe <a href="#spreadmismatch">spreadMismatch</a>).</td>
-      <td>Schreiben Sie <code>spread</code> in die öffnende Zeile einer Doppelseitenvorlage, oder entfernen Sie es bei einer Einzelseitenvorlage.</td>
+      <td>Das Attribut <code>spread</code> des Seitenblocks widerspricht dem <code>spread</code>-Wert der Vorlage. Es gilt stets die Vorlage (siehe <a href="#spreadmismatch">spreadMismatch</a>).</td>
+      <td>Ergänzen Sie <code>spread</code> bei einer Doppelseitenvorlage, oder entfernen Sie es bei einer Einzelseitenvorlage.</td>
     </tr>
     <tr>
       <td><code>unclosedContainer</code></td>
-      <td>Eine zusammengesetzte Seite, ein Rahmen oder eine Abbildung wird nie geschlossen (siehe oben, wie der Parser den Fehler korrigiert). Das Bedienfeld Prüfungen bezeichnet die zusammengesetzte Seite als <code>::::page</code>.</td>
-      <td>Ergänzen Sie die schließende Zeile: so viele Doppelpunkte wie in der öffnenden Zeile der Seite, oder <code>:::</code> für einen Rahmen oder eine Abbildung.</td>
+      <td>Eine zusammengesetzte Seite, ein Rahmen oder eine Abbildung besitzt keine schließende Zeile (siehe die Auffangregeln weiter oben). Das Bedienfeld Prüfungen führt die Seite als <code>::::page</code>.</td>
+      <td>Fügen Sie die passende Schlusszeile hinzu: ebenso viele Doppelpunkte wie beim Öffnen der Seite, beziehungsweise <code>:::</code> für Rahmen oder Abbildung.</td>
     </tr>
     <tr>
       <td><code>strayFence</code></td>
-      <td>Ein alleinstehendes <code>:::</code> direkt nach einer einzeiligen Direktive (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code> …), ohne offenen Rahmen oder Kasten, den es schließen könnte. Diese Direktiven haben keine schließende Zeile; die Zeile wird verworfen statt gedruckt.</td>
-      <td>Löschen Sie das <code>:::</code>.</td>
+      <td>Ein überzähliges <code>:::</code> folgt direkt auf eine einzeilige Direktive (<code>:::toc</code>, <code>:::index</code>, <code>:::pagebreak</code>, <code>:::space</code> …), ohne dass ein Rahmen oder Kasten offen wäre. Postext verwirft diese Zeile, statt sie zu drucken.</td>
+      <td>Löschen Sie das überzählige <code>:::</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Ein Raster, das sich wiederholt, fasst <code>repeat.max</code> Karten, und die Seite gibt ihm mehr (siehe <a href="#wiederholte-slots">Wiederholte Slots</a>). Eine Warnung je überzählige Karte, an ihrem <code>slot="…"</code>: Die Karte kommt in den Flussrahmen oder hinter die Seite.</td>
-      <td>Erhöhen oder entfernen Sie <code>max</code> in der Vorlage, oder setzen Sie die überzähligen Karten auf eine andere Seite.</td>
+      <td>Ein sich wiederholendes Raster fasst maximal <code>repeat.max</code> Karten, und die Seite liefert mehr (siehe <a href="#wiederholte-slots">Wiederholte Slots</a>). Gemeldet wird jede überzählige Karte an ihrem <code>slot="…"</code>; sie fällt in den Flussrahmen oder hinter die Seite zurück.</td>
+      <td>Erhöhen oder entfernen Sie <code>max</code> in der Vorlage, oder verteilen Sie die überzähligen Karten auf eine weitere Seite.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>Ein Teil <code>:::frame</code> schreibt <code>look="…"</code> mit einer ID, die kein Eintrag von <code>frameLooks</code> hat (siehe <a href="#rahmenaussehen">Rahmenaussehen</a>). Der Rahmen behält seinen Stil und die Farben seiner Vorlage. Die Warnung nennt die nächstliegende ID (<code>suggestion</code>).</td>
-      <td>Korrigieren Sie die ID, oder fügen Sie das Aussehen zu <code>frameLooks</code> hinzu.</td>
+      <td>Ein <code>:::frame</code> gibt eine <code>look="…"</code>-ID an, die in <code>frameLooks</code> nicht vorkommt (siehe <a href="#rahmenaussehen">Rahmenaussehen</a>). Der Rahmen behält Stil und Vorlagenfarben; <code>suggestion</code> nennt die ähnlichste ID.</td>
+      <td>Korrigieren Sie die Look-ID, oder tragen Sie das Aussehen in <code>frameLooks</code> ein.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Ein <code>:::module</code> nennt keine Vorlage, eine Vorlage, die kein Modul ist, oder die Vorlage der Seite hat keine Modulgruppe (<code>reason</code>). Sein Inhalt kommt in den Flussrahmen.</td>
-      <td>Korrigieren Sie das <code>template</code> des Moduls, oder geben Sie der Vorlage der Seite eine Gruppe mit <code>modules: true</code>.</td>
+      <td>Ein <code>:::module</code> nennt keine Vorlage, eine Vorlage ohne Modulrolle oder erscheint auf einer Seitenvorlage ohne Modulgruppe (<code>reason</code>). Der Inhalt fließt in den Flussrahmen.</td>
+      <td>Korrigieren Sie das <code>template</code> des Moduls, oder geben Sie der Seitenvorlage eine Gruppe mit <code>modules: true</code>.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Ein Seitenblock nennt eine Modulvorlage. Sein Inhalt wird im Textfluss gesetzt, wie bei einer unbekannten Vorlage.</td>
-      <td>Geben Sie im Seitenblock eine Seitenvorlage an, und schreiben Sie das Modul als <code>:::module</code> hinein.</td>
+      <td>Ein Seitenblock ruft unmittelbar eine Modulvorlage auf. Sein Inhalt wird im laufenden Textfluss gesetzt, wie bei einer unbekannten Vorlage.</td>
+      <td>Wählen Sie im Seitenblock eine Seitenvorlage, und platzieren Sie das Modul darin als <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Ein <code>:::module</code> steht in einem anderen Modul. Seine Blöcke gehören zum äußeren Modul.</td>
+      <td>Ein <code>:::module</code> steht innerhalb eines anderen Moduls. Seine Blöcke wandern in das äußere Modul.</td>
       <td>Schließen Sie das äußere Modul, bevor Sie das nächste öffnen.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>Der <code>name</code> eines Moduls ist schon an ein anderes Modul der Seite vergeben oder enthält ein Leerzeichen, <code>.</code>, <code>#</code>, <code>[</code> oder <code>]</code>. Das Modul erhält den Namen <code>used</code> (<code>arbol[2]</code>).</td>
-      <td>Geben Sie jedem Modul der Seite einen eigenen Namen aus Buchstaben, Ziffern und Bindestrichen.</td>
+      <td>Der <code>name</code> eines Moduls ist auf der Seite bereits vergeben oder enthält Leerzeichen, <code>.</code>, <code>#</code>, <code>[</code> oder <code>]</code>. Das Modul erhält stattdessen den Standardnamen aus <code>used</code> (<code>arbol[2]</code>).</td>
+      <td>Vergeben Sie pro Modul auf der Seite einen eindeutigen Namen aus Buchstaben, Ziffern und Bindestrichen.</td>
     </tr>
   </tbody>
 </table>
 
-Die Modulwarnungen und `repeatOverflow` gibt es seit postext 1.48, `lookUnknown` seit postext 1.50; die Seite der Vorlage beschreibt jeweils [Konfiguration › Warnungen zu Überlappung, Wiederholung und Modulen](/de/docs/configuration-composed-pages#warnungen-zu-überlappung-wiederholung-und-modulen).
+Die Modulwarnungen und `repeatOverflow` existieren seit postext 1.48, `lookUnknown` seit postext 1.50; die dazugehörigen vorlagenseitigen Prüfungen beschreibt [Konfiguration › Warnungen zu Überlappung, Wiederholung und Modulen](/de/docs/configuration-composed-pages#warnungen-zu-überlappung-wiederholung-und-modulen).
 
-Sobald das Buch gesetzt ist, enthält jede dieser Warnungen auch die Seite, die sie betrifft (`pageIndex`), sodass das Bedienfeld Prüfungen und `postext check` die Seitenzahl neben der Vorlage, dem Rahmen oder Slot und dem Quellbereich angeben.
+Sobald der Umbruch abgeschlossen ist, ergänzt Postext jede der oben genannten Warnungen um die ermittelte Seitenzahl (`pageIndex`). So zeigen das Bedienfeld Prüfungen und `postext check` neben Vorlage, Rahmen bzw. Slot und Quellbereich auch die betroffene Seite an.
 
 ### frameOverflow
 
-Diese Warnung entsteht beim Setzen, nicht bei den Quellprüfungen oben: Sie erscheint, sobald die Seite gesetzt ist, im Bedienfeld Prüfungen, in `postext check` und in den `contentWarnings` des Dokuments.
+Im Unterschied zu den Vorprüfungen entsteht `frameOverflow` erst *beim* Umbruch, sobald ein Inhalt keinen Platz findet – sichtbar im Bedienfeld Prüfungen, in `postext check` und in `contentWarnings`.
 
-**Ursache.** Der Inhalt, der in einen Rahmen fließt (über seinen Slot oder als Inhalt des Flussrahmens), ist höher als der Rahmen, der Rahmen hat kein `next` mehr, in dem es weitergeht, und keine der [Einpassstufen](#wenn-der-inhalt-immer-noch-nicht-passt) hat ihn passend gemacht. Meist ist es mehr Text, als der Rahmen fasst: eine Übersetzung, die länger läuft als das Original, oder ein Rahmen mit festem `height` oder `maxHeight`. Was nicht passt, wird in den seitenbasierten Ausgabeformaten am Fuß des Rahmens abgeschnitten; im Dokument, in der Quellenzuordnung und im umfließenden EPUB bleibt es erhalten. Die Warnung nennt die Vorlage, den Rahmen, die Seite, die `locale` des Dokuments, die abgeschnittene Höhe (`overflowMm`), `configPath` (den JSON-Zeiger des Rahmens in der Konfiguration, `/pageTemplates/0/frames/2`), die versuchten Stufen (`stepsTried`), die Skalierung, bei der Text und Bilder geblieben sind (`scale`, `imageScale`), und `proposals`, die Änderungen, mit denen der Inhalt passen würde.
+**Ursache.** Der Inhalt eines Rahmens (über seinen Slot oder als Flussrahmen) übersteigt dessen Höhe, es existiert kein `next`-Folgerahmen, und keine der [Einpassstufen](#wenn-der-inhalt-immer-noch-nicht-passt) schafft genügend Raum. Typische Auslöser sind eine Übersetzung, die länger läuft als das Ausgangsmanuskript, oder ein Rahmen mit eng begrenztem `height` oder `maxHeight`. Seitenbasierte Formate schneiden den Überhang am Fuß des Rahmens ab; im Dokumentmodell, in der Quellenzuordnung und im umfließenden EPUB bleibt der volle Text erhalten.
 
-**Behebung.** Übernehmen Sie einen der Vorschläge: Jeder bringt seinen Wert mit, auf der Seite berechnet (siehe [Die Warnung und ihre Vorschläge](#die-warnung-und-ihre-vorschläge)). Andernfalls geben Sie dem Rahmen mehr Platz, verketten Sie ihn mit `next` mit einem weiteren Rahmen, kürzen Sie den Text oder setzen Sie die Seite mit einer anderen Vorlage.
+Die Warnung meldet Vorlage, Rahmen, Seite, die Dokument-`locale`, die abgeschnittene Höhe (`overflowMm`), den JSON-Zeiger des Rahmens in der Konfiguration (`configPath`, etwa `/pageTemplates/0/frames/2`), die durchlaufenen Einpassstufen (`stepsTried`), die erreichten Skalierungen (`scale`, `imageScale`) sowie berechnete Änderungsvorschläge (`proposals`).
 
-Auch ein leerer Rahmen wird gemeldet. In einem Stapel, dessen Rahmen nichts mehr abgeben können, läuft ein Rahmen, der unter seine `minHeight` oder seine feste Höhe gekürzt wird (ein Antwortfeld, ein Bildplatz), um die gekürzte Höhe über, ganz ohne Inhalt. Seine Vorschläge senken seine eigene `minHeight` oder die `minHeight` eines Rahmens seiner Gruppe, der weniger Inhalt hat; sie nehmen nie einem anderen leeren Rahmen den Platz.
+**Behebung.** Übernehmen Sie einen der berechneten Vorschläge – jeder bringt bereits den exakt auf der Seite ermittelten Zielwert mit (siehe [Die Warnung und ihre Vorschläge](#die-warnung-und-ihre-vorschläge)). Alternativ vergrößern Sie den Rahmen, verketten ihn per `next` mit einem zweiten Rahmen, straffen den Text oder wechseln auf eine großzügigere Vorlage.
+
+Auch ein *leerer* Rahmen kann `frameOverflow` auslösen: Wird ein Leerrahmen in einem vollen Stapel (etwa ein Antwortfeld für Lernende oder ein reservierter Bildplatz) unter seine `minHeight` oder feste Höhe zusammengedrückt, meldet Postext die fehlenden Millimeter. Die Vorschläge schlagen dann vor, die eigene `minHeight` oder die eines anderen Gruppenrahmens zu senken, der weniger Inhalt als sein Minimum trägt – niemals aber Platz von einem weiteren leeren Rahmen abzuziehen.
 
 ### frameContinuationLimit
 
-**Ursache.** Ein Rahmen, dessen `overflow.continueIn` `'next-page'` oder `'template:<id>'` ist, hat, was er nicht aufnehmen konnte, auf eine hinzugefügte Seite weitergeleitet, und der Rahmen dieser Seite hat den Rest wiederum weitergeleitet, Seite um Seite, bis die zusammengesetzte Seite so viele Seiten hinzugefügt hatte, wie sie darf: 16 (siehe [Wenn der Text weiterläuft](#wenn-der-text-weiterläuft)). Was dann noch übrig ist, wird auf der letzten hinzugefügten Seite am Fuß des Rahmens abgeschnitten; im Dokument, in der Quellenzuordnung und im umfließenden EPUB bleibt es erhalten. Die Warnung nennt Vorlage und Rahmen dieser Seite, die Zahl der hinzugefügten Seiten (`pages`), die abgeschnittene Höhe (`overflowMm`), den `configPath` des Rahmens und die Seite. Meist ist der Rahmen, der den Inhalt auf der hinzugefügten Seite aufnimmt, viel zu klein für den Text.
+**Ursache.** Ein Rahmen mit `overflow.continueIn` auf `'next-page'` oder `'template:<id>'` leitete seinen Überlauf so lange Seite um Seite weiter, bis das Sicherheitslimit von 16 hinzugefügten Seiten erreicht war (siehe [Wenn der Text weiterläuft](#wenn-der-text-weiterläuft)). Der danach noch übrige Rest wird am Fuß der letzten Zusatzseite abgeschnitten, bleibt jedoch im Dokumentmodell, in der Quellenzuordnung und im umfließenden EPUB vollständig erhalten. Die Warnung nennt Vorlage, Rahmen, Anzahl der erzeugten Seiten (`pages`), abgeschnittene Höhe (`overflowMm`), `configPath` und Seite. Meist ist schlicht der Zielrahmen auf der Fortsetzungsvorlage zu knapp bemessen.
 
-**Behebung.** Geben Sie diesem Rahmen mehr Platz (eine größere Höhe oder ein `overflowTemplate` mit einem größeren Rahmen), oder kürzen Sie den Text. Ein Kasten, der über mehr als ein paar Seiten läuft, gehört meist in den Fließtext.
+**Behebung.** Geben Sie dem aufnehmenden Rahmen mehr Raum (größere Höhe oder eine `overflowTemplate` mit größerem Rahmen), oder kürzen Sie den Text. Als Faustregel gilt: Ein Kasten, der sich über mehr als einige wenige Seiten erstreckt, gehört meist in den normalen Fließtext.
 
 ### continueTargetMissing
 
-**Ursache.** Das `overflow.continueIn` eines Rahmens ist `'page:<id>'` (siehe [Auf eine spätere Seite springen](#auf-eine-spätere-seite-springen)), und nach der Seite, auf der der Artikel steht, folgt kein Seitenblock `::::page{id="<id>"}`: Die ID ist falsch geschrieben, dem Seitenblock fehlt sie, das Attribut des Seitenblocks, das die Regel auswertet (`'page:{attr.sigue}'`), fehlt, oder der Seitenblock steht davor (`before: true`). Der Rest läuft auf einer Seite weiter, die direkt danach hinzukommt, wie bei `'next-page'`. Die Warnung nennt Vorlage, Rahmen, `target` (die gesuchte ID), den `configPath` des Rahmens und die Seite. Die ID darf auch zu einem Seitenblock in einem späteren Kapitel des Buchs gehören; ein Kapitel, das allein mit `buildDocument` und ohne `laterPageIds` gesetzt wird, kennt nur seine eigenen Seiten.
+**Ursache.** Ein Rahmen verlangt `overflow.continueIn: 'page:<id>'` (siehe [Auf eine spätere Seite springen](#auf-eine-spätere-seite-springen)), doch nach der aktuellen Seite folgt kein Seitenblock `::::page{id="<id>"}` – etwa weil die ID verschrieben ist, am Zielblock fehlt, das per `'page:{attr.sigue}'` ausgelesene Attribut leer bleibt oder die Zielseite bereits davor stand (`before: true`). Postext weicht dann wie bei `'next-page'` auf eine direkt angefügte Fortsetzungsseite aus. Die Warnung nennt Vorlage, Rahmen, die erwartete `target`-ID, `configPath` und Seite. Die Ziel-ID darf in einem späteren Kapitel liegen; setzen Sie allerdings ein einzelnes Kapitel isoliert über `buildDocument` ohne `laterPageIds`, kennt der Lauf nur die Seiten dieses einen Kapitels.
 
-**Behebung.** Geben Sie dem späteren Seitenblock diese ID, oder berichtigen Sie den Namen in `continueIn` oder in dem Attribut des Seitenblocks, das dafür ausgewertet wird. Eine Seite vor dem Artikel kann ihn nicht aufnehmen: Setzen Sie diesen Seitenblock hinter den Artikel, oder geben Sie eine spätere Seite an.
+**Behebung.** Ergänzen Sie die gesuchte `id` am späteren Seitenblock, oder korrigieren Sie den Verweis in `continueIn` bzw. im Seitenblock-Attribut. Da Sprünge immer nur vorwärts laufen können, verschieben Sie eine vorgezogene Zielseite hinter den Artikel oder verweisen auf eine spätere Seite.
 
 ### frameCovered
 
-**Ursache.** Ein Teil eines Rahmens liegt unter einem anderen Rahmen, der darüber gezeichnet wird (eine höhere `layer` oder dieselbe Ebene, später in der Reihenfolge der Vorlage), und zwar dort, wo dieser Rahmen deckt: eine Legende unter einem Foto, ein Etikett unter einem freigestellten Bild, die letzten Zeilen eines Kastens unter einem Band. Die Prüfung läuft, sobald die Seite gesetzt ist, auf den Rechtecken, die der Inhalt den Rahmen gegeben hat; eine Seite, die auf Spanisch frei ist, kann daher in einer längeren Ausgabe verdeckt sein. Ein Rahmen deckt mit seiner Füllung (dem Hintergrund seines Stils oder `look.background`, seinem Etikett, seinem Streifen), mit seinen Bildern und mit seinen Textzeilen; eine Kontur deckt nichts, und ein Rahmen, der Text um die Form seiner Bilder schiebt (`wrap: 'contour'`), deckt Zeilen nicht mit seinem Rechteck. Verdeckt werden können die Zeilen des Rahmens, sein Etikett und sein Titel, seine Bilder und Tabellen. Wörter über einem Bild werden nicht gemeldet: Ob sie lesbar sind, prüft die Kontrastprüfung. Eine Überschneidung schmaler als 0,3 mm gilt als Berührung, und ein Paar unter 1 mm² bleibt außer Betracht.
+**Ursache.** Ein Rahmen wird teilweise von einem anderen Rahmen überdeckt, der über ihm liegt (höhere `layer` oder spätere Position bei gleicher Ebene), sodass Bild, Überschrift oder Text verdeckt werden – etwa eine Bildunterschrift unter einem Foto, ein Etikett hinter einem Freisteller oder die Schlusszeilen eines Kastens unter einem Dekorband. Da diese Prüfung nach dem Umbruch auf den real belegten Boxen läuft, kann eine Seite auf Spanisch frei stehen und erst in einer längeren Übersetzung eine Überdeckung auslösen.
 
-Die Warnung nennt die Vorlage, den Rahmen, den verdeckenden Rahmen (`coveredBy`, `coveredByPath`), die verborgene Fläche (`overlapMm2`), die ersten verdeckten Wörter (`text`) oder das Bild (`picture`), die Sprache und die Seite, und sie zeigt auf den Inhalt des verdeckten Rahmens. Eine Warnung je Paar.
+Als deckend zählen die Füllung eines Rahmens (Hintergrund seines Stils oder `look.background`, Etikett, Streifen), seine Bilder und seine Textzeilen. Konturen decken nicht, und Rahmen mit Konturenumfluss (`wrap: 'contour'`) verdecken umflossene Zeilen nicht mit ihrem Rechteck. Gemeldet werden verdeckte Textzeilen, Etiketten, Titel, Bilder und Tabellen; Text, der gewollt auf einem Bild steht, bleibt ausgenommen (seine Lesbarkeit prüft die Kontrastprüfung). Überschneidungen unter 0,3 mm Breite gelten als bloße Berührung, und Flächen unter 1 mm² bleiben unberücksichtigt.
 
-**Behebung.** Jeder Vorschlag ist ein Datensatz, wie bei `frameOverflow`:
+Die Warnung nennt pro betroffenem Paar Vorlage, verdeckten Rahmen, verdeckenden Rahmen (`coveredBy`, `coveredByPath`), verborgene Fläche (`overlapMm2`), die ersten verdeckten Wörter (`text`) oder das Bild (`picture`), Sprache, Seite sowie die Quellposition des verdeckten Inhalts.
 
-- `layer`: die `layer` des verdeckenden Rahmens unter die des verdeckten gesetzt, nur vorgeschlagen, wenn dadurch nicht etwas anderes verdeckt wird;
-- `exclude`: `'push'` am verdeckenden Rahmen, sodass der verdeckte Text um ihn herumläuft (nur, wenn Zeilen des Grundtexts betroffen sind);
-- `move`: `frame`, `dxMm`, `dyMm`, die kleinste Verschiebung des verdeckenden Rahmens, die das Paar freistellt, auf der Seite erprobt: Sie wird nur angeboten, wenn der verschobene Rahmen und die an ihm verankerten Rahmen frei von allen anderen Rahmen landen und innerhalb dessen bleiben, was sie hält. Landet keine Richtung frei oder hängt der verdeckte Rahmen am verdeckenden, wird keine Verschiebung angeboten.
+**Behebung.** Genau wie `frameOverflow` liefert `frameCovered` konkrete Änderungsvorschläge:
 
-Ist die Überlappung gewollt (eine Zeichnung, die absichtlich über den Text reicht), setzen Sie `overlap: 'allow'` an einem der beiden Rahmen. Seit postext 1.48.
+- `layer`: schiebt den verdeckenden Rahmen unter den verdeckten – wird nur angeboten, sofern dabei nichts anderes verdeckt wird;
+- `exclude`: setzt `'push'` auf den verdeckenden Rahmen, damit Grundtext ihn umfließt (nur wenn Grundtextzeilen betroffen sind);
+- `move`: nennt mit `frame`, `dxMm` und `dyMm` die kleinste Verschiebung des verdeckenden Rahmens, die den Konflikt auf der Seite löst. Dieser Vorschlag erscheint nur, wenn der verschobene Rahmen samt verankerter Anhänge frei von allen übrigen Rahmen innerhalb seines Bereichs landet; ist keine Richtung frei oder hängt der verdeckte Rahmen am verdeckenden, entfällt der Vorschlag.
+
+Ist die Überlappung gestalterisch gewollt (etwa eine Illustration, die bewusst in Text hineinragt), setzen Sie `overlap: 'allow'` auf einem der beiden Rahmen. Seit postext 1.48.
 
 ### frameOutsideArea
 
-**Ursache.** Ein Rahmen ragt über das hinaus, was ihn hält: sein Text über das Endformat, wo er abgeschnitten wird, oder seine Füllung und seine Bilder über den Anschnitt (ohne Anschnitt ist beides das Endformat); oder irgendein Teil von ihm über den Rahmen oder die Gruppe, in der er verankert ist, etwa eine Notiz, die innerhalb einer Karte verankert ist (`top-left` von `'#card'` mit einem Versatz hinein) und die ihr Text über den Fuß der Karte schiebt. Ein Rahmen, der an einer Kante außerhalb des anderen Kastens verankert ist (`below`, `right-of`), liegt nie in ihm. Überstände unter 0,3 mm bleiben außer Betracht.
+**Ursache.** Ein Rahmen tritt über seine zulässige Begrenzung hinaus: Text ragt über das Endformat und würde beschnitten, Füllung oder Bilder laufen über den Anschnitt (ohne Anschnitt gilt ebenfalls das Endformat), oder ein Teil sprengt den Rahmen bzw. die Gruppe, in der er verankert ist – etwa eine innerhalb von `#card` verankerte Notiz (`top-left`), deren Text über die Unterkante der Karte hinausschießt. Rahmen, die *außerhalb* eines Kastens verankert sind (`below`, `right-of`), gelten nicht als in ihm enthalten. Überstände unter 0,3 mm werden ignoriert.
 
-Die Warnung nennt `past` (`'trim'`, `'bleed'`, `'frame'` oder `'group'`), `target` (den Namen des Rahmens oder der Gruppe), `excessMm` (den größten Überstand), `sides` (den Überstand jeder Seite), die Sprache und die Seite.
+Die Warnung meldet `past` (`'trim'`, `'bleed'`, `'frame'` oder `'group'`), `target` (den Namen von Rahmen oder Gruppe), `excessMm` (den größten Überstand), `sides` (Überstand je betroffener Kante), Sprache und Seite.
 
-**Behebung.** Die Vorschläge: `maxHeight`, der Platz, den der Rahmen hat (nicht vorgeschlagen für einen Rahmen, der an seinem Fuß gehalten wird, da eine kleinere Höhe ihn nicht hereinholt); dazu `continueNextPage` für einen Textrahmen, damit weiterläuft, was nicht mehr passt; `minHeight` des Rahmens, in dem er verankert ist, um den Überstand vergrößert; `move`, die Verschiebung, die ihn hereinholt, wenn er nur über eine Seite hinausragt, angeboten, wenn er frei von den anderen Rahmen landet. Ein Abzeichen, das absichtlich über seine Karte hinaushängt, erhält `overlap: 'allow'`. Seit postext 1.48.
+**Behebung.** Als Vorschläge stehen bereit: `maxHeight` passend zum verfügbaren Raum (entfällt, wenn der Rahmen an seiner Unterkante verankert ist, da eine geringere Höhe ihn dann nicht hereinholt); `continueNextPage` bei Textrahmen, damit der Überschuss sauber weiterläuft; `minHeight` am tragenden Rahmen, um den Überstand vergrößert; sowie `move`, wenn ein einseitiger Überstand durch Verschieben frei zwischen die übrigen Rahmen zurückgeholt werden kann. Bei einem Abzeichen, das bewusst über seine Karte hinausragt, setzen Sie `overlap: 'allow'`. Seit postext 1.48.
 
 ## Wenn der Text wächst
 
-Eine zusammengesetzte Seite ordnet sich innerhalb der Grenzen neu an, die ihre Vorlage angibt. Schreiben Sie einen längeren Text in den ersten Kasten einer Seite, deren Kästen eine Stapelgruppe bilden, dann wächst der Kasten, bis der Text hineinpasst, und die Kästen darunter rücken nach unten, mitsamt den Fotos und der Dekoration, die an ihnen verankert sind; an der Vorlage ändert sich dabei keine Zeile. Mit einem kürzeren Text kehrt der Kasten zu seiner angegebenen Höhe zurück. Ein Rahmen oder ein Element der Dekoration mit `pin` bleibt dort, wo die Vorlage ihn hinsetzt, etwa ein Kasten, der genau auf der Illustration liegen muss. Wie Stapel und Reihen den Platz teilen und welcher Rahmen zuerst nachgibt, legt die Vorlage fest: siehe [Konfiguration › Wie Gruppen den Platz teilen](/de/docs/configuration-composed-pages#wie-gruppen-den-platz-teilen).
+Eine zusammengesetzte Seite reagiert innerhalb der Grenzen ihrer Vorlage flexibel auf veränderte Textlängen. Schreiben Sie längeren Text in den ersten Kasten eines Stapels, wächst dieser Kasten mit, und alle darunterliegenden Kästen – samt daran verankerten Fotos und Schmuckelementen – rücken sauber nach unten, ohne dass Sie eine einzige Konfigurationszeile anfassen müssen. Wird der Text kürzer, schrumpft der Kasten auf seine Ausgangshöhe zurück. Rahmen oder Dekorationselemente mit `pin` bleiben dagegen unverrückbar stehen – ideal, wenn ein Kasten exakt auf einer Hintergrundgrafik sitzen muss. Wie Stapel und Reihen Platz aushandeln und welcher Rahmen zuerst nachgibt, erklärt [Konfiguration › Wie Gruppen den Platz teilen](/de/docs/configuration-composed-pages#wie-gruppen-den-platz-teilen).
 
-Erreichen die Kästen den Fuß des Bereichs und kann kein Rahmen der Gruppe mehr Platz abgeben, durchläuft der Rahmen, dessen Inhalt nicht passt, die unten beschriebenen Einpassstufen; eine eigene Warnung erzeugen Gruppen nicht.
+<Illustration name="ComposedFrameFlow" data='{"title":"Textfluss zwischen verketteten Rahmen, wiederholten Karten und Einpassstufen","desc":"Drei Mechanismen zusammengesetzter Seiten: mit next verkettete Rahmen, Raster wiederholter Slots und Einpassstufen bei Textüberlauf.","caption":"Verkettete Rahmen, automatische Kartenraster und Einpassstufen, wenn der Text wächst.","chainTitle":"Verkettete Rahmen","chainSub":"next: \"col-2\"","frameA":"col-1","frameB":"col-2","repeatTitle":"Wiederholte Slots","repeatSub":"Automatisches Raster","cardLabel":"Karte","ladderTitle":"Einpassstufen","ladderSub":"Wenn Text nicht passt","ladderSteps":["Gibt Nachbarn Platz ab","Skaliert den Rahmen","Meldet Prüfhinweis"]}' />
+
+Stoßen die Kästen an die Unterkante des Bereichs und kann kein Gruppenmitglied weiteren Platz abgeben, durchläuft der überlaufende Rahmen die Einpassstufen unten. Gruppen selbst geben keine eigene Warnung aus.
 
 ## Wenn der Inhalt immer noch nicht passt
 
-Ein Rahmen, dessen Inhalt nicht passt, probiert nacheinander die Wege aus, die ihm seine Vorlage lässt, um Platz zu gewinnen, und hört beim ersten auf, der genügt. Jede Stufe kommt zu den vorherigen hinzu, in dieser Reihenfolge:
+Passt der Inhalt trotz Gruppenanpassung nicht in seinen Rahmen, probiert Postext in fester Reihenfolge alle Maßnahmen aus, die die Vorlage erlaubt, und stoppt beim ersten Schritt, der den Text unterbringt. Jeder Schritt baut auf den vorherigen auf:
 
 <table>
   <thead>
@@ -463,38 +477,40 @@ Ein Rahmen, dessen Inhalt nicht passt, probiert nacheinander die Wege aus, die i
   <tbody>
     <tr>
       <td><code>free</code></td>
-      <td>Der Rahmen nimmt freien Platz. Ein Rahmen, dessen Höhe seinem Inhalt folgt, wächst ohnehin in den Raum, den ihm sein Bereich und seine Gruppe lassen; ein Rahmen mit fester <code>height</code> wächst bis zu seiner <code>maxHeight</code>, sofern er eine hat.</td>
+      <td>Nutzt freien Umgebungsraum. Rahmen mit automatischer Höhe wachsen ohnehin in den Raum von Bereich und Gruppe; Rahmen mit fester <code>height</code> dehnen sich bis zu ihrer <code>maxHeight</code>, sofern angegeben.</td>
     </tr>
     <tr>
       <td><code>push</code></td>
-      <td>Seine Gruppe schiebt die Rahmen nach ihm nach unten, und die Rahmen mit <code>shrink</code> geben Platz ab (siehe <a href="/de/docs/configuration-composed-pages#wie-gruppen-den-platz-teilen">Wie Gruppen den Platz teilen</a>).</td>
+      <td>Die Gruppe schiebt nachfolgende Rahmen nach unten, während mit <code>shrink</code> markierte Rahmen Platz freigeben (siehe <a href="/de/docs/configuration-composed-pages#wie-gruppen-den-platz-teilen">Wie Gruppen den Platz teilen</a>).</td>
     </tr>
     <tr>
       <td><code>scaleImages</code></td>
-      <td>Die Bilder des Rahmens und der übrigen Rahmen seiner Gruppe werden verkleinert, in Schritten von 2,5 %, bis auf <code>fit.imageMinScale</code> (standardmäßig 80 %), und zwar auf die größte Skalierung, bei der der Inhalt passt. Der Text nach einem Bild rückt mit ihm nach oben.</td>
+      <td>Verkleinert Bilder dieses Rahmens und seiner Gruppe in 2,5-%-Schritten bis hinunter zu <code>fit.imageMinScale</code> (standardmäßig 80 %) auf die größte Skalierung, bei der alles passt. Nachfolgender Text rückt entsprechend nach oben.</td>
     </tr>
     <tr>
       <td><code>redistribute</code></td>
-      <td>Die übrigen Rahmen der Gruppe geben Platz ab, ob sie <code>shrink</code> haben oder nicht: jeder bis auf seine <code>minHeight</code>, nie unter das, was sein eigener Inhalt braucht. In einer Reihe geben sie Breite ab, jeder bis auf die schmalste Breite, in die sein Text noch passt.</td>
+      <td>Fordert freien Raum von allen Nachbarrahmen der Gruppe ein – unabhängig von <code>shrink</code> –, jeden bis zu seiner <code>minHeight</code>, aber nie unter den Bedarf seines eigenen Inhalts. In einer Reihe geben Nachbarrahmen Breite bis zur schmalsten noch umbrechbaren Satzbreite ab.</td>
     </tr>
     <tr>
       <td><code>shrinkText</code></td>
-      <td>Der Text des Rahmens wird verkleinert, in Schritten von 2,5 %, bis auf <code>fit.minScale</code> (standardmäßig 90 %), und zwar auf die größte Skalierung, bei der er passt. Schriftgröße, Zeilenabstand und Abstände schrumpfen gemeinsam, als wäre der ganze Rahmen in einem kleineren Grad gesetzt. Ein mit <code>next</code> verketteter Rahmen schrumpft mit den Rahmen seiner Kette. <code>fit.shrinkText: false</code> lässt den Text in seiner Größe.</td>
+      <td>Verkleinert den Text des Rahmens in 2,5-%-Schritten bis hinunter zu <code>fit.minScale</code> (standardmäßig 90 %) auf den größten noch passenden Faktor. Schriftgröße, Durchschuss und Abstände skalieren gemeinsam, und über <code>next</code> verkettete Rahmen schrumpfen geschlossen als Einheit. Mit <code>fit.shrinkText: false</code> bleibt die Schriftgröße unangetastet.</td>
     </tr>
     <tr>
       <td><code>continue</code></td>
-      <td>Der Rahmen geht auf einer anderen Seite weiter (<code>overflow.continueIn: 'next-page'</code>, <code>'template:&lt;id&gt;'</code> oder <code>'page:&lt;id&gt;'</code>): Er wird an seinem Fuß mit seinem Vermerk abgeschnitten, und der Rest läuft auf einer Seite weiter, die nach dieser hinzukommt (siehe <a href="#wenn-der-text-weiterläuft">Wenn der Text weiterläuft</a>). Text und Bilder kehren zu voller Größe zurück, denn was nicht passt, läuft ohnehin weiter. Eine Warnung gibt es nicht.</td>
+      <td>Leitet den Überlauf per <code>overflow.continueIn</code> (<code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> oder <code>'page:&lt;id&gt;'</code>) weiter: Der Rahmen schließt am Fuß mit seinem Fortsetzungsvermerk, der Rest fließt auf der neu angefügten bzw. angegebenen Seite weiter (siehe <a href="#wenn-der-text-weiterläuft">Wenn der Text weiterläuft</a>). Text und Bilder kehren zu 100 % Größe zurück, und es entsteht keine Warnung.</td>
     </tr>
   </tbody>
 </table>
 
-Ein Rahmen, der auf einer anderen Seite weiterlaufen kann, nimmt diese Stufe früher: nach `redistribute`, vor `scaleImages` und `shrinkText`. Ein Artikel, der über mehrere Seiten gesetzt wird, behält einen Schriftgrad, und seine letzte Seite wird nicht kleiner gesetzt als die Seiten davor. Bilder und Text schrumpfen nur, wenn er nicht weiterlaufen kann: auf der letzten Seite, die das Weiterlaufen hinzufügen darf, oder wenn der Rahmen, der den Rest aufnehmen würde, nichts davon aufnimmt. `fit.preferContinue: false` behält die Reihenfolge der Tabelle bei, für einen Kasten, der lieber ein paar Punkt verliert, als eine Seite hinzuzufügen.
+Rahmen, die auf eine andere Seite weiterlaufen dürfen, ziehen `continue` vor – direkt nach `redistribute`, noch vor `scaleImages` und `shrinkText`. So behält ein mehrseitiger Artikel durchgängig denselben Schriftgrad, statt auf seiner letzten Seite plötzlich kleiner gesetzt zu werden. Bilder und Text schrumpfen nur dann, wenn keine Fortsetzung mehr möglich ist: auf der letzten zulässigen Zusatzseite oder wenn der Zielrahmen keine einzige Zeile aufnimmt. Setzen Sie `fit.preferContinue: false`, bleibt es bei der Reihenfolge der Tabelle – ideal für Kästen, die lieber ein paar Punkt einbüßen, als eine zusätzliche Seite anzufügen.
 
-Bringt keine Stufe den Inhalt unter, wird der Rahmen an seinem Fuß abgeschnitten, behält die Skalierungen, die die Stufen erreicht haben, und das Layout meldet `frameOverflow`. Ein Rahmen auf einer hinzugefügten Seite, der nichts von dem Inhalt aufnimmt, den er erhält, schickt ihn nicht weiter (er würde endlos Seiten hinzufügen): Auch er meldet `frameOverflow`, mit `continue` unter den versuchten Stufen. Bei jeder Stufe wird die ganze Seite neu gesetzt, deshalb hängt das Ergebnis nur von dieser Seite ab: Dieselbe Eingabe ergibt dieselbe Seite, überlaufende Rahmen werden in der Reihenfolge der Vorlage behandelt, und eine Änderung auf einer zusammengesetzten Seite lässt alle anderen Seiten unverändert. Die Einstellungen stehen unter [Konfiguration › Wenn der Inhalt nicht passt](/de/docs/configuration-composed-pages#wenn-der-inhalt-nicht-passt).
+Reicht keine der erlaubten Stufen aus, wird der Rahmen am Fuß abgeschnitten, behält die erreichten Skalierungen bei und meldet `frameOverflow`. Nimmt ein Rahmen auf einer Fortsetzungsseite keinerlei Text auf, bricht Postext ab (um Endlosschleifen zu verhindern) und meldet ebenfalls `frameOverflow`, mit `continue` in `stepsTried`.
+
+Jede Einpassstufe setzt die zusammengesetzte Seite vollständig neu und bleibt dabei streng deterministisch und lokal: Identische Eingaben erzeugen stets identische Seiten, mehrere überlaufende Rahmen werden in Vorlagenreihenfolge gelöst, und eine Änderung auf einer zusammengesetzten Seite beeinflusst keine andere Seite. Alle Konfigurationsschalter beschreibt [Konfiguration › Wenn der Inhalt nicht passt](/de/docs/configuration-composed-pages#wenn-der-inhalt-nicht-passt).
 
 ### Die Warnung und ihre Vorschläge
 
-`frameOverflow` nennt die Seite, die Vorlage, den Rahmen und die Sprache des Dokuments, sodass eine Seite, die auf Spanisch passt und auf Katalanisch überläuft, genau das angibt, und führt die versuchten Stufen auf. Jeder Vorschlag ist ein Datensatz, `{ kind, path, value }`: `path` ist der JSON-Zeiger der Einstellung, die zu ändern ist, und `value` der Wert, auf den sie zu setzen ist, berechnet aus dem fehlenden Platz.
+`frameOverflow` nennt exakt Seite, Vorlage, Rahmen und Dokumentsprache – sodass sofort ersichtlich wird, warum ein Bogen auf Spanisch passt und auf Katalanisch überläuft – und listet die durchlaufenen Stufen auf. Jeder Vorschlag ist ein strukturierter Datensatz (`{ kind, path, value }`), der den JSON-Zeiger der Einstellung mit dem konkret auf dieser Seite berechneten Zielwert verknüpft:
 
 <table>
   <thead>
@@ -506,32 +522,32 @@ Bringt keine Stufe den Inhalt unter, wird der Rahmen an seinem Fuß abgeschnitte
   <tbody>
     <tr>
       <td><code>allowShrink</code></td>
-      <td><code>fit.minScale</code> des Rahmens: die größte Textskalierung, in Schritten von 2,5 % bis hinunter auf 50 %, bei der der Inhalt passt, auf der Seite ausprobiert. Trennt diese Skalierung ein Wort, das breiter ist als der Rahmen, nennt der Vorschlag die größte kleinere Skalierung, bei der der Inhalt passt und jedes Wort ganz bleibt, mit <code>word: 'whole'</code>; hält keine bis 50 % es ganz, bleibt es bei der größten, die passt, mit <code>word: 'divided'</code>. Mit <code>fit.shrinkText: false</code> schaltet <code>also</code> es ein.</td>
+      <td>Setzt <code>fit.minScale</code> des Rahmens auf die größte Textskalierung (in 2,5-%-Schritten bis hinunter auf 50 %), bei der der Text auf der Seite passt. Müsste dafür ein überbreites Wort getrennt werden, sucht Postext die nächstkleinere passende Skalierung, die jedes Wort ganz lässt (<code>word: 'whole'</code>); gelingt dies bis 50 % nicht, bleibt die größte passende Skalierung mit <code>word: 'divided'</code>. Bei <code>fit.shrinkText: false</code> schaltet <code>also</code> die Textverkleinerung gleich mit ein.</td>
     </tr>
     <tr>
       <td><code>raiseMax</code></td>
-      <td><code>maxHeight</code> des Rahmens: seine Höhe plus der fehlende Platz, in ganzen Millimetern. Nur vorgeschlagen, wenn die Seite den Raum hat, was auf ihr ausprobiert wird.</td>
+      <td>Erhöht <code>maxHeight</code> des Rahmens auf seine aktuelle Höhe plus Fehlbetrag (auf ganze Millimeter gerundet); wird nur angeboten, wenn die Seite diesen Platz tatsächlich bietet.</td>
     </tr>
     <tr>
       <td><code>lowerMin</code></td>
-      <td><code>minHeight</code> eines anderen Rahmens seiner Gruppe (<code>frame</code>), der auf seinem Minimum steht, obwohl sein Inhalt weniger braucht: um den fehlenden Platz gesenkt, nie unter seinen Inhalt. Auf der Seite ausprobiert.</td>
+      <td>Senkt <code>minHeight</code> eines anderen Gruppenrahmens (<code>frame</code>), der auf seinem Minimum verharrt, obwohl sein eigener Inhalt weniger benötigt – maximal um den Fehlbetrag, nie unter den Eigenbedarf. Direkt auf der Seite geprüft.</td>
     </tr>
     <tr>
       <td><code>continueNextPage</code></td>
-      <td><code>overflow.continueIn</code> des Rahmens, auf <code>'next-page'</code> gesetzt.</td>
+      <td>Setzt <code>overflow.continueIn</code> des Rahmens auf <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>useTemplate</code></td>
-      <td>Eine andere Vorlage des Buches mit einem Rahmen gleichen Namens, in den der Inhalt unverändert passt, auf der Seite in der Reihenfolge von <code>pageTemplates</code> ausprobiert. Der Versuch setzt die Seite so, wie der Build sie mit dieser Vorlage setzen würde: Slots ohne eigenen Rahmen gehen in ihren Flussrahmen, ihre eigenen Einpassstufen werden durchlaufen, und sie wird nur vorgeschlagen, wenn kein Rahmen überläuft und nichts auf einer anderen Seite weitergeht (seit postext 1.39). Eine durch Fortsetzung hinzugefügte Seite bekommt diesen Vorschlag nicht. Das ist eine Änderung am Markdown: <code>sourceStart</code> und <code>sourceEnd</code> geben den Bereich des Werts <code>template</code> im Seitenblock an.</td>
+      <td>Schlägt eine andere Vorlage aus <code>pageTemplates</code> (geprüft in Definitionsreihenfolge) vor, die denselben Rahmennamen besitzt und den Inhalt ohne Überlauf oder Zusatzseite aufnimmt (seit postext 1.39). Der Test setzt die Seite real mit jener Vorlage um: Unbekannte Slots gehen in ihren Flussrahmen, und ihre eigenen Einpassstufen laufen durch. Fortsetzungsseiten erhalten diesen Vorschlag nie. Da hier das Markdown angepasst wird, zeigen <code>sourceStart</code> und <code>sourceEnd</code> auf den Wert von <code>template</code> im Seitenblock.</td>
     </tr>
     <tr>
       <td><code>shortenText</code></td>
-      <td>Wie viele Zeichen ungefähr zu kürzen sind: die Zeilen, die nicht passen, mal die Zeichen pro Zeile des Rahmens. Der Bereich ist der Inhalt des Rahmens.</td>
+      <td>Schätzt anhand der abgeschnittenen Zeilen und der Zeichen pro Zeile grob ab, wie viele Zeichen zu kürzen sind, und verweist auf den Inhalt des Rahmens im Markdown.</td>
     </tr>
   </tbody>
 </table>
 
-`postext check` gibt die Warnung mit ihren Stufen und Vorschlägen in Worten aus, und `--json` enthält dieselben Daten unter `data` der Warnung:
+`postext check` gibt die Warnung samt geprüfter Stufen und Vorschlägen als Klartext aus; mit `--json` stehen dieselben Angaben strukturiert unter `data`:
 
 ```text
 warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template "tema" (ca) is 4.2 mm short of its content after free space, text down to 90 % — the rest is cut at the frame's foot; to fit: let its text shrink to 85 % (fit.minScale: 0.85); or raise maxHeight to 68 mm; or continue on the next page (overflow.continueIn: "next-page"); or cut about 180 characters (page 17, offset 412)
@@ -541,7 +557,7 @@ Das Bedienfeld Prüfungen zeigt denselben Eintrag in der Sprache der Oberfläche
 
 ## Wenn der Text weiterläuft
 
-Ein Rahmen kann, was er nicht aufnehmen kann, auf eine Seite weiterleiten, die nach seiner zusammengesetzten Seite hinzukommt, oder auf eine spätere Seite des Buchs. Die Regel dafür ist das `overflow.continueIn` des Rahmens:
+Statt Text abzuschneiden oder zu verkleinern, kann ein Rahmen seinen Überlauf über `overflow.continueIn` auf eine neu eingefügte Seite oder direkt auf eine spätere Seite im Buch leiten:
 
 <table>
   <thead>
@@ -553,19 +569,19 @@ Ein Rahmen kann, was er nicht aufnehmen kann, auf eine Seite weiterleiten, die n
   <tbody>
     <tr>
       <td><code>'#frame'</code></td>
-      <td>In einem anderen Rahmen derselben Seite, wie mit <code>next</code> (siehe <a href="#rahmen-verketten">Rahmen verketten</a>).</td>
+      <td>In einem anderen Rahmen derselben Seite, genau wie mit <code>next</code> (siehe <a href="#rahmen-verketten">Rahmen verketten</a>).</td>
     </tr>
     <tr>
       <td><code>'next-page'</code></td>
-      <td>Im selben Rahmen auf einer Seite, die nach dieser hinzukommt und nach dem <code>overflowTemplate</code> der Vorlage gebaut wird. Fehlt es, wird die Seite noch einmal mit derselben Vorlage gesetzt, und nur dieser Rahmen wird gefüllt: Die anderen Rahmen nehmen keinen Platz ein (ihre Höhe folgt ihrem leeren Inhalt, und sie verlassen ihre Gruppen), sodass der Rahmen nahe am Kopf der Seite beginnt; Dekoration und Kolumnentitel sind die der Vorlage.</td>
+      <td>Im gleichnamigen Rahmen einer neu eingefügten Folgeseite, die nach der <code>overflowTemplate</code> der Vorlage aufgebaut wird. Fehlt eine solche, verwendet Postext dieselbe Vorlage erneut und befüllt ausschließlich diesen Rahmen: Leere Geschwisterrahmen klappen aus ihren Gruppen heraus, sodass die Fortsetzung nahe am Satzspiegel-Kopf beginnt, während Dekoration und Kolumnentitel erhalten bleiben.</td>
     </tr>
     <tr>
       <td><code>'template:&lt;id&gt;'</code></td>
-      <td>Auf einer Seite dieser Vorlage.</td>
+      <td>Auf einer neu eingefügten Seite mit dieser Vorlage.</td>
     </tr>
     <tr>
       <td><code>'page:&lt;id&gt;'</code></td>
-      <td>In einem Rahmen des späteren Seitenblocks <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, über die Seiten dazwischen hinweg (siehe <a href="#auf-eine-spätere-seite-springen">Auf eine spätere Seite springen</a>).</td>
+      <td>In einem Rahmen des späteren Seitenblocks <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, sauber über dazwischenliegende Seiten hinweg (siehe <a href="#auf-eine-spätere-seite-springen">Auf eine spätere Seite springen</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -579,19 +595,19 @@ Ein Rahmen kann, was er nicht aufnehmen kann, auf eine Seite weiterleiten, die n
   "frames": [ { "name": "dinero", "style": "caja-azul" } ] }
 ```
 
-Das Weiterlaufen ist eine der [Einpassstufen](#wenn-der-inhalt-immer-noch-nicht-passt): Ein Rahmen wächst zuerst und schafft Platz in seiner Gruppe, und wenn das nicht reicht, wird er an seinem Fuß abgeschnitten, bevor seine Bilder oder sein Text kleiner gesetzt werden (es sei denn, sein `fit.preferContinue` ist `false`). Text und Bilder bleiben in voller Größe, der Teil endet mit dem Fortsetzungsvermerk, und der Rest läuft ab der Zeile weiter, an der geschnitten wurde, neu umbrochen auf die Breite des Rahmens, der ihn aufnimmt. Nichts geht verloren oder erscheint doppelt, und eine Warnung gibt es nicht.
+Das Weiterlaufen sitzt fest auf den [Einpassstufen](#wenn-der-inhalt-immer-noch-nicht-passt): Ein Rahmen dehnt sich zuerst und schafft Platz in seiner Gruppe; reicht das nicht, schneidet Postext ihn am Fuß sauber ab, noch bevor Bilder oder Schrift verkleinert werden (es sei denn, `fit.preferContinue` steht auf `false`). Schriftgrad und Bilder bleiben bei 100 %, am Fuß erscheint der Fortsetzungsvermerk, und der Rest fließt ab der Schnittzeile weiter – neu umbrochen auf die Breite des aufnehmenden Rahmens, ohne Verlust, ohne Dopplung und ohne Warnung.
 
-- **Welcher Rahmen ihn aufnimmt.** Auf der hinzugefügten Seite läuft der Inhalt im gleichnamigen Rahmen weiter; hat die Vorlage keinen, in ihrem Flussrahmen; andernfalls in ihrem ersten Rahmen, der noch frei ist. Ein Artikel, der mit `next` durch mehrere Rahmen läuft, geht dort weiter, wo seine Kette beginnt: Der Rest der dritten von drei verketteten Spalten läuft in der ersten Spalte der hinzugefügten Seite weiter (im Rahmen mit dem Namen des Kettenanfangs, sonst im Flussrahmen), sodass eine Vorlage für den Fließtext, die in sich selbst weiterläuft, jede Spalte jeder Seite füllt. Mehrere Rahmen einer Seite, die in dieselbe Vorlage weiterlaufen, teilen sich eine hinzugefügte Seite, wenn diese Vorlage für jeden einen Rahmen hat; sonst bekommt der nächste eine eigene Seite. Ein Rahmen der hinzugefügten Seite, der nichts erhält, bleibt leer.
-- **Seite um Seite.** Ein Teil, der noch immer nicht passt, läuft auf der nächsten hinzugefügten Seite weiter, mit dem eigenen `overflow.continueIn` des Rahmens, wenn er dort eines hat, sonst mit der Regel, die ihn dorthin gebracht hat. Eine zusammengesetzte Seite fügt höchstens 16 Seiten hintereinander hinzu; was auf der letzten noch immer nicht passt, wird abgeschnitten und als [`frameContinuationLimit`](#framecontinuationlimit) gemeldet. Ein Rahmen einer hinzugefügten Seite, der zu klein ist, um überhaupt etwas davon aufzunehmen, meldet `frameOverflow`, statt Seiten hinzuzufügen.
-- **Wo der Teil geteilt wird.** Wie auf der Seite: Eine Überschrift bleibt bei ihren ersten Zeilen, und eine Liste behält vor und nach der Teilung zwei Punkte (siehe [Rahmen verketten](#rahmen-verketten)). Passt nichts vom Kasten auf die Seite, läuft der ganze Kasten weiter, samt Etikett: Auf der Seite bleiben nicht Etikett und Vermerk über einem leeren Teil zurück. Der Kasten nimmt dann auf der Seite, die er verlässt, keinen Platz ein; und würde das Antwortfeld darunter dort seine Größe nicht behalten, läuft der Kasten samt Antwortfeld weiter.
-- **Was die Seiten behalten.** Der geteilte Rahmen verzichtet zuerst auf den Platz seiner Gruppe, sodass die Rahmen nach ihm ihre Größe behalten. Läuft der Rest in derselben, noch einmal gesetzten Vorlage weiter, gehen die leeren Rahmen direkt nach ihm in seinem Stapel mit (ein Antwortfeld unter einem Aufgabenkasten: Rahmen, die keinen Inhalt erhalten). Auf der Seite nehmen sie keinen Platz ein; auf der hinzugefügten Seite behalten sie ihre Größe unter dem Rest des Kastens, mit der Dekoration, die an ihnen verankert ist. Die übrigen Rahmen dieser hinzugefügten Seite nehmen keinen Platz ein, ihre Dekoration wird nicht gezeichnet, und ein Stapel behält die Stelle, die sein erster Rahmen in der Vorlage hat, sodass der Rest des Kastens dort beginnt, wo der Stapel beginnt, frei von Dachzeile und Kolumnentitel der Seite.
-- **Gewöhnliche Seiten.** Die hinzugefügten Seiten sind Seiten des Buchs: Sie werden nummeriert, erhalten die Kolumnentitel ihrer Vorlage (oder die des Abschnitts), übernehmen die `variants` ihrer Lage (rechts oder links), und das `{attr.x}` des Seitenblocks wirkt weiterhin auf ihre Dekoration. Eine Überlaufvorlage mit `spread: true` beginnt auf der nächsten linken Seite, wenn nötig mit einer Vakatseite davor, und nimmt die rechte Seite danach; eine Doppelseite, deren `overflowTemplate` eine Einzelseite ist, läuft auf Einzelseiten weiter. Der Text nach dem Seitenblock beginnt auf der Seite nach der letzten hinzugefügten Seite.
-- **IDs.** Ein Rahmen der n-ten hinzugefügten Seite ist `cp0:<name>~<n>`; der Rahmen, der den Inhalt aufnimmt, ist nach dem Rahmen auf der Seite des Seitenblocks benannt, der ihn zuerst weitergeleitet hat (`cp0:dinero~1`, `cp0:dinero~2`), sodass eine Auswahl ihr Element behält, gleich welcher Rahmen es aufnimmt. Jeder Rahmen vermerkt den Rahmen, den er fortsetzt oder in dem er weiterläuft (`continuedFrom`, `continuesTo`), `VDTPage.composed.continuationOf` der Seite ist der Index der Seite des Seitenblocks, und die Blöcke der Teile erhalten die ID des Kastens mit `-cont-<n>`, wie bei geteilten Kästen.
-- **Neusatz.** Eine zusammengesetzte Seite, deren Inhalt weiterläuft, wird bei jedem Build samt ihren hinzugefügten Seiten von Grund auf neu gesetzt: Der Seitencache behält nur Seiten, deren Inhalt auf ihnen bleibt.
+- **Welcher Rahmen den Rest übernimmt.** Auf der Fortsetzungsseite landet der Überlauf im gleichnamigen Rahmen; fehlt dieser, greift der Flussrahmen der Vorlage, andernfalls der erste noch freie Rahmen. Läuft ein Text über `next` durch mehrere Rahmen, zielt die Fortsetzung auf den *Anfang* der Kette: Der Rest aus der dritten von drei verketteten Spalten fließt in die erste Spalte der Folgeseite, sodass eine mehrspaltige Vorlage, die in sich selbst weiterläuft, jede Spalte jeder Seite füllt. Laufen mehrere Rahmen derselben Seite in dieselbe Vorlage weiter, teilen sie sich eine Zusatzseite, sofern dort für jeden ein eigener Rahmen existiert; sonst erhält jeder seine eigene Seite. Unbenutzte Rahmen auf Zusatzseiten bleiben leer.
+- **Über mehrere Seiten.** Reicht auch die Zusatzseite nicht aus, läuft der Rest nach dem eigenen `overflow.continueIn` ihres Rahmens weiter (oder nach derselben Regel, die ihn dorthin gebracht hat). Eine zusammengesetzte Seite darf höchstens 16 Seiten anfügen; was auf der 16. noch übersteht, wird abgeschnitten und als [`frameContinuationLimit`](#framecontinuationlimit) gemeldet. Nimmt ein Fortsetzungsrahmen nicht einmal eine einzige Zeile auf, bricht Postext ab und meldet `frameOverflow`.
+- **Saubere Umbruchstellen.** Fortsetzungen folgen denselben typografischen Regeln: Überschriften bleiben bei ihren ersten Zeilen, und Listen behalten davor wie danach mindestens zwei Punkte (siehe [Rahmen verketten](#rahmen-verketten)). Passt von einem Kasten nicht einmal der Anfang auf die Ursprungsseite, wandert der gesamte Kasten samt Etikett auf die Folgeseite, statt ein verwaistes Etikett über leerem Raum zurückzulassen. Er hinterlässt dann keine Lücke auf der Ausgangsseite; würde ein darunterliegendes Antwortfeld dort gestaucht, zieht es gemeinsam mit dem Kasten um.
+- **Gruppengeometrie bewahren.** Der teilende Rahmen gibt zuerst den Spielraum seiner Gruppe frei, damit nachfolgende Rahmen ihre Höhe behalten. Läuft der Rest in derselben Vorlage erneut gesetzt weiter, wandern direkt folgende leere Rahmen im selben Stapel (etwa ein liniiertes Antwortfeld unter einem Aufgabenkasten) mit: Sie verschwinden auf der Ausgangsseite und erscheinen in voller Höhe unter dem fortgesetzten Text auf der Zusatzseite, samt daran verankerter Dekoration. Alle anderen ungenutzten Rahmen der Zusatzseite klappen ein und blenden ihre Dekoration aus, während der Stapel seine Startposition behält, sodass der Rest sauber unter Dachzeile und Kolumnentitel beginnt.
+- **Vollwertige Buchseiten.** Zusatzseiten sind reguläre Seiten des Buchs: Sie werden mitgezählt, übernehmen Kolumnentitel ihrer Vorlage oder ihres Abschnitts, wählen je nach Seitenlage `variants.recto` oder `variants.verso` und lesen die `{attr.x}`-Attribute des Seitenblocks. Verlangt `overflowTemplate` mit `spread: true` eine Doppelseite, beginnt sie auf der nächsten Verso-Seite (bei Bedarf nach einer Vakatseite) und spannt sich bis zur Recto-Seite; umgekehrt läuft eine Doppelseite mit einseitiger `overflowTemplate` auf Einzelseiten weiter. Nachfolgender Fließtext setzt stets nach der letzten Zusatzseite wieder ein.
+- **Stabile Kennungen.** Rahmen der *n*-ten Zusatzseite tragen IDs der Form `cp0:<name>~<n>`, abgeleitet vom ursprünglichen Senderahmen (`cp0:dinero~1`, `cp0:dinero~2`), damit Textauswahlen über Seitengrenzen hinweg stabil bleiben. Jeder Rahmen verweist über `continuedFrom` und `continuesTo` auf seine Nachbarn, `VDTPage.composed.continuationOf` nennt den Index der Ausgangsseite, und geteilte Block-IDs erhalten `-cont-<n>`, genau wie geteilte Kästen.
+- **Verhalten beim Neusatz.** Da sich eine Fortsetzung über mehrere Seiten erstreckt, wird eine zusammengesetzte Seite mit Überlauf bei jedem Build samt ihren Zusatzseiten vollständig neu gesetzt; der Seitencache speichert nur einseitige zusammengesetzte Seiten.
 
 ### Auf eine spätere Seite springen
 
-Ein Zeitschriftenartikel, der über seine Seiten hinausläuft, springt auf eine Seite weiter hinten, über andere Artikel hinweg: „Fortsetzung auf Seite 47“. `overflow.continueIn: 'page:<id>'` leitet den Rest zum Seitenblock mit dieser `id` weiter, wo immer er später im Kapitel steht:
+Zeitschriften und Magazine lassen längere Beiträge oft über mehrere Artikel hinweg nach hinten springen – „Fortsetzung auf Seite 47“. Mit `overflow.continueIn: 'page:<id>'` schicken Sie den Rest gezielt an den Seitenblock mit dieser `id`, wo immer er später im Buch steht:
 
 ```markdown
 ::::page{template="articulo" sigue="p47"}
@@ -613,16 +629,16 @@ Ein Zeitschriftenartikel, der über seine Seiten hinausläuft, springt auf eine 
     "mark": "Fortsetzung auf Seite {page}", "fromMark": "Fortsetzung von Seite {page}" } }
 ```
 
-- **Welche Seite.** `<id>` darf `{attr.name}` sein, ausgelesen aus dem Seitenblock, in dem der Artikel steht; so dient eine einzige Artikelvorlage allen Artikeln, und das Markdown gibt an, wohin jeder springt.
-- **Welcher Rahmen.** Der Rahmen, den `'page:<id>#<frame>'` angibt; ohne Rahmennamen der Rahmen mit dem Namen des sendenden Kettenanfangs, sonst der erste Rahmen, den der eigene Inhalt dieser Seite leer lässt. Die Seite behält ihren eigenen Inhalt in ihren übrigen Rahmen.
-- **Nach dem Sprung.** Was dieser Rahmen nicht fasst, läuft auf Seiten weiter, die nach der Zielseite hinzukommen, wie es `'next-page'` von dort aus täte; ein Artikel, der auf der Zielseite keinen freien Rahmen findet, läuft ebenfalls auf diesen Seiten weiter.
-- **IDs und Verknüpfungen.** Die Rahmen der Zielseite behalten ihre eigenen IDs (`cp2:resto`). Das `continuesTo` des sendenden und das `continuedFrom` des aufnehmenden Rahmens verbinden die Teile, und das Umbruchprotokoll der sendenden Seite vermerkt „cuerpo continued on page 47“. Das umfließende EPUB und das getaggte PDF lesen den Artikel in einem Stück.
-- **Eine Seite, die nicht folgt.** Eine ID, die kein späterer Seitenblock hat, führt zu [`continueTargetMissing`](#continuetargetmissing), und der Rest läuft auf der nächsten Seite weiter.
-- **In einer späteren Kapiteldatei.** Eine Zeitschrift, die je Artikel eine Kapiteldatei führt, springt auf dieselbe Weise: Die Seite mit der `id` darf in einem späteren Kapitel des Buchs stehen (seit postext 1.41). Das sendende Kapitel reicht den Rest weiter, und das Kapitel mit der Seite setzt ihn in den Rahmen, den die Seite frei lässt, wie es einen Sprung innerhalb einer Datei setzt. Fußnoten, Überschriften- und Abbildungsnummern und Verweise im Rest behalten die Nummern, die ihr eigenes Kapitel ihnen gab, und die Vermerke geben die Seitenzahlen des Buchs aus: „Fortsetzung auf Seite 47“ nennt die Seitenzahl, die das Kapitel mit dieser Seite ausgegeben hat, gleich wie viele Seiten die Kapitel dazwischen hinzufügen. Ein Klick auf die übernommenen Wörter setzt den Cursor ins Markdown des Kapitels, in dem sie geschrieben wurden. Mehrere Artikel, die auf eine Seite verweisen, belegen deren freie Rahmen in der Reihenfolge der Kapitel. Eine Änderung am Artikel setzt das Kapitel mit der Seite neu, eine Änderung an einem Kapitel dazwischen nicht. Das getaggte PDF liest den Rest auf seiner Seite, nach dem, was die Seite selbst enthält, das umfließende EPUB im Kapitel mit der Seite. Der Rest wird in der Typografie des Buchtexts gesetzt, nicht in der eines Abschnitts mit eigenem Stil im Kapitel mit der Seite, und eine Indexmarke, ein Verweisziel oder eine Überschrift darin steht (im Index, im Inhaltsverzeichnis und in den Verweisen, im PDF auch als Sprungziel) auf der Seite, auf der das Kapitel mit der Seite diese Wörter setzt, nicht auf der Seite, auf der der Artikel beginnt (seit postext 1.42). Im Canvas der Sandbox werden die Auswahl und der Cursor des Editors des sendenden Kapitels über die übernommenen Wörter gelegt.
+- **Dynamische Ziele.** `<id>` akzeptiert Platzhalter der Form `{attr.name}` aus den Attributen des sendenden Seitenblocks. Eine einzige Artikelvorlage genügt somit für alle Beiträge, und das Markdown entscheidet pro Seite, wohin der Sprung führt.
+- **Zielrahmen wählen.** `'page:<id>#<frame>'` steuert gezielt einen bestimmten Rahmen an. Ohne `#<frame>` sucht Postext einen Rahmen mit dem Namen des sendenden Kettenanfangs oder nimmt den ersten Rahmen, den der eigene Inhalt der Zielseite leer lässt. Der übrige Inhalt der Zielseite bleibt unangetastet in seinen eigenen Rahmen.
+- **Nach dem Sprung.** Passt der übernommene Text auch dort nicht ganz hinein (oder ist auf der Zielseite kein Rahmen frei), fließt der Rest auf direkt hinter der Zielseite eingefügten Zusatzseiten weiter, genauso wie bei `'next-page'`.
+- **IDs und Lesereihenfolge.** Die Rahmen der Zielseite behalten ihre eigenen IDs (`cp2:resto`), verknüpft über `continuesTo` und `continuedFrom`, und das Umbruchprotokoll der Ausgangsseite notiert „cuerpo continued on page 47“. Sowohl umfließendes EPUB als auch getaggtes PDF führen den Beitrag wieder als einen einzigen Lesefluss zusammen.
+- **Fehlendes Ziel.** Existiert kein späterer Seitenblock mit passender `id`, meldet Postext [`continueTargetMissing`](#continuetargetmissing) und setzt den Text auf einer sofort folgenden Zusatzseite fort.
+- **Sprung über Kapiteldateien hinweg.** Seit postext 1.41 können Zeitschriften mit einer Kapiteldatei pro Artikel sogar kapitelübergreifend springen: Das sendende Kapitel reicht den Überlauf weiter, und das Kapitel mit der Ziel-`id` setzt ihn in den freien Rahmen. Fußnoten, Überschriften- und Abbildungsnummern sowie Querverweise behalten dabei die Zählung ihres Ursprungskapitels, während die Fortsetzungsvermerke die echten gedruckten Seitenzahlen des Gesamtwerks ausgeben – unabhängig davon, wie viele Seiten dazwischenliegen. Ein Klick auf den übernommenen Text in der Sandbox setzt den Cursor direkt ins Markdown des Quellkapitels, und Auswahl sowie Cursor zeichnen exakt über den weitergeführten Zeilen auf dem Canvas. Springen mehrere Artikel auf dieselbe Zielseite, belegen sie deren freie Rahmen in Kapitelreihenfolge. Eine Änderung am Ursprungsartikel setzt automatisch das Zielkapitel neu, ohne dazwischenliegende Kapitel anzufassen. Das getaggte PDF liest den fortgesetzten Text auf der Zielseite nach deren eigenem Inhalt, das umfließende EPUB ordnet ihn dem Zielkapitel zu. Der übernommene Text behält die Grundtypografie des Buchs (statt eines abweichenden Abschnittsstils im Zielkapitel), und seit postext 1.42 werden Indexeinträge, Anker und Überschriften darin auf der Seite registriert, auf der sie tatsächlich gedruckt stehen – nicht auf der Startseite des Beitrags.
 
 ### Der Fortsetzungsvermerk
 
-`overflow.mark` legt die Worte am Ende eines abgeschnittenen Teils fest:
+`overflow.mark` bestimmt den Hinweis unter der letzten Zeile eines getrennten Rahmens:
 
 <table>
   <thead>
@@ -634,28 +650,30 @@ Ein Zeitschriftenartikel, der über seine Seiten hinausläuft, springt auf eine 
   <tbody>
     <tr>
       <td>nicht gesetzt</td>
-      <td>Die Fortsetzungsworte des Rahmenstils (<code>continuesMarker</code> seines Kastenstils), die der Sprache des Dokuments folgen: „Continued“ auf Englisch, „Continúa“ auf Spanisch, „Continua“ auf Katalanisch, Italienisch und Portugiesisch, „À suivre“ auf Französisch, „Wird fortgesetzt“ auf Deutsch, „接下页“ auf Chinesisch, „次ページへ続く“ auf Japanisch, „يتبع“ auf Arabisch, „Συνεχίζεται“ auf Griechisch, „Продолжение на след. стр.“ auf Russisch. Es sind dieselben Worte wie bei geteilten Tabellen und geteilten Kästen.</td>
+      <td>Verwendet den <code>continuesMarker</code> des Rahmen-Kastenstils in der Sprache des Dokuments: „Continued“ auf Englisch, „Continúa“ auf Spanisch, „Continua“ auf Katalanisch, Italienisch und Portugiesisch, „À suivre“ auf Französisch, „Wird fortgesetzt“ auf Deutsch, „接下页“ auf Chinesisch, „次ページへ続く“ auf Japanisch, „يتبع“ auf Arabisch, „Συνεχίζεται“ auf Griechisch und „Продолжение на след. стр.“ auf Russisch – dieselbe Vorgabe wie bei geteilten Tabellen und Kästen.</td>
     </tr>
     <tr>
       <td>eine Zeichenkette</td>
-      <td>Genau diese Worte: <code>"weiter auf der nächsten Seite"</code>. <code>&#123;page&#125;</code> steht darin für die Nummer der Seite, auf der der Rest weiterläuft, so wie sie gedruckt wird: <code>"Fortsetzung auf Seite &#123;page&#125;"</code>.</td>
+      <td>Druckt Ihren eigenen Wortlaut, etwa <code>"weiter auf der nächsten Seite"</code>. Der Platzhalter <code>&#123;page&#125;</code> wird durch die gedruckte Seitenzahl der Fortsetzung ersetzt: <code>"Fortsetzung auf Seite &#123;page&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>false</code></td>
-      <td>Kein Vermerk; der Teil fasst eine Zeile mehr.</td>
+      <td>Unterdrückt den Vermerk vollständig und gewinnt damit eine Textzeile im Rahmen.</td>
     </tr>
   </tbody>
 </table>
 
-Ein Vermerk kann `{page}` enthalten: die gedruckte Nummer der Seite, auf der der Rest weitergeht, wie eine Zeitschrift es schreibt (`mark: "Fortsetzung auf Seite {page}"`). Das gilt für eine hinzugefügte Seite (`'next-page'`, `'template:<id>'`) und für einen späteren Seitenblock, zu dem der Artikel springt (`'page:<id>'`). Die Nummern werden eingesetzt, sobald die Seiten nummeriert sind.
+Der Platzhalter `{page}` funktioniert sowohl bei eingefügten Zusatzseiten (`'next-page'`, `'template:<id>'`) als auch bei Sprüngen auf spätere Seiten (`'page:<id>'`) und wird aufgelöst, sobald die endgültige Paginierung steht.
 
-Der Vermerk steht unter der letzten Zeile des Teils, in der Textschrift des Kastens, ausgerichtet und geneigt, wie es `continuesMarkerAlign` und `continuesMarkerItalic` des Stils angeben (standardmäßig rechtsbündig und kursiv). Er gehört nicht zum Text, sondern zur Seitengestaltung: Das umfließende EPUB lässt ihn weg, das getaggte PDF kennzeichnet ihn als Artefakt. Ein Rahmen, der auf derselben Seite mit `next` verkettet ist, erhält keinen Vermerk.
+Postext setzt den Vermerk direkt unter die letzte Zeile in der Grundschrift des Kastens, ausgerichtet und geneigt gemäß `continuesMarkerAlign` und `continuesMarkerItalic` des Stils (standardmäßig rechtsbündig und kursiv). Da er zur reinen Seitenausstattung gehört, lässt das umfließende EPUB ihn weg, und das getaggte PDF kennzeichnet ihn als Artefakt. Rahmen, die auf derselben Seite über `next` verkettet sind, erhalten keinen Fortsetzungsvermerk.
 
-Der Teil auf der anderen Seite beginnt ohne Etikett und Titel des Rahmens, wie die späteren Teile eines geteilten Kastens. `overflow.fromMark` legt Worte an seinem Anfang fest, wobei `{page}` die Nummer der Seite ist, von der er kommt: `"Fortsetzung von Seite {page}"`. Das eigene `fromMark` des aufnehmenden Rahmens hat Vorrang vor dem des sendenden; ist keines von beiden gesetzt, beginnt der Teil ohne Vermerk. Ein Stil mit `repeatTitle: true` wiederholt dort seinen Titel mit seinem `continuedSuffix` (auf Deutsch „(Forts.)“). Beide Vermerke stehen in der Textschrift des Kastens, ausgerichtet und geneigt wie der Vermerk am Ende, und gehören zur Seitengestaltung, nicht zum Text.
+Auf der aufnehmenden Seite beginnt der fortgesetzte Teil – wie bei geteilten Kästen – ohne erneutes Etikett oder Überschrift. Mit `overflow.fromMark` setzen Sie einen Rückverweis an den Anfang, wobei `{page}` die Ursprungsseite nennt (`"Fortsetzung von Seite {page}"`). Geben beide Rahmen ein `fromMark` an, hat das des aufnehmenden Rahmens Vorrang; bleibt beides ungesetzt, entfällt der Rückverweis. Stile mit `repeatTitle: true` wiederholen dort ihren Titel samt `continuedSuffix` (auf Deutsch „(Forts.)“). Beide Vermerke teilen Schrift, Ausrichtung und Neigung des Kastens und zählen zur reinen Seitenausstattung.
 
 ## Umbruchprotokoll
 
-Jede zusammengesetzte Seite führt ein Protokoll darüber, was das Layout gegenüber der gezeichneten Vorlage verändert hat: welcher Rahmen gewachsen ist, Platz abgegeben oder sich verschoben hat, um wie viel und welcher Rahmen das ausgelöst hat. Passt der Text einer Seite in ihre Vorlage, bleibt das Protokoll leer. Ein Rahmen mit der Höhe `auto` und ohne `minHeight` gibt keine eigene Höhe an: Im Protokoll wächst er nie, und die an ihm verankerten Rahmen bewegen sich nie, wie lang sein Text auch wird (der Vorspann einer Zeitschrift mit den Spalten darunter). Geben Sie ihm die gezeichnete Höhe als `minHeight`, damit beides protokolliert wird. Der Belastungstest der Rezepte (C38) vergleicht solche Rahmen stattdessen mit dem Durchlauf auf dem Text, wie er geschrieben ist.
+Jede zusammengesetzte Seite führt ein **Umbruchprotokoll** darüber, wie das endgültige Layout von der gezeichneten Vorlage abgewichen ist – welcher Rahmen gewachsen, geschrumpft oder verrückt ist, um wie viele Millimeter und welcher Rahmen diese Verschiebung ausgelöst hat. Passt eine Seite ohne Anpassung in ihre Vorlage, bleibt das Protokoll leer.
+
+Beachten Sie: Ein Rahmen mit Höhe `auto` ohne `minHeight` besitzt keine Ausgangshöhe; deshalb verzeichnet er weder `grew`, noch lösen daran verankerte Rahmen `moved` aus (praktisch etwa für einen unterschiedlich langen Vorspann über Spalten). Möchten Sie Wachstum und Verschiebung dennoch protokollieren, geben Sie ihm die gezeichnete Ausgangshöhe als `minHeight`. (Der Belastungstest C38 in den Rezepten vergleicht solche Rahmen stattdessen mit dem Satzlauf auf ungekürztem Ausgangstext.)
 
 ```text
 dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; ahorro moved down 13.9 mm
@@ -671,19 +689,19 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
   <tbody>
     <tr>
       <td><code>grew</code></td>
-      <td>Der Rahmen ist höher (mit <code>axis: 'x'</code> breiter) als angegeben: <code>fromMm</code> ist die angegebene Größe, <code>toMm</code> die tatsächliche.</td>
+      <td>Der Rahmen ist höher (oder bei <code>axis: 'x'</code> breiter) geworden als vorgesehen: <code>fromMm</code> nennt das Ausgangsmaß, <code>toMm</code> das Endmaß.</td>
     </tr>
     <tr>
       <td><code>resized</code></td>
-      <td>Der Rahmen ist kleiner als angegeben: Er hat Platz an <code>cause</code> abgegeben.</td>
+      <td>Der Rahmen wurde unter sein Sollmaß verkleinert und hat Platz an <code>cause</code> abgegeben.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Die Oberkante des Rahmens (mit <code>axis: 'x'</code> seine linke Kante) hat sich verschoben, gemessen in mm vom Blattrand; <code>cause</code> ist der Rahmen, dessen Wachstum ihn verschoben hat.</td>
+      <td>Die Oberkante des Rahmens (bei <code>axis: 'x'</code> seine linke Kante) hat sich verschoben, gemessen in mm vom Bogenrand; <code>cause</code> nennt den Rahmen, dessen Wachstum die Bewegung ausgelöst hat.</td>
     </tr>
     <tr>
       <td><code>imageScaled</code></td>
-      <td>Die Einpassstufen haben die Bilder des Rahmens auf <code>scale</code> verkleinert; <code>cause</code> ist der Rahmen der Gruppe, der den Platz brauchte, wenn es ein anderer ist.</td>
+      <td>Die Einpassstufen haben die Bilder des Rahmens auf <code>scale</code> verkleinert; <code>cause</code> nennt den auslösenden Gruppenrahmen, falls es ein anderer ist.</td>
     </tr>
     <tr>
       <td><code>textScaled</code></td>
@@ -691,36 +709,38 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
     </tr>
     <tr>
       <td><code>continued</code></td>
-      <td>Der Inhalt des Rahmens läuft auf einer Seite weiter, die nach dieser hinzukommt: <code>toPage</code> ist der Index dieser Seite im Dokument, <code>toFrame</code> die ID des Rahmens, der ihn dort aufnimmt (<code>cp0:dinero&#126;1</code>). In Worten: „dinero continued on page 9“, mit der gedruckten Seitenzahl.</td>
+      <td>Der Überlauf wurde auf eine Fortsetzungsseite geleitet: <code>toPage</code> nennt deren Seitenindex im Dokument, <code>toFrame</code> die ID des Zielrahmens (<code>cp0:dinero&#126;1</code>). Im Klartext: „dinero continued on page 9“ mit gedruckter Seitenzahl.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
-      <td>Der Inhalt hat nicht gepasst: <code>toMm</code> ist die abgeschnittene Höhe, wie bei <code>frameOverflow</code>.</td>
+      <td>Der Inhalt wurde am Fuß abgeschnitten: <code>toMm</code> gibt die abgeschnittene Höhe an, analog zu <code>frameOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>covered</code></td>
-      <td>Ein Teil des Rahmens liegt unter <code>cause</code>, dem Rahmen, der darüber gezeichnet wird: <code>areaMm2</code> ist die verborgene Fläche, wie bei <code>frameCovered</code>. In Worten: „card lies under cutout (25.3 mm²)“. Seit postext 1.48.</td>
+      <td>Ein Teil des Rahmens liegt unter dem darüber liegenden Rahmen <code>cause</code>: <code>areaMm2</code> nennt die verdeckte Fläche, analog zu <code>frameCovered</code>. Klartext: „card lies under cutout (25.3 mm²)“. Seit postext 1.48.</td>
     </tr>
     <tr>
       <td><code>outside</code></td>
-      <td>Der Rahmen ragt <code>toMm</code> über <code>past</code> hinaus: <code>'trim'</code>, <code>'bleed'</code> oder <code>'#name'</code>, den Rahmen oder die Gruppe, in der er verankert ist, wie bei <code>frameOutsideArea</code>. In Worten: „note runs 26 mm past card“. Seit postext 1.48.</td>
+      <td>Der Rahmen ragt <code>toMm</code> über <code>past</code> hinaus (<code>'trim'</code>, <code>'bleed'</code> oder <code>'#name'</code> für den umschließenden Rahmen bzw. die Gruppe), analog zu <code>frameOutsideArea</code>. Klartext: „note runs 26 mm past card“. Seit postext 1.48.</td>
     </tr>
     <tr>
       <td><code>connectorDropped</code></td>
-      <td>Ein Verbinder (<code>cause</code>, seine ID) hat sein Ende an <code>frame</code> weggelassen, einem Kasten, den die Seite nicht zeigt: eingeklappt, optional und leer, eine Karte jenseits der Einträge der Seite oder ein Bildpunkt, den sein Rahmen abschneidet. Ein Hinweis, keine Warnung. In Worten: „connector ramas left out izq (not on the page)“. Seit postext 1.48.</td>
+      <td>Ein Verbinder (<code>cause</code>, seine ID) ließ sein Ende an <code>frame</code> weg, weil dieser Zielrahmen auf der Seite nicht existiert (eingeklappt, optional und leer, jenseits der Kartenzahl oder ein abgeschnittener Bildpunkt). Nur ein Hinweis, keine Warnung. Klartext: „connector ramas left out izq (not on the page)“. Seit postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-Änderungen unter einem halben Millimeter werden weggelassen, und jede Änderung wird ein einziges Mal auf einen Zehntelmillimeter gerundet, sodass Rahmen, die sich gemeinsam verschoben haben, denselben Wert zeigen. Dekoration, die einem Rahmen folgt, wird nicht aufgeführt.
+Verschiebungen unter 0,5 mm werden ignoriert, und alle Werte werden einmalig auf Zehntelmillimeter gerundet, sodass gemeinsam bewegte Rahmen identische Beträge melden. Dekoration, die mit einem Rahmen mitwandert, erscheint nicht gesondert.
 
-`postext check` gibt nach den Warnungen für jede zusammengesetzte Seite mit Ereignissen eine Zeile `reflow` aus. Mit `--json` enthält der Bericht ein Array `reflow` mit einem Eintrag je Seite: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` und `lines` (die Ereignisse in Worten).
+Nach den Warnungen gibt `postext check` für jede zusammengesetzte Seite mit Protokollereignissen eine Zeile `reflow` aus. Mit `--json` enthält der Bericht ein Array `reflow` mit je einem Objekt pro Seite: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` und `lines` (die Klartextzeilen).
 
-Im Code ist das Protokoll `VDTPage.composed.log`, und jeder Rahmen bewahrt das Rechteck, das seine Vorlage angibt, in `VDTFrame.declaredRect` auf, sofern es von `rect` abweicht. `composedReflowLog(doc)` liefert die Einträge, die `postext check` ausgibt, und `describeReflowEvent(event)` fasst ein einzelnes Ereignis in Worte; `describeFitStep(step)` und `describeFrameOverflowProposal(proposal)` tun dasselbe für eine Einpassstufe und für einen Vorschlag. Ein Rahmen, dessen Text die Stufen verkleinert haben, hat ein `VDTFrame.scale` unter 1: Seine Blöcke werden in einem `1 / scale`-mal so großen Rechteck gesetzt (`frameContentRect(frame)`), und `frameMatrix(frame)` bringt sie aufs Blatt; die Skalierung seiner Bilder ist `VDTFrame.imageScale`.
+Im Code steht das Protokoll unter `VDTPage.composed.log`, und jeder veränderte Rahmen bewahrt seine ursprüngliche Vorlagen-Box in `VDTFrame.declaredRect` neben dem aktuellen `rect`. Die Hilfsfunktionen `composedReflowLog(doc)`, `describeReflowEvent(event)`, `describeFitStep(step)` und `describeFrameOverflowProposal(proposal)` formatieren Protokolle, Einpassstufen und Vorschläge in lesbare Sätze. Wurde der Text eines Rahmens skaliert (`VDTFrame.scale` kleiner 1), setzen seine Blöcke in einem `1 / scale`-fach größeren virtuellen Rechteck (`frameContentRect(frame)`), das `frameMatrix(frame)` zurück aufs Blatt abbildet; die Bildskalierung steht in `VDTFrame.imageScale`.
 
 ## Doppelseiten
 
-Eine Vorlage mit `spread: true` ist ein einziges Blatt aus zwei gegenüberliegenden Seiten: ein Band über den Bund, ein Bildstreifen von einem Außenrand zum anderen, Karten auf beiden Seiten. Der Seitenblock gibt das mit `spread` an:
+Eine Vorlage mit `spread: true` fasst zwei gegenüberliegende Seiten als einen einzigen durchgehenden Bogen auf – ideal für einen Zeitstrahl über den Bund hinweg, ein Panoramafoto von Außenrand zu Außenrand oder gepaarte Karten auf linken und rechten Seiten. Im Markdown kennzeichnen Sie das mit `spread` im Seitenblock:
+
+<Illustration name="ComposedSpread" data='{"title":"Aufbau einer zusammengesetzten Doppelseite","desc":"Ein Doppelseitenbogen vereint linke und rechte Seite mit einem Anschnittband über den Bund sowie eigenen Innen- und Außenrändern.","caption":"Mit spread: true teilen sich beide Seiten eine Fläche, und Bänder laufen ohne Bruch über den Bund.","verso":"Linke Seite (Verso)","recto":"Rechte Seite (Recto)","spine":"Bund","bleedBand":"Anschnittband über den Bund","innerMargin":"Sicherheitszone Bund","outerMargin":"Außenrand"}' />
 
 ```md
 ::::page{template="linea-tiempo" spread}
@@ -736,39 +756,43 @@ Con relojes de máquina
 ::::
 ```
 
-- **Wo sie beginnt.** Eine Doppelseite beginnt auf einer geraden Seite (der linken in einem Buch, das von links nach rechts gelesen wird, der rechten in einem, das von rechts nach links gelesen wird) und nimmt die ungerade Seite danach dazu. Endet der Text davor auf einer geraden Seite, bleibt die folgende leer (eine Vakatseite für die richtige Seitenlage, wie vor einer Comic-Doppelseite), damit die beiden Hälften einander gegenüberstehen. Der Text nach der schließenden Zeile beginnt auf der Seite nach der ungeraden.
-- **Ein Blatt.** Die Rahmen werden auf einem Blatt platziert, der so breit ist wie beide Seiten. Der Bereich `content` reicht vom Außenrand der einen Seite bis zu dem der anderen, beide Innenränder eingeschlossen; `trim` sind die beiden beschnittenen Seiten nebeneinander; `bleed` fügt den Beschnitt an Kopf, Fuß und beiden Außenrändern hinzu, nie am Bund. Ein `grid` teilt die ganze Breite: Sechs Spalten setzen drei auf jede Seite. In einem Buch, das von rechts nach links gelesen wird, ist das Blatt wie seine Seiten gespiegelt, sodass die erste Spalte auf der rechten Seite steht.
-- **Der Bundsteg.** `gutter` legt einen Bundsteg dieser Breite fest, mittig auf dem Bund. Ein Rahmen ohne `crossGutter: true` bleibt außerhalb: Ein Rahmen, der den ganzen Bundsteg überquert, wird an dessen Rand auf der Seite seiner Mitte abgeschnitten, und einer, dessen Innenkante in den Bundsteg fällt, rückt ganz heraus. Eine Höhe `auto` wird mit der schmaleren Breite gemessen, und das Umbruchprotokoll der Seite verzeichnet die Änderung (`resized` oder `moved`, mit der Ursache `gutter`). Ohne `gutter` ist der Bundsteg der Bund selbst, sodass nur Rahmen, die es verlangen, über den Bund laufen.
-- **Über den Bund.** Ein Rahmen mit `crossGutter: true` darf ihn überqueren. Sein Text wird einmal gelesen, auf der Seite, die die Mitte des Rahmens enthält; die gegenüberliegende Seite zeichnet ihre eigene Hälfte des Rahmens, an ihrem Blattrand abgeschnitten, sodass ein Band oder ein Bild im aufgeschlagenen Buch in einem Stück erscheint. Ein getaggtes PDF kennzeichnet diese Hälfte als Artefakt, das HTML verbirgt sie vor assistiven Technologien, und Auswahl oder Suche finden den Text einmal.
-- **Die Dekoration** wird einmal über das ganze Blatt gesetzt und am Bund ebenso geteilt: ein Grund, eine Karte von einer Seite zur anderen, ein Kolumnentitel auf der rechten Seite. Ein Element, das an `#rahmen` verankert ist, folgt diesem Rahmen auf die Seite, auf der er steht. Eine Doppelseite nimmt keine `variants`, da sie beide Seiten hat; `header` und `footer` wirken auf jeder ihrer Seiten wie auf jeder Seite.
+- **Beginn und Seitenlage.** Eine Doppelseite beginnt stets auf einer Verso-Seite (links in einem links-nach-rechts gesetzten Buch, rechts in einem rechts-nach-links gesetzten) und spannt sich auf die gegenüberliegende Recto-Seite. Endet der vorangehende Text auf einer Verso-Seite, fügt Postext eine leere Vakatseite für die richtige Seitenlage ein (wie vor einer Comic-Doppelseite), damit beide Hälften einander gegenüberstehen. Nachfolgender Text setzt auf der Seite nach der Recto-Seite fort.
+- **Ein gemeinsamer Koordinatenbogen.** Die Rahmen werden auf einem Bogen von doppelter Seitenbreite platziert. Der Bereich `content` reicht vom Außenrand der einen Seite bis zum Außenrand der anderen und schließt beide Innenränder ein; `trim` bezeichnet beide beschnittenen Seiten nebeneinander; `bleed` erweitert Kopf, Fuß und beide Außenränder – niemals den Bund. Ein `grid` unterteilt die volle Bogenbreite (sechs Spalten verteilen je drei auf jede Seite). Bei Büchern von rechts nach links spiegelt sich der Bogen automatisch, sodass die erste Spalte rechts steht.
+- **Sicherheit im Bundsteg.** `gutter` reserviert eine Schutzbreite mittig über dem Bund. Ohne ausdrückliches `crossGutter: true` hält Postext jeden Rahmen davon fern: Rahmen, die den gesamten Bundsteg kreuzen, werden an dem Stegrand beschnitten, auf dessen Seite ihr Mittelpunkt liegt; Rahmen, deren Innenkante in den Bundsteg hineinragt, rücken komplett heraus. Eine `auto`-Höhe berechnet Postext mit der schmaleren Breite neu und vermerkt die Anpassung im Umbruchprotokoll (`resized` oder `moved`, Ursache `gutter`). Ohne `gutter` bildet die Bundlinie selbst die Grenze, sodass nur Rahmen mit ausdrücklicher Freigabe über den Bund laufen.
+- **Über den Bund hinweg.** Rahmen mit `crossGutter: true` überbrücken beide Seiten nahtlos. Ihr Text wird genau einmal in Lesereihenfolge auf jener Seite erfasst, die den Mittelpunkt des Rahmens enthält; die gegenüberliegende Seite zeichnet ihre eigene, am Bund beschnittene Hälfte, sodass Bänder und Panoramen im aufgeschlagenen Buch durchlaufen. Getaggtes PDF markiert die zweite Hälfte als Artefakt, HTML verbirgt sie vor assistiven Technologien, und Suche sowie Textauswahl finden den Text exakt einmal.
+- **Dekoration und Kolumnentitel.** Die Dekoration wird einmal über den gesamten Bogen gesetzt und am Bund geteilt – ideal für durchlaufende Hintergründe, übergreifende Karten oder asymmetrische Akzente. Elemente, die an `#rahmen` verankert sind, folgen diesem Rahmen auf die Seite, auf der er liegt. Doppelseiten kennen keine `variants` (beide Seiten sind bereits vorhanden); `header` und `footer` gelten für jede Hälfte wie bei normalen Einzelseiten.
 
-Im Canvas, in der Doppelseitenansicht der Sandbox und im Folio stehen die beiden Seiten nebeneinander. Das PDF hat zwei Seiten, jede an ihrem Beschnitt abgeschnitten. Das EPUB mit festem Layout gibt ihnen `page-spread-left` und `page-spread-right` mit `rendition:spread-both`, sodass ein Lesesystem sie in jeder Ausrichtung zusammen zeigt. Das umfließende EPUB liest die Rahmen wie bei jeder zusammengesetzten Seite in der Reihenfolge des Markdowns.
+Im Canvas, in der Doppelseitenansicht der Sandbox und im Folio stehen beide Seiten nebeneinander. Das Druck-PDF gibt zwei einzelne Seiten aus, jeweils sauber auf ihren Beschnitt begrenzt. Ein EPUB mit festem Layout versieht sie mit `page-spread-left` und `page-spread-right` sowie `rendition:spread-both`, damit Lesesysteme sie in jeder Ausrichtung zusammen anzeigen. Das umfließende EPUB liest die Rahmen wie bei jeder zusammengesetzten Seite linear in Markdown-Reihenfolge.
 
 ### spreadMismatch
 
-**Ursache.** Der Seitenblock und seine Vorlage stimmen nicht überein: Der Seitenblock hat `spread`, die Vorlage ist aber eine Einzelseite, oder die Vorlage ist eine Doppelseite (durch ihr eigenes `spread: true` oder über `extends`) und dem Seitenblock fehlt das Attribut. Es entscheidet die Vorlage: Eine Doppelseitenvorlage wird über zwei gegenüberliegende Seiten gesetzt, jede andere auf eine Seite. Die Warnung nennt die Vorlage, die Angabe des Seitenblocks (`fence`) und die der Vorlage (`templateSpread`) und zeigt auf das Attribut `spread` oder, wenn der Seitenblock keines hat, auf den Namen der Vorlage.
+**Ursache.** Seitenblock und Vorlage widersprechen einander: Entweder trägt der Seitenblock `spread` bei einer Einzelseitenvorlage, oder die Vorlage verlangt eine Doppelseite (direkt über `spread: true` oder geerbt über `extends`), doch dem Seitenblock fehlt das Attribut. Es entscheidet stets die Vorlage: Doppelseitenvorlagen setzen über zwei gegenüberliegende Seiten, alle übrigen einseitig. Die Warnung nennt Vorlage, Angabe des Seitenblocks (`fence`) und Einstellung der Vorlage (`templateSpread`) und verweist auf `spread` beziehungsweise auf den Vorlagennamen.
 
-**Behebung.** Bringen Sie den Seitenblock mit der Vorlage in Einklang: Schreiben Sie `spread` in die öffnende Zeile einer Doppelseitenvorlage, entfernen Sie es bei einer Einzelseitenvorlage, oder wählen Sie eine andere Vorlage.
+**Behebung.** Gleichen Sie Seitenblock und Vorlage an: Ergänzen Sie `spread` bei einer Doppelseitenvorlage, entfernen Sie es bei einer Einzelseitenvorlage, oder wählen Sie die passende Vorlage.
 
 ## Ein Buch umstellen, dessen Text in den Stilen steht
 
-Ein Buch aus der Zeit vor den zusammengesetzten Seiten kann den Text seiner Seiten in Überschriftenstilen halten: eine verborgene Überschrift auf jeder Seite, deren Kolumnentitel jeden Text dorthin setzt, wo die gedruckte Seite ihn hatte. Die Prüfung *Text in der Konfiguration* meldet es. In der Sandbox macht **Text ins Markdown verschieben** im Bedienfeld Prüfungen aus jeder Seitengestaltung eine Seitenvorlage, deren Rahmen dort stehen, wo die Texte standen, und aus jeder Seite einen Seitenblock mit ihrem Text in `:::frame`-Slots; die Funktion zeigt jede Seite vorher und nachher und lässt sich rückgängig machen. Siehe [Text ins Markdown verschieben](/de/docs/sandbox-composed-pages#text-ins-markdown-verschieben). Aus dem Code tut `moveTextToMarkdown({ config, chapters, metadata }, options)` dasselbe und gibt die neue Konfiguration, die Kapitel und einen Bericht zurück.
+Ältere Postext-Bücher aus der Zeit vor zusammengesetzten Seiten hielten Seitentexte mitunter in Überschriftenstilen: einer verborgenen Überschrift pro Seite, deren Kolumnentitel-Gestaltung jeden Textblock manuell positionierte. Die Prüfung *Text in der Konfiguration* erkennt solche Seiten automatisch.
 
-Mit `labelsOnPictures: true` (seit postext 1.38) werden die Wörter, die eine Gestaltung auf ein Bild gesetzt hat, zu Beschriftungen dieses Bildes statt zu Rahmen: ein Text aus einer Zeile und höchstens vier Wörtern, nicht größer als drei Viertel der Grundschrift (`labelsOnPictures: { maxFontSize }` setzt eine andere Grenze), dessen Rechteck innerhalb eines Bildes derselben Gestaltung liegt. Das Bild verlässt die Dekoration und wird zu einem Rahmen an der Stelle, an der es gezeichnet war, mit einem `:::figure` und einer `::label`-Zeile je Text, und jeder Text wird zu einem Anker der Ressource des Bildes an der Stelle, an der die Gestaltung ihn gesetzt hat (seine erste Grundlinie, die Seite, die seine Ausrichtung angibt, die Breite seines Rechtecks), mit einem Beschriftungsstil für sein Aussehen. Übergeben Sie die `resources` des Buchs in der Eingabe: Das Ergebnis gibt sie mit den Ankern zurück (`result.resources`), und eine Bitmap, die kleiner ist als das Rechteck, auf das die Gestaltung sie gestreckt hat, erhält die `resolution`, die sie auf diese Breite setzt. Ein Bild, das auf mehreren Seiten erscheint, teilt seine Anker. `labels` im Bericht zählt Bilder, Beschriftungen, Anker und Beschriftungsstile. Der Dialog der Sandbox bietet es als Option an, standardmäßig ausgeschaltet, wenn das Buch Wörter hat, die sich in Beschriftungen verwandeln lassen. Hat die Gestaltung Dekoration über das Bild gelegt (ein Schild quer über die Karte) und keine darunter, kommt der Rahmen des Bilds auf Ebene `-1`, unter die Dekoration, und das Schild bleibt über der Karte (seit postext 1.40). Liegt auch Dekoration unter dem Bild oder über einer seiner Beschriftungen, lassen sich mit einer einzigen Ebene nicht beide Reihenfolgen erreichen: Der Rahmen bleibt auf Ebene 0, und die Seite wird als möglicherweise verändert gemeldet (`overPicture`).
+In der Sandbox wandelt **Text ins Markdown verschieben** im Bedienfeld Prüfungen jede dieser Seitengestaltungen in eine saubere Seitenvorlage um (mit Rahmen an den exakten Textpositionen) und jede Seite in einen `::::page`-Block mit `:::frame`-Slots – samt Vorher-nachher-Vorschau und vollständiger Rückgängig-Funktion (siehe [Text ins Markdown verschieben](/de/docs/sandbox-composed-pages#text-ins-markdown-verschieben)). Im Code übernimmt `moveTextToMarkdown({ config, chapters, metadata }, options)` exakt dieselbe Umstellung und gibt die neue Konfiguration, die Kapitel und einen Bericht zurück.
+
+Mit `labelsOnPictures: true` (seit postext 1.38) werden kurze Textbeschriftungen über einem Bild direkt zu echten Abbildungsbeschriftungen statt zu eigenen Rahmen: Das greift für einzeilige Texte aus höchstens vier Wörtern, die nicht größer sind als drei Viertel der Grundschrift (`labelsOnPictures: { maxFontSize }` setzt eine andere Grenze) und deren Rechteck vollständig in einem Bild derselben Gestaltung liegt. Das Bild verlässt die Dekoration und wird zu einem Rahmen mit `:::figure` und einer `::label`-Zeile je Text; jeder Text wird an seiner ursprünglichen Position (erste Grundlinie, Ausrichtungskante und Satzbreite) als Anker der Bildressource samt passendem Beschriftungsstil gespeichert. Übergeben Sie die `resources` des Buchs in der Eingabe, damit `result.resources` die aktualisierten Assets zurückgibt: Bitmaps, die kleiner sind als der genutzte Bildrahmen, erhalten automatisch die passende `resolution` für ihre Druckbreite, und mehrfach genutzte Bilder teilen sich ihre Anker. Das Objekt `labels` im Bericht zählt konvertierte Bilder, Beschriftungen, Anker und Beschriftungsstile. Im Dialog der Sandbox ist diese Option standardmäßig deaktiviert und wird angeboten, sobald umwandelbare Texte erkannt wurden.
+
+Lag in der ursprünglichen Gestaltung Dekoration *über* dem Bild (etwa ein Schild quer über einer Karte) und nichts darunter, setzt Postext den Bildrahmen seit postext 1.40 auf Ebene `-1`, sodass die Dekoration darüber liegen bleibt. Liegt jedoch Dekoration sowohl unter als auch über dem Bild – oder über einer seiner Beschriftungen –, lassen sich beide Stapelreihenfolgen nicht mit einer Ebene abbilden: Der Rahmen bleibt auf Ebene 0, und die Seite wird zur Sichtprüfung als `overPicture` gemeldet.
 
 ## Aus dem Code
 
-`composedPages(blocks)` übernimmt die eingelesenen Blöcke eines Kapitels (`parseMarkdownWithIssues(markdown).blocks`) und gibt der Reihe nach je Seitenblock einen Knoten zurück: `template`, `spread`, `attrs` mit dem Quellbereich jedes Werts (`attrSources`), `fenceIndex` (die Ordnungszahl des Seitenblocks im Kapitel, in jeder Sprache dieselbe), `slots` (die Indizes der Blöcke jedes Slots, in der Reihenfolge des Markdowns), `unassigned` (die Blöcke ohne Slot) und den Quellbereich der ganzen Seite. Ein Block enthält den Slot, den er angibt, in `ContentBlock.slot`, mit dem Quellbereich des Werts; eine Abbildung ist ein `resourceBlock`, dessen `figure` ihre Attribute und Beschriftungen enthält, jede Beschriftung mit ihrem Text, ihren Inline-Spans und einer Zuordnung zurück zur Quelle im Markdown. `checkComposedSlots(pages, config)` gibt die drei Slot-Warnungen für diese Seiten zurück.
+`composedPages(blocks)` durchläuft die geparsten Blöcke eines Kapitels (`parseMarkdownWithIssues(markdown).blocks`) und liefert pro Seitenblock einen Knoten zurück: `template`, `spread`, `attrs` samt Quellbereich jedes Werts (`attrSources`), `fenceIndex` (die laufende Nummer des Seitenblocks im Kapitel, in jeder Sprache identisch), `slots` (die Blockindizes je Slot in Markdown-Reihenfolge), `unassigned` (Blöcke ohne Slot) sowie den Quellbereich der gesamten Seite. Einzelne Blöcke tragen ihren Slot und dessen Quellbereich an `ContentBlock.slot`; Abbildungen erscheinen als `resourceBlock`, deren Eigenschaft `figure` Attribute und Beschriftungen bereithält (jeweils mit Text, Inline-Spans und Rückverweis ins Markdown). `checkComposedSlots(pages, config)` führt die Vorprüfungen für diese Seiten direkt aus.
 
-Nach dem Setzen hält `VDTPage.composed` einer zusammengesetzten Seite ihre Vorlage fest, die angewandte Variante, die Attribute des Seitenblocks und für jeden Rahmen seine ID (`cp0:dinero`: die Ordnungszahl des Seitenblocks und der Name des Rahmens, in jeder Sprache dieselbe), sein Rechteck, Ebene und Drehung, die Höhe des Inhalts, der nicht hineinpasste (`overflowPx`), den Rahmen, aus dem er weiterläuft oder in den er weiterläuft, seinen Konfigurationspfad (`/pageTemplates/0/frames/2`) und die IDs seiner Blöcke. Diese Blöcke sind gewöhnliche Kastenblöcke in `page.floats` und `doc.blocks` mit ihren Quellbereichen, sodass ein Klick in einen ungedrehten Rahmen der Sandbox-Vorschau zu seinem Markdown führt. `composedPaintOrder(page)` liefert die Reihenfolge, in der ein Renderer Rahmen und Dekoration zeichnet, und `frameMatrix(frame)` die Drehung eines Rahmens.
+Nach dem Umbruch speichert `VDTPage.composed` die aufgelöste Vorlage, die angewandte Variante, die Seitenblock-Attribute sowie die Metadaten jedes Rahmens: seine stabile ID (`cp0:dinero`, gebildet aus Seitenblock-Nummer und Rahmenname, identisch in jeder Sprachausgabe), sein Rechteck, Ebene und Drehung, die abgeschnittene Überlaufhöhe (`overflowPx`), Verknüpfungen für Fortsetzungen, den Konfigurationspfad (`/pageTemplates/0/frames/2`) und die enthaltenen Block-IDs. Diese Blöcke sind reguläre Kastenblöcke in `page.floats` und `doc.blocks` mit vollen Quellbereichen, sodass ein Klick in einen ungedrehten Rahmen in der Sandbox direkt zur passenden Markdown-Stelle springt. `composedPaintOrder(page)` liefert die Zeichenreihenfolge von Rahmen und Dekoration, `frameMatrix(frame)` die Drehmatrix eines Rahmens.
 
 ## Quellenzuordnung
 
-Alles, was eine zusammengesetzte Seite zeichnet, weiß, wo es geschrieben steht. Ein Editor kommt so von einem Punkt der Seite zum Markdown oder zur Konfiguration und von einem Stück Markdown zu dem, was daraus auf der Seite geworden ist.
+Jedes gezeichnete Element einer zusammengesetzten Seite kennt seinen Ursprung im Quelltext. Editoren können daher von jedem beliebigen Punkt der Seite direkt ins Markdown oder in die Konfiguration springen – und umgekehrt markieren, was aus einem Markdown-Abschnitt auf der Seite geworden ist.
 
-`sourceAt(doc, pageIndex, x, y)` nimmt einen Punkt einer gesetzten Seite in Seitenpixeln, gemessen von der oberen linken Ecke des Blatts, und gibt zurück, was dort liegt, von innen nach außen: jedes Element, gefolgt von denen, die es enthalten. Ein Zeichen in einem Kasten kommt mit seiner Zeile, seinem Absatz, seinem Rahmen, den Gruppen des Rahmens und der Vorlage; ein Wort der Dekoration mit seinem Gestaltungselement, der Dekoration und der Vorlage. Jedes Element hat ein `level`, eine stabile `id`, eine `source` und meist sein `rect` auf der Seite (aufrecht, vor dem `rotate` eines gedrehten Rahmens).
+`sourceAt(doc, pageIndex, x, y)` nimmt einen Punkt in Seitenpixeln ab der oberen linken Ecke des Bogens entgegen und liefert die Trefferkette von innen nach außen: Ein Zeichen in einem Kasten liefert das Zeichen, seine Zeile, den Absatz, den Rahmen, umschließende Gruppen und die Vorlage; ein Gestaltungstext liefert das Gestaltungselement, die Dekoration und die Vorlage. Jedes Objekt trägt `level`, eine stabile `id`, `source` und meist sein aufrechtes `rect` auf der Seite (vor einer eventuellen Drehung per `rotate`).
 
-Auf einer Seite, die von rechts nach links läuft oder senkrecht gesetzt ist, liegen die Rahmen im Bezugssystem des Textflusses, das auf dem Blatt gespiegelt oder um eine Vierteldrehung gedreht erscheint; Dekoration und Kolumnentitel bleiben auf dem Blatt. `sourceAt` nimmt weiterhin Punkte des Blatts und rechnet sie für die Rahmen um. Ein Element, dessen `rect` im Bezugssystem des Flusses liegt, trägt `flow: true`, in `sourceAt` ebenso wie in `elementsForSource` und `findElement`; `flowRectToPage(page, rect)` liefert sein Rechteck auf dem Blatt, `flowToPage(page, x, y)` einen Punkt davon. Bis postext 1.38 fand ein Punkt des Blatts auf einem Rahmen einer solchen Seite nur die Vorlage.
+Auf Seiten von rechts nach links oder im senkrechten Satz liegen Rahmen im Koordinatensystem des Textflusses (gespiegelt oder um 90° gedreht gegenüber dem physischen Bogen), während Dekoration und Kolumnentitel auf dem Bogen verbleiben. `sourceAt` nimmt dennoch weiterhin Bogenkoordinaten entgegen und rechnet sie automatisch um. Elemente, deren `rect` in Flusskoordinaten vorliegt, tragen `flow: true` – sowohl in `sourceAt` als auch in `elementsForSource` und `findElement`; mit `flowRectToPage(page, rect)` und `flowToPage(page, x, y)` rechnen Sie sie zurück auf den Bogen um. Bis postext 1.38 fand ein Klick auf einen Rahmen einer solchen Seite nur die Vorlage.
 
 <table>
   <thead>
@@ -781,28 +805,28 @@ Auf einer Seite, die von rechts nach links läuft oder senkrecht gesetzt ist, li
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td><code>start</code>, <code>end</code> (Positionen in der Datei des Kapitels, Frontmatter mitgezählt), <code>file</code></td>
-      <td>ein Zeichen (ein ganzer Chip, Verweis oder eine ganze Formel, wenn das Zeichen eines davon ist), eine Zeile, einen Absatz oder Listenpunkt, den Kasten darum</td>
+      <td><code>start</code>, <code>end</code> (Positionen in der Kapiteldatei einschließlich Frontmatter), <code>file</code></td>
+      <td>ein Zeichen (oder einen vollständigen Chip, Verweis bzw. eine ganze Formel), eine Zeile, einen Absatz oder Listenpunkt sowie den umschließenden Kasten</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td><code>path</code>, ein JSON-Zeiger</td>
-      <td>einen Rahmen (<code>/pageTemplates/0/frames/2</code>), eine Gruppe, die Vorlage, ein Gestaltungselement der Dekoration oder der Kolumnentitel (<code>/footer/elements/0</code>) und seinen Slot</td>
+      <td><code>path</code> (ein JSON-Zeiger)</td>
+      <td>einen Rahmen (<code>/pageTemplates/0/frames/2</code>), eine Gruppe, die Vorlage oder ein Gestaltungselement der Dekoration bzw. Kolumnentitel (<code>/footer/elements/0</code>) samt Slot</td>
     </tr>
     <tr>
       <td><code>attr</code></td>
       <td><code>name</code>, <code>start</code>, <code>end</code>, <code>file</code></td>
-      <td>Text, den ein Element über <code>&#123;attr.x&#125;</code> zeigt (der Wert im Seitenblock), Etikett und Titel eines Rahmens (<code>label</code> und <code>title</code> seines <code>:::frame</code>), ein Bild, das <code>&#123;attr.x&#125;</code> auswählt</td>
+      <td>Text aus <code>&#123;attr.x&#125;</code> (Verweis auf den Wert im Seitenblock), Etikett und Titel eines Rahmens (<code>label</code> und <code>title</code> von <code>:::frame</code>) oder ein über <code>&#123;attr.x&#125;</code> gewähltes Bild</td>
     </tr>
     <tr>
       <td><code>resource</code></td>
       <td><code>resourceId</code>, <code>anchor</code></td>
-      <td>ein Bild in einem Rahmen oder in der Dekoration; eine Beschriftung liefert ihren Anker als <code>resourceId#anchorId</code></td>
+      <td>ein Bild in einem Rahmen oder der Dekoration; eine Beschriftung meldet ihren Anker als <code>resourceId#anchorId</code></td>
     </tr>
   </tbody>
 </table>
 
-Die Ebenen, von innen nach außen: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Ein Rahmen und die Vorlage haben außerdem `content`, das Stück Markdown, das sie enthalten: den Inhalt des Slots des Rahmens bzw. den ganzen Seitenblock. `file` ist der Name, den der Host in den Optionen übergibt (`{ file: 'tema-1.md' }`, oder eine Funktion des Seitenindex für ein aus mehreren Kapiteln zusammengefügtes Dokument).
+Die Ebenen reichen von innen nach außen: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Rahmen und Vorlage liefern zusätzlich `content` – den Markdown-Bereich des Rahmen-Slots beziehungsweise des ganzen Seitenblocks. `file` entspricht dem Dateinamen, den die Host-Anwendung in den Optionen übergibt (`{ file: 'tema-1.md' }`, oder bei Dokumenten aus mehreren Kapiteln eine Funktion auf Basis des Seitenindex).
 
 ```ts
 import { buildDocument, sourceAt, elementsForSource, findElement } from 'postext';
@@ -818,15 +842,15 @@ elementsForSource(doc, 677, 690); // Zeilen, Blöcke, Rahmen, Seiten und Gestalt
 findElement(doc, 'cp0:dinero');   // derselbe Rahmen nach einem Neusatz, mit seinem rect
 ```
 
-`elementsForSource(doc, start, end)` geht den umgekehrten Weg und gibt `{ pageIndex, element }` für jede Zeile, jeden Block, Rahmen, jede zusammengesetzte Seite und jeden Gestaltungstext zurück, die das Stück berührt. Eine Zeile unterhalb des Fußes ihres Rahmens kommt mit `clipped: true`: Auf der Seite wird sie abgeschnitten, in der Quellenzuordnung bleibt sie. Auf einer Doppelseite antwortet die Hälfte eines Rahmens, der über den Bund reicht und auf der gegenüberliegenden Seite gelesen wird, mit den IDs der Blöcke, die sie zeigt, und `facing: true`, in `sourceAt` wie in `elementsForSource`. Dort gibt `elementsForSource` jeder Seite den Rahmen mit dem Teil seines Rechtecks als `rect`, den diese Seite zeichnet, sodass ein Band, das nahe am Bund beginnt, auf beiden Seiten einen Punkt zum Anklicken hat. Eine Beschriftung einer Abbildung antwortet auf der Ebene `label`, mit ihrer ID und ihrem Anker, wo immer sie auf dem Bild steht.
+`elementsForSource(doc, start, end)` geht den umgekehrten Weg und gibt `{ pageIndex, element }` für jede Zeile, jeden Block, Rahmen, jede zusammengesetzte Seite und jeden Gestaltungstext zurück, den dieser Markdown-Bereich berührt. Abgeschnittene Zeilen unterhalb des Rahmenfußes bleiben mit `clipped: true` in der Quellenzuordnung erhalten. Auf einer Doppelseite antwortet auch die gegenüberliegende Hälfte eines bundübergreifenden Rahmens sowohl in `sourceAt` als auch in `elementsForSource` mit den sichtbaren Block-IDs und `facing: true`; dabei liefert `elementsForSource` jeder Seite genau den gezeichneten Teil des Rechtecks als `rect`, sodass ein Band über den Bund auf beiden Seiten anklickbar bleibt. Abbildungsbeschriftungen melden sich auf Ebene `label` mit ID und Anker an der Stelle, an der sie auf dem Bild stehen.
 
-**Stabile IDs.** Eine zusammengesetzte Seite ist `cp<n>`, mit `n` als Ordnungszahl ihres Seitenblocks im Kapitel; ein Rahmen ist `cp<n>:<rahmen>` (mit `~<k>` für den k-ten Teil seines Inhalts, das auf einer späteren Seite weitergeht), seine Blöcke `cp<n>:<rahmen>-c0`, `-c1`…, eine Gruppe `cp<n>:group:<name>`, ein Element der Dekoration oder der Kolumnentitel `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, und eine Beschriftung einer Abbildung `cp<n>:<slot>:label:<anker>`. Keine hängt von Positionen oder Wörtern ab, also bleibt eine ID nach jedem Neusatz und in jeder Sprache des Kapitels dieselbe: Eine Auswahl übersteht eine Änderung, und derselbe Rahmen findet sich in der Übersetzung wieder. `findElement(doc, id)` findet das Element erneut.
+**Stabile IDs.** Jedes zusammengesetzte Element erhält eine eindeutige, von Position und Text unabhängige Kennung: zusammengesetzte Seiten heißen `cp<n>` (`n` als Ordnungszahl des Seitenblocks im Kapitel), Rahmen `cp<n>:<rahmen>` (ergänzt um `~<k>` auf der *k*-ten Fortsetzungsseite), Rahmenblöcke `cp<n>:<rahmen>-c0`, `-c1`…, Gruppen `cp<n>:group:<name>`, Elemente von Dekoration und Kolumnentiteln `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, und Abbildungsbeschriftungen `cp<n>:<slot>:label:<anker>`. Da sich diese IDs bei Neusatz und Übersetzung nicht verändern, überstehen UI-Auswahlen jede Bearbeitung, und Werkzeuge finden per `findElement(doc, id)` in jeder Sprachausgabe exakt denselben Rahmen wieder.
 
-**Einträge des Inhaltsverzeichnisses.** Eine Zeile von `:::toc` enthält in `tocEntry.headingSource` die Position der Überschrift, die sie aufführt, im Markdown-Körper ihres Kapitels (ohne Frontmatter, wie bei Gliederungen); `sourceAt` gibt sie als `heading` am Block der Zeile aus.
+**Einträge des Inhaltsverzeichnisses.** Jede Zeile von `:::toc` trägt in `tocEntry.headingSource` den Offset der verlinkten Überschrift im Markdown-Körper ihres Kapitels (ohne Frontmatter, wie in Dokumentgliederungen); `sourceAt` gibt diesen Wert am Block der Zeile als `heading` aus.
 
-**Nur eine Seite neu setzen.** Das Layout jeder zusammengesetzten Seite wird zwischengespeichert, mit allem, was es auswertet, als Schlüssel: Vorlage, Markdown der Seite, Stile und Schriften, Sprache, Lage auf dem Blatt (rechts oder links) und Geometrie. Ein späterer Satzlauf, der dieselbe Seite antrifft (der nächste Durchgang, eine Änderung an anderer Stelle im Kapitel, das Kapitel erneut im selben Worker umbrochen), übernimmt sie unverändert. Eine Änderung innerhalb einer Seite oder an einem Attribut ihres Seitenblocks setzt nur diese Seite neu; eine Änderung der Vorlage setzt alle Seiten neu, die sie verwenden. Eine Seite mit Fußnoten, Verweisen, Zitaten oder einem Inhaltsverzeichnis wird jedes Mal neu gesetzt, weil das, was sie ausgibt, vom Rest des Buches abhängt. Auch eine Doppelseite wird jedes Mal neu gesetzt: Ihre beiden Seiten sind ein Blatt. `VDTComposedPage.layoutKey` ist der Schlüssel der Rahmen einer Seite; `composedPagePaintKey(page)` nimmt hinzu, was um sie herum liegt (Kolumnentitel, Dekoration, Seitenzahl), damit ein Host die gezeichneten Pixel behalten kann, solange sich der Schlüssel nicht ändert. Das Canvas der Sandbox tut das: Eine Änderung auf einer Seite zeichnet nur diese Seite neu.
+**Einzelseiten-Caching beim Neusatz.** Postext speichert das Layout jeder zusammengesetzten Seite im Cache unter einem Schlüssel aus allen Eingaben, die sie beeinflussen: Vorlage, Seiten-Markdown, Stile, Schriften, Sprache, Seitenlage (recto/verso) und Seitengeometrie. Bei jedem weiteren Satzlauf – etwa nach einer Änderung an anderer Stelle im Kapitel oder beim erneuten Umbruch im selben Worker – werden unveränderte Seiten direkt wiederverwendet. Eine Änderung innerhalb einer Seite oder an den Attributen ihres Seitenblocks setzt ausschließlich diese eine Seite neu; eine Änderung an der Vorlage setzt alle Seiten neu, die sie nutzen. Seiten mit Fußnoten, Querverweisen, Zitaten oder einem Inhaltsverzeichnis werden immer frisch gesetzt, weil ihr Ergebnis vom übrigen Buch abhängt; ebenso Doppelseiten, da beide Hälften einen gemeinsamen Bogen bilden. `VDTComposedPage.layoutKey` bildet den Schlüssel für die Rahmen allein, während `composedPagePaintKey(page)` auch das Umfeld (Kolumnentitel, Dekoration, Seitenzahl) einbezieht – so können Hosts wie der Sandbox-Canvas gerenderte Pixel zwischenspeichern und ausschließlich die geänderte Seite neu zeichnen.
 
 ## Comicseiten
 
-Eine Comicseite (`:::page{split}`) ist eine zusammengesetzte Seite, deren Rahmen ihre Aufteilung erzeugt: einer pro Panel, mit stabilen Kennungen `cm<n>:<name>`, einem Polygon für eine schräge Zelle, einem Kastenstil über `box` und Markdown in einem Textpanel. Siehe [Comics › Comicseiten und zusammengesetzte Seiten](/de/docs/comics#comicseiten-und-zusammengesetzte-seiten).
+Unter der Haube ist eine Comicseite (`:::page{split}`) nichts anderes als eine zusammengesetzte Seite, deren Rahmen direkt aus der Panel-Aufteilung entstehen: ein Rahmen je Panel mit stabilen Kennungen `cm<n>:<name>`, Polygon-Zuschnitt für schräge Zellen, Kastenstil über `box` und vollem Markdown in Textpanels. Siehe [Comics › Comicseiten und zusammengesetzte Seiten](/de/docs/comics#comicseiten-und-zusammengesetzte-seiten).
 

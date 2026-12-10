@@ -3,43 +3,45 @@
 export const metadata = {
   title: 'Cobertes per a impremta',
   sidebarTitle: 'Cobertes per a impremta',
-  description: "Les versions impreses d'un llibre, cadascuna amb la seva enquadernació, el seu ISBN i el seu llom; els perfils d'enquadernació i de paper de la impremta; el plec de coberta amb les solapes, la sobrecoberta, les tapes i les guardes; el disseny de la coberta i els acabats; el text en Markdown; i la coberta des del Sandbox, la línia d'ordres i el codi",
+  description: "Com preparar cobertes llestes per a impremta: versions d'edició, càlcul automàtic del llom, perfils d'enquadernació i paper, zones del plec, disseny i acabats, textos en Markdown, impressió sota demanda i exportació des del Sandbox, la CLI o el codi",
   lang: 'ca',
   lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
-  plainSummary: "Aquesta pàgina tracta de la coberta d'un llibre imprès: el plec que embolcalla les pàgines, amb la contracoberta, el llom i la coberta, i de vegades solapes, una sobrecoberta o guardes. Un llibre es pot imprimir en diverses versions, per exemple en rústica i en cartoné, i cada versió té la seva enquadernació i el seu ISBN. Postext calcula l'amplada del llom a partir del nombre de pàgines i del paper, i munta el plec a la mida que demana la impremta, amb la sang i les marques de plegat. El disseny de la coberta és a la configuració i els textos, en un document Markdown, i el títol i l'autor surten de les dades del mateix llibre. La pàgina explica com fer tot això al Sandbox, des de la línia d'ordres i des del codi.",
+  plainSummary: "Aquesta guia explica com muntar el plec de coberta d'un llibre imprès amb contracoberta, llom, coberta i, si escau, solapes, sobrecoberta o guardes. Un mateix llibre pot tenir diverses versions impreses, com ara rústica i cartoné, cadascuna amb el seu ISBN i la seva enquadernació. Postext calcula automàticament l'amplada del llom a partir de les pàgines maquetades i del paper, i prepara el PDF amb la sang i les marques de plegat que demana la impremta. El disseny es defineix a la configuració i els textos s'escriuen en Markdown, tot recuperant el títol i l'autor de les metadades del llibre. Al llarg de la pàgina veuràs com gestionar-ho des del Sandbox, la línia d'ordres i el codi.",
 };
 
 # Cobertes per a impremta
 
-**Les versions impreses d'un llibre són a la configuració `production`; el disseny de la coberta és el paràmetre `cover`; el text és un document Markdown del llibre.**
+**Les versions impreses del llibre es defineixen a `production`, l'aspecte gràfic de la coberta viu a `cover` i els textos s'escriuen en un document Markdown a part.**
 
-Les pàgines d'un llibre són una cosa i el plec que les embolcalla n'és una altra. El plec de coberta és més ample que dues pàgines: porta la contracoberta, el llom i la coberta l'un al costat de l'altre, de vegades solapes, i canvia amb cada reimpressió que canviï el nombre de pàgines o el paper. Postext el munta a partir de tres parts del llibre:
+Les pàgines interiors d'un llibre i el plec que les embolcalla segueixen regles ben diferents. El plec de coberta és una sola peça desplegada —contracoberta, llom i coberta, més solapes si n'hi ha— que varia cada vegada que canvien l'extensió o el paper del llibre. Per mantenir-ho tot sota control sense haver de refer mides a mà en cada reimpressió, Postext separa la coberta en tres capes ben diferenciades:
 
-- **La producció**: les versions en què s'imprimeix el llibre (una rústica, un cartoné), cadascuna amb la seva enquadernació, el seu ISBN i el seu llom. És del llibre, no del disseny, i la maquetació de les pàgines no la llegeix mai.
-- **El disseny de la coberta**: fons, imatges, caixes, logotips, caixes de text i acabats, situats sobre les zones del plec. Forma part del disseny, i el comparteixen totes les versions del llibre i els llibres d'una col·lecció.
-- **El text de la coberta**: un document Markdown amb un bloc per zona. La coberta i el llom que deixa buits prenen el títol, el subtítol i l'autor de les metadades del llibre cada vegada que es compon, de manera que un títol corregit arriba a la coberta sense copiar-lo.
+- **Producció (`production`)**: defineix les versions en què s'imprimeix l'obra (per exemple, rústica i cartoné), cadascuna amb el seu perfil d'enquadernació, el seu ISBN i el seu càlcul de llom. Pertany a l'edició física, no al disseny, i el motor de paginació interior no la toca mai.
+- **Disseny de la coberta (`cover`)**: reuneix els fons, les imatges, les caixes, els logotips, les caixes de text i els acabats col·locats sobre cada zona del plec. Com que forma part del disseny, es pot compartir entre totes les versions del llibre o al llarg d'una col·lecció sencera.
+- **Text de la coberta**: un fitxer Markdown amb un bloc per a cada zona. Si deixes buides la coberta o el llom, Postext en pren el títol, el subtítol i l'autor directament de les metadades del llibre cada vegada que compon el plec; així, qualsevol correcció del títol s'actualitza sola sense haver de copiar res.
 
-Amb aquestes tres parts, el mateix motor que compon les pàgines compon la coberta, i el PDF va a la impremta amb la sang i les marques de plegat.
+A partir d'aquestes tres peces, el mateix motor que maqueta les pàgines compon el plec de coberta i genera un PDF llest per a impremta, amb la sang i les marques de plegat al seu lloc.
+
+<Illustration name="PrintCoverSpread" data='{"title":"Anatomia d’un plec de coberta llest per a impremta","desc":"Un plec desplegat inclou sang exterior, solapes, contracoberta amb ISBN, llom calculat a partir de les pàgines i coberta frontal.","caption":"Postext calcula l’amplada exacta del llom segons el nombre de pàgines i el paper, i genera el plec complet amb marques.","bleed":"Sang exterior (3–5 mm) i marques de plec","backFlap":"Solapa posterior","backCover":"Contracoberta","spine":"Llom","spineFormula":"llom = fulls × gruix del paper + tolerància","frontCover":"Coberta","frontFlap":"Solapa frontal","isbn":"ISBN"}' />
 
 <YouTubeVideo film="printCovers" />
 
 ## Una coberta, pas a pas
 
-L'ordre que porta d'un llibre a un plec per a la impremta. Cada pas té la seva secció més avall.
+Aquest és el flux habitual per passar del llibre maquetat al plec llest per a impremta. Trobaràs el detall de cada pas a les seccions següents:
 
-1. **Dona al llibre el seu paper.** `folio.paper` porta el gramatge i la mà del paper en què s'imprimeixen les pàgines. El llom es calcula amb aquest paper, de manera que un paper equivocat dona un llom equivocat.
-2. **Afegeix una versió.** Una entrada a `production.versions` amb un `id`, un `name` i un `binding`: `perfect` per a una rústica encolada, `case-flat` per a un cartoné. El seu `isbn` imprimeix el codi de barres, i `flaps: true` hi afegeix solapes, o una sobrecoberta en un cartoné.
-3. **Mira el plec.** `postext cover book.postext -o cover.pdf`, o el tauler Coberta del Sandbox, el componen. El títol, el subtítol i l'autor ja són a la coberta i al llom, llegits del frontmatter del primer capítol del llibre.
-4. **Escriu els textos.** El text de la contracoberta i les solapes van al Markdown de la coberta, un `:::frame{slot="…"}` per zona. Una coberta o un llom que hagin de dir una altra cosa també porten el seu marc.
-5. **Dissenya-la.** Els fons, la imatge i els elements situats sobre les zones van a `cover`. Un text que necessita un lloc propi dins d'una zona porta una caixa de text.
-6. **Afegeix els acabats** que la impremta aplica després de les tintes: vernís, estampació, relleu.
-7. **Llegeix les revisions**, corregeix el que assenyalen i envia el PDF. Quan la impremta doni les seves pròpies mides, posa-les en un perfil d'enquadernació i torna a fer el plec.
+1. **Defineix el paper interior.** Indica a `folio.paper` el gramatge i la mà del paper en què s'imprimiran les pàgines. Com que el llom es calcula a partir d'aquestes dades, un paper mal indicat produirà un llom inexacte.
+2. **Crea una versió impresa.** Afegeix una entrada a `production.versions` amb `id`, `name` i `binding` (per exemple, `perfect` per a una rústica encolada o `case-flat` per a un cartoné). Si hi afegeixes `isbn`, es generarà el codi de barres; amb `flaps: true` incorporaràs solapes en rústica o una sobrecoberta en cartoné.
+3. **Previsualitza el plec.** Executa `postext cover book.postext -o cover.pdf` o obre el tauler **Coberta** del Sandbox. Veuràs que el títol, el subtítol i l'autor ja apareixen a la coberta i al llom, presos automàticament del frontmatter del primer capítol.
+4. **Escriu els textos.** Redacta la sinopsi de contracoberta i les solapes al Markdown de la coberta, usant un bloc `:::frame{slot="…"}` per a cada zona. Si vols personalitzar el text de la coberta o del llom, afegeix-hi també el seu bloc.
+5. **Dissenya el plec.** Defineix a `cover` els fons, la imatge principal i els elements gràfics ancorats a cada zona. Quan necessitis situar un text en un punt específic, afegeix-hi una caixa de text.
+6. **Incorpora els acabats** que la impremta aplicarà després de les tintes: vernís selectiu, estampació metàl·lica o relleu.
+7. **Revisa els avisos**, corregeix qualsevol incidència i exporta el PDF. Quan la impremta et confirmi les seves especificacions exactes, desa-les en un perfil d'enquadernació propi i torna a generar el plec.
 
 ## Versions d'un llibre
 
-Una versió és el llibre tal com el fa una enquadernació. Una novel·la publicada en rústica i en cartoné té dues versions sobre les mateixes pàgines: cadascuna té la seva enquadernació, el seu ISBN i el seu plec de coberta.
+Una versió representa una edició física concreta del llibre. Una mateixa novel·la publicada en rústica i en cartoné comparteix exactament les mateixes pàgines interiors, però té dues versions: cadascuna amb el seu tipus d'enquadernació, el seu ISBN i el seu plec de coberta.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -61,20 +63,20 @@ const config: PostextConfig = {
 };
 ```
 
-Cada versió anomena la seva enquadernació per l'id d'un perfil, o porta el perfil sencer. Els camps:
+Cada versió pot referenciar un perfil d'enquadernació pel seu `id` o incrustar-ne l'objecte complet. Aquests són els camps disponibles:
 
-- `id` i `name`: com es tria la versió (el `--print-version` de la línia d'ordres) i com es mostra.
-- `binding`: un perfil d'enquadernació (més avall).
-- `isbn`: l'ISBN d'aquesta versió, ISBN-10 o ISBN-13, amb guionets o sense. Cada enquadernació d'un llibre té el seu. Si és vàlid, s'imprimeix com a codi de barres a la contracoberta del plec més exterior: la sobrecoberta d'una tapa dura que en porti; si no, el folre de les tapes o la coberta de rústica.
-- `isbnAddOn`: cinc xifres impreses després del codi de barres. A Espanya no porta preu: l'Agència de l'ISBN només l'admet si comença per 9, per a ús propi de l'editor (`90000` vol dir sense preu).
-- `workIsbn`: l'ISBN de l'obra completa, per a un volum d'una col·lecció o d'una obra en diversos volums. El codi de barres porta l'`isbn` del volum; aquest s'imprimeix com a text al costat. Si no hi és, s'hi imprimeix l'`isbn` de la col·lecció.
-- `flaps`: en rústica, solapes; en tapa dura, una sobrecoberta.
-- `caseMaterial`: en tapa dura, `printed` (la coberta impresa i plastificada sobre els cartrons, el valor per defecte) o `cloth` (tela estampada, normalment sota una sobrecoberta).
-- `overrides`: mides en mm que aquesta versió fixa per a si mateixa per sobre de les del perfil, quan la impremta demana una caixa diferent per a aquest llibre concret.
-- `spineOverride`: el llom en mm que dona la impremta, en lloc del calculat.
-- `spineText`: com es retola el llom: `direction` descendent (`topToBottom`, com el fixa la norma ISO 6357 i el valor per defecte, que es llegeix dret amb el llibre de cara amunt) o ascendent (`bottomToTop`, el costum espanyol més antic, i el valor per defecte d'un llibre en una llengua escrita en ciríl·lic, des de postext 1.100), i `minSpine`, el llom més estret que admet text (6 mm per defecte). El sentit descendent és el valor per defecte des de postext 1.93; a la 1.92, sense `direction`, el text pujava, de manera que un llibre fet aleshores que hagi de conservar el llom ascendent indica `bottomToTop`.
+- `id` i `name`: l'identificador per seleccionar la versió (per exemple amb `--print-version` a la línia d'ordres) i el nom visible a la interfície.
+- `binding`: el perfil d'enquadernació que aplica (vegeu la secció següent).
+- `isbn`: l'ISBN específic d'aquesta edició, en format ISBN-10 o ISBN-13, amb guionets o sense. Cada enquadernació d'un títol requereix el seu propi ISBN. Si és vàlid, s'imprimeix com a codi de barres a la contracoberta del plec més exterior: a la sobrecoberta si la tapa dura en porta, o bé al folre de les tapes o a la coberta de rústica.
+- `isbnAddOn`: bloc opcional de cinc xifres imprès a continuació del codi de barres. A Espanya no codifica el preu: l'Agència de l'ISBN només l'admet si comença per 9, per a ús intern de l'editorial (`90000` indica que no porta preu).
+- `workIsbn`: l'ISBN de l'obra completa, pensat per a volums d'una col·lecció o d'una obra multivolum. Mentre el codi de barres codifica l'`isbn` del volum, aquest apareix imprès com a text al costat; si s'omet, s'hi mostra l'`isbn` de la col·lecció.
+- `flaps`: afegeix solapes en una rústica o una sobrecoberta en un cartoné.
+- `caseMaterial`: en tapa dura, pot ser `printed` (folre imprès i plastificat sobre els cartrons, valor per defecte) o `cloth` (tela estampada, habitual sota una sobrecoberta).
+- `overrides`: mides en mm que aquesta versió sobreescriu respecte al perfil, útil quan la impremta demana una caixa específica per a un títol concret.
+- `spineOverride`: amplada exacta del llom en mm facilitada per la impremta, en substitució del valor calculat.
+- `spineText`: controla la retolació del llom. `direction` defineix el sentit: descendent (`topToBottom`, norma ISO 6357 i valor per defecte, llegible dret quan el llibre reposa de cara amunt) o ascendent (`bottomToTop`, tradició editorial clàssica en l'àmbit hispànic i valor per defecte per a llengües escrites en ciríl·lic, des de postext 1.100). `minSpine` fixa l'amplada mínima de llom que admet text (6 mm per defecte). Tingues en compte que el sentit descendent és el valor per defecte des de postext 1.93; a la versió 1.92, sense `direction`, el text pujava, així que qualsevol llibre creat llavors que vulgui mantenir el llom ascendent ha d'indicar `bottomToTop`.
 
-`production.collection` anomena la col·lecció o l'obra en diversos volums a què pertany el llibre:
+Si el llibre forma part d'una col·lecció o d'una obra en diversos volums, pots declarar-ho a `production.collection`:
 
 ```ts
 production: {
@@ -92,27 +94,27 @@ production: {
 ```
 
 - `name`: el nom de la col·lecció.
-- `isbn`: l'ISBN de l'obra completa, imprès com a text al costat del codi de barres d'una versió que no dona un `workIsbn` propi.
-- `catalogue`: els títols de la col·lecció per ordre, cadascun amb un `id`, un `title` i una imatge opcional (`resource`, normalment la coberta). `::catalogue` al text de la coberta els compon com a línies, i un element `catalogue` del disseny com a imatges, a les guardes o a la contracoberta.
-- `volume`: l'`id` de l'entrada del catàleg que és aquest llibre, que es destaca allà on es compon el catàleg. Les revisions de la configuració notifiquen un `volume` que no anomena cap entrada.
+- `isbn`: l'ISBN de l'obra completa; s'imprimeix com a text al costat del codi de barres en les versions que no defineixin un `workIsbn` propi.
+- `catalogue`: llista ordenada dels títols de la col·lecció, cadascun amb un `id`, un `title` i un `resource` opcional (habitualment la imatge de la seva coberta). Al text de la coberta, `::catalogue` els compon com a llista de línies; al disseny, un element `catalogue` els disposa com a graella d'imatges a les guardes o a la contracoberta.
+- `volume`: l'`id` de l'entrada del catàleg que correspon a aquest llibre, perquè quedi destacat allà on es mostri la sèrie. Les revisions de configuració avisen si `volume` no coincideix amb cap entrada.
 
 ### Perfils d'enquadernació
 
-Un perfil d'enquadernació descriu com enquaderna una impremta: un estil, les seves mides i el que és capaç de fer. Postext porta un perfil genèric per estil, sobre plecs de 16 pàgines:
+Un perfil d'enquadernació recull les regles físiques amb què treballa un taller o una impremta: l'estil d'enquadernació, les toleràncies mecàniques i els límits de maquinària. Postext inclou quatre perfils genèrics de partida, basats en plecs de 16 pàgines:
 
 <table>
   <thead>
     <tr><th>Id</th><th>Estil</th><th>Què és</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>Una rústica encolada pel llom (PUR o hotmelt). Admet lloms de 3 a 50 mm.</td></tr>
-    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>Una rústica sobre plecs cosits.</td></tr>
-    <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>Un cartoné de llom recte.</td></tr>
-    <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>Un cartoné de llom rodó.</td></tr>
+    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>Rústica fresada i encolada pel llom (PUR o hotmelt). Admet lloms de 3 a 50 mm.</td></tr>
+    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>Rústica amb plecs cosits.</td></tr>
+    <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>Cartoné (tapa dura) de llom recte.</td></tr>
+    <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>Cartoné (tapa dura) de llom rodó.</td></tr>
   </tbody>
 </table>
 
-Les mides d'aquests perfils surten de les especificacions que publiquen impremtes i enquadernadors; on no coincideixen, es pren el valor que dona la majoria. Són un punt de partida. Les d'una impremta concreta van en un perfil del llibre, a `production.bindings`, que viatja amb el llibre perquè un paquet obert en un altre lloc el continuï trobant:
+Les mides d'aquests perfils integrats provenen de les especificacions públiques d'impremtes i enquadernadors —prenent el valor més estès quan varien— i serveixen com a punt de partida. Quan disposis de les mides exactes de la teva impremta, defineix un perfil propi a `production.bindings`: viatja dins del llibre, de manera que qualsevol equip que obri el paquet el tindrà disponible:
 
 ```ts
 production: {
@@ -129,59 +131,59 @@ production: {
 },
 ```
 
-- `style`: `perfect`, `sewnSoftcover`, `caseFlat` o `caseRound`.
-- `signature`: pàgines per plec. Per al llom, el nombre de pàgines s'arrodoneix cap amunt a plecs sencers, i la revisió diu quantes pàgines en blanc hi afegeix.
-- `measures`: les que s'ometen prenen els valors de l'estil.
-- `accepts`: el format més petit i el més gran (`trim.min`, `trim.max`, cadascun amb `width` i `height` en mm) i el llom més prim i el més gruixut (`spine.min`, `spine.max`) que la impremta pot enquadernar. Un llibre fora d'aquests límits rep una revisió en lloc d'una coberta que ningú no pot enquadernar.
+- `style`: l'estil base (`perfect`, `sewnSoftcover`, `caseFlat` o `caseRound`).
+- `signature`: nombre de pàgines per plec. Per calcular el llom, l'extensió del llibre s'arrodoneix cap amunt fins a completar plecs sencers, i les revisions t'indiquen quantes pàgines en blanc s'hi afegeixen.
+- `measures`: qualsevol mida que ometis adopta el valor per defecte de l'estil.
+- `accepts`: els límits de maquinària de la impremta —format mínim i màxim (`trim.min`, `trim.max`, amb `width` i `height` en mm) i gruix de llom mínim i màxim (`spine.min`, `spine.max`). Si un llibre surt d'aquests marges, rebràs un avís a les revisions en comptes d'enviar un fitxer que no es pot enquadernar.
 
-Totes les mides són en mm i s'escriuen d'una d'aquestes tres maneres, perquè un mateix perfil serveixi per a qualsevol format:
+Totes les mides s'expressen en mil·límetres i es poden escriure de tres maneres, perquè un sol perfil serveixi per a formats ben diversos:
 
-- **Un nombre**: igual per a qualsevol format (un quadrat de 3 mm).
-- **Graons**: una llista de `{ upTo: { width, height }, mm }`; es fa servir el primer graó en el `upTo` del qual cap el format, i l'últim, sense `upTo`, per a qualsevol format més gran. Així ho escriu una impremta que fa més gruixut el cartró dels llibres grans.
-- **Una proporció del format**: `{ ratio, of, min, max }`, una fracció de l'amplada (`width`, el valor per defecte) o de l'alçada (`height`) del format, mantinguda entre `min` i `max`. Les solapes se solen escriure així.
+- **Un nombre fix**: s'aplica igual a qualsevol format (per exemple, una cella de 3 mm).
+- **Per graons**: una llista de `{ upTo: { width, height }, mm }`; s'aplica el primer graó dins del qual cap el format i l'últim, sense `upTo`, cobreix els formats més grans. És la fórmula habitual de les impremtes que augmenten el gruix del cartró en llibres grans.
+- **Una proporció del format**: `{ ratio, of, min, max }`, una fracció de l'amplada (`width`, per defecte) o de l'alçada (`height`) del format, fitada entre `min` i `max`. És la manera més còmoda de definir l'amplada de les solapes.
 
 <table>
   <thead>
     <tr><th>Mida</th><th>S'aplica a</th><th>Què és</th><th>Valor per defecte</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>spineAllowance</code></td><td>totes</td><td>S'afegeix al gruix de les pàgines: la cola, el cosit i, en rústica, la cartolina de la coberta que l'envolta.</td><td>0,5</td></tr>
-    <tr><td><code>bleed</code></td><td>rústica</td><td>Sang al voltant del plec de coberta.</td><td>3</td></tr>
-    <tr><td><code>hingeScore</code></td><td>rústica</td><td>Distància dels hendits de frontissa a cada plegat del llom (0: només hendit al llom).</td><td>6</td></tr>
+    <tr><td><code>spineAllowance</code></td><td>totes</td><td>Tolerància que se suma al gruix de les pàgines per la cola, el cosit i, en rústica, la cartolina de la coberta.</td><td>0,5</td></tr>
+    <tr><td><code>bleed</code></td><td>rústica</td><td>Sang exterior al voltant de tot el plec de coberta.</td><td>3</td></tr>
+    <tr><td><code>hingeScore</code></td><td>rústica</td><td>Distància dels hendits de cortesia (frontissa) respecte a cada plegat del llom (0: només hendit al llom).</td><td>6</td></tr>
     <tr><td><code>flapWidth</code></td><td>rústica</td><td>Amplada de cada solapa.</td><td>2/3 de l'amplada, 65 com a mínim</td></tr>
-    <tr><td><code>flapFoldInset</code></td><td>rústica</td><td>Quant més estret que el format es fa cada plafó de coberta, perquè la solapa es plegui just per dins del tall davanter.</td><td>2</td></tr>
-    <tr><td><code>board</code></td><td>tapa dura</td><td>Gruix del cartró.</td><td>2 fins a 150 × 230, 2,5 fins a 216 × 280, 3 per sobre</td></tr>
-    <tr><td><code>square</code></td><td>tapa dura</td><td>Quant sobresurten els cartrons de les pàgines per cap, peu i tall davanter (la cella).</td><td>3</td></tr>
-    <tr><td><code>joint</code></td><td>tapa dura</td><td>La caixa, la separació entre cada cartró i el llom.</td><td>7</td></tr>
-    <tr><td><code>turnIn</code></td><td>tapa dura</td><td>El doblec del material de coberta al voltant dels cartrons.</td><td>15</td></tr>
-    <tr><td><code>boardSetback</code></td><td>tapa dura</td><td>Quant més estret que el format es talla cada cartró pel costat del llom, abans de sumar-hi la cella al tall davanter.</td><td>7</td></tr>
-    <tr><td><code>caseSpineAllowance</code></td><td>tapa dura</td><td>S'afegeix a les pàgines i als dos cartrons per a l'amplada del cartró del llom.</td><td>0</td></tr>
-    <tr><td><code>roundSpineAllowance</code></td><td>tapa dura de llom rodó</td><td>S'afegeix al llom recte per a l'arrodoniment.</td><td>3</td></tr>
-    <tr><td><code>jacketFoldAllowance</code></td><td>sobrecoberta</td><td>Amplada de més a cada plegat del tall davanter, pel cartró que embolcalla.</td><td>3</td></tr>
+    <tr><td><code>flapFoldInset</code></td><td>rústica</td><td>Reducció d'amplada de cada plafó de coberta respecte al format, perquè la solapa es plegui just per dins del tall davanter.</td><td>2</td></tr>
+    <tr><td><code>board</code></td><td>tapa dura</td><td>Gruix del cartró de les tapes.</td><td>2 fins a 150 × 230, 2,5 fins a 216 × 280, 3 per sobre</td></tr>
+    <tr><td><code>square</code></td><td>tapa dura</td><td>La cella: quant sobresurten els cartrons respecte al bloc de pàgines per cap, peu i tall davanter.</td><td>3</td></tr>
+    <tr><td><code>joint</code></td><td>tapa dura</td><td>La caixa: separació entre cada cartró de tapa i el cartró del llom.</td><td>7</td></tr>
+    <tr><td><code>turnIn</code></td><td>tapa dura</td><td>Doblec del material de folre que gira cap a l'interior dels cartrons.</td><td>15</td></tr>
+    <tr><td><code>boardSetback</code></td><td>tapa dura</td><td>Retall de cada cartró pel costat del llom respecte al format, abans de sumar-hi la cella al tall davanter.</td><td>7</td></tr>
+    <tr><td><code>caseSpineAllowance</code></td><td>tapa dura</td><td>Marge addicional que se suma a les pàgines i als dos cartrons per obtenir l'amplada del cartró del llom.</td><td>0</td></tr>
+    <tr><td><code>roundSpineAllowance</code></td><td>tapa dura de llom rodó</td><td>Increment sobre el llom recte necessari per a l'arrodoniment.</td><td>3</td></tr>
+    <tr><td><code>jacketFoldAllowance</code></td><td>sobrecoberta</td><td>Amplada extra a cada plegat del tall davanter per embolcallar el gruix del cartró.</td><td>3</td></tr>
     <tr><td><code>jacketFlapWidth</code></td><td>sobrecoberta</td><td>Amplada de cada solapa de la sobrecoberta.</td><td>2/3 de l'amplada, 80 com a mínim</td></tr>
-    <tr><td><code>jacketBleed</code></td><td>sobrecoberta</td><td>Sang al voltant de la sobrecoberta.</td><td>3</td></tr>
-    <tr><td><code>endpaperGlueStrip</code></td><td>guardes</td><td>Franja de cola al llarg del plegat, enganxada a les pàgines.</td><td>5</td></tr>
-    <tr><td><code>endpaperBleed</code></td><td>guardes</td><td>Sang al cap, al peu i al tall davanter (no n'hi ha al plegat).</td><td>3</td></tr>
-    <tr><td><code>safeMargin</code></td><td>totes</td><td>Zona sense text per dins de cada plegat, hendit, caixa i tall.</td><td>5</td></tr>
-    <tr><td><code>designMargin</code></td><td>totes</td><td>Fins on, més enllà del tall, es dibuixa el disseny abans que comenci la sang en mirall (més avall).</td><td>5</td></tr>
+    <tr><td><code>jacketBleed</code></td><td>sobrecoberta</td><td>Sang exterior al voltant de la sobrecoberta.</td><td>3</td></tr>
+    <tr><td><code>endpaperGlueStrip</code></td><td>guardes</td><td>Franja d'encolat al llarg del plegat, enganxada al bloc de pàgines.</td><td>5</td></tr>
+    <tr><td><code>endpaperBleed</code></td><td>guardes</td><td>Sang al cap, al peu i al tall davanter (al plegat no se n'afegeix).</td><td>3</td></tr>
+    <tr><td><code>safeMargin</code></td><td>totes</td><td>Marge de seguretat sense text a l'interior de cada plegat, hendit, caixa i tall.</td><td>5</td></tr>
+    <tr><td><code>designMargin</code></td><td>totes</td><td>Distància més enllà del tall fins on es dibuixa el disseny abans que comenci la sang en mirall (vegeu més avall).</td><td>5</td></tr>
   </tbody>
 </table>
 
 ### El paper i el llom
 
-El llom és el gruix de les pàgines més el marge de l'enquadernació. Un full (dues pàgines) és tan gruixut com el gramatge del seu paper per la seva mà, en micres: 90 g/m² amb una mà d'1,3 donen un full de 0,117 mm. Les pàgines són les del llibre tal com està maquetat, arrodonides a plecs sencers. Cada pàgina compta amb el seu propi paper: el paper del llibre és `folio.paper`, i una tanda de pàgines en un altre paper (un bloc `:::paper`, un plec de làmines en paper estucat) compta amb el seu, amb la mateixa regla amb què [Folio](/ca/docs/configuration-html-folio-epub) mostra el llibre.
+L'amplada del llom surt de sumar el gruix del bloc de pàgines i la tolerància d'enquadernació. Cada full (dues pàgines) té un gruix en micres igual al producte del gramatge per la mà del paper: un paper de 90 g/m² amb una mà d'1,3 dona fulls de 0,117 mm. El càlcul pren el nombre real de pàgines maquetades i l'arrodoneix cap amunt a plecs sencers. A més, cada pàgina computa amb el seu propi paper: la base és `folio.paper`, però qualsevol tram amb un paper diferent (un bloc `:::paper`, com un quadern de làmines en paper estucat) s'hi suma amb les seves pròpies característiques, seguint la mateixa regla amb què [Folio](/ca/docs/configuration-html-folio-epub) representa el volum.
 
-Així, el llom segueix el llibre. Quan una correcció afegeix un plec, el llom creix, el plec de coberta s'eixampla i cada element situat a la coberta o a la contracoberta es desplaça amb la seva zona. Quan la impremta mesura una maqueta en blanc i dona una xifra, `spineOverride` la fixa, i la revisió anota tots dos nombres. Un llom per sota de `spineText.minSpine` no porta text.
+Gràcies a això, el llom evoluciona automàticament amb el manuscrit. Si una correcció d'última hora afegeix un plec, el llom s'eixampla, el plec de coberta s'adapta i tots els elements situats a la coberta o a la contracoberta es desplacen solidàriament amb la seva zona. Si la impremta mesura una maqueta en blanc i et dona una xifra definitiva, fixa-la amb `spineOverride`; les revisions deixaran constància tant del valor calculat com del manual. Quan el llom queda per sota de `spineText.minSpine`, no s'hi compon text.
 
-Un paper del llibre també es pot desar com a perfil, a `production.papers`: el paper que coneix Folio (`type`, `grammage`, `bulk`, l'acabat i el to) amb un `id`, un `name`, el proveïdor (`supplier`) i el nom comercial (`commercialName`).
+També pots desar papers concrets com a perfils reutilitzables a `production.papers`, combinant les propietats físiques que entén Folio (`type`, `grammage`, `bulk`, acabat i to) amb `id`, `name`, proveïdor (`supplier`) i nom comercial (`commercialName`).
 
 ### Perfils d'un llibre a un altre
 
-Els perfils d'enquadernació i de paper passen d'un llibre a un altre, i d'una persona a una altra, en un fitxer `.postext-production.json`. `exportProductionProfiles(papers, bindings)` l'escriu, i `importProductionProfiles(data)` el torna a llegir i retorna els problemes de les entrades que ha deixat fora. El tauler Coberta del Sandbox té totes dues coses com a botons.
+Els perfils d'enquadernació i de paper es poden compartir entre projectes o entre membres de l'equip mitjançant un fitxer `.postext-production.json`. Des del codi, `exportProductionProfiles(papers, bindings)` genera el fitxer i `importProductionProfiles(data)` el torna a carregar tot informant dels problemes de qualsevol entrada descartada. Al tauler **Coberta** del Sandbox tens totes dues operacions a un clic.
 
 ## El plec i les seves zones
 
-El plec està fet de plafons, anomenats zones, l'un al costat de l'altre, cadascun amb el que aquella part del plec serà un cop plegat:
+Un plec desplegat s'organitza en plafons contigus anomenats zones, cadascun dels quals correspon a una cara del llibre un cop plegat:
 
 <table>
   <thead>
@@ -189,19 +191,19 @@ El plec està fet de plafons, anomenats zones, l'un al costat de l'altre, cadasc
   </thead>
   <tbody>
     <tr><td>Rústica</td><td><code>flapBack</code> (amb solapes), <code>back</code>, <code>spine</code>, <code>front</code>, <code>flapFront</code> (amb solapes)</td></tr>
-    <tr><td>Tapa dura</td><td><code>back</code>, <code>jointBack</code>, <code>spine</code>, <code>jointFront</code>, <code>front</code>, amb el doblec al voltant</td></tr>
+    <tr><td>Tapa dura</td><td><code>back</code>, <code>jointBack</code>, <code>spine</code>, <code>jointFront</code>, <code>front</code>, amb el doblec perimetral</td></tr>
     <tr><td>Sobrecoberta</td><td><code>flapBack</code>, <code>back</code>, <code>spine</code>, <code>front</code>, <code>flapFront</code></td></tr>
     <tr><td>Guarda</td><td><code>pastedown</code>, <code>hinge</code>, <code>flyleaf</code></td></tr>
   </tbody>
 </table>
 
-Una versió en rústica té un plec, la coberta. Una tapa dura té el folre de les tapes, una sobrecoberta quan `flaps` està activat, i una guarda davantera i una altra de posterior. Un llibre compost de dreta a esquerra (o enquadernat per la dreta: un llibre xinès o japonès vertical, o amb `page.binding: 'right'`) té el plec en mirall: la coberta a l'esquerra i la contracoberta a la dreta. En un llibre vertical, el text de cada zona es compon en línies verticals; el del llom hi baixa sense girar, de manera que `spineText.direction` no s'aplica.
+Una versió en rústica consta d'un únic plec, la coberta. En canvi, un cartoné genera el folre de les tapes, una sobrecoberta (quan `flaps` és actiu) i dues guardes, la davantera i la posterior. En els llibres de lectura de dreta a esquerra —o enquadernats per la dreta, com un llibre xinès o japonès vertical o qualsevol projecte amb `page.binding: 'right'`—, el plec s'inverteix en mirall: la coberta queda a l'esquerra i la contracoberta a la dreta. En un llibre vertical, el text de cada zona es compon en columnes verticals i el del llom baixa dret sense girar-se, de manera que `spineText.direction` no hi intervé.
 
-Cada zona té a dins una àrea segura, a `safeMargin` de cada plegat i de cada tall, i el llom té a través el seu propi marge, més estret. El Sandbox dibuixa sobre el plec els plegats, els hendits i les àrees segures; el PDF dibuixa les marques de plegat a la zona d'informació, fora de la sang.
+Cada zona disposa d'una àrea segura interior, separada `safeMargin` de cada plegat i cada tall; el llom té el seu propi marge lateral, més estret. Al Sandbox pots visualitzar sobre el plec els plegats, els hendits i les àrees segures, mentre que el PDF dibuixa les marques de plegat a la zona d'informació, fora de la sang.
 
 ## El disseny de la coberta
 
-El paràmetre `cover` és el disseny de la coberta. Com la resta del disseny, no diu què posa la coberta, només quin aspecte té, i no canvia la maquetació de les pàgines:
+La propietat `cover` controla l'aspecte gràfic de la coberta. Igual que la resta de paràmetres visuals de Postext, separa forma i contingut: no defineix què diuen els textos i tampoc no altera mai la paginació del llibre.
 
 ```ts
 cover: {
@@ -214,19 +216,19 @@ cover: {
 },
 ```
 
-- `background`: el fons de tot el plec.
-- `image`: un recurs de mapa de bits o SVG del llibre que omple tot el plec (`area: 'sheet'`, el valor per defecte) o només la coberta (`'front'`), retallat per cobrir-la al voltant de `focus` (fraccions de la imatge).
-- `zones`: un fons per zona, sobre el fons del plec i la seva imatge.
-- `verticalAlign`: on se situa el text de cada zona: `top` (el valor per defecte), `middle` o `bottom`. El text del llom va sempre centrat a través.
-- `barcodeMagnification`: la mida del codi de barres respecte a la nominal, de 0,8 a 2 (1 per defecte). Per sota de 0,8 es posa a 0,8 i la revisió ho indica.
-- `barcode`: on va el codi de barres: `zone` (per defecte `back`), `edge`, el punt de l'àrea segura de la zona on es fixa aquest mateix punt seu (per defecte `bottom-right`, la cantonada del costat del llom i del peu), i `x`, `y` per moure'l des d'allà, en mm. `{ edge: 'bottom-left', y: -30 }` el posa al costat del tall, 30 mm per sobre del peu, en qualsevol format. En un llibre enquadernat per la dreta les vores es llegeixen com queda el plec: la contracoberta és a la dreta del llom, de manera que la cantonada del costat del llom és `bottom-left`. Un lloc que surt de l'àrea segura de la zona es respecta, i la revisió ho indica.
-- `mirrorMargin`: la sang en mirall (més avall).
+- `background`: color de fons per a tot el plec.
+- `image`: recurs de mapa de bits o SVG del llibre que cobreix tot el plec (`area: 'sheet'`, valor per defecte) o bé només la coberta (`'front'`), retallat al voltant del punt focal `focus` (en fraccions de la imatge).
+- `zones`: fons específic per a cada zona, dibuixat per damunt del fons general i de la imatge del plec.
+- `verticalAlign`: alineació vertical del text dins de cada zona: `top` (per defecte), `middle` o `bottom`. Al llom, el text va sempre centrat transversalment.
+- `barcodeMagnification`: factor d'escala del codi de barres respecte a la mida nominal, entre 0,8 i 2 (1 per defecte). Qualsevol valor inferior a 0,8 s'ajusta automàticament a 0,8 i genera un avís a les revisions.
+- `barcode`: ubicació del codi de barres. Indica la `zone` (per defecte `back`), l'`edge` de l'àrea segura de la zona on s'ancora el mateix punt del codi de barres (per defecte `bottom-right`, la cantonada inferior del costat del llom) i els desplaçaments `x` i `y` en mm. Per exemple, `{ edge: 'bottom-left', y: -30 }` el situa arran del tall exterior, a 30 mm del peu, independentment del format. En llibres enquadernats per la dreta les vores segueixen l'orientació real del plec: la contracoberta queda a la dreta del llom i, per tant, la cantonada adjacent al llom és `bottom-left`. Si una posició surt de l'àrea segura, Postext la respecta però t'ho adverteix a les revisions.
+- `mirrorMargin`: distància de la sang en mirall (vegeu la secció corresponent).
 
 ### Elements, efectes i logotips
 
-Sobre els fons, el disseny situa tres llistes d'elements, cadascuna dibuixada del fons cap endavant: `elements` sota el text, `effects` sobre el text i `logos` per damunt de tot. Un element és una imatge (`kind: 'image'` amb un `resourceId`), una caixa de color (`'box'`), una forma de color (`'shape'`) o el catàleg de la col·lecció (`'catalogue'`, més avall), i té un `id` de lletres, xifres, `-` i `_`.
+Damunt dels fons, el disseny admet tres capes ordenades, pintades del fons cap endavant: `elements` (sota el text), `effects` (sobre el text) i `logos` (per damunt de tot). Cada peça pot ser una imatge (`kind: 'image'` amb `resourceId`), una caixa de color (`'box'`), una forma vectorial (`'shape'`) o la graella del catàleg de col·lecció (`'catalogue'`), identificada amb un `id` format per lletres, xifres, `-` i `_`.
 
-Un element se situa respecte a la zona on és, de manera que es mou amb ella quan el llom creix o l'enquadernació canvia:
+Com que cada element es posiciona en relació amb la seva zona, acompanya el plec de manera natural quan el llom creix o canvies d'enquadernació:
 
 ```ts
 elements: [
@@ -240,20 +242,20 @@ logos: [{ id: 'publisher', kind: 'image', zone: 'spine', x: 1, y: 205, width: 8,
   resourceId: 'logo', clearance: 2 }],
 ```
 
-- `zone`, `x`, `y`, `width`, `height`: la seva caixa, en mm des de la cantonada superior esquerra de la zona. Pot sortir de la zona, cap a les següents o cap a la sang.
-- `basis`: la mida de la seva zona quan s'hi va situar. Si ara la zona fa una altra mida, perquè ha canviat el format del llibre o ha crescut el llom, l'element s'escala amb ella: una caixa o una forma en cada eix, una imatge per igual al voltant del seu centre, sense perdre les proporcions. Sense `basis`, l'element es queda com es va situar.
-- `to`: una caixa o una forma que travessa zones, com una banda de la contracoberta a la coberta: la seva vora dreta, en mm des de l'esquerra de la zona on acaba (`to.zone`, `to.x`), i l'amplada d'aquella zona quan s'hi va situar (`to.basis`). Així cada vora segueix la seva pròpia zona.
-- `color` i `opacity`: el color d'una caixa o d'una forma, i l'opacitat de qualsevol element (de 0 a 1). Una imatge conserva la seva pròpia transparència.
-- `fit`: com omple una imatge la seva caixa: sencera a dins (`contain`, el valor per defecte) o cobrint-la, retallada (`cover`).
-- `path`: una forma dibuixada amb nodes, en fraccions de la seva caixa (0, 0 la cantonada superior esquerra; 1, 1 la inferior dreta), de manera que la forma s'estira amb la caixa. Cada part té els seus `nodes` i és tancada (`closed`) o oberta; un node té `x` i `y`, i les nanses de la corba que hi entra (`in`) i que en surt (`out`).
-- `outline`: polígons tancats en fraccions de la caixa, calcats d'una imatge, per a un vel o un acabat amb la seva forma.
-- `clip`: una imatge retallada a un contorn, perquè només es vegi dins de la silueta de la seva il·lustració.
-- `bleed`: més enllà del marge de disseny d'una sang en mirall, `mirror` (el valor per defecte) reflecteix l'element cap enfora amb el fons; `own` el pinta tal com és, per sobre del reflex.
-- `clearance` (logotips): l'espai de respecte en mm al voltant del logotip, on no ha d'entrar res més.
+- `zone`, `x`, `y`, `width`, `height`: caixa de l'element en mm, mesurada des de la cantonada superior esquerra de la zona. Pot estendre's cap a zones veïnes o fins a la sang.
+- `basis`: dimensions de referència que tenia la zona en el moment de col·locar l'element. Si posteriorment canvia el format del llibre o el gruix del llom, l'element s'escala automàticament: les caixes i formes s'ajusten en cada eix, mentre que les imatges s'escalen proporcionalment des del centre per evitar deformacions. Sense `basis`, l'element conserva les mides fixes.
+- `to`: permet que una caixa o forma travessi diverses zones —com una faixa que va de la contracoberta a la coberta— indicant la posició de la vora dreta en mm des de l'esquerra de la zona de destinació (`to.zone`, `to.x`) i la seva amplada de referència (`to.basis`). Així cada extrem acompanya la seva pròpia zona.
+- `color` i `opacity`: color de farciment d'una caixa o forma i opacitat general de qualsevol element (de 0 a 1). Les imatges mantenen la seva transparència original.
+- `fit`: mode d'ajust d'una imatge dins la caixa: sencera sense retallar (`contain`, per defecte) o cobrint tota la caixa (`cover`).
+- `path`: traçat vectorial definit per nodes en coordenades normalitzades de la caixa (`0, 0` a la cantonada superior esquerra; `1, 1` a la inferior dreta), de manera que la forma s'adapta si redimensiones la caixa. Cada subtrama inclou els seus `nodes` i indica si és tancada (`closed`) o oberta; cada node té `x`, `y` i les nanses de corba d'entrada (`in`) i sortida (`out`).
+- `outline`: polígons tancats en fraccions de la caixa, calcats d'una imatge, pensats per aplicar un vel o un acabat que segueixi exactament la seva silueta.
+- `clip`: retalla una imatge a un contorn perquè només es mostri dins de la silueta de la il·lustració.
+- `bleed`: comportament més enllà del marge de disseny quan hi ha sang en mirall: `mirror` (per defecte) reflecteix l'element cap enfora amb el fons; `own` el dibuixa tal com és, per sobre del reflex.
+- `clearance` (exclusiu de `logos`): zona de respecte en mm al voltant del logotip que convé deixar lliure d'altres elements.
 
-Una caixa o una forma també poden portar els efectes que l'estil de requadre d'una pàgina no dibuixa: `radius` per a cantonades arrodonides en mm, `stroke` per a una vora (`color` i `width` en mm), `gradient` des del seu color fins a `to` amb un angle `angle` en graus (0: d'esquerra a dreta; 90: de dalt a baix), i `shadow` (`color`, `opacity`, quant cau en `x` i en `y` en mm i quant es difumina, `blur`). Un degradat o una ombra converteixen l'element en una imatge pròpia, dibuixada a la resolució del PDF.
+Les caixes i les formes admeten, a més, atributs gràfics pensats per a cobertes: cantonades arrodonides amb `radius` (en mm), vora amb `stroke` (`color` i `width` en mm), degradat amb `gradient` des del color base fins a `to` seguint `angle` en graus (`0` d'esquerra a dreta; `90` de dalt a baix) i ombra projectada amb `shadow` (`color`, `opacity`, desplaçament `x`/`y` en mm i difuminat `blur`). Quan un element té degradat o ombra, es rasteritza com una imatge pròpia a la resolució del PDF.
 
-Un element `catalogue` disposa les imatges dels títols de la col·lecció en una quadrícula dins la seva caixa, per mostrar la sèrie en una guarda sense col·locar cada coberta a mà:
+Un element `catalogue` compon automàticament les imatges dels títols de la col·lecció en una graella dins la seva caixa, ideal per lluir la sèrie en una guarda sense haver de col·locar cada miniatura a mà:
 
 ```ts
 elements: [
@@ -262,21 +264,21 @@ elements: [
 ],
 ```
 
-- `columns`: imatges per fila (per defecte, tots els títols en una fila).
-- `gap`: l'espai entre les imatges, en mm (3 per defecte).
-- `first` i `last`: el primer i l'últim títol que es mostren, pel seu lloc al catàleg comptant des d'1, per repartir un catàleg llarg entre dues pàgines (per defecte, tots).
-- `fit`: cada imatge cobreix la seva cel·la, retallada (`cover`, aquí el valor per defecte), o hi cap sencera (`contain`).
-- `stroke` i `radius`: la vora que envolta el títol del mateix llibre (`collection.volume`). Sense `stroke` no es destaca.
+- `columns`: nombre d'imatges per fila (per defecte, tots els títols en una sola fila).
+- `gap`: separació entre miniatures, en mm (3 per defecte).
+- `first` i `last`: primer i últim títol a mostrar, comptant des d'1, per repartir una col·lecció extensa entre dues pàgines (per defecte es mostren tots).
+- `fit`: ajusta cada imatge cobrint la cel·la (`cover`, valor per defecte aquí) o encabint-la sencera (`contain`).
+- `stroke` i `radius`: estil del marc que ressalta el volum actual (`collection.volume`). Sense `stroke`, no s'hi dibuixa cap distinció.
 
-Un títol sense `resource` deixa la cel·la buida, i una col·lecció sense catàleg no dibuixa res. Amb un `basis`, les cel·les s'escalen amb la zona igual que l'element.
+Si un títol no té `resource`, la seva cel·la queda buida; si la col·lecció no té catàleg, l'element no dibuixa res. Quan l'element porta `basis`, les cel·les s'escalen juntament amb la zona.
 
 ### Sang en mirall
 
-L'art d'una coberta sol acabar al tall, i el doblec d'un cartoné passa 15 mm més enllà, al voltant del cartró. Amb `mirrorMargin`, el disseny es dibuixa aquests mil·límetres més enllà del tall (2 com a mínim), i a partir d'aquí el fons i els elements es reflecteixen en mirall fins a la vora del plec, de manera que el doblec i la sang continuen la imatge en lloc de mostrar una franja en blanc. El `designMargin` d'un perfil dona el marge que espera una impremta. Un element marcat amb `bleed: 'own'` no es reflecteix.
+Sovint la il·lustració d'una coberta acaba just al tall, mentre que el doblec d'un cartoné necessita 15 mm addicionals per girar al voltant del cartró. Amb `mirrorMargin`, el disseny s'estén aquests mil·límetres més enllà del tall (mínim 2 mm) i, a partir d'aquest límit, tant el fons com els elements es reflecteixen en mirall fins a la vora del plec. Així, tant la sang com el doblec donen continuïtat visual a la imatge en lloc de deixar una franja blanca. El camp `designMargin` del perfil recull el marge que espera cada impremta, i qualsevol element amb `bleed: 'own'` queda exclòs del reflex.
 
 ### Caixes de text
 
-Cada zona és un marc de text propi. `textBoxes` hi afegeix marcs situats a mà, per a una cita que travessa la coberta, una línia al peu del llom o un peu sobre una imatge:
+Cada zona del plec funciona ja com un marc de text propi. Amb `textBoxes` hi pots afegir marcs a mida allà on et convingui: per exemple, una cita destacada sobre la coberta, un peu editorial a la base del llom o un crèdit damunt d'una il·lustració.
 
 ```ts
 textBoxes: [
@@ -285,12 +287,12 @@ textBoxes: [
 ],
 ```
 
-- `name`: lletres, xifres, `-` i `_`, i que no sigui el nom d'una zona. El Markdown de la coberta omple la caixa per aquest nom.
-- `rect`: el seu lloc al plec, en mm des de la cantonada de la sang.
-- `rotate`: `-90` gira el text un quart de volta perquè es llegeixi de baix a dalt en un llom, `90` perquè es llegeixi de dalt a baix.
+- `name`: identificador format per lletres, xifres, `-` i `_`, diferent dels noms de zona. El Markdown de la coberta omple la caixa referenciant aquest nom.
+- `rect`: posició i mida al plec, en mm des de la cantonada exterior de la sang.
+- `rotate`: `-90` gira el text un quart de volta perquè es llegeixi de baix a dalt al llom; `90`, perquè es llegeixi de dalt a baix.
 - `verticalAlign`: `top`, `middle` o `bottom`.
 
-Una caixa de text és un marc de la pàgina de la coberta, amb les capacitats dels [marcs d'una pàgina composta](/ca/docs/composed-pages) (des de postext 1.93): diversos textos en una zona, cadascun col·locat respecte a una zona o a una altra caixa, text que passa d'una caixa a la següent, caixes que creixen amb el text i text que es redueix perquè hi càpiga.
+Des de postext 1.93, cada caixa de text opera com un marc complet amb les mateixes prestacions que els [marcs d'una pàgina composta](/ca/docs/composed-pages). Això et permet col·locar diversos textos dins una mateixa zona ancorats entre si o a la zona, fer fluir text d'una caixa a una altra, deixar que la caixa creixi amb el contingut o reduir lleugerament el cos perquè tot hi càpiga:
 
 ```ts
 textBoxes: [
@@ -300,16 +302,16 @@ textBoxes: [
 ],
 ```
 
-- `anchor`: col·loca la caixa respecte a una zona (la seva àrea segura) o una altra caixa de text, com [un marc ancorat a un altre](/ca/docs/composed-pages#collocar-els-marcs). `to` la nomena i `edge` dona el punt: en una zona, un de `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, que hi fixa el mateix punt de la caixa; en una caixa, també `below`, `above`, `right-of`, `left-of`. `x` i `y` la desplacen, en mm. De `rect` només se'n llegeix aleshores la mida. Una caixa penjada sota una altra que creix baixa amb ella, i una caixa ancorada pel peu creix cap amunt.
-- `next`: la caixa de text on continua el text quan aquesta s'omple, tallat entre línies, com en els [marcs encadenats](/ca/docs/composed-pages#encadenar-marcs). Aquella caixa no pren text propi del Markdown.
-- `maxHeight`: la caixa creix amb el text fins a aquesta alçada, en mm, abans de reduir el text. No en una caixa girada. Una caixa amb `next` no creix: passa la resta del text a la següent.
-- `fit`: `shrinkText: false` deixa el text a la seva mida; `minScale` (`0.9` per defecte) és quant es pot reduir quan tot i així no hi cap, l'últim pas de l'[escala d'ajust](/ca/docs/composed-pages#quan-tot-i-així-no-hi-cap).
+- `anchor`: situa la caixa en relació amb l'àrea segura d'una zona o amb una altra caixa de text, igual que [un marc ancorat a un altre](/ca/docs/composed-pages#collocar-els-marcs). `to` indica la referència i `edge` el punt d'unió: sobre una zona admet `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom` i `bottom-right` (que alineen el mateix punt de la caixa); sobre una altra caixa, també `below`, `above`, `right-of` i `left-of`. `x` i `y` hi apliquen un desplaçament en mm, i de `rect` només se'n tenen en compte l'amplada i l'alçada. Si una caixa creix, qualsevol caixa ancorada a sota baixa amb ella; una caixa ancorada pel peu creix cap amunt.
+- `next`: nom de la caixa on continua el text sobrant, tallat entre línies igual que en els [marcs encadenats](/ca/docs/composed-pages#encadenar-marcs). La caixa de continuació no admet bloc propi al Markdown.
+- `maxHeight`: alçada màxima en mm fins on pot créixer la caixa abans de començar a reduir el cos del text (no s'aplica a caixes girades). Una caixa amb `next` tampoc no creix, ja que passa el text sobrant a la següent.
+- `fit`: ajusta la reducció automàtica del text. Amb `shrinkText: false`, el text conserva sempre el seu cos; `minScale` (`0.9` per defecte) limita fins a quin punt es pot encongir en l'últim pas de l'[escala d'ajust](/ca/docs/composed-pages#quan-tot-i-així-no-hi-cap).
 
-Una caixa girada, i una caixa ancorada a una de girada, es queda on la posa l'àncora, a la seva mida.
+Una caixa girada —i qualsevol caixa ancorada a una de girada— manté la seva mida fixa allà on la col·loqui l'àncora.
 
 ### Acabats i planxes tècniques
 
-`finishes` són el que la impremta afegeix després de les tintes, cadascun sobre una forma del disseny:
+La llista `finishes` defineix els acabats especials que la impremta aplicarà un cop impreses les tintes, associats cadascun a una geometria del disseny:
 
 ```ts
 finishes: [
@@ -319,16 +321,16 @@ finishes: [
 ],
 ```
 
-- `process`: `varnish` (vernís) o `foil` (estampació), impresos en una planxa de tinta plana pròpia (una tinta amb [acabat](/ca/docs/special-inks-die-cuts#acabats)); o `emboss` (relleu) o `deboss` (baix relleu), un gravat de relleu.
-- `ink`: la tinta plana del vernís o de l'estampació. Per defecte, un vernís és `Varnish` i una estampació, `Gold foil`.
-- `sheen`: `gloss` (brillant, el valor per defecte), `satin`, `matte` o `softTouch` (tacte suau).
-- `shape`: el que cobreix l'acabat: una caixa pròpia (`{ box }`, situada com un element), la forma d'un element, efecte o logotip (`{ element: id }`; el contorn d'una imatge quan el seu recurs en té) o un contorn desat en una caixa pròpia (`{ outline, box }`).
+- `process`: `varnish` (vernís) o `foil` (estampació), que s'exporten en una planxa de tinta plana dedicada (una tinta amb [acabat](/ca/docs/special-inks-die-cuts#acabats)); o bé `emboss` (relleu) i `deboss` (baix relleu), per a gravats en sec.
+- `ink`: nom de la tinta plana per al vernís o l'estampació (per defecte, `Varnish` i `Gold foil`, respectivament).
+- `sheen`: brillantor de l'acabat: `gloss` (brillant, per defecte), `satin`, `matte` o `softTouch` (tacte vellutat).
+- `shape`: àrea sobre la qual actua l'acabat. Pot ser una caixa pròpia (`{ box }`, posicionada com un element), la forma d'un element, efecte o logotip (`{ element: id }`, que aprofita el contorn de la imatge si el recurs en té) o un contorn personalitzat dins una caixa (`{ outline, box }`).
 
-Un relleu o un baix relleu no imprimeixen res. La seva forma va a la impremta en una planxa tècnica, al costat de la [línia de troquel](/ca/docs/special-inks-die-cuts#la-línia-de-troquel-al-pdf): una `Separation` anomenada `Emboss` o `Deboss` que el preflight enumera i que cap prova no pinta. L'enquadernador en fa el gravat de relleu.
+Els relleus i baixos relleus no dipositen tinta. La seva silueta s'inclou al PDF dins d'una planxa tècnica, al costat de la [línia de troquel](/ca/docs/special-inks-die-cuts#la-línia-de-troquel-al-pdf): una tinta `Separation` anomenada `Emboss` o `Deboss` que el preflight identifica i que no s'imprimeix a les proves de color, perquè l'enquadernador en pugui fabricar el motlle.
 
 ### Un disseny per a cada plec
 
-Una tapa dura es compon de diversos plecs, i per defecte tots prenen el disseny `cover` del llibre. `sheets` dona a un plec un disseny propi, que substitueix el del llibre en aquell plec:
+Un cartoné consta de diversos plecs que, per defecte, comparteixen el disseny general `cover`. Si vols diferenciar-los —per exemple, una sobrecoberta il·lustrada sobre unes tapes de tela estampada i unes guardes llises—, usa `sheets` per assignar un disseny específic a cada plec:
 
 ```ts
 cover: {
@@ -347,18 +349,18 @@ cover: {
 },
 ```
 
-Els plecs s'anomenen:
+Els identificadors de plec disponibles són:
 
-- `case`: el folre de les tapes d'un cartoné, com una tela estampada en or sota una sobrecoberta impresa.
+- `case`: el folre de les tapes d'un cartoné (per exemple, una tela estampada en or sota la sobrecoberta).
 - `jacket`: la sobrecoberta.
-- `endpapers`: les dues guardes; `endpaperFront` i `endpaperBack`: una d'elles, per sobre d'`endpapers`.
-- `cover`: la coberta d'una rústica, o el folre de les tapes d'un cartoné que no té disseny `case`.
+- `endpapers`: totes dues guardes; `endpaperFront` i `endpaperBack` permeten personalitzar-ne una per separat, amb prioritat sobre `endpapers`.
+- `cover`: la coberta d'una rústica, o el folre de les tapes d'un cartoné si no té un disseny `case` específic.
 
-Cadascun és un disseny complet, amb tots els camps de `cover` llevat de `sheets`, i no pren res del disseny del llibre: a l'exemple, el folre de les tapes no mostra la imatge de la sobrecoberta. Un plec sense disseny propi pren el del llibre.
+Cada entrada de `sheets` defineix un disseny complet —amb tots els camps de `cover` llevat de `sheets`— i no hereta propietats del disseny general: a l'exemple anterior, el folre de les tapes no rep la imatge de la sobrecoberta. Els plecs que no tinguin entrada pròpia adopten el disseny general `cover`.
 
 ## El text de la coberta
 
-El text de la coberta és un document Markdown del llibre, desat al costat dels capítols. Cada bloc omple una zona o una caixa de text pel seu nom:
+Els textos de la coberta viuen en un document Markdown independent, desat al costat dels capítols. Cada bloc `:::frame` omple una zona o una caixa de text indicant-ne el nom a `slot`:
 
 ```md
 :::frame{slot="back"}
@@ -378,28 +380,28 @@ Una ciutat que guarda els seus llibres sota terra, i la noia que els llegeix en 
 :::
 ```
 
-El text es compon amb la tipografia del llibre: els estils de paràgraf, els estils de caràcter i les fonts. Sis estils de paràgraf són propis de la coberta: `cover-title`, `cover-subtitle`, `cover-author` i `cover-spine`, i per al catàleg de la col·lecció (més avall) `cover-catalogue` i `cover-catalogue-current`.
+Aquests textos aprofiten la mateixa tipografia del llibre: fonts, estils de paràgraf i estils de caràcter. A més, Postext reserva sis estils de paràgraf específics per a la coberta: `cover-title`, `cover-subtitle`, `cover-author` i `cover-spine`, juntament amb `cover-catalogue` i `cover-catalogue-current` per al catàleg de col·lecció (vegeu més avall).
 
 ### El títol, l'autor i el llom
 
-La coberta i el llom que el Markdown deixa buits prenen el text de les metadades del llibre, el `title`, el `subtitle` i l'`author` del frontmatter del primer capítol, cada vegada que es compon: no es copien mai al text de la coberta. La coberta porta tots tres, un paràgraf cadascun, en `cover-title`, `cover-subtitle` i `cover-author`. El llom porta el títol i l'autor en una línia, amb un punt volat entre tots dos, en `cover-spine`.
+Si no escrius cap bloc per a la coberta ni per al llom, Postext en pren el text directament de les metadades del llibre (`title`, `subtitle` i `author` del frontmatter del primer capítol) cada vegada que compon el plec, sense duplicar-lo mai al Markdown de la coberta. A la coberta hi col·loca els tres paràgrafs amb els estils `cover-title`, `cover-subtitle` i `cover-author`; al llom, el títol i l'autor en una sola línia separats per un punt volat, amb l'estil `cover-spine`.
 
 <table>
   <thead>
     <tr><th>Estil</th><th>Sense un estil del llibre</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>cover-title</code></td><td>2,4 vegades el cos del text, en negreta, centrat</td></tr>
-    <tr><td><code>cover-subtitle</code></td><td>1,4 vegades el cos del text, centrat</td></tr>
-    <tr><td><code>cover-author</code></td><td>1,2 vegades el cos del text, centrat</td></tr>
-    <tr><td><code>cover-spine</code></td><td>El cos del text, centrat</td></tr>
-    <tr><td><code>cover-catalogue</code>, <code>cover-catalogue-current</code></td><td>El cos del text, alineat a l'esquerra; el títol del mateix llibre en negreta</td></tr>
+    <tr><td><code>cover-title</code></td><td>2,4 vegades la mida del text de cos, en negreta, centrat</td></tr>
+    <tr><td><code>cover-subtitle</code></td><td>1,4 vegades la mida del text de cos, centrat</td></tr>
+    <tr><td><code>cover-author</code></td><td>1,2 vegades la mida del text de cos, centrat</td></tr>
+    <tr><td><code>cover-spine</code></td><td>Mida del text de cos, centrat</td></tr>
+    <tr><td><code>cover-catalogue</code>, <code>cover-catalogue-current</code></td><td>Mida del text de cos, alineat a l'esquerra; el títol del llibre actual, en negreta</td></tr>
   </tbody>
 </table>
 
-Cap d'ells no té partició de mots. Un estil de paràgraf del llibre amb un d'aquests ids canvia els camps que fixa i conserva la resta: un `cover-title` que només indica una font i un color manté la mida i el centrat.
+Cap d'aquests estils no aplica partició de mots. Si defineixes al llibre un estil de paràgraf amb un d'aquests identificadors, només se sobreescriuen les propietats que hi indiquis i es conserven la resta: un `cover-title` on només fixis la font i el color mantindrà la mida i el centrat per defecte.
 
-Un marc `front` o `spine` substitueix el text de les metadades pel seu. El text del marc és text corrent de la coberta, de manera que cal indicar l'estil amb què es compon; si no, es compon com a text de cos:
+Si afegeixes un marc `front` o `spine`, el seu contingut substitueix el text automàtic de les metadades. Com que dins d'un marc el text es comporta com a text corrent, convé embolcallar-lo amb l'estil adequat perquè no es compongui com a cos normal:
 
 ```md
 :::frame{slot="spine"}
@@ -409,15 +411,15 @@ Postext · Open Source MIT License
 :::
 ```
 
-Un marc `front` o `spine` buit deixa aquella zona sense text. Al Sandbox, l'interruptor **text propi** de cadascun dels dos camps escriu aquest marc, a partir del text i dels estils que donen les metadades.
+Un marc `front` o `spine` buit deixa aquella zona en blanc. Al Sandbox, activar l'interruptor **text propi** en qualsevol d'aquests dos camps genera automàticament aquest marc a partir del text i els estils provinents de les metadades.
 
-Un marc per a un buit que el plec no té (una solapa en un plec sense solapes, una contracoberta en una guarda) es deixa fora, i la revisió ho indica; un segon marc per al mateix buit també es deixa fora. Escriu el text de la coberta amb paràgrafs i estils de paràgraf: un títol `#` pren el disseny que el llibre dona als títols de capítol.
+Si escrius un marc per a una zona que el plec actual no té (per exemple, una solapa en una rústica sense solapes o una contracoberta en una guarda), o si repeteixes una mateixa zona, el bloc sobrant es descarta i les revisions t'ho indiquen. Fes servir sempre paràgrafs i estils de paràgraf per als textos de la coberta: un encapçalament `#` adoptaria el disseny dels títols de capítol interiors.
 
-Un mateix text de coberta serveix per a totes les versions i tots els plecs. Un llibre en diverses llengües pot donar a cada llengua el seu.
+Un únic document de coberta serveix per a totes les versions i tots els plecs del llibre; en edicions multilingües, cada llengua pot tenir el seu.
 
 ### Un text per a un sol plec
 
-Un marc que anomena un plec amb `sheet` es compon només en aquell plec, i allà ocupa el seu buit per davant d'un marc que no n'anomena cap. Així, un cartoné sota sobrecoberta pot portar a la tapa només el nom de la col·lecció, mentre la coberta de la sobrecoberta conserva el títol de les metadades:
+Quan un cartoné combina sobrecoberta, tapes i guardes, pot ser que vulguis textos diferents a cada peça. Afegint l'atribut `sheet` a un marc, el contingut només es compon en aquell plec i té prioritat sobre el marc compartit. Per exemple, la tapa de tela pot mostrar només el nom de la col·lecció mentre la sobrecoberta conserva el títol automàtic de les metadades:
 
 ```md
 :::frame{slot="front" sheet="case"}
@@ -429,11 +431,13 @@ Un marc que anomena un plec amb `sheet` es compon només en aquell plec, i allà
 :::
 ```
 
-`sheet` admet els noms de `cover.sheets`, un o diversos separats per espais (`sheet="case jacket"`). Un marc per a `cover` arriba també al folre de les tapes d'un cartoné, que respon tant a `case` com a `cover`, mentre que un per a `case` arriba només a aquest folre; un per a `endpapers` arriba a les dues guardes. Un marc buit per a un plec, tancat de seguida (`:::frame{slot="back" sheet="case"}` seguit de `:::`), deixa aquella zona en blanc en aquell plec: pren el buit al marc comú a tots els plecs i no hi posa res. A la coberta o al llom també impedeix el títol que hi posarien les metadades. Un nom que no és de cap plec es notifica (`coverFrameSheetUnknown`), i un marc que no anomena cap altre plec es deixa fora.
+L'atribut `sheet` admet els mateixos noms que `cover.sheets`, d'un en un o separats per espais (`sheet="case jacket"`). Un marc adreçat a `cover` també aplica al folre de les tapes d'un cartoné (que respon tant a `case` com a `cover`), mentre que `case` es limita a les tapes; de manera semblant, `endpapers` abasta totes dues guardes.
+
+Per deixar deliberadament buida una zona en un plec concret, escriu-hi un marc buit (`:::frame{slot="back" sheet="case"}` seguit immediatament de `:::`): substitueix el text compartit —i, a la coberta o al llom, també suprimeix el títol automàtic de les metadades— sense pintar-hi res. Si indiques un nom de plec desconegut, s'emet l'avís `coverFrameSheetUnknown`, i si el marc no inclou cap altre plec vàlid es descarta.
 
 ### El catàleg de la col·lecció
 
-`::catalogue`, en una línia pròpia dins d'un marc, compon per ordre els títols de `production.collection.catalogue`, un paràgraf cadascun: el número, un espai de mig quadratí i el títol. Els títols van en `cover-catalogue`, al cos del text i alineats a l'esquerra, i el del mateix llibre (`collection.volume`) en `cover-catalogue-current`, en negreta.
+La directiva `::catalogue`, escrita en una línia pròpia dins d'un marc, genera per ordre tots els títols declarats a `production.collection.catalogue`, un paràgraf per entrada format pel número, un espai de mig quadratí i el títol. Els títols es componen amb l'estil `cover-catalogue` (mida del cos i alineació a l'esquerra), i el volum actual (`collection.volume`) es destaca en negreta amb `cover-catalogue-current`.
 
 ```md
 :::frame{slot="flyleaf" sheet="endpaperFront"}
@@ -447,14 +451,14 @@ Un marc que anomena un plec amb `sheet` es compon només en aquell plec, i allà
 :::
 ```
 
-- `numbers`: l'estil de comptador dels números: `1` (el per defecte), `01`, `I`, `i`, `A`, `a`, o `none` per a títols sense número.
-- `first` i `last`: el primer i l'últim títol que es componen, pel seu lloc comptant des d'1, per repartir una llista llarga entre les dues guardes. Cada títol conserva el número del seu lloc a la llista completa.
+- `numbers`: format de numeració de les entrades: `1` (per defecte), `01`, `I`, `i`, `A`, `a`, o `none` per ometre el número.
+- `first` i `last`: primer i últim títol a incloure, comptant des d'1, molt pràctic per repartir un catàleg extens entre les dues guardes. Cada entrada conserva el seu número real dins la llista completa.
 
-Un llibre la col·lecció del qual no té catàleg no rep res en el seu lloc.
+Si la col·lecció no té cap catàleg definit, la directiva no afegeix res.
 
 ## Impressió sota demanda
 
-Postext porta perfils d'enquadernació per a tres plataformes d'impressió sota demanda. Cadascun conté les regles de la plataforma: com mesura el llom, quantes pàgines admet, on pot anar el text i, a KDP, la caixa del codi de barres i les regles de la fitxa de venda del llibre. Una versió que anomena un d'aquests perfils compon la coberta segons la plantilla de la plataforma, sense copiar cap mida:
+Postext incorpora perfils d'enquadernació preconfigurats per a tres plataformes d'impressió sota demanda. Cada perfil ja recull les regles de la plataforma corresponent: fórmula del llom, límits de pàgines, marges de seguretat i, en el cas de KDP, la caixa reservada al codi de barres i les comprovacions de la fitxa de venda. Només has d'assignar el perfil a la versió perquè el plec s'ajusti a la plantilla de la plataforma sense copiar cap mida a mà:
 
 ```ts
 production: {
@@ -467,61 +471,61 @@ production: {
     <tr><th>Perfils</th><th>Llom</th><th>Pàgines</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Pàgines × el gruix per pàgina que dona KDP (blanc 0,002252 in, crema 0,0025 in, pasta mecànica 0,00235 in, color estàndard 0,002252 in, color prèmium 0,002347 in).</td><td>24–828 en blanc i en color prèmium, 24–776 en crema, 24–812 en pasta mecànica, 72–600 en color estàndard.</td></tr>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Pàgines × el gruix per pàgina especificat per KDP (blanc 0,002252 in, crema 0,0025 in, pasta mecànica 0,00235 in, color estàndard 0,002252 in, color prèmium 0,002347 in).</td><td>24–828 en blanc i en color prèmium, 24–776 en crema, 24–812 en pasta mecànica, 72–600 en color estàndard.</td></tr>
     <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Pàgines × el gruix per pàgina, més 4,8 mm pels cartrons. Cada cartró fa 5 mm més d'amplada i 6 mm més d'alçada que el format, amb 15 mm de doblec.</td><td>75–550.</td></tr>
-    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Una estimació a partir de les pàgines per polzada del paper (444 en crema, 512 en blanc de 50 lb, 377 en blanc de 70 lb): IngramSpark no publica cap fórmula.</td><td>18–1.050 en crema, 18–1.200 en blanc, 18–900 en blanc de 70 lb.</td></tr>
-    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>La mateixa estimació més els cartrons.</td><td>18–840.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Estimació basada en les pàgines per polzada del paper (444 en crema, 512 en blanc de 50 lb, 377 en blanc de 70 lb), ja que IngramSpark no publica cap fórmula oficial.</td><td>18–1.050 en crema, 18–1.200 en blanc, 18–900 en blanc de 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>La mateixa estimació més el gruix dels cartrons.</td><td>18–840.</td></tr>
     <tr><td><code>lulu-paperback</code></td><td>Pàgines ÷ 444 + 0,06 in.</td><td>Qualsevol.</td></tr>
-    <tr><td><code>lulu-casewrap</code></td><td>La taula de Lulu per nombre de pàgines, de 0,25 in fins a 84 pàgines a 2,0625 in fins a 800.</td><td>24–800.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>Taula oficial de Lulu per extensió, des de 0,25 in (fins a 84 pàgines) fins a 2,0625 in (fins a 800).</td><td>24–800.</td></tr>
   </tbody>
 </table>
 
-Els valors surten de les pàgines d'ajuda de cada plataforma, consultades el desembre del 2026. Les plataformes els canvien de tant en tant, i sempre mana la plantilla de la mateixa plataforma. El nombre de pàgines només s'arrodoneix a parell, de manera que no s'hi afegeixen pàgines en blanc per completar plecs.
+Aquestes dades s'han extret de la documentació oficial de cada plataforma el desembre del 2026. Com que les plataformes les actualitzen periòdicament, verifica sempre el resultat contra la plantilla descarregada del proveïdor. A diferència de l'òfset per plecs, aquí l'extensió només s'arrodoneix a nombre parell, sense afegir pàgines en blanc per completar plecs.
 
-Les revisions segueixen les regles de la plataforma:
+Les revisions comproven automàticament els requisits de la plataforma:
 
-- **Pàgines fora de l'interval**: un llibre amb menys o més pàgines de les que admet el perfil (`accepts.pages`) rep `pagesOutOfRange`.
-- **Sense text al llom dels llibres prims**: KDP no admet text al llom per sota de 79 pàgines, i IngramSpark per sota de 48 (`spineText.minPages`). El llom queda en blanc i la revisió `spineTextTooFewPages` n'explica el motiu. El `spineText.minPages` de la mateixa versió passa per davant del del perfil.
-- **Un llom estimat**: als perfils d'IngramSpark, la revisió `spineEstimated` dona l'amplada que s'ha fet servir. Baixa la plantilla de la plataforma i, si el seu llom és un altre, escriu-lo al `spineOverride` de la versió.
+- **Pàgines fora de l'interval**: si el llibre queda per sota o per sobre de `accepts.pages`, s'emet `pagesOutOfRange`.
+- **Sense text al llom en llibres prims**: KDP impedeix retolar el llom per sota de 79 pàgines i IngramSpark per sota de 48 (`spineText.minPages`). En aquest cas el llom queda buit i apareix l'avís `spineTextTooFewPages`. Si la versió defineix el seu propi `spineText.minPages`, preval sobre el del perfil.
+- **Llom estimat**: amb els perfils d'IngramSpark, l'avís `spineEstimated` t'informa de l'amplada calculada. Descarrega la plantilla oficial i, si el llom difereix, introdueix la xifra exacta a `spineOverride`.
 
 ### La caixa del codi de barres
 
-KDP imprimeix el seu propi codi de barres en una caixa blanca de la contracoberta, de 2 × 1,2 in, a 0,25 in del plegat del llom i del peu (en un cartoné, a 0,25 in de la frontissa). El `barcodeBox` del perfil la descriu: `width`, `height`, `fromSpine` i `fromFoot`, en mm, mesurats des de la vora de la contracoberta que toca el llom i des del peu, de manera que en un llibre de dreta a esquerra queda a l'altre costat. El `barcodeBy` de la versió diu qui l'omple:
+KDP estampa el seu propi codi de barres dins d'un rectangle blanc a la contracoberta de 2 × 1,2 in, separat 0,25 in del plegat del llom i del peu (o a 0,25 in de la frontissa en cartoné). El camp `barcodeBox` del perfil descriu aquesta àrea amb `width`, `height`, `fromSpine` i `fromFoot` (en mm, mesurats des de la vora adjacent al llom i des del peu, de manera que s'adapta automàticament en llibres de dreta a esquerra). El camp `barcodeBy` de la versió indica qui la cobreix:
 
-- `'book'`: a la caixa hi va el codi de barres del mateix llibre, a partir de l'`isbn` de la versió. És el valor per defecte quan la versió té ISBN.
-- `'printer'`: la caixa queda lliure per al codi de barres de la plataforma. És el valor per defecte sense ISBN.
+- `'book'`: Postext hi dibuixa el codi de barres a partir de l'`isbn` de la versió (valor per defecte quan hi ha ISBN).
+- `'printer'`: la caixa resta en blanc perquè hi estampi el seu codi la plataforma (valor per defecte sense ISBN).
 
-En tots dos casos, el marc de text de la contracoberta acaba per sobre de la caixa, i el que el disseny hi col·loqui (una imatge, una caixa, un logotip, una caixa de text) es notifica com a `coverBarcodeZoneBusy`, perquè la caixa blanca de la plataforma ho taparia.
+En tots dos casos, el marc de text de la contracoberta s'atura automàticament per sobre d'aquesta reserva, i qualsevol element de disseny que hi envaeixi l'espai (imatge, caixa, logotip o caixa de text) genera l'avís `coverBarcodeZoneBusy`, ja que la caixa blanca de la plataforma l'acabaria tapant.
 
 ### Camps del perfil per a una plataforma
 
-Un perfil del mateix llibre pot portar les mateixes regles. Són opcionals, i la còpia d'un dels perfils que porta Postext les conserva:
+Pots aplicar exactament les mateixes regles en un perfil personalitzat del llibre. Tots aquests camps són opcionals, i es conserven intactes quan dupliques un perfil integrat:
 
-- `pageCaliper`: el gruix d'una pàgina, en mm. Si s'indica, el llom és pàgines × aquest valor, i el paper del llibre no hi compta.
-- `spineTable`: el llom per nombre de pàgines, una llista de `{ upToPages, mm }`. Es fa servir el primer graó on cap el nombre de pàgines, i l'últim serveix per a qualsevol nombre més gran.
-- `spineEstimated`: el llom és una estimació, i la revisió ho diu.
-- `spineText`: `minPages` i `minSpine`, la regla de la plataforma per retolar el llom; la de la versió hi passa per davant.
-- `accepts.pages`: el nombre de pàgines mínim (`min`) i màxim (`max`), després de l'arrodoniment.
-- `barcodeBox`: la caixa de més amunt.
-- `measures.spineSafe`: quant s'aparta el text dels plegats del llom, quan la plataforma dona una xifra (KDP: 0,0625 in). Sense aquest camp, el marge de seguretat depèn de l'amplada del llom.
-- `measures.hingeClear`: una franja al costat del llom que queda sense text (cartoné de KDP: 10 mm).
-- `listing`: les regles de la plataforma per a la fitxa de venda, més avall.
+- `pageCaliper`: gruix unitari d'una pàgina, en mm. Quan s'especifica, el llom es calcula com `pàgines × pageCaliper` i s'ignora el paper del llibre.
+- `spineTable`: taula d'amplades de llom segons l'extensió, com una llista de `{ upToPages, mm }`; s'agafa el primer tram on cap el nombre de pàgines i l'últim cobreix les extensions superiors.
+- `spineEstimated`: indica que l'amplada del llom és orientativa i activa l'avís corresponent.
+- `spineText`: `minPages` i `minSpine`, el llindar de la plataforma per admetre text al llom; el valor de la versió hi té prioritat.
+- `accepts.pages`: mínim (`min`) i màxim (`max`) de pàgines permeses després de l'arrodoniment.
+- `barcodeBox`: reserva de la caixa de codi de barres descrita més amunt.
+- `measures.spineSafe`: marge de seguretat lateral al llom quan la plataforma fixa una mesura exacta (0,0625 in a KDP). Si s'omet, el marge s'ajusta segons l'amplada del llom.
+- `measures.hingeClear`: franja lliure de text al costat del llom (10 mm al cartoné de KDP).
+- `listing`: regles de validació per a la fitxa de venda de la plataforma (vegeu més avall).
 
 ### Les mides del plec, les guies i una prova
 
-La secció **Plec** del tauler Coberta dona les mides del plec com una calculadora d'impressió sota demanda: el nombre de pàgines, el plec sencer, el llom i cada zona, en mil·límetres, polzades o píxels a 300 ppp. **Mostra les guies** dibuixa sobre el plec el tall, els plegats i les vores de les zones, les àrees segures i la caixa del codi de barres, cada família amb el seu interruptor, per comprovar el disseny amb la plantilla de la plataforma sense tenir obert el dissenyador. Un cinquè interruptor, **Vora del sang**, dibuixa la vora exterior del plec, on s'acaba el sang. Està apagat fins que s'activa, de manera que el plec i la prova mostren les altres quatre famílies si no es demana.
+La secció **Plec** del tauler **Coberta** funciona com una calculadora de producció: mostra el nombre de pàgines, la mida total del plec, el llom i cada zona en mil·límetres, polzades o píxels a 300 ppp. L'opció **Mostra les guies** superposa sobre el plec el tall, els plegats i límits de zona, les àrees segures i la caixa del codi de barres —cadascuna amb el seu propi interruptor—, de manera que pots contrastar el disseny amb la plantilla del proveïdor sense obrir l'editor visual. Un cinquè interruptor, **Vora de la sang**, traça el perímetre exterior on acaba la sang; ve desactivat per defecte perquè el plec i la prova mostrin només les quatre famílies principals llevat que el demanis.
 
-**Prova PNG**, a **Fitxers per a la impremta**, escriu el plec sencer a 300 ppp amb les guies activades dibuixades a sobre. Posa-la al costat de la plantilla de la plataforma per comparar-les. La línia d'ordres escriu la mateixa prova amb `--guides`:
+El botó **Prova PNG**, dins de **Fitxers per a la impremta**, exporta el plec complet a 300 ppp amb les guies actives dibuixades al damunt, llest per superposar o comparar al costat de la plantilla de la plataforma. Des de la línia d'ordres obtens la mateixa prova amb `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
 
-Amb `--bleed-guide` la prova porta també la vora del sang.
+Si afegeixes `--bleed-guide`, la prova inclou també el contorn exterior de la sang.
 
 ### La fitxa de venda
 
-Els perfils de KDP també revisen la fitxa del llibre a la botiga, que surt del frontmatter del primer capítol:
+Els perfils de KDP validen igualment les dades comercials de la fitxa a la botiga, llegides del frontmatter del primer capítol:
 
 ```yaml
 ---
@@ -535,77 +539,77 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 ---
 ```
 
-`keywords` és una llista, o una sola línia que es parteix per `;` (o per `,` si no té cap `;`). `description` és text amb algunes etiquetes HTML. Les revisions assenyalen:
+`keywords` admet una llista YAML o una sola línia separada per `;` (o per `,` si no hi ha cap `;`), mentre que `description` admet text amb un conjunt limitat d'etiquetes HTML. Les revisions comproven:
 
-- Més paraules clau de les que admet la plataforma (KDP: 7), i una paraula clau que passa de la seva mida en bytes UTF-8 (KDP: 50). Una lletra accentuada ocupa dos bytes, i un caràcter xinès o japonès, tres.
-- Una paraula clau que en repeteix una altra (per a la botiga, un plural o una majúscula no la fan diferent), una que només repeteix paraules del títol o de l'autor, i una amb una promesa o el nom d'un programa que la plataforma no permet (`bestseller`, `#1`, `Kindle Unlimited`…).
-- Una descripció que passa de la seva llargada (KDP: 4.000 caràcters, etiquetes incloses), una etiqueta que la plataforma no admet (KDP admet `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) i una adreça web o de correu.
+- Si hi ha més paraules clau de les permeses (KDP: 7) o si alguna supera el límit en bytes UTF-8 (KDP: 50; recorda que una lletra accentuada ocupa dos bytes i un caràcter xinès o japonès, tres).
+- Si alguna paraula clau és duplicada (a la botiga, canviar majúscules o plurals no la fa diferent), si es limita a repetir paraules del títol o de l'autor, o si inclou reclams o noms de programes prohibits (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Si la descripció supera la llargada màxima (KDP: 4.000 caràcters, etiquetes incloses), empra una etiqueta no permesa (KDP admet `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) o conté una adreça web o electrònica.
 
-La secció **Fitxa de venda** del tauler Coberta mostra les paraules clau amb la seva mida en bytes, i la descripció amb el que un mòbil ensenya abans de l'enllaç **Llegeix-ne més**. Les paraules clau també passen a l'EPUB, cadascuna en un `dc:subject`. Un perfil del llibre pot portar les seves pròpies regles a `listing`: `platform` (el nom que donen les revisions), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) i `bannedTerms`.
+Al Sandbox, la secció **Fitxa de venda** del tauler **Coberta** mostra el recompte en bytes de cada paraula clau i previsualitza el fragment de descripció que es veu al mòbil abans de l'enllaç **Llegeix-ne més**. A més, les paraules clau s'exporten automàticament a l'EPUB com a elements `dc:subject`. Pots definir regles pròpies al camp `listing` d'un perfil personalitzat: `platform` (nom que apareix als avisos), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) i `bannedTerms`.
 
-IngramSpark i Lulu també publiquen regles per a la fitxa, i `postext/production` les té a `INGRAM_LISTING` i `LULU_LISTING`. IngramSpark compta les paraules clau com una sola línia unida amb punt i coma, de 500 caràcters com a màxim (`keywords.maxLineChars`), i admet una descripció completa de 4.000 bytes (`description.maxBytes`) amb les etiquetes `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` i `ul`. Lulu admet paraules clau de menys de 50 caràcters (`keywords.maxChars`: 49), una descripció de 50 caràcters com a mínim sense comptar els espais (`description.minChars`) i cap etiqueta HTML. Les xifres es van llegir a les pàgines d'ajuda de cada plataforma el desembre de 2026. Els perfils d'IngramSpark i Lulu que porta Postext no tenen aquestes regles, de manera que un llibre que ja es revisava rep les mateixes revisions: posa-les al `listing` d'un perfil del llibre, o demana-les des del codi amb `listingRulesOf(profile)`.
+`postext/production` també inclou les regles d'IngramSpark i Lulu a `INGRAM_LISTING` i `LULU_LISTING` (consultades a les seves pàgines d'ajuda el desembre del 2026). IngramSpark computa les paraules clau com una sola cadena separada per punt i coma de fins a 500 caràcters (`keywords.maxLineChars`) i accepta una descripció de fins a 4.000 bytes (`description.maxBytes`) amb `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` i `ul`. Lulu exigeix paraules clau inferiors a 50 caràcters (`keywords.maxChars`: 49), una descripció mínima de 50 caràcters sense espais (`description.minChars`) i cap etiqueta HTML. Els perfils integrats d'IngramSpark i Lulu no les activen per defecte per mantenir la compatibilitat amb projectes existents: assigna-les al `listing` d'un perfil propi o consulta-les des del codi amb `listingRulesOf(profile)`.
 
 ## Les revisions
 
-En compondre una coberta s'informa del que no s'ha pogut fer com es demanava. El Sandbox ho mostra a les **Revisions** del tauler Coberta, la línia d'ordres ho imprimeix i `buildCover` ho retorna a `issues`:
+Cada vegada que es compon una coberta, Postext comprova que tot encaixi i informa de qualsevol ajust o incidència. Els avisos apareixen a **Revisions** dins el tauler **Coberta** del Sandbox, s'imprimeixen per consola a la línia d'ordres i es retornen a `issues` quan crides `buildCover`:
 
 <table>
   <thead>
     <tr><th>Tipus</th><th>Què ha passat</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>bindingProfileMissing</code></td><td>La versió anomena un perfil d'enquadernació que el llibre no té.</td></tr>
-    <tr><td><code>profileOutOfRange</code></td><td>El format o el llom queden fora del que admet l'<code>accepts</code> del perfil.</td></tr>
-    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>L'ISBN no és vàlid: la longitud o el dígit de control són incorrectes. La coberta va sense codi de barres.</td></tr>
-    <tr><td><code>spineOverridden</code></td><td>El llom es va fixar a mà; es donen l'amplada calculada i la que s'ha fet servir.</td></tr>
-    <tr><td><code>signatureBlanks</code></td><td>L'arrodoniment a plecs sencers afegeix pàgines en blanc.</td></tr>
-    <tr><td><code>spineTooThinForText</code></td><td>El llom fa menys de <code>minSpine</code> i va sense text. En una tapa dura compta el llom del folre de les tapes, dos cartrons més ample que les pàgines.</td></tr>
-    <tr><td><code>coverTextBoxName</code></td><td>Una caixa de text té un nom que la coberta no admet.</td></tr>
-    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Una caixa de text està ancorada a una cosa que el plec no té, a si mateixa, en un bucle o a un punt que una zona no té, i es queda al seu <code>rect</code>; o el seu text continua en cap altra caixa, o torna a la seva pròpia cadena, i s'hi atura.</td></tr>
-    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>El text de la coberta omple un buit que el plec no té, o el mateix buit dues vegades.</td></tr>
-    <tr><td><code>coverFrameSheetUnknown</code></td><td>Un marc del text de la coberta anomena un plec que no existeix (<code>sheet="…"</code>).</td></tr>
-    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>La sang en mirall ha deixat fora imatges que no ha pogut llegir, o no arriba a la vora del plec.</td></tr>
-    <tr><td><code>coverClipSkipped</code></td><td>Les imatges retallades a un contorn s'han dibuixat senceres.</td></tr>
-    <tr><td><code>coverBarcodeSize</code></td><td>El codi de barres es va demanar per sota del 80 % i va al 80 %.</td></tr>
-    <tr><td><code>coverBarcodeOutside</code></td><td>El codi de barres surt de l'àrea segura de la seva zona (<code>cover.barcode</code>): pot quedar tallat o caure en un plec. Es queda on es va posar.</td></tr>
-    <tr><td><code>pagesOutOfRange</code></td><td>El nombre de pàgines queda fora del que admet l’<code>accepts.pages</code> del perfil.</td></tr>
-    <tr><td><code>spineTextTooFewPages</code></td><td>El llibre té menys pàgines de les que demana la regla de la plataforma per al text del llom (<code>spineText.minPages</code>): el llom queda en blanc.</td></tr>
-    <tr><td><code>spineEstimated</code></td><td>El llom del perfil és una estimació: compara’l amb la plantilla de la plataforma.</td></tr>
-    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hi ha elements del disseny dins la caixa del codi de barres de la plataforma, que els taparà.</td></tr>
+    <tr><td><code>bindingProfileMissing</code></td><td>La versió fa referència a un perfil d'enquadernació que no existeix al llibre.</td></tr>
+    <tr><td><code>profileOutOfRange</code></td><td>El format o l'amplada del llom surten dels límits d'<code>accepts</code> del perfil.</td></tr>
+    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>L'ISBN no és vàlid (longitud o dígit de control incorrectes). La coberta s'exporta sense codi de barres.</td></tr>
+    <tr><td><code>spineOverridden</code></td><td>El llom s'ha fixat manualment; l'avís mostra tant l'amplada calculada com l'aplicada.</td></tr>
+    <tr><td><code>signatureBlanks</code></td><td>L'arrodoniment a plecs sencers afegeix pàgines en blanc al recompte.</td></tr>
+    <tr><td><code>spineTooThinForText</code></td><td>El llom queda per sota de <code>minSpine</code> i es deixa sense text. En tapa dura es mesura el llom del folre, dos cartrons més ample que el bloc de pàgines.</td></tr>
+    <tr><td><code>coverTextBoxName</code></td><td>Una caixa de text té un nom invàlid o reservat.</td></tr>
+    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Una caixa de text s'ancora a un destí inexistent, a si mateixa, en bucle o a un punt no vàlid —i es manté al seu <code>rect</code>—; o bé apunta a una caixa següent inexistent o circular i el flux s'atura.</td></tr>
+    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>El Markdown de la coberta omple una zona que el plec no té o repeteix una mateixa zona.</td></tr>
+    <tr><td><code>coverFrameSheetUnknown</code></td><td>Un marc del Markdown indica un nom de plec desconegut a <code>sheet="…"</code>.</td></tr>
+    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>La sang en mirall ha omès imatges il·legibles o no ha pogut estendre's fins a la vora del plec.</td></tr>
+    <tr><td><code>coverClipSkipped</code></td><td>Les imatges amb retall de contorn s'han dibuixat senceres.</td></tr>
+    <tr><td><code>coverBarcodeSize</code></td><td>S'ha demanat un codi de barres inferior al 80 % i s'ha ajustat al mínim del 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>El codi de barres surt de l'àrea segura (<code>cover.barcode</code>) i podria quedar tallat o caure sobre un plegat. Es manté on s'ha col·locat.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>El nombre de pàgines surt dels límits d'<code>accepts.pages</code> del perfil.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>El llibre té menys pàgines del mínim exigit per la plataforma per retolar el llom (<code>spineText.minPages</code>), així que el llom queda en blanc.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>L'amplada del llom del perfil és estimada: comprova-la contra la plantilla oficial.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hi ha elements del disseny dins la reserva de codi de barres de la plataforma i quedarien tapats.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Les paraules clau de la fitxa incompleixen les regles de la plataforma (<a href="#la-fitxa-de-venda">La fitxa de venda</a>).</td></tr>
-    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripció de la fitxa és massa llarga, fa servir una etiqueta que la plataforma no admet o conté una adreça.</td></tr>
-    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>En una plataforma que compta així: una paraula clau que passa de la seva mida en caràcters, les paraules clau en una línia que passen de la seva, una descripció que passa de la seva mida en bytes o que no arriba a la llargada mínima.</td></tr>
-    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El llibre no té aquesta versió, o la versió no té aquest plec.</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripció excedeix el límit, conté una etiqueta no permesa o inclou un enllaç o correu.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>En plataformes amb aquests criteris: una paraula clau massa llarga en caràcters, la línia conjunta massa llarga, una descripció que supera el límit en bytes o que no arriba al mínim exigit.</td></tr>
+    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El llibre no conté la versió demanada, o bé aquesta versió no inclou aquest plec.</td></tr>
   </tbody>
 </table>
 
-Les revisions de la configuració també llegeixen `production` i `cover` com qualsevol altre paràmetre: una clau desconeguda, un valor del tipus equivocat o un ISBN que no és vàlid es notifiquen amb el seu camí. Cada disseny de `cover.sheets` es revisa com el de la mateixa coberta, i també es notifiquen un nom de plec que no és cap dels sis, uns `columns`, `first` i `last` d'un element de catàleg que no són nombres enters des d'1, un `gap` negatiu i un `collection.volume` que no anomena cap títol del catàleg.
+A banda d'aquestes comprovacions, el validador de configuració inspecciona `production` i `cover` com qualsevol altre bloc: detecta claus desconegudes, tipus incorrectes i ISBN invàlids assenyalant-ne la ruta exacta. Cada disseny definit dins `cover.sheets` es revisa amb els mateixos criteris que la coberta principal, i també es notifiquen noms de plec fora dels sis vàlids, valors de `columns`, `first` o `last` en un element de catàleg que no siguin enters positius, un `gap` negatiu o un `collection.volume` inexistent al catàleg.
 
-El PDF de la coberta passa pel mateix [preflight](/ca/docs/configuration-pdf-output) que el del llibre: la resolució de les imatges, el negre, la cobertura de tinta, els acabats i les planxes tècniques.
+Quan exportes el PDF de la coberta, passa exactament pel mateix [preflight](/ca/docs/configuration-pdf-output) que l'interior del llibre: resolució d'imatges, tractament del negre, cobertura màxima de tinta, acabats i planxes tècniques.
 
 ## Al Sandbox
 
-El tauler **Coberta**, a la barra lateral, reuneix les versions impreses i la seva coberta:
+El tauler **Coberta** de la barra lateral centralitza tota la producció de cobertes en un sol espai:
 
-- **Versions**: **Afegeix rústica** o **Afegeix cartoné**, i després el nom de cada versió, l'enquadernació, l'ISBN, el complement i l'ISBN de l'obra, les solapes o la sobrecoberta, el material de les tapes, el llom que dona la impremta, el sentit del text del llom i el llom més estret que l'admet. **Mides d’aquesta versió** substitueix les del perfil només per a aquella versió.
-- **Plec**: quin plec es mostra (coberta o tapes, sobrecoberta, guarda davantera o posterior), amb les pàgines, el llom, la mida i cada zona en mil·límetres, polzades o píxels, i **Mostra les guies** amb un interruptor per família de guies. Als plecs d'un cartoné, **Disseny d’aquest plec** tria entre el disseny de coberta del llibre i un disseny propi (`cover.sheets`), per a les dues guardes o per a una de sola. Un disseny propi comença com una còpia del disseny del llibre.
-- **Textos**: un editor de Markdown per zona i per caixa de text. La coberta i el llom mostren el que prenen del frontmatter del primer capítol fins que s'activa **text propi**, i aleshores desen el text d'un marc com els altres. Al folre de les tapes, a la sobrecoberta i a les guardes d'un cartoné, **text només per a aquest plec** escriu el camp com un marc per a aquell plec (`sheet="…"`), que hi ocupa el lloc del text compartit. Una caixa que recull la resta del text d'una altra ho indica en lloc de mostrar un editor.
-- **Disseny sobre el plec**: **Edita sobre el plec** converteix el plec en el dissenyador. Les caixes de text, les caixes de color, els vels, els catàlegs, les imatges, els logotips i els acabats s'afegeixen des de la seva barra i s'arrosseguen i es redimensionen sobre el plec, ajustant-se als plegats, a les àrees segures i entre si (Alt desactiva l'ajust). Les fletxes mouen l'element seleccionat 1 mm, i 10 mm amb Maj. **Capes** enumera els elements sota el text, les caixes de text, els elements sobre el text, els logotips i els acabats, i els ordena. Els camps de l'element seleccionat en fixen la posició, el color, l'opacitat, com omple una imatge la seva caixa, el radi de les cantonades, la vora, el degradat i l'ombra, què fa més enllà d'una sang en mirall, si s'escala amb la seva zona, i el traçat, el contorn o el retall. Quan es canvia el nom d'una caixa de text, el seu text es mou amb ella al Markdown de la coberta. Una caixa de text seleccionada es pot ancorar a una zona o a una altra caixa (**Ancorada a**, el punt i el desplaçament), continuar el text en una altra caixa (**El text continua a**), créixer amb el text fins a una alçada i reduir el text fins a una mida mínima.
-- **Col·lecció**: el nom i l'ISBN de la col·lecció, i el seu **Catàleg**: els títols per ordre, cadascun amb el seu id i la seva imatge, i **Aquest llibre al catàleg** per al títol que és aquest llibre (`collection.volume`).
-- **Fitxers per a la impremta**: **Baixa el PDF del plec**, escrit amb la configuració de PDF del llibre (espai de color, perfil de sortida, PDF/X); **Baixa la coberta** com a imatge; i **Prova PNG**, el plec sencer amb les guies.
-- **Fitxa de venda**: en un perfil de plataforma amb regles per a la fitxa, les paraules clau i la descripció del frontmatter.
-- **Revisions**: les revisions de més amunt.
-- **Perfils d’impremta**: perfils d'enquadernació copiats d'un dels que porta Postext i ajustats a les mides d'una impremta, cada mida en mil·límetres, com a proporció del format o per graons de format, amb el que en resulta per a aquest llibre; perfils de paper amb el proveïdor i el nom comercial; i **Exporta els perfils** i **Importa perfils** per al fitxer `.postext-production.json`.
+- **Versions**: botons **Afegeix rústica** i **Afegeix cartoné**, seguits de tots els camps de cada versió (nom, perfil d'enquadernació, ISBN, complement, ISBN de l'obra, solapes o sobrecoberta, material de tapes, llom manual, sentit del text al llom i amplada mínima). **Mides d'aquesta versió** permet sobreescriure mides del perfil només per a aquella edició.
+- **Plec**: selector del plec visible (coberta o tapes, sobrecoberta, guarda davantera o posterior), calculadora de mides (pàgines, llom, plec total i cada zona en mm, polzades o píxels) i **Mostra les guies** amb interruptors individuals per família. En cartoné, **Disseny d'aquest plec** permet triar entre compartir el disseny del llibre o crear-ne un d'independent (`cover.sheets`), començant per una còpia del disseny general, tant per a les dues guardes alhora com per separat.
+- **Textos**: editors de Markdown per a cada zona i cada caixa de text. La coberta i el llom mostren els valors del frontmatter del primer capítol fins que actives **text propi**, moment en què passen a desar-se com un marc normal. Als plecs d'un cartoné, **text només per a aquest plec** escriu el bloc amb `sheet="…"` per substituir-hi el text compartit. Si una caixa rep la continuació d'una altra, ho indica directament en lloc d'obrir un editor.
+- **Disseny sobre el plec**: activar **Edita sobre el plec** converteix la vista en un editor visual. Des de la barra superior hi afegeixes caixes de text, caixes de color, vels, catàlegs, imatges, logotips i acabats, que pots arrossegar i redimensionar amb imantació als plegats, a les àrees segures i a altres elements (prem Alt per desactivar-la). Les fletxes desplacen la selecció 1 mm (10 mm amb Maj). **Capes** llista i reordena tots els elements per ordre de dibuix. L'inspector de l'element seleccionat n'ajusta posició, color, opacitat, mode d'ajust d'imatge, cantonades arrodonides, vora, degradat, ombra, comportament a la sang en mirall, escalat amb la zona i traçat, contorn o retall. Si canvies el nom d'una caixa de text, el seu bloc es mou automàticament al Markdown. Per a les caixes de text també pots configurar l'ancoratge (**Ancorada a**, punt i desplaçament), l'encadenament (**El text continua a**), el creixement automàtic fins a una alçada màxima i el factor mínim de reducció.
+- **Col·lecció**: nom, ISBN de l'obra completa, **Catàleg** ordenat amb identificador i imatge de cada títol i **Aquest llibre al catàleg** (`collection.volume`).
+- **Fitxers per a la impremta**: **Baixa el PDF del plec** (respectant l'espai de color, el perfil de sortida i l'estàndard PDF/X del llibre), **Baixa la coberta** en format d'imatge i **Prova PNG** amb les guies superposades.
+- **Fitxa de venda**: visible quan el perfil inclou regles de plataforma, amb les paraules clau i la descripció del frontmatter.
+- **Revisions**: llista en directe de totes les comprovacions descrites més amunt.
+- **Perfils d'impremta**: creació de perfils d'enquadernació duplicant-ne un d'integrat i ajustant cada mesura en mm, proporció o graons (veient a l'instant el càlcul per al llibre actual); gestió de perfils de paper amb proveïdor i nom comercial; i **Exporta els perfils** / **Importa perfils** per intercanviar fitxers `.postext-production.json`.
 
-Mentre el tauler Coberta és obert, la vista Canvas mostra el plec en lloc de les pàgines: obrir el tauler selecciona el Canvas, i triar una altra vista (PDF, Folio, HTML, EPUB) tanca el tauler i torna al llibre.
+Mentre el tauler **Coberta** és obert, la vista Canvas mostra el plec en comptes de les pàgines interiors; obrir el tauler selecciona automàticament el Canvas, i canviar a qualsevol altra vista (PDF, Folio, HTML, EPUB) el tanca i et retorna al llibre.
 
-El grup **Disseny de coberta** del tauler Disseny reuneix els fons, la imatge, l'alineació del text de les zones, la mida i el lloc del codi de barres (zona, punt, desplaçament horitzontal i vertical) i la sang en mirall. Cada canvi al tauler Coberta és un pas de l'historial de desfer.
+Els ajustos generals —fons, imatge de fons, alineació vertical per zona, mida i posició del codi de barres i sang en mirall— es troben al grup **Disseny de coberta** del tauler **Disseny**. Cada modificació feta al tauler Coberta queda registrada a l'historial de desfer.
 
-Les imatges d'una coberta sovint arriben com a fitxers d'impremta. El tauler Recursos llegeix un PDF, o un fitxer d'Illustrator desat amb compatibilitat PDF, com una imatge per pàgina a 300 ppp sobre fons transparent, i els fitxers TIFF i PSD a la seva mida completa. Un fitxer EPS no es llegeix: el tauler demana que es desi com a PDF.
+Com que les il·lustracions de coberta sovint venen d'entorns d'impremta, el tauler **Recursos** importa directament fitxers PDF i Illustrator desats amb compatibilitat PDF (com una imatge per pàgina a 300 ppp sobre fons transparent), així com TIFF i PSD a resolució completa. El format EPS no s'admet directament: el tauler t'indicarà que el desis primer com a PDF.
 
 ## Des de la línia d'ordres
 
-`postext cover` compon un plec d'una versió:
+La subordre `postext cover` genera qualsevol plec d'una versió impresa:
 
 ```bash
 postext cover book.postext -o cover.pdf
@@ -613,11 +617,13 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` tria la versió (la primera per defecte) i `--sheet` el plec (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Un camí que acaba en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lloc del PDF: la coberta, tret que `--zone` n'anomeni una altra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per al plec sencer). Les opcions del PDF (`--color-space`, `--pdfx`, `--profile` i les altres) s'apliquen com a `postext pdf`. Amb `--json`, el resultat porta una entrada `cover` amb la versió, el plec i les seves mides en mm (`widthMm`, `heightMm`, `spineMm`), per comparar el llom calculat amb el de la impremta. `--guides` pinta el plec sencer al `--dpi` indicat amb el tall, els plegats, les àrees segures i la caixa del codi de barres, com a prova. `--bleed-guide` pinta aquesta prova amb la vora del sang, a més. Vegeu [Línia d'ordres](/ca/docs/command-line).
+Amb `--print-version` selecciones la versió (la primera per defecte) i amb `--sheet`, el plec (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Si el fitxer de sortida acaba en `.png`, `.jpg` o `.webp` —o indiques `--format`—, s'exporta una imatge d'una zona concreta en lloc d'un PDF: per defecte la coberta, o bé la zona que triïs amb `--zone` (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per al plec sencer). Totes les opcions de PDF (`--color-space`, `--pdfx`, `--profile` i la resta) funcionen igual que a `postext pdf`.
+
+Si afegeixes `--json`, la resposta inclou un objecte `cover` amb la versió, el plec i les dimensions en mm (`widthMm`, `heightMm`, `spineMm`), molt pràctic per automatitzar la comprovació del llom amb la impremta. L'opció `--guides` exporta la prova del plec sencer al `--dpi` indicat amb el tall, els plegats, les àrees segures i la caixa del codi de barres; `--bleed-guide` hi afegeix la vora exterior de la sang. Consulta [Línia d'ordres](/ca/docs/command-line) per a tots els detalls.
 
 ## Des del codi
 
-`postext/production` conté tota la cadena de la coberta. `buildCover` rep la configuració del llibre, una versió, les pàgines maquetades (per al llom), el Markdown de la coberta, les metadades i els recursos, i retorna la coberta com un document d'una pàgina:
+El mòdul `postext/production` posa a l'abast tota la cadena de muntatge de cobertes. La funció principal, `buildCover`, rep la configuració del llibre, la versió, les pàgines maquetades (per calcular el llom), el Markdown de la coberta, les metadades i els recursos, i retorna la coberta llesta com un document d'una sola pàgina:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -643,30 +649,30 @@ const pdf = await renderToPdf([doc], {
 });
 ```
 
-`cover.sheet` dona la mida del plec i les zones en mm, `cover.sheets` tots els plecs de la versió amb el llom i `cover.issues` les revisions. `pages` també pot ser un nombre de pàgines, totes en el paper del llibre.
+L'objecte retornat exposa `cover.sheet` (dimensions del plec i de cada zona en mm), `cover.sheets` (tots els plecs de la versió amb el càlcul del llom) i `cover.issues` (les revisions). Si encara no tens el llibre maquetat, `pages` també accepta un simple nombre de pàgines, totes calculades amb el paper del llibre.
 
-La resta del mòdul exposa cada pas:
+A més, el mòdul exporta les utilitats de cada etapa per separat:
 
-- **ISBN**: `parseIsbn` llegeix i comprova un ISBN, `isbnBarcodeSvg` en dibuixa el codi de barres EAN-13 amb complement, i `ean13CheckDigit` i `isbnCaption` fan la resta.
-- **Mides i plecs**: `resolveBindingMeasures` calcula les mides d'un perfil per a un format, `resolveLength` una mida i `checkProfileAccepts` els límits; `spineFromRuns`, `pageRunsOf`, `signaturePages` i `leafMm` el llom; `softcoverSheet`, `caseSheet`, `jacketSheet` i `endpaperSheet` cada plec, i `versionSheets` els d'una versió.
-- **El disseny**: `coverPage` compon la plantilla de pàgina d'un plec, `coverSource` el Markdown amb què es maqueta, `coverZoneBox` la caixa d'una zona, `placeCoverElement` i `coverElementRect` la posició d'un element, i `basicShape`, `pathData` i `flattenCoverPath` les seves formes; `coverSheetNames` i `coverDesignFor` el disseny que pren un plec, i `withCatalogue` i `expandCatalogueText` les imatges i les línies del catàleg.
-- **Perfils i configuració**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` i `readProductionConfig`, que llegeix un bloc `production` de dades no fiables i informa del que ha descartat.
-- **Folio**: `folioOfBook` dona la configuració de Folio amb l'enquadernació de la primera versió, i `productionFolioBinding` i `folioVersionOf` la d'una versió triada.
-- **Impressió sota demanda**: `versionSheets(…).spine.source`, que una coberta construïda porta a `cover.sheets.spine.source`, diu d'on ha sortit el llom: `'override'` (el `spineOverride` de la versió), `'estimate'` (un perfil amb `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (el paper del llibre). `isPrintOnDemandProfile` diu si un perfil és d'una plataforma: un dels que porta Postext, o una còpia del llibre amb un altre id, que es reconeix pels camps de plataforma que conserva (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` dona les guies d'un plec en mm i `paintGuides` les dibuixa en un canvas. Les famílies són `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Una crida que no en nomena cap rep `DEFAULT_GUIDE_FAMILIES`, les quatre primeres: `bleed`, la vora exterior del plec, només es dibuixa quan es demana. `lintListing` revisa una fitxa amb les regles d'un perfil, i `listingReading` torna el que han comptat aquestes revisions: cada paraula clau amb els seus bytes, els seus caràcters i els seus límits, la descripció amb els seus comptes i la part que es veu abans del tall, i cada revisió sobre una paraula clau amb l'`index` d'aquesta paraula.
+- **ISBN**: `parseIsbn` valida un ISBN, `isbnBarcodeSvg` en dibuixa el codi de barres EAN-13 amb complement, i `ean13CheckDigit` i `isbnCaption` completen la generació.
+- **Mides i plecs**: `resolveBindingMeasures` resol les mides d'un perfil per a un format, `resolveLength` avalua una mesura individual i `checkProfileAccepts` comprova els límits; `spineFromRuns`, `pageRunsOf`, `signaturePages` i `leafMm` calculen el llom; `softcoverSheet`, `caseSheet`, `jacketSheet` i `endpaperSheet` munten cada plec i `versionSheets` genera els d'una versió completa.
+- **Disseny**: `coverPage` construeix la plantilla de pàgina del plec, `coverSource` prepara el Markdown de composició, `coverZoneBox` calcula la caixa d'una zona, `placeCoverElement` i `coverElementRect` resolen la posició dels elements i `basicShape`, `pathData` i `flattenCoverPath` en tracten les formes; `coverSheetNames` i `coverDesignFor` determinen el disseny actiu de cada plec, mentre que `withCatalogue` i `expandCatalogueText` resolen les graelles i llistes de col·lecció.
+- **Perfils i configuració**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` i `readProductionConfig`, que valida un bloc `production` procedent d'una entrada no fiable i detalla què ha descartat.
+- **Folio**: `folioOfBook` retorna la configuració de Folio amb l'enquadernació de la primera versió, i `productionFolioBinding` i `folioVersionOf` la calculen per a qualsevol versió triada.
+- **Impressió sota demanda**: `versionSheets(…).spine.source` (disponible a `cover.sheets.spine.source`) indica l'origen del llom: `'override'` (el `spineOverride` de la versió), `'estimate'` (perfil amb `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (el paper del llibre). `isPrintOnDemandProfile` identifica si un perfil correspon a una plataforma —ja sigui integrat o una còpia del llibre que conservi camps com `pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`. Per a les proves visuals, `coverGuideShapes` calcula les guies en mm i `paintGuides` les dibuixa en un canvas segons les famílies de `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`); sense especificar-les s'apliquen `DEFAULT_GUIDE_FAMILIES` (les quatre primeres, sense `bleed`). Finalment, `lintListing` revisa la fitxa de venda segons el perfil i `listingReading` retorna tots els còmputs: bytes, caràcters i límits de cada paraula clau, extensió i tall inicial de la descripció, i l'`index` de la paraula clau afectada a cada avís.
 
 ## En un fitxer `.postext`
 
-Un paquet porta els paràmetres `production` i `cover` a la configuració i el text de la coberta com a `cover.md`, al costat dels capítols. Una llengua amb un text de coberta propi el porta com a `cover/<llengua>.md`. `openBundle` (de `postext/bundle`) el retorna com a `coverMarkdown`, i `createBundle` el rep de la mateixa manera. Vegeu [Paquets](/ca/docs/configuration-bundles).
+Dins d'un paquet `.postext`, les propietats `production` i `cover` viuen a la configuració i el text de la coberta es desa com a `cover.md`, al costat dels capítols. Si una llengua té text de coberta propi, es desa a `cover/<llengua>.md`. Tant `openBundle` com `createBundle` (de `postext/bundle`) el llegeixen i l'escriuen a través de `coverMarkdown`. Consulta [Paquets](/ca/docs/configuration-bundles).
 
 ## Folio i EPUB
 
-La vista Folio enquaderna el llibre com la seva primera versió: una rústica fresada o cosida com a rústica, una tapa dura com a cartoné, amb el llom de la coberta pintat al llom. Un EPUB escrit des de la línia d'ordres o des del Sandbox pren la coberta impresa com a imatge de coberta quan el llibre té una versió impresa i no n'indica cap altra.
+La vista 3D de Folio adopta automàticament l'enquadernació de la primera versió impresa —rústica per a fresada o cosida, cartoné per a tapa dura— i pinta el disseny del llom directament sobre el llom del volum. En l'exportació a EPUB (des del Sandbox o la CLI), si el llibre té una versió impresa i no s'ha indicat cap altra imatge, Postext utilitza automàticament la coberta impresa com a portada de l'EPUB.
 
-Al Sandbox, la vista Folio també imprimeix la portada i la contraportada de la coberta a les tapes, de manera que el llibre apareix tancat sobre la coberta i s'obre des d'ella. Un llibre les primeres i darreres pàgines del qual són les cobertes (`binding.cover: 'pages'`) les conserva.
+Al Sandbox, Folio també revesteix les tapes amb la coberta i la contracoberta reals, de manera que veus el llibre tancat i pots obrir-lo des de la portada. Si el llibre fa servir les seves pròpies primera i última pàgines com a cobertes (`binding.cover: 'pages'`), aquest comportament es respecta.
 
 ## Límits
 
-- El llom compta les pàgines tal com estan maquetades. Si les pàgines d'un llibre canvien després de fer la coberta, cal tornar-la a fer; el llom i totes les zones s'ajusten sols.
-- Les mides per defecte són un punt de partida tret d'especificacions publicades. Demana a la impremta les seves i desa-les en un perfil.
-- Només s'escriuen el PDF i els formats d'imatge. No s'escriu cap paquet IDML del plec de coberta.
-- Un títol `#` al text de la coberta pren el disseny dels títols de capítol del llibre; compon els títols de la coberta amb estils de paràgraf.
+- El càlcul del llom es basa sempre en les pàgines maquetades actuals. Si modifiques el manuscrit després d'exportar la coberta, torna-la a generar perquè el llom i totes les zones s'ajustin automàticament.
+- Les mides dels perfils genèrics són orientatives i parteixen d'especificacions publicades. Demana sempre les mesures definitives a la teva impremta i desa-les en un perfil propi.
+- L'exportació genera PDF i formats d'imatge; no genera cap paquet IDML del plec de coberta.
+- Evita els títols `#` dins del Markdown de la coberta, ja que heretarien l'estil dels capítols interiors; compon tots els títols de coberta mitjançant estils de paràgraf.
